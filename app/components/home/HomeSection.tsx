@@ -49,7 +49,7 @@ export function HomeSection({
       data-page-section={id}
       tabIndex={-1}
       aria-labelledby={headingId}
-      className={`weather-section-stack weather-home-section border-t border-[color:var(--border-subtle)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sky-400 ${className}`.trim()}
+      className={`weather-section-stack weather-home-section focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sky-400 ${className}`.trim()}
     >
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
         {/* 22px on a phone, from the fluid step's 20 (2026-10-27): the heading is a phone

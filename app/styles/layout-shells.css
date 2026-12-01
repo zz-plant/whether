@@ -132,14 +132,14 @@
   min-width: 0;
 }
 .weather-home-section {
-  margin-top: 4px;
-  padding-top: 20px;
+  border-top: 2px solid var(--border-default);
+  margin-top: 8px;
+  padding-top: 24px;
 }
-/* Related questions share a compact separator; the flow owns the remaining gap. */
 @media (min-width: 768px) {
   .weather-home-section {
-    margin-top: 8px;
-    padding-top: 24px;
+    margin-top: 12px;
+    padding-top: 28px;
   }
 }
 
@@ -169,10 +169,24 @@
 }
 
 .weather-report-sections {
-  margin-block: calc(-1 * var(--layout-content-gap));
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
 }
 .weather-report-section-row {
-  padding-block: var(--layout-content-gap);
+  border-radius: var(--radius-2xl);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-panel);
+  box-shadow: var(--elev-card);
+  padding: 1.15rem 1.25rem;
+}
+@media (min-width: 640px) {
+  .weather-report-sections {
+    gap: 1.5rem;
+  }
+  .weather-report-section-row {
+    padding: 1.5rem 1.75rem;
+  }
 }
 /* A row that holds nothing to draw takes no room. `empty:hidden` on the row covers
    a section that renders null; this covers one that renders only a `hidden`
@@ -249,11 +263,11 @@ html[data-focus-mode] [data-home-shell-main] {
 .weather-hub-section {
   display: grid;
   gap: 1rem;
-  padding: clamp(1rem, 0.86rem + 0.75vw, 1.6rem);
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-xl);
+  padding: clamp(1.15rem, 0.95rem + 0.75vw, 1.75rem);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-2xl);
   background: var(--bg-surface);
-  box-shadow: none;
+  box-shadow: var(--elev-card);
 }
 
 .weather-hub-card {
@@ -266,19 +280,19 @@ html[data-focus-mode] [data-home-shell-main] {
   align-content: start;
   min-width: 0;
   position: relative;
-  overflow: hidden;
-  border: 1px solid var(--border-default);
+  overflow: clip;
+  border: 1px solid var(--border-subtle);
   border-radius: var(--radius-xl);
   background: var(--bg-surface);
-  box-shadow: none;
+  box-shadow: var(--elev-card);
 }
 
 .weather-legal-content :where(section:not(:first-of-type)) {
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-xl);
-  padding: clamp(0.95rem, 0.82rem + 0.6vw, 1.35rem);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-2xl);
+  padding: clamp(1.1rem, 0.9rem + 0.6vw, 1.5rem);
   background: var(--bg-surface);
-  box-shadow: none;
+  box-shadow: var(--elev-card);
 }
 
 .weather-legal-content :where(h2, h3) {
@@ -290,13 +304,13 @@ html[data-focus-mode] [data-home-shell-main] {
   align-content: start;
   gap: 0.45rem;
   min-height: 100%;
-  border: 1px solid var(--border-default);
+  border: 1px solid var(--border-subtle);
   border-radius: var(--radius-xl);
-  padding: 1rem;
+  padding: 1.125rem;
   text-decoration: none;
   color: inherit;
   background: var(--bg-raised);
-  box-shadow: none;
+  box-shadow: var(--elev-card);
   transition:
     transform var(--transition-base) var(--ease-out),
     border-color var(--transition-base) var(--ease-out),
@@ -603,14 +617,9 @@ a.weather-hub-link-card:hover {
 
 @media (min-width: 768px) {
   .weather-editorial-hero .text-display {
-    font-size: clamp(2.375rem, 3.3vw, 3.25rem);
-    line-height: 1.02;
-    letter-spacing: -0.03em;
-  }
-
-  .weather-hero-aside {
-    border-inline-start: 1px solid var(--border-subtle);
-    padding-inline-start: 1.25rem;
+    font-size: clamp(2.125rem, 2.85vw, 2.85rem);
+    line-height: 1.04;
+    letter-spacing: -0.025em;
   }
 
   /* Measure only. This rule also set 24-32px, so the first section on the home page

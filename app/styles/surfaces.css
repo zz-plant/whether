@@ -26,10 +26,11 @@
 
 .weather-surface {
   @apply rounded-2xl border;
-  border-color: var(--border-default);
+  border-color: var(--border-subtle);
   background: var(--bg-surface);
-  /* A sheet lifts off the paper (Forecast, 2026-11-12): a hairline, a step of tone
-     and the layered card depth. Nested, the ladder below takes the depth off. */
+  /* A sheet lifts off the paper (Observatory × Forecast): a crisp hairline,
+     pure elevated paper tone, and three-layer card depth. Nested, the ladder below
+     takes the depth off. */
   box-shadow: var(--elev-card);
   transition: border-color 250ms ease;
   container-type: inline-size;
@@ -47,7 +48,7 @@
    themes. They are the card tier now. */
 .weather-card {
   @apply rounded-xl border px-4 py-3.5 sm:px-5 sm:py-4;
-  border-color: var(--border-default);
+  border-color: var(--border-subtle);
   transition: border-color 250ms ease;
   background: var(--bg-panel);
   box-shadow: var(--elev-card);
@@ -65,7 +66,7 @@
 /* The two scores in the block's margin, at the size the brief gives a figure
    (docs/design/rebuild-covenant.md): the number first, its ladder under it. */
 .weather-hero-aside [data-ladder-figure] {
-  font-size: 5.75rem;
+  font-size: 4.85rem;
 }
 
 /* The week control above the guidance is a line of text with its two steps, not a
@@ -96,13 +97,12 @@
   padding: 0;
 }
 
-/* The regime's atmosphere. One wash for both shells: the brief's container
-   and the report backdrop paint this, from the token the data-regime map
-   resolves, so the two cannot be keyed to different weeks or different hues.
-   Top-anchored and gone by 60% of the page — the ground below it is
-   --bg-body itself, which is what the card ladder was measured against. */
+/* The regime's zenith atmosphere (Horizon × Observatory, 2026-11-30). One calm
+   top-of-page sky wash for both shells, fading seamlessly to transparent over the
+   top 280px so every route carries the week's weather while the elevated sheets
+   below sit cleanly on --bg-body. */
 .weather-regime-ground {
-  background-image: linear-gradient(to bottom, var(--regime-atmosphere) 0%, transparent 60%);
+  background-image: linear-gradient(to bottom, var(--regime-atmosphere) 0%, transparent 280px);
 }
 
 /* New surface system: typographic hierarchy over container hierarchy.
@@ -155,12 +155,12 @@
 :is(
     .weather-panel, .weather-surface, .weather-card,
     .weather-panel-static, .weather-step-panel,
-    .weather-hero-card, .weather-hero-sky-panel, .weather-hub-section, .weather-hub-card, .weather-hub-link-card,
+    .weather-hero-card, .weather-hero-sky, .weather-hero-sky-panel, .weather-report-banner, .weather-report-section-row, .weather-hub-section, .weather-hub-card, .weather-hub-link-card,
     .weather-surface-secondary)
   :is(
     .weather-panel, .weather-surface, .weather-card,
     .weather-panel-static, .weather-step-panel,
-    .weather-hero-card, .weather-hero-sky-panel, .weather-hub-section, .weather-hub-card, .weather-hub-link-card,
+    .weather-hero-card, .weather-hero-sky, .weather-hero-sky-panel, .weather-report-banner, .weather-report-section-row, .weather-hub-section, .weather-hub-card, .weather-hub-link-card,
     .weather-surface-secondary) {
   box-shadow: none;
   backdrop-filter: none;
@@ -174,17 +174,17 @@
 :is(
     .weather-panel, .weather-surface, .weather-card,
     .weather-panel-static, .weather-step-panel,
-    .weather-hero-card, .weather-hero-sky-panel, .weather-hub-section, .weather-hub-card, .weather-hub-link-card,
+    .weather-hero-card, .weather-hero-sky, .weather-hero-sky-panel, .weather-report-banner, .weather-report-section-row, .weather-hub-section, .weather-hub-card, .weather-hub-link-card,
     .weather-surface-secondary)
   :is(
     .weather-panel, .weather-surface, .weather-card,
     .weather-panel-static, .weather-step-panel,
-    .weather-hero-card, .weather-hero-sky-panel, .weather-hub-section, .weather-hub-card, .weather-hub-link-card,
+    .weather-hero-card, .weather-hero-sky, .weather-hero-sky-panel, .weather-report-banner, .weather-report-section-row, .weather-hub-section, .weather-hub-card, .weather-hub-link-card,
     .weather-surface-secondary)
   :is(
     .weather-panel, .weather-surface, .weather-card,
     .weather-panel-static, .weather-step-panel,
-    .weather-hero-card, .weather-hero-sky-panel, .weather-hub-section, .weather-hub-card, .weather-hub-link-card,
+    .weather-hero-card, .weather-hero-sky, .weather-hero-sky-panel, .weather-report-banner, .weather-report-section-row, .weather-hub-section, .weather-hub-card, .weather-hub-link-card,
     .weather-surface-secondary):not([class*="weather-surface-"], [class*="border-"], [class*="bg-"], [data-emphasis]) {
   border-color: transparent;
   background: none;

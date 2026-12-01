@@ -212,4 +212,19 @@ describe("cards and buttons carry a layered depth", () => {
     assert.match(ruleBody(controls, ".weather-button"), /box-shadow: var\(--elev-control\)/);
     assert.match(tokens, /--cta-shadow: var\(--elev-control\);\s*--cta-shadow-hover: var\(--elev-card\);/);
   });
+
+  it("frames the sky exception on a frosted paper ledge and elevates the split telemetry rail", () => {
+    assert.match(forecast, /\.weather-hero-sky \.weather-line-band-call \{[^}]*background: color-mix\(/);
+    assert.match(forecast, /\.weather-hero-card \.weather-hero-aside > div:first-child \{[^}]*box-shadow: var\(--elev-card\)/);
+    assert.match(forecast, /\.weather-report-banner \{[^}]*border-top: 3px solid var\(--regime-accent\)/);
+    const html = renderToStaticMarkup(
+      <DecisionHero
+        weeklyCall="Hold."
+        regime="SCARCITY"
+        aside={<p>the scores</p>}
+        reading={{ numbers: "Funding pressure 90.", whyHref: "#why-conditions" }}
+      />,
+    );
+    assert.match(html, /class="weather-hero-sheet [^"]*"[^>]*><nav aria-label="Why this reading"/);
+  });
 });

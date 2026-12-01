@@ -36,33 +36,33 @@ export function SectionTabs({ currentPath, query }: { currentPath: Route; query?
     <nav
       aria-label={`${resolved.group.label} pages`}
       data-section-tabs={resolved.group.key}
-      className="flex items-end gap-x-4 gap-y-1 max-sm:-mx-4 max-sm:overflow-x-auto max-sm:overscroll-x-contain max-sm:px-4 max-sm:[scrollbar-width:none] sm:flex-wrap sm:gap-x-5"
+      className="flex items-center gap-1 max-sm:-mx-4 max-sm:overflow-x-auto max-sm:overscroll-x-contain max-sm:px-4 max-sm:[scrollbar-width:none] sm:inline-flex sm:w-fit sm:flex-wrap sm:rounded-lg sm:border sm:border-[color:var(--border-faint)] sm:bg-[var(--bg-nested)] sm:p-1"
     >
       {tabs.map((link) => (
         <Link
           key={link.href}
           href={withQuery(link.href)}
           aria-current={link.isActive ? "page" : undefined}
-          className={`weather-focus-ring inline-flex min-h-11 shrink-0 items-center whitespace-nowrap border-b-2 text-sm font-medium no-underline transition-colors ${
+          className={`weather-focus-ring inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-md px-3 text-sm font-medium no-underline transition-colors ${
             link.isActive
-              ? "border-[var(--app-text)] font-semibold text-[var(--app-text)]"
-              : "border-transparent text-[var(--app-text-muted)] hover:border-[var(--border-strong)] hover:text-[var(--app-text)]"
+              ? "bg-[var(--bg-panel)] font-semibold text-[var(--app-text)] shadow-[var(--elev-control)]"
+              : "text-[var(--app-text-muted)] hover:bg-[var(--bg-panel)]/60 hover:text-[var(--app-text)]"
           }`}
         >
           {link.label}
         </Link>
       ))}
       {extras.length > 0 ? (
-        <span className="flex shrink-0 items-end gap-x-4 gap-y-1 border-l border-[color:var(--border-default)] pl-4 sm:flex-wrap sm:pl-5">
+        <span className="flex shrink-0 items-center gap-1 border-l border-[color:var(--border-subtle)] pl-2 sm:flex-wrap">
           {extras.map((link) => (
             <Link
               key={link.href}
               href={link.href}
               aria-current={link.isActive ? "page" : undefined}
-              className={`weather-focus-ring inline-flex min-h-11 shrink-0 items-center whitespace-nowrap border-b-2 text-fluid-sm no-underline transition-colors ${
+              className={`weather-focus-ring inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-md px-2.5 text-fluid-sm no-underline transition-colors ${
                 link.isActive
-                  ? "border-[var(--app-text)] font-semibold text-[var(--app-text)]"
-                  : "border-transparent text-[var(--app-text-muted)] hover:border-[var(--border-strong)] hover:text-[var(--app-text)]"
+                  ? "bg-[var(--bg-panel)] font-semibold text-[var(--app-text)] shadow-[var(--elev-control)]"
+                  : "text-[var(--app-text-muted)] hover:bg-[var(--bg-panel)]/60 hover:text-[var(--app-text)]"
               }`}
             >
               {link.label}
