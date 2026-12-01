@@ -41,6 +41,7 @@ import { isLocalHostname, readCheckoutDevServer, withDevServer } from "./dev-ser
 import { isWorkerBundleCurrent } from "./worker-bundle.mjs";
 
 const args = process.argv.slice(2);
+const pages = (count) => `${count} ${count === 1 ? "page" : "pages"}`;
 
 /* The worker bundle the audit serves lives in `scripts/worker-bundle.mjs`, which also
    owns the "is it current?" check the production deploy reuses (`--skip-build-if-current`
@@ -137,11 +138,12 @@ const checkSmokeMarkers = async (readyBaseUrl) => {
 
 const reportResults = ({ results, smoke }) => {
   if (smoke.unchecked.length > 0) {
-    console.warn(`\n⚠ ${smoke.unchecked.length} smoke page(s) did not render, so their markers were not checked:`);
+    const one = smoke.unchecked.length === 1;
+    console.warn(`\n⚠ ${one ? "1 smoke page" : `${smoke.unchecked.length} smoke pages`} did not render, so ${one ? "its" : "their"} expected text was not checked:`);
     for (const page of smoke.unchecked) console.warn(`    ${page.path}  (${page.reason})`);
   }
   for (const page of smoke.missing) {
-    console.error(`\n✗ ${page.path} no longer says what the production smoke asks of it:`);
+    console.error(`\n✗ ${page.path} no longer contains the text the production smoke test checks for:`);
     for (const marker of page.markers) console.error(`    "${marker}"`);
     console.error("    Update scripts/smoke-page-checks.mjs with the page's new wording.");
   }
@@ -166,53 +168,55 @@ const reportResults = ({ results, smoke }) => {
   for (const entry of unresolvedAnchors) {
     console.error(`\n✗ ${entry.route}`);
     for (const anchor of entry.missing) {
-      console.error(`    Links to #${anchor}, which no audited route renders.`);
+      console.error(`    Links to #${anchor}, but no checked page has an element with that id.`);
     }
   }
 
   if (unauditable.length > 0) {
-    console.warn(`\n⚠ ${unauditable.length} route(s) could not be audited — they did not render:`);
+    const single = unauditable.length === 1;
+    console.warn(`\n⚠ ${pages(unauditable.length)} could not be checked because ${single ? "it" : "they"} did not render:`);
     for (const route of unauditable) {
       const reason = route.status && route.status >= 400
         ? `HTTP ${route.status}`
-        : route.issues.find((issue) => /error boundary|Fetch failed/.test(issue)) ?? "no route output";
+        : route.issues.find((issue) => /error page|Fetch failed/.test(issue)) ?? "no page content";
       console.warn(`    ${route.route}  (${reason})`);
     }
-    console.warn("  Landmark coverage for these routes is unknown, not clean.");
+    console.warn(`  Whether ${single ? "this page has" : "these pages have"} a working skip link is unknown.`);
   }
 
   // Fatal on its own: a container that reaches no route must not report "0 violations".
   if (timedOut.length > 0) {
-    console.error(`\n✗ ${timedOut.length} route(s) never answered:`);
+    console.error(`\n✗ ${pages(timedOut.length)} did not respond in time:`);
     for (const route of timedOut) {
       console.error(`    ${route.route}  (${route.issues[0]})`);
     }
     console.error(
-      "\nThe audit could not run for these routes, so their landmark coverage is unproven.",
+      "\nThe audit could not check these pages, so it cannot pass.",
     );
     return 1;
   }
 
   if (violations.length > 0 || unresolvedAnchors.length > 0) {
     console.error(
-      `\n${violations.length} landmark problem(s) and ${unresolvedAnchors.length} route(s) linking to an id no page renders, across ${audited} rendered routes.`,
+      `\nOf ${pages(audited)} that rendered, ${violations.length} had landmark problems and ${unresolvedAnchors.length} linked to a missing #id.`,
     );
     console.error(
-      'Each route needs exactly one <main id="main-content"> with exactly one link to it, and every #anchor it links to must exist on some page.',
+      'Each page needs exactly one <main id="main-content">, exactly one skip link pointing at it, and every #link must point at an id that exists on some page.',
     );
     return 1;
   }
 
-  console.log(`\n✅ ${audited} rendered routes own one <main id="main-content">, and every #anchor they link to exists`);
+  const subject = audited === 1 ? "The 1 page that rendered has" : `All ${audited} pages that rendered have`;
+  console.log(`\n✅ ${subject} one <main id="main-content"> and a skip link, and every #link points at an id that exists.`);
   if (smoke.missing.length > 0) return 1;
   const checked = SMOKE_PAGE_CHECKS.length - smoke.unchecked.length;
-  console.log(`✅ ${checked} smoke page(s) still say what the production smoke asks of them`);
+  console.log(`✅ ${checked === 1 ? "The 1 smoke page still says" : `All ${checked} smoke pages still say`} what the production smoke test checks for.`);
   return 0;
 };
 
 const run = async () => {
   const routes = await collectMainContentRouteSamples();
-  console.log(`Auditing ${routes.length} routes for main-landmark ownership.`);
+  console.log(`Checking ${pages(routes.length)} for one <main> landmark and a skip link.`);
 
   const audit = async (readyBaseUrl) => ({
     results: await auditMainContentRoutes({ baseUrl: readyBaseUrl, routes, concurrency, timeoutMs: routeTimeoutMs }),
