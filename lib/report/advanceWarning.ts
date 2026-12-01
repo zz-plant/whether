@@ -197,7 +197,7 @@ export const describeChangeApproach = (approach: ChangeApproach) => {
 };
 
 /** Month-ends drawn either side of the change month when every change shares one drawing. */
-export const CHANGE_ALIGNMENT_MONTHS_EACH_SIDE = 6;
+const CHANGE_ALIGNMENT_MONTHS_EACH_SIDE = 6;
 
 /** The drawing's scale grows in steps of this many points, so its ends are round numbers. */
 const CHANGE_ALIGNMENT_SCALE_STEP_PTS = 25;

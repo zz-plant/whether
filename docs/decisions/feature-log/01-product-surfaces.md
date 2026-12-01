@@ -5087,6 +5087,55 @@ the form was at the foot.
   `defaultFrequency` props, and its hash check, served only the alert section. The full form now
   always starts on Monday.
 
+### 1.1.112 Patterns across the record, drawn (2026-12-01)
+
+The owner asked, overriding maintenance mode, for drawings that support inference across the
+record: what a reader, an agent or a maintainer can see only when every observation sits on one
+scale. Eleven were proposed; each was run against the bundled record before it was built, and
+four were. The rule for all four: seven changes and 178 month-ends is the whole record, so every
+observation is drawn or listed and nothing is averaged, and each drawing's sentences, key and
+marks come from one model (ui-ux-standards §XV).
+
+- **Every change on one pair of axes** (`/history`, under "Has it been right?").
+  `buildChangeAlignment` (`lib/report/advanceWarning.ts`) lines each change up at the month it
+  happened: the score that crossed, in points from its line, six month-ends before to six after,
+  the side it left up. `ChangeAlignmentFigure` draws two panels on one scale, by the score that
+  crossed, each trace named at its end with the marks' diamond. The grading table's drawings
+  (§1.1.108) show one change a row and stop at the change; laid over each other they show that
+  the changes with warning sit in the band first, and carried on they show whether a change
+  stuck. The sentences beside it: which score crossed and how often with warning, and where the
+  score stood six months on.
+- **Each score split by input at every month-end** (`/trust`, under this week's split, behind
+  `?split-record=1`). `splitScoreStages` is the stage arithmetic lifted out of
+  `buildScoreComposition`, so a week and a month are split by one function;
+  `buildScoreCompositionHistory` runs it over every month-end the time machine replays, against
+  the scores the governed walk published. All 178 rebuild exactly. `ScoreCompositionHistoryFigure`
+  draws a column a month in the bars' shades, what an input took away hatched, the change line
+  across, the conditions strip beneath. The strip and the years under a plot are `MonthAxis`,
+  shared with the room-to-move chart.
+- **The same rows for an agent.** `get_record` (`lib/agent/recordTables.ts`) returns both tables
+  with the pages' sentences as `findings`; see `docs/agents/agent-interface.md`.
+- **Who asks for what.** `bun run telemetry:traffic` (`scripts/traffic-grid.ts`) prints requests
+  by route and user-agent family as a shaded grid from the zone's request log, and names an agent
+  that made most of a route's requests or spent most of its requests on one route. The
+  `/signals` crawl loop of November 2026 took a hand-written query to see; here it is one dark
+  cell.
+
+Not built, and why, so they are not proposed again without new data:
+
+- **Where readings went next from here.** The months within 5 points of a reading are a handful
+  from one or two episodes (7 for the Oct 2026 month-end), so "4 of 7 changed within three
+  months" counts one episode four times.
+- **The needed move against every monthly move.** Already drawn for the scores (`ScoreMoveBars`,
+  §1.1.108); the market-move line beside it is a count already.
+- **A step-by-day run grid.** `/trust` has drawn one since 2026-11-10 (`DayStrip`).
+- **Source freshness by day.** No daily record of which series were live exists to draw, and
+  recording one is a new stream.
+- **A claims ledger, published against replayed, the candidate ramps.** The first is what
+  `tests/pageReaderContradictions.test.tsx` and `tests/recordCounts.test.ts` hold; the second is
+  a sentence on `/history` over nine weeks (`findRecordDifferences`); the third has no reader, and
+  its record lives only in production storage.
+
 ### 1.2 Evidence report (/signals)
 The evidence report is the appendix behind the weekly brief. Since 2026-10-27 it has two sections,
 in the order a reader asks:

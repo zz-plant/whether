@@ -464,7 +464,8 @@ describe("get_record hands an agent the rows two charts plot", () => {
     assert.ok(JSON.stringify(summary).length < 12_000, "about what get_state costs, not the full record");
 
     const detailed = await runAgentTool("get_record", { detail: "Months" }, "http");
-    const months = (detailed.composition as { months: { month: string; fundingPressure: number; points: Record<string, number> | null }[] }).months;
+    type Split = { rateLevel: number; inversion: number; rateSpeed: number; financialConditions: number };
+    const months = (detailed.composition as { months: { month: string; fundingPressure: number; points: Split | null }[] }).months;
     assert.equal(months.length, history?.months.length);
     for (const month of months) {
       assert.ok(month.points, month.month);

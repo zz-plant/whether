@@ -202,7 +202,7 @@ export const buildScoreCompositionHistory = (): ScoreCompositionHistory | null =
 };
 
 /** A drawn part of one month: where it runs on the score's 0–100 scale, lower end first. */
-export type CompositionHistorySpan = { source: CountedCompositionSource; from: number; to: number };
+type CompositionHistorySpan = { source: CountedCompositionSource; from: number; to: number };
 
 /**
  * One month's parts laid end to end on the scale, as `placeParts` lays this week's: a
