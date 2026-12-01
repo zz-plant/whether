@@ -204,6 +204,9 @@ const CHANGE_ALIGNMENT_SCALE_STEP_PTS = 25;
 
 export type ChangeAlignmentTrace = {
   atDate: string;
+  /** The conditions the change left and reached, as engine keys. */
+  from: string;
+  to: string;
   /** "Sep 2022". */
   monthLabel: string;
   signaled: boolean;
@@ -304,6 +307,8 @@ export const buildChangeAlignment = (
     const traces = byAxis.get(axis) ?? [];
     traces.push({
       atDate: change.atDate,
+      from: change.from,
+      to: change.to,
       monthLabel: mark.monthLabel,
       signaled: change.signaled,
       href: mark.href,

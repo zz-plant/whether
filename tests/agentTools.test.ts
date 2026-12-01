@@ -9,6 +9,8 @@ import { loadAgentInterfaceContext } from "../lib/agentInterface";
 import { answerPages, matchDecisionPage } from "../app/answers/decisionPages";
 import { buildAgentState } from "../lib/agentState";
 import { getTimeMachineRegimeSeries } from "../lib/timeMachine/timeMachineCache";
+import { buildAdvanceWarningMarks, buildChangeAlignment } from "../lib/report/advanceWarning";
+import { buildScoreCompositionHistory } from "../lib/report/scoreCompositionHistory";
 import { serveUnreachableUpstreams } from "./fixtures/unreachableUpstreams";
 
 serveUnreachableUpstreams();
@@ -417,6 +419,63 @@ describe("get_context's counts", () => {
 
     assert.equal(context.monthsActive, 0);
     assert.equal(context.note, `No month-end snapshot through ${last.recordDate} was in this regime (that one was ${last.regime}), so a run of it began after that date or has not happened.`);
+  });
+});
+
+describe("get_record hands an agent the rows two charts plot", () => {
+  it("lists every change the page marks, with the sentences the page prints and the readings it draws", async () => {
+    const record = await runAgentTool("get_record", {}, "http");
+    const series = getTimeMachineRegimeSeries(Number.MAX_SAFE_INTEGER);
+    const marks = buildAdvanceWarningMarks(series);
+    const alignment = buildChangeAlignment(series);
+    const changes = record.changes as {
+      total: number;
+      withAdvanceWarning: number;
+      findings: string[];
+      items: { month: string; hadAdvanceWarning: boolean; score: string; changeLine: number; distances: { offset: number; month: string; distance: number }[] }[];
+    };
+
+    assert.equal(record.type, "month_end_record");
+    assert.equal(record.monthEnds, series.length);
+    assert.equal(changes.total, marks.total);
+    assert.equal(changes.withAdvanceWarning, marks.warned);
+    assert.deepEqual(changes.findings, alignment?.sentences);
+    assert.deepEqual(changes.items.map((item) => [item.month, item.hadAdvanceWarning]), marks.marks.map((mark) => [mark.atDate.slice(0, 7), mark.signaled]));
+    for (const item of changes.items) {
+      assert.equal(item.distances.find((point) => point.offset === 0)?.month, item.month, "offset 0 is the month conditions changed");
+      const entry = series.find((month) => month.recordDate.startsWith(item.month));
+      const score = item.score === "tightness" ? entry?.tightness : entry?.riskAppetite;
+      assert.equal(Math.abs(item.distances.find((point) => point.offset === 0)?.distance ?? Number.NaN), Math.abs((score ?? Number.NaN) - item.changeLine), "a distance is the score less its line");
+    }
+    assert.match(JSON.stringify(record.reading), /not the chance/, "it says the counts are not odds");
+  });
+
+  it("gives each score's inputs with the page's sentence, and the month-by-month rows only when asked", async () => {
+    const history = buildScoreCompositionHistory();
+    const summary = await runAgentTool("get_record", {}, "http");
+    const composition = summary.composition as { findings: string[]; scores: { score: string; inputs: { input: string }[] }[]; months?: unknown[] };
+
+    assert.deepEqual(composition.findings, history?.scores.map((score) => score.sentence));
+    assert.deepEqual(composition.scores.map((score) => [score.score, score.inputs.map((input) => input.input)]), [
+      ["tightness", ["rateLevel", "inversion", "rateSpeed", "financialConditions"]],
+      ["riskAppetite", ["curve", "marketStress"]],
+    ]);
+    assert.equal(composition.months, undefined, "the summary stays small");
+    assert.ok(JSON.stringify(summary).length < 12_000, "about what get_state costs, not the full record");
+
+    const detailed = await runAgentTool("get_record", { detail: "Months" }, "http");
+    const months = (detailed.composition as { months: { month: string; fundingPressure: number; points: Record<string, number> | null }[] }).months;
+    assert.equal(months.length, history?.months.length);
+    for (const month of months) {
+      assert.ok(month.points, month.month);
+      assert.equal(month.points.rateLevel + month.points.inversion + month.points.rateSpeed + month.points.financialConditions, month.fundingPressure, month.month);
+    }
+  });
+
+  it("refuses a detail it does not have with the two it does", async () => {
+    const error = await refusal(runAgentTool("get_record", { detail: "weeks" }, "http"));
+    assert.match(error.message, /summary/);
+    assert.match(error.message, /months/);
   });
 });
 
