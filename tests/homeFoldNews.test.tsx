@@ -3,6 +3,7 @@ import { describe, it } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
 
 import { DecisionHero } from "../app/components/DecisionHero";
+import { describeScoreMoveBand } from "../lib/report/marketMoveScale";
 import { comparisonBasis } from "../lib/report/comparisonBasis";
 import {
   describeAreaPauseStatus,
@@ -20,20 +21,23 @@ import {
 const slot = (met: boolean, points: number) => ({ line: "Funding pressure > 76", distance: "", points, met, metric: "tightness" as const });
 
 describe("where each decision stands, before a click", () => {
-  /* A distance is how big a move would pause the area, against the month-end record
-     (2026-11-03): "4 pts from pausing" was a size in a unit no reader has a feel for.
-     Funding pressure held still in most months since 2012, so even a 1-point move in
-     it is unusual; risk appetite moves a few points most months. */
+  // A monthly refresh can change a move's frequency. The homepage uses the current
+  // record's band, while its near/clear state depends only on the five-point margin.
+  const fromPausing = (metric: "tightness" | "riskAppetite", points: number) => {
+    const band = describeScoreMoveBand(metric, points);
+    assert.ok(band);
+    return `${band.charAt(0).toUpperCase()}${band.slice(1)} from pausing`;
+  };
   it("says a crossed pause line as a state, and an uncrossed one as how big a move would pause it", () => {
     assert.deepEqual(describeAreaPauseStatus({ pause: slot(true, 14) }), { text: "On hold", crossed: true, state: "crossed" });
-    assert.deepEqual(describeAreaPauseStatus({ pause: slot(false, 4) }), { text: "A rare move from pausing", crossed: false, state: "near" });
-    assert.deepEqual(describeAreaPauseStatus({ pause: slot(false, 1) }), { text: "An unusual move from pausing", crossed: false, state: "near" });
+    assert.deepEqual(describeAreaPauseStatus({ pause: slot(false, 4) }), { text: fromPausing("tightness", 4), crossed: false, state: "near" });
+    assert.deepEqual(describeAreaPauseStatus({ pause: slot(false, 1) }), { text: fromPausing("tightness", 1), crossed: false, state: "near" });
     assert.deepEqual(describeAreaPauseStatus({ pause: slot(false, 0) }), { text: "On the edge of pausing", crossed: false, state: "near" });
     /* Past the 5 points the margin calls close, the line is clear of the reading. */
-    assert.deepEqual(describeAreaPauseStatus({ pause: slot(false, 6) }), { text: "A rare move from pausing", crossed: false, state: "clear" });
+    assert.deepEqual(describeAreaPauseStatus({ pause: slot(false, 6) }), { text: fromPausing("tightness", 6), crossed: false, state: "clear" });
     assert.deepEqual(
       describeAreaPauseStatus({ pause: { ...slot(false, 3), metric: "riskAppetite" } }),
-      { text: "A common move from pausing", crossed: false, state: "near" },
+      { text: fromPausing("riskAppetite", 3), crossed: false, state: "near" },
     );
     assert.equal(describeAreaPauseStatus({}), undefined, "an area with no pause line has nothing to say");
   });
