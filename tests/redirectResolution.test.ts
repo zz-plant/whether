@@ -5,6 +5,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, it } from "bun:test";
 import { compile, match } from "path-to-regexp";
+import { HOME_MONDAY_EMAIL_HASH } from "../lib/report/home/homeSectionModel";
 
 /*
  * Resolves redirects the way Next.js does — path-to-regexp, first match wins —
@@ -115,6 +116,14 @@ describe("redirect resolution", () => {
     ] as const) {
       assert.deepEqual(resolve(from), { landing: to, hops: 1 }, `${from} should land on ${to} in one hop`);
     }
+  });
+
+  /* The address people guess for the email (2026-12-01). The API routes that share the
+     word keep their own paths: the redirect's source is the page alone. */
+  it("sends /subscribe to the homepage's Monday email form and leaves the API alone", () => {
+    assert.deepEqual(resolve("/subscribe"), { landing: `/#${HOME_MONDAY_EMAIL_HASH}`, hops: 1 });
+    assert.equal(resolve("/api/subscribe").hops, 0);
+    assert.equal(resolve("/api/email/subscribe").hops, 0);
   });
 
   it("keeps the bare alias and the specific stubs ahead of the wildcard", () => {

@@ -163,6 +163,10 @@ export const iaConsolidationRedirectPairs = [
   // Redirect stubs — kept as permanent redirects for external links
   ["/current-regime", "/"],
   ["/this-week", "/"],
+  // The address people guess for the email, and the one said aloud in a post or a
+  // talk. It answered 404 (2026-12-01); the form is the homepage's Monday email,
+  // whose anchor is HOME_MONDAY_EMAIL_HASH in lib/report/home/homeSectionModel.ts.
+  ["/subscribe", "/#email-monday"],
   // The bounded-decision framework and its blank form are a section of /trust,
   // beside the formula the thresholds come from. Both old doors keep an anchor.
   ["/template", "/about#template"],

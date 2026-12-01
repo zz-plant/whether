@@ -5136,6 +5136,26 @@ Not built, and why, so they are not proposed again without new data:
   a sentence on `/history` over nine weeks (`findRecordDifferences`); the third has no reader, and
   its record lives only in production storage.
 
+### 1.1.113 Two more ways to reach the Monday email (2026-12-01)
+
+The owner asked, overriding maintenance mode, for ways to get signups. The signup path itself
+worked: `whether.work` is an enabled Cloudflare Email Sending domain, and the form sits under the
+call. Nobody reached it. The zone's request log showed no POST to `/api/email/subscribe` in four
+weeks, and the activation stream had no `committed` event in 90 days. Most of the fix is
+distribution outside the repository. Two gaps were in it:
+
+- **A forwarded email asks its reader to subscribe.** Every subscriber mail (the Monday brief,
+  the alerts, the month-end pulse) ends with "Forwarded to you? Get the Monday email" in both
+  parts. The link is `/?ref=share#email-monday`, so the reader gets the shared-arrival note, the
+  visit counts as a shared link, and the page opens on the form. A forwarded copy used to lead
+  only to the brief and to the sender's own unsubscribe link. The line is tied to the
+  unsubscribe token (`subscriberFooterText`, `lib/email/emailShell.ts`), so the failure notice
+  to the owner carries neither.
+- **`/subscribe` redirects to the form.** It is the address people guess and the one said
+  aloud, and it answered 404 (three requests in the week before). It is a permanent redirect to
+  `/#email-monday` in `next.config.js`; `/api/subscribe` and `/api/email/subscribe` keep their
+  paths.
+
 ### 1.2 Evidence report (/signals)
 The evidence report is the appendix behind the weekly brief. Since 2026-10-27 it has two sections,
 in the order a reader asks:
