@@ -145,11 +145,31 @@ describe("a score on the line", () => {
     assert.ok(line, "landing on 66 from below crossed a line");
     assert.equal(line.kind, "resume");
     const mail = thresholdCrossingEmail(line, 66, null);
-    assert.match(mail.text, /above 66 \(where held areas can restart\) since the last alert\.\nThat restart condition no longer holds/);
+    assert.match(mail.subject, /Funding pressure reached 66$/);
+    assert.match(mail.text, /at 66 \(where held areas can restart\) since the last alert\.\nThat restart condition no longer holds/);
   });
 });
 
 describe("alert email copy", () => {
+  it("describes readings at and immediately around the risk-appetite pause line", () => {
+    const line = publishedScoreLines().find((entry) => entry.metric === "riskAppetite" && entry.kind === "pause");
+    assert.ok(line);
+
+    for (const [value, position, movement] of [
+      [44, "at 44", "reached 44"],
+      [44.01, "just above 44", "rose above 44"],
+      [43.99, "just below 44", "fell below 44"],
+    ] as const) {
+      const mail = thresholdCrossingEmail(line, value);
+      assert.equal(mail.subject, `Whether Alert — Risk appetite ${movement}`);
+      for (const body of [mail.text, mail.html.replace(/<[^>]+>/g, "")]) {
+        assert.ok(body.includes(`Risk appetite is ${position} (where areas pause)`));
+        assert.ok(body.includes(value < 44 ? "pauses now" : "That pause no longer applies"));
+        assert.doesNotMatch(body, /44 \/ 44/);
+      }
+    }
+  });
+
   it("names the metrics the way every other surface does", () => {
     const [tightnessPause, , , , riskChange] = publishedScoreLines();
     const credit = thresholdCrossingEmail(tightnessPause, 78, null);
