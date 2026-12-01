@@ -280,7 +280,7 @@ This flow keeps dependency installation to a single explicit `bun install --froz
 
 The dry-run commands run both validation layers, because neither sees what the other does. They first build the selected environment, then run the adapter's own `--dry-run --skip-build`, which checks the adapter contract — router mode, ISR wiring, and the data and image adapters the routes require — and finally run the repo-local `cf deploy --prebuilt --dry-run` in the lane's mode, which validates the Build Output and resolves every binding without publishing. A successful dry run therefore provides deploy-package evidence rather than only a scaffold check, and an adapter-contract break reports itself as an adapter error instead of a later packaging failure.
 
-Locally the production dry run is a manual check: `bun run deploy:cloudflare:dry-run`. The GitHub workflow that ran it on every pull request is dispatch-only, because the account stopped paying for Actions minutes on this private repo.
+Locally the production dry run is a manual check: `bun run deploy:cloudflare:dry-run`. The GitHub workflow that ran it on every pull request has been dispatch-only since the account stopped paying for Actions minutes, while the repo was private.
 
 ### Branch builds (Workers Builds Previews)
 

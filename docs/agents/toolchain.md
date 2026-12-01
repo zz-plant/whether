@@ -36,9 +36,10 @@ concurrently and reports every failure in one pass; add `--serial` (or set `CHEC
 for fail-fast sequencing when debugging it.
 
 `check` also runs automatically on `git push` via `.husky/pre-push`, and since 2026-08-22 that
-hook is the check gate rather than a mirror of one: the GitHub workflows are manual-only,
-because this private repo's Actions minutes are billed and the account stopped paying for
-them. Skipping the hook means pushing unverified. Skip it with `SKIP_PREPUSH=1 git push` or
+hook is the check gate rather than a mirror of one: the GitHub workflows are manual-only.
+They were turned off while the repo was private and its Actions minutes were billed to an
+account that had stopped paying; the repo is public now, and no run has tested whether its
+minutes are free. Skipping the hook means pushing unverified. Skip it with `SKIP_PREPUSH=1 git push` or
 `git push --no-verify`.
 
 **The hook does not rerun what already passed on the same tree.** Every `bun run check`

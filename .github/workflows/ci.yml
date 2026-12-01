@@ -1,7 +1,7 @@
 name: CI
 
-# Manual only. This repo is private, so Actions minutes are billed, and the account
-# stopped paying for them: every automatic run since 2026-08-21 failed before its first
+# Manual only. While this repo was private its Actions minutes were billed, and the account
+# stopped paying for them: every automatic run from 2026-08-21 failed before its first
 # step with "The job was not started because recent account payments have failed or your
 # spending limit needs to be increased". A workflow that always fails is worse than no
 # workflow — it teaches every reader to ignore a red check, including the ones that mean
