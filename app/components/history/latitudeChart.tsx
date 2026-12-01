@@ -3,6 +3,7 @@ import { OPERATING_LATITUDE_LABEL } from "../../../lib/report/reportCopy";
 import { buildSparklinePath } from "../ui/sparkline";
 import { ScreenshotCaption } from "../screenshotCaption";
 import { LatitudeChartReadout } from "./latitudeChartReadout";
+import { MonthAxis } from "./monthAxis";
 
 /* The drawing's own units. The SVG stretches to its box (`preserveAspectRatio="none"`)
    and carries no text, so nothing in it is drawn at the wrong size at any width; the
@@ -48,7 +49,6 @@ export function LatitudeChart({ chart }: { chart: LatitudeChartModel }) {
     H,
     PAD_Y,
   );
-  const lastYear = chart.years.at(-1)?.year;
 
   return (
     <figure className="@container m-0 space-y-2" data-latitude-chart>
@@ -108,42 +108,8 @@ export function LatitudeChart({ chart }: { chart: LatitudeChartModel }) {
             <span data-latitude-dot hidden className="pointer-events-none absolute size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[color:var(--app-text)] ring-2 ring-[color:var(--bg-body)]" />
           </div>
         </div>
-        {/* Each month's conditions, a run at a time, in the cell fill and pattern the page's
-            other condition cells use. A row of runs rather than placed boxes: the cell
-            class positions itself (record-band.css), and the runs are contiguous anyway. */}
-        <div aria-hidden="true" className="mt-1.5 flex h-3" data-latitude-conditions>
-          {chart.runs.map((run) => (
-            <span
-              key={run.start}
-              data-regime={run.regime}
-              className="record-week-cell block h-full shrink-0 after:hidden"
-              style={{ width: `${(run.length / n) * 100}%` }}
-            />
-          ))}
-        </div>
-        <div aria-hidden="true" className="relative mt-1 h-4 text-fluid-nano leading-none tabular-nums text-slate-400">
-          {chart.years.map(({ year, index }) => {
-            /* Every year from 40rem, every other one under it; the newest sits flush right so
-               its label never runs past the plot. */
-            const odd = (lastYear ?? year) % 2 !== year % 2;
-            if (year === lastYear) {
-              return (
-                <span key={year} className="absolute top-0 right-0">
-                  {year}
-                </span>
-              );
-            }
-            return (
-              <span
-                key={year}
-                className={`absolute top-0 border-l border-current pl-1 ${odd ? "hidden @[40rem]:inline" : ""}`}
-                style={{ left: `${(index / n) * 100}%` }}
-              >
-                {year}
-              </span>
-            );
-          })}
-        </div>
+        {/* Each month's conditions, then the years (`MonthAxis`). */}
+        <MonthAxis axis={chart} months={n} />
       </div>
       <figcaption className="max-w-prose text-fluid-nano leading-relaxed text-slate-400">
         {OPERATING_LATITUDE_LABEL} at each month-end, {chart.rangeLabel}, on its 0–100 scale. The dashed line is{" "}

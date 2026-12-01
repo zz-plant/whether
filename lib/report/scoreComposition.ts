@@ -14,7 +14,7 @@ import {
   type RegimeAssessment,
 } from "../regimeEngineCore";
 import { MACRO_ADJUSTMENT_CONSTANTS } from "../regimeEngineDiagnostics";
-import type { evaluateRegime } from "../regimeEngine";
+import type { RegimeEvaluationContext, evaluateRegime } from "../regimeEngine";
 import type { MacroSeriesId, MacroSeriesReading, TreasuryData } from "../types";
 import { ruleMetricLabel, type RuleConditionMetric } from "./boundedDecisionRules";
 import { BASE_RATE_SOURCE_LABELS } from "./regimeDescription";
@@ -209,6 +209,70 @@ const notCountedPart = (
   };
 };
 
+/** The inputs the published scores count, in the engine's order: funding pressure's four, then risk appetite's two. */
+export type CountedCompositionSource = "rateLevel" | "inversion" | "rateSpeed" | "financialConditions" | "curve" | "marketStress";
+
+/** Each counted input as a heading, the one name it has on a bar, in a key and in a sentence's subject. */
+export const COMPOSITION_SOURCE_NAMES: Record<CountedCompositionSource, string> = {
+  rateLevel: "Short-term borrowing rate",
+  inversion: "Recession warning gauge below zero",
+  rateSpeed: upperFirst(withoutArticle(scoreSourceLabel("tightness", "rateSpeed"))),
+  financialConditions: upperFirst(withoutArticle(scoreSourceLabel("tightness", "financialConditions"))),
+  curve: RECESSION_GAUGE_NAME,
+  marketStress: upperFirst(withoutArticle(scoreSourceLabel("riskAppetite", "marketStress"))),
+};
+
+/** Each counted input inside a sentence: "the short-term borrowing rate". */
+export const COMPOSITION_SOURCE_CLAUSES: Record<CountedCompositionSource, string> = {
+  rateLevel: "the short-term borrowing rate",
+  inversion: "the recession warning gauge below zero",
+  rateSpeed: scoreSourceLabel("tightness", "rateSpeed"),
+  financialConditions: scoreSourceLabel("tightness", "financialConditions"),
+  curve: `the ${RECESSION_GAUGE_NAME.toLowerCase()}`,
+  marketStress: scoreSourceLabel("riskAppetite", "marketStress"),
+};
+
+/**
+ * The points each counted input gave one reading's two scores, from the engine scoring
+ * it in stages: rates alone, then with the rate-speed history, then with the market
+ * reads. Null when the stages do not rebuild the scores as published. This week's bars
+ * (`buildScoreComposition`) and the month-end record's (`scoreCompositionHistory.ts`)
+ * both read it, so a month and a week are split by one piece of arithmetic.
+ */
+export const splitScoreStages = ({
+  published,
+  thresholds,
+  treasury,
+  macroSeries,
+  context,
+  evaluate,
+}: {
+  published: Pick<RegimeAssessment["scores"], "tightness" | "riskAppetite">;
+  thresholds: RegimeAssessment["thresholds"];
+  treasury: TreasuryData;
+  macroSeries: readonly MacroSeriesReading[];
+  context: RegimeEvaluationContext;
+  evaluate: Evaluate;
+}) => {
+  const ratesOnly = evaluate(treasury, thresholds).scores;
+  const withRateSpeed = evaluate(treasury, thresholds, [], null, context).scores;
+  const rebuilt = evaluate(treasury, thresholds, [...macroSeries], null, context).scores;
+  if (rebuilt.tightness !== published.tightness || rebuilt.riskAppetite !== published.riskAppetite) return null;
+
+  /* The rate ramp alone: the same scorer with a curve that is not inverted, so the inversion term reads 0. */
+  const baseRateForScore = ratesOnly.baseRateUsed === "MISSING" ? thresholds.baseRateTightness : ratesOnly.baseRate;
+  const rateLevel = computeTightnessScore(baseRateForScore, 0, thresholds.baseRateTightness);
+  const points: Record<CountedCompositionSource, number> = {
+    rateLevel,
+    inversion: ratesOnly.tightness - rateLevel,
+    rateSpeed: withRateSpeed.tightness - ratesOnly.tightness,
+    financialConditions: published.tightness - withRateSpeed.tightness,
+    curve: ratesOnly.riskAppetite,
+    marketStress: published.riskAppetite - withRateSpeed.riskAppetite,
+  };
+  return { ratesOnly, withRateSpeed, points };
+};
+
 /**
  * Both scores of a reading, split into what each input gave them, or null when
  * the engine's stages cannot rebuild the published scores from the inputs in
@@ -232,15 +296,16 @@ export const buildScoreComposition = ({
   evaluate: Evaluate;
 }): { tightness: ScoreComposition; riskAppetite: ScoreComposition } | null => {
   const { thresholds, scores: published } = assessment;
-  const context = { baseRateHistory: treasury.oneMonthHistory };
-  const ratesOnly = evaluate(treasury, thresholds).scores;
-  const withRateSpeed = evaluate(treasury, thresholds, [], null, context).scores;
-  const rebuilt = evaluate(treasury, thresholds, [...macroSeries], null, context).scores;
-  if (rebuilt.tightness !== published.tightness || rebuilt.riskAppetite !== published.riskAppetite) return null;
-
-  /* The rate ramp alone: the same scorer with a curve that is not inverted, so the inversion term reads 0. */
-  const baseRateForScore = ratesOnly.baseRateUsed === "MISSING" ? thresholds.baseRateTightness : ratesOnly.baseRate;
-  const rateLevel = computeTightnessScore(baseRateForScore, 0, thresholds.baseRateTightness);
+  const stages = splitScoreStages({
+    published,
+    thresholds,
+    treasury,
+    macroSeries,
+    context: { baseRateHistory: treasury.oneMonthHistory },
+    evaluate,
+  });
+  if (!stages) return null;
+  const { ratesOnly, withRateSpeed, points } = stages;
   const rateSources = treasurySource.url ? [{ label: treasurySource.label, url: treasurySource.url }] : [];
   const saturationRate = thresholds.baseRateTightness + TIGHTNESS_BASE_RATE_POINTS / BASE_RATE_TIGHTNESS_MULTIPLIER;
   const rateLabel = BASE_RATE_SOURCE_LABELS[ratesOnly.baseRateUsed].replace(/^The /, "");
@@ -248,9 +313,9 @@ export const buildScoreComposition = ({
   const tightnessParts = placeParts([
     {
       source: "rateLevel",
-      name: "Short-term borrowing rate",
-      clause: "the short-term borrowing rate",
-      points: rateLevel,
+      name: COMPOSITION_SOURCE_NAMES.rateLevel,
+      clause: COMPOSITION_SOURCE_CLAUSES.rateLevel,
+      points: points.rateLevel,
       reading:
         ratesOnly.baseRateUsed === "MISSING"
           ? `No short-term rate on record, so it is scored at ${thresholds.baseRateTightness}%`
@@ -261,9 +326,9 @@ export const buildScoreComposition = ({
     },
     {
       source: "inversion",
-      name: "Recession warning gauge below zero",
-      clause: "the recession warning gauge below zero",
-      points: ratesOnly.tightness - rateLevel,
+      name: COMPOSITION_SOURCE_NAMES.inversion,
+      clause: COMPOSITION_SOURCE_CLAUSES.inversion,
+      points: points.inversion,
       reading: describeCurve(ratesOnly.curveSlope),
       weight: ceilingNote(
         ratesOnly.tightness,
@@ -274,9 +339,9 @@ export const buildScoreComposition = ({
     },
     {
       source: "rateSpeed",
-      name: upperFirst(withoutArticle(scoreSourceLabel("tightness", "rateSpeed"))),
-      clause: scoreSourceLabel("tightness", "rateSpeed"),
-      points: withRateSpeed.tightness - ratesOnly.tightness,
+      name: COMPOSITION_SOURCE_NAMES.rateSpeed,
+      clause: COMPOSITION_SOURCE_CLAUSES.rateSpeed,
+      points: points.rateSpeed,
       reading:
         typeof withRateSpeed.baseRateVelocityDelta === "number"
           ? `Short-term rate ${withRateSpeed.baseRateVelocityDelta >= 0 ? "up" : "down"} ${Math.abs(withRateSpeed.baseRateVelocityDelta).toFixed(2)} points over ${BASE_RATE_VELOCITY_LOOKBACK_DAYS} days`
@@ -290,9 +355,9 @@ export const buildScoreComposition = ({
     },
     {
       source: "financialConditions",
-      name: upperFirst(withoutArticle(scoreSourceLabel("tightness", "financialConditions"))),
-      clause: scoreSourceLabel("tightness", "financialConditions"),
-      points: published.tightness - withRateSpeed.tightness,
+      name: COMPOSITION_SOURCE_NAMES.financialConditions,
+      clause: COMPOSITION_SOURCE_CLAUSES.financialConditions,
+      points: points.financialConditions,
       reading: describeMacro(macroSeries, "CHICAGO_FCI", "Chicago Fed index", formatNumber),
       weight: ceilingNote(published.tightness, `At ${adj.chicagoFciTighteningThreshold} or above it adds up to ${adj.chicagoFciTightnessCap}`),
       sources: macroSources(macroSeries, ["CHICAGO_FCI"]),
@@ -305,9 +370,9 @@ export const buildScoreComposition = ({
       source: "curve",
       /* The site's name for the 10-year rate less the 2-year (2026-11-18; "Yield curve" until
          then, the desk's name): its reading under the bar names the two rates once. */
-      name: RECESSION_GAUGE_NAME,
-      clause: `the ${RECESSION_GAUGE_NAME.toLowerCase()}`,
-      points: ratesOnly.riskAppetite,
+      name: COMPOSITION_SOURCE_NAMES.curve,
+      clause: COMPOSITION_SOURCE_CLAUSES.curve,
+      points: points.curve,
       reading: describeCurve(ratesOnly.curveSlope),
       weight: `0 with the 10-year rate ${pointsWord(Math.abs(RISK_APPETITE_MIN_SLOPE))} below the 2-year, 100 with it ${pointsWord(RISK_APPETITE_MAX_SLOPE)} above, and a straight line between`,
       sources: rateSources,
@@ -315,9 +380,9 @@ export const buildScoreComposition = ({
     },
     {
       source: "marketStress",
-      name: upperFirst(withoutArticle(scoreSourceLabel("riskAppetite", "marketStress"))),
-      clause: scoreSourceLabel("riskAppetite", "marketStress"),
-      points: published.riskAppetite - withRateSpeed.riskAppetite,
+      name: COMPOSITION_SOURCE_NAMES.marketStress,
+      clause: COMPOSITION_SOURCE_CLAUSES.marketStress,
+      points: points.marketStress,
       reading: describeMacro(macroSeries, "VIX_INDEX", "The VIX", formatNumber),
       weight: `At ${adj.vixShockThreshold} or above it subtracts up to ${adj.vixRiskAppetiteCap}; a ${adj.vixVetoMeanWindow}-reading average of ${adj.vixMarketStressVetoMean} or more caps the score at ${RISK_APPETITE_REGIME_THRESHOLD}`,
       sources: macroSources(macroSeries, ["VIX_INDEX"]),
