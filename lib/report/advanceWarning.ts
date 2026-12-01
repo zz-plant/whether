@@ -20,6 +20,11 @@ import { regimeSignalLabel } from "./signalTranslations";
  * come from `describeAdvanceWarning`, and the drawing from `buildChangeApproach`,
  * which reads the same transition the words are graded from (§XV: a graphic and its
  * caption from one source).
+ *
+ * A fourth (2026-12-01): every change on one pair of axes, lined up at the month it
+ * happened and carried six months past it (`buildChangeAlignment`), with the two
+ * sentences it bears out. It reads the same grading, so a change that is filled in the
+ * marks is filled there.
  */
 
 type Observation = {
@@ -112,6 +117,21 @@ export type ChangeApproach = {
   points: { recordDate: string; value: number; distance: number }[];
 };
 
+type ChangeLines = Pick<RegimeThresholds, "tightnessRegime" | "riskAppetiteRegime">;
+
+const lineOf = (axis: FlippedAxis, thresholds: ChangeLines) =>
+  axis === "tightness" ? thresholds.tightnessRegime : thresholds.riskAppetiteRegime;
+
+/**
+ * The score a change is drawn by. Where a change crossed both lines (none on the record
+ * has), it is the one nearer its line the month before, which is the one that could have
+ * warned.
+ */
+const crossingAxis = (before: Observation, flippedAxes: readonly FlippedAxis[], thresholds: ChangeLines): FlippedAxis | undefined =>
+  [...flippedAxes].sort(
+    (left, right) => Math.abs(before[left] - lineOf(left, thresholds)) - Math.abs(before[right] - lineOf(right, thresholds)),
+  )[0];
+
 /**
  * How the score that crossed approached its line: the six month-ends before a change
  * and the change month, as distance from the line. A change that had warning sits
@@ -131,7 +151,7 @@ export const buildChangeApproach = (
     nearBandPts,
   }: {
     monthsBefore?: number;
-    thresholds?: Pick<RegimeThresholds, "tightnessRegime" | "riskAppetiteRegime">;
+    thresholds?: ChangeLines;
     nearBandPts: number;
   },
 ): ChangeApproach | null => {
@@ -139,12 +159,9 @@ export const buildChangeApproach = (
   const index = ordered.findIndex((entry) => entry.recordDate === change.atDate);
   const before = ordered[index - 1];
   if (index < 1 || !before || change.flippedAxes.length === 0) return null;
-  const lineOf = (axis: FlippedAxis) => (axis === "tightness" ? thresholds.tightnessRegime : thresholds.riskAppetiteRegime);
-  const [axis] = [...change.flippedAxes].sort(
-    (left, right) => Math.abs(before[left] - lineOf(left)) - Math.abs(before[right] - lineOf(right)),
-  );
+  const axis = crossingAxis(before, change.flippedAxes, thresholds);
   if (!axis) return null;
-  const line = lineOf(axis);
+  const line = lineOf(axis, thresholds);
   const leftAbove = regimeSide(change.from, axis);
   return {
     axis,
@@ -177,4 +194,210 @@ export const describeChangeApproach = (approach: ChangeApproach) => {
     `${before.map((point) => signed(point.distance)).join(", ")}; at the change, ` +
     `${formatMonthYearShortFromValue(change.recordDate)}: ${signed(change.distance)}.`
   );
+};
+
+/** Month-ends drawn either side of the change month when every change shares one drawing. */
+export const CHANGE_ALIGNMENT_MONTHS_EACH_SIDE = 6;
+
+/** The drawing's scale grows in steps of this many points, so its ends are round numbers. */
+const CHANGE_ALIGNMENT_SCALE_STEP_PTS = 25;
+
+export type ChangeAlignmentTrace = {
+  atDate: string;
+  /** "Sep 2022". */
+  monthLabel: string;
+  signaled: boolean;
+  /** The month of the change in the time machine. */
+  href: string;
+  /** The mark's words, then where the score stood at the end of the drawing: "Sep 2022 · Stormy → Freezing · within 5 pts of its line 2 mo before · 6 mo later, 30 pts past its line". */
+  label: string;
+  /**
+   * Oldest first. `offset` is month-ends from the change (0 is the change month);
+   * `distance` is points from the line, positive on the side the score left, as in
+   * `ChangeApproach`. A month the record does not hold is absent, never filled in.
+   */
+  points: { offset: number; recordDate: string; distance: number }[];
+  /** True when the record ends before the drawing's last month, so the trace is still running. */
+  open: boolean;
+};
+
+type ChangeAlignmentPanel = {
+  axis: FlippedAxis;
+  /** "Risk appetite". */
+  name: string;
+  /** The score's change line, on its 0–100 scale. */
+  line: number;
+  /** Oldest change first. */
+  traces: ChangeAlignmentTrace[];
+  warned: number;
+};
+
+export type ChangeAlignment = {
+  monthsEachSide: number;
+  /** Every panel runs this many points either side of the line: the furthest reading drawn, rounded up. */
+  scalePts: number;
+  nearBandPts: number;
+  total: number;
+  /** One per score that has changed conditions, risk appetite first. */
+  panels: ChangeAlignmentPanel[];
+  /** What the drawing bears out, as the sentences beside it: which score crossed and how often with warning, then where it stood at the end. */
+  sentences: string[];
+  /** "Jan 2012 – Oct 2026". */
+  rangeLabel: string;
+};
+
+const changesWord = (count: number) => (count === 1 ? "change" : "changes");
+
+const describeEndDistance = (distance: number) =>
+  distance === 0 ? "at its line" : `${Math.abs(distance)} pts ${distance < 0 ? "past its line" : "back on the side it left"}`;
+
+/** "6 mo later, 30 pts past its line"; a trace the record cuts short says how far it runs. */
+const describeTraceEnd = (trace: Pick<ChangeAlignmentTrace, "points">) => {
+  const end = trace.points.at(-1);
+  if (!end || end.offset <= 0) return null;
+  return `${end.offset} mo later, ${describeEndDistance(end.distance)}`;
+};
+
+/**
+ * Every change on the record, lined up at the month it happened: the score that
+ * crossed, as points from its line, from six month-ends before the change to six after.
+ *
+ * The grading table draws each change's approach in its own row, which shows one change
+ * at a time and stops at the change. Laid over each other and carried on, the same
+ * readings answer two things no row does: whether the changes with warning share a
+ * shape (they sit in the band before they cross; the others arrive from far off), and
+ * whether a change sticks (where the score stands six months on). The changes are split
+ * by the score that crossed, since the two move differently: funding pressure is set by
+ * the short-term rate and moves in steps, risk appetite by the curve and drifts.
+ *
+ * Seven changes is the whole record, so nothing here is averaged: every trace is one
+ * change, named at its end. Null when the record holds no change that can be drawn.
+ */
+export const buildChangeAlignment = (
+  series: readonly Observation[],
+  {
+    monthsEachSide = CHANGE_ALIGNMENT_MONTHS_EACH_SIDE,
+    thresholds = DEFAULT_THRESHOLDS,
+  }: { monthsEachSide?: number; thresholds?: ChangeLines } = {},
+): ChangeAlignment | null => {
+  const ordered = [...series].sort((a, b) => a.recordDate.localeCompare(b.recordDate));
+  const record = buildRegimeTrackRecord(ordered);
+  const marks = new Map(buildAdvanceWarningMarks(ordered).marks.map((mark) => [mark.atDate, mark]));
+  const byAxis = new Map<FlippedAxis, ChangeAlignmentTrace[]>();
+
+  for (const change of record.transitions) {
+    const index = ordered.findIndex((entry) => entry.recordDate === change.atDate);
+    const before = ordered[index - 1];
+    const mark = marks.get(change.atDate);
+    if (index < 1 || !before || !mark) continue;
+    const axis = crossingAxis(before, change.flippedAxes, thresholds);
+    if (!axis) continue;
+    const line = lineOf(axis, thresholds);
+    const leftAbove = regimeSide(change.from, axis);
+    const first = Math.max(0, index - monthsEachSide);
+    const points = ordered.slice(first, index + monthsEachSide + 1).map((entry, at) => ({
+      offset: first + at - index,
+      recordDate: entry.recordDate,
+      distance: leftAbove ? entry[axis] - line : line - entry[axis],
+    }));
+    const end = describeTraceEnd({ points });
+    const traces = byAxis.get(axis) ?? [];
+    traces.push({
+      atDate: change.atDate,
+      monthLabel: mark.monthLabel,
+      signaled: change.signaled,
+      href: mark.href,
+      label: end ? `${mark.label} · ${end}` : mark.label,
+      points,
+      open: (points.at(-1)?.offset ?? 0) < monthsEachSide,
+    });
+    byAxis.set(axis, traces);
+  }
+
+  const axes: FlippedAxis[] = ["riskAppetite", "tightness"];
+  const panels = axes.flatMap((axis) => {
+    const traces = byAxis.get(axis);
+    return traces
+      ? [{ axis, name: regimeSignalLabel[axis], line: lineOf(axis, thresholds), traces, warned: traces.filter((trace) => trace.signaled).length }]
+      : [];
+  });
+  const traces = panels.flatMap((panel) => panel.traces);
+  const firstMonth = ordered.at(0);
+  const lastMonth = ordered.at(-1);
+  if (traces.length === 0 || !firstMonth || !lastMonth) return null;
+
+  const furthest = Math.max(...traces.flatMap((trace) => trace.points.map((point) => Math.abs(point.distance))), record.nearBandPts);
+  const scalePts = Math.ceil(furthest / CHANGE_ALIGNMENT_SCALE_STEP_PTS) * CHANGE_ALIGNMENT_SCALE_STEP_PTS;
+
+  const crossed = panels.map(
+    (panel) =>
+      `${panel.name} crossed its line in ${panel.traces.length} ${changesWord(panel.traces.length)}; ${panel.warned === 0 ? "none" : panel.warned} had advance warning.`,
+  );
+  /* Where the score stood at the drawing's last month, for the changes that have one. */
+  const settled = traces.flatMap((trace) => {
+    const end = trace.points.at(-1);
+    return end && end.offset === monthsEachSide ? [{ trace, distance: end.distance }] : [];
+  });
+  const back = settled.filter((entry) => entry.distance >= 0);
+  const span = `${monthsEachSide} ${monthsEachSide === 1 ? "month" : "months"}`;
+  const after =
+    settled.length === 0
+      ? null
+      : `${span} after a change, the score that crossed was still past its line in ${
+          back.length > 0
+            ? `${settled.length - back.length} of the ${settled.length} ${changesWord(settled.length)}`
+            : settled.length === 1
+              ? "the 1 change"
+              : `all ${settled.length} changes`
+        } with ${span} on record.${
+          back.length === 1 && back[0]
+            ? ` After the ${back[0].trace.monthLabel} change it was ${back[0].distance === 0 ? "back at its line" : "back on the side it left"}.`
+            : back.length > 1
+              ? ` After the other ${back.length} it was back at its line or on the side it left.`
+              : ""
+        }`;
+
+  return {
+    monthsEachSide,
+    scalePts,
+    nearBandPts: record.nearBandPts,
+    total: traces.length,
+    panels,
+    sentences: [crossed.join(" "), ...(after ? [after] : [])],
+    rangeLabel: `${formatMonthYearShortFromValue(firstMonth.recordDate)} – ${formatMonthYearShortFromValue(lastMonth.recordDate)}`,
+  };
+};
+
+/**
+ * Label positions that do not sit on each other: each wanted position (a share of the
+ * plot's height, 0 at the top) is kept where it is unless a neighbour is closer than
+ * `minGap`, in which case the pair is spread about its midpoint and the result is held
+ * inside 0–100. Returned in the order given.
+ */
+export const spreadLabelPositions = (wanted: readonly number[], minGap: number): number[] => {
+  const order = wanted.map((position, index) => ({ position, index })).sort((a, b) => a.position - b.position);
+  /* Clusters of labels that have to move together, each laid out about its mean. */
+  const clusters: { members: typeof order; centre: number }[] = [];
+  for (const item of order) {
+    clusters.push({ members: [item], centre: item.position });
+    for (;;) {
+      const last = clusters.at(-1);
+      const previous = clusters.at(-2);
+      if (!last || !previous) break;
+      const previousBottom = previous.centre + ((previous.members.length - 1) * minGap) / 2;
+      const lastTop = last.centre - ((last.members.length - 1) * minGap) / 2;
+      if (lastTop - previousBottom >= minGap) break;
+      const members = [...previous.members, ...last.members];
+      clusters.splice(-2, 2, { members, centre: members.reduce((sum, member) => sum + member.position, 0) / members.length });
+    }
+  }
+  const placed = wanted.map(() => 0);
+  for (const cluster of clusters) {
+    const span = (cluster.members.length - 1) * minGap;
+    const top = Math.min(Math.max(cluster.centre - span / 2, 0), Math.max(100 - span, 0));
+    cluster.members.forEach((member, at) => {
+      placed[member.index] = top + at * minGap;
+    });
+  }
+  return placed;
 };

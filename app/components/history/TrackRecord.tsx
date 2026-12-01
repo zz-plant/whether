@@ -134,9 +134,12 @@ export function TrackRecordTiles({
   aside,
   action,
   question,
+  figure,
 }: {
   record: TrackRecordModel | null;
   aside?: ReactNode;
+  /** A drawing that bears the answer out, under the facts and across the section's width: /history's changes laid over each other. */
+  figure?: ReactNode;
   /** A control for the record as a whole — /history's "Copy the record summary" — drawn beside the heading. */
   action?: ReactNode;
   /**
@@ -194,6 +197,7 @@ export function TrackRecordTiles({
 
         {aside ? <div className="min-w-0">{aside}</div> : null}
       </div>
+      {figure}
     </section>
   );
 }
