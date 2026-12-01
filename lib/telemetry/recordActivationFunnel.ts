@@ -99,6 +99,8 @@ type RecordActivationFunnelResult = {
   ok: boolean;
   wrote: boolean;
   error?: string;
+  /** Why nothing was read, on a lane that holds no read credentials: a skip, not a failure. */
+  skipped?: string;
   /** Present when a read succeeded, so a caller can log the headline without re-reading. */
   report?: ActivationFunnelReport;
 };
@@ -121,9 +123,17 @@ export const recordActivationFunnel = async (
    * Nothing is written for a read that did not happen. Overwriting last week's counts with
    * an absence would be the one failure this whole module exists to prevent: the next
    * reader would see zeros and conclude the ritual stopped.
+   *
+   * Unconfigured is a skip, as the brief screenshot's is: the read token is optional
+   * (`deploymentSecrets.ts`), and reporting its absence as a failure turned every Monday
+   * run red, held /api/health at "failing" all week and sent the owner a failure notice for
+   * a credential production was never meant to need (2026-11-16 to 2026-12-01).
    */
+  if (report.status === "unconfigured") {
+    return { ok: true, wrote: false, skipped: "no Analytics Engine read credentials", report };
+  }
   if (report.status !== "ok") {
-    return { ok: false, wrote: false, error: report.status === "unconfigured" ? "no Analytics Engine read credentials" : report.reason, report };
+    return { ok: false, wrote: false, error: report.reason, report };
   }
 
   try {

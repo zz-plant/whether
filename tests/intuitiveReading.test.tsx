@@ -7,7 +7,7 @@ import { RegimeRadar } from "../app/components/home/RegimeRadar";
 import { WhatChangedSection } from "../app/components/home/WhatChangedSection";
 import { ScoreLadder } from "../app/components/ui/scoreLadder";
 import { AreaStrip } from "../app/components/home/AreaStrip";
-import { buildAreaStrip, buildHomeAreaRows, type SignalChangeRow } from "../lib/report/home/homeSectionModel";
+import { buildAreaStrip, buildHomeAreaRows, formatAreaLineForPaste, type SignalChangeRow } from "../lib/report/home/homeSectionModel";
 import { buildCanonicalBoundedDecisionRules } from "../lib/report/boundedDecisionRules";
 import { buildActionStripItems } from "../lib/report/operatingCalls";
 import { DEFAULT_THRESHOLDS } from "../lib/regimeEngineCore";
@@ -102,19 +102,43 @@ describe("the card ties the weather word to the areas", () => {
         rule: "Before optional spend, work out how long it takes to pay back",
         pause: { ...slot(false), line: "Funding pressure > 76", value: 76, holdsAbove: true, points: 14 },
       },
+      {
+        area: "product-tempo",
+        rule: "Keep the core roadmap on schedule",
+        pause: { ...slot(false), line: "Risk appetite < 44", value: 44, holdsAbove: false, points: 0.4 },
+        pauseQualifier: "two weekly readings in a row come in weaker",
+      },
     ]);
     assert.equal(model?.cells[0]?.action, "Only replace people who leave, and hire for roles you can't deliver without");
     assert.deepEqual(model?.cells[0]?.line, {
       kind: "resume",
       label: "Restart when",
-      text: "Funding pressure < 66. the weekly reading holds or improves",
+      text: "Funding pressure < 66 and the weekly reading holds or improves",
     });
     assert.deepEqual(model?.cells[1]?.line, { kind: "pause", label: "Pause if", text: "Funding pressure > 76" });
+    /* A clear area names its nearest pause line alone; production glued the qualifier on
+       after a full stop: "Pause if Risk appetite < 44. two weekly readings in a row…". */
+    const roadmap = model?.cells.find((cell) => cell.area === "product-tempo");
+    assert.deepEqual(roadmap?.line, { kind: "pause", label: "Pause if", text: "Risk appetite < 44" });
+    for (const cell of model?.cells ?? []) {
+      assert.doesNotMatch(cell.line?.text ?? "", /\. [a-z]/, `${cell.area}: a sentence restarts in lower case`);
+    }
     const html = renderToStaticMarkup(<AreaStrip model={model!} />);
     assert.match(html, /data-area-rule[^>]*>Only replace people who leave/);
     assert.match(html, /data-area-line[^>]*>[\s\S]*?Restart when[\s\S]*?Funding pressure &lt; 66/);
     assert.match(html, /data-area-line[^>]*>[\s\S]*?Pause if[\s\S]*?Funding pressure &gt; 76/);
     assert.match(html, /View lines/);
+  });
+
+  it("pastes an area's whole rule, with the distance on the line it measures", () => {
+    const restart = { line: "Risk appetite > 54", distance: "10 pts away" };
+    assert.equal(
+      formatAreaLineForPaste(restart, "Funding pressure falls below 66 and risk appetite is above 54"),
+      "Funding pressure falls below 66 and risk appetite is above 54 (Risk appetite > 54: 10 pts away)",
+      "a two-score restart names both scores",
+    );
+    assert.equal(formatAreaLineForPaste(restart, undefined), "Risk appetite > 54 (10 pts away)");
+    assert.equal(formatAreaLineForPaste({ line: "Funding pressure > 76", distance: "" }, "Funding pressure > 76"), "Funding pressure > 76");
   });
 
   it("links each column on the card to its area's rule", () => {

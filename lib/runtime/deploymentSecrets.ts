@@ -81,7 +81,7 @@ export const DEPLOYMENT_SECRETS: readonly DeploymentSecret[] = [
   {
     name: "CLOUDFLARE_ANALYTICS_READ_TOKEN",
     requiredOn: never,
-    withoutIt: "/trust renders no Scheduled runs section.",
+    withoutIt: "/trust renders no Scheduled runs section, and the Monday reader-return record is skipped.",
   },
   {
     name: "CLOUDFLARE_BROWSER_RENDERING_TOKEN",

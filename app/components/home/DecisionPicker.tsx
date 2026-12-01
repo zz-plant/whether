@@ -14,6 +14,7 @@ import {
   HOME_SECTIONS,
   buildHomeDecisionCookie,
   describeHeldAreas,
+  formatAreaLineForPaste,
   parseHomeDecision,
   type AreaGroup,
   type HomeAreaRow,
@@ -134,8 +135,8 @@ export function DecisionPicker({
        then the lines it is bounded by. It opened on "Whether: Hiring Takeaway" and a
        "Guidance:" bullet. */
     const bullets: string[] = [];
-    if (activePause?.line) bullets.push(`• *Pause if:* ${activePause.line}${activePause.distance ? ` (${activePause.distance})` : ""}`);
-    if (activeResume?.line) bullets.push(`• *Restart when:* ${activeResume.line}${activeResume.distance ? ` (${activeResume.distance})` : ""}`);
+    if (activePause?.line) bullets.push(`• *Pause if:* ${formatAreaLineForPaste(activePause, active.pauseText)}`);
+    if (activeResume?.line) bullets.push(`• *Restart when:* ${formatAreaLineForPaste(activeResume, active.resumeText)}`);
     if (activeTransmission?.ruleOfThumb) bullets.push(`• *Rule of thumb:* ${activeTransmission.ruleOfThumb}`);
     if (activeTransmission?.startupMath) bullets.push(`• *Startup math:* ${activeTransmission.startupMath}`);
 

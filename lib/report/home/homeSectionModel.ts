@@ -1,5 +1,5 @@
 import { DECISION_CONTRACT_LABELS } from "../reportCopy";
-import { formatDecisionReversal, formatRegimeSignalValue, type RegimeSignalKey } from "../reportFormatting";
+import { formatDecisionReversal, formatDecisionThreshold, formatRegimeSignalValue, type RegimeSignalKey } from "../reportFormatting";
 import { classifyScoreBand, scoreBandScaleLabel } from "../signalTranslations";
 import { describeInputMovement } from "../inputMovement";
 import {
@@ -442,6 +442,8 @@ export type HomeAreaRow = {
   rule: string;
   /** Every required restart condition; the distance slot below selects one line for measurement. */
   resumeText?: string;
+  /** Every pause condition, the rule's own sentence, for a paste: the pause slot measures only the nearest line. */
+  pauseText?: string;
   pause?: HomeAreaLineSlot;
   resume?: HomeAreaLineSlot;
   /**
@@ -743,6 +745,16 @@ const describeSharedRestart = (rows: readonly Pick<HomeAreaRow, "pause" | "resum
   return `No restart until ${phrase}${band ? `, ${band}` : ""}.`;
 };
 
+/**
+ * One side of an area's rule for a paste: the rule's own sentence, with the distance on the
+ * line it measures. The slot names one line, and Hiring's restart needs two scores, so
+ * "Restart when: Risk appetite > 54 (10 pts away)" read as the whole condition (to 2026-12-01).
+ */
+export const formatAreaLineForPaste = (slot: Pick<HomeAreaLineSlot, "line" | "distance">, complete: string | undefined): string =>
+  complete && complete !== slot.line
+    ? `${complete}${slot.distance ? ` (${slot.line}: ${slot.distance})` : ""}`
+    : `${slot.line}${slot.distance ? ` (${slot.distance})` : ""}`;
+
 const AREA_STRIP_STATE_LABEL: Record<LineState, string> = {
   crossed: "On hold",
   near: "Close to pausing",
@@ -768,7 +780,13 @@ export const buildAreaStrip = (
        row above and the card below cannot state two different conditions. */
     const held = Boolean(row.pause?.met);
     const slot = held && row.resume ? row.resume : row.pause;
-    const qualifier = held && row.resume ? row.resumeQualifier : row.pauseQualifier;
+    /* A pause fires on any one of its conditions, so the row names the nearest line, as the
+       rows of two-line pauses always have; the qualifier ("two weekly readings in a row come
+       in weaker") is another way it fires, printed in the area's detail, the chart's note and
+       the pastes. A restart needs every condition, so its qualifier stays, joined as the rule
+       joins it. Glued on after a full stop, the pause read "Pause if Risk appetite < 44. two
+       weekly readings in a row come in weaker" (to 2026-12-01). */
+    const qualifier = held && row.resume ? row.resumeQualifier : undefined;
     const completeText = held && row.resume ? row.resumeText : undefined;
     const line: NonNullable<AreaStripModel["cells"][number]["line"]> | undefined = slot?.line
       ? {
@@ -777,7 +795,7 @@ export const buildAreaStrip = (
             held && row.resume
               ? DECISION_CONTRACT_LABELS.reversal.resumeWhen
               : DECISION_CONTRACT_LABELS.threshold.pauseIf,
-          text: completeText ?? (qualifier ? `${slot.line}. ${qualifier}` : slot.line),
+          text: completeText ?? (qualifier ? `${slot.line} and ${qualifier}` : slot.line),
         }
       : undefined;
     return [
@@ -905,6 +923,7 @@ export const buildHomeAreaRows = ({
         area,
         rule: item.areaActionNow,
         resumeText: formatDecisionReversal(item.reversalCondition),
+        pauseText: formatDecisionThreshold(item.triggerThreshold),
         pause: lineSlot(
           item.pauseConditions?.length ? selectPauseCondition(item.pauseConditions, scores) : item.nearestPause,
           "pause",
@@ -926,6 +945,7 @@ export const buildHomeAreaRows = ({
     area: rule.area,
     rule: rule.doNow[0] ?? rule.recommendation,
     resumeText: formatStandingRuleTriplet(rule).reverse,
+    pauseText: formatStandingRuleTriplet(rule).threshold,
     pause: lineSlot(selectPauseCondition(rule.pause.conditions, scores), "pause"),
     resume: lineSlot(resumeLineToShow(distancesFor(rule.resume.conditions, scores)), "resume"),
     ...changedFor(rule.area),
