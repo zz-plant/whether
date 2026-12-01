@@ -37,6 +37,11 @@ import {
 } from "../../lib/report/scoringBasis";
 import type { ScoreComposition } from "../../lib/report/scoreComposition";
 import { ScoreCompositionFigure } from "./scoreCompositionFigure";
+import { ScoreCompositionHistoryFigure } from "./scoreCompositionHistoryFigure";
+import type { ScoreCompositionHistory } from "../../lib/report/scoreCompositionHistory";
+
+/** The fold over the month-by-month split: `?split-record=1` opens it. */
+export const COMPOSITION_HISTORY_QUERY_KEY = "split-record";
 import type { RateDial } from "../../lib/report/rateScenario";
 
 /** "How hard…" to "how hard…", for a definition that follows its term mid-sentence. */
@@ -223,6 +228,8 @@ export function FormulaReference({
   rateDial = null,
   plainLanguageFolded = false,
   plainLanguageOpen = false,
+  compositionHistory = null,
+  compositionHistoryOpen = false,
   question = SCORES_QUESTION,
 }: {
   /** The heading's question and the sentence that answers it, the words the page's markup carries. */
@@ -233,6 +240,10 @@ export function FormulaReference({
   composition?: { tightness: ScoreComposition; riskAppetite: ScoreComposition } | null;
   /** Funding pressure at other short rates, for the control on its bar (`buildRateDial`), with the rate the URL names. */
   rateDial?: (RateDial & { initialRate?: number }) | null;
+  /** The month-end record split the same way (`buildScoreCompositionHistory`); null when there is no record to split. */
+  compositionHistory?: ScoreCompositionHistory | null;
+  /** The server-resolved open state for its fold (`?split-record=1`). */
+  compositionHistoryOpen?: boolean;
   /** Fold the plain-language derivation behind `?derivation` on a stable week (the page decides; see the call site). */
   plainLanguageFolded?: boolean;
   /** The server-resolved open state for that fold (`?derivation=1`). */
@@ -324,6 +335,23 @@ export function FormulaReference({
           checks, drawn beside the sentence that states it. The method behind
           each part stays in the folds below. */}
       {composition ? <ScoreCompositionFigure composition={composition} rateDial={rateDial} /> : null}
+
+      {/* Whether this week's split is how the scores are usually made: the same split at
+          every month-end. Evidence for the bars above, so it folds (§XII), and its state
+          is the URL's: a link to it opens on the drawing. */}
+      {compositionHistory ? (
+        <UrlDetails
+          queryKey={COMPOSITION_HISTORY_QUERY_KEY}
+          initialOpen={compositionHistoryOpen}
+          className="weather-auto-chevron group mb-3"
+          summaryClassName="flex min-h-11 cursor-pointer list-none items-center gap-2 text-sm font-semibold text-sky-200 hover:text-slate-100"
+          summary={`The same split at every month-end, ${compositionHistory.rangeLabel}`}
+        >
+          <div className="mt-4">
+            <ScoreCompositionHistoryFigure history={compositionHistory} />
+          </div>
+        </UrlDetails>
+      ) : null}
 
       {/* A reader who does not already know what a Treasury series or a credit
           spread is cannot start at the formulas. This tier says what the score

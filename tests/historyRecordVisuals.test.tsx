@@ -6,9 +6,11 @@ import { buildRecordCalendar, describeMonthReading } from "../lib/report/recordC
 import {
   CHANGE_APPROACH_SCALE_PTS,
   buildAdvanceWarningMarks,
+  buildChangeAlignment,
   buildChangeApproach,
   describeAdvanceWarning,
   describeChangeApproach,
+  spreadLabelPositions,
 } from "../lib/report/advanceWarning";
 import { buildLatitudeChart } from "../lib/report/latitudeChart";
 import { buildTrackRecord } from "../lib/report/trackRecord";
@@ -16,14 +18,16 @@ import { describeLatitudeAgainstConditions, latitudeConditionLine } from "../lib
 import { buildRegimeTrackRecord } from "../lib/summary/regimeTrackRecord";
 import { getTimeMachineRegimeSeries, type TimeMachineRegimeEntry } from "../lib/timeMachine/timeMachineCache";
 import { REGIME_LABELS, isRegimeKey } from "../lib/regimePresentation";
+import { ChangeAlignmentFigure } from "../app/components/history/changeAlignment";
 import { ConditionsByYear } from "../app/components/history/conditionsByYear";
 import { ConfidenceRecordSummary } from "../app/components/history/confidenceRecord";
 import { TrackRecordSection } from "../app/components/history/TrackRecordSection";
 import { TrackRecordTable } from "../app/components/history/TrackRecord";
 
 /*
- * /history's four record drawings (2026-11-18): the month grid, the advance-warning
- * marks, the approach drawings beside the grading table, and the room-to-move chart.
+ * /history's record drawings (2026-11-18): the month grid, the advance-warning
+ * marks, the approach drawings beside the grading table, and the room-to-move chart;
+ * and, since 2026-12-01, every change laid over the others at the month it happened.
  * Each is held to the words beside it: the same model, the same counts, the same links.
  * Observations are handwritten where a number is checked, so every expected value is
  * checkable by eye; the bundled record is used where the page's own agreement is.
@@ -205,6 +209,102 @@ describe("each graded change draws how its score came to the line", () => {
     for (const change of graded.transitions) {
       assert.ok(textOf(rows).includes(describeAdvanceWarning(change, graded.nearBandPts, shock.get(change.atDate) === true)));
     }
+  });
+});
+
+describe("every change shares one drawing, lined up at the month it happened", () => {
+  /* Funding pressure walks to its line at 70 and over it; then risk appetite drops through 50 in one month. */
+  const walk = [
+    entry("2025-01-31", "EXPANSION", 40, 60),
+    entry("2025-02-28", "EXPANSION", 68, 60),
+    entry("2025-03-31", "DEFENSIVE", 80, 60),
+    entry("2025-04-30", "DEFENSIVE", 85, 62),
+    entry("2025-05-30", "DEFENSIVE", 90, 70),
+    entry("2025-06-30", "SCARCITY", 90, 30),
+    entry("2025-07-31", "SCARCITY", 90, 28),
+  ];
+
+  it("places each month by its distance from the change, the side the score left up", () => {
+    const alignment = buildChangeAlignment(walk, { monthsEachSide: 2 });
+    assert.ok(alignment);
+    assert.deepEqual(alignment.panels.map((panel) => [panel.axis, panel.line, panel.traces.length, panel.warned]), [
+      ["riskAppetite", 50, 1, 0],
+      ["tightness", 70, 1, 1],
+    ]);
+    const [appetite, pressure] = alignment.panels.map((panel) => panel.traces[0]);
+    assert.deepEqual(pressure?.points.map((point) => [point.offset, point.distance]), [[-2, 30], [-1, 2], [0, -10], [1, -15], [2, -20]]);
+    assert.equal(pressure?.open, false);
+    assert.deepEqual(appetite?.points.map((point) => [point.offset, point.distance]), [[-2, 12], [-1, 20], [0, -20], [1, -22]]);
+    assert.equal(appetite?.open, true, "the record ends a month after it, so it is still running");
+    assert.equal(alignment.scalePts, 50, "the furthest reading drawn is 30, and the scale ends on the next 25");
+  });
+
+  it("says what the drawing bears out, from the same traces", () => {
+    const alignment = buildChangeAlignment(walk, { monthsEachSide: 2 });
+    assert.deepEqual(alignment?.sentences, [
+      "Risk appetite crossed its line in 1 change; none had advance warning. Funding pressure crossed its line in 1 change; 1 had advance warning.",
+      "2 months after a change, the score that crossed was still past its line in the 1 change with 2 months on record.",
+    ]);
+    assert.equal(alignment?.panels[1]?.traces[0]?.label, "Mar 2025 · Sunny → Cloudy · within 5 pts of its line 1 mo before · 2 mo later, 20 pts past its line");
+  });
+
+  it("names a change whose score came back, and counts only changes the record has followed the whole way", () => {
+    const back = [
+      entry("2025-01-31", "EXPANSION", 40, 53),
+      entry("2025-02-28", "VOLATILE", 40, 44),
+      entry("2025-03-31", "VOLATILE", 40, 50),
+    ];
+    assert.equal(
+      buildChangeAlignment(back, { monthsEachSide: 1 })?.sentences[1],
+      "1 month after a change, the score that crossed was still past its line in 0 of the 1 change with 1 month on record. After the Feb 2025 change it was back at its line.",
+    );
+    assert.equal(buildChangeAlignment(back, { monthsEachSide: 6 })?.sentences.length, 1, "no change has six months after it, so nothing is said of where they ended");
+  });
+
+  it("is null for a record with no change", () => {
+    assert.equal(buildChangeAlignment(walk.slice(0, 2)), null);
+  });
+
+  it("agrees with the marks on the bundled record: the same changes, the same warned count", () => {
+    const alignment = buildChangeAlignment(record);
+    const marks = buildAdvanceWarningMarks(record);
+    assert.ok(alignment);
+    assert.equal(alignment.total, marks.total);
+    assert.equal(alignment.panels.reduce((sum, panel) => sum + panel.warned, 0), marks.warned);
+    const traces = alignment.panels.flatMap((panel) => panel.traces);
+    assert.deepEqual(traces.map((trace) => trace.atDate).sort(), marks.marks.map((mark) => mark.atDate).sort());
+    for (const trace of traces) {
+      const mark = marks.marks.find((candidate) => candidate.atDate === trace.atDate);
+      assert.equal(trace.signaled, mark?.signaled);
+      assert.ok(trace.label.startsWith(mark?.label ?? "missing"), "a trace is named with its mark's words");
+      assert.equal(trace.points.find((point) => point.offset === 0)?.recordDate, trace.atDate);
+      for (const point of trace.points) assert.ok(Math.abs(point.distance) <= alignment.scalePts, "no reading leaves the drawing");
+    }
+  });
+
+  it("draws a trace and a named end for every change, a diamond filled where it had warning", () => {
+    const alignment = buildChangeAlignment(record);
+    assert.ok(alignment);
+    const html = renderToStaticMarkup(<ChangeAlignmentFigure alignment={alignment} />);
+    assert.equal((html.match(/data-change-trace="/g) ?? []).length, alignment.total);
+    assert.equal((html.match(/data-change-trace-end="/g) ?? []).length, alignment.total);
+    const ends = html.split("data-change-trace-end=").slice(1);
+    const filled = ends.filter((end) => /rotate-45[^"]*bg-current/.test(end.slice(0, end.indexOf("</span></span></span>")))).length;
+    assert.equal(filled, buildAdvanceWarningMarks(record).warned);
+    assert.equal((html.match(/data-change-alignment-panel="/g) ?? []).length, alignment.panels.length);
+    const text = textOf(html);
+    assert.match(text, new RegExp(`The shaded band is within ${alignment.nearBandPts} pts of the line`), "the band is stated");
+    assert.ok(text.includes(`+${alignment.scalePts}`) && text.includes(`−${alignment.scalePts}`), "the scale's ends are printed");
+    for (const trace of alignment.panels.flatMap((panel) => panel.traces)) assert.ok(text.includes(trace.label), "each trace is read out");
+  });
+
+  it("keeps end labels apart without reordering them or leaving the plot", () => {
+    assert.deepEqual(spreadLabelPositions([10, 50, 90], 9), [10, 50, 90], "labels with room stay where they are");
+    const crowded = spreadLabelPositions([70, 73, 78], 9);
+    assert.deepEqual(crowded.map((value, index) => (index === 0 ? 9 : Math.round((value - (crowded[index - 1] ?? 0)) * 100) / 100)), [9, 9, 9]);
+    assert.ok(Math.abs(crowded.reduce((sum, value) => sum + value, 0) / 3 - (70 + 73 + 78) / 3) < 1e-9, "a crowd spreads about its own middle");
+    assert.deepEqual(spreadLabelPositions([99, 98], 9), [100, 91], "given order is kept, and the edge holds");
+    assert.deepEqual(spreadLabelPositions([1, 2, 3], 9), [0, 9, 18]);
   });
 });
 

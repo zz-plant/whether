@@ -25,15 +25,33 @@ type LatitudePoint = {
   readout: string;
 };
 
-export type LatitudeChart = {
+/** What a drawing of the month-end record carries under its plot: the conditions strip and the years. */
+export type MonthAxis = {
+  /** Consecutive months under one condition, for the strip beneath the plot. */
+  runs: { regime: RegimeKey; start: number; length: number }[];
+  /** Where each year's first month-end sits, for the time axis. */
+  years: { year: number; index: number }[];
+};
+
+/** The strip and the years for a run of month-ends, oldest first. */
+export const buildMonthAxis = (months: readonly { recordDate: string; regime: RegimeKey }[]): MonthAxis => {
+  const runs: MonthAxis["runs"] = [];
+  const years: MonthAxis["years"] = [];
+  months.forEach((month, index) => {
+    const run = runs.at(-1);
+    if (run && run.regime === month.regime) run.length += 1;
+    else runs.push({ regime: month.regime, start: index, length: 1 });
+    const year = Number(month.recordDate.slice(0, 4));
+    if (years.at(-1)?.year !== year) years.push({ year, index });
+  });
+  return { runs, years };
+};
+
+export type LatitudeChart = MonthAxis & {
   /** Oldest first. */
   points: LatitudePoint[];
   /** The value the paragraph names: Sunny's quadrant never reads below it, Freezing's never above. */
   line: number;
-  /** Consecutive months under one condition, for the strip beneath the line. */
-  runs: { regime: RegimeKey; start: number; length: number }[];
-  /** Where each year's first month-end sits, for the time axis. */
-  years: { year: number; index: number }[];
   /** "Jan 2012 – Oct 2026". */
   rangeLabel: string;
 };
@@ -55,21 +73,10 @@ export const buildLatitudeChart = (rows: readonly Pick<TrackRecordRow, "recordDa
     };
   });
 
-  const runs: LatitudeChart["runs"] = [];
-  const years: LatitudeChart["years"] = [];
-  points.forEach((point, index) => {
-    const run = runs.at(-1);
-    if (run && run.regime === point.regime) run.length += 1;
-    else runs.push({ regime: point.regime, start: index, length: 1 });
-    const year = Number(point.recordDate.slice(0, 4));
-    if (years.at(-1)?.year !== year) years.push({ year, index });
-  });
-
   return {
     points,
     line: latitudeConditionLine(),
-    runs,
-    years,
+    ...buildMonthAxis(points),
     rangeLabel: `${formatMonthYearShortFromValue(first.recordDate)} – ${formatMonthYearShortFromValue(latest.recordDate)}`,
   };
 };

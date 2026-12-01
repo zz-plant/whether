@@ -28,7 +28,8 @@ import { AdviceStudyTeaser } from "../components/history/AdviceStudyTeaser";
 import { CALIBRATION_STUDY_ANCHOR, CalibrationStudy } from "../components/history/calibrationStudy";
 import { buildRecentRecordQuestion, describeTrackRecordAnswer } from "../components/history/historyQuestions";
 import { BriefWeekTime, BriefRunLabel } from "../components/history/briefWeekTime";
-import { buildAdvanceWarningMarks } from "../../lib/report/advanceWarning";
+import { buildAdvanceWarningMarks, buildChangeAlignment } from "../../lib/report/advanceWarning";
+import { ChangeAlignmentFigure } from "../components/history/changeAlignment";
 import { HistoryExplorer } from "./historyExplorer";
 import type { Metadata } from "next";
 import { buildPageMetadata } from "../../lib/seo";
@@ -106,6 +107,8 @@ export default async function HistoryPage({
   /* The two questions the record's sections ask, with the answers they print first: built once,
      for the headings, the marks and the markup. */
   const advanceWarnings = buildAdvanceWarningMarks(fullSeries);
+  /* The same changes on one pair of axes, with the sentences that drawing bears out. */
+  const changeAlignment = buildChangeAlignment(fullSeries);
   const recordQuestion = trackRecord ? describeTrackRecordAnswer(advanceWarnings, fullSeries[0]?.recordDate) : null;
   const recentQuestion = buildRecentRecordQuestion(statsSeries);
   const phaseSpan = resolvePhaseSpan(resolvedSearchParams?.span);
@@ -359,6 +362,19 @@ export default async function HistoryPage({
           record={trackRecord}
           question={recordQuestion ?? undefined}
           action={trackRecord ? <ExportBoardAnnexButton record={trackRecord} /> : null}
+          figure={
+            changeAlignment ? (
+              <div className="space-y-3 border-t border-[color:var(--border-subtle)] pt-4" data-change-alignment-block>
+                <h3 className="type-eyebrow">Each change, {changeAlignment.monthsEachSide} months either side</h3>
+                {changeAlignment.sentences.map((sentence) => (
+                  <p key={sentence} className="max-w-prose text-sm text-slate-200">
+                    {sentence}
+                  </p>
+                ))}
+                <ChangeAlignmentFigure alignment={changeAlignment} />
+              </div>
+            ) : null
+          }
           aside={
             <div className="space-y-3">
               {/* Named for what the summary counts (2026-11-10). It carried the margin

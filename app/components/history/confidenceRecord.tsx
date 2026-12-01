@@ -143,7 +143,7 @@ const BaseRateSentence = ({ totals, baseRate }: Pick<NonNullable<ReturnType<type
    diamond is the caveat mark the "How the record held up" table sets beside "none"
    (`weather-caveat-mark`), so "no warning" is drawn one way on the page. Drawn in CSS:
    the text face has no ◆ or ◇ (ui-ux-standards §XXII). */
-const WarningDiamond = ({ warned, className = "" }: { warned: boolean; className?: string }) => (
+export const WarningDiamond = ({ warned, className = "" }: { warned: boolean; className?: string }) => (
   <span
     aria-hidden="true"
     className={["inline-block size-2.5 shrink-0 rotate-45 border-[1.5px] border-current", warned ? "bg-current" : "", className].filter(Boolean).join(" ")}

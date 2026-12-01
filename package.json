@@ -82,6 +82,7 @@
     "telemetry:dead-clicks": "bun run scripts/dead-click-report.ts",
     "telemetry:agent-tools": "bun run scripts/agent-tool-report.ts",
     "telemetry:first-acts": "bun run scripts/first-act-report.ts",
+    "telemetry:traffic": "bun run scripts/traffic-grid.ts",
     "audit:jev-copy": "bun run scripts/jev-copy-audit.ts",
     "audit:near-duplicates": "bun run scripts/near-duplicates.ts",
     "evidence:retrieve": "bun scripts/retrieve-evidence.ts",

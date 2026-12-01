@@ -7,7 +7,8 @@ import { isDisclosureOpenInParams } from "../components/ui/disclosureUrlState";
 import { ReportShell } from "../components/reportShell";
 import { PRIMARY_AUDIENCE_SUMMARY } from "../../lib/report/reportCopy";
 import { ReportSection } from "../components/reportSection";
-import { FormulaReference } from "./formulaReference";
+import { COMPOSITION_HISTORY_QUERY_KEY, FormulaReference } from "./formulaReference";
+import { buildScoreCompositionHistory } from "../../lib/report/scoreCompositionHistory";
 import { RunHistorySection } from "./runHistorySection";
 import { SourceBoard } from "./sourceBoard";
 import { ReaderReturnsSection } from "./readerReturnsSection";
@@ -185,6 +186,8 @@ export default async function MethodPage({
           rateDial={rateDial ? { ...rateDial, initialRate: parseRateParam(resolvedSearchParams?.[RATE_PARAM]) } : null}
           plainLanguageFolded={!isFallback && warnings.length === 0}
           plainLanguageOpen={isDisclosureOpenInParams(resolvedSearchParams, "derivation")}
+          compositionHistory={buildScoreCompositionHistory()}
+          compositionHistoryOpen={isDisclosureOpenInParams(resolvedSearchParams, COMPOSITION_HISTORY_QUERY_KEY)}
         />
       </div>
 
