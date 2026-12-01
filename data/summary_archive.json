@@ -79876,5 +79876,350 @@
       "copy": "Weekly action summary — Nov 6, 2026\nCloudy: Money is expensive and investors are picky. Run lean. The priority this week is to prioritize retention, tighten costs, and ship only revenue or reliability work. The scores are clear of a change. Conditions change if: Risk appetite is at or below 50, or funding pressure falls 20 pts from 90 to 70 or below. Risk appetite is 46 now. A score is close to changing conditions, so check again before expanding any commitment.\n\n---\nWHETHER · Weekly operating guidance\n\nUpdated Nov 6, 2026\n\n---\n\nMARKET CLIMATE\n\nCloudy: Money is available but pricey.\n\nCapital is expensive, but risk appetite is selective rather than frozen.\nExpect tighter ROI gates and a focus on efficiency over growth-at-any-price.\n\n\nContextual, not moral: this is what the environment is rewarding right now.\n\n\n---\n\nRECOMMENDED MOVES FOR PRODUCT TEAMS (NOW)\n\n• Run a tighter portfolio with fewer bets and explicit payback\n• Put retention and margin ahead of net-new expansion\n• Release in stages with quarterly continuation checkpoints\n\n\n---\n\nEXECUTION PRIORITIES THAT TRAVEL WELL\n\n• Retention, expansion, and pricing optimization\n• Operational efficiency and cost-to-serve reductions\n• Revenue protection features with fast payback\n\n\n---\n\nWATCHOUTS THAT BREAK EXECUTION\n\n• Running low-leverage experiments without clear monetization\n• Growing headcount before unit economics are proven\n• Pushing aggressive expansions that dilute focus\n\n\n---\n\nPLANNING LANGUAGE TO USE\n\n> “Commit to efficiency-first bets that improve retention and margins, and enforce explicit payback gates on every expansion proposal.”\n\n\n\n---\n\nEXECUTION CONSTRAINTS\n\n• Work on margins and keeping customers.\n• Cut experiments that won't move much.\n• Close deals faster.\n\n\n---\n\nROOM BEFORE A CHANGE\n\nRoom before a change: plenty\nUncertainty: this is an interpretive read, not a forecast. Check the assumptions against your own numbers before you act on it.\n\n\n---\n\nDATA PROVENANCE & QUALITY\n\nSource: US Treasury Daily Treasury Yield Curve Rates (via FRED) (https://fred.stlouisfed.org/series/DGS10)\nTimestamp: Nov 10, 2026 at 1:53 AM\nData age: 0h.\n\nSource: US Treasury Daily Treasury Yield Curve Rates (via FRED) (https://fred.stlouisfed.org/series/DGS10) · Nov 10, 2026 at 1:53 AM · Room before a change: plenty"
     },
     "engineVersion": "engine-2026-10-21"
+  },
+  {
+    "cadence": "weekly",
+    "year": 2026,
+    "week": 46,
+    "asOf": "2026-11-13",
+    "record_date": "2026-11-13",
+    "summary": {
+      "title": "Weekly action summary — Nov 13, 2026",
+      "summary": "Cloudy: Money is expensive and investors are picky. Run lean. The priority this week is to prioritize retention, tighten costs, and ship only revenue or reliability work. A score is close to a change. Conditions change if: Funding pressure falls 20 pts from 90 to 70 or below, or risk appetite falls 1 pt from 51 to 50 or below. A score is close to changing conditions, so check again before expanding any commitment.",
+      "regime": "DEFENSIVE",
+      "regimeLabel": "Cloudy",
+      "guidance": "prioritize retention, tighten costs, and ship only revenue or reliability work",
+      "confidence": "LOW",
+      "transitionWatch": true,
+      "intensity": "MILD",
+      "constraints": [
+        "Work on margins and keeping customers.",
+        "Cut experiments that won't move much.",
+        "Close deals faster."
+      ],
+      "recordDateLabel": "Nov 13, 2026",
+      "provenance": {
+        "sourceLabel": "US Treasury Daily Treasury Yield Curve Rates (via FRED)",
+        "sourceUrl": "https://fred.stlouisfed.org/series/DGS10",
+        "timestampLabel": "Dec 1, 2026 at 8:26 PM",
+        "ageLabel": "0h.",
+        "statusLabel": "Historical (simulated)"
+      },
+      "inputs": [
+        {
+          "id": "base-rate",
+          "label": "The 1-month Treasury bill (1M)",
+          "value": 4.1,
+          "unit": "%",
+          "sourceLabel": "US Treasury Daily Treasury Yield Curve Rates (via FRED)",
+          "sourceUrl": "https://fred.stlouisfed.org/series/DGS1MO",
+          "recordDate": "2026-11-13",
+          "fetchedAt": "2026-12-01T20:26:58.316Z",
+          "notes": "Used as the cost-of-money anchor for tightness scoring."
+        },
+        {
+          "id": "two-year",
+          "label": "US Treasury 2Y",
+          "value": 4.88,
+          "unit": "%",
+          "sourceLabel": "US Treasury Daily Treasury Yield Curve Rates (via FRED)",
+          "sourceUrl": "https://fred.stlouisfed.org/series/DGS2",
+          "recordDate": "2026-11-13",
+          "fetchedAt": "2026-12-01T20:26:58.316Z"
+        },
+        {
+          "id": "ten-year",
+          "label": "US Treasury 10Y",
+          "value": 5.15,
+          "unit": "%",
+          "sourceLabel": "US Treasury Daily Treasury Yield Curve Rates (via FRED)",
+          "sourceUrl": "https://fred.stlouisfed.org/series/DGS10",
+          "recordDate": "2026-11-13",
+          "fetchedAt": "2026-12-01T20:26:58.316Z"
+        },
+        {
+          "id": "curve-slope",
+          "label": "Yield curve slope (10Y - 2Y)",
+          "value": 0.27000000000000046,
+          "unit": "%",
+          "sourceLabel": "US Treasury Daily Treasury Yield Curve Rates (via FRED)",
+          "sourceUrl": "https://fred.stlouisfed.org/series/DGS10",
+          "recordDate": "2026-11-13",
+          "fetchedAt": "2026-12-01T20:26:58.316Z",
+          "derivedFrom": "US Treasury 10Y and 2Y yields",
+          "notes": "Derived metric used to score risk appetite."
+        }
+      ],
+      "structured": {
+        "climate": {
+          "label": "Cloudy: Money is available but pricey.",
+          "summary": [
+            "Capital is expensive, but risk appetite is selective rather than frozen.",
+            "Expect tighter ROI gates and a focus on efficiency over growth-at-any-price."
+          ]
+        },
+        "recommendedMoves": [
+          "Run a tighter portfolio with fewer bets and explicit payback",
+          "Put retention and margin ahead of net-new expansion",
+          "Release in stages with quarterly continuation checkpoints"
+        ],
+        "executionPriorities": [
+          "Retention, expansion, and pricing optimization",
+          "Operational efficiency and cost-to-serve reductions",
+          "Revenue protection features with fast payback"
+        ],
+        "watchouts": [
+          "Running low-leverage experiments without clear monetization",
+          "Growing headcount before unit economics are proven",
+          "Pushing aggressive expansions that dilute focus"
+        ],
+        "planningLanguage": "“Commit to efficiency-first bets that improve retention and margins, and enforce explicit payback gates on every expansion proposal.”",
+        "executionConstraints": [
+          "Work on margins and keeping customers.",
+          "Cut experiments that won't move much.",
+          "Close deals faster."
+        ],
+        "governanceParameters": {
+          "hiringThreshold": "HIGH",
+          "paybackWindowTolerance": "STANDARD",
+          "rollbackRequirement": "EXPLICIT_KILL_CRITERIA",
+          "approvalVelocity": "BALANCED",
+          "expansionScope": "BALANCED",
+          "experimentationTolerance": "MEDIUM"
+        }
+      },
+      "copy": "Weekly action summary — Nov 13, 2026\nCloudy: Money is expensive and investors are picky. Run lean. The priority this week is to prioritize retention, tighten costs, and ship only revenue or reliability work. A score is close to a change. Conditions change if: Funding pressure falls 20 pts from 90 to 70 or below, or risk appetite falls 1 pt from 51 to 50 or below. A score is close to changing conditions, so check again before expanding any commitment.\n\n---\nWHETHER · Weekly operating guidance\n\nUpdated Nov 13, 2026\n\n---\n\nMARKET CLIMATE\n\nCloudy: Money is available but pricey.\n\nCapital is expensive, but risk appetite is selective rather than frozen.\nExpect tighter ROI gates and a focus on efficiency over growth-at-any-price.\n\n\nContextual, not moral: this is what the environment is rewarding right now.\n\n\n---\n\nRECOMMENDED MOVES FOR PRODUCT TEAMS (NOW)\n\n• Run a tighter portfolio with fewer bets and explicit payback\n• Put retention and margin ahead of net-new expansion\n• Release in stages with quarterly continuation checkpoints\n\n\n---\n\nEXECUTION PRIORITIES THAT TRAVEL WELL\n\n• Retention, expansion, and pricing optimization\n• Operational efficiency and cost-to-serve reductions\n• Revenue protection features with fast payback\n\n\n---\n\nWATCHOUTS THAT BREAK EXECUTION\n\n• Running low-leverage experiments without clear monetization\n• Growing headcount before unit economics are proven\n• Pushing aggressive expansions that dilute focus\n\n\n---\n\nPLANNING LANGUAGE TO USE\n\n> “Commit to efficiency-first bets that improve retention and margins, and enforce explicit payback gates on every expansion proposal.”\n\n\n\n---\n\nEXECUTION CONSTRAINTS\n\n• Work on margins and keeping customers.\n• Cut experiments that won't move much.\n• Close deals faster.\n\n\n---\n\nROOM BEFORE A CHANGE\n\nRoom before a change: little\nUncertainty: this is an interpretive read, not a forecast. Check the assumptions against your own numbers before you act on it.\n\n\n---\n\nDATA PROVENANCE & QUALITY\n\nSource: US Treasury Daily Treasury Yield Curve Rates (via FRED) (https://fred.stlouisfed.org/series/DGS10)\nTimestamp: Dec 1, 2026 at 8:26 PM\nData age: 0h.\n\nSource: US Treasury Daily Treasury Yield Curve Rates (via FRED) (https://fred.stlouisfed.org/series/DGS10) · Dec 1, 2026 at 8:26 PM · Room before a change: little"
+    },
+    "engineVersion": "engine-2026-10-21"
+  },
+  {
+    "cadence": "weekly",
+    "year": 2026,
+    "week": 47,
+    "asOf": "2026-11-20",
+    "record_date": "2026-11-20",
+    "summary": {
+      "title": "Weekly action summary — Nov 20, 2026",
+      "summary": "Freezing: Money is expensive and lenders are pulling back. Survive first, grow later. The priority this week is to freeze discretionary scope, protect runway, and require proof before new bets. The scores are clear of a change. Conditions change if: Funding pressure falls 20 pts from 90 to 70 or below, or risk appetite rises 18 pts from 32 to clear 50.",
+      "regime": "SCARCITY",
+      "regimeLabel": "Freezing",
+      "guidance": "freeze discretionary scope, protect runway, and require proof before new bets",
+      "confidence": "HIGH",
+      "transitionWatch": false,
+      "intensity": "STANDARD",
+      "constraints": [
+        "Only spend on things that pay back fast, and hold on to cash.",
+        "Put off speculative hires and big rewrites.",
+        "Only back roadmap bets with clear revenue behind them."
+      ],
+      "recordDateLabel": "Nov 20, 2026",
+      "provenance": {
+        "sourceLabel": "US Treasury Daily Treasury Yield Curve Rates (via FRED)",
+        "sourceUrl": "https://fred.stlouisfed.org/series/DGS10",
+        "timestampLabel": "Dec 1, 2026 at 8:26 PM",
+        "ageLabel": "0h.",
+        "statusLabel": "Historical (simulated)"
+      },
+      "inputs": [
+        {
+          "id": "base-rate",
+          "label": "The 1-month Treasury bill (1M)",
+          "value": 4.19,
+          "unit": "%",
+          "sourceLabel": "US Treasury Daily Treasury Yield Curve Rates (via FRED)",
+          "sourceUrl": "https://fred.stlouisfed.org/series/DGS1MO",
+          "recordDate": "2026-11-20",
+          "fetchedAt": "2026-12-01T20:26:58.316Z",
+          "notes": "Used as the cost-of-money anchor for tightness scoring."
+        },
+        {
+          "id": "two-year",
+          "label": "US Treasury 2Y",
+          "value": 4.63,
+          "unit": "%",
+          "sourceLabel": "US Treasury Daily Treasury Yield Curve Rates (via FRED)",
+          "sourceUrl": "https://fred.stlouisfed.org/series/DGS2",
+          "recordDate": "2026-11-20",
+          "fetchedAt": "2026-12-01T20:26:58.316Z"
+        },
+        {
+          "id": "ten-year",
+          "label": "US Treasury 10Y",
+          "value": 4.92,
+          "unit": "%",
+          "sourceLabel": "US Treasury Daily Treasury Yield Curve Rates (via FRED)",
+          "sourceUrl": "https://fred.stlouisfed.org/series/DGS10",
+          "recordDate": "2026-11-20",
+          "fetchedAt": "2026-12-01T20:26:58.316Z"
+        },
+        {
+          "id": "curve-slope",
+          "label": "Yield curve slope (10Y - 2Y)",
+          "value": 0.29000000000000004,
+          "unit": "%",
+          "sourceLabel": "US Treasury Daily Treasury Yield Curve Rates (via FRED)",
+          "sourceUrl": "https://fred.stlouisfed.org/series/DGS10",
+          "recordDate": "2026-11-20",
+          "fetchedAt": "2026-12-01T20:26:58.316Z",
+          "derivedFrom": "US Treasury 10Y and 2Y yields",
+          "notes": "Derived metric used to score risk appetite."
+        }
+      ],
+      "structured": {
+        "climate": {
+          "label": "Freezing: Money is expensive and hard to raise.",
+          "summary": [
+            "Capital is expensive and risk tolerance is down.",
+            "Assume slower approvals, tighter scrutiny, and low patience for long-horizon bets."
+          ]
+        },
+        "recommendedMoves": [
+          "Anchor the roadmap to runway protection and near-term ROI",
+          "Cut bets that depend on external sentiment improving",
+          "Use reversible releases and staged commitments by default"
+        ],
+        "executionPriorities": [
+          "Retention, expansion, and monetization for existing users",
+          "Reliability, trust, and cost-to-serve improvements",
+          "Features with payback in under 6 months"
+        ],
+        "watchouts": [
+          "Adding headcount before revenue is committed",
+          "Starting long-horizon platform rewrites",
+          "Running experiments that weaken short-term cash flow"
+        ],
+        "planningLanguage": "“Prioritize short-payback, reversible work and stop new bets that raise burn or depend on a rebound in risk appetite.”",
+        "executionConstraints": [
+          "Only spend on things that pay back fast, and hold on to cash.",
+          "Put off speculative hires and big rewrites.",
+          "Only back roadmap bets with clear revenue behind them."
+        ],
+        "governanceParameters": {
+          "hiringThreshold": "HIGH",
+          "paybackWindowTolerance": "STANDARD",
+          "rollbackRequirement": "EXPLICIT_KILL_CRITERIA",
+          "approvalVelocity": "BALANCED",
+          "expansionScope": "BALANCED",
+          "experimentationTolerance": "MEDIUM"
+        }
+      },
+      "copy": "Weekly action summary — Nov 20, 2026\nFreezing: Money is expensive and lenders are pulling back. Survive first, grow later. The priority this week is to freeze discretionary scope, protect runway, and require proof before new bets. The scores are clear of a change. Conditions change if: Funding pressure falls 20 pts from 90 to 70 or below, or risk appetite rises 18 pts from 32 to clear 50.\n\n---\nWHETHER · Weekly operating guidance\n\nUpdated Nov 20, 2026\n\n---\n\nMARKET CLIMATE\n\nFreezing: Money is expensive and hard to raise.\n\nCapital is expensive and risk tolerance is down.\nAssume slower approvals, tighter scrutiny, and low patience for long-horizon bets.\n\n\nContextual, not moral: this is what the environment is rewarding right now.\n\n\n---\n\nRECOMMENDED MOVES FOR PRODUCT TEAMS (NOW)\n\n• Anchor the roadmap to runway protection and near-term ROI\n• Cut bets that depend on external sentiment improving\n• Use reversible releases and staged commitments by default\n\n\n---\n\nEXECUTION PRIORITIES THAT TRAVEL WELL\n\n• Retention, expansion, and monetization for existing users\n• Reliability, trust, and cost-to-serve improvements\n• Features with payback in under 6 months\n\n\n---\n\nWATCHOUTS THAT BREAK EXECUTION\n\n• Adding headcount before revenue is committed\n• Starting long-horizon platform rewrites\n• Running experiments that weaken short-term cash flow\n\n\n---\n\nPLANNING LANGUAGE TO USE\n\n> “Prioritize short-payback, reversible work and stop new bets that raise burn or depend on a rebound in risk appetite.”\n\n\n\n---\n\nEXECUTION CONSTRAINTS\n\n• Only spend on things that pay back fast, and hold on to cash.\n• Put off speculative hires and big rewrites.\n• Only back roadmap bets with clear revenue behind them.\n\n\n---\n\nROOM BEFORE A CHANGE\n\nRoom before a change: plenty\nUncertainty: this is an interpretive read, not a forecast. Check the assumptions against your own numbers before you act on it.\n\n\n---\n\nDATA PROVENANCE & QUALITY\n\nSource: US Treasury Daily Treasury Yield Curve Rates (via FRED) (https://fred.stlouisfed.org/series/DGS10)\nTimestamp: Dec 1, 2026 at 8:26 PM\nData age: 0h.\n\nSource: US Treasury Daily Treasury Yield Curve Rates (via FRED) (https://fred.stlouisfed.org/series/DGS10) · Dec 1, 2026 at 8:26 PM · Room before a change: plenty"
+    },
+    "engineVersion": "engine-2026-10-21"
+  },
+  {
+    "cadence": "weekly",
+    "year": 2026,
+    "week": 48,
+    "asOf": "2026-11-27",
+    "record_date": "2026-11-27",
+    "summary": {
+      "title": "Weekly action summary — Nov 27, 2026",
+      "summary": "Freezing: Money is expensive and lenders are pulling back. Survive first, grow later. The priority this week is to freeze discretionary scope, protect runway, and require proof before new bets. The scores are clear of a change. Conditions change if: Funding pressure falls 24 pts from 94 to 70 or below, or risk appetite rises 6 pts from 44 to clear 50.",
+      "regime": "SCARCITY",
+      "regimeLabel": "Freezing",
+      "guidance": "freeze discretionary scope, protect runway, and require proof before new bets",
+      "confidence": "HIGH",
+      "transitionWatch": false,
+      "intensity": "MILD",
+      "constraints": [
+        "Only spend on things that pay back fast, and hold on to cash.",
+        "Put off speculative hires and big rewrites.",
+        "Only back roadmap bets with clear revenue behind them."
+      ],
+      "recordDateLabel": "Nov 27, 2026",
+      "provenance": {
+        "sourceLabel": "US Treasury Daily Treasury Yield Curve Rates (via FRED)",
+        "sourceUrl": "https://fred.stlouisfed.org/series/DGS10",
+        "timestampLabel": "Dec 1, 2026 at 8:26 PM",
+        "ageLabel": "0h.",
+        "statusLabel": "Historical (simulated)"
+      },
+      "inputs": [
+        {
+          "id": "base-rate",
+          "label": "The 1-month Treasury bill (1M)",
+          "value": 4.27,
+          "unit": "%",
+          "sourceLabel": "US Treasury Daily Treasury Yield Curve Rates (via FRED)",
+          "sourceUrl": "https://fred.stlouisfed.org/series/DGS1MO",
+          "recordDate": "2026-11-27",
+          "fetchedAt": "2026-12-01T20:26:58.316Z",
+          "notes": "Used as the cost-of-money anchor for tightness scoring."
+        },
+        {
+          "id": "two-year",
+          "label": "US Treasury 2Y",
+          "value": 4.69,
+          "unit": "%",
+          "sourceLabel": "US Treasury Daily Treasury Yield Curve Rates (via FRED)",
+          "sourceUrl": "https://fred.stlouisfed.org/series/DGS2",
+          "recordDate": "2026-11-27",
+          "fetchedAt": "2026-12-01T20:26:58.316Z"
+        },
+        {
+          "id": "ten-year",
+          "label": "US Treasury 10Y",
+          "value": 4.94,
+          "unit": "%",
+          "sourceLabel": "US Treasury Daily Treasury Yield Curve Rates (via FRED)",
+          "sourceUrl": "https://fred.stlouisfed.org/series/DGS10",
+          "recordDate": "2026-11-27",
+          "fetchedAt": "2026-12-01T20:26:58.316Z"
+        },
+        {
+          "id": "curve-slope",
+          "label": "Yield curve slope (10Y - 2Y)",
+          "value": 0.25,
+          "unit": "%",
+          "sourceLabel": "US Treasury Daily Treasury Yield Curve Rates (via FRED)",
+          "sourceUrl": "https://fred.stlouisfed.org/series/DGS10",
+          "recordDate": "2026-11-27",
+          "fetchedAt": "2026-12-01T20:26:58.316Z",
+          "derivedFrom": "US Treasury 10Y and 2Y yields",
+          "notes": "Derived metric used to score risk appetite."
+        }
+      ],
+      "structured": {
+        "climate": {
+          "label": "Freezing: Money is expensive and hard to raise.",
+          "summary": [
+            "Capital is expensive and risk tolerance is down.",
+            "Assume slower approvals, tighter scrutiny, and low patience for long-horizon bets."
+          ]
+        },
+        "recommendedMoves": [
+          "Anchor the roadmap to runway protection and near-term ROI",
+          "Cut bets that depend on external sentiment improving",
+          "Use reversible releases and staged commitments by default"
+        ],
+        "executionPriorities": [
+          "Retention, expansion, and monetization for existing users",
+          "Reliability, trust, and cost-to-serve improvements",
+          "Features with payback in under 6 months"
+        ],
+        "watchouts": [
+          "Adding headcount before revenue is committed",
+          "Starting long-horizon platform rewrites",
+          "Running experiments that weaken short-term cash flow"
+        ],
+        "planningLanguage": "“Prioritize short-payback, reversible work and stop new bets that raise burn or depend on a rebound in risk appetite.”",
+        "executionConstraints": [
+          "Only spend on things that pay back fast, and hold on to cash.",
+          "Put off speculative hires and big rewrites.",
+          "Only back roadmap bets with clear revenue behind them."
+        ],
+        "governanceParameters": {
+          "hiringThreshold": "HIGH",
+          "paybackWindowTolerance": "STANDARD",
+          "rollbackRequirement": "EXPLICIT_KILL_CRITERIA",
+          "approvalVelocity": "BALANCED",
+          "expansionScope": "BALANCED",
+          "experimentationTolerance": "MEDIUM"
+        }
+      },
+      "copy": "Weekly action summary — Nov 27, 2026\nFreezing: Money is expensive and lenders are pulling back. Survive first, grow later. The priority this week is to freeze discretionary scope, protect runway, and require proof before new bets. The scores are clear of a change. Conditions change if: Funding pressure falls 24 pts from 94 to 70 or below, or risk appetite rises 6 pts from 44 to clear 50.\n\n---\nWHETHER · Weekly operating guidance\n\nUpdated Nov 27, 2026\n\n---\n\nMARKET CLIMATE\n\nFreezing: Money is expensive and hard to raise.\n\nCapital is expensive and risk tolerance is down.\nAssume slower approvals, tighter scrutiny, and low patience for long-horizon bets.\n\n\nContextual, not moral: this is what the environment is rewarding right now.\n\n\n---\n\nRECOMMENDED MOVES FOR PRODUCT TEAMS (NOW)\n\n• Anchor the roadmap to runway protection and near-term ROI\n• Cut bets that depend on external sentiment improving\n• Use reversible releases and staged commitments by default\n\n\n---\n\nEXECUTION PRIORITIES THAT TRAVEL WELL\n\n• Retention, expansion, and monetization for existing users\n• Reliability, trust, and cost-to-serve improvements\n• Features with payback in under 6 months\n\n\n---\n\nWATCHOUTS THAT BREAK EXECUTION\n\n• Adding headcount before revenue is committed\n• Starting long-horizon platform rewrites\n• Running experiments that weaken short-term cash flow\n\n\n---\n\nPLANNING LANGUAGE TO USE\n\n> “Prioritize short-payback, reversible work and stop new bets that raise burn or depend on a rebound in risk appetite.”\n\n\n\n---\n\nEXECUTION CONSTRAINTS\n\n• Only spend on things that pay back fast, and hold on to cash.\n• Put off speculative hires and big rewrites.\n• Only back roadmap bets with clear revenue behind them.\n\n\n---\n\nROOM BEFORE A CHANGE\n\nRoom before a change: plenty\nUncertainty: this is an interpretive read, not a forecast. Check the assumptions against your own numbers before you act on it.\n\n\n---\n\nDATA PROVENANCE & QUALITY\n\nSource: US Treasury Daily Treasury Yield Curve Rates (via FRED) (https://fred.stlouisfed.org/series/DGS10)\nTimestamp: Dec 1, 2026 at 8:26 PM\nData age: 0h.\n\nSource: US Treasury Daily Treasury Yield Curve Rates (via FRED) (https://fred.stlouisfed.org/series/DGS10) · Dec 1, 2026 at 8:26 PM · Room before a change: plenty"
+    },
+    "engineVersion": "engine-2026-10-21"
   }
 ]
