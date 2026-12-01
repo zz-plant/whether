@@ -14,6 +14,8 @@
  */
 import { siteUrl } from "../siteUrl";
 import { OG_BG, OG_RULE, OG_TEXT, OG_TEXT_MUTED, OG_TEXT_SECONDARY } from "../image/ogTheme";
+import { SHARE_REFERRAL_PARAM, SHARE_REFERRAL_VALUE } from "../report/briefArtifact";
+import { HOME_MONDAY_EMAIL_HASH } from "../report/home/homeSectionModel";
 
 /** Escapes text for an HTML body or a quoted attribute. The one copy every email uses. */
 export const escapeHtml = (value: string) =>
@@ -37,17 +39,42 @@ const unsubscribeFooterHtml = (token: string | null | undefined, baseUrl: string
     : "";
 };
 
+/*
+ * The ask for a reader who got a forwarded copy (2026-12-01). A forwarded mail was a
+ * dead end: its links led to the brief and to the sender's own unsubscribe link, and
+ * nothing to a subscription of the reader's own. The link is the homepage marked as a
+ * share (`?ref=share`, the tag every paste carries), so the reader gets the shared-arrival
+ * note and the visit counts as a shared link, and it opens on the Monday email form.
+ * Only mail to a subscriber carries it, which is the mail with an unsubscribe token: the
+ * failure notice to the owner has neither.
+ */
+const FORWARD_INVITE_QUESTION = "Forwarded to you?";
+const FORWARD_INVITE_ACTION = "Get the Monday email";
+
+const buildForwardInviteUrl = (baseUrl: string) =>
+  `${baseUrl}/?${SHARE_REFERRAL_PARAM}=${SHARE_REFERRAL_VALUE}#${HOME_MONDAY_EMAIL_HASH}`;
+
+const forwardInviteHtml = (token: string | null | undefined, baseUrl: string): string =>
+  token
+    ? `<p style="margin-top:24px;font-size:0.8rem;color:${OG_TEXT_SECONDARY};">${FORWARD_INVITE_QUESTION} <a href="${buildForwardInviteUrl(baseUrl)}" style="color:${OG_TEXT};text-decoration:underline;">${FORWARD_INVITE_ACTION}</a></p>`
+    : "";
+
 /**
+ * The closing lines of a subscriber's plain-text mail: the ask for a forwarded copy's
+ * reader, then the one-click unsubscribe. Nothing without a token.
+ *
  * `baseUrl` is the origin the mail was sent from, so a preview's footer link
  * reaches the preview's subscribers (`lib/email/publicBaseUrl.ts`). It defaults
  * to the production origin for a caller with no request behind it.
  */
-export const unsubscribeFooterText = (
+export const subscriberFooterText = (
   token: string | null | undefined,
   baseUrl: string = siteUrl,
 ): string[] => {
   const url = buildUnsubscribeUrl(token, baseUrl);
-  return url ? [`Unsubscribe: ${url}`] : [];
+  return url
+    ? [`${FORWARD_INVITE_QUESTION} ${FORWARD_INVITE_ACTION}: ${buildForwardInviteUrl(baseUrl)}`, `Unsubscribe: ${url}`]
+    : [];
 };
 
 /**
@@ -81,7 +108,7 @@ export const emailTextFooter = (
 ): string[] => [
   `---`,
   `Whether · weekly operating brief`,
-  ...unsubscribeFooterText(token, baseUrl),
+  ...subscriberFooterText(token, baseUrl),
 ];
 
 /**
@@ -110,6 +137,7 @@ export const renderEmailShell = ({
     `<a href="${baseUrl}" style="display:inline-block;padding:12px 24px;border-radius:8px;background:${OG_TEXT};color:${OG_BG};text-decoration:none;font-weight:600;font-size:0.9rem;">View full brief →</a>`,
     `</div>`,
     `<p style="margin-top:32px;font-size:0.75rem;color:${OG_TEXT_MUTED};">Based on public data. Your situation may vary.</p>`,
+    forwardInviteHtml(unsubscribeToken, baseUrl),
     `<hr style="border:none;border-top:1px solid ${OG_RULE};margin-top:24px;" />`,
     `<table role="presentation" style="width:100%;border-collapse:collapse;"><tr>`,
     `<td style="font-size:0.7rem;color:${OG_TEXT_MUTED};padding-top:12px;">`,

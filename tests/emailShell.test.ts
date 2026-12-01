@@ -4,7 +4,9 @@ import { readFileSync } from "node:fs";
 
 import { planLineEmail } from "../lib/alert/alertTemplates";
 import { runMonthEndPulse } from "../lib/alert/monthEndPulse";
-import { escapeHtml, unsubscribeHeaders } from "../lib/email/emailShell";
+import { emailTextFooter, escapeHtml, renderEmailShell, unsubscribeHeaders } from "../lib/email/emailShell";
+import { isSharedArrivalQuery } from "../lib/report/briefArtifact";
+import { HOME_MONDAY_EMAIL_HASH } from "../lib/report/home/homeSectionModel";
 import { sendWeeklyBrief } from "../lib/email/sendWeeklyBrief";
 import { resolveEmailBaseUrl } from "../lib/email/publicBaseUrl";
 import { getSubscriberStore, resetSubscriberStore } from "../lib/email/subscriberStore";
@@ -26,7 +28,8 @@ import { FakeKv } from "./fixtures/fakeKv";
  * On production the configured origin and the old literal are the same string,
  * so no rendered assertion can tell them apart — the lane where they differ is
  * the one this suite never runs in. The first two cases pin that production
- * output did not move; the third is a source read, and says so.
+ * output did not move; the third is a source read, and says so. The one move
+ * since is deliberate: the ask for a forwarded copy's reader (2026-12-01).
  */
 
 const PRODUCTION_ORIGIN = "https://whether.work";
@@ -55,6 +58,7 @@ const PRODUCTION_SHELL_FOOTER = [
   `<a href="https://whether.work" style="display:inline-block;padding:12px 24px;border-radius:8px;background:#e8ecf4;color:#10141c;text-decoration:none;font-weight:600;font-size:0.9rem;">View full brief →</a>`,
   `</div>`,
   `<p style="margin-top:32px;font-size:0.75rem;color:#9aa8c0;">Based on public data. Your situation may vary.</p>`,
+  `<p style="margin-top:24px;font-size:0.8rem;color:#b8c2d4;">Forwarded to you? <a href="https://whether.work/?ref=share#email-monday" style="color:#e8ecf4;text-decoration:underline;">Get the Monday email</a></p>`,
   `<hr style="border:none;border-top:1px solid #40454f;margin-top:24px;" />`,
   `<table role="presentation" style="width:100%;border-collapse:collapse;"><tr>`,
   `<td style="font-size:0.7rem;color:#9aa8c0;padding-top:12px;">`,
@@ -129,6 +133,7 @@ describe("the shared email shell, on production", () => {
         "Review your rules: https://whether.work/operate#ops-plan-lines",
         "---",
         "Whether · weekly operating brief",
+        "Forwarded to you? Get the Monday email: https://whether.work/?ref=share#email-monday",
         "Unsubscribe: https://whether.work/api/email/unsubscribe?token=tok",
       ].join("\n"),
     );
@@ -150,7 +155,7 @@ describe("the shared email shell, on production", () => {
       lines.slice(-PRODUCTION_SHELL_FOOTER.length),
       PRODUCTION_SHELL_FOOTER.map((line) => line.replace("TOKEN", encodeURIComponent(subscriber.token))),
     );
-    assert.match(message.text, /\n---\nWhether · weekly operating brief\nUnsubscribe: https:\/\/whether\.work\/api\/email\/unsubscribe\?token=\S+$/);
+    assert.match(message.text, /\n---\nWhether · weekly operating brief\nForwarded to you\? Get the Monday email: https:\/\/whether\.work\/\?ref=share#email-monday\nUnsubscribe: https:\/\/whether\.work\/api\/email\/unsubscribe\?token=\S+$/);
 
     /* Gmail clips a message over 102 KB, and a clipped brief ends in a "View
        entire message" link instead of the footer. The rendered brief is the one
@@ -429,9 +434,46 @@ describe("the month-end pulse email", () => {
 
     /* The block is a reader's paste, so everything in it is escaped — this
        escaped `<` alone — and nothing is lost doing it. */
-    const block = message.text.split("\n\nUnsubscribe:")[0] ?? "";
+    const block = message.text.split("\n\nForwarded to you?")[0] ?? "";
     assert.match(block, /'/, "precondition: the block carries a character only the full escape covers");
     assert.ok(message.html.includes(escapeHtml(block).replace(/\n/g, "<br/>")));
+  });
+});
+
+/*
+ * A forwarded copy reaches someone who is not a subscriber, and it used to give them
+ * nowhere to become one: the brief, and the sender's own unsubscribe link. The ask goes
+ * on every subscriber mail and leads to the homepage's Monday email form, marked as a
+ * share so the shared-arrival note greets the reader.
+ */
+describe("the ask for a forwarded copy's reader", () => {
+  const inviteUrlIn = (body: string) => {
+    const found = /Forwarded to you\? (?:Get the Monday email: |<a href=")([^"\s]+)/.exec(body)?.[1];
+    assert.ok(found, "the mail carries the ask");
+    return new URL(found);
+  };
+
+  it("leads to the Monday email form as a shared arrival, in both parts", () => {
+    const { html, text } = planLineEmail({ headline: "PH", body: "PB" }, "tok");
+    for (const body of [html, text]) {
+      const url = inviteUrlIn(body);
+      assert.equal(url.pathname, "/", "the form is on the homepage");
+      assert.equal(url.hash, `#${HOME_MONDAY_EMAIL_HASH}`, "the link opens on the form");
+      assert.ok(isSharedArrivalQuery(url.search), "the reader gets the shared-arrival note");
+    }
+  });
+
+  it("stays on the deployment that sent the mail", () => {
+    const previewOrigin = "https://abc123-whether.example.workers.dev";
+    const { html, text } = planLineEmail({ headline: "PH", body: "PB" }, "tok", previewOrigin);
+    assert.equal(inviteUrlIn(html).origin, previewOrigin);
+    assert.equal(inviteUrlIn(text).origin, previewOrigin);
+  });
+
+  it("is left off mail that went to no subscriber", () => {
+    const html = renderEmailShell({ title: "Whether: 1 scheduled step failed", body: "<p>x</p>" });
+    assert.doesNotMatch(html, /Forwarded to you/);
+    assert.doesNotMatch(emailTextFooter(null).join("\n"), /Forwarded to you/);
   });
 });
 

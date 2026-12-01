@@ -29,7 +29,7 @@ import { getWhetherKv } from "../runtime/kv";
 import { monthKeyFor } from "../summary/monthlyRegimeHistory";
 import { getSubscriberStore } from "../email/subscriberStore";
 import { createCloudflareEmailAdapter, emailDeliveryOutcome, recordRefusedRecipient } from "../email/emailDelivery";
-import { escapeHtml, renderEmailShell, unsubscribeFooterText, unsubscribeHeaders } from "../email/emailShell";
+import { escapeHtml, renderEmailShell, subscriberFooterText, unsubscribeHeaders } from "../email/emailShell";
 import { slackAlertBlocks, slackChannel } from "../delivery/slack";
 import { fanOut } from "../delivery/fanOut";
 import { resolveOperatingSnapshot } from "../operatingState/resolveSnapshot";
@@ -153,7 +153,7 @@ const sendEmailPulse = async (headline: string, block: string, baseUrl?: string)
         to: subscriber,
         subject: `Whether — ${headline}`,
         headers: unsubscribeHeaders(subscriber.token, baseUrl),
-        text: [block, "", ...unsubscribeFooterText(subscriber.token, baseUrl)].join("\n"),
+        text: [block, "", ...subscriberFooterText(subscriber.token, baseUrl)].join("\n"),
         /* The shell every Whether email uses, which gives this one the footer
            and the unsubscribe link its HTML part never carried. The block is
            text a reader pastes into a letter, so all of it is escaped: this
