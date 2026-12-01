@@ -272,7 +272,7 @@ export default function RootLayout({
           <DeadClickBeacon />
           {children}
         </ToastProviderRoot>
-        <footer className="border-t border-slate-800/60 bg-[var(--bg-body)] px-4 py-8 sm:py-10">
+        <footer className="border-t border-[color:var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-8 sm:py-10">
           <div className="mx-auto max-w-5xl">
             {/* Brand first. The footer opened straight into three centred rows of
                 anonymous links: no wordmark, no statement of what the product is,
@@ -283,8 +283,8 @@ export default function RootLayout({
               <div className="space-y-3">
                 <div className="space-y-2">
                   {/* The wordmark goes home, as one at the foot of a page is expected to (2026-11-03). */}
-                  <p className="font-[family-name:var(--font-display)] text-[1.0625rem] font-extrabold leading-none tracking-[-0.01em] text-white">
-                    <Link href="/" className="weather-hit no-underline hover:text-slate-200">
+                  <p className="font-[family-name:var(--font-display)] text-[1.0625rem] font-extrabold leading-none tracking-[-0.01em] text-[var(--app-text)]">
+                    <Link href="/" className="weather-hit no-underline hover:text-[var(--app-text-secondary)]">
                       Whether
                     </Link>
                   </p>
@@ -356,7 +356,7 @@ export default function RootLayout({
                       <Link
                         id={`footer-${group.key}-heading`}
                         href={group.href}
-                        className="weather-list-link type-eyebrow text-slate-300 no-underline hover:text-white"
+                        className="weather-list-link type-eyebrow text-slate-300 no-underline hover:text-[var(--app-text)]"
                       >
                         {group.label}
                       </Link>
@@ -386,7 +386,7 @@ export default function RootLayout({
                 moved the defect, since the item that lands first on a wrapped
                 line still carries one. Spacing separates these six well enough,
                 and spacing cannot wrap badly. */}
-            <div className="mt-8 flex flex-col gap-3 border-t border-slate-800/40 pt-5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="mt-8 flex flex-col gap-3 border-t border-[color:var(--border-faint)] pt-5 sm:flex-row sm:items-center sm:justify-between">
               <nav
                 aria-label="Legal and credits"
                 className="flex flex-wrap items-center gap-x-6 gap-y-2 text-fluid-nano text-[var(--footer-legal)]"

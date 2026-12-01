@@ -214,34 +214,28 @@
   --radius-sm: 2px;
   --radius-md: 3px;
   --radius-lg: 4px;
-  --radius-xl: 6px;
-  --radius-2xl: 8px;
-  --radius-3xl: 10px;
-  --radius-4xl: 12px;
+  --radius-xl: 8px;
+  --radius-2xl: 12px;
+  --radius-3xl: 14px;
+  --radius-4xl: 16px;
   --radius-full: 9999px;
 
   /* Surfaces — the ladder has to be wide enough to read as depth: each tier
      steps clearly off the one under it, or cards separate only by their
-     hairlines and the page reads flat (DD-006). Covenant's night ground since
-     2026-11-10: the light theme's paper with the lights off, a green-black
-     that keeps the ink's own hue. Tiers step by tone and hairline only; no
-     surface casts a shadow (surfaces.css). */
+     hairlines and the page reads flat (DD-006). Night Observatory tiers:
+     deep slate ground, elevated briefing sheets, lifted controls, recessed wells. */
   --bg-body: #10141c;
   --bg-panel: #161b26;
   --bg-surface: #161b26;
-  --bg-surface-muted: rgba(22, 27, 38, 0.86);
-  --bg-raised: #1f2533;
-  --bg-nested: #0b0e14;
+  --bg-surface-muted: rgba(22, 27, 38, 0.88);
+  --bg-raised: #1f2738;
+  --bg-nested: #0a0d14;
   --bg-nested-light: rgba(232, 236, 244, 0.05);
 
-  /* Borders — at the old 0.045-0.085 alphas a card edge was below the visible
-     threshold on most panels, which forced every separation onto luminance the
-     surfaces above don't have. Faint stays decorative; subtle and up must
-     actually be seen. (DD-006) Drawn in the text ink, so a border is the
-     page's own colour thinned rather than a second grey. */
+  /* Borders — drawn in the text ink, crisp architectural hairlines. */
   --border-faint: rgba(232, 236, 244, 0.08);
-  --border-subtle: rgba(232, 236, 244, 0.13);
-  --border-default: rgba(232, 236, 244, 0.20);
+  --border-subtle: rgba(232, 236, 244, 0.14);
+  --border-default: rgba(232, 236, 244, 0.21);
   --border-strong: rgba(232, 236, 244, 0.42);
 
   /* Ink. Also the action colour: links, buttons and focus rings draw in it,
@@ -272,13 +266,13 @@
      Raised to 0.11 (light 0.07) on 2026-10-14, when the page read as
      monochrome: enough to tint the first screen, still a third of the wash
      that drowned the card. */
-  /* Off since Covenant (2026-11-10): the record band is the one place colour
-     commits at page scale, and a wash under it would tint the paper it is
-     printed on. The tokens stay so the shells that paint them need no edit. */
-  --atmosphere-expansion: transparent;
-  --atmosphere-defensive: transparent;
-  --atmosphere-scarcity: transparent;
-  --atmosphere-volatile: transparent;
+  /* Horizon zenith wash (2026-11-30): a quiet top-of-page sky tint that dissolves
+     smoothly into --bg-body over the first ~260px so report routes carry the week's
+     atmosphere without muddying the elevated paper sheets below. */
+  --atmosphere-expansion: rgba(82, 61, 14, 0.30);
+  --atmosphere-defensive: rgba(39, 53, 69, 0.34);
+  --atmosphere-scarcity: rgba(26, 56, 86, 0.34);
+  --atmosphere-volatile: rgba(38, 47, 84, 0.38);
   /* Resolved by the data-regime map below; transparent under no regime, so a
      page with no call to make sits on --bg-body itself rather than under the
      flat 3% sky wash the interior backdrop used to paint over every route.
@@ -599,10 +593,10 @@ html[data-screenshot="true"] body {
   --radius-sm: 2px;
   --radius-md: 3px;
   --radius-lg: 4px;
-  --radius-xl: 6px;
-  --radius-2xl: 8px;
-  --radius-3xl: 10px;
-  --radius-4xl: 12px;
+  --radius-xl: 8px;
+  --radius-2xl: 12px;
+  --radius-3xl: 14px;
+  --radius-4xl: 16px;
 }
 
 .dark {
@@ -673,27 +667,28 @@ html[data-screenshot="true"] body {
 
 html[data-theme="light"] {
   color-scheme: light;
-  /* Covenant's paper (2026-11-10): a pale green-grey ground, the tint of
-     safety paper, and a green-black ink. The site's identity since then; the
-     dark block above is the second theme. Panels are the paper a step lighter,
-     not white: a sheet is told from the ground by its hairline. Nested steps
-     below the ground in the ground's own hue. It was Synoptic's chart paper
-     (#f1f4f3 with white panels) from 2026-10-09, and a cream before that. */
+  /* Observatory crisp paper (2026-11-30): cool alpine mist ground (#eef1f6) with
+     pure white elevated paper sheets (#ffffff) so cards, route headers, and the
+     telemetry rail lift cleanly off the ground across every route. */
   --bg-body: #eef1f6;
-  --bg-panel: #f8fafc;
-  --bg-surface: #f8fafc;
-  --bg-surface-muted: rgba(248, 250, 252, 0.88);
-  --bg-raised: #fcfdfe;
-  --bg-nested: #e3e8f0;
+  --bg-panel: #ffffff;
+  --bg-surface: #ffffff;
+  --bg-surface-muted: rgba(255, 255, 255, 0.88);
+  --bg-raised: #ffffff;
+  --bg-nested: #e5eaf1;
   --bg-nested-light: rgba(15, 20, 25, 0.04);
 
-  /* The ink thinned, at the same steps as the dark ladder, so a border reads
-     as strongly against this ground as the dark one does against its own
-     (DD-006 found the light theme a step weaker on every tier). */
-  --border-faint: rgba(15, 20, 25, 0.10);
-  --border-subtle: rgba(15, 20, 25, 0.16);
-  --border-default: rgba(15, 20, 25, 0.24);
-  --border-strong: rgba(15, 20, 25, 0.50);
+  /* Crisp ink-thinned hairlines. */
+  --border-faint: rgba(15, 20, 25, 0.08);
+  --border-subtle: rgba(15, 20, 25, 0.14);
+  --border-default: rgba(15, 20, 25, 0.21);
+  --border-strong: rgba(15, 20, 25, 0.44);
+
+  /* Gentle zenith sky tint on light ground — fades cleanly to paper above the fold. */
+  --atmosphere-expansion: rgba(250, 224, 140, 0.34);
+  --atmosphere-defensive: rgba(192, 206, 218, 0.38);
+  --atmosphere-scarcity: rgba(205, 230, 248, 0.44);
+  --atmosphere-volatile: rgba(54, 66, 110, 0.12);
 
   /* Muted clears 6.2:1 on the ground at 12-13px; the old slate-500 there
      landed under AA, which is why muted sits this dark. */
@@ -805,14 +800,14 @@ html[data-theme="light"] {
 }
 html[data-theme="light"] { --regime-sky-cloud: rgba(255, 255, 255, 0.32); }
 html[data-theme="light"] [data-regime="VOLATILE"] { --regime-sky-cloud: rgba(255, 255, 255, 0.08); }
-[data-regime="EXPANSION"] { --regime-sky-top: #5a4310; --regime-sky: #3d2e0b; --regime-sky-ink: #f6e7c4; --regime-sky-muted: #d8c79c; }
-[data-regime="DEFENSIVE"] { --regime-sky-top: #2b3a4c; --regime-sky: #1f2a37; --regime-sky-ink: #e3eaf2; --regime-sky-muted: #b4c2d2; }
-[data-regime="VOLATILE"] { --regime-sky-top: #252e52; --regime-sky: #171d33; --regime-sky-ink: #e8ecf4; --regime-sky-muted: #b8c2dc; }
-[data-regime="SCARCITY"] { --regime-sky-top: #1f4466; --regime-sky: #16324d; --regime-sky-ink: #e2f1ff; --regime-sky-muted: #a9cbe8; }
-html[data-theme="light"] [data-regime="EXPANSION"] { --regime-sky-top: #f7c53a; --regime-sky: #e8a81c; --regime-sky-ink: #1a1408; --regime-sky-muted: #4a3c12; }
-html[data-theme="light"] [data-regime="DEFENSIVE"] { --regime-sky-top: #a5b7c9; --regime-sky: #8a9fb6; --regime-sky-ink: #0f1419; --regime-sky-muted: #24313e; }
-html[data-theme="light"] [data-regime="VOLATILE"] { --regime-sky-top: #34406b; --regime-sky: #232b4a; --regime-sky-ink: #eef1f6; --regime-sky-muted: #c3cbe0; }
-html[data-theme="light"] [data-regime="SCARCITY"] { --regime-sky-top: #b5dcf5; --regime-sky: #8ac2ec; --regime-sky-ink: #0a1a3a; --regime-sky-muted: #1d3c66; }
+[data-regime="EXPANSION"] { --regime-sky-top: #523d0e; --regime-sky: #342608; --regime-sky-ink: #faedd0; --regime-sky-muted: #d9c28e; }
+[data-regime="DEFENSIVE"] { --regime-sky-top: #273545; --regime-sky: #19232f; --regime-sky-ink: #e6eef6; --regime-sky-muted: #aec0d4; }
+[data-regime="VOLATILE"] { --regime-sky-top: #262f54; --regime-sky: #161c34; --regime-sky-ink: #edf0fa; --regime-sky-muted: #b4bfdc; }
+[data-regime="SCARCITY"] { --regime-sky-top: #1a3856; --regime-sky: #102438; --regime-sky-ink: #e6f2ff; --regime-sky-muted: #a5c8e8; }
+html[data-theme="light"] [data-regime="EXPANSION"] { --regime-sky-top: #fae08c; --regime-sky: #e8b133; --regime-sky-ink: #1b1404; --regime-sky-muted: #47350c; }
+html[data-theme="light"] [data-regime="DEFENSIVE"] { --regime-sky-top: #c0ceda; --regime-sky: #97acc0; --regime-sky-ink: #0e1620; --regime-sky-muted: #26384b; }
+html[data-theme="light"] [data-regime="VOLATILE"] { --regime-sky-top: #36426e; --regime-sky: #222a49; --regime-sky-ink: #eef2f9; --regime-sky-muted: #c4cde3; }
+html[data-theme="light"] [data-regime="SCARCITY"] { --regime-sky-top: #cde6f8; --regime-sky: #9acbec; --regime-sky-ink: #0a1b34; --regime-sky-muted: #203f64; }
 
 /* The action colour is the ink, in every week (Covenant, 2026-11-10). From
    2026-10-14 a shell that knew its regime drew links, buttons and focus rings

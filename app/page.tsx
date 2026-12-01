@@ -861,20 +861,17 @@ async function PageContent({
                   first visit it folds with the brief: on a phone it pushed the
                   decision picker under the tab bar, and that question is the
                   one thing a first visit is asked. */}
-              <div className="weather-brief-actions mt-4 flex flex-wrap items-center justify-between gap-3">
-                <div className="flex flex-wrap items-center gap-3">
+              <div className="weather-surface mt-4 flex flex-wrap items-center justify-between gap-4 px-4 py-3.5 sm:px-5">
+                <div className="weather-brief-actions flex flex-wrap items-center gap-3">
                   <ShareBriefButton text={primaryCall} lines={briefShareLines} slackBlock={briefSlackBlock} url={briefShareUrl} carryArea={{ initial: chosenArea ?? null }} showLabel />
                   <CopyImageCardButton />
                 </div>
-                {/* No plan-horizon control here (2026-11-03): it is set once, so it
-                    folds with stage and runway under the calibration line below. */}
-              </div>
-              {/* The Monday email as a field under the call (2026-11-26), where it was
-                  a link to the form in the fifth section. The email is what brings a
-                  reader back, and the link put a scroll and two choices between the
-                  reader and it. Alerts only and Slack stay on the full form below. */}
-              <div id={HOME_MONDAY_EMAIL_HASH} className="mt-5 max-w-2xl" data-print-hide>
-                <SubscribeForm inline />
+                {/* The Monday email as a field beside the copy actions (2026-11-26; unified
+                    into one horizontal action bar sheet 2026-12-01). Alerts only and Slack
+                    stay on the full form below. */}
+                <div id={HOME_MONDAY_EMAIL_HASH} className="min-w-[min(100%,20rem)] flex-1 max-w-lg" data-print-hide>
+                  <SubscribeForm inline />
+                </div>
               </div>
             </div>
 

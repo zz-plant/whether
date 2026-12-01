@@ -216,7 +216,7 @@ export const ReportShell = ({ model, children }: ReportShellProps) => {
               that renders nothing (/resolve, /operate), so the real first
               section took the full padding and sat ~32px lower than on pages
               without one. */}
-          <div className="weather-report-sections divide-y divide-[color:var(--border-default)]">
+          <div className="weather-report-sections">
             {contentSections.map((section, index) => {
               const sectionKey =
                 isValidElement(section) && section.key != null

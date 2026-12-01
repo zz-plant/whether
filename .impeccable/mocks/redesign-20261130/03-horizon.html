@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-regime="freezing" data-view="home">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Direction 3: Horizon — Whether Redesign Comp</title>
+<style>
+  @font-face {
+    font-family: "Bricolage Grotesque";
+    src: url("../../../public/fonts/bricolage-grotesque-variable.41784463.woff2") format("woff2");
+    font-weight: 400 800;
+    font-style: normal;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "Source Sans 3";
+    src: url("../../../public/fonts/source-sans-3-variable.45c48165.woff2") format("woff2");
+    font-weight: 400 700;
+    font-style: normal;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "Chivo Mono";
+    src: url("../../../public/fonts/chivo-mono-variable.def202bf.woff2") format("woff2");
+    font-weight: 400 600;
+    font-style: normal;
+    font-display: swap;
+  }
+
+  :root {
+    color-scheme: light;
+    --font-display: "Bricolage Grotesque", system-ui, sans-serif;
+    --font-sans: "Source Sans 3", system-ui, sans-serif;
+    --font-mono: "Chivo Mono", ui-monospace, monospace;
+
+    /* Horizon: Seamless sky dissolving into Porcelain paper with floating luminous sheets */
+    --bg-ground: #f5f7fb;
+    --bg-sheet: #ffffff;
+    --bg-nested: #f0f4f8;
+    --bg-inset: #e4eaf1;
+    --ink: #0c1322;
+    --ink-2: #2b374b;
+    --ink-muted: #526177;
+    --border-faint: color-mix(in oklab, var(--ink) 7%, transparent);
+    --border-subtle: color-mix(in oklab, var(--ink) 11%, transparent);
+    --border-strong: color-mix(in oklab, var(--ink) 24%, transparent);
+
+    --line-crossed: #c6262e;
+    --line-crossed-ink: #b01e25;
+    --line-crossed-bg: #fef2f2;
+
+    --elev-float:
+      0 1px 2px color-mix(in oklab, #0c1322 4%, transparent),
+      0 10px 28px -8px color-mix(in oklab, #0c1322 7%, transparent),
+      0 24px 48px -16px color-mix(in oklab, #0c1322 5%, transparent);
+    --r-sm: 2px;
+    --r-md: 5px;
+    --r-lg: 8px;
+    --r-xl: 14px;
+    --r-2xl: 18px;
+  }
+
+  html[data-theme="dark"] {
+    color-scheme: dark;
+    --bg-ground: #0a0e16;
+    --bg-sheet: #121824;
+    --bg-nested: #182030;
+    --bg-inset: #080b12;
+    --ink: #edf2fa;
+    --ink-2: #b9c5d9;
+    --ink-muted: #8a99b2;
+    --border-faint: color-mix(in oklab, var(--ink) 8%, transparent);
+    --border-subtle: color-mix(in oklab, var(--ink) 14%, transparent);
+    --border-strong: color-mix(in oklab, var(--ink) 28%, transparent);
+    --line-crossed: #eb5055;
+    --line-crossed-ink: #f88286;
+    --line-crossed-bg: #2a1518;
+    --elev-float:
+      0 2px 6px rgba(0,0,0,0.4),
+      0 16px 36px -10px rgba(0,0,0,0.55);
+  }
+
+  /* Continuous Full-Bleed Sky Zenith — dissolves seamlessly into --bg-ground */
+  html[data-regime="freezing"] {
+    --cond-fill: #9fd0f2;
+    --cond-ink: #125184;
+    --zenith-a: #b8dcf5;
+    --zenith-b: #d9ecfa;
+    --zenith-ink: #081933;
+    --zenith-muted: #24456b;
+  }
+  html[data-theme="dark"][data-regime="freezing"] {
+    --cond-ink: #9dd4fc;
+    --zenith-a: #15314d;
+    --zenith-b: #0f2033;
+    --zenith-ink: #e8f3ff;
+    --zenith-muted: #9dc0e0;
+  }
+  html[data-regime="sunny"] {
+    --cond-fill: #e8a81c;
+    --cond-ink: #765200;
+    --zenith-a: #f8d778;
+    --zenith-b: #fbf0cd;
+    --zenith-ink: #1f1604;
+    --zenith-muted: #523e12;
+  }
+  html[data-theme="dark"][data-regime="sunny"] {
+    --cond-ink: #f0c95a;
+    --zenith-a: #47340b;
+    --zenith-b: #261d09;
+    --zenith-ink: #faf0d7;
+    --zenith-muted: #d1b87d;
+  }
+  html[data-regime="cloudy"] {
+    --cond-fill: #6a8aaa;
+    --cond-ink: #3e5872;
+    --zenith-a: #b3c4d4;
+    --zenith-b: #dce4ec;
+    --zenith-ink: #0e1620;
+    --zenith-muted: #314254;
+  }
+  html[data-theme="dark"][data-regime="cloudy"] {
+    --cond-ink: #a9bdd1;
+    --zenith-a: #243242;
+    --zenith-b: #161f2a;
+    --zenith-ink: #e5edf5;
+    --zenith-muted: #9fb1c4;
+  }
+  html[data-regime="stormy"] {
+    --cond-fill: #465290;
+    --cond-ink: #364178;
+    --zenith-a: #2f3a63;
+    --zenith-b: #4e5b88;
+    --zenith-ink: #eef2fa;
+    --zenith-muted: #c2cce6;
+  }
+  html[data-theme="dark"][data-regime="stormy"] {
+    --cond-ink: #aab4ec;
+    --zenith-a: #222a4d;
+    --zenith-b: #13182e;
+    --zenith-ink: #edf0fa;
+    --zenith-muted: #a9b3d6;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: var(--font-sans);
+    background: var(--bg-ground);
+    color: var(--ink);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .comp-bar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 12px; padding: 8px 20px; background: #0c1322; color: #edf2fa; font-size: 12px;
+  }
+  body.clean .comp-bar { display: none; }
+  .comp-bar strong { font-family: var(--font-display); }
+  .comp-controls { display: flex; gap: 10px; align-items: center; }
+  .comp-group { display: inline-flex; background: rgba(255,255,255,0.09); border-radius: 5px; padding: 2px; gap: 2px; }
+  .comp-group button {
+    border: 0; background: transparent; color: #c7d2e5; font: 600 11px var(--font-sans);
+    padding: 4px 9px; border-radius: 4px; cursor: pointer;
+  }
+  .comp-group button[aria-pressed="true"] { background: #ffffff; color: #0c1322; }
+
+  /* Full-bleed atmospheric sky backdrop dissolving smoothly into porcelain ground */
+  .atmosphere-wrap {
+    background: linear-gradient(180deg, var(--zenith-a) 0%, var(--zenith-b) 240px, var(--bg-ground) 430px);
+  }
+  html[data-view="signals"] .atmosphere-wrap {
+    background: linear-gradient(180deg, var(--zenith-a) 0%, var(--zenith-b) 130px, var(--bg-ground) 260px);
+  }
+  /* Stormy light mode needs high-contrast fade protection on top zone */
+  html[data-theme="light"][data-regime="stormy"] .atmosphere-wrap {
+    background: linear-gradient(180deg, #283257 0%, #364270 300px, var(--bg-ground) 460px);
+  }
+  html[data-theme="light"][data-regime="stormy"][data-view="signals"] .atmosphere-wrap {
+    background: linear-gradient(180deg, #283257 0%, #364270 175px, var(--bg-ground) 230px);
+  }
+
+  /* Glass Masthead floating seamlessly in the sky */
+  .masthead {
+    position: sticky; top: 0; z-index: 20;
+    background: color-mix(in oklab, var(--zenith-a) 55%, transparent);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-bottom: 1px solid color-mix(in oklab, var(--zenith-ink) 10%, transparent);
+    color: var(--zenith-ink);
+  }
+  .masthead-inner {
+    max-width: 82rem; margin-inline: auto; padding-inline: 24px; height: 54px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .brand-group { display: flex; align-items: center; gap: 28px; }
+  .wordmark {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-family: var(--font-display); font-weight: 800; font-size: 18px;
+    letter-spacing: -0.02em; color: var(--zenith-ink); text-decoration: none;
+  }
+  .nav-links { display: flex; gap: 6px; }
+  .nav-link {
+    padding: 6px 12px; border-radius: var(--r-md);
+    font-size: 14px; font-weight: 500; color: var(--zenith-muted); text-decoration: none;
+  }
+  .nav-link[aria-current="page"] {
+    background: color-mix(in oklab, var(--bg-sheet) 78%, transparent);
+    color: var(--ink); font-weight: 600;
+  }
+  .nav-tools { display: flex; align-items: center; gap: 8px; }
+  .glass-btn {
+    height: 34px; padding-inline: 12px; display: inline-flex; align-items: center; gap: 8px;
+    border-radius: var(--r-md);
+    background: color-mix(in oklab, var(--bg-sheet) 72%, transparent);
+    border: 1px solid color-mix(in oklab, var(--zenith-ink) 12%, transparent);
+    color: var(--ink); font-size: 13px; font-weight: 600;
+  }
+
+  .shell {
+    max-width: 82rem; margin-inline: auto; padding: 28px 24px 64px;
+  }
+  .view-panel { display: none; }
+  html[data-view="home"] .view-home { display: block; }
+  html[data-view="signals"] .view-signals { display: block; }
+
+  /* ===================== HOMEPAGE (HORIZON SEAMLESS SKY) ===================== */
+  .horizon-top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 23rem;
+    gap: 32px;
+    align-items: end;
+    padding-bottom: 28px;
+    color: var(--zenith-ink);
+  }
+  .kicker-line {
+    display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+    font-size: 13px; color: var(--zenith-muted); margin-bottom: 16px;
+  }
+  .kicker-line strong { color: var(--zenith-ink); }
+  .cond-head {
+    display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .cond-word {
+    display: inline-flex; align-items: center; gap: 10px;
+    font-family: var(--font-display); font-weight: 800; font-size: 36px;
+    letter-spacing: -0.025em; line-height: 1; color: var(--zenith-ink);
+  }
+  .cond-gloss { font-size: 16px; color: var(--zenith-ink); opacity: 0.9; }
+  .guidance-h1 {
+    margin: 0 0 16px;
+    font-family: var(--font-display); font-weight: 700;
+    font-size: clamp(2rem, 2.9vw, 2.75rem);
+    line-height: 1.05; letter-spacing: -0.028em; max-width: 26ch;
+    text-wrap: balance;
+    color: var(--zenith-ink);
+  }
+  .delta-chip {
+    display: inline-flex; align-items: center; gap: 9px;
+    padding: 9px 14px; border-radius: var(--r-lg);
+    background: var(--bg-sheet);
+    border: 1px solid color-mix(in oklab, var(--line-crossed) 28%, transparent);
+    border-inline-start: 3px solid var(--line-crossed);
+    color: var(--line-crossed-ink);
+    font-size: 13.5px; font-weight: 600;
+    box-shadow: var(--elev-float);
+  }
+
+  /* Floating Luminous Score Pair in the Sky */
+  .score-dock {
+    background: color-mix(in oklab, var(--bg-sheet) 94%, transparent);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--r-2xl);
+    padding: 20px 22px;
+    box-shadow: var(--elev-float);
+    color: var(--ink);
+  }
+  .dock-pair {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 18px;
+    padding-bottom: 16px; border-bottom: 1px solid var(--border-faint);
+  }
+  .dock-item + .dock-item { border-inline-start: 1px solid var(--border-faint); padding-inline-start: 18px; }
+  .dock-label { font-size: 12px; font-weight: 600; color: var(--ink-muted); }
+  .dock-fig {
+    font-family: var(--font-display); font-weight: 800; font-size: 56px;
+    line-height: 0.95; letter-spacing: -0.035em; margin-block: 4px 6px;
+    font-variant-numeric: tabular-nums;
+  }
+  .dock-status { font-size: 12.5px; font-weight: 600; color: var(--line-crossed-ink); }
+  .dock-bar { height: 5px; border-radius: 2px; background: var(--bg-inset); position: relative; margin-top: 8px; }
+  .dock-bar-fill { position: absolute; left: 0; top: 0; bottom: 0; background: var(--line-crossed); border-radius: 2px 0 0 2px; }
+  .dock-bar-dot {
+    position: absolute; top: 50%; transform: translate(-50%, -50%);
+    width: 11px; height: 11px; border-radius: 999px; background: var(--bg-sheet); border: 2.5px solid var(--ink);
+  }
+  .dock-foot {
+    padding-top: 13px; display: flex; align-items: center; justify-content: space-between;
+    font-size: 12.5px; color: var(--ink-muted);
+  }
+  .dock-foot a { color: var(--ink); font-weight: 600; text-underline-offset: 3px; }
+
+  /* Spacious Floating Areas Sheet on Porcelain Ground */
+  .horizon-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 23rem;
+    gap: 32px;
+    align-items: start;
+  }
+  .floating-sheet {
+    background: var(--bg-sheet);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--r-2xl);
+    box-shadow: var(--elev-float);
+    overflow: clip;
+  }
+  .area-item {
+    display: grid;
+    grid-template-columns: 4px 128px 94px minmax(0, 1fr) 82px;
+    gap: 16px;
+    align-items: center;
+    padding: 17px 24px 17px 20px;
+    border-bottom: 1px solid var(--border-faint);
+  }
+  .area-item:last-of-type { border-bottom: 0; }
+  .area-bar { width: 4px; height: 34px; border-radius: 2px; background: var(--line-crossed); }
+  .area-bar.clear { background: var(--ink); opacity: 0.25; }
+  .area-name { font-family: var(--font-display); font-weight: 700; font-size: 18px; }
+  .standing { font-size: 13px; font-weight: 600; }
+  .standing.hold { color: var(--line-crossed-ink); }
+  .standing.clear { color: var(--ink); }
+  .area-act { font-size: 14.5px; color: var(--ink); }
+  .area-sub { font-size: 13px; color: var(--ink-muted); margin-top: 2px; }
+  .area-sub strong { color: var(--ink-2); }
+  .area-go { font-size: 13px; font-weight: 600; color: var(--ink); text-align: right; text-decoration: none; }
+
+  .sheet-bar {
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+    padding: 15px 24px; background: var(--bg-nested); border-top: 1px solid var(--border-faint);
+  }
+  .btn-primary {
+    height: 38px; padding-inline: 16px; display: inline-flex; align-items: center; gap: 6px;
+    background: var(--ink); color: var(--bg-sheet); border-radius: var(--r-lg);
+    font-size: 13.5px; font-weight: 600;
+  }
+  .btn-soft {
+    height: 38px; padding-inline: 14px; display: inline-flex; align-items: center; gap: 6px;
+    background: var(--bg-sheet); color: var(--ink); border: 1px solid var(--border-strong);
+    border-radius: var(--r-lg); font-size: 13.5px; font-weight: 600;
+  }
+
+  .side-card {
+    background: var(--bg-sheet);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--r-2xl);
+    padding: 20px 22px;
+    box-shadow: var(--elev-float);
+  }
+  .side-card h3 { margin: 0 0 12px; font-family: var(--font-display); font-size: 16px; }
+  .kv { display: flex; justify-content: space-between; padding-block: 7px; border-bottom: 1px solid var(--border-faint); font-size: 13px; }
+  .kv:last-of-type { border-bottom: 0; }
+  .kv span { color: var(--ink-muted); }
+  .diamond { display: inline-block; width: 7px; height: 7px; border: 1.5px solid var(--ink); transform: rotate(45deg); margin-right: 5px; vertical-align: 1px; }
+
+  /* Record mini bar inside side card */
+  .mini-record {
+    margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border-faint);
+  }
+  .mini-record-bar {
+    height: 18px; border-radius: var(--r-md); overflow: clip;
+    background: linear-gradient(90deg,
+      #e8a81c 0% 34%, #6a8aaa 34% 44%, #e8a81c 44% 58%,
+      #465290 58% 66%, #9fd0f2 66% 84%, #6a8aaa 84% 94%, #9fd0f2 94% 100%);
+    margin-block: 8px 6px;
+  }
+
+  /* ===================== SIGNALS PAGE (SEAMLESS SKY ZENITH) ===================== */
+  .signals-zenith {
+    padding-bottom: 26px;
+    color: var(--zenith-ink);
+  }
+  .zenith-tabs {
+    display: inline-flex; gap: 4px; padding: 3px; margin-bottom: 16px;
+    background: color-mix(in oklab, var(--bg-sheet) 60%, transparent);
+    border: 1px solid color-mix(in oklab, var(--zenith-ink) 12%, transparent);
+    border-radius: var(--r-lg);
+  }
+  .zenith-tabs a {
+    padding: 5px 13px; border-radius: var(--r-md); font-size: 13px; font-weight: 600;
+    color: var(--zenith-ink); text-decoration: none;
+  }
+  .zenith-tabs a[aria-current="page"] { background: var(--bg-sheet); color: var(--ink); }
+  .zenith-h1 {
+    margin: 0 0 8px; font-family: var(--font-display); font-weight: 700;
+    font-size: 36px; letter-spacing: -0.025em; line-height: 1.08;
+  }
+
+  .sig-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+  .sig-tile {
+    background: var(--bg-sheet);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--r-2xl);
+    padding: 20px 22px;
+    box-shadow: var(--elev-float);
+  }
+  .sig-tile-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; }
+  .sig-tile-name { font-family: var(--font-display); font-weight: 700; font-size: 18px; }
+  .sig-tile-val { font-family: var(--font-display); font-weight: 800; font-size: 30px; font-variant-numeric: tabular-nums; }
+  .sig-tile-delta { font-size: 13px; color: var(--ink-muted); margin-bottom: 12px; }
+  .sig-tile-delta .red { color: var(--line-crossed-ink); font-weight: 600; }
+
+  @media (max-width: 960px) {
+    .horizon-top, .horizon-body, .sig-cards { grid-template-columns: 1fr; }
+    .area-item { grid-template-columns: 4px 1fr auto; }
+    .area-act, .area-go { grid-column: 2 / -1; text-align: left; }
+    .nav-links { display: none; }
+  }
+</style>
+</head>
+<body>
+  <div class="comp-bar">
+    <div><strong>Direction 3 · Horizon</strong> — Seamless sky-to-porcelain continuous canvas + floating luminous briefing sheets on every route</div>
+    <div class="comp-controls">
+      <div class="comp-group" data-control="view">
+        <button data-val="home" aria-pressed="true">/ This week</button>
+        <button data-val="signals" aria-pressed="false">/signals Why it changed</button>
+      </div>
+      <div class="comp-group" data-control="regime">
+        <button data-val="freezing" aria-pressed="true">Freezing</button>
+        <button data-val="sunny" aria-pressed="false">Sunny</button>
+        <button data-val="cloudy" aria-pressed="false">Cloudy</button>
+        <button data-val="stormy" aria-pressed="false">Stormy</button>
+      </div>
+      <div class="comp-group" data-control="theme">
+        <button data-val="light" aria-pressed="true">Light</button>
+        <button data-val="dark" aria-pressed="false">Dark</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="atmosphere-wrap">
+    <header class="masthead">
+      <div class="masthead-inner">
+        <div class="brand-group">
+          <a class="wordmark" href="#">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M2 13.5C4.5 7 7.2 7 9.5 11.5C11.8 16 14.5 13 18 6.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+            </svg>
+            Whether
+          </a>
+          <nav class="nav-links" aria-label="Primary">
+            <a class="nav-link" href="#" aria-current="page">This week</a>
+            <a class="nav-link" href="#">Plan</a>
+            <a class="nav-link" href="#">History</a>
+            <a class="nav-link" href="#">About</a>
+          </nav>
+        </div>
+        <div class="nav-tools">
+          <span class="glass-btn">Search ⌘K</span>
+          <span class="glass-btn">Share</span>
+          <span class="glass-btn">◐</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="shell">
+      <!-- HOMEPAGE VIEW -->
+      <div class="view-panel view-home">
+        <section class="horizon-top">
+          <div>
+            <div class="kicker-line">
+              <strong>‹ &nbsp; Week of Nov 16, 2026 ▾ &nbsp; ›</strong>
+              <span>No. 2026-W46</span>
+              <span>·</span>
+              <span>Tightening · Was Cloudy on Nov 9</span>
+            </div>
+            <div class="cond-head">
+              <div class="cond-word">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                  <path d="M12 2v20M2 12h20M4.9 4.9l14.2 14.2M19.1 4.9L4.9 19.1"/>
+                </svg>
+                <span class="cond-name-txt">Freezing</span>
+              </div>
+              <span class="cond-gloss">Money is expensive and hard to raise.</span>
+            </div>
+            <h1 class="guidance-h1">Only say yes to things that bring in cash or that a customer is already counting on.</h1>
+            <div class="delta-chip">
+              <span>❚❚</span>
+              <span>Since Nov 9, Roadmap paused after risk appetite fell below 44.</span>
+            </div>
+          </div>
+
+          <aside class="score-dock">
+            <div class="dock-pair">
+              <div class="dock-item">
+                <div class="dock-label">Funding pressure</div>
+                <div class="dock-fig">90</div>
+                <div class="dock-status">❚❚ Paused &gt; 76</div>
+                <div class="dock-bar">
+                  <div class="dock-bar-fill" style="width:24%;"></div>
+                  <div class="dock-bar-dot" style="left:10%;"></div>
+                </div>
+              </div>
+              <div class="dock-item">
+                <div class="dock-label">Risk appetite</div>
+                <div class="dock-fig">38</div>
+                <div class="dock-status">❚❚ Paused &lt; 44</div>
+                <div class="dock-bar">
+                  <div class="dock-bar-fill" style="width:44%;"></div>
+                  <div class="dock-bar-dot" style="left:38%;"></div>
+                </div>
+              </div>
+            </div>
+            <div class="dock-foot">
+              <span>12 pts from Cloudy</span>
+              <a href="#">Why Freezing? →</a>
+            </div>
+          </aside>
+        </section>
+
+        <section class="horizon-body">
+          <div class="floating-sheet">
+            <div class="area-item">
+              <span class="area-bar"></span>
+              <span class="area-name">Hiring</span>
+              <span class="standing hold">❚❚ On hold</span>
+              <div>
+                <div class="area-act">Only replace people who leave, and hire for roles you can't deliver without</div>
+                <div class="area-sub"><strong>Restart when</strong> Funding pressure &lt; 66 and Risk appetite &gt; 54</div>
+              </div>
+              <a class="area-go" href="#">View lines →</a>
+            </div>
+            <div class="area-item">
+              <span class="area-bar"></span>
+              <span class="area-name">Roadmap</span>
+              <span class="standing hold">❚❚ On hold</span>
+              <div>
+                <div class="area-act">Keep the core roadmap on schedule, and ship what customers can use this quarter first</div>
+                <div class="area-sub"><strong>Restart when</strong> Risk appetite &gt; 54 and the weekly reading holds</div>
+              </div>
+              <a class="area-go" href="#">View lines →</a>
+            </div>
+            <div class="area-item">
+              <span class="area-bar"></span>
+              <span class="area-name">Fundraising</span>
+              <span class="standing hold">❚❚ On hold</span>
+              <div>
+                <div class="area-act">If you're planning to raise, get your materials ready now so you decide when to go out</div>
+                <div class="area-sub"><strong>Restart when</strong> Funding pressure &lt; 66</div>
+              </div>
+              <a class="area-go" href="#">View lines →</a>
+            </div>
+            <div class="area-item">
+              <span class="area-bar"></span>
+              <span class="area-name">Spending</span>
+              <span class="standing hold">❚❚ On hold</span>
+              <div>
+                <div class="area-act">Before you approve any optional spend, work out how long it takes to pay back</div>
+                <div class="area-sub"><strong>Restart when</strong> Funding pressure &lt; 66 and payback figures hold</div>
+              </div>
+              <a class="area-go" href="#">View lines →</a>
+            </div>
+            <div class="area-item">
+              <span class="area-bar clear"></span>
+              <span class="area-name">New bets</span>
+              <span class="standing clear">▶ Clear</span>
+              <div>
+                <div class="area-act">Keep only the experiments you can stop within a week, each with a review date</div>
+                <div class="area-sub"><strong>Pause if</strong> Funding pressure &gt; 76 or Risk appetite &lt; 44</div>
+              </div>
+              <a class="area-go" href="#">View lines →</a>
+            </div>
+            <div class="sheet-bar">
+              <span style="font-size:13px; color:var(--ink-muted);">Rules for <a href="#" style="color:var(--ink); font-weight:600;">Series A · 12–24 mo · change</a></span>
+              <div style="display:flex; gap:8px;">
+                <span class="btn-primary">Copy brief</span>
+                <span class="btn-soft">Copy as image</span>
+                <span class="btn-soft">Email Mondays →</span>
+              </div>
+            </div>
+          </div>
+
+          <aside class="side-card">
+            <h3>Reading &amp; provenance</h3>
+            <div class="kv"><span>Data as of</span><strong>Nov 19, 2026</strong></div>
+            <div class="kv"><span>Sources</span><strong><span class="diamond"></span>Partly current</strong></div>
+            <div class="kv"><span>Outlook</span><strong>Not expected to change</strong></div>
+            <div class="mini-record">
+              <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--ink-muted);">
+                <span>The record · 2012–2026</span>
+                <a href="#" style="color:var(--ink); font-weight:600;">History →</a>
+              </div>
+              <div class="mini-record-bar"></div>
+              <div style="font-size:12px; color:var(--ink-muted);">Weekly operating guidance for startup leaders.</div>
+            </div>
+          </aside>
+        </section>
+      </div>
+
+      <!-- SIGNALS VIEW -->
+      <div class="view-panel view-signals">
+        <section class="signals-zenith">
+          <div class="zenith-tabs">
+            <a href="#">This week</a>
+            <a href="#" aria-current="page">Why it changed</a>
+            <a href="#">Can I trust this?</a>
+          </div>
+          <h1 class="zenith-h1">Why the weekly brief changed</h1>
+          <div style="font-size:14.5px; color:var(--zenith-muted);">
+            <strong style="color:var(--zenith-ink);">❄ <span class="cond-name-txt">Freezing</span></strong> &nbsp;·&nbsp;
+            The evidence behind this week's guidance &nbsp;·&nbsp; Data as of Nov 19, 2026
+          </div>
+        </section>
+
+        <section class="sig-cards">
+          <article class="sig-tile">
+            <div class="sig-tile-top">
+              <span class="sig-tile-name">1. Funding pressure</span>
+              <span class="sig-tile-val">90 <span style="font-size:14px; font-weight:500; color:var(--ink-muted);">/ 100</span></span>
+            </div>
+            <div class="sig-tile-delta">No change since Nov 9 · <span class="red">20 pts above change line (70)</span></div>
+            <div class="dock-bar"><div class="dock-bar-fill" style="width:30%;"></div><div class="dock-bar-dot" style="left:10%;"></div></div>
+            <p style="margin:12px 0 0; font-size:13.5px; color:var(--ink-2);">How hard it is right now to take on commitments that pay back slowly.</p>
+          </article>
+
+          <article class="sig-tile">
+            <div class="sig-tile-top">
+              <span class="sig-tile-name">2. Risk appetite</span>
+              <span class="sig-tile-val">38 <span style="font-size:14px; font-weight:500; color:var(--ink-muted);">/ 100</span></span>
+            </div>
+            <div class="sig-tile-delta">Down from <span class="red">53</span> · <span class="red">12 pts below change line (50)</span></div>
+            <div class="dock-bar"><div class="dock-bar-fill" style="width:50%;"></div><div class="dock-bar-dot" style="left:38%;"></div></div>
+            <p style="margin:12px 0 0; font-size:13.5px; color:var(--ink-2);">How willing markets are to fund risk and faster expansion.</p>
+          </article>
+
+          <article class="sig-tile">
+            <div class="sig-tile-top">
+              <span class="sig-tile-name">3. Short-term borrowing rate</span>
+              <span class="sig-tile-val">4.20%</span>
+            </div>
+            <div class="sig-tile-delta">Up from <span class="red">4.04%</span> · <span class="red">0.70% above 3.50% line</span></div>
+            <div class="dock-bar"><div class="dock-bar-fill" style="width:42%;"></div><div class="dock-bar-dot" style="left:30%;"></div></div>
+            <p style="margin:12px 0 0; font-size:13.5px; color:var(--ink-2);">Rates are the biggest single input to funding pressure.</p>
+          </article>
+
+          <article class="sig-tile">
+            <div class="sig-tile-top">
+              <span class="sig-tile-name">4. Recession warning gauge</span>
+              <span class="sig-tile-val">0.28pp</span>
+            </div>
+            <div class="sig-tile-delta">Down from <span class="red">0.32pp</span> · 0.28pp above inversion (0.00pp)</div>
+            <div class="dock-bar"><div class="dock-bar-fill" style="width:40%;"></div><div class="dock-bar-dot" style="left:51%;"></div></div>
+            <p style="margin:12px 0 0; font-size:13.5px; color:var(--ink-2);">The earliest sign of whether this week's conditions will hold.</p>
+          </article>
+        </section>
+      </div>
+    </main>
+  </div>
+
+<script>
+  const params = new URLSearchParams(location.search);
+  if (params.get("clean") === "1") document.body.classList.add("clean");
+  for (const k of ["theme", "regime", "view"]) {
+    if (params.get(k)) document.documentElement.dataset[k] = params.get(k);
+  }
+  const labels = { freezing: "Freezing", sunny: "Sunny", cloudy: "Cloudy", stormy: "Stormy" };
+  function syncNames() {
+    const r = document.documentElement.dataset.regime;
+    document.querySelectorAll(".cond-name-txt").forEach(el => el.textContent = labels[r] || r);
+  }
+  syncNames();
+  document.querySelectorAll(".comp-group").forEach(g => {
+    const key = g.dataset.control;
+    g.querySelectorAll("button").forEach(btn => {
+      btn.setAttribute("aria-pressed", String(document.documentElement.dataset[key] === btn.dataset.val));
+      btn.addEventListener("click", () => {
+        document.documentElement.dataset[key] = btn.dataset.val;
+        g.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
+        syncNames();
+      });
+    });
+  });
+</script>
+</body>
+</html>

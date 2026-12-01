@@ -64,16 +64,16 @@ type OgSky = { top: string; base: string; ink: string; muted: string };
 
 export const OG_SKY: Record<"dark" | "light", Record<RegimeKey, OgSky>> = {
   dark: {
-    EXPANSION: { top: "#5a4310", base: "#3d2e0b", ink: "#f6e7c4", muted: "#d8c79c" },
-    DEFENSIVE: { top: "#2b3a4c", base: "#1f2a37", ink: "#e3eaf2", muted: "#b4c2d2" },
-    VOLATILE: { top: "#252e52", base: "#171d33", ink: "#e8ecf4", muted: "#b8c2dc" },
-    SCARCITY: { top: "#1f4466", base: "#16324d", ink: "#e2f1ff", muted: "#a9cbe8" },
+    EXPANSION: { top: "#523d0e", base: "#342608", ink: "#faedd0", muted: "#d9c28e" },
+    DEFENSIVE: { top: "#273545", base: "#19232f", ink: "#e6eef6", muted: "#aec0d4" },
+    VOLATILE: { top: "#262f54", base: "#161c34", ink: "#edf0fa", muted: "#b4bfdc" },
+    SCARCITY: { top: "#1a3856", base: "#102438", ink: "#e6f2ff", muted: "#a5c8e8" },
   },
   light: {
-    EXPANSION: { top: "#f7c53a", base: "#e8a81c", ink: "#1a1408", muted: "#4a3c12" },
-    DEFENSIVE: { top: "#a5b7c9", base: "#8a9fb6", ink: "#0f1419", muted: "#24313e" },
-    VOLATILE: { top: "#34406b", base: "#232b4a", ink: "#eef1f6", muted: "#c3cbe0" },
-    SCARCITY: { top: "#b5dcf5", base: "#8ac2ec", ink: "#0a1a3a", muted: "#1d3c66" },
+    EXPANSION: { top: "#fae08c", base: "#e8b133", ink: "#1b1404", muted: "#47350c" },
+    DEFENSIVE: { top: "#c0ceda", base: "#97acc0", ink: "#0e1620", muted: "#26384b" },
+    VOLATILE: { top: "#36426e", base: "#222a49", ink: "#eef2f9", muted: "#c4cde3" },
+    SCARCITY: { top: "#cde6f8", base: "#9acbec", ink: "#0a1b34", muted: "#203f64" },
   },
 };
 
@@ -84,7 +84,7 @@ export const OG_SKY: Record<"dark" | "light", Record<RegimeKey, OgSky>> = {
  */
 export const OG_SKY_PAPER = {
   dark: { panel: OG_PANEL, border: OG_BORDER_STRONG, text: OG_TEXT, secondary: OG_TEXT_SECONDARY, muted: OG_TEXT_MUTED, crossed: OG_LINE_CROSSED },
-  light: { panel: "#f8fafc", border: "rgba(15, 20, 25, 0.16)", text: "#0f1419", secondary: "#2a3442", muted: "#4a5568", crossed: "#b81f27" },
+  light: { panel: "#ffffff", border: "rgba(15, 20, 25, 0.14)", text: "#0f1419", secondary: "#2a3442", muted: "#4a5568", crossed: "#b81f27" },
 } as const;
 
 /** A card's ground: the condition's sky, or the theme's plain ground for a reading that names none. */

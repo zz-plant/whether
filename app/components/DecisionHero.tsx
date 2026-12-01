@@ -371,7 +371,7 @@ export function DecisionHero({
         <h1
           id="weekly-call-title"
           style={{ viewTransitionName: "page-title" }}
-          className="max-w-[50rem] text-pretty text-display font-bold leading-[1.06] tracking-[-0.018em] text-[var(--app-text)]"
+          className="max-w-[50rem] text-balance text-display font-bold leading-[1.06] tracking-[-0.018em] text-[var(--app-text)]"
         >
           {call}
         </h1>
@@ -487,7 +487,7 @@ export function DecisionHero({
                 week's statement sits on its condition in a contained block, not across
                 the page: the sky is the call's ground, and the scores are the rail's,
                 drawn on the page's own paper. The clouds are drawn, never read. */}
-            <div className="md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,20rem)] md:items-start md:gap-x-10 lg:gap-x-14">
+            <div className="md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,21.5rem)] md:items-start md:gap-x-6 lg:gap-x-8">
               <div className="min-w-0">
                 <div className="weather-hero-sky" data-hero-sky>
                   <span aria-hidden="true" className="weather-hero-sky-clouds">
@@ -504,22 +504,34 @@ export function DecisionHero({
                     {phoneScoresAndFacts}
                   </div>
                 </div>
-                <div className="@container mt-4 flex min-w-0 flex-col gap-2 sm:mt-5 sm:gap-3">{bodyItems}</div>
+                <div className="@container mt-4 flex min-w-0 flex-col gap-3 sm:mt-5">{bodyItems}</div>
               </div>
               <aside className="weather-hero-aside mt-4 flex min-w-0 flex-col gap-4 md:mt-0">
                 <div className="max-md:hidden">{aside}</div>
-                {trust ? trustStrip : null}
-                {reading ? (
-                  <nav aria-label="Why this reading" className="weather-hero-rail-links flex flex-col gap-1 border-t border-[color:var(--border-faint)] pt-3 text-sm">
-                    {/* From `md` up only (2026-11-25): on a phone the scores' panel in the sky
-                        carries this link, and the rail stacks two screens below it. */}
-                    <Link href={reading.whyHref} className="weather-hit max-md:hidden font-medium text-[var(--app-text-secondary)] underline decoration-slate-600 underline-offset-4 hover:text-[var(--app-text)]">
-                      {whyLabel}
-                    </Link>
-                    <Link href="/history" className="weather-hit font-medium text-[var(--app-text-secondary)] underline decoration-slate-600 underline-offset-4 hover:text-[var(--app-text)]">
-                      History
-                    </Link>
-                  </nav>
+                {trust || reading ? (
+                  <div className="weather-hero-sheet flex flex-col gap-3 p-4 sm:p-5">
+                    {trust ? (
+                      <TrustStrip
+                        {...trust}
+                        regime={regime}
+                        href="/trust"
+                        phoneLayout="line"
+                        compactLabels={Boolean(periodControl)}
+                      />
+                    ) : null}
+                    {reading ? (
+                      <nav aria-label="Why this reading" className={`weather-hero-rail-links flex flex-wrap gap-x-5 gap-y-1 text-sm ${trust ? "border-t border-[color:var(--border-faint)] pt-3" : ""}`.trim()}>
+                        {/* From `md` up only (2026-11-25): on a phone the scores' panel in the sky
+                            carries this link, and the rail stacks two screens below it. */}
+                        <Link href={reading.whyHref} className="weather-hit max-md:hidden font-semibold text-[var(--app-text)] underline decoration-[var(--border-strong)] underline-offset-4 hover:text-[var(--app-text-secondary)]">
+                          {whyLabel}
+                        </Link>
+                        <Link href="/history" className="weather-hit font-semibold text-[var(--app-text)] underline decoration-[var(--border-strong)] underline-offset-4 hover:text-[var(--app-text-secondary)]">
+                          History
+                        </Link>
+                      </nav>
+                    ) : null}
+                  </div>
                 ) : null}
               </aside>
             </div>

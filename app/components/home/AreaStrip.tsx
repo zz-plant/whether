@@ -23,6 +23,11 @@ import { LineStateIcon } from "../ui/conceptIcons";
 const STATE_INK = (state: AreaStripModel["cells"][number]["state"]) =>
   state === "clear" ? "text-line-clear-fg" : "text-line-crossed-fg";
 
+const STATE_STAMP = (state: AreaStripModel["cells"][number]["state"]) =>
+  state === "clear"
+    ? "border-[color:var(--border-subtle)] bg-[var(--bg-nested)]/70 text-line-clear-fg"
+    : "border-[color:var(--line-crossed)]/30 bg-[var(--line-crossed-bg)] text-line-crossed-fg";
+
 export function AreaStrip({
   model,
   earlier,
@@ -33,19 +38,19 @@ export function AreaStrip({
 }) {
   const movedAreas = model.cells.filter((cell) => earlier?.[cell.area]).map((cell) => cell.area);
   return (
-    <div data-area-strip className="border-t-2 border-[color:var(--app-text)]">
-      <ol>
+    <div data-area-strip className="weather-hero-sheet">
+      <ol className="divide-y divide-[color:var(--border-faint)]">
         {model.cells.map((cell, index) => (
-          <li key={cell.area} className="max-w-none border-b border-[color:var(--border-default)]">
+          <li key={cell.area} className="max-w-none">
             <Link
               href={cell.href}
               data-line-state={cell.state}
-              className="group grid min-h-11 grid-cols-[1.25rem_minmax(0,1fr)_auto] items-baseline gap-x-3 gap-y-1 py-3.5 text-fluid-sm leading-snug no-underline @[44rem]:grid-cols-[1.25rem_8rem_6.25rem_minmax(0,1fr)_auto] @[44rem]:gap-x-4"
+              className="group grid min-h-11 grid-cols-[1.5rem_minmax(0,1fr)_auto] items-baseline gap-x-3 gap-y-1.5 px-4 py-3.5 text-fluid-sm leading-snug no-underline transition-colors hover:bg-[var(--bg-nested)]/55 sm:px-5 @[44rem]:grid-cols-[1.5rem_7.25rem_8.5rem_minmax(0,1fr)_auto] @[44rem]:gap-x-4"
             >
-              <span aria-hidden="true" className="col-start-1 row-start-1 text-xs tabular-nums text-slate-400">
-                {index + 1}
+              <span aria-hidden="true" className="mono col-start-1 row-start-1 text-xs tabular-nums text-[var(--app-text-muted)]">
+                {String(index + 1).padStart(2, "0")}
               </span>
-              <span className="col-start-2 row-start-1 font-[family-name:var(--font-display)] text-[1.25rem] font-bold leading-none text-slate-100 group-hover:underline group-hover:underline-offset-4">
+              <span className="col-start-2 row-start-1 font-[family-name:var(--font-display)] text-[1.1875rem] font-bold leading-none tracking-[-0.015em] text-[var(--app-text)] group-hover:underline group-hover:underline-offset-4">
                 {decisionAreaLabel(cell.area)}
               </span>
               <span className="col-start-3 row-start-1 justify-self-end @[44rem]:col-start-3 @[44rem]:justify-self-start">
@@ -56,18 +61,18 @@ export function AreaStrip({
                 data-area-copy
               >
                 {cell.action ? (
-                  <span className="block text-fluid-sm leading-[1.25] text-slate-200" data-area-rule>
+                  <span className="block text-fluid-sm leading-[1.32] text-[var(--app-text)]" data-area-rule>
                     {cell.action}
                   </span>
                 ) : null}
                 {cell.line ? (
-                  <span className="block text-fluid-sm leading-[1.25] text-slate-300" data-area-line>
-                    <span className="font-semibold text-slate-100">{cell.line.label}</span>{" "}
+                  <span className="block text-fluid-sm leading-[1.3] text-[var(--app-text-muted)]" data-area-line>
+                    <span className="font-semibold text-[var(--app-text-secondary)]">{cell.line.label}</span>{" "}
                     <span className="tabular-nums">{cell.line.text}</span>
                   </span>
                 ) : null}
               </span>
-              <span className="col-span-2 col-start-2 row-start-3 hidden justify-self-start text-fluid-sm font-medium text-slate-300 group-hover:text-slate-100 @[44rem]:col-span-1 @[44rem]:col-start-5 @[44rem]:row-start-1 @[44rem]:inline @[44rem]:justify-self-end">
+              <span className="col-span-2 col-start-2 row-start-3 hidden justify-self-start text-fluid-sm font-semibold text-[var(--app-text-secondary)] group-hover:text-[var(--app-text)] @[44rem]:col-span-1 @[44rem]:col-start-5 @[44rem]:row-start-1 @[44rem]:inline @[44rem]:justify-self-end">
                 View lines <span aria-hidden="true">→</span>
               </span>
             </Link>
@@ -90,7 +95,7 @@ function AreaStanding({
   order: number;
 }) {
   const standing = (
-    <span className={`inline-flex items-center gap-1.5 font-medium ${STATE_INK(cell.state)} ${was ? "week-move-flip-new" : ""}`}>
+    <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-sm border px-2 py-0.5 text-fluid-nano font-semibold leading-tight ${STATE_STAMP(cell.state)} ${was ? "week-move-flip-new" : ""}`}>
       <LineStateIcon state={cell.state} />
       {cell.label}
     </span>

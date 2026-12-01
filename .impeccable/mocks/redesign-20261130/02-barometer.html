@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-regime="freezing" data-view="home">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Direction 2: Barometer — Whether Redesign Comp</title>
+<style>
+  @font-face {
+    font-family: "Bricolage Grotesque";
+    src: url("../../../public/fonts/bricolage-grotesque-variable.41784463.woff2") format("woff2");
+    font-weight: 400 800;
+    font-style: normal;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "Source Sans 3";
+    src: url("../../../public/fonts/source-sans-3-variable.45c48165.woff2") format("woff2");
+    font-weight: 400 700;
+    font-style: normal;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "Chivo Mono";
+    src: url("../../../public/fonts/chivo-mono-variable.def202bf.woff2") format("woff2");
+    font-weight: 400 600;
+    font-style: normal;
+    font-display: swap;
+  }
+
+  :root {
+    color-scheme: light;
+    --font-display: "Bricolage Grotesque", system-ui, sans-serif;
+    --font-sans: "Source Sans 3", system-ui, sans-serif;
+    --font-mono: "Chivo Mono", ui-monospace, monospace;
+
+    /* Barometer: Warm Alabaster archival paper + Crisp Bone instrument sheets + Carbon Ink */
+    --bg-ground: #f3f1ec;
+    --bg-sheet: #fbfaf7;
+    --bg-nested: #ece9e2;
+    --bg-inset: #e2dfd7;
+    --ink: #161513;
+    --ink-2: #35332e;
+    --ink-muted: #5d5952;
+    --border-faint: color-mix(in oklab, var(--ink) 9%, transparent);
+    --border-subtle: color-mix(in oklab, var(--ink) 16%, transparent);
+    --border-strong: color-mix(in oklab, var(--ink) 36%, transparent);
+
+    --line-crossed: #be262a;
+    --line-crossed-ink: #a61d21;
+    --line-crossed-bg: #f9ebe9;
+
+    --elev-sheet:
+      0 1px 0 color-mix(in oklab, var(--ink) 8%, transparent),
+      0 6px 18px -6px color-mix(in oklab, #161513 7%, transparent);
+    --r-sm: 2px;
+    --r-md: 3px;
+    --r-lg: 4px;
+    --r-xl: 6px;
+  }
+
+  html[data-theme="dark"] {
+    color-scheme: dark;
+    --bg-ground: #111214;
+    --bg-sheet: #181a1e;
+    --bg-nested: #1f2228;
+    --bg-inset: #0c0d0f;
+    --ink: #edece8;
+    --ink-2: #c5c3bc;
+    --ink-muted: #96938a;
+    --border-faint: color-mix(in oklab, var(--ink) 9%, transparent);
+    --border-subtle: color-mix(in oklab, var(--ink) 16%, transparent);
+    --border-strong: color-mix(in oklab, var(--ink) 34%, transparent);
+    --line-crossed: #e55357;
+    --line-crossed-ink: #f48184;
+    --line-crossed-bg: #2a1819;
+    --elev-sheet: 0 2px 12px rgba(0,0,0,0.45);
+  }
+
+  /* Mineral Meteorological Palette — calmer, executive-grade tones */
+  html[data-regime="freezing"] {
+    --cond-fill: #8ec1e6;
+    --cond-ink: #164e7a;
+    --sky-top: #dcecf8;
+    --sky-bot: #bddaf0;
+    --sky-ink: #0f1f33;
+    --sky-muted: #2d4966;
+    --sky-rule: #3a75a6;
+  }
+  html[data-theme="dark"][data-regime="freezing"] {
+    --cond-ink: #9bd0f7;
+    --sky-top: #182b3d;
+    --sky-bot: #122130;
+    --sky-ink: #e8f2fc;
+    --sky-muted: #9ebbd4;
+    --sky-rule: #5c9ed1;
+  }
+  html[data-regime="sunny"] {
+    --cond-fill: #dfa226;
+    --cond-ink: #725008;
+    --sky-top: #f7e6b7;
+    --sky-bot: #edd082;
+    --sky-ink: #221a09;
+    --sky-muted: #544118;
+    --sky-rule: #b07c12;
+  }
+  html[data-theme="dark"][data-regime="sunny"] {
+    --cond-ink: #ecc464;
+    --sky-top: #382c12;
+    --sky-bot: #29200c;
+    --sky-ink: #f8ecd2;
+    --sky-muted: #ccb37e;
+    --sky-rule: #d49e2a;
+  }
+  html[data-regime="cloudy"] {
+    --cond-fill: #70889e;
+    --cond-ink: #3e5266;
+    --sky-top: #d6dde3;
+    --sky-bot: #bcc8d4;
+    --sky-ink: #151c24;
+    --sky-muted: #394857;
+    --sky-rule: #526a80;
+  }
+  html[data-theme="dark"][data-regime="cloudy"] {
+    --cond-ink: #a8bccf;
+    --sky-top: #232d38;
+    --sky-bot: #1a222b;
+    --sky-ink: #e6ecf2;
+    --sky-muted: #9eb0c2;
+    --sky-rule: #748da6;
+  }
+  html[data-regime="stormy"] {
+    --cond-fill: #475287;
+    --cond-ink: #374173;
+    --sky-top: #323c63;
+    --sky-bot: #232a47;
+    --sky-ink: #f1f2f7;
+    --sky-muted: #bcc3de;
+    --sky-rule: #7d89c4;
+  }
+  html[data-theme="dark"][data-regime="stormy"] {
+    --cond-ink: #adb6e8;
+    --sky-top: #232a4a;
+    --sky-bot: #171c33;
+    --sky-ink: #eff1fa;
+    --sky-muted: #adb6db;
+    --sky-rule: #8592d1;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: var(--font-sans);
+    background: var(--bg-ground);
+    color: var(--ink);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .comp-bar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 12px; padding: 8px 20px; background: #161513; color: #edece8; font-size: 12px;
+  }
+  body.clean .comp-bar { display: none; }
+  .comp-bar strong { font-family: var(--font-display); }
+  .comp-controls { display: flex; gap: 10px; align-items: center; }
+  .comp-group { display: inline-flex; background: rgba(255,255,255,0.09); border-radius: 4px; padding: 2px; gap: 2px; }
+  .comp-group button {
+    border: 0; background: transparent; color: #ccc9c0; font: 600 11px var(--font-sans);
+    padding: 4px 9px; border-radius: 3px; cursor: pointer;
+  }
+  .comp-group button[aria-pressed="true"] { background: #fbfaf7; color: #161513; }
+
+  /* Barometer Masthead: crisp engraved top bar */
+  .masthead {
+    position: sticky; top: 0; z-index: 20;
+    background: var(--bg-ground);
+    border-bottom: 2px solid var(--ink);
+  }
+  .masthead-inner {
+    max-width: 82rem; margin-inline: auto; padding-inline: 24px; height: 50px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .brand-left { display: flex; align-items: center; gap: 24px; }
+  .wordmark {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-family: var(--font-display); font-weight: 800; font-size: 18px;
+    letter-spacing: -0.02em; color: var(--ink); text-decoration: none;
+  }
+  .edition-tag {
+    font-family: var(--font-mono); font-size: 11px; color: var(--ink-muted);
+    padding-inline-start: 16px; border-inline-start: 1px solid var(--border-subtle);
+  }
+  .nav-links { display: flex; gap: 20px; }
+  .nav-link {
+    font-size: 14px; font-weight: 500; color: var(--ink-muted); text-decoration: none;
+    padding-block: 4px; border-bottom: 2px solid transparent;
+  }
+  .nav-link[aria-current="page"] { color: var(--ink); font-weight: 700; border-bottom-color: var(--ink); }
+  .nav-right { display: flex; align-items: center; gap: 10px; }
+  .flat-ctl {
+    height: 32px; padding-inline: 10px; display: inline-flex; align-items: center; gap: 6px;
+    border: 1px solid var(--border-strong); border-radius: var(--r-md);
+    background: var(--bg-sheet); color: var(--ink); font-size: 12.5px; font-weight: 600;
+  }
+
+  /* Full-bleed Record Hairline Bar */
+  .record-strip {
+    max-width: 82rem; margin-inline: auto; padding: 8px 24px 0;
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 12px; color: var(--ink-muted);
+  }
+  .record-bar-svg {
+    max-width: 82rem; margin: 6px auto 0; padding-inline: 24px;
+  }
+  .record-bar-fill {
+    height: 6px; border: 1px solid var(--border-subtle);
+    background: linear-gradient(90deg,
+      #dfa226 0% 34%, #70889e 34% 44%, #dfa226 44% 58%,
+      #475287 58% 66%, #8ec1e6 66% 84%, #70889e 84% 94%, #8ec1e6 94% 100%);
+  }
+
+  /* Unified Asymmetric 2-Column Folio on EVERY Route (Reading Column + Right Telemetry Margin) */
+  .shell {
+    max-width: 82rem; margin-inline: auto; padding: 22px 24px 56px;
+  }
+  .view-panel { display: none; }
+  html[data-view="home"] .view-home { display: block; }
+  html[data-view="signals"] .view-signals { display: block; }
+
+  .folio-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 21rem;
+    gap: 32px;
+    align-items: start;
+  }
+
+  /* Barometer Hero: crisp framed meteorological plate with left condition bar + engraved corner marks */
+  .baro-plate {
+    position: relative;
+    background: linear-gradient(165deg, var(--sky-top) 0%, var(--sky-bot) 100%);
+    color: var(--sky-ink);
+    border: 1px solid color-mix(in oklab, var(--sky-ink) 20%, transparent);
+    border-top: 4px solid var(--sky-rule);
+    border-radius: var(--r-xl);
+    padding: 24px 28px 24px;
+    box-shadow: var(--elev-sheet);
+  }
+  .plate-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding-bottom: 14px; margin-bottom: 18px;
+    border-bottom: 1px solid color-mix(in oklab, var(--sky-ink) 16%, transparent);
+    font-family: var(--font-mono); font-size: 12px; color: var(--sky-muted);
+  }
+  .plate-head strong { font-family: var(--font-sans); font-size: 13.5px; color: var(--sky-ink); font-weight: 700; }
+
+  .plate-cond {
+    display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+    margin-bottom: 12px;
+  }
+  .cond-word {
+    display: inline-flex; align-items: center; gap: 9px;
+    font-family: var(--font-display); font-weight: 800; font-size: 34px;
+    line-height: 1; letter-spacing: -0.02em; color: var(--sky-ink);
+  }
+  .cond-meta { font-size: 14px; color: var(--sky-muted); }
+  .cond-meta strong { color: var(--sky-ink); }
+
+  .guidance-h1 {
+    margin: 0 0 16px;
+    font-family: var(--font-display); font-weight: 700;
+    font-size: clamp(1.9rem, 2.75vw, 2.6rem);
+    line-height: 1.05; letter-spacing: -0.025em; max-width: 27ch;
+    text-wrap: balance;
+  }
+
+  .plate-alert {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 10px 14px;
+    background: var(--bg-sheet);
+    border: 1px solid color-mix(in oklab, var(--line-crossed) 35%, transparent);
+    border-left: 3px solid var(--line-crossed);
+    border-radius: var(--r-md);
+    font-size: 13.5px; font-weight: 600; color: var(--line-crossed-ink);
+  }
+
+  /* Engraved Folio Ledger for Five Areas */
+  .ledger {
+    margin-top: 24px;
+    border-top: 2px solid var(--ink);
+  }
+  .ledger-head {
+    display: grid;
+    grid-template-columns: 28px 130px 96px minmax(0, 1fr) 76px;
+    gap: 14px;
+    padding: 10px 4px;
+    border-bottom: 1px solid var(--border-strong);
+    font-family: var(--font-mono); font-size: 11px; color: var(--ink-muted);
+    letter-spacing: 0.04em; text-transform: uppercase;
+  }
+  .ledger-row {
+    display: grid;
+    grid-template-columns: 28px 130px 96px minmax(0, 1fr) 76px;
+    gap: 14px;
+    align-items: baseline;
+    padding: 15px 4px;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+  .ledger-row:hover { background: color-mix(in oklab, var(--bg-sheet) 75%, transparent); }
+  .ord-mono { font-family: var(--font-mono); font-size: 12px; color: var(--ink-muted); }
+  .area-name { font-family: var(--font-display); font-weight: 700; font-size: 19px; letter-spacing: -0.015em; }
+  .state-stamp {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 12.5px; font-weight: 700; padding: 2px 7px; border-radius: var(--r-sm);
+    width: fit-content;
+  }
+  .state-stamp.hold { background: var(--line-crossed-bg); color: var(--line-crossed-ink); border: 1px solid color-mix(in oklab, var(--line-crossed) 30%, transparent); }
+  .state-stamp.clear { background: var(--bg-nested); color: var(--ink); border: 1px solid var(--border-subtle); }
+  .area-copy { font-size: 14.5px; color: var(--ink); }
+  .area-rule { margin-top: 4px; font-size: 13px; color: var(--ink-muted); }
+  .area-rule strong { color: var(--ink-2); }
+  .area-cta { font-size: 13px; font-weight: 600; color: var(--ink); text-align: right; text-decoration: underline; text-underline-offset: 3px; }
+
+  .folio-actions {
+    margin-top: 18px;
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px;
+  }
+  .btn-ink {
+    display: inline-flex; align-items: center; gap: 7px; height: 40px; padding-inline: 16px;
+    background: var(--ink); color: var(--bg-sheet); border: 1px solid var(--ink);
+    border-radius: var(--r-lg); font-size: 13.5px; font-weight: 600;
+  }
+  .btn-outline {
+    display: inline-flex; align-items: center; gap: 7px; height: 40px; padding-inline: 14px;
+    background: var(--bg-sheet); color: var(--ink); border: 1px solid var(--border-strong);
+    border-radius: var(--r-lg); font-size: 13.5px; font-weight: 600;
+  }
+
+  /* Right Precision Instrument Margin (same geometry on / and /signals!) */
+  .instrument-rail {
+    border-inline-start: 1px solid var(--border-subtle);
+    padding-inline-start: 26px;
+    display: flex; flex-direction: column; gap: 22px;
+  }
+  .gauge-card {
+    background: var(--bg-sheet);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--r-xl);
+    padding: 18px 20px;
+    box-shadow: var(--elev-sheet);
+  }
+  .gauge-head {
+    display: flex; justify-content: space-between; align-items: baseline;
+    font-size: 12.5px; font-weight: 700; color: var(--ink);
+    padding-bottom: 10px; border-bottom: 1px solid var(--border-faint);
+  }
+  .gauge-head span { font-weight: 400; color: var(--ink-muted); font-size: 12px; }
+  .gauge-body { display: flex; align-items: baseline; gap: 14px; margin-top: 12px; }
+  .gauge-num {
+    font-family: var(--font-display); font-weight: 800; font-size: 68px;
+    line-height: 0.88; letter-spacing: -0.04em; font-variant-numeric: tabular-nums;
+  }
+  .gauge-copy { font-size: 13px; color: var(--ink-2); line-height: 1.38; }
+  .gauge-copy .red { color: var(--line-crossed-ink); font-weight: 700; }
+
+  /* Calibrated tick bar */
+  .ruler { margin-top: 14px; }
+  .ruler-ticks {
+    height: 10px; position: relative;
+    background: repeating-linear-gradient(90deg, var(--border-subtle) 0 1px, transparent 1px 10%);
+    border-bottom: 2px solid var(--ink);
+  }
+  .ruler-zone { position: absolute; left: 0; bottom: -2px; height: 4px; background: var(--line-crossed); }
+  .ruler-pin {
+    position: absolute; bottom: -6px; transform: translateX(-50%);
+    width: 12px; height: 12px; border-radius: 999px;
+    background: var(--bg-sheet); border: 3px solid var(--ink);
+  }
+  .ruler-meta {
+    display: flex; justify-content: space-between; margin-top: 8px;
+    font-family: var(--font-mono); font-size: 11px; color: var(--ink-muted);
+  }
+  .ruler-meta .red { color: var(--line-crossed-ink); font-weight: 600; }
+
+  .meta-box {
+    border-top: 2px solid var(--ink);
+    padding-top: 12px;
+    font-size: 13px;
+  }
+  .meta-kv { display: flex; justify-content: space-between; padding-block: 6px; border-bottom: 1px solid var(--border-faint); }
+  .meta-kv span:first-child { color: var(--ink-muted); }
+  .meta-kv strong { color: var(--ink); }
+  .diamond { display: inline-block; width: 7px; height: 7px; border: 1.5px solid var(--ink); transform: rotate(45deg); margin-right: 5px; vertical-align: 1px; }
+
+  /* ===================== SIGNALS VIEW (SAME 2-COL FOLIO!) ===================== */
+  .folio-header-plate {
+    border-top: 4px solid var(--sky-rule);
+    background: var(--bg-sheet);
+    border-inline: 1px solid var(--border-subtle);
+    border-bottom: 1px solid var(--border-subtle);
+    border-radius: var(--r-xl);
+    padding: 20px 24px;
+    margin-bottom: 24px;
+  }
+  .folio-subnav {
+    display: flex; gap: 18px; padding-bottom: 12px; margin-bottom: 14px;
+    border-bottom: 1px solid var(--border-faint); font-size: 13.5px;
+  }
+  .folio-subnav a { color: var(--ink-muted); text-decoration: none; font-weight: 600; }
+  .folio-subnav a[aria-current="page"] { color: var(--ink); text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 2px; }
+  .folio-h1 { margin: 0 0 8px; font-family: var(--font-display); font-weight: 700; font-size: 32px; letter-spacing: -0.02em; line-height: 1.1; }
+  .cond-badge-inline { font-family: var(--font-display); font-weight: 800; color: var(--cond-ink); }
+
+  .sig-table { border-top: 2px solid var(--ink); }
+  .sig-row {
+    display: grid; grid-template-columns: 200px 1fr 200px; gap: 18px; align-items: center;
+    padding: 16px 4px; border-bottom: 1px solid var(--border-subtle);
+  }
+  .sig-title { font-weight: 700; font-size: 15px; }
+  .sig-sub { font-size: 12.5px; color: var(--ink-muted); margin-top: 3px; }
+  .sig-sub .red { color: var(--line-crossed-ink); font-weight: 700; }
+
+  @media (max-width: 960px) {
+    .folio-grid { grid-template-columns: 1fr; }
+    .instrument-rail { border-inline-start: 0; padding-inline-start: 0; }
+    .ledger-head { display: none; }
+    .ledger-row { grid-template-columns: 24px 1fr auto; }
+    .area-copy, .area-cta { grid-column: 2 / -1; text-align: left; }
+    .sig-row { grid-template-columns: 1fr; }
+    .nav-links, .edition-tag { display: none; }
+  }
+</style>
+</head>
+<body>
+  <div class="comp-bar">
+    <div><strong>Direction 2 · Barometer</strong> — Warm alabaster archival paper + unified 2-column folio &amp; instrument margin on every route</div>
+    <div class="comp-controls">
+      <div class="comp-group" data-control="view">
+        <button data-val="home" aria-pressed="true">/ This week</button>
+        <button data-val="signals" aria-pressed="false">/signals Why it changed</button>
+      </div>
+      <div class="comp-group" data-control="regime">
+        <button data-val="freezing" aria-pressed="true">Freezing</button>
+        <button data-val="sunny" aria-pressed="false">Sunny</button>
+        <button data-val="cloudy" aria-pressed="false">Cloudy</button>
+        <button data-val="stormy" aria-pressed="false">Stormy</button>
+      </div>
+      <div class="comp-group" data-control="theme">
+        <button data-val="light" aria-pressed="true">Light</button>
+        <button data-val="dark" aria-pressed="false">Dark</button>
+      </div>
+    </div>
+  </div>
+
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="brand-left">
+        <a class="wordmark" href="#">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M2 13.5C4.5 7 7.2 7 9.5 11.5C11.8 16 14.5 13 18 6.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+          Whether
+        </a>
+        <span class="edition-tag">NO. 2026-W46 · NOV 16, 2026</span>
+      </div>
+      <nav class="nav-links" aria-label="Primary">
+        <a class="nav-link" href="#" aria-current="page">This week</a>
+        <a class="nav-link" href="#">Plan</a>
+        <a class="nav-link" href="#">History</a>
+        <a class="nav-link" href="#">About</a>
+      </nav>
+      <div class="nav-right">
+        <span class="flat-ctl">Search ⌘K</span>
+        <span class="flat-ctl">Share</span>
+        <span class="flat-ctl">◐</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="record-strip">
+    <span><strong style="color:var(--ink);">Weekly operating guidance for startup leaders.</strong></span>
+    <span style="font-family:var(--font-mono);">RECORD 2012–2026 · SCRUB ▾</span>
+  </div>
+  <div class="record-bar-svg"><div class="record-bar-fill"></div></div>
+
+  <main class="shell">
+    <!-- HOMEPAGE VIEW -->
+    <div class="view-panel view-home">
+      <div class="folio-grid">
+        <div>
+          <section class="baro-plate">
+            <div class="plate-head">
+              <strong>‹ &nbsp; Week of Nov 16, 2026 ▾ &nbsp; ›</strong>
+              <span>PUBLISHED MONDAY · NO. 2026-W46</span>
+            </div>
+            <div class="plate-cond">
+              <div class="cond-word">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                  <path d="M12 2v20M2 12h20M4.9 4.9l14.2 14.2M19.1 4.9L4.9 19.1"/>
+                </svg>
+                <span class="cond-name-txt">Freezing</span>
+              </div>
+              <div class="cond-meta"><strong>Money is expensive and hard to raise.</strong> &nbsp;·&nbsp; Tightening from Cloudy (Nov 9)</div>
+            </div>
+            <h1 class="guidance-h1">Only say yes to things that bring in cash or that a customer is already counting on.</h1>
+            <div class="plate-alert">
+              <span>❚❚ &nbsp; Since Nov 9, Roadmap paused after risk appetite fell below 44.</span>
+              <span style="font-family:var(--font-mono); font-size:11.5px; color:var(--ink-muted);">DELTA</span>
+            </div>
+          </section>
+
+          <section class="ledger">
+            <div class="ledger-head">
+              <span>#</span><span>Area</span><span>Standing</span><span>This week's action &amp; line</span><span style="text-align:right;">Rule</span>
+            </div>
+            <div class="ledger-row">
+              <span class="ord-mono">01</span>
+              <span class="area-name">Hiring</span>
+              <span class="state-stamp hold">❚❚ On hold</span>
+              <div class="area-copy">
+                Only replace people who leave, and hire for roles you can't deliver without
+                <div class="area-rule"><strong>Restart when</strong> Funding pressure &lt; 66 and Risk appetite &gt; 54</div>
+              </div>
+              <a class="area-cta" href="#">Lines →</a>
+            </div>
+            <div class="ledger-row">
+              <span class="ord-mono">02</span>
+              <span class="area-name">Roadmap</span>
+              <span class="state-stamp hold">❚❚ On hold</span>
+              <div class="area-copy">
+                Keep the core roadmap on schedule, and ship what customers can use this quarter first
+                <div class="area-rule"><strong>Restart when</strong> Risk appetite &gt; 54 and the weekly reading holds</div>
+              </div>
+              <a class="area-cta" href="#">Lines →</a>
+            </div>
+            <div class="ledger-row">
+              <span class="ord-mono">03</span>
+              <span class="area-name">Fundraising</span>
+              <span class="state-stamp hold">❚❚ On hold</span>
+              <div class="area-copy">
+                If you're planning to raise, get your materials ready now so you decide when to go out
+                <div class="area-rule"><strong>Restart when</strong> Funding pressure &lt; 66</div>
+              </div>
+              <a class="area-cta" href="#">Lines →</a>
+            </div>
+            <div class="ledger-row">
+              <span class="ord-mono">04</span>
+              <span class="area-name">Spending</span>
+              <span class="state-stamp hold">❚❚ On hold</span>
+              <div class="area-copy">
+                Before you approve any optional spend, work out how long it takes to pay back
+                <div class="area-rule"><strong>Restart when</strong> Funding pressure &lt; 66 and payback figures hold</div>
+              </div>
+              <a class="area-cta" href="#">Lines →</a>
+            </div>
+            <div class="ledger-row">
+              <span class="ord-mono">05</span>
+              <span class="area-name">New bets</span>
+              <span class="state-stamp clear">▶ Clear</span>
+              <div class="area-copy">
+                Keep only the experiments you can stop within a week, each with a review date
+                <div class="area-rule"><strong>Pause if</strong> Funding pressure &gt; 76 or Risk appetite &lt; 44</div>
+              </div>
+              <a class="area-cta" href="#">Lines →</a>
+            </div>
+          </section>
+
+          <div class="folio-actions">
+            <div style="font-size:13.5px; color:var(--ink-muted);">Rules for <a href="#" style="color:var(--ink); font-weight:700;">Series A · 12–24 mo · change</a></div>
+            <div style="display:flex; gap:8px;">
+              <span class="btn-ink">Copy brief</span>
+              <span class="btn-outline">Copy as image</span>
+              <span class="btn-outline">Email me Mondays →</span>
+            </div>
+          </div>
+        </div>
+
+        <aside class="instrument-rail">
+          <div class="gauge-card">
+            <div class="gauge-head">Funding pressure <span>higher is worse</span></div>
+            <div class="gauge-body">
+              <div class="gauge-num">90</div>
+              <div class="gauge-copy"><span class="red">❚❚ Paused above 76.</span> Restarts below 66 when risk appetite &gt; 54.</div>
+            </div>
+            <div class="ruler">
+              <div class="ruler-ticks">
+                <div class="ruler-zone" style="width:24%;"></div>
+                <div class="ruler-pin" style="left:10%;"></div>
+              </div>
+              <div class="ruler-meta"><span class="red">PAUSE 76</span><span>RESTART 66</span><span>0</span></div>
+            </div>
+          </div>
+
+          <div class="gauge-card">
+            <div class="gauge-head">Risk appetite <span>higher is better</span></div>
+            <div class="gauge-body">
+              <div class="gauge-num">38</div>
+              <div class="gauge-copy"><span class="red">❚❚ Paused below 44.</span> Restarts above 54 when pressure &lt; 66.</div>
+            </div>
+            <div class="ruler">
+              <div class="ruler-ticks">
+                <div class="ruler-zone" style="width:44%;"></div>
+                <div class="ruler-pin" style="left:38%;"></div>
+              </div>
+              <div class="ruler-meta"><span class="red">PAUSE 44</span><span>RESTART 54</span><span>100</span></div>
+            </div>
+          </div>
+
+          <div class="meta-box">
+            <div class="meta-kv"><span>Data as of</span><strong>Nov 19, 2026</strong></div>
+            <div class="meta-kv"><span>Sources</span><strong><span class="diamond"></span>Partly current</strong></div>
+            <div class="meta-kv"><span>Next shift</span><strong>12 pts from Cloudy</strong></div>
+            <div style="display:flex; gap:14px; margin-top:14px;">
+              <a href="#" style="font-size:13.5px; font-weight:700; color:var(--ink);">Why this call →</a>
+              <a href="#" style="font-size:13.5px; font-weight:700; color:var(--ink);">History →</a>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <!-- SIGNALS VIEW (Identical 2-Column Folio + Right Instrument Margin!) -->
+    <div class="view-panel view-signals">
+      <div class="folio-grid">
+        <div>
+          <section class="folio-header-plate">
+            <div class="folio-subnav">
+              <a href="#">This week</a>
+              <a href="#" aria-current="page">Why it changed</a>
+              <a href="#">Can I trust this?</a>
+            </div>
+            <h1 class="folio-h1">Why the weekly brief changed</h1>
+            <div style="font-size:14px; color:var(--ink-2);">
+              <span class="cond-badge-inline">❄ <span class="cond-name-txt">Freezing</span></span> &nbsp;·&nbsp;
+              The evidence behind this week's guidance &nbsp;·&nbsp; Data as of <strong>Nov 19, 2026</strong>
+            </div>
+          </section>
+
+          <section class="sig-table">
+            <div class="sig-row">
+              <div>
+                <div class="sig-title">01 &nbsp; Funding pressure</div>
+                <div class="sig-sub">No change · <strong>90 / 100</strong></div>
+              </div>
+              <div>
+                <div class="ruler-ticks"><div class="ruler-zone" style="width:30%;"></div><div class="ruler-pin" style="left:10%;"></div></div>
+                <div class="ruler-meta"><span class="red">LINE 70 (+20 PTS)</span><span>0 EASIER</span></div>
+              </div>
+              <div style="font-size:13.5px; color:var(--ink-2);">How hard it is right now to take on commitments that pay back slowly.</div>
+            </div>
+            <div class="sig-row">
+              <div>
+                <div class="sig-title">02 &nbsp; Risk appetite</div>
+                <div class="sig-sub">From <span class="red">53</span> → <strong>38 / 100</strong></div>
+              </div>
+              <div>
+                <div class="ruler-ticks"><div class="ruler-zone" style="width:50%;"></div><div class="ruler-pin" style="left:38%;"></div></div>
+                <div class="ruler-meta"><span class="red">LINE 50 (−12 PTS)</span><span>100 EASIER</span></div>
+              </div>
+              <div style="font-size:13.5px; color:var(--ink-2);">How willing markets are to fund risk and faster expansion.</div>
+            </div>
+            <div class="sig-row">
+              <div>
+                <div class="sig-title">03 &nbsp; Short-term borrowing rate</div>
+                <div class="sig-sub">From <span class="red">4.04%</span> → <strong>4.20%</strong></div>
+              </div>
+              <div>
+                <div class="ruler-ticks"><div class="ruler-zone" style="width:42%;"></div><div class="ruler-pin" style="left:30%;"></div></div>
+                <div class="ruler-meta"><span class="red">LINE 3.50% (+0.70%)</span><span>0%</span></div>
+              </div>
+              <div style="font-size:13.5px; color:var(--ink-2);">Rates are the biggest single input to funding pressure.</div>
+            </div>
+            <div class="sig-row">
+              <div>
+                <div class="sig-title">04 &nbsp; Recession warning gauge</div>
+                <div class="sig-sub">From <span class="red">0.32pp</span> → <strong>0.28pp</strong></div>
+              </div>
+              <div>
+                <div class="ruler-ticks"><div class="ruler-zone" style="width:40%;"></div><div class="ruler-pin" style="left:51%;"></div></div>
+                <div class="ruler-meta"><span>INVERTED &lt; 0.00pp</span><span>+0.28pp ABOVE</span></div>
+              </div>
+              <div style="font-size:13.5px; color:var(--ink-2);">The earliest sign of whether this week's conditions will hold.</div>
+            </div>
+          </section>
+        </div>
+
+        <aside class="instrument-rail">
+          <div class="meta-box" style="border-top-width:2px;">
+            <div style="font-family:var(--font-mono); font-size:11px; color:var(--ink-muted); margin-bottom:10px;">ON THIS PAGE</div>
+            <div class="meta-kv"><strong>1. What changed</strong><span>↗</span></div>
+            <div class="meta-kv"><span>2. Inputs to areas</span><span></span></div>
+            <div class="meta-kv"><span>3. Charts &amp; checks</span><span></span></div>
+          </div>
+          <div class="gauge-card">
+            <div class="gauge-head">What flips the call <span>to Cloudy</span></div>
+            <p style="margin:10px 0 0; font-size:13.5px; color:var(--ink-2); line-height:1.45;">
+              Funding pressure falls below <strong>70</strong> or risk appetite rises above <strong>50</strong>.
+            </p>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+<script>
+  const params = new URLSearchParams(location.search);
+  if (params.get("clean") === "1") document.body.classList.add("clean");
+  for (const k of ["theme", "regime", "view"]) {
+    if (params.get(k)) document.documentElement.dataset[k] = params.get(k);
+  }
+  const labels = { freezing: "Freezing", sunny: "Sunny", cloudy: "Cloudy", stormy: "Stormy" };
+  function syncNames() {
+    const r = document.documentElement.dataset.regime;
+    document.querySelectorAll(".cond-name-txt").forEach(el => el.textContent = labels[r] || r);
+  }
+  syncNames();
+  document.querySelectorAll(".comp-group").forEach(g => {
+    const key = g.dataset.control;
+    g.querySelectorAll("button").forEach(btn => {
+      btn.setAttribute("aria-pressed", String(document.documentElement.dataset[key] === btn.dataset.val));
+      btn.addEventListener("click", () => {
+        document.documentElement.dataset[key] = btn.dataset.val;
+        g.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
+        syncNames();
+      });
+    });
+  });
+</script>
+</body>
+</html>

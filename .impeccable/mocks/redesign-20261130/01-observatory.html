@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-regime="freezing" data-view="home">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Direction 1: Observatory — Whether Redesign Comp</title>
+<style>
+  @font-face {
+    font-family: "Bricolage Grotesque";
+    src: url("../../../public/fonts/bricolage-grotesque-variable.41784463.woff2") format("woff2");
+    font-weight: 400 800;
+    font-style: normal;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "Source Sans 3";
+    src: url("../../../public/fonts/source-sans-3-variable.45c48165.woff2") format("woff2");
+    font-weight: 400 700;
+    font-style: normal;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "Chivo Mono";
+    src: url("../../../public/fonts/chivo-mono-variable.def202bf.woff2") format("woff2");
+    font-weight: 400 600;
+    font-style: normal;
+    font-display: swap;
+  }
+
+  :root {
+    color-scheme: light;
+    --font-display: "Bricolage Grotesque", system-ui, sans-serif;
+    --font-sans: "Source Sans 3", system-ui, sans-serif;
+    --font-mono: "Chivo Mono", ui-monospace, monospace;
+
+    /* Observatory: Cool Alpine Mist ground + Pure Crisp Paper sheets */
+    --bg-ground: #edf1f6;
+    --bg-sheet: #ffffff;
+    --bg-nested: #f4f7fa;
+    --bg-inset: #e5ebf2;
+    --ink: #0e1520;
+    --ink-2: #2c3849;
+    --ink-muted: #526074;
+    --border-faint: color-mix(in oklab, var(--ink) 8%, transparent);
+    --border-subtle: color-mix(in oklab, var(--ink) 13%, transparent);
+    --border-strong: color-mix(in oklab, var(--ink) 26%, transparent);
+
+    --line-crossed: #c6282f;
+    --line-crossed-ink: #b21f26;
+    --line-crossed-bg: #fdf1f1;
+    --line-clear-ink: var(--ink);
+
+    --elev-sheet:
+      0 1px 2px color-mix(in oklab, #0e1520 5%, transparent),
+      0 6px 16px -4px color-mix(in oklab, #0e1520 6%, transparent),
+      0 18px 36px -12px color-mix(in oklab, #0e1520 5%, transparent);
+    --elev-control:
+      0 1px 2px color-mix(in oklab, #0e1520 7%, transparent),
+      0 2px 6px color-mix(in oklab, #0e1520 4%, transparent);
+
+    --r-sm: 2px;
+    --r-md: 4px;
+    --r-lg: 6px;
+    --r-xl: 10px;
+    --r-2xl: 14px;
+  }
+
+  html[data-theme="dark"] {
+    color-scheme: dark;
+    --bg-ground: #0c1017;
+    --bg-sheet: #141a24;
+    --bg-nested: #1a2230;
+    --bg-inset: #090c12;
+    --ink: #edf1f7;
+    --ink-2: #bcc7d9;
+    --ink-muted: #8f9eb5;
+    --border-faint: color-mix(in oklab, var(--ink) 8%, transparent);
+    --border-subtle: color-mix(in oklab, var(--ink) 14%, transparent);
+    --border-strong: color-mix(in oklab, var(--ink) 28%, transparent);
+    --line-crossed: #e54d52;
+    --line-crossed-ink: #f57a7e;
+    --line-crossed-bg: #291618;
+    --elev-sheet:
+      0 1px 2px rgba(0,0,0,0.4),
+      0 10px 24px -6px rgba(0,0,0,0.45),
+      0 20px 44px -12px rgba(0,0,0,0.35);
+    --elev-control: 0 1px 3px rgba(0,0,0,0.45);
+  }
+
+  /* Condition skies — refined Observatory atmospheric gradients (calmer, crisper daylight zenith) */
+  html[data-regime="freezing"] {
+    --cond-fill: #9fd0f2;
+    --cond-ink: #145385;
+    --sky-top: #cfe7f8;
+    --sky-mid: #b2d7f2;
+    --sky-bot: #99c9ec;
+    --sky-ink: #0a1b34;
+    --sky-muted: #214063;
+    --sky-ribbon: color-mix(in oklab, #9fd0f2 34%, var(--bg-ground));
+    --sky-grid: color-mix(in oklab, #0a1b34 6%, transparent);
+  }
+  html[data-theme="dark"][data-regime="freezing"] {
+    --cond-ink: #9ad2fc;
+    --sky-top: #1a3754;
+    --sky-mid: #142b42;
+    --sky-bot: #0f2235;
+    --sky-ink: #e8f3ff;
+    --sky-muted: #a6c7e5;
+    --sky-ribbon: #12263b;
+    --sky-grid: color-mix(in oklab, #e8f3ff 7%, transparent);
+  }
+
+  html[data-regime="sunny"] {
+    --cond-fill: #e8a81c;
+    --cond-ink: #765200;
+    --sky-top: #fbe08e;
+    --sky-mid: #f3c859;
+    --sky-bot: #e8b035;
+    --sky-ink: #1e1605;
+    --sky-muted: #4b3910;
+    --sky-ribbon: color-mix(in oklab, #e8a81c 28%, var(--bg-ground));
+    --sky-grid: color-mix(in oklab, #1e1605 6%, transparent);
+  }
+  html[data-theme="dark"][data-regime="sunny"] {
+    --cond-ink: #f0c95a;
+    --sky-top: #4d390e;
+    --sky-mid: #3a2b0a;
+    --sky-bot: #2b2007;
+    --sky-ink: #faedd0;
+    --sky-muted: #d6bc84;
+    --sky-ribbon: #322509;
+    --sky-grid: color-mix(in oklab, #faedd0 7%, transparent);
+  }
+
+  html[data-regime="cloudy"] {
+    --cond-fill: #6a8aaa;
+    --cond-ink: #3d5770;
+    --sky-top: #c2cfd9;
+    --sky-mid: #a7b8c9;
+    --sky-bot: #8ea3b8;
+    --sky-ink: #0f1722;
+    --sky-muted: #2c3d50;
+    --sky-ribbon: color-mix(in oklab, #6a8aaa 26%, var(--bg-ground));
+    --sky-grid: color-mix(in oklab, #0f1722 6%, transparent);
+  }
+  html[data-theme="dark"][data-regime="cloudy"] {
+    --cond-ink: #a9bdd1;
+    --sky-top: #273545;
+    --sky-mid: #1e2936;
+    --sky-bot: #17202b;
+    --sky-ink: #e5edf5;
+    --sky-muted: #a2b4c7;
+    --sky-ribbon: #1d2733;
+    --sky-grid: color-mix(in oklab, #e5edf5 7%, transparent);
+  }
+
+  html[data-regime="stormy"] {
+    --cond-fill: #465290;
+    --cond-ink: #37437a;
+    --sky-top: #384470;
+    --sky-mid: #2a3357;
+    --sky-bot: #1f2744;
+    --sky-ink: #eef2f9;
+    --sky-muted: #b6c2e0;
+    --sky-ribbon: #293255;
+    --sky-grid: color-mix(in oklab, #eef2f9 7%, transparent);
+  }
+  html[data-theme="dark"][data-regime="stormy"] {
+    --cond-ink: #aab4ec;
+    --sky-top: #262f54;
+    --sky-mid: #1c2340;
+    --sky-bot: #141a30;
+    --sky-ink: #edf0fa;
+    --sky-muted: #a8b3d8;
+    --sky-ribbon: #1b223d;
+    --sky-grid: color-mix(in oklab, #edf0fa 7%, transparent);
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: var(--font-sans);
+    background: var(--bg-ground);
+    color: var(--ink);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Comp toolbar (hidden when ?clean=1) */
+  .comp-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 20px;
+    background: #0e1520;
+    color: #edf1f7;
+    font-size: 12px;
+    border-bottom: 1px solid rgba(255,255,255,0.12);
+  }
+  body.clean .comp-bar { display: none; }
+  .comp-bar strong { font-family: var(--font-display); font-weight: 700; letter-spacing: -0.01em; }
+  .comp-controls { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .comp-group { display: inline-flex; background: rgba(255,255,255,0.08); border-radius: 5px; padding: 2px; gap: 2px; }
+  .comp-group button {
+    border: 0; background: transparent; color: #c8d3e3; font: 600 11px var(--font-sans);
+    padding: 4px 9px; border-radius: 4px; cursor: pointer;
+  }
+  .comp-group button[aria-pressed="true"] { background: #ffffff; color: #0e1520; }
+
+  /* Unified Masthead — single crisp 52px bar, zero redundant share links */
+  .masthead {
+    position: sticky; top: 0; z-index: 20;
+    background: color-mix(in oklab, var(--bg-sheet) 88%, transparent);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border-subtle);
+  }
+  .masthead-inner {
+    max-width: 82rem;
+    margin-inline: auto;
+    padding-inline: 24px;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+  }
+  .brand-group { display: flex; align-items: center; gap: 28px; }
+  .wordmark {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-family: var(--font-display); font-weight: 800; font-size: 17px;
+    letter-spacing: -0.02em; color: var(--ink); text-decoration: none;
+  }
+  .nav-links { display: flex; align-items: center; gap: 4px; }
+  .nav-link {
+    position: relative;
+    padding: 8px 12px;
+    font-size: 14px; font-weight: 500; color: var(--ink-muted);
+    text-decoration: none; border-radius: var(--r-md);
+    transition: color 150ms ease, background 150ms ease;
+  }
+  .nav-link:hover { color: var(--ink); background: var(--bg-nested); }
+  .nav-link[aria-current="page"] { color: var(--ink); font-weight: 600; }
+  .nav-link[aria-current="page"]::after {
+    content: ""; position: absolute; inset-inline: 12px; bottom: -8px;
+    height: 2px; background: var(--ink);
+  }
+  .nav-tools { display: flex; align-items: center; gap: 8px; }
+  .tool-search {
+    display: inline-flex; align-items: center; gap: 10px;
+    height: 34px; padding-inline: 11px;
+    background: var(--bg-nested); border: 1px solid var(--border-subtle);
+    border-radius: var(--r-md); color: var(--ink-muted); font-size: 13px;
+  }
+  .kbd {
+    font-family: var(--font-mono); font-size: 11px; padding: 1px 5px;
+    border-radius: 3px; border: 1px solid var(--border-subtle);
+    background: var(--bg-sheet); color: var(--ink-2);
+  }
+  .icon-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    height: 34px; padding-inline: 11px;
+    background: var(--bg-sheet); border: 1px solid var(--border-subtle);
+    border-radius: var(--r-md); color: var(--ink); font-size: 13px; font-weight: 600;
+    box-shadow: var(--elev-control);
+  }
+
+  /* Compact Weather Record Strip — clean 2px atmospheric bar + 1-line category caption */
+  .record-ribbon {
+    background: var(--bg-sheet);
+    border-bottom: 1px solid var(--border-faint);
+  }
+  .record-ribbon-inner {
+    max-width: 82rem; margin-inline: auto; padding: 7px 24px;
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 12.5px; color: var(--ink-muted);
+  }
+  .record-ribbon-inner strong { color: var(--ink-2); font-weight: 600; }
+  .record-spectrum {
+    height: 3px;
+    background: linear-gradient(90deg,
+      #e8a81c 0% 34%, #6a8aaa 34% 44%, #e8a81c 44% 58%,
+      #465290 58% 66%, #9fd0f2 66% 84%, #6a8aaa 84% 94%, #9fd0f2 94% 100%);
+  }
+
+  /* Main Layout Container */
+  .shell {
+    max-width: 82rem;
+    margin-inline: auto;
+    padding: 24px 24px 56px;
+  }
+
+  .view-panel { display: none; }
+  html[data-view="home"] .view-home { display: block; }
+  html[data-view="signals"] .view-signals { display: block; }
+
+  /* ===================== HOMEPAGE (OBSERVATORY) ===================== */
+  .brief-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 21.5rem;
+    gap: 24px;
+    align-items: start;
+  }
+
+  /* Sky Hero — architectural atmospheric panel with fine meteorological grid ticks, NO fuzzy white blobs */
+  .sky-hero {
+    position: relative;
+    overflow: clip;
+    border-radius: var(--r-2xl);
+    padding: 26px 30px 26px;
+    background:
+      linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 56%, var(--sky-bot) 100%);
+    color: var(--sky-ink);
+    border: 1px solid color-mix(in oklab, var(--sky-ink) 14%, transparent);
+    box-shadow: var(--elev-sheet);
+  }
+  /* Crisp observatory horizon lines (replaces blurry cloud blobs) */
+  .sky-hero::before {
+    content: "";
+    position: absolute; inset: 0; pointer-events: none;
+    background:
+      radial-gradient(ellipse 90% 55% at 85% -10%, color-mix(in oklab, #ffffff 38%, transparent), transparent 65%),
+      repeating-linear-gradient(90deg, var(--sky-grid) 0 1px, transparent 1px 72px);
+    opacity: 0.7;
+  }
+  .sky-hero > * { position: relative; z-index: 1; }
+
+  .hero-meta {
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 13px; color: var(--sky-muted);
+    margin-bottom: 18px;
+  }
+  .week-stepper { display: inline-flex; align-items: center; gap: 10px; font-weight: 600; color: var(--sky-ink); }
+  .brief-id { font-family: var(--font-mono); font-size: 12px; text-decoration: underline; text-underline-offset: 3px; color: var(--sky-muted); }
+
+  .cond-row {
+    display: flex; flex-wrap: wrap; align-items: baseline; gap: 12px;
+    margin-bottom: 10px;
+  }
+  .cond-word {
+    display: inline-flex; align-items: center; gap: 9px;
+    font-family: var(--font-display); font-weight: 800; font-size: 32px;
+    letter-spacing: -0.02em; line-height: 1; color: var(--sky-ink);
+  }
+  .cond-gloss { font-size: 15px; font-weight: 500; color: var(--sky-ink); }
+  .cond-delta { font-size: 13.5px; color: var(--sky-muted); margin-left: auto; }
+
+  .guidance-h1 {
+    margin: 0 0 16px;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(1.9rem, 2.75vw, 2.55rem);
+    line-height: 1.05;
+    letter-spacing: -0.025em;
+    max-width: 27ch;
+    text-wrap: balance;
+    color: var(--sky-ink);
+  }
+
+  /* Frosted paper ledge for the crossed line — eliminates red-on-blue chromostereopsis! */
+  .delta-ledge {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 14px;
+    background: color-mix(in oklab, var(--bg-sheet) 92%, transparent);
+    border: 1px solid color-mix(in oklab, var(--line-crossed) 32%, transparent);
+    border-inline-start: 3px solid var(--line-crossed);
+    border-radius: var(--r-lg);
+    color: var(--line-crossed-ink);
+    font-size: 13.5px;
+    font-weight: 600;
+    box-shadow: 0 2px 8px color-mix(in oklab, #000000 6%, transparent);
+  }
+
+  /* Five Areas Card — crisp elevated white paper sheet under the sky */
+  .areas-sheet {
+    margin-top: 20px;
+    background: var(--bg-sheet);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--r-2xl);
+    box-shadow: var(--elev-sheet);
+    overflow: clip;
+  }
+  .areas-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 13px 22px;
+    background: var(--bg-nested);
+    border-bottom: 1px solid var(--border-subtle);
+    font-size: 12.5px; color: var(--ink-muted); font-weight: 600;
+  }
+  .area-row {
+    display: grid;
+    grid-template-columns: 22px 124px 92px minmax(0, 1fr) 82px;
+    align-items: baseline;
+    gap: 14px;
+    padding: 15px 22px;
+    border-bottom: 1px solid var(--border-faint);
+    transition: background 140ms ease;
+  }
+  .area-row:last-child { border-bottom: 0; }
+  .area-row:hover { background: var(--bg-nested); }
+  .area-num {
+    font-family: var(--font-mono); font-size: 12px; color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .area-name {
+    font-family: var(--font-display); font-weight: 700; font-size: 18px;
+    letter-spacing: -0.015em; color: var(--ink);
+  }
+  .standing {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 13px; font-weight: 600;
+  }
+  .standing.hold { color: var(--line-crossed-ink); }
+  .standing.clear { color: var(--ink); }
+  .area-action { font-size: 14.5px; color: var(--ink); line-height: 1.4; }
+  .area-line { margin-top: 3px; font-size: 13px; color: var(--ink-muted); }
+  .area-line strong { color: var(--ink-2); font-weight: 600; }
+  .area-link { font-size: 13px; font-weight: 600; color: var(--ink); text-align: right; text-decoration: none; white-space: nowrap; }
+
+  .areas-foot {
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+    padding: 14px 22px;
+    background: var(--bg-nested);
+    border-top: 1px solid var(--border-subtle);
+  }
+  .calib-line { font-size: 13px; color: var(--ink-muted); }
+  .calib-line a { color: var(--ink); font-weight: 600; text-underline-offset: 3px; }
+  .action-row { display: flex; gap: 8px; }
+  .btn-primary {
+    display: inline-flex; align-items: center; gap: 7px; height: 38px; padding-inline: 15px;
+    background: var(--ink); color: var(--bg-sheet); border: 1px solid var(--ink);
+    border-radius: var(--r-md); font-size: 13.5px; font-weight: 600; box-shadow: var(--elev-control);
+  }
+  .btn-secondary {
+    display: inline-flex; align-items: center; gap: 7px; height: 38px; padding-inline: 14px;
+    background: var(--bg-sheet); color: var(--ink); border: 1px solid var(--border-strong);
+    border-radius: var(--r-md); font-size: 13.5px; font-weight: 600; box-shadow: var(--elev-control);
+  }
+
+  /* Right Telemetry Rail — lifted white paper sheet */
+  .rail-stack { display: flex; flex-direction: column; gap: 16px; }
+  .score-sheet {
+    background: var(--bg-sheet);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--r-2xl);
+    padding: 20px 22px;
+    box-shadow: var(--elev-sheet);
+  }
+  .score-block + .score-block {
+    margin-top: 20px; padding-top: 20px;
+    border-top: 1px solid var(--border-faint);
+  }
+  .score-top { display: flex; align-items: flex-start; gap: 16px; }
+  .score-fig {
+    font-family: var(--font-display); font-weight: 800; font-size: 72px;
+    line-height: 0.88; letter-spacing: -0.035em; font-variant-numeric: tabular-nums;
+    color: var(--ink);
+  }
+  .score-meta { flex: 1; }
+  .score-label { font-size: 13px; font-weight: 600; color: var(--ink); }
+  .score-dir { font-weight: 400; color: var(--ink-muted); }
+  .score-note { margin-top: 5px; font-size: 13px; color: var(--ink-2); line-height: 1.38; }
+  .score-note .crossed { color: var(--line-crossed-ink); font-weight: 600; }
+
+  .ladder { margin-top: 14px; }
+  .ladder-track {
+    position: relative; height: 6px; border-radius: 2px;
+    background: var(--bg-inset);
+  }
+  .ladder-danger {
+    position: absolute; left: 0; top: 0; bottom: 0;
+    background: var(--line-crossed); border-radius: 2px 0 0 2px;
+  }
+  .ladder-tick {
+    position: absolute; top: -4px; width: 2px; height: 14px; background: var(--ink);
+  }
+  .ladder-dot {
+    position: absolute; top: 50%; transform: translate(-50%, -50%);
+    width: 14px; height: 14px; border-radius: 999px;
+    background: var(--bg-sheet); border: 3px solid var(--ink);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+  }
+  .ladder-labels {
+    display: flex; justify-content: space-between; margin-top: 8px;
+    font-family: var(--font-mono); font-size: 11px; color: var(--ink-muted);
+  }
+  .ladder-labels .red { color: var(--line-crossed-ink); font-weight: 600; }
+
+  .trust-sheet {
+    background: var(--bg-sheet);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--r-2xl);
+    padding: 18px 22px;
+    box-shadow: var(--elev-sheet);
+    font-size: 13px;
+  }
+  .trust-row { display: flex; justify-content: space-between; gap: 12px; padding-block: 7px; border-bottom: 1px solid var(--border-faint); }
+  .trust-row:last-of-type { border-bottom: 0; }
+  .trust-k { color: var(--ink-muted); }
+  .trust-v { color: var(--ink); font-weight: 600; text-align: right; }
+  .diamond { display: inline-block; width: 7px; height: 7px; border: 1.5px solid var(--ink); transform: rotate(45deg); margin-inline: 4px; vertical-align: 1px; }
+  .rail-links { display: flex; gap: 16px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border-subtle); }
+  .rail-links a { font-size: 13.5px; font-weight: 600; color: var(--ink); text-underline-offset: 3px; }
+
+  /* ===================== SIGNALS PAGE (OBSERVATORY UNIFIED) ===================== */
+  .route-banner {
+    position: relative;
+    overflow: clip;
+    border-radius: var(--r-2xl);
+    padding: 22px 28px;
+    background: linear-gradient(180deg, var(--sky-ribbon) 0%, var(--bg-sheet) 100%);
+    border: 1px solid var(--border-subtle);
+    border-top: 3px solid var(--cond-fill);
+    box-shadow: var(--elev-sheet);
+    margin-bottom: 24px;
+  }
+  .route-banner-top {
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+    margin-bottom: 12px;
+  }
+  .sub-tabs {
+    display: inline-flex; gap: 4px; padding: 3px;
+    background: color-mix(in oklab, var(--bg-ground) 85%, transparent);
+    border: 1px solid var(--border-faint);
+    border-radius: var(--r-lg);
+  }
+  .sub-tab {
+    padding: 5px 12px; border-radius: var(--r-md);
+    font-size: 13px; font-weight: 600; color: var(--ink-muted); text-decoration: none;
+  }
+  .sub-tab[aria-current="page"] {
+    background: var(--bg-sheet); color: var(--ink); box-shadow: var(--elev-control);
+  }
+  .route-h1 {
+    margin: 0 0 6px;
+    font-family: var(--font-display); font-weight: 700; font-size: 32px;
+    letter-spacing: -0.02em; line-height: 1.12;
+  }
+  .route-facts {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 14px;
+    font-size: 13.5px; color: var(--ink-2);
+  }
+  .cond-inline { font-family: var(--font-display); font-weight: 800; color: var(--cond-ink); display: inline-flex; align-items: center; gap: 5px; }
+
+  .signals-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 18rem;
+    gap: 24px;
+    align-items: start;
+  }
+  .sheet-card {
+    background: var(--bg-sheet);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--r-2xl);
+    box-shadow: var(--elev-sheet);
+    overflow: clip;
+  }
+  .sheet-head {
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+    padding: 18px 24px;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+  .sheet-title { font-family: var(--font-display); font-weight: 700; font-size: 20px; margin: 0; letter-spacing: -0.015em; }
+  .filter-pills { display: flex; gap: 6px; }
+  .pill {
+    padding: 5px 11px; border-radius: var(--r-md); font-size: 12.5px; font-weight: 600;
+    border: 1px solid var(--border-subtle); background: var(--bg-nested); color: var(--ink-2);
+  }
+  .pill.active { background: var(--ink); color: var(--bg-sheet); border-color: var(--ink); }
+
+  .sig-row {
+    display: grid;
+    grid-template-columns: 220px 1fr 220px;
+    gap: 20px;
+    align-items: center;
+    padding: 18px 24px;
+    border-bottom: 1px solid var(--border-faint);
+  }
+  .sig-row:last-child { border-bottom: 0; }
+  .sig-name { font-weight: 700; font-size: 15px; color: var(--ink); display: flex; align-items: center; gap: 8px; }
+  .ord {
+    display: inline-grid; place-items: center; width: 20px; height: 20px;
+    border: 1px solid var(--border-strong); border-radius: var(--r-sm);
+    font-family: var(--font-mono); font-size: 11px; color: var(--ink-muted);
+  }
+  .sig-delta { margin-top: 4px; font-size: 12.5px; color: var(--ink-muted); }
+  .sig-delta .red { color: var(--line-crossed-ink); font-weight: 600; }
+  .sig-why { font-size: 13.5px; color: var(--ink-2); line-height: 1.45; }
+
+  .aside-index {
+    background: var(--bg-sheet);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--r-2xl);
+    padding: 18px 20px;
+    box-shadow: var(--elev-sheet);
+  }
+  .aside-index h3 { margin: 0 0 10px; font-size: 12px; font-weight: 700; color: var(--ink-muted); letter-spacing: 0.02em; }
+  .aside-index a {
+    display: block; padding: 7px 10px; margin-bottom: 2px; border-radius: var(--r-md);
+    font-size: 13.5px; color: var(--ink-2); text-decoration: none; border-left: 2px solid transparent;
+  }
+  .aside-index a.active { background: var(--bg-nested); color: var(--ink); font-weight: 600; border-left-color: var(--ink); }
+
+  @media (max-width: 960px) {
+    .brief-grid, .signals-grid { grid-template-columns: 1fr; }
+    .area-row { grid-template-columns: 20px 1fr auto; }
+    .area-action, .area-link { grid-column: 2 / -1; text-align: left; }
+    .sig-row { grid-template-columns: 1fr; gap: 10px; }
+    .nav-links, .tool-search { display: none; }
+  }
+</style>
+</head>
+<body>
+  <div class="comp-bar">
+    <div><strong>Direction 1 · Observatory</strong> — Atmospheric horizon + crisp elevated white paper sheets across all routes</div>
+    <div class="comp-controls">
+      <div class="comp-group" data-control="view">
+        <button data-val="home" aria-pressed="true">/ This week</button>
+        <button data-val="signals" aria-pressed="false">/signals Why it changed</button>
+      </div>
+      <div class="comp-group" data-control="regime">
+        <button data-val="freezing" aria-pressed="true">Freezing</button>
+        <button data-val="sunny" aria-pressed="false">Sunny</button>
+        <button data-val="cloudy" aria-pressed="false">Cloudy</button>
+        <button data-val="stormy" aria-pressed="false">Stormy</button>
+      </div>
+      <div class="comp-group" data-control="theme">
+        <button data-val="light" aria-pressed="true">Light</button>
+        <button data-val="dark" aria-pressed="false">Dark</button>
+      </div>
+    </div>
+  </div>
+
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="brand-group">
+        <a class="wordmark" href="#">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M2 13.5C4.5 7 7.2 7 9.5 11.5C11.8 16 14.5 13 18 6.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+          Whether
+        </a>
+        <nav class="nav-links" aria-label="Primary">
+          <a class="nav-link" href="#" aria-current="page">This week</a>
+          <a class="nav-link" href="#">Plan</a>
+          <a class="nav-link" href="#">History</a>
+          <a class="nav-link" href="#">About</a>
+        </nav>
+      </div>
+      <div class="nav-tools">
+        <div class="tool-search">Search or jump to… <span class="kbd">⌘K</span></div>
+        <div class="icon-btn">Share</div>
+        <div class="icon-btn" aria-label="Theme">◐</div>
+      </div>
+    </div>
+  </header>
+
+  <div class="record-ribbon">
+    <div class="record-ribbon-inner">
+      <span><strong>Weekly operating guidance for startup leaders.</strong></span>
+      <span>The record since 2012 · Scrub 2012–2026 ▾</span>
+    </div>
+    <div class="record-spectrum"></div>
+  </div>
+
+  <main class="shell">
+    <!-- HOMEPAGE VIEW -->
+    <div class="view-panel view-home">
+      <div class="brief-grid">
+        <div>
+          <section class="sky-hero">
+            <div class="hero-meta">
+              <div class="week-stepper">‹ &nbsp; Week of Nov 16, 2026 ▾ &nbsp; ›</div>
+              <span class="brief-id">No. 2026-W46</span>
+            </div>
+            <div class="cond-row">
+              <div class="cond-word">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                  <path d="M12 2v20M2 12h20M4.9 4.9l14.2 14.2M19.1 4.9L4.9 19.1"/>
+                </svg>
+                <span class="cond-name-txt">Freezing</span>
+              </div>
+              <span class="cond-gloss">Money is expensive and hard to raise.</span>
+              <span class="cond-delta">Tightening this week · Was Cloudy on Nov 9</span>
+            </div>
+            <h1 class="guidance-h1">Only say yes to things that bring in cash or that a customer is already counting on.</h1>
+            <div class="delta-ledge">
+              <span>❚❚</span>
+              <span>Since Nov 9, Roadmap paused after risk appetite fell below 44.</span>
+            </div>
+          </section>
+
+          <section class="areas-sheet">
+            <div class="areas-header">
+              <span>Five operating areas · Agreed pause and restart lines</span>
+              <span>4 on hold · 1 clear</span>
+            </div>
+            <div class="area-row">
+              <span class="area-num">01</span>
+              <span class="area-name">Hiring</span>
+              <span class="standing hold">❚❚ On hold</span>
+              <div>
+                <div class="area-action">Only replace people who leave, and hire for roles you can't deliver without</div>
+                <div class="area-line"><strong>Restart when</strong> Funding pressure &lt; 66 and Risk appetite &gt; 54</div>
+              </div>
+              <a class="area-link" href="#">View lines →</a>
+            </div>
+            <div class="area-row">
+              <span class="area-num">02</span>
+              <span class="area-name">Roadmap</span>
+              <span class="standing hold">❚❚ On hold</span>
+              <div>
+                <div class="area-action">Keep the core roadmap on schedule, and ship what customers can use this quarter first</div>
+                <div class="area-line"><strong>Restart when</strong> Risk appetite &gt; 54 and the weekly reading holds or improves</div>
+              </div>
+              <a class="area-link" href="#">View lines →</a>
+            </div>
+            <div class="area-row">
+              <span class="area-num">03</span>
+              <span class="area-name">Fundraising</span>
+              <span class="standing hold">❚❚ On hold</span>
+              <div>
+                <div class="area-action">If you're planning to raise, get your materials ready now so you decide when to go out</div>
+                <div class="area-line"><strong>Restart when</strong> Funding pressure &lt; 66</div>
+              </div>
+              <a class="area-link" href="#">View lines →</a>
+            </div>
+            <div class="area-row">
+              <span class="area-num">04</span>
+              <span class="area-name">Spending</span>
+              <span class="standing hold">❚❚ On hold</span>
+              <div>
+                <div class="area-action">Before you approve any optional spend, work out how long it takes to pay back</div>
+                <div class="area-line"><strong>Restart when</strong> Funding pressure &lt; 66 and payback figures still hold</div>
+              </div>
+              <a class="area-link" href="#">View lines →</a>
+            </div>
+            <div class="area-row">
+              <span class="area-num">05</span>
+              <span class="area-name">New bets</span>
+              <span class="standing clear">▶ Clear</span>
+              <div>
+                <div class="area-action">Keep only the experiments you can stop within a week, each with a review date</div>
+                <div class="area-line"><strong>Pause if</strong> Funding pressure &gt; 76 or Risk appetite &lt; 44</div>
+              </div>
+              <a class="area-link" href="#">View lines →</a>
+            </div>
+            <div class="areas-foot">
+              <div class="calib-line">Rules for <a href="#">Series A · 12–24 mo runway · change</a></div>
+              <div class="action-row">
+                <span class="btn-primary">Copy brief</span>
+                <span class="btn-secondary">Copy as image</span>
+                <span class="btn-secondary">Email Mondays →</span>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <aside class="rail-stack">
+          <section class="score-sheet">
+            <div class="score-block">
+              <div class="score-top">
+                <div class="score-fig">90</div>
+                <div class="score-meta">
+                  <div class="score-label">Funding pressure <span class="score-dir">(higher is worse)</span></div>
+                  <div class="score-note"><span class="crossed">❚❚ Hiring paused above 76.</span> Restarts below 66 when risk appetite is above 54.</div>
+                </div>
+              </div>
+              <div class="ladder">
+                <div class="ladder-track">
+                  <div class="ladder-danger" style="width: 24%;"></div>
+                  <div class="ladder-tick" style="left: 24%; background: var(--line-crossed);"></div>
+                  <div class="ladder-tick" style="left: 34%;"></div>
+                  <div class="ladder-dot" style="left: 10%;"></div>
+                </div>
+                <div class="ladder-labels">
+                  <span class="red">pause 76</span>
+                  <span>restart 66</span>
+                  <span>0 easier →</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="score-block">
+              <div class="score-top">
+                <div class="score-fig">38</div>
+                <div class="score-meta">
+                  <div class="score-label">Risk appetite <span class="score-dir">(higher is better)</span></div>
+                  <div class="score-note"><span class="crossed">❚❚ Roadmap paused below 44.</span> Restarts above 54 when funding pressure is below 66.</div>
+                </div>
+              </div>
+              <div class="ladder">
+                <div class="ladder-track">
+                  <div class="ladder-danger" style="width: 44%;"></div>
+                  <div class="ladder-tick" style="left: 44%; background: var(--line-crossed);"></div>
+                  <div class="ladder-tick" style="left: 54%;"></div>
+                  <div class="ladder-dot" style="left: 38%;"></div>
+                </div>
+                <div class="ladder-labels">
+                  <span class="red">pause 44</span>
+                  <span>restart 54</span>
+                  <span>100 easier →</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="trust-sheet">
+            <div class="trust-row"><span class="trust-k">Data as of</span><span class="trust-v">Nov 19, 2026</span></div>
+            <div class="trust-row"><span class="trust-k">Sources</span><span class="trust-v"><span class="diamond"></span>Partly current</span></div>
+            <div class="trust-row"><span class="trust-k">Room to change</span><span class="trust-v">12 pts from Cloudy</span></div>
+            <div class="rail-links">
+              <a href="#">Why this call →</a>
+              <a href="#">History →</a>
+              <a href="#">How it's judged</a>
+            </div>
+          </section>
+        </aside>
+      </div>
+    </div>
+
+    <!-- SIGNALS PAGE VIEW (Proving Unified Inner-Page Craft) -->
+    <div class="view-panel view-signals">
+      <section class="route-banner">
+        <div class="route-banner-top">
+          <div class="sub-tabs">
+            <a class="sub-tab" href="#">This week</a>
+            <a class="sub-tab" href="#" aria-current="page">Why it changed</a>
+            <a class="sub-tab" href="#">Can I trust this?</a>
+          </div>
+          <span style="font-size:12.5px; color:var(--ink-muted);">Checked Nov 22, 2026, 7:52 PM UTC</span>
+        </div>
+        <h1 class="route-h1">Why the weekly brief changed</h1>
+        <div class="route-facts">
+          <span class="cond-inline">❄ <span class="cond-name-txt">Freezing</span></span>
+          <span>·</span>
+          <span>Data as of <strong>Nov 19, 2026</strong></span>
+          <span>·</span>
+          <span>Sources <span class="diamond"></span><strong>Partly current</strong></span>
+          <span>·</span>
+          <a href="#" style="color:var(--ink); font-weight:600;">How this is judged</a>
+        </div>
+      </section>
+
+      <div class="signals-grid">
+        <section class="sheet-card">
+          <div class="sheet-head">
+            <h2 class="sheet-title">What changed since Nov 9</h2>
+            <div class="filter-pills">
+              <span class="pill active">All</span>
+              <span class="pill">Growth</span>
+              <span class="pill">Inflation</span>
+              <span class="pill">Labor</span>
+              <span class="pill">Financial</span>
+            </div>
+          </div>
+          <div class="sig-row">
+            <div>
+              <div class="sig-name"><span class="ord">1</span> Funding pressure</div>
+              <div class="sig-delta">No change · <strong>90 of 100</strong></div>
+            </div>
+            <div>
+              <div class="ladder-track">
+                <div class="ladder-danger" style="width: 30%;"></div>
+                <div class="ladder-tick" style="left: 30%;"></div>
+                <div class="ladder-dot" style="left: 10%;"></div>
+              </div>
+              <div class="ladder-labels"><span class="red">Change line 70 · 20 pts above</span><span>0 easier</span></div>
+            </div>
+            <div class="sig-why">How hard it is right now to take on commitments that pay back slowly.</div>
+          </div>
+          <div class="sig-row">
+            <div>
+              <div class="sig-name"><span class="ord">2</span> Risk appetite</div>
+              <div class="sig-delta">Down from <span class="red">53</span> → <strong>38 of 100</strong></div>
+            </div>
+            <div>
+              <div class="ladder-track">
+                <div class="ladder-danger" style="width: 50%;"></div>
+                <div class="ladder-tick" style="left: 50%;"></div>
+                <div class="ladder-dot" style="left: 38%;"></div>
+              </div>
+              <div class="ladder-labels"><span class="red">Change line 50 · 12 pts below</span><span>100 easier</span></div>
+            </div>
+            <div class="sig-why">How willing markets are to fund risk and faster expansion.</div>
+          </div>
+          <div class="sig-row">
+            <div>
+              <div class="sig-name"><span class="ord">3</span> Short-term borrowing rate</div>
+              <div class="sig-delta">Up from <span class="red">4.04%</span> → <strong>4.20%</strong></div>
+            </div>
+            <div>
+              <div class="ladder-track">
+                <div class="ladder-danger" style="width: 42%;"></div>
+                <div class="ladder-tick" style="left: 42%; background: var(--line-crossed);"></div>
+                <div class="ladder-dot" style="left: 30%;"></div>
+              </div>
+              <div class="ladder-labels"><span class="red">Counts against you above 3.50%</span><span>0%</span></div>
+            </div>
+            <div class="sig-why">Rates are the biggest single input to funding pressure.</div>
+          </div>
+          <div class="sig-row">
+            <div>
+              <div class="sig-name"><span class="ord">4</span> Recession warning gauge</div>
+              <div class="sig-delta">Down from <span class="red">0.32pp</span> → <strong>0.28pp</strong></div>
+            </div>
+            <div>
+              <div class="ladder-track">
+                <div class="ladder-danger" style="width: 40%;"></div>
+                <div class="ladder-tick" style="left: 40%;"></div>
+                <div class="ladder-dot" style="left: 51%;"></div>
+              </div>
+              <div class="ladder-labels"><span>Inverted below 0.00pp</span><span>+0.28pp above</span></div>
+            </div>
+            <div class="sig-why">The earliest sign of whether this week's conditions will hold.</div>
+          </div>
+        </section>
+
+        <aside class="aside-index">
+          <h3>ON THIS PAGE</h3>
+          <a class="active" href="#">What changed</a>
+          <a href="#">How inputs map to areas</a>
+          <a href="#">Charts, past months and checks</a>
+          <div style="margin-top:16px; padding-top:14px; border-top:1px solid var(--border-faint); font-size:13px; color:var(--ink-muted);">
+            <strong style="color:var(--ink); display:block; margin-bottom:4px;">What would flip the call</strong>
+            Funding pressure below 70 or risk appetite above 50 moves back to Cloudy.
+          </div>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+<script>
+  const params = new URLSearchParams(location.search);
+  if (params.get("clean") === "1") document.body.classList.add("clean");
+  for (const k of ["theme", "regime", "view"]) {
+    if (params.get(k)) document.documentElement.dataset[k] = params.get(k);
+  }
+  const labels = { freezing: "Freezing", sunny: "Sunny", cloudy: "Cloudy", stormy: "Stormy" };
+  function syncNames() {
+    const r = document.documentElement.dataset.regime;
+    document.querySelectorAll(".cond-name-txt").forEach(el => el.textContent = labels[r] || r);
+  }
+  syncNames();
+  document.querySelectorAll(".comp-group").forEach(g => {
+    const key = g.dataset.control;
+    g.querySelectorAll("button").forEach(btn => {
+      btn.setAttribute("aria-pressed", String(document.documentElement.dataset[key] === btn.dataset.val));
+      btn.addEventListener("click", () => {
+        document.documentElement.dataset[key] = btn.dataset.val;
+        g.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
+        syncNames();
+      });
+    });
+  });
+</script>
+</body>
+</html>

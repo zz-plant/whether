@@ -3,9 +3,9 @@ name: Whether
 description: Weekly operating guidance for startup leaders, set as the week's weather report: the condition is the sky, and the brief is filed on paper beneath it
 colors:
   paper: "#eef1f6"
-  paper-sheet: "#f8fafc"
-  paper-raised: "#fcfdfe"
-  paper-nested: "#e3e8f0"
+  paper-sheet: "#ffffff"
+  paper-raised: "#ffffff"
+  paper-nested: "#e5eaf1"
   ink: "#0f1419"
   ink-secondary: "#2a3442"
   ink-muted: "#4a5568"
@@ -14,8 +14,8 @@ colors:
   crossed-tint: "#f6e2df"
   night: "#10141c"
   night-sheet: "#161b26"
-  night-raised: "#1f2533"
-  night-nested: "#0b0e14"
+  night-raised: "#1f2738"
+  night-nested: "#0a0d14"
   night-ink: "#e8ecf4"
   night-ink-secondary: "#b8c2d4"
   night-ink-muted: "#9aa8c0"
@@ -36,22 +36,22 @@ colors:
   night-freezing-ink: "#a3d6fa"
   band-line-on-light: "#0f1419"
   band-line-on-dense: "#eef1f6"
-  sunny-sky-top: "#f7c53a"
-  sunny-sky: "#e8a81c"
-  cloudy-sky-top: "#a5b7c9"
-  cloudy-sky: "#8a9fb6"
-  stormy-sky-top: "#34406b"
-  stormy-sky: "#232b4a"
-  freezing-sky-top: "#b5dcf5"
-  freezing-sky: "#8ac2ec"
-  night-sunny-sky-top: "#5a4310"
-  night-sunny-sky: "#3d2e0b"
-  night-cloudy-sky-top: "#2b3a4c"
-  night-cloudy-sky: "#1f2a37"
-  night-stormy-sky-top: "#252e52"
-  night-stormy-sky: "#171d33"
-  night-freezing-sky-top: "#1f4466"
-  night-freezing-sky: "#16324d"
+  sunny-sky-top: "#fae08c"
+  sunny-sky: "#e8b133"
+  cloudy-sky-top: "#c0ceda"
+  cloudy-sky: "#97acc0"
+  stormy-sky-top: "#36426e"
+  stormy-sky: "#222a49"
+  freezing-sky-top: "#cde6f8"
+  freezing-sky: "#9acbec"
+  night-sunny-sky-top: "#523d0e"
+  night-sunny-sky: "#342608"
+  night-cloudy-sky-top: "#273545"
+  night-cloudy-sky: "#19232f"
+  night-stormy-sky-top: "#262f54"
+  night-stormy-sky: "#161c34"
+  night-freezing-sky-top: "#1a3856"
+  night-freezing-sky: "#102438"
 typography:
   guidance:
     fontFamily: "Bricolage Grotesque, Bricolage Grotesque Fallback, Source Sans 3, system-ui, sans-serif"
@@ -115,10 +115,10 @@ rounded:
   sm: "2px"
   md: "3px"
   lg: "4px"
-  xl: "6px"
-  2xl: "8px"
-  3xl: "10px"
-  4xl: "12px"
+  xl: "8px"
+  2xl: "12px"
+  3xl: "14px"
+  4xl: "16px"
   full: "9999px"
 spacing:
   content-gap: "16px"
@@ -278,10 +278,10 @@ vertical gradient from `--regime-sky-top` to `--regime-sky`, with its own two in
 
 | Condition | Light theme sky | Ink on it | Dark theme sky | Ink on it |
 | --- | --- | --- | --- | --- |
-| Sunny | `#f7c53a` → `#e8a81c` | `#1a1408` | `#5a4310` → `#3d2e0b` | `#f6e7c4` |
-| Cloudy | `#a5b7c9` → `#8a9fb6` | `#0f1419` | `#2b3a4c` → `#1f2a37` | `#e3eaf2` |
-| Stormy | `#34406b` → `#232b4a` | `#eef1f6` | `#252e52` → `#171d33` | `#e8ecf4` |
-| Freezing | `#b5dcf5` → `#8ac2ec` | `#0a1a3a` | `#1f4466` → `#16324d` | `#e2f1ff` |
+| Sunny | `#fae08c` → `#e8b133` | `#1b1404` | `#523d0e` → `#342608` | `#faedd0` |
+| Cloudy | `#c0ceda` → `#97acc0` | `#0e1620` | `#273545` → `#19232f` | `#e6eef6` |
+| Stormy | `#36426e` → `#222a49` | `#eef2f9` | `#262f54` → `#161c34` | `#edf0fa` |
+| Freezing | `#cde6f8` → `#9acbec` | `#0a1b34` | `#1a3856` → `#102438` | `#e6f2ff` |
 
 On the light theme a sky is light where its fill is, so Stormy's is the one dark sky and takes
 the paper as its ink. Text on the sky takes the sky's inks, the condition word and its glyph

@@ -38,9 +38,11 @@
 .weather-hero-sky {
   position: relative;
   isolation: isolate;
-  overflow: hidden;
+  overflow: clip;
   border-radius: var(--radius-2xl);
-  padding: 1.25rem 1.25rem 1.5rem;
+  border: 1px solid color-mix(in oklab, var(--regime-sky-ink) 14%, transparent);
+  box-shadow: var(--elev-card);
+  padding: 1.35rem 1.35rem 1.5rem;
   background: linear-gradient(180deg, var(--regime-sky-top), var(--regime-sky));
   color: var(--regime-sky-ink);
   --app-text: var(--regime-sky-ink);
@@ -56,9 +58,21 @@
   --border-strong: color-mix(in srgb, var(--regime-sky-ink) 55%, transparent);
 }
 
+/* Observatory architectural zenith sheen + faint barometric grid lines on the sky. */
+.weather-hero-sky::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 90% 55% at 85% -12%, color-mix(in oklab, var(--regime-sky-cloud) 80%, transparent), transparent 65%),
+    repeating-linear-gradient(90deg, color-mix(in oklab, var(--regime-sky-ink) 5%, transparent) 0 1px, transparent 1px 72px);
+}
+
 @media (min-width: 768px) {
   .weather-hero-sky {
-    padding: 1.75rem 1.75rem 2rem;
+    padding: 1.65rem 1.85rem 1.85rem;
   }
 }
 
@@ -103,9 +117,10 @@
   --regime-ink: var(--app-text);
 }
 
-/* The week's exception, under the call (2026-11-21): a rule the sky has no ink for.
-   A crossed line keeps the crossed red; a close line is a note, so it takes the sky's
-   own ink and a neutral rule, as the boxed band does below. */
+/* The week's exception, under the call (2026-11-21; frosted paper ledge 2026-11-30):
+   A crossed line keeps the crossed red; inside the sky it rests on a crisp paper ledge
+   so red never vibrates directly against saturated blue/gold sky grounds. A close line
+   is a note, so it takes the sky's own ink and a neutral rule. */
 .weather-line-band-call {
   border-left-color: var(--line-crossed);
   color: var(--line-crossed-ink);
@@ -113,6 +128,90 @@
 .weather-line-band-call[data-line-state-band="near"] {
   border-left-color: color-mix(in srgb, var(--app-text) 45%, transparent);
   color: var(--app-text);
+}
+.weather-hero-sky .weather-line-band-call {
+  width: fit-content;
+  max-width: 100%;
+  border: 1px solid color-mix(in oklab, var(--line-crossed) 30%, transparent);
+  border-inline-start: 3px solid var(--line-crossed);
+  border-radius: var(--radius-lg);
+  padding: 0.55rem 0.9rem;
+  background: color-mix(in oklab, var(--bg-panel) 94%, transparent);
+  box-shadow: var(--elev-control);
+}
+.weather-hero-sky .weather-line-band-call[data-line-state-band="near"] {
+  border-color: color-mix(in oklab, var(--page-text) 18%, transparent);
+  border-inline-start-color: color-mix(in oklab, var(--page-text) 55%, transparent);
+  color: var(--page-text);
+}
+
+.weather-hero-card .weather-hero-sky {
+  box-shadow: var(--elev-card);
+}
+
+/* Elevated Observatory × Barometer paper sheets inside the borderless hero grid:
+   the five-area ledger sheet and the desktop telemetry rail sheet keep their card
+   elevation because .weather-hero-card itself is unboxed. */
+.weather-hero-card .weather-hero-sheet,
+.weather-hero-card .weather-hero-aside > div:first-child {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-2xl);
+  box-shadow: var(--elev-card);
+  overflow: clip;
+}
+.weather-hero-card .weather-hero-aside > div:first-child {
+  padding: 1.25rem 1.35rem;
+}
+.weather-hero-card [data-area-strip].weather-hero-sheet {
+  border-top: 2px solid var(--app-text);
+}
+
+/* Answer pages, signal clusters, and archived weekly briefs render DecisionHero without
+   a right margin; give them the same Observatory condition header sheet as report routes
+   so every reading page shares one visual world. */
+.weather-hero-card:not(:has(.weather-hero-sky)) {
+  overflow: clip;
+  border-radius: var(--radius-2xl);
+  border: 1px solid var(--border-subtle);
+  border-top: 3px solid var(--regime-accent);
+  background: linear-gradient(180deg, color-mix(in oklab, var(--regime-sky-top) 24%, var(--bg-panel)) 0%, var(--bg-panel) 65%);
+  padding: 1.35rem 1.4rem;
+  box-shadow: var(--elev-card);
+}
+@media (min-width: 640px) {
+  .weather-hero-card:not(:has(.weather-hero-sky)) {
+    padding: 1.65rem 1.85rem;
+  }
+}
+
+/* Reading-page sections under ContentPageShell (/brief/[week], /answers, /about, etc.)
+   lift onto crisp paper sheets rather than floating bare on the page ground. */
+main#main-content > section.weather-panel,
+main#main-content > article > section.weather-panel {
+  border-radius: var(--radius-2xl);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-panel);
+  box-shadow: var(--elev-card);
+}
+
+/* Unified Observatory × Horizon banner for inner report routes (/signals, /operate,
+   /trust, /history). Carries a calm top condition rule and subtle sky zenith wash over
+   elevated paper so every route shares the meteorological world of `/`. */
+.weather-report-banner {
+  position: relative;
+  overflow: clip;
+  border-radius: var(--radius-2xl);
+  border: 1px solid var(--border-subtle);
+  border-top: 3px solid var(--regime-accent);
+  background: linear-gradient(180deg, color-mix(in oklab, var(--regime-sky-top) 26%, var(--bg-panel)) 0%, var(--bg-panel) 72%);
+  padding: 1.25rem 1.35rem;
+  box-shadow: var(--elev-card);
+}
+@media (min-width: 640px) {
+  .weather-report-banner {
+    padding: 1.5rem 1.75rem;
+  }
 }
 
 /* Full width from inside the brief's measure, while the sky was the page's ground.
@@ -136,7 +235,8 @@
   position: absolute;
   border-radius: 50%;
   background: var(--regime-sky-cloud);
-  filter: blur(28px);
+  opacity: 0.55;
+  filter: blur(32px);
   animation: weather-sky-drift 34s ease-in-out infinite alternate;
 }
 
@@ -179,6 +279,14 @@
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   padding: 1rem 1.125rem;
+}
+
+/* Match surfaces.css level-3 de-escalation specificity (0,4,0) so the paper panel keeps
+   its crisp sheet fill and lift inside .weather-hero-card + .weather-hero-sky. */
+.weather-hero-card .weather-hero-sky .weather-hero-sky-panel[data-hero-phone-figure] {
+  background: color-mix(in oklab, var(--bg-panel) 96%, transparent);
+  border-color: var(--page-border-subtle);
+  box-shadow: var(--elev-card);
 }
 
 @media (max-width: 767px) {

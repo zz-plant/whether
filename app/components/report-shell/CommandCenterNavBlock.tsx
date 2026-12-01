@@ -107,7 +107,7 @@ export function CommandCenterNavBlock({
   // left edge of every section under it; a hairline under it now does the separating.
   return (
     <section
-      className="relative min-w-0 border-b border-[color:var(--border-default)] pb-[var(--layout-content-gap)]"
+      className="weather-report-banner min-w-0"
       aria-label="Page introduction"
       /* The running head's facts, for every frame after this one (lib/navigation/runningHead.ts). */
       {...frameFactsAttributes({

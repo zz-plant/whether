@@ -136,8 +136,9 @@ type AppSidebarProps = {
 };
 
 export function AppSidebar({ sectionLinks = [] }: AppSidebarProps) {
+  if (sectionLinks.length === 0) return null;
   return (
-    <aside className="hidden lg:flex lg:h-full lg:flex-col">
+    <aside className="weather-surface hidden p-3.5 lg:flex lg:flex-col">
       <SidebarContent sectionLinks={sectionLinks} />
     </aside>
   );
