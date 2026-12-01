@@ -319,7 +319,10 @@ const readSetting = (name: string) => {
   return value ? value : null;
 };
 
-const lookUpZone = async (token: string, fetcher: typeof fetch): Promise<string | null> => {
+/** The one call shape this reader makes, so a test serves a response with a plain function. */
+type Fetcher = (url: string, init?: RequestInit) => Promise<Response>;
+
+const lookUpZone = async (token: string, fetcher: Fetcher): Promise<string | null> => {
   const host = new URL(siteUrl).host;
   const response = await fetcher(`https://api.cloudflare.com/client/v4/zones?name=${encodeURIComponent(host)}`, {
     headers: { Authorization: `Bearer ${token}` },
@@ -334,7 +337,7 @@ export const loadTrafficGrid = async ({
   days = DEFAULT_WINDOW_DAYS,
   now = new Date(),
   fetcher = fetch,
-}: { days?: number; now?: Date; fetcher?: typeof fetch } = {}): Promise<TrafficResult> => {
+}: { days?: number; now?: Date; fetcher?: Fetcher } = {}): Promise<TrafficResult> => {
   const token = readSetting("CLOUDFLARE_ANALYTICS_READ_TOKEN") ?? readSetting("CLOUDFLARE_API_TOKEN");
   if (!token) {
     return { status: "skipped", reason: "no analytics read token (CLOUDFLARE_ANALYTICS_READ_TOKEN or CLOUDFLARE_API_TOKEN) is set." };

@@ -428,12 +428,22 @@ describe("get_record hands an agent the rows two charts plot", () => {
     const series = getTimeMachineRegimeSeries(Number.MAX_SAFE_INTEGER);
     const marks = buildAdvanceWarningMarks(series);
     const alignment = buildChangeAlignment(series);
-    const changes = record.changes as {
-      total: number;
-      withAdvanceWarning: number;
-      findings: string[];
-      items: { month: string; hadAdvanceWarning: boolean; score: string; changeLine: number; distances: { offset: number; month: string; distance: number }[] }[];
-    };
+    const changes = z
+      .object({
+        total: z.number(),
+        withAdvanceWarning: z.number(),
+        findings: z.array(z.string()),
+        items: z.array(
+          z.object({
+            month: z.string(),
+            hadAdvanceWarning: z.boolean(),
+            score: z.string(),
+            changeLine: z.number(),
+            distances: z.array(z.object({ offset: z.number(), month: z.string(), distance: z.number() })),
+          }),
+        ),
+      })
+      .parse(record.changes);
 
     assert.equal(record.type, "month_end_record");
     assert.equal(record.monthEnds, series.length);
@@ -453,7 +463,20 @@ describe("get_record hands an agent the rows two charts plot", () => {
   it("gives each score's inputs with the page's sentence, and the month-by-month rows only when asked", async () => {
     const history = buildScoreCompositionHistory();
     const summary = await runAgentTool("get_record", {}, "http");
-    const composition = summary.composition as { findings: string[]; scores: { score: string; inputs: { input: string }[] }[]; months?: unknown[] };
+    const compositionShape = z.object({
+      findings: z.array(z.string()),
+      scores: z.array(z.object({ score: z.string(), inputs: z.array(z.object({ input: z.string() })) })),
+      months: z
+        .array(
+          z.object({
+            month: z.string(),
+            fundingPressure: z.number(),
+            points: z.object({ rateLevel: z.number(), inversion: z.number(), rateSpeed: z.number(), financialConditions: z.number() }).nullable(),
+          }),
+        )
+        .optional(),
+    });
+    const composition = compositionShape.parse(summary.composition);
 
     assert.deepEqual(composition.findings, history?.scores.map((score) => score.sentence));
     assert.deepEqual(composition.scores.map((score) => [score.score, score.inputs.map((input) => input.input)]), [
@@ -464,8 +487,7 @@ describe("get_record hands an agent the rows two charts plot", () => {
     assert.ok(JSON.stringify(summary).length < 12_000, "about what get_state costs, not the full record");
 
     const detailed = await runAgentTool("get_record", { detail: "Months" }, "http");
-    type Split = { rateLevel: number; inversion: number; rateSpeed: number; financialConditions: number };
-    const months = (detailed.composition as { months: { month: string; fundingPressure: number; points: Split | null }[] }).months;
+    const months = compositionShape.parse(detailed.composition).months ?? [];
     assert.equal(months.length, history?.months.length);
     for (const month of months) {
       assert.ok(month.points, month.month);

@@ -106,9 +106,9 @@ describe("the read", () => {
       else process.env[key] = saved[key];
     }
   });
-  const unreachable = (async () => {
+  const unreachable = async (): Promise<Response> => {
     throw new Error("the read should not have been made");
-  }) as unknown as typeof fetch;
+  };
 
   it("skips without a token and refuses a window the zone will not answer, before any request", async () => {
     delete process.env.CLOUDFLARE_API_TOKEN;
@@ -123,19 +123,21 @@ describe("the read", () => {
   it("asks for the week before now and builds the grid from what the zone answers", async () => {
     process.env.CLOUDFLARE_API_TOKEN = "test-token";
     process.env.CLOUDFLARE_ZONE_ID = "zone-under-test";
-    const asked: { url: string; body: { variables: Record<string, unknown> }; authorization: string | null }[] = [];
-    const fetcher = (async (url: string, init: RequestInit) => {
-      asked.push({ url, body: JSON.parse(String(init.body)), authorization: new Headers(init.headers).get("authorization") });
+    const asked: { url: string; variables: unknown; authorization: string | null }[] = [];
+    const fetcher = async (url: string, init?: RequestInit) => {
+      const body: unknown = typeof init?.body === "string" ? JSON.parse(init.body) : null;
+      const variables = typeof body === "object" && body !== null && "variables" in body ? body.variables : null;
+      asked.push({ url, variables, authorization: new Headers(init?.headers).get("authorization") });
       return Response.json({
         data: { viewer: { zones: [{ cells: [{ count: 12, dimensions: { clientRequestPath: "/signals", userAgent: PETAL } }, { count: 3, dimensions: { clientRequestPath: "/", userAgent: null } }], total: [{ count: 20 }] }] } },
       });
-    }) as unknown as typeof fetch;
+    };
 
     const result = await loadTrafficGrid({ days: 2, now: new Date("2026-12-01T00:00:00Z"), fetcher });
     assert.equal(result.status, "ok");
     assert.equal(asked.length, 1, "the zone is given, so it is not looked up");
     assert.equal(asked[0]?.authorization, "Bearer test-token");
-    assert.deepEqual(asked[0]?.body.variables, { zone: "zone-under-test", since: "2026-11-29T00:00:00.000Z", until: "2026-12-01T00:00:00.000Z", limit: 10_000 });
+    assert.deepEqual(asked[0]?.variables, { zone: "zone-under-test", since: "2026-11-29T00:00:00.000Z", until: "2026-12-01T00:00:00.000Z", limit: 10_000 });
     if (result.status !== "ok") return;
     assert.equal(result.grid.counted, 15);
     assert.equal(result.zoneTotal, 20);
@@ -146,9 +148,9 @@ describe("the read", () => {
   it("reports an error body as a failure, never as an empty week", async () => {
     process.env.CLOUDFLARE_API_TOKEN = "test-token";
     process.env.CLOUDFLARE_ZONE_ID = "zone-under-test";
-    const refused = await loadTrafficGrid({ fetcher: (async () => Response.json({ data: null, errors: [{ message: "not authorized for that account" }] })) as unknown as typeof fetch });
+    const refused = await loadTrafficGrid({ fetcher: async () => Response.json({ data: null, errors: [{ message: "not authorized for that account" }] }) });
     assert.deepEqual(refused, { status: "failed", reason: "not authorized for that account" });
-    const down = await loadTrafficGrid({ fetcher: (async () => new Response("nope", { status: 401 })) as unknown as typeof fetch });
+    const down = await loadTrafficGrid({ fetcher: async () => new Response("nope", { status: 401 }) });
     assert.deepEqual(down, { status: "failed", reason: "the analytics API answered 401." });
   });
 });
