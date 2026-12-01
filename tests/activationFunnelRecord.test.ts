@@ -92,7 +92,9 @@ describe("activation funnel record", () => {
     const result = await recordActivationFunnel({ read: async () => ({ status: "unconfigured" }) });
 
     assert.equal(result.wrote, false);
-    assert.match(result.error ?? "", /credentials/);
+    assert.equal(result.ok, true, "an optional credential's absence is a skip, not a failed step");
+    assert.equal(result.error, undefined);
+    assert.match(result.skipped ?? "", /credentials/);
     assert.equal(kv.puts.length, 1, "an unread run writes nothing at all");
 
     const afterFailure = await readStoredActivationFunnel();

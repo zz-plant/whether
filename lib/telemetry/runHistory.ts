@@ -38,8 +38,8 @@ const CRON_STEP_LABELS: Record<string, string> = {
   "artifact/brief-screenshot": "Brief screenshot",
   "summary-history": "Month in progress",
   /* Monday only. Records how many readers came back, which is the one number the product
-     has no other way to learn; a red row here usually means the Analytics Engine read
-     credentials are absent rather than that anyone stopped reading. */
+     has no other way to learn. Without the Analytics Engine read credentials it skips
+     (green); a red row means the read itself failed, not that anyone stopped reading. */
   "activation-funnel": "Reader return record",
   "check-regime-change": "Regime-change check",
   "alert-deliveries": "Alert deliveries",

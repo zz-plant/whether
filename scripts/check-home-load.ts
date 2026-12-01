@@ -104,9 +104,12 @@ export const HOME_LOAD_BASELINE: HomeLoadMeasure = {
      one email field on the page, not two. The call's "Email me Mondays →" link became the
      form itself, and the alert section's full form, with its channel and frequency radios,
      moved to /share. */
-  words: 1305,
+  /* 1,305 → 1,296 words and 285 → 276 before the areas (2026-12-01): a clear area's row
+     names its nearest pause line alone, as the two-line pauses' rows always did. Roadmap's
+     glued its qualifier on after a full stop ("Risk appetite < 44. two weekly readings…"). */
+  words: 1296,
   numbers: 206,
-  wordsBeforeAreas: 285,
+  wordsBeforeAreas: 276,
   folds: 9,
   /* 8 → 11 (2026-11-03): three tap-to-define terms on the card (funding pressure, risk
      appetite, room before a change). A deliberate raise, said here and in its PR.
