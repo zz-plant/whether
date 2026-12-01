@@ -157,7 +157,7 @@ export const inspectMainContentHtml = (html) => {
     if (flight.hasMainWithTarget) {
       const flightIssues = [];
       if (!flight.hasSkipLink) {
-        flightIssues.push("Streamed route declares no skip link to #main-content.");
+        flightIssues.push('The page\'s streamed content has a <main id="main-content"> but no skip link pointing at it.');
       }
 
       return {
@@ -181,17 +181,17 @@ export const inspectMainContentHtml = (html) => {
   }
   if (mainWithTargetCount !== 1) {
     issues.push(
-      `Expected id="main-content" on the route's <main>; found ${mainWithTargetCount}.`,
+      `Expected id="main-content" on the page's <main>; found ${mainWithTargetCount}.`,
     );
   }
   if (skipLinkCount !== 1) {
-    issues.push(`Expected exactly 1 skip link target; found ${skipLinkCount}.`);
+    issues.push(`Expected exactly 1 skip link (<a class="skip-link" href="#main-content">); found ${skipLinkCount}.`);
   }
   if (nestedMain) {
-    issues.push("Found nested <main> landmarks.");
+    issues.push("Found a <main> inside another <main>.");
   }
   if (devErrorBoundary) {
-    issues.push("Vinext returned a development error boundary instead of the route.");
+    issues.push("The dev server returned its error page instead of this page.");
   }
 
   return {
@@ -310,7 +310,7 @@ const auditRoute = async ({ baseUrl, route, fetchImpl, timeoutMs = ROUTE_FETCH_T
       nestedMain: false,
       issues: [
         timedOut
-          ? `No response within ${Math.round(timeoutMs / 1000)}s.`
+          ? `No response within ${Math.round(timeoutMs / 1000)} seconds.`
           : `Fetch failed: ${error instanceof Error ? error.message : String(error)}`,
       ],
     };

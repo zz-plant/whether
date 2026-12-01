@@ -69,7 +69,7 @@ describe("fetch-based main-content guard", () => {
       '<a href="#main-content">Skip</a><main id="main-content"><main></main></main>',
     );
     assert.equal(nested.nestedMain, true);
-    assert.ok(nested.issues.some((issue: string) => /nested/.test(issue)));
+    assert.ok(nested.issues.some((issue: string) => /<main> inside another <main>/.test(issue)));
   });
 
   it("fetches route output and reports the route that violates the contract", async () => {
@@ -180,7 +180,7 @@ describe("the 404 boundary in every flight payload", () => {
     const html = `${skipLink}<main class="mx-auto">About</main>${flight(layout, notFound, routeMain({}))}`;
 
     assert.ok(
-      inspectMainContentHtml(html).issues.some((issue: string) => /id="main-content" on the route's <main>; found 0/.test(issue)),
+      inspectMainContentHtml(html).issues.some((issue: string) => /id="main-content" on the page's <main>; found 0/.test(issue)),
     );
   });
 
