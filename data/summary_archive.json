@@ -80221,5 +80221,119 @@
       "copy": "Weekly action summary — Nov 27, 2026\nFreezing: Money is expensive and lenders are pulling back. Survive first, grow later. The priority this week is to freeze discretionary scope, protect runway, and require proof before new bets. The scores are clear of a change. Conditions change if: Funding pressure falls 24 pts from 94 to 70 or below, or risk appetite rises 6 pts from 44 to clear 50.\n\n---\nWHETHER · Weekly operating guidance\n\nUpdated Nov 27, 2026\n\n---\n\nMARKET CLIMATE\n\nFreezing: Money is expensive and hard to raise.\n\nCapital is expensive and risk tolerance is down.\nAssume slower approvals, tighter scrutiny, and low patience for long-horizon bets.\n\n\nContextual, not moral: this is what the environment is rewarding right now.\n\n\n---\n\nRECOMMENDED MOVES FOR PRODUCT TEAMS (NOW)\n\n• Anchor the roadmap to runway protection and near-term ROI\n• Cut bets that depend on external sentiment improving\n• Use reversible releases and staged commitments by default\n\n\n---\n\nEXECUTION PRIORITIES THAT TRAVEL WELL\n\n• Retention, expansion, and monetization for existing users\n• Reliability, trust, and cost-to-serve improvements\n• Features with payback in under 6 months\n\n\n---\n\nWATCHOUTS THAT BREAK EXECUTION\n\n• Adding headcount before revenue is committed\n• Starting long-horizon platform rewrites\n• Running experiments that weaken short-term cash flow\n\n\n---\n\nPLANNING LANGUAGE TO USE\n\n> “Prioritize short-payback, reversible work and stop new bets that raise burn or depend on a rebound in risk appetite.”\n\n\n\n---\n\nEXECUTION CONSTRAINTS\n\n• Only spend on things that pay back fast, and hold on to cash.\n• Put off speculative hires and big rewrites.\n• Only back roadmap bets with clear revenue behind them.\n\n\n---\n\nROOM BEFORE A CHANGE\n\nRoom before a change: plenty\nUncertainty: this is an interpretive read, not a forecast. Check the assumptions against your own numbers before you act on it.\n\n\n---\n\nDATA PROVENANCE & QUALITY\n\nSource: US Treasury Daily Treasury Yield Curve Rates (via FRED) (https://fred.stlouisfed.org/series/DGS10)\nTimestamp: Dec 1, 2026 at 8:26 PM\nData age: 0h.\n\nSource: US Treasury Daily Treasury Yield Curve Rates (via FRED) (https://fred.stlouisfed.org/series/DGS10) · Dec 1, 2026 at 8:26 PM · Room before a change: plenty"
     },
     "engineVersion": "engine-2026-10-21"
+  },
+  {
+    "cadence": "monthly",
+    "year": 2026,
+    "month": 11,
+    "asOf": "2026-11-30",
+    "record_date": "2026-11-30",
+    "summary": {
+      "title": "Monthly action summary — Nov 30, 2026",
+      "summary": "Cloudy: Money is expensive and investors are picky. Run lean. The priority this month is to double down on retention, reduce fixed costs, and ship the work that protects revenue first. The scores are clear of a change. Conditions change if: Risk appetite is at or below 50, or funding pressure falls 24 pts from 94 to 70 or below. Risk appetite is 45 now. A score is close to changing conditions, so hold major scope changes until the next reading.",
+      "regime": "DEFENSIVE",
+      "regimeLabel": "Cloudy",
+      "guidance": "double down on retention, reduce fixed costs, and ship the work that protects revenue first",
+      "confidence": "HIGH",
+      "transitionWatch": true,
+      "intensity": "MILD",
+      "constraints": [
+        "Work on margins and keeping customers.",
+        "Cut experiments that won't move much.",
+        "Close deals faster."
+      ],
+      "recordDateLabel": "Nov 30, 2026",
+      "provenance": {
+        "sourceLabel": "US Treasury Daily Treasury Yield Curve Rates (via FRED)",
+        "sourceUrl": "https://fred.stlouisfed.org/series/DGS10",
+        "timestampLabel": "Dec 1, 2026 at 11:32 PM",
+        "ageLabel": "0h.",
+        "statusLabel": "Historical (simulated)"
+      },
+      "inputs": [
+        {
+          "id": "base-rate",
+          "label": "The 1-month Treasury bill (1M)",
+          "value": 4.28,
+          "unit": "%",
+          "sourceLabel": "US Treasury Daily Treasury Yield Curve Rates (via FRED)",
+          "sourceUrl": "https://fred.stlouisfed.org/series/DGS1MO",
+          "recordDate": "2026-11-30",
+          "fetchedAt": "2026-12-01T23:32:08.390Z",
+          "notes": "Used as the cost-of-money anchor for tightness scoring."
+        },
+        {
+          "id": "two-year",
+          "label": "US Treasury 2Y",
+          "value": 4.74,
+          "unit": "%",
+          "sourceLabel": "US Treasury Daily Treasury Yield Curve Rates (via FRED)",
+          "sourceUrl": "https://fred.stlouisfed.org/series/DGS2",
+          "recordDate": "2026-11-30",
+          "fetchedAt": "2026-12-01T23:32:08.390Z"
+        },
+        {
+          "id": "ten-year",
+          "label": "US Treasury 10Y",
+          "value": 4.93,
+          "unit": "%",
+          "sourceLabel": "US Treasury Daily Treasury Yield Curve Rates (via FRED)",
+          "sourceUrl": "https://fred.stlouisfed.org/series/DGS10",
+          "recordDate": "2026-11-30",
+          "fetchedAt": "2026-12-01T23:32:08.390Z"
+        },
+        {
+          "id": "curve-slope",
+          "label": "Yield curve slope (10Y - 2Y)",
+          "value": 0.1899999999999995,
+          "unit": "%",
+          "sourceLabel": "US Treasury Daily Treasury Yield Curve Rates (via FRED)",
+          "sourceUrl": "https://fred.stlouisfed.org/series/DGS10",
+          "recordDate": "2026-11-30",
+          "fetchedAt": "2026-12-01T23:32:08.390Z",
+          "derivedFrom": "US Treasury 10Y and 2Y yields",
+          "notes": "Derived metric used to score risk appetite."
+        }
+      ],
+      "structured": {
+        "posture": {
+          "label": "Cloudy",
+          "summary": [
+            "The scores are clear of a change.",
+            "Conditions are close to a change line, so keep commitments cheap to undo."
+          ]
+        },
+        "planningLanguage": "Plan the month to double down on retention, reduce fixed costs, and ship the work that protects revenue first — and keep scope reversible until the next read confirms stability.",
+        "boundedNextActions": [
+          "Approve only work that serves the month's priority; hold the rest for the next read.",
+          "Keep new commitments reversible until the next read confirms stability."
+        ],
+        "operatingRules": [
+          {
+            "action": "Apply this month's priority: double down on retention, reduce fixed costs, and ship the work that protects revenue first.",
+            "threshold": "Pause new hires and multi-year contracts if funding pressure rises above 76 or risk appetite falls below 44.",
+            "reversal": "Restart them when funding pressure is below 66 and risk appetite is above 54."
+          }
+        ],
+        "reversalConditions": [
+          "Restart paused work when funding pressure is below 66 and risk appetite is above 54.",
+          "Re-check the plan as soon as any execution constraint starts to bind."
+        ],
+        "executionConstraints": [
+          "Work on margins and keeping customers.",
+          "Cut experiments that won't move much.",
+          "Close deals faster."
+        ],
+        "provenance": {
+          "source": "US Treasury Daily Treasury Yield Curve Rates (via FRED) (https://fred.stlouisfed.org/series/DGS10)",
+          "timestamp": "Dec 1, 2026 at 11:32 PM",
+          "dataAge": "0h."
+        }
+      },
+      "copy": "Monthly action summary — Nov 30, 2026\nCloudy: Money is expensive and investors are picky. Run lean. The priority this month is to double down on retention, reduce fixed costs, and ship the work that protects revenue first. The scores are clear of a change. Conditions change if: Risk appetite is at or below 50, or funding pressure falls 24 pts from 94 to 70 or below. Risk appetite is 45 now. A score is close to changing conditions, so hold major scope changes until the next reading.\n\nCONDITIONS THIS MONTH\n\nCloudy\n\n• The scores are clear of a change.\n• Conditions are close to a change line, so keep commitments cheap to undo.\n\nPLANNING LANGUAGE TO USE\n\n> Plan the month to double down on retention, reduce fixed costs, and ship the work that protects revenue first — and keep scope reversible until the next read confirms stability.\n\nNEXT ACTIONS\n\n• Approve only work that serves the month's priority; hold the rest for the next read.\n• Keep new commitments reversible until the next read confirms stability.\n\nMONTHLY OPERATING RULES\n\n• Action: Apply this month's priority: double down on retention, reduce fixed costs, and ship the work that protects revenue first.\n• Pause line: Pause new hires and multi-year contracts if funding pressure rises above 76 or risk appetite falls below 44.\n• Restart line: Restart them when funding pressure is below 66 and risk appetite is above 54.\n\nRESTART LINES\n\n• Restart paused work when funding pressure is below 66 and risk appetite is above 54.\n• Re-check the plan as soon as any execution constraint starts to bind.\n\nEXECUTION CONSTRAINTS\n\n• Work on margins and keeping customers.\n• Cut experiments that won't move much.\n• Close deals faster.\n\nSource: US Treasury Daily Treasury Yield Curve Rates (via FRED) (https://fred.stlouisfed.org/series/DGS10)\nTimestamp: Dec 1, 2026 at 11:32 PM\nData age: 0h.\n\nSource: US Treasury Daily Treasury Yield Curve Rates (via FRED) (https://fred.stlouisfed.org/series/DGS10) · Dec 1, 2026 at 11:32 PM · Room before a change: plenty"
+    },
+    "tightness": 94,
+    "riskAppetite": 45,
+    "engineVersion": "engine-2026-10-21"
   }
 ]

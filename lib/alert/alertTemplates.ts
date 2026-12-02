@@ -145,14 +145,16 @@ export const thresholdCrossingEmail = (
   baseUrl: string = siteUrl,
 ): EmailContent => {
   const metricLabel = regimeSignalLabel[line.metric];
-  const side = sideOfLine(line, value);
-  /* Whole points, the way every page and the brief print a score. This read
-     "Funding pressure is 90.0; the pause line is 76." and "90.0 / 76": a
-     decimal the scores are never published with, beside a line printed without one. */
+  // Equality switches off a strict pause or restart rule, even though the score is still on the line.
+  const atLine = value === line.value;
+  const side = value > line.value ? "above" : "below";
   const score = formatScoreValue(value);
-  const reading = `${metricLabel} is ${score}, ${side} ${line.value} (${LINE_MEANING[line.kind]}) since the last alert.`;
+  const roundedHidesSide = Math.sign(Number(score) - line.value) !== Math.sign(value - line.value);
+  const position = atLine ? "at" : roundedHidesSide ? `just ${side}` : `${score}, ${side}`;
+  const reading = `${metricLabel} is ${position} ${line.value} (${LINE_MEANING[line.kind]}) since the last alert.`;
   const whatToDo = describeLineCrossing(line, value);
-  const subject = `Whether Alert — ${metricLabel} ${side === "above" ? "rose above" : "fell below"} ${line.value}`;
+  const movement = atLine ? "reached" : value > line.value ? "rose above" : "fell below";
+  const subject = `Whether Alert — ${metricLabel} ${movement} ${line.value}`;
   const text = [
     `Whether Threshold Alert`,
     reading,
@@ -167,10 +169,10 @@ export const thresholdCrossingEmail = (
     body: [
       alertBanner(
         severity,
-        `<strong>${metricLabel}</strong> is <strong>${score}</strong>, ${side} <strong>${line.value}</strong> (${LINE_MEANING[line.kind]}) since the last alert. ${whatToDo}`,
+        `${reading} ${whatToDo}`,
       ),
       `<div style="margin-top:12px;">`,
-      sectionBlock(metricLabel, `${score} / ${line.value}`, severity === "info" ? OG_TEXT_MUTED : OG_LINE_CROSSED, OG_TEXT),
+      sectionBlock(metricLabel, atLine || roundedHidesSide ? `${position} ${line.value}` : `${score} / ${line.value}`, severity === "info" ? OG_TEXT_MUTED : OG_LINE_CROSSED, OG_TEXT),
       `</div>`,
     ].join("\n"),
     unsubscribeToken,

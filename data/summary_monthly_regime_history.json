@@ -1066,5 +1066,11 @@
     "regime": "DEFENSIVE",
     "tightness": 90,
     "riskAppetite": 55
+  },
+  {
+    "record_date": "2026-11-30",
+    "regime": "DEFENSIVE",
+    "tightness": 94,
+    "riskAppetite": 45
   }
 ]
