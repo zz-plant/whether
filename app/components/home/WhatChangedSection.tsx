@@ -213,6 +213,11 @@ export function WhatChangedSection({
     : movingRows;
   const hasHistory = Object.values(history ?? {}).some((points) => points.length >= 3)
     || (inputHistory ?? []).some((entry) => entry.points.length >= 3);
+  /* The second column carries the two scores' ladders and the inputs' trails. From
+     `md` up the rail draws the scores, so on a week where no input moved (a quiet
+     week keeps only the two scores) no row would use it: the header and its column
+     go with the cells rather than reserving a gutter over nothing. */
+  const hasReadingColumn = displayRows.some((row) => !(drawnAbove && (row.key === "tightness" || row.key === "riskAppetite")));
   /* The areas each row moves, by the feeds the /signals diagram draws. */
   const movedBy = (row: SignalChangeRow) => areasMovedBy(row.key, typeof row.value === "number" ? row.value : null);
   /* Each reach's link lands on the row it was pressed in, keeping the rest of the view. */
@@ -244,8 +249,12 @@ export function WhatChangedSection({
               browser gave it the width of its longest word and wrapped the notes
               one word per line. */}
           <colgroup className="max-md:hidden">
-            <col className="w-[20rem]" />
             <col />
+            {/* The reading column is the width its trail needs (11em chart plus its
+                pills); the signal column takes the rest, so the meaning lines stop
+                wrapping into a narrow gutter and the table stops reserving a wide
+                empty cell beside the scores, which the call already draws. */}
+            {hasReadingColumn ? <col className="w-[18rem]" /> : null}
           </colgroup>
           <caption className="sr-only">
             {`How each signal compares with ${basis.reference}, and where it stands now`}
@@ -253,15 +262,39 @@ export function WhatChangedSection({
           <thead className="max-md:hidden">
             <tr className="border-b border-[color:var(--border-subtle)] text-xs text-slate-400">
               <th scope="col" className="py-2 pr-3 font-medium">Signal</th>
-              <th scope="col" className="py-2 font-medium">Where it stands</th>
+              {hasReadingColumn ? <th scope="col" className="py-2 font-medium">Where it stands</th> : null}
             </tr>
           </thead>
           <tbody className="max-md:block">
             {displayRows.map((row) => {
               const moves = movedBy(row);
               const isScore = row.key === "tightness" || row.key === "riskAppetite";
+              /* From `md` up the call's rail draws both scores on their ladders, so a
+                 score row has nothing to put in the reading column. It spans the table
+                 instead of reserving a wide empty cell beside a header ("Where it
+                 stands") that names a drawing the row does not carry (2026-12-02). The
+                 phone keeps the cell: the table is a stack there and the ladder is the
+                 only drawing of the score. */
+              const merged = drawnAbove && isScore;
               /* The lower ink, whenever the open area is one this row does not move. */
               const quiet = followsArea ? quietUnlessMoves(moves) : "";
+              /* A clipped score cannot move, so its row would read flat at the moment
+                 conditions are most extreme. The note says why, with the uncapped
+                 number. On the phone the ladder's key already reads "Uncapped 128, past
+                 100"; it belongs in the row's text at `md` up, where the rail draws the
+                 score and this table's ladder is gone. */
+              const saturationNote = row.saturatedPressure !== undefined ? (
+                <p
+                  className={`weather-caveat-mark max-w-[48ch] text-xs text-caveat-fg ${merged ? "max-md:hidden" : ""}`.trim()}
+                >
+                  {/* The meaning beside it already says the score is at its top when it
+                      held there (2026-11-11), so the note gives only the uncapped number. */}
+                  {!comparisonUnavailable && (meanings.get(row.key) ?? meaningOf(row, basis)).capped
+                    ? null
+                    : "This is as high as the score goes. "}
+                  Uncapped it would be {row.saturatedPressure.toFixed(0)}, so a further rise can&rsquo;t show here.
+                </p>
+              ) : null;
               return (
               <tr
                 key={row.key}
@@ -271,8 +304,10 @@ export function WhatChangedSection({
                 data-input={compact && !isScore ? "" : undefined}
                 data-moves={followsArea ? moves.join(" ") : undefined}
               >
-                <th scope="row" className={`py-2.5 pr-4 align-top font-semibold text-slate-100 max-md:p-0 ${quiet}`.trim()}>
-                  <div className="space-y-1">
+                <th scope="row" colSpan={merged && hasReadingColumn ? 2 : undefined} className={`py-2.5 pr-4 align-top font-semibold text-slate-100 max-md:p-0 ${quiet}`.trim()}>
+                  {/* A reading measure, so a row that spans the table keeps its fold key
+                      beside the text it opens instead of at the far edge of the sheet. */}
+                  <div className="max-w-[64ch] space-y-1">
                     <Link
                       href={`/signals#${row.key}`}
                       className={`weather-hit text-base font-semibold text-slate-100 hover:text-sky-300 underline decoration-slate-600 hover:decoration-sky-400 underline-offset-2 transition-colors ${quiet}`.trim()}
@@ -317,11 +352,12 @@ export function WhatChangedSection({
                       score={typeof row.value === "number" ? row.value : undefined}
                       scaleLabel={row.scaleLabel}
                     /> : null}
+                    {merged ? saturationNote : null}
                   </div>
                 </th>
-                <td className="py-2.5 max-md:p-0 md:min-w-[14rem]">
+                <td className={`py-2.5 max-md:p-0 md:min-w-[14rem] ${merged ? "md:hidden" : ""}`.trim()}>
                   {row.lines && typeof row.value === "number" ? (
-                    <div className={drawnAbove && (row.key === "tightness" || row.key === "riskAppetite") ? "space-y-2 md:[&>a]:hidden" : "space-y-2"}>
+                    <div className="space-y-2">
                       {/* The ladder opens what the name beside it opens (2026-11-03): a
                           bar reads as something to press. Out of the tab order, since
                           the name is the same link. */}
@@ -342,29 +378,7 @@ export function WhatChangedSection({
                           uncapped={row.saturatedPressure ?? null}
                         />
                       </Link>
-                      {row.saturatedPressure !== undefined ? (
-                        /* A clipped score cannot move, so its row would read flat at
-                           the moment conditions are most extreme. The meaning says
-                           what that leaves the reader with; this says why, with the
-                           uncapped number, under the ladder that has the width. */
-                        <p
-                          className={`weather-caveat-mark max-w-[48ch] text-xs text-caveat-fg ${
-                            /* On a phone the ladder above stays drawn and its key already reads
-                               "Uncapped 128, past 100"; the note is for `md` up, where the rail
-                               draws the score and this ladder is hidden (2026-11-25). */
-                            drawnAbove && !comparisonUnavailable && (meanings.get(row.key) ?? meaningOf(row, basis)).capped
-                              ? "max-md:hidden"
-                              : ""
-                          }`}
-                        >
-                          {/* The meaning beside it already says the score is at its top when it
-                              held there (2026-11-11), so the note gives only the uncapped number. */}
-                          {!comparisonUnavailable && (meanings.get(row.key) ?? meaningOf(row, basis)).capped
-                            ? null
-                            : "This is as high as the score goes. "}
-                          Uncapped it would be {row.saturatedPressure.toFixed(0)}, so a further rise can&rsquo;t show here.
-                        </p>
-                      ) : null}
+                      {saturationNote}
                     </div>
                   ) : (
                     /* An input, not a score: this week's value, and the earlier one

@@ -175,24 +175,98 @@ export function WhatWouldChangeSection({
     feelsLike: chart?.readings.some((reading) => reading.key === "counted") ? null : feelsLike,
     readingsId: "conditions-chart-readings",
   };
-  /* 320px on a phone (2026-10-27): at 240 in a 358px column its quadrant names
-     and line numbers drew at 8–10px with empty ground either side. The rate column
-     widens the drawing, so its box widens with it and the plot keeps its size. */
-  const chartWidth = rateTicks
-    ? "w-full max-w-[380px] mx-auto md:mx-0 md:max-w-[340px] shrink-0"
-    : "w-full max-w-[320px] mx-auto md:mx-0 md:max-w-[280px] shrink-0";
+  /* The plot caps itself at 16rem (256px, ~318 with the rate column); the figure
+     spans the sheet and its key sits beside the plot from `md` up (2026-12-02). */
+  const chartWidth = "w-full max-w-[340px] mx-auto md:mx-0 md:max-w-full shrink-0";
+
+  /* The claim the section makes is only worth making beside its proof: the
+     calibration line is the third block of the rules band, so the answer, the
+     market's units and the record that grades them read as one row (2026-12-02). */
+  const proof = (
+    <p className="max-w-[52ch] text-fluid-sm text-slate-400">
+      How often these lines held, and every brief behind them:{" "}
+      <Link href="/history#confidence-record" className="weather-hit text-sky-300 underline decoration-sky-700 underline-offset-4 hover:text-sky-200">
+        the calibration study
+      </Link>{" "}
+      ·{" "}
+      <Link href="/history" className="weather-hit text-sky-300 underline decoration-sky-700 underline-offset-4 hover:text-sky-200">
+        the record
+      </Link>
+    </p>
+  );
+
+  const rules = (
+    <>
+      {/* Two different questions, each named by its own label (2026-10-22): a change in
+          conditions is not permission to resume, and the old flat list read
+          as one question with three answers. The conditions question comes
+          first because it is the one the weather word answers. */}
+      {(reversalTrigger && !question) || marketMoves.length > 0 ? (
+        <div className="space-y-2">
+          {/* With a question over the section, the sentence is its answer, printed once as
+              the lead (2026-11-18); the fold below translates it. */}
+          {reversalTrigger && !question ? (
+            <dl className="text-fluid-sm">
+              <div className="space-y-0.5">
+                <dt className="font-semibold text-slate-200">{DECISION_CONTRACT_LABELS.watch.postureFlips}</dt>
+                <dd className="text-slate-300"><BoundedValue>{reversalTrigger}</BoundedValue></dd>
+              </div>
+            </dl>
+          ) : null}
+          {marketMoves.length > 0 ? (
+            <details className="weather-auto-chevron text-fluid-sm">
+              <summary className="cursor-pointer select-none font-medium text-slate-300">In interest-rate terms</summary>
+              <ul className="space-y-1.5 text-slate-300">
+                {/* The everyday size leads; the instrument and the record's count are the
+                    secondary line, for the reader who wants the market's own units. */}
+                {marketMoves.map((line) => {
+                  /* The rate the change line sits at is on the chart's funding-pressure
+                     axis when it labels rates, so the bill's move is not said again. */
+                  const instrument = rateTicks && line.axis === "tightness" ? null : line.instrument;
+                  const detail = [instrument, line.scale].filter(Boolean).join(" ");
+                  return (
+                    <li key={line.sentence} data-flip-axis={line.axis}>
+                      {/* Under the answer, which names both scores in this order, a line is
+                          its move alone (2026-11-18). */}
+                      {question ? null : <><span className="text-slate-400">{line.label}:</span>{" "}</>}
+                      {line.sentence}
+                      {detail ? <span className="block text-slate-400">{detail}</span> : null}
+                    </li>
+                  );
+                })}
+              </ul>
+            </details>
+          ) : null}
+        </div>
+      ) : null}
+
+      {chart ? (
+        <RuleChartLines areas={chart.areas} defaultArea={chart.defaultArea} pauseLine={pauseLine} resumeLine={resumeLine} />
+      ) : (
+        <RuleLines pauseLine={pauseLine} resumeLine={resumeLine} />
+      )}
+
+      {flipConditions && flipConditions.length > 0 && ladders.length === 0 ? (
+        <div className="space-y-0.5 text-fluid-sm">
+          <p className="font-semibold text-slate-200">{DECISION_CONTRACT_LABELS.watch.watchThisWeek}</p>
+          {/* A list rather than one line joined by dots (2026-11-10): each is its own
+              condition, and a run-on line read as one long one. */}
+          <ul className="list-disc space-y-0.5 pl-5 text-slate-300 marker:text-slate-400">
+            {flipConditions.map((condition) => (
+              <li key={condition}>{condition}</li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+    </>
+  );
 
   const body = (
-      /* No key to the three lines (2026-11-03): the two questions below answer
-         what each line does, in the reader's terms, and the key was a third
-         explanation of the mechanism on one page. */
-      <div
-        className={
-          ladders.length === 0
-            ? "space-y-4"
-            : "grid gap-6 md:grid-cols-[auto_minmax(0,1fr)] md:items-start"
-        }
-      >
+      /* One column: the map with its key beside it (2026-12-02), then the rules and
+         their proof as a band under it. The map was a narrow column with the rules
+         beside it, and the rules' two short blocks left the rest of the sheet empty
+         down the map's height. */
+      <div className="space-y-6">
         {ladders.length > 0 ? (
           chart ? (
             <RuleChartFigure
@@ -200,78 +274,16 @@ export function WhatWouldChangeSection({
               areas={chart.areas}
               readings={chart.readings}
               fundingPressureRates={chart.fundingPressureRates}
+              captionAside
               className={chartWidth}
             />
           ) : (
-            <RegimeRadar {...radar} className={chartWidth} />
+            <RegimeRadar {...radar} captionAside className={chartWidth} />
           )
         ) : null}
-        {/* Side by side wherever the column holds two at 20rem (2026-10-27, by the
-            column's width since 2026-11-03): stacked in a 64rem column they left the
-            right half of a laptop screen empty, and a frame held one question and the
-            top of the next. Side by side, one frame holds both answers whole. */}
-        <div className="weather-switch items-start gap-x-8 gap-y-4 [--col-min:20rem]">
-          {/* Two different questions, each named by its own label (2026-10-22): a change in
-              conditions is not permission to resume, and the old flat list read
-              as one question with three answers. The conditions question comes
-              first because it is the one the weather word answers. */}
-          {(reversalTrigger && !question) || marketMoves.length > 0 ? (
-            <div className="space-y-2">
-              {/* With a question over the section, the sentence is its answer, printed once as
-                  the lead (2026-11-18); the fold below translates it. */}
-              {reversalTrigger && !question ? (
-                <dl className="text-fluid-sm">
-                  <div className="space-y-0.5">
-                    <dt className="font-semibold text-slate-200">{DECISION_CONTRACT_LABELS.watch.postureFlips}</dt>
-                    <dd className="text-slate-300"><BoundedValue>{reversalTrigger}</BoundedValue></dd>
-                  </div>
-                </dl>
-              ) : null}
-              {marketMoves.length > 0 ? (
-                <details className="weather-auto-chevron text-fluid-sm">
-                  <summary className="cursor-pointer select-none font-medium text-slate-300">In interest-rate terms</summary>
-                  <ul className="space-y-1.5 text-slate-300">
-                    {/* The everyday size leads; the instrument and the record's count are the
-                        secondary line, for the reader who wants the market's own units. */}
-                    {marketMoves.map((line) => {
-                      /* The rate the change line sits at is on the chart's funding-pressure
-                         axis when it labels rates, so the bill's move is not said again. */
-                      const instrument = rateTicks && line.axis === "tightness" ? null : line.instrument;
-                      const detail = [instrument, line.scale].filter(Boolean).join(" ");
-                      return (
-                        <li key={line.sentence} data-flip-axis={line.axis}>
-                          {/* Under the answer, which names both scores in this order, a line is
-                              its move alone (2026-11-18). */}
-                          {question ? null : <><span className="text-slate-400">{line.label}:</span>{" "}</>}
-                          {line.sentence}
-                          {detail ? <span className="block text-slate-400">{detail}</span> : null}
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </details>
-              ) : null}
-            </div>
-          ) : null}
-
-          {chart ? (
-            <RuleChartLines areas={chart.areas} defaultArea={chart.defaultArea} pauseLine={pauseLine} resumeLine={resumeLine} />
-          ) : (
-            <RuleLines pauseLine={pauseLine} resumeLine={resumeLine} />
-          )}
-
-          {flipConditions && flipConditions.length > 0 && ladders.length === 0 ? (
-            <div className="space-y-0.5 text-fluid-sm">
-              <p className="font-semibold text-slate-200">{DECISION_CONTRACT_LABELS.watch.watchThisWeek}</p>
-              {/* A list rather than one line joined by dots (2026-11-10): each is its own
-                  condition, and a run-on line read as one long one. */}
-              <ul className="list-disc space-y-0.5 pl-5 text-slate-300 marker:text-slate-400">
-                {flipConditions.map((condition) => (
-                  <li key={condition}>{condition}</li>
-                ))}
-              </ul>
-            </div>
-          ) : null}
+        <div className="weather-switch items-start gap-x-8 gap-y-4 [--col-min:18rem]">
+          {rules}
+          {proof}
         </div>
       </div>
   );
@@ -303,20 +315,6 @@ export function WhatWouldChangeSection({
       ) : (
         body
       )}
-      {/* The claim above is only worth making beside its proof. A reader who has
-          just been told these lines are unusual should be able to check how often
-          they held and read every brief behind them in one click, or the sentence
-          is marketing rather than a claim the product stands behind. */}
-      <p className="max-w-none border-t border-[color:var(--border-subtle)] pt-3 text-fluid-sm text-slate-400">
-        How often these lines held, and every brief behind them:{" "}
-        <Link href="/history#confidence-record" className="weather-hit text-sky-300 underline decoration-sky-700 underline-offset-4 hover:text-sky-200">
-          the calibration study
-        </Link>{" "}
-        ·{" "}
-        <Link href="/history" className="weather-hit text-sky-300 underline decoration-sky-700 underline-offset-4 hover:text-sky-200">
-          the record
-        </Link>
-      </p>
     </HomeSection>
   );
 }

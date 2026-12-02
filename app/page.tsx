@@ -882,12 +882,14 @@ async function PageContent({
                 under this week's call. */}
             {cadenceCall ? <CadenceCallCard model={cadenceCall} /> : null}
 
-            {/* The reading body keeps the brief's reading measure (72rem) while the
-                call and its rail take the wide field (2026-11-21): the explanatory
-                tables and prose should not stretch to the comp's full width. It
-                keeps the call's left edge, so the page reads down one axis: centred,
-                it started 80px right of the brief above it on a laptop (2026-11-24). */}
-            <div className="weather-brief-flow mr-auto w-full max-w-[72rem]">
+            {/* The reading body takes the brief's full measure, the call's and the
+                rail's (2026-12-02). It kept a narrower 72rem reading column while the
+                sections were bare on the page ground; as paper sheets, a stack that
+                stopped 12rem short of the call above it read as a different document.
+                The prose inside still caps itself at 60–64ch, so the wider sheet buys
+                the tables room, not longer lines. It keeps the call's left edge, so
+                the page reads down one axis. */}
+            <div className="weather-brief-flow w-full">
               {/* 2. The five areas: the picker, all five side by side folded under it,
                   and the one plan link. */}
               <DecisionPicker

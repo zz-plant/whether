@@ -156,12 +156,12 @@
     .weather-panel, .weather-surface, .weather-card,
     .weather-panel-static, .weather-step-panel,
     .weather-hero-card, .weather-hero-sky, .weather-hero-sky-panel, .weather-report-banner, .weather-report-section-row, .weather-hub-section, .weather-hub-card, .weather-hub-link-card,
-    .weather-surface-secondary)
+    .weather-surface-secondary, .weather-home-section)
   :is(
     .weather-panel, .weather-surface, .weather-card,
     .weather-panel-static, .weather-step-panel,
     .weather-hero-card, .weather-hero-sky, .weather-hero-sky-panel, .weather-report-banner, .weather-report-section-row, .weather-hub-section, .weather-hub-card, .weather-hub-link-card,
-    .weather-surface-secondary) {
+    .weather-surface-secondary, .weather-home-section) {
   box-shadow: none;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
@@ -175,17 +175,17 @@
     .weather-panel, .weather-surface, .weather-card,
     .weather-panel-static, .weather-step-panel,
     .weather-hero-card, .weather-hero-sky, .weather-hero-sky-panel, .weather-report-banner, .weather-report-section-row, .weather-hub-section, .weather-hub-card, .weather-hub-link-card,
-    .weather-surface-secondary)
+    .weather-surface-secondary, .weather-home-section)
   :is(
     .weather-panel, .weather-surface, .weather-card,
     .weather-panel-static, .weather-step-panel,
     .weather-hero-card, .weather-hero-sky, .weather-hero-sky-panel, .weather-report-banner, .weather-report-section-row, .weather-hub-section, .weather-hub-card, .weather-hub-link-card,
-    .weather-surface-secondary)
+    .weather-surface-secondary, .weather-home-section)
   :is(
     .weather-panel, .weather-surface, .weather-card,
     .weather-panel-static, .weather-step-panel,
     .weather-hero-card, .weather-hero-sky, .weather-hero-sky-panel, .weather-report-banner, .weather-report-section-row, .weather-hub-section, .weather-hub-card, .weather-hub-link-card,
-    .weather-surface-secondary):not([class*="weather-surface-"], [class*="border-"], [class*="bg-"], [data-emphasis]) {
+    .weather-surface-secondary, .weather-home-section):not([class*="weather-surface-"], [class*="border-"], [class*="bg-"], [data-emphasis]) {
   border-color: transparent;
   background: none;
 }

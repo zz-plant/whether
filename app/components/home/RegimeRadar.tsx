@@ -90,6 +90,14 @@ export type RegimeRadarProps = {
   rateTicks?: readonly RateTick[];
   /** The rate the ticks are, named once along the right edge: "1-month rate". */
   rateTicksLabel?: string;
+  /**
+   * At `md` up, put the key and notes beside the plot instead of under it (2026-12-02).
+   * The homepage's "What would change our mind?" sheet is a reading column wide, and a
+   * centred caption under a 16rem plot left the right half of the sheet empty beside a
+   * column of rules. Beside the plot, the caption uses the width and the section's height
+   * falls to the plot's.
+   */
+  captionAside?: boolean;
   className?: string;
 };
 
@@ -164,6 +172,7 @@ export function RegimeRadar({
   legend,
   rateTicks,
   rateTicksLabel,
+  captionAside = false,
   className = "",
 }: RegimeRadarProps) {
   const hasRateTicks = Boolean(rateTicks && rateTicks.length > 0);
@@ -494,10 +503,11 @@ export function RegimeRadar({
        filled box on the control radius was a card inside the section (DESIGN.md,
        "The Flat Paper Rule"). */
     <figure
-      className={`relative m-0 flex flex-col items-center justify-center ${className}`.trim()}
+      className={`relative m-0 ${captionAside ? "@container flex flex-col gap-3 md:grid md:grid-cols-[auto_minmax(0,1fr)] md:items-start md:gap-x-8" : "flex flex-col items-center justify-center"} ${className}`.trim()}
       aria-label={`Conditions map: ${weatherLabel}, funding pressure ${tightness}, risk appetite ${riskAppetite}${description ? `. ${description}` : ""}`}
       data-scrubbing={isScrubbing ? "" : undefined}
     >
+      <div className={captionAside ? "min-w-0" : "contents"}>
       <div className="mb-1.5 flex w-full flex-wrap items-center justify-between gap-x-2 gap-y-1 text-fluid-nano text-slate-300">
         <span className="font-semibold text-slate-100">
           {isScrubbing && scrubbedWeatherLabel ? (
@@ -908,13 +918,20 @@ export function RegimeRadar({
           ← Funding pressure
         </text>
       </svg>)}
+      </div>
 
       {/* Always captioned with which corner is which (2026-10-14). The four
           words read as a severity scale and are not one: Sunny is easy on both
           axes and Freezing hard on both, while Cloudy and Stormy are each hard
           on one. The chart is where that shows, so it says so. */}
-      <figcaption className="mt-1 space-y-0.5 text-center text-fluid-nano text-slate-400">
-          {legend ? <span className="block pb-1">{legend}</span> : null}
+      <figcaption
+        className={
+          captionAside
+            ? "mt-1 space-y-0.5 text-center text-fluid-nano text-slate-400 md:mt-0 md:grid md:gap-x-8 md:gap-y-1 md:text-left md:space-y-0 @[40rem]:grid-cols-2"
+            : "mt-1 space-y-0.5 text-center text-fluid-nano text-slate-400"
+        }
+      >
+          {legend ? <span className={`block pb-1 ${captionAside ? "@[40rem]:col-span-2" : ""}`.trim()}>{legend}</span> : null}
           {/* What the two directions mean before which corner is which
               (2026-10-21): the axes name two scores a first visit has not met,
               and the legend that decodes them in money terms is hidden from `md`
@@ -932,12 +949,12 @@ export function RegimeRadar({
           {!compact && hasTrail && caveat ? <span className="block">{caveat}</span> : null}
           {compact && (readableReadings.length > 1 || caveat) ? (
             <UrlDetails id={readingsId} queryKey="chart" initialOpen={detailsOpen} summary="Scores on this chart"
-              className="mx-auto max-w-md text-left" summaryClassName="weather-hit w-fit cursor-pointer">
+              className={`${captionAside ? "" : "mx-auto "}max-w-md text-left`} summaryClassName="weather-hit w-fit cursor-pointer">
               {hasTrail && caveat ? <p className="mb-2">{caveat}</p> : null}
               {readingsTable}
             </UrlDetails>
           ) : readableReadings.length > 1 ? (
-            <details id={readingsId} className="mx-auto max-w-md text-left">
+            <details id={readingsId} className={`${captionAside ? "" : "mx-auto "}max-w-md text-left`}>
               {/* `weather-hit`: a 17px line is a 45px target with it, as the other summaries are. */}
               <summary className="weather-hit w-fit cursor-pointer">Scores on this chart</summary>
               {readingsTable}
