@@ -144,8 +144,8 @@ export default async function ResourcesHubPage({
             <p data-pause-line-count className="text-fluid-sm font-medium text-slate-200">{pauseLineCount}</p>
           ) : null}
 
-          <div className="weather-grid gap-6 [--col-min:26rem] [--grid-max:2]">
-          {areaGroups.map((group) => {
+          <div className="@container weather-grid gap-6 [--col-min:26rem] [--grid-max:2]">
+          {areaGroups.map((group, index) => {
             /* The area's standing once, beside its name (2026-10-09). Every decision
                answer in a group argues that area first, so each of its rows printed
                the same stamp: "Pause line crossed" three times under Hiring. A row
@@ -155,7 +155,7 @@ export default async function ResourcesHubPage({
               .map((page) => describeAnswerStanding({ page, areaRows, conditionsLabel }))
               .find((standing) => standing?.kind === "area");
             return (
-              <section key={group.area} id={`area-${group.area}`} aria-labelledby={`area-${group.area}-heading`} className="weather-surface min-w-0 space-y-2 p-5">
+              <section key={group.area} id={`area-${group.area}`} aria-labelledby={`area-${group.area}-heading`} className={`weather-surface min-w-0 space-y-2 p-5 ${index === areaGroups.length - 1 && areaGroups.length % 2 === 1 ? "@[52rem]:col-span-2" : ""}`.trim()}>
                 <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
                   <h3 id={`area-${group.area}-heading`} className="flex items-center gap-1.5 text-sm font-semibold text-slate-200">
                     <AreaIcon area={group.area} />
@@ -234,8 +234,8 @@ export default async function ResourcesHubPage({
             {frameworks.map((entry) => (
               <li key={entry.href} className="max-w-none">
                 <Link href={entry.href} className="weather-surface block space-y-1 px-4 py-4 text-sm text-slate-100 hover:border-sky-500/50">
-                  <span className="block font-semibold">{entry.title}</span>
-                  <span className="block text-fluid-sm text-slate-400">{entry.description}</span>
+                  <p className="font-semibold">{entry.title}</p>
+                  <p className="text-fluid-sm text-slate-400">{entry.description}</p>
                 </Link>
               </li>
             ))}
