@@ -25,7 +25,7 @@ export function DefinedTerm({ term, children }: { term: DefinedTermKey; children
     <button
       type="button"
       popoverTarget={popoverId(term)}
-      className="weather-hit inline cursor-help rounded-sm p-0 text-inherit underline decoration-slate-500 decoration-dotted underline-offset-4 hover:decoration-slate-300"
+      className="weather-hit inline cursor-help rounded-sm p-0 text-inherit underline decoration-slate-500 decoration-dotted underline-offset-4 transition-colors duration-150 hover:decoration-slate-300 motion-reduce:transition-none"
     >
       {children}
     </button>
@@ -44,7 +44,7 @@ export function TermDefinitionLayer() {
             id={popoverId(value)}
             popover="auto"
             aria-label={entry.term}
-            className="relative m-auto max-w-sm rounded-lg border border-[color:var(--border-default)] bg-[color:var(--bg-panel)] p-4 pr-12 text-left text-sm leading-relaxed text-slate-200 shadow-xl"
+            className="weather-term-popover relative m-auto max-w-sm rounded-lg border border-[color:var(--border-default)] bg-[color:var(--bg-panel)] p-4 pr-12 text-left text-sm leading-relaxed text-slate-200 shadow-xl"
           >
             {/* A card over the page says how to close it (2026-11-03): Escape and a tap
                 outside both did, and nothing on the card told a reader so. The popover

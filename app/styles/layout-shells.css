@@ -589,6 +589,11 @@ a.weather-hub-link-card:hover {
   .weather-hub-chip {
     transition: none;
   }
+
+  a.weather-hub-link-card:hover,
+  .weather-hub-chip:hover {
+    transform: none;
+  }
 }
 
 /* The brief reads as an editorial page: the call owns display size; section

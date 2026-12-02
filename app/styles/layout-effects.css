@@ -97,6 +97,15 @@
   }
 }
 
+/* Deterministic headless captures: settle every motion to its finished state. */
+html[data-screenshot="true"] *,
+html[data-screenshot="true"] *::before,
+html[data-screenshot="true"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}
+
 
 /*
  * The scroll progress bar (2026-10-22): a scroll-driven animation, not a

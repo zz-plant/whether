@@ -22,17 +22,17 @@
 
 .weather-skeleton__shimmer {
   position: absolute;
-  inset: -40% -20%;
+  inset: 0;
   background:
-    linear-gradient(90deg, transparent 0%, color-mix(in srgb, var(--app-text) 6%, transparent) 25%, color-mix(in srgb, var(--app-text) 11%, transparent) 37%, color-mix(in srgb, var(--app-text) 6%, transparent) 50%, transparent 75%);
-  background-size: 200% 100%;
+    linear-gradient(90deg, transparent 0%, color-mix(in srgb, var(--app-text) 6%, transparent) 25%, color-mix(in srgb, var(--app-text) 11%, transparent) 50%, color-mix(in srgb, var(--app-text) 6%, transparent) 75%, transparent 100%);
+  transform: translate3d(-100%, 0, 0);
   animation: weather-shimmer 1.8s ease-in-out infinite;
-  will-change: background-position;
+  will-change: transform;
 }
 
 @keyframes weather-shimmer {
-  0% { background-position: 200% 0; }
-  100% { background-position: -200% 0; }
+  from { transform: translate3d(-100%, 0, 0); }
+  to { transform: translate3d(100%, 0, 0); }
 }
 
 /* §IX: the looping shimmer and pulse are the most costly motion on the page for
@@ -151,8 +151,97 @@
 
 @media (prefers-reduced-motion: no-preference) {
   [popover].board-slide-hint {
-    transition: opacity 180ms var(--ease-out), transform 180ms var(--ease-out), display 180ms, overlay 180ms;
+    transition:
+      opacity 120ms var(--ease-in),
+      transform 120ms var(--ease-in),
+      display 120ms,
+      overlay 120ms;
     transition-behavior: allow-discrete;
+  }
+
+  [popover].board-slide-hint:popover-open {
+    transition:
+      opacity 180ms var(--ease-out),
+      transform 180ms var(--ease-out),
+      display 180ms,
+      overlay 180ms;
+    transition-behavior: allow-discrete;
+  }
+}
+
+/* Native `<dialog popover="auto">` term definitions (`app/components/ui/definedTerm.tsx`).
+   Animates into and out of the top layer with `@starting-style`, `overlay`, `display`,
+   and a separate `transition-behavior: allow-discrete`. Transforms only under
+   `prefers-reduced-motion: no-preference`; exit is quicker than entrance (§XXIII). */
+[popover].weather-term-popover {
+  opacity: 0;
+}
+
+[popover].weather-term-popover:is(:popover-open, .\:popover-open) {
+  opacity: 1;
+}
+
+[popover].weather-term-popover::backdrop {
+  background-color: transparent;
+}
+
+[popover].weather-term-popover:is(:popover-open, .\:popover-open)::backdrop {
+  background-color: color-mix(in oklab, var(--bg-body) 42%, transparent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [popover].weather-term-popover {
+    transform: translateY(4px) scale(0.98);
+    transition:
+      opacity 120ms var(--ease-in),
+      transform 120ms var(--ease-in),
+      display 120ms,
+      overlay 120ms;
+    transition-behavior: allow-discrete;
+  }
+
+  [popover].weather-term-popover:is(:popover-open, .\:popover-open) {
+    transform: translateY(0) scale(1);
+    transition:
+      opacity 180ms var(--ease-out),
+      transform 180ms var(--ease-out),
+      display 180ms,
+      overlay 180ms;
+    transition-behavior: allow-discrete;
+  }
+
+  [popover].weather-term-popover::backdrop {
+    transition:
+      background-color 120ms var(--ease-in),
+      display 120ms,
+      overlay 120ms;
+    transition-behavior: allow-discrete;
+  }
+
+  [popover].weather-term-popover:is(:popover-open, .\:popover-open)::backdrop {
+    transition:
+      background-color 180ms var(--ease-out),
+      display 180ms,
+      overlay 180ms;
+    transition-behavior: allow-discrete;
+  }
+
+  @starting-style {
+    [popover].weather-term-popover:is(:popover-open, .\:popover-open) {
+      opacity: 0;
+      transform: translateY(4px) scale(0.98);
+    }
+
+    [popover].weather-term-popover:is(:popover-open, .\:popover-open)::backdrop {
+      background-color: transparent;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [popover].weather-term-popover,
+  [popover].weather-term-popover::backdrop {
+    transition: none;
   }
 }
 

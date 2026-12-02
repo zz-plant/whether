@@ -18,7 +18,7 @@ function OutlineItem({
   isActive: boolean;
 }) {
   const isHash = href.startsWith("#");
-  const linkClass = `rounded-lg px-2.5 py-2 text-fluid-sm no-underline transition-colors min-h-11 flex items-center justify-between group weather-focus-ring ${
+  const linkClass = `rounded-lg px-2.5 py-2 text-fluid-sm no-underline transition-colors duration-150 motion-reduce:transition-none min-h-11 flex items-center justify-between group weather-focus-ring ${
     isActive
       ? "bg-[var(--bg-nested)] text-[var(--app-text)] font-semibold border-l-2 border-[var(--app-text)] pl-2"
       : "text-[var(--app-text-muted)] hover:bg-[var(--bg-nested)] hover:text-[var(--app-text)] border-l-2 border-transparent pl-2"

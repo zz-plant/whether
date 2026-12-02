@@ -454,10 +454,14 @@
   --cta-shadow-hover: var(--elev-card);
   --cta-border: var(--accent-action);
 
-  /* Interactive */
-  --transition-fast: 200ms ease;
-  --transition-base: 240ms ease;
+  /* Interactive — pure durations so every `var(--transition-*) var(--ease-*)`
+     shorthand is valid CSS (embedding `ease` here produced two timing functions
+     and silently dropped transitions on controls and cards). */
+  --transition-press: 120ms;
+  --transition-fast: 150ms;
+  --transition-base: 200ms;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
 
   /* shadcn dark mode defaults */
   --background: oklch(0.145 0 0);

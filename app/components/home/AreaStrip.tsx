@@ -45,7 +45,7 @@ export function AreaStrip({
             <Link
               href={cell.href}
               data-line-state={cell.state}
-              className="group grid min-h-11 grid-cols-[1.5rem_minmax(0,1fr)_auto] items-baseline gap-x-3 gap-y-1.5 px-4 py-3.5 text-fluid-sm leading-snug no-underline transition-colors hover:bg-[var(--bg-nested)]/55 sm:px-5 @[44rem]:grid-cols-[1.5rem_7.25rem_8.5rem_minmax(0,1fr)_auto] @[44rem]:gap-x-4"
+              className="group grid min-h-11 grid-cols-[1.5rem_minmax(0,1fr)_auto] items-baseline gap-x-3 gap-y-1.5 px-4 py-3.5 text-fluid-sm leading-snug no-underline transition-colors duration-150 hover:bg-[var(--bg-nested)]/55 active:bg-[var(--bg-nested)]/80 motion-reduce:transition-none sm:px-5 @[44rem]:grid-cols-[1.5rem_7.25rem_8.5rem_minmax(0,1fr)_auto] @[44rem]:gap-x-4"
             >
               <span aria-hidden="true" className="mono col-start-1 row-start-1 text-xs tabular-nums text-[var(--app-text-muted)]">
                 {String(index + 1).padStart(2, "0")}
@@ -72,8 +72,14 @@ export function AreaStrip({
                   </span>
                 ) : null}
               </span>
-              <span className="col-span-2 col-start-2 row-start-3 hidden justify-self-start text-fluid-sm font-semibold text-[var(--app-text-secondary)] group-hover:text-[var(--app-text)] @[44rem]:col-span-1 @[44rem]:col-start-5 @[44rem]:row-start-1 @[44rem]:inline @[44rem]:justify-self-end">
-                View lines <span aria-hidden="true">→</span>
+              <span className="col-span-2 col-start-2 row-start-3 hidden justify-self-start text-fluid-sm font-semibold text-[var(--app-text-secondary)] transition-colors duration-150 group-hover:text-[var(--app-text)] motion-reduce:transition-none @[44rem]:col-span-1 @[44rem]:col-start-5 @[44rem]:row-start-1 @[44rem]:inline @[44rem]:justify-self-end">
+                View lines{" "}
+                <span
+                  aria-hidden="true"
+                  className="inline-block transition-transform duration-150 ease-[var(--ease-out)] group-hover:translate-x-0.5 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0"
+                >
+                  →
+                </span>
               </span>
             </Link>
           </li>

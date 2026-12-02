@@ -20,7 +20,12 @@
   background-color: var(--bg-raised);
   box-shadow: none;
   text-decoration: none;
-  transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1), border-color 200ms ease, color 200ms ease;
+  transition:
+    transform var(--transition-base) var(--ease-out),
+    border-color var(--transition-base) var(--ease-out),
+    box-shadow var(--transition-base) var(--ease-out),
+    color var(--transition-base) var(--ease-out),
+    background-color var(--transition-base) var(--ease-out);
 }
 
 .weather-input {
@@ -32,7 +37,9 @@
   border-color: var(--border-strong);
   background: var(--bg-nested);
   box-shadow: none;
-  transition: border-color 200ms ease, box-shadow 200ms ease;
+  transition:
+    border-color var(--transition-fast) var(--ease-out),
+    box-shadow var(--transition-fast) var(--ease-out);
 }
 
 .weather-control {
@@ -65,11 +72,11 @@
   box-shadow: var(--elev-control);
   text-decoration: none;
   transition:
-    transform 200ms cubic-bezier(0.16, 1, 0.3, 1),
-    border-color 200ms ease,
-    box-shadow 200ms ease,
-    color 200ms ease,
-    background-color 200ms ease;
+    transform var(--transition-base) var(--ease-out),
+    border-color var(--transition-base) var(--ease-out),
+    box-shadow var(--transition-base) var(--ease-out),
+    color var(--transition-base) var(--ease-out),
+    background-color var(--transition-base) var(--ease-out);
 }
 
 /* The action colour as a fill, with the ground as its label (--cta-ink). */
@@ -84,10 +91,10 @@
   box-shadow: var(--cta-shadow);
   text-decoration: none;
   transition:
-    transform 200ms cubic-bezier(0.16, 1, 0.3, 1),
-    border-color 200ms ease,
-    box-shadow 200ms ease,
-    color 200ms ease;
+    transform var(--transition-base) var(--ease-out),
+    border-color var(--transition-base) var(--ease-out),
+    box-shadow var(--transition-base) var(--ease-out),
+    color var(--transition-base) var(--ease-out);
 }
 
 .weather-cta {
@@ -132,14 +139,6 @@ input:not([type="range"]) {
 .weather-button-primary {
   min-height: 46px;
   padding-inline: 1.05rem;
-}
-
-.weather-pill {
-  transition:
-    transform var(--transition-base) var(--ease-out),
-    border-color var(--transition-base) var(--ease-out),
-    box-shadow var(--transition-base) var(--ease-out),
-    color var(--transition-base) var(--ease-out);
 }
 
 /* The selected pill in a set of links — the /signals filters, the year row on
@@ -199,6 +198,24 @@ input:not([type="range"]) {
 .weather-button-primary:active,
 .weather-cta:active {
   transform: translateY(1px);
+  transition-duration: var(--transition-press);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  a.weather-pill:hover,
+  button.weather-pill:hover,
+  a.weather-button:hover,
+  button.weather-button:hover,
+  a.weather-button-primary:hover,
+  button.weather-button-primary:hover,
+  a.weather-cta-primary:hover,
+  button.weather-cta-primary:hover,
+  .weather-pill:active,
+  .weather-button:active,
+  .weather-button-primary:active,
+  .weather-cta:active {
+    transform: none;
+  }
 }
 
 .skip-link {
@@ -300,12 +317,30 @@ summary[data-chevron]::after,
   background-color: var(--app-text-muted);
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
-  transition: transform 150ms ease;
+  transition: transform 160ms var(--ease-out);
 }
 
 details[open] > summary[data-chevron]::after,
 .weather-auto-chevron[open] > summary::after {
   transform: rotate(180deg);
+}
+
+/* Whisper-quiet disclosure body entrance: compositor-only opacity + independent
+   translate (never overrides child transforms). Excluded on `.record-band-details`
+   which arrives open on /history, and strictly off in reduced-motion or screenshots. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  html:not([data-screenshot="true"]) details:not(.record-band-details)[open] > :not(summary) {
+    opacity: 1;
+    translate: 0 0;
+    transition: opacity 160ms var(--ease-out), translate 160ms var(--ease-out);
+  }
+
+  @starting-style {
+    html:not([data-screenshot="true"]) details:not(.record-band-details)[open] > :not(summary) {
+      opacity: 0;
+      translate: 0 -4px;
+    }
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -322,8 +357,22 @@ details[open] > summary[data-chevron]::after,
   box-shadow: var(--focus-halo);
 }
 
+.weather-press-scale {
+  transition: transform var(--transition-press) var(--ease-out);
+}
+
 .weather-press-scale:active {
   transform: translateY(1px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .weather-press-scale {
+    transition: none;
+  }
+
+  .weather-press-scale:active {
+    transform: none;
+  }
 }
 
 /* One keycap. The palette, the shortcut strip, the help modal and the header

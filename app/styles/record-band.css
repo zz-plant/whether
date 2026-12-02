@@ -259,6 +259,21 @@ body:has([data-record-plate]) .record-band-plate {
 }
 .record-band-reading[hidden] { display: none; }
 
+/* The readout tracks the pointer with zero positional easing (`--at` moves 1:1),
+   while its appearance fades in cleanly on hover/focus without adding scrubbing lag. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  .record-band-reading:not([hidden]) {
+    opacity: 1;
+    transition: opacity 120ms var(--ease-out);
+  }
+
+  @starting-style {
+    .record-band-reading:not([hidden]) {
+      opacity: 0;
+    }
+  }
+}
+
 .record-band-reading-when {
   display: flex;
   flex-direction: column;

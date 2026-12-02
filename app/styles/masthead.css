@@ -114,7 +114,21 @@
 @media (prefers-reduced-motion: no-preference) {
   .site-section-popover[popover],
   .mobile-tab-submenu[popover] {
-    transition: opacity 150ms var(--ease-out), transform 150ms var(--ease-out), display 150ms, overlay 150ms;
+    transition:
+      opacity 110ms var(--ease-in),
+      transform 110ms var(--ease-in),
+      display 110ms,
+      overlay 110ms;
+    transition-behavior: allow-discrete;
+  }
+
+  .site-section-popover[popover]:is(:popover-open, .\:popover-open),
+  .mobile-tab-submenu[popover]:is(:popover-open, .\:popover-open) {
+    transition:
+      opacity 160ms var(--ease-out),
+      transform 160ms var(--ease-out),
+      display 160ms,
+      overlay 160ms;
     transition-behavior: allow-discrete;
   }
 }
