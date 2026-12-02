@@ -87,6 +87,10 @@ export const canonicalSurfaceRedirectPairs = [
   // results files, and both the page and its old sub-pages land there.
   ["/concepts", "/research/advice-vs-market"],
   ["/concepts/:path+", "/research/advice-vs-market"],
+  // /research has no page of its own: the study under it is one of Guides' tabs, so the
+  // bare path, which a reader gets by trimming the study's address, lands on Guides
+  // rather than a 404 (2026-12-02).
+  ["/research", "/resources"],
   // Decide redirect stubs. Both spellings, and both above the wildcard below:
   // team-context is not a generated param on either route, so without these it
   // would 404 rather than land on the plan.

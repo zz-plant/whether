@@ -106,12 +106,10 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  if (isDocumentRequest(request)) {
-    /* Any Whether document opened clears the app badge: the badge means "a
-       reading you haven't seen", and this is the reading being seen. */
-    if (self.navigator.clearAppBadge) void self.navigator.clearAppBadge();
-    event.respondWith(documentStrategy(request));
-  }
+  /* The app badge is cleared by the page (app/components/serviceWorkerRegistrar.tsx),
+     not here. Calling clearAppBadge from this handler crashed the next page's
+     renderer in headless Chromium (2026-12-02), and the page knows it was opened. */
+  if (isDocumentRequest(request)) event.respondWith(documentStrategy(request));
 });
 
 /*
@@ -166,8 +164,8 @@ self.addEventListener("push", (event) => {
         data: { url: "/" },
       });
       /* The app badge says "a reading you haven't seen", so it is set when the
-         notification is shown and cleared when any Whether document is next
-         opened (the navigation branch of the fetch handler). */
+         notification is shown and cleared when any Whether page is next opened
+         (app/components/serviceWorkerRegistrar.tsx). */
       if (self.navigator.setAppBadge) await self.navigator.setAppBadge(1);
     })(),
   );
