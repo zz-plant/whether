@@ -87,6 +87,18 @@ describe("service worker", () => {
     assert.match(layout, /<ServiceWorkerRegistrar \/>/, "a worker nothing registers is a file, not a feature");
   });
 
+  /* Called from the worker's fetch handler, clearAppBadge crashed the renderer of the
+     next page it controlled in headless Chromium (2026-12-02), so the page clears it. */
+  it("clears the app badge from the page, not from the worker's fetch handler", async () => {
+    const worker = await readFile("public/sw.js", "utf8");
+    const fetchHandler = worker.slice(worker.indexOf('addEventListener("fetch"'), worker.indexOf('addEventListener("push"'));
+    assert.ok(fetchHandler.length > 0, "the fetch handler comes before the push handler");
+    assert.doesNotMatch(fetchHandler, /navigator\.clearAppBadge\(/);
+
+    const registrar = await readFile("app/components/serviceWorkerRegistrar.tsx", "utf8");
+    assert.match(registrar, /navigator\.clearAppBadge\(\)/);
+  });
+
   /*
    * The half that makes the cache honest. The manifest has declared standalone
    * since before any of this existed, so the app installed and then failed to

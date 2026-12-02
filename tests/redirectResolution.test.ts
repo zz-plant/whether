@@ -93,6 +93,8 @@ describe("redirect resolution", () => {
       ["/concepts/escaping-the-build-trap", "/research/advice-vs-market"],
       ["/concepts/focus/strategy", "/research/advice-vs-market"],
       ["/concepts/conflicts", "/research/advice-vs-market"],
+      // The study's parent path has no page; it lands on Guides, which tabs the study.
+      ["/research", "/resources"],
       // The calibration study and the SaaS basket became sections on 2026-11-25.
       ["/calibration", "/history#confidence-record"],
       ["/comps", "/operate/financial#saas-multiples"],
@@ -124,6 +126,10 @@ describe("redirect resolution", () => {
     assert.deepEqual(resolve("/subscribe"), { landing: `/#${HOME_MONDAY_EMAIL_HASH}`, hops: 1 });
     assert.equal(resolve("/api/subscribe").hops, 0);
     assert.equal(resolve("/api/email/subscribe").hops, 0);
+  });
+
+  it("leaves the study under /research at its own address", () => {
+    assert.equal(resolve("/research/advice-vs-market").hops, 0);
   });
 
   it("keeps the bare alias and the specific stubs ahead of the wildcard", () => {
