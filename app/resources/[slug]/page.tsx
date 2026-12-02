@@ -201,7 +201,7 @@ export default async function ResourcePillarPage({ params }: { params: Promise<P
   const relatedPages = [
     { href: canonicalCapitalDisciplinePath, label: "Capital discipline for venture-backed companies" },
     { href: "/resources/board-level-capital-posture-framework", label: "Board-level capital discipline framework" },
-    { href: "/resources/reversibility-as-governance", label: "Reversibility as governance" },
+    { href: "/resources/reversibility-as-governance", label: "Reversible and irreversible decisions for boards" },
     { href: resourceSupportingPages.decisionShieldOverview.path, label: resourceSupportingPages.decisionShieldOverview.title },
     /* No template entry (2026-11-11): the closing block above downloads it. */
   ].filter((link) => link.href !== `/resources/${page.slug}`);
@@ -244,7 +244,7 @@ export default async function ResourcePillarPage({ params }: { params: Promise<P
         <ol className="weather-grid gap-2 text-sm text-slate-200 [--grid-max:2]">
           {argumentSections.map((section) => (
             <li key={section.heading}>
-              <Link href={`#${buildSectionAnchor(section.heading)}`} className={linkClass}>
+              <Link href={`#${(section.anchor ?? buildSectionAnchor(section.heading))}`} className={linkClass}>
                 {section.heading}
               </Link>
             </li>
@@ -258,7 +258,7 @@ export default async function ResourcePillarPage({ params }: { params: Promise<P
       </nav>
 
       {argumentSections.map((section, index) => {
-        const anchor = buildSectionAnchor(section.heading);
+        const anchor = (section.anchor ?? buildSectionAnchor(section.heading));
         const lexicon = lexiconByIndex[index];
         return (
           <section id={anchor} key={section.heading} className="weather-panel space-y-4 px-6 max-sm:px-0 py-6">
@@ -301,7 +301,7 @@ export default async function ResourcePillarPage({ params }: { params: Promise<P
           <h2 id="reference-heading" className="text-xl font-semibold text-slate-100">Reference</h2>
           <div className="divide-y divide-[var(--border-subtle)] border-y border-[var(--border-subtle)]">
             {referenceSections.map((section) => (
-              <details id={buildSectionAnchor(section.heading)} key={section.heading} className="weather-auto-chevron py-3">
+              <details id={(section.anchor ?? buildSectionAnchor(section.heading))} key={section.heading} className="weather-auto-chevron py-3">
                 <summary className="cursor-pointer select-none text-base font-semibold text-slate-100">{section.heading}</summary>
                 <div className="space-y-4">
                   {section.paragraphs.map((paragraph) => (

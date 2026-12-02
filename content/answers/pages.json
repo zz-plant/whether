@@ -61,7 +61,7 @@
     "shortAnswer": "Partly: investors are selective, not shut. Fund the commitments that carry proof, stage the rest behind a review date, and keep a way to stop.",
     "directAnswer": "Compare the current risk reading with the commitments you are considering. Better market conditions can support a review of expansion, but each bet still needs customer evidence, a spending limit and a way to stop.",
     "audience": "Leadership teams",
-    "applyHeading": "Which commitments the risk reading should gate",
+    "applyHeading": "Which commitments to check against risk appetite",
     "mappedDecisionAreas": [
       "expansion-bets",
       "product-tempo",
@@ -195,7 +195,7 @@
     ],
     "thresholdFocus": "both",
     "featuredOrder": 3,
-    "contextHeading": "Raise now or extend runway?",
+    "contextHeading": "Compare a raise with a smaller plan",
     "context": "Separate preparing a raise from accepting its terms. Compare an equity raise with a smaller operating plan using the same milestone and cash assumptions. Better public-market conditions do not establish investor demand for your round, and public SaaS multiples do not set a private valuation.",
     "companyInputs": [
       "Downside cash runway and the minimum cash buffer you have committed to hold.",
@@ -561,12 +561,12 @@
     "shortAnswer": "Treat the first sales hire as a new bet. Fund it one stage at a time with the stage gates written down, and hold it to the same risk appetite pause line as every other new bet.",
     "directAnswer": "Make the hire when founder-led sales shows repeatable evidence (the same segment, the same pitch, closed deals) and the fully loaded cost is in the cash plan with a written stop condition attached.",
     "audience": "Founders, CEOs and heads of sales",
-    "applyHeading": "Gate the hire like a bet",
+    "applyHeading": "When to make the first sales hire",
     "mappedDecisionAreas": [
       "expansion-bets"
     ],
     "thresholdFocus": "risk",
-    "contextHeading": "What the record can and cannot tell you",
+    "contextHeading": "What risk appetite can and cannot tell you",
     "context": "The risk appetite score reflects how willing markets are to fund risk and faster expansion; it does not indicate whether deals convert. The hire is a bet on internal evidence, gated by the same line other new bets use. When risk appetite falls below its pause line, new commitments stop. A first salesperson who arrives just before that line is a bet made on the edge.",
     "companyInputs": [
       "Closed deals from founder-led sales: count, segment and cycle length.",
@@ -720,7 +720,7 @@
     "shortAnswer": "Protect retention first when buyers are cautious. Spend on acquisition only where payback is short and the channel is proven.",
     "directAnswer": "When customers are scrutinizing spend, keeping the ones you have beats chasing new ones. Fund acquisition only where it pays back quickly and the message already lands.",
     "audience": "Founders, growth and product leadership",
-    "applyHeading": "Choosing between retention and acquisition",
+    "applyHeading": "When acquisition is worth funding",
     "mappedDecisionAreas": [
       "product-tempo",
       "expansion-bets"
@@ -840,7 +840,7 @@
     "shortAnswer": "Hold base pay steady and shift toward variable or equity-heavy pay when cash is tight. Cut fixed payroll before cutting people.",
     "directAnswer": "When cash is tight, protect take-home where you can and move upside into variable pay or equity. Reduce fixed payroll through structure before you reduce headcount.",
     "audience": "Founders, HR and finance leaders",
-    "applyHeading": "Adjusting compensation in a tighter market",
+    "applyHeading": "When and how to change compensation",
     "mappedDecisionAreas": [
       "hiring",
       "burn-discipline"

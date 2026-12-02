@@ -77,7 +77,7 @@ export default async function Page() {
       </section>
 
       <section className="weather-panel space-y-4 px-6 max-sm:px-0 py-6">
-        <h2 className="text-lg font-semibold text-slate-100">Portfolio-wide framework</h2>
+        <h2 className="text-lg font-semibold text-slate-100">Four rules for every portfolio company</h2>
         <ol className="space-y-2 text-sm text-slate-200">
           <li>1. Standardize Safe / Risky / Dangerous commitment classes across every company.</li>
           <li>2. Require one monthly memo format: the current guidance, the thresholds breached, the action taken, and the steps that can still be undone.</li>
@@ -87,7 +87,7 @@ export default async function Page() {
       </section>
 
       <section className="weather-panel space-y-4 px-6 max-sm:px-0 py-6">
-        <h2 className="text-lg font-semibold text-slate-100">Implementation model (first 90 days)</h2>
+        <h2 className="text-lg font-semibold text-slate-100">The first 90 days</h2>
         <div className="space-y-3 text-sm text-slate-200">
           <p><span className="font-semibold text-slate-100">Days 1–30:</span> score every company against one rubric and find where they use different words for the same commitment class.</p>
           <p><span className="font-semibold text-slate-100">Days 31–60:</span> roll out standardized board packet language and require exception logs with expiry dates.</p>

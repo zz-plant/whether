@@ -15,7 +15,8 @@
     "midpointCtaLabel": "Download the capital planning template",
     "sections": [
       {
-        "heading": "Why capital discipline now defines board credibility",
+        "heading": "Why spending has to produce evidence",
+        "anchor": "why-capital-discipline-now-defines-board-credibility",
         "paragraphs": [
           "A board of a venture-backed company is now judged on what its spending taught the company and how much runway it kept, not on the plan it approved. Treat every dollar of spend as a commitment that must return information: a number that moved, or a test that passed or failed.",
           "While capital was cheap, growth hid governance defects. Teams could grow into mistakes, raise again to cover uncertainty, and call a miss market noise. When capital tightens, the same defects show up as shorter runway, slower decisions, and hurried cuts that remove capability the company still needs.",
@@ -39,7 +40,8 @@
         ]
       },
       {
-        "heading": "Board-level architecture for disciplined capital allocation",
+        "heading": "How the board structures each spending decision",
+        "anchor": "board-level-architecture-for-disciplined-capital-allocation",
         "paragraphs": [
           "The structure has to be specific, repeated every cycle, and checkable afterward. It has three parts: one standard decision packet, a stated confidence range for each major assumption, and a response agreed in advance for each threshold breach. Without that structure, whoever argues most urgently sets the decision.",
           "Use one packet structure for every strategic bet: the objective, the spend required, the leading indicators expected to move, the conditions that would reverse it, and the named owner. If each proposal argues in its own format, the board cannot compare them.",
@@ -63,7 +65,8 @@
         ]
       },
       {
-        "heading": "Execution discipline: sequencing commitments in uncertain regimes",
+        "heading": "Which commitments to approve first",
+        "anchor": "execution-discipline-sequencing-commitments-in-uncertain-regimes",
         "paragraphs": [
           "Most discipline failures are ordering failures: teams invest in the wrong sequence. Approve commitments that improve information before commitments that add fixed cost.",
           "Use this order: first moves that protect runway, then experiments that produce evidence, then commitments that scale. The order stops a team from scaling an assumption before it has tested it.",
@@ -87,7 +90,8 @@
         ]
       },
       {
-        "heading": "Governance operating cadence: 30-day confirmation and threshold response",
+        "heading": "How long a move must last before it changes a decision",
+        "anchor": "governance-operating-cadence-30-day-confirmation-and-threshold-response",
         "paragraphs": [
           "Require a move in an indicator to last 30 days before it changes a decision. Thirty days is the shortest window that filters out a one-off weekly spike, and short enough that the board will not see deterioration a quarter late.",
           "For the 30-day rule to work, write down three things: which indicators are watched, how long a move must last to count, and which spending change each lasting move triggers. If any of the three is left open, the rule gets applied differently each month.",
@@ -111,7 +115,8 @@
         ]
       },
       {
-        "heading": "What exemplary boards do differently",
+        "heading": "What boards that run this well do",
+        "anchor": "what-exemplary-boards-do-differently",
         "paragraphs": [
           "Strong boards rely on reusable documents, one shared vocabulary, and named owners. That lets governance keep working as the company grows.",
           "They treat a reversal that meets a predefined threshold as governance working. Removing the stigma from rollback makes teams report problems sooner and shortens the time to correct them.",
@@ -228,7 +233,8 @@
     "midpointCtaLabel": "Download the capital planning template",
     "sections": [
       {
-        "heading": "Defining board-level capital discipline in practical terms",
+        "heading": "What a board-level capital discipline framework is",
+        "anchor": "defining-board-level-capital-discipline-in-practical-terms",
         "paragraphs": [
           "A board-level capital discipline framework is a fixed method for deciding how much capital the company commits, given market conditions and how well the company is executing. The board re-runs it each month, and it ties evidence and confidence to who may act.",
           "The board sets limits and leaves execution to management. The limits answer three questions: which commitments management may make, which need more evidence first, and which are off the table until conditions improve.",
@@ -252,7 +258,8 @@
         ]
       },
       {
-        "heading": "The three-layer framework",
+        "heading": "What each of the three layers covers",
+        "anchor": "the-three-layer-framework",
         "paragraphs": [
           "Keep three layers apart: market conditions, company capacity, and decision rules. Separating them stops two common mistakes: blaming weak execution on the market, and treating a temporary market swing as a strategic collapse.",
           "Layer one, market conditions, covers the cost of capital, demand reliability, and the company’s options for raising money. Layer two, company capacity, covers cash resilience, execution throughput, and strain on the organization. Layer three, decision rules, covers escalation thresholds, how hard each decision is to undo, and the review schedule.",
@@ -283,7 +290,8 @@
         ]
       },
       {
-        "heading": "Building a discipline-to-action matrix the board can trust",
+        "heading": "How to map each level of commitment to actions",
+        "anchor": "building-a-discipline-to-action-matrix-the-board-can-trust",
         "paragraphs": [
           "Map each level of commitment to specific actions in hiring, roadmap scope, sales and marketing spend, vendor contracts, and financing options. Require every entry to say both when to expand and when to contract.",
           "For each area, mark which decisions management makes and which the board reserves. Without that line, management expands commitments during a few good weeks, before the improvement has lasted.",
@@ -307,7 +315,8 @@
         ]
       },
       {
-        "heading": "Artifact governance: what must exist before approvals",
+        "heading": "Which documents a commitment needs before approval",
+        "anchor": "artifact-governance-what-must-exist-before-approvals",
         "paragraphs": [
           "The framework is only as strong as the documents behind it. Before a major commitment is approved, require five: the decision rationale, how hard it is to undo, a dashboard of its thresholds, an owner map, and a draft of the rollback communication.",
           "Requiring them forces the preparation to happen before capital is locked in. It also shortens board discussion, because every proposal arrives in the same format.",
@@ -379,7 +388,8 @@
         "reference": true
       },
       {
-        "heading": "Closing note: making the framework durable",
+        "heading": "How to keep the framework running through turnover",
+        "anchor": "closing-note-making-the-framework-durable",
         "paragraphs": [
           "Each month, restate the vocabulary, the thresholds, and the document standards, so decisions stay consistent through leadership turnover and market swings.",
           "A new executive should be able to run the framework within weeks. If they need a lot of unwritten context, it depends too much on particular people; simplify it.",
@@ -392,10 +402,10 @@
     "slug": "reversibility-as-governance",
     "publishedAt": "2026-03-03",
     "updatedAt": "2026-10-27",
-    "keyword": "reversibility as governance",
-    "title": "Reversibility as governance for board decisions",
+    "keyword": "reversible and irreversible decisions",
+    "title": "Reversible and irreversible decisions for boards",
     "description": "A way to sort decisions by how hard they are to undo, decide who can call a rollback and when, and rehearse the rollback. It comes with a 90-day plan to adopt it.",
-    "h1": "Reversibility as governance",
+    "h1": "Reversible and irreversible decisions for boards",
     "canonicalPath": "/resources/capital-discipline-venture-backed-companies",
     "parentTopic": false,
     "cluster": "authority",
@@ -404,7 +414,8 @@
     "midpointCtaLabel": "Download the capital planning template",
     "sections": [
       {
-        "heading": "Why reversibility is a governance function, not an execution detail",
+        "heading": "Why the board rates reversibility before approval",
+        "anchor": "why-reversibility-is-a-governance-function-not-an-execution-detail",
         "paragraphs": [
           "Reversibility as governance means rating how hard a decision is to undo before the board approves it. Most companies raise the question only once the decision is made, when the chance to govern it has passed. Give the rating the same weight as the decision’s expected upside.",
           "Hold a decision that cannot be undone quickly to a higher evidence bar and tighter escalation rules. Let a reversible decision proceed on less certainty, because its downside is already contained. Small experiments then stay fast, and commitments the company could not recover from wait for evidence.",
@@ -428,7 +439,8 @@
         ]
       },
       {
-        "heading": "Reversibility taxonomy for board decision packets",
+        "heading": "How to sort decisions into three classes",
+        "anchor": "reversibility-taxonomy-for-board-decision-packets",
         "paragraphs": [
           "Sort every decision into one of three classes so the board can compare them. Fully reversible: can be unwound within 30 days with little collateral damage. Conditionally reversible: can be unwound at moderate cost with controlled disruption. Effectively irreversible: unwinding would cost a material amount of money or trust.",
           "Each proposal states its class, the evidence for that class, and the preparations that make an unwind possible. Treat a reversibility claim with no evidence behind it as an unresolved risk.",
@@ -452,7 +464,8 @@
         ]
       },
       {
-        "heading": "Escalation thresholds and rollback authority design",
+        "heading": "Who decides when to roll back",
+        "anchor": "escalation-thresholds-and-rollback-authority-design",
         "paragraphs": [
           "Reversibility protects the company only if escalation and authority are explicit. Thresholds set when a decision goes up for review; the authority map sets who can act without waiting.",
           "Combine size and duration in each threshold. For example, a one-week anomaly triggers closer watching, while a breach that lasts two reporting cycles with falling confidence triggers action. This matches the 30-day confirmation rule.",
@@ -476,7 +489,8 @@
         ]
       },
       {
-        "heading": "30-day confirmation logic as the bridge between volatility and commitment",
+        "heading": "How long a move must last before the board acts",
+        "anchor": "30-day-confirmation-logic-as-the-bridge-between-volatility-and-commitment",
         "paragraphs": [
           "Weekly data is useful but noisy; quarterly reviews are stable but slow. A 30-day confirmation rule sits between them: an improvement must last 30 days before commitments expand, and a decline that lasts 30 days brings intervention forward.",
           "Under reversibility governance, the rule determines one of three paths: keep running reversible experiments, start a rollback, or ask the board to approve irreversible scaling. It is the clock the decision runs on.",
@@ -500,7 +514,8 @@
         ]
       },
       {
-        "heading": "Institutionalizing reversibility as governance culture",
+        "heading": "How to make early warnings and rollbacks routine",
+        "anchor": "institutionalizing-reversibility-as-governance-culture",
         "paragraphs": [
           "Boards and executives should reward three behaviors: disclosing a warning sign early, rolling back on the agreed terms, and writing down the reasoning behind each decision.",
           "Grade each decision on its process as well as its outcome: were thresholds set and followed, and was the reasoning written down? A well-made decision can still fail, and a good result can hide a poor process. Reversibility governance grades the process because the process is what the team controls.",
@@ -548,7 +563,8 @@
         "reference": true
       },
       {
-        "heading": "Closing note: why a board trusts a decision it can undo",
+        "heading": "What a written rollback plan gives the board",
+        "anchor": "closing-note-why-a-board-trusts-a-decision-it-can-undo",
         "paragraphs": [
           "A written way to undo each decision lets the board approve experiments without losing control, and step in quickly without disrupting execution.",
           "When the route to correction is clear, teams are more candid about uncertainty. That candor improves the data the board sees and keeps spending tied to what is happening.",

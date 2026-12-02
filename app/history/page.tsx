@@ -42,8 +42,11 @@ import { RISK_APPETITE_REGIME_THRESHOLD, TIGHTNESS_REGIME_THRESHOLD } from "../.
  * homepage's three identity tags on the hub that 81 archive-period URLs hang
  * off, the largest single cluster in the sitemap.
  */
+/* "Has it been right?" until 2026-12-02: in a tab or a result the "it" had nothing to refer
+   to, and the page's heading and header tab say History. The section that answers the question
+   still asks it. */
 export const metadata: Metadata = buildPageMetadata({
-  title: "Has it been right?",
+  title: "Guidance history and track record since 2012",
   description:
     "Every published weekly brief, unedited, and the line that would have changed it. Funding conditions every month since 2012, scored the same way today.",
   path: "/history",
@@ -134,7 +137,7 @@ export default async function HistoryPage({
   const historySectionLinks = [
     ...(fullSeries.length > 0 ? [{ href: "#call-by-month", label: "Conditions by month" }] : []),
     ...(publishedBriefs.length > 0 ? [{ href: "#published-briefs", label: "Published briefs" }] : []),
-    /* The section's question, which the page title asks too (2026-11-25). */
+    /* The section's question, which the page title asked too from 2026-11-25 to 2026-12-02. */
     ...(recordQuestion ? [{ href: "#track-record", label: recordQuestion.question }] : []),
     /* The calibration study, a section here since 2026-11-25 (it was /calibration). */
     { href: `#${CALIBRATION_STUDY_ANCHOR}`, label: "How often it held near a change" },

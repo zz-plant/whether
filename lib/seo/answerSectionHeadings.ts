@@ -36,12 +36,14 @@ const THRESHOLD_FOCUS_LABELS = {
  */
 const joinAreas = (areas: readonly DecisionArea[]): string => {
   const labels = decisionAreaOrder.filter((area) => areas.includes(area)).map((area) => decisionAreaLabel(area).toLowerCase());
-  if (labels.length === 0) return "this week's guidance";
+  if (labels.length === 0) return "";
   if (labels.length === 1) return labels[0];
   return `${labels.slice(0, -1).join(", ")} and ${labels[labels.length - 1]}`;
 };
 
-export const buildAnswerSectionHeadings = (page: AnswerSectionHeadingInput) => ({
+export const buildAnswerSectionHeadings = (page: AnswerSectionHeadingInput) => {
+  const areas = joinAreas(page.mappedDecisionAreas);
+  return {
   /**
    * Written per page (`applyHeading` in content/answers/pages.json). It was
    * "What this means for {audience}", which named who reads the section rather
@@ -49,11 +51,14 @@ export const buildAnswerSectionHeadings = (page: AnswerSectionHeadingInput) => (
    * leaders and board operators" on the climate page.
    */
   posture: page.applyHeading,
-  rules: `What's binding this week: ${joinAreas(page.mappedDecisionAreas)}`,
+  /* "What's binding this week: fundraising and spending" until 2026-12-02: "binding" is a
+     finance word for the rows under it, which the plan page and search index call rules. */
+  rules: areas ? `This week's rules for ${areas}` : "This week's rules",
   threshold: `What would change this answer: ${THRESHOLD_FOCUS_LABELS[page.thresholdFocus]}`,
   /** Labels the provenance block. The same block on every page. */
   citation: "Citation",
   /* "Next for hiring, roadmap and spending" promised next steps per area over
      a row of links to other pages. */
   next: "Related pages",
-});
+  };
+};

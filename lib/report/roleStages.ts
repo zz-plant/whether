@@ -10,24 +10,30 @@ import { isOperatorStage, OPERATOR_STAGE_OPTIONS, type OperatorStage } from "./o
 type StageForWorkers = {
   /** Mid-sentence: "for software engineers at Series A companies". */
   atCompanies: string;
+  /** Before a role, where a heading must stay short: "seed-stage software engineers". */
+  beforeRole: string;
   /** The question this stage raises for whoever runs the company. */
   leadershipQuestion: string;
 };
 
 const STAGES_FOR_WORKERS: Record<OperatorStage, StageForWorkers> = {
   seed: {
+    beforeRole: "seed-stage",
     atCompanies: "seed-stage companies",
     leadershipQuestion: "What do we need to hit before we can hire the next person?",
   },
   "series-a": {
+    beforeRole: "Series A",
     atCompanies: "Series A companies",
     leadershipQuestion: "Which numbers need to keep getting better before we spend more?",
   },
   "series-b": {
+    beforeRole: "Series B+",
     atCompanies: "Series B+ companies",
     leadershipQuestion: "How much do margins need to improve before we add people?",
   },
   bootstrapped: {
+    beforeRole: "bootstrapped",
     atCompanies: "bootstrapped companies",
     leadershipQuestion: "How much of this quarter's revenue can we put back into the business?",
   },

@@ -7,7 +7,7 @@ describe("cluster template metadata eligibility", () => {
     const metadata = buildSignalDecisionScenarioMetadata({
       cluster: "capital-tightness-watch",
       decisionScenario: "hiring",
-      signalTitle: "Funding pressure watch",
+      signalName: "funding pressure",
       signalSummary: "Financing and spend pressure signal.",
       scenarioTitle: "Hiring",
       payload: {
@@ -26,7 +26,7 @@ describe("cluster template metadata eligibility", () => {
     const metadata = buildSignalDecisionScenarioMetadata({
       cluster: "capital-tightness-watch",
       decisionScenario: "hiring",
-      signalTitle: "Funding pressure watch",
+      signalName: "funding pressure",
       signalSummary: "Financing and spend pressure signal.",
       scenarioTitle: "Hiring",
       payload: {

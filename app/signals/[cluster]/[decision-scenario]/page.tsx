@@ -15,7 +15,7 @@ import {
   buildDataCurrencyNotice,
 } from "../../../../lib/report/dataCurrencyNotice";
 import { DECISION_CONTRACT_LABELS } from "../../../../lib/report/reportCopy";
-import { findSignalsCluster } from "../../clusterRoutes";
+import { findSignalsCluster, signalScenarioTitle } from "../../clusterRoutes";
 import { findDecisionScenario, signalScenarioRoutes } from "../../../seoRouteClusters";
 import { findLeadAnswerForArea } from "../../../answers/decisionPages";
 import { ContentMeasurementTracker } from "../../../components/contentMeasurementTracker";
@@ -37,16 +37,14 @@ const signalScenarioIntentBySlug = {
 } as const;
 
 const buildSignalDecisionBrief = ({
-  signalTitle,
-  scenarioTitle,
+  pageTitle,
   payload,
 }: {
-  signalTitle: string;
-  scenarioTitle: string;
+  pageTitle: string;
   payload: SeoDecisionPayload;
 }) =>
   [
-    `${signalTitle} — ${scenarioTitle}`,
+    pageTitle,
     `${publicDecisionLabels.call}: ${payload.currentCall}`,
     `${DECISION_CONTRACT_LABELS.action.actionNow}: ${payload.immediateAction}`,
     `${DECISION_CONTRACT_LABELS.threshold.pauseIf}: ${pauseConditionOnly(payload.triggerThreshold)}`,
@@ -73,20 +71,22 @@ export function generateStaticParams() {
 export const buildSignalDecisionScenarioMetadata = ({
   cluster,
   decisionScenario,
-  signalTitle,
+  signalName,
   signalSummary,
   scenarioTitle,
   payload,
 }: {
   cluster: string;
   decisionScenario: string;
-  signalTitle: string;
+  /** The signal mid-sentence (`name` in clusterRoutes.ts). */
+  signalName: string;
   signalSummary: string;
   scenarioTitle: string;
   payload?: Pick<SeoDecisionPayload, "currentCall" | "immediateAction" | "degraded" | "noindex" | "noindexReasons">;
 }) => {
+  const title = signalScenarioTitle(signalName, scenarioTitle);
   const metadata = buildPageMetadata({
-    title: `${signalTitle}: ${scenarioTitle} decisions`,
+    title,
     /*
      * Distinct on both axes, which is what these 15 URLs vary along, and fixed.
      *
@@ -103,7 +103,7 @@ export const buildSignalDecisionScenarioMetadata = ({
     // pages to 191 characters and printed "new bets decisions".
     description: `For ${scenarioTitle.toLowerCase()}: ${signalSummary.charAt(0).toLowerCase()}${signalSummary.slice(1)}`,
     path: `/signals/${cluster}/${decisionScenario}`,
-    imageAlt: `${signalTitle} ${scenarioTitle}`,
+    imageAlt: title,
     /* This week's action for this decision on the card, as the answer cards
        carry theirs — only from a current, publishable payload, so a card that
        platforms cache never advertises a stale call. */
@@ -135,7 +135,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   return buildSignalDecisionScenarioMetadata({
     cluster,
     decisionScenario,
-    signalTitle: signal.title,
+    signalName: signal.name,
     signalSummary: signal.summary,
     scenarioTitle: scenario.title,
     payload: payloadRecord?.payload,
@@ -154,11 +154,8 @@ export default async function SignalDecisionScenarioPage({ params }: { params: P
   const leadAnswer = findLeadAnswerForArea(scenario.slug);
   const contentIntent =
     signalScenarioIntentBySlug[decisionScenario as keyof typeof signalScenarioIntentBySlug] ?? "board";
-  const copyText = buildSignalDecisionBrief({
-    signalTitle: signal.title,
-    scenarioTitle: scenario.title,
-    payload,
-  });
+  const pageTitle = signalScenarioTitle(signal.name, scenario.title);
+  const copyText = buildSignalDecisionBrief({ pageTitle, payload });
   /* The indexation decision is not the reader's to act on; the age of the reading is. */
   const dataCurrency = buildDataCurrencyNotice(payload.noindexReasons);
 
@@ -172,7 +169,7 @@ export default async function SignalDecisionScenarioPage({ params }: { params: P
           slug: cluster,
           signalTitle: signal.title,
           area: scenario.slug,
-          name: `${signal.title}: ${scenario.title}`,
+          name: pageTitle,
           description: signal.summary,
           dateModifiedIso: payloadRecord.snapshot.fetchedAtIso,
         })}
@@ -186,7 +183,7 @@ export default async function SignalDecisionScenarioPage({ params }: { params: P
         )}
       />
       <section className="weather-panel space-y-3 px-6 max-sm:px-0 py-6">
-        <h1 className="text-fluid-2xl font-semibold text-slate-100">{signal.title}: {scenario.title}</h1>
+        <h1 className="text-fluid-2xl font-semibold text-slate-100">{pageTitle}</h1>
         <p className="text-sm text-slate-300">{signal.summary}</p>
         {/* A fact about the reading, not a control. A "Freshness" entry beside it
             printed the check time the trust line already carries in brackets. */}

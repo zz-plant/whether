@@ -196,7 +196,9 @@ message. The register above says where the question comes from; this says how it
   (2026-10-09), in full on charts and in inline metrics alike; "Capital tightness",
   "Pressure" and "Appetite" alone are retired. The three watch pages keep their slugs
   (`capital-tightness-watch`, `risk-appetite-watch`, `yield-curve-flip-watch`) and are titled
-  "Funding pressure watch", "Risk appetite watch" and "Recession warning gauge watch".
+  "Funding pressure watch", "Risk appetite watch" and "Recession warning gauge watch". Their
+  fifteen area pages lead with the area a reader searches for: "Hiring and funding pressure this
+  week" (`signalScenarioTitle`, 2026-12-02; "Funding pressure watch: Hiring" until then).
 - **Operational transmission (signals to startup behavior)**: Plain-English explanations must
   translate signals into startup operating friction rather than financial market theory.
   Funding pressure captures *how forgiving time and capital are* (capital replacement cost and
