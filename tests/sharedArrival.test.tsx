@@ -62,14 +62,17 @@ describe("a dated record that newer weeks replaced", () => {
     assert.equal(html.match(/Read this week&#x27;s guidance/g)?.length, 1, "one link to the live brief, in the notice");
   });
 
-  it("sends the record's Monday link to its own form, under what changed", async () => {
+  it("points the record's Monday link at the one form, under what changed", async () => {
     assert.ok(older);
     const html = await renderRecord(older.slug);
-    const form = html.indexOf('id="monday-email"');
-    assert.ok(form !== -1, "the anchor is on the page");
-    assert.match(html.slice(form, form + 400), /data-monday-email-inline/, "on the one-field Monday form");
-    assert.ok(form > html.indexOf("What changed this week"), "after the delta");
-    assert.ok(form < html.indexOf("Guidance by area"), "ahead of the areas");
+    const link = html.indexOf('id="monday-email"');
+    assert.ok(link !== -1, "the line is on the page");
+    /* One subscribe form on the page since 2026-12-02: the line after the delta
+       links the form at the foot rather than drawing a second field here. */
+    assert.match(html.slice(link, link + 600), /href="#monday-email-options"/, "the line points at the one form");
+    assert.ok(link > html.indexOf("What changed this week"), "after the delta");
+    assert.ok(link < html.indexOf("Guidance by area"), "ahead of the areas");
+    assert.equal((html.match(/id="subscribe-email"/g) ?? []).length, 1, "one email field on the page");
     assert.match(html, /<div id="monday-email-options"/, "the full form stays at the foot");
   });
 

@@ -183,7 +183,6 @@ export default async function PublishedBriefPage({ params }: { params: Promise<P
       ]
     : [];
   const frozenScores = brief.scores;
-  const tabulateDecisions = frozenScores !== undefined && brief.decisions.some((decision) => (decision.pause?.length ?? 0) > 0);
 
   const structuredData = buildPublishedBriefStructuredData({
     brief,
@@ -288,13 +287,18 @@ export default async function PublishedBriefPage({ params }: { params: Promise<P
           <p className="text-sm text-slate-300">{display.whatChanged}</p>
         </section>
 
-        {/* The Monday email after the call and the delta (2026-11-26). Most pasted links
-            land on a dated record, and the form was at its foot, under the readings, the
-            areas and the share tool. The shared-arrival note's "Get it every Monday"
-            lands here. The full form, with alerts only and Slack, stays at the foot. */}
-        <div id="monday-email" className="max-w-2xl px-6 max-sm:px-0" data-print-hide>
-          <SubscribeForm inline moreHref="#monday-email-options" />
-        </div>
+        {/* The Monday email after the call and the delta (2026-11-26; a link
+            since 2026-12-02). The full form sat here and again at the foot, so a
+            shared link met two subscribe boxes around the readings. One line
+            points at the form below, where the alerts-only and Slack choices
+            already live. */}
+        <p id="monday-email" className="max-w-2xl px-6 max-sm:px-0 text-sm text-slate-300" data-print-hide>
+          Get next week&rsquo;s guidance by email:{" "}
+          <ActionLink href="#monday-email-options" variant="inline">
+            every Monday, or only when it changes
+          </ActionLink>
+          .
+        </p>
 
         {/* What the record says happened next. The page ended at the week's own
             delta, so a cited link showed a claim and never an outcome; the one
@@ -399,16 +403,16 @@ export default async function PublishedBriefPage({ params }: { params: Promise<P
             {/* A copied link names the sender's area (`?decision=`); the scope gives that row
                 the homepage's emphasis and brings it into view (2026-11-25). */}
             <BriefAreaScope>
-            {tabulateDecisions && frozenScores ? (
-              /* Every area's rule is a pair of the same four lines, drawn once
-                 above. A row per area says which lines apply and how far off
-                 the frozen reading sat, instead of five paraphrases of one
-                 corridor. */
+              {/* One ledger for every record, scored or not (2026-12-02). The
+                  scoreless branch was five blocks of four stacked sentences; the
+                  table says the same rule four ways across and reads as the
+                  ledger the scored branch already was. A row without scores keeps
+                  its lines and drops only the distance badge. */}
               <div className="overflow-x-auto">
                 <table className="weather-stack-table w-full border-collapse text-left text-sm text-slate-300">
                   <caption className="sr-only">Action, pause line and restart line for each area</caption>
                   <thead>
-                    <tr className="border-b border-slate-800/80 text-fluid-nano text-slate-400">
+                    <tr className="border-b border-[color:var(--border-default)] text-fluid-nano text-slate-400">
                       <th scope="col" className="py-1.5 pr-3 font-medium">Area</th>
                       <th scope="col" className="py-1.5 pr-3 font-medium">{DECISION_CONTRACT_LABELS.action.doNow}</th>
                       <th scope="col" className="py-1.5 pr-3 font-medium">{DECISION_CONTRACT_LABELS.threshold.pauseIf}</th>
@@ -421,26 +425,26 @@ export default async function PublishedBriefPage({ params }: { params: Promise<P
                         key={decision.area}
                         id={briefAreaRowId(decision.area)}
                         data-area-row={decision.area}
-                        className={`border-b border-slate-800/50 align-top ${chosenRowInk(decision.area)}`.trim()}
+                        className={`border-b border-[color:var(--border-default)] align-top ${chosenRowInk(decision.area)}`.trim()}
                       >
-                        <th scope="row" className={`py-2 pr-3 font-semibold text-slate-100 ${chosenNameInk(decision.area)}`.trim()}>
+                        <th scope="row" className={`py-3 pr-3 font-semibold text-slate-100 ${chosenNameInk(decision.area)}`.trim()}>
                           <BriefAreaName area={decision.area} />
                         </th>
-                        <td className="py-2 pr-3" data-label={DECISION_CONTRACT_LABELS.action.doNow}>{display.sentence(decision.doNow || decision.call)}</td>
-                        <td className="py-2 pr-3 text-xs" data-label={DECISION_CONTRACT_LABELS.threshold.pauseIf}>
+                        <td className="py-3 pr-3" data-label={DECISION_CONTRACT_LABELS.action.doNow}>{display.sentence(decision.doNow || decision.call)}</td>
+                        <td className="py-3 pr-3 text-xs" data-label={DECISION_CONTRACT_LABELS.threshold.pauseIf}>
                           <RuleLines
                             conditions={decision.pause ?? []}
                             fallback={display.sentence(decision.pauseTrigger)}
-                            nearest={nearestLine(decision.pause, frozenScores)}
+                            nearest={frozenScores ? nearestLine(decision.pause, frozenScores) : undefined}
                             kind="pause"
                             qualifier={decision.pauseQualifier}
                           />
                         </td>
-                        <td className="py-2 text-xs" data-label={publicDecisionLabels.reversal}>
+                        <td className="py-3 text-xs" data-label={publicDecisionLabels.reversal}>
                           <RuleLines
                             conditions={decision.resume ?? []}
                             fallback={display.sentence(decision.resumeTrigger)}
-                            nearest={nearestLine(decision.resume, frozenScores)}
+                            nearest={frozenScores ? nearestLine(decision.resume, frozenScores) : undefined}
                             kind="resume"
                             qualifier={decision.resumeQualifier}
                           />
@@ -450,37 +454,6 @@ export default async function PublishedBriefPage({ params }: { params: Promise<P
                   </tbody>
                 </table>
               </div>
-            ) : (
-              /* Ruled rows, as every list of the five areas is (DESIGN.md, Layout): a 2px ink
-                 rule over the list and a hairline under each area. Each area was a block
-                 behind a 2px left stripe until 2026-11-10. */
-              <ul className="border-t-2 border-[color:var(--app-text)]">
-                {brief.decisions.map((decision) => (
-                  <li
-                    key={decision.area}
-                    id={briefAreaRowId(decision.area)}
-                    data-area-row={decision.area}
-                    className={`space-y-1 border-b border-[color:var(--border-default)] py-3 ${chosenRowInk(decision.area)}`.trim()}
-                  >
-                    <p className={`text-sm font-semibold text-slate-100 ${chosenNameInk(decision.area)}`.trim()}>
-                      <BriefAreaName area={decision.area} />
-                    </p>
-                    <p className="text-sm text-slate-300">{display.sentence(decision.call)}</p>
-                    {decision.doNow ? <p className="text-sm text-slate-300">{DECISION_CONTRACT_LABELS.action.doNow}: {display.sentence(decision.doNow)}</p> : null}
-                    {/* w31 said "cash availability tightens above 76" here, the
-                        funding-pressure line under a name that ran the other way. */}
-                    <p className="text-sm text-slate-300">
-                      <span className="font-semibold text-slate-100">{DECISION_CONTRACT_LABELS.threshold.pauseIf}:</span>{" "}
-                      <BoundedValue>{display.sentence(decision.pauseTrigger)}</BoundedValue>
-                    </p>
-                    <p className="text-sm text-slate-300">
-                      <span className="font-semibold text-slate-100">{DECISION_CONTRACT_LABELS.reversal.resumeWhen}:</span>{" "}
-                      <BoundedValue>{display.sentence(decision.resumeTrigger)}</BoundedValue>
-                    </p>
-                  </li>
-                ))}
-              </ul>
-            )}
             </BriefAreaScope>
           </section>
         ) : null}
