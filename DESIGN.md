@@ -633,13 +633,18 @@ Both are leaves, never containers.
 
 ### Motion
 
-Motion is functional and short: 120ms for a press, 200–240ms for state changes
-(`--transition-fast`, `--transition-base`, `--ease-out: cubic-bezier(0.22, 1, 0.36, 1)`), and
-none under `prefers-reduced-motion`. Pages cross-fade (100ms out, 220ms in) with the title
-morphing in place. The sky cross-fades to another condition in 300ms (its colours are registered
-with `@property`, so they interpolate): a week picked in the stepper, or a month read off the
-record band. Nothing animates on scroll, and nothing loops except a loading skeleton and
-the sky's clouds (34–46s drifts, `transform` only), both still under reduced motion.
+Motion is functional and short: `120ms` for a press (`--transition-press`), `150–200ms` for
+control state changes (`--transition-fast`, `--transition-base`, `--ease-out: cubic-bezier(0.22, 1, 0.36, 1)`),
+and none under `prefers-reduced-motion` or `data-screenshot="true"`. Overlays (dialogs, native
+top-layer popovers, term definitions, and tooltips) enter with ease-out (`150–200ms`) and exit
+quicker with ease-in (`100–120ms`, `--ease-in: cubic-bezier(0.4, 0, 1, 1)`), using `@starting-style`,
+`overlay`, `display`, and separate `transition-behavior: allow-discrete`. Disclosures unfurl with a
+160ms compositor-only opacity and translate reveal. Pages cross-fade (100ms out, 220ms in) with the
+title morphing in place. The sky cross-fades to another condition in 300ms (its colours are
+registered with `@property`, so they interpolate): a week picked in the stepper, or a month read
+off the record band. Nothing animates on scroll, and nothing loops except a GPU-composited loading
+shimmer (`transform` only) and the sky's clouds (34–46s drifts, `transform` only), both still under
+reduced motion.
 
 **The week's move** is the one authored exception: on a week the conditions changed or an area
 changed standing, the guidance block replays it once on arrival. The reading travels from the

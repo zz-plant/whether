@@ -43,7 +43,7 @@ export function SectionTabs({ currentPath, query }: { currentPath: Route; query?
           key={link.href}
           href={withQuery(link.href)}
           aria-current={link.isActive ? "page" : undefined}
-          className={`weather-focus-ring inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-md px-3 text-sm font-medium no-underline transition-colors ${
+          className={`weather-focus-ring inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-md px-3 text-sm font-medium no-underline transition-[color,background-color,transform] duration-150 active:translate-y-px motion-reduce:transition-none motion-reduce:active:translate-y-0 ${
             link.isActive
               ? "bg-[var(--bg-panel)] font-semibold text-[var(--app-text)] shadow-[var(--elev-control)]"
               : "text-[var(--app-text-muted)] hover:bg-[var(--bg-panel)]/60 hover:text-[var(--app-text)]"
@@ -59,7 +59,7 @@ export function SectionTabs({ currentPath, query }: { currentPath: Route; query?
               key={link.href}
               href={link.href}
               aria-current={link.isActive ? "page" : undefined}
-              className={`weather-focus-ring inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-md px-2.5 text-fluid-sm no-underline transition-colors ${
+              className={`weather-focus-ring inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-md px-2.5 text-fluid-sm no-underline transition-[color,background-color,transform] duration-150 active:translate-y-px motion-reduce:transition-none motion-reduce:active:translate-y-0 ${
                 link.isActive
                   ? "bg-[var(--bg-panel)] font-semibold text-[var(--app-text)] shadow-[var(--elev-control)]"
                   : "text-[var(--app-text-muted)] hover:bg-[var(--bg-panel)]/60 hover:text-[var(--app-text)]"

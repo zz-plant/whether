@@ -857,7 +857,7 @@ export function ScoreLadder({
             />
             <span
               data-ladder-scrub-thumb
-              className="absolute top-1.5 h-4 w-4 -translate-x-1/2 rounded-full border-2 border-[color:var(--app-text)] bg-[color:var(--bg-body)]"
+              className={`absolute top-1.5 h-4 w-4 -translate-x-1/2 rounded-full border-2 border-[color:var(--app-text)] bg-[color:var(--bg-body)] transition-transform duration-150 motion-reduce:transition-none ${scrubCrossing ? "scale-110" : "scale-100"}`}
               style={{ left: `${at(scrub.value)}%` }}
             />
           </>
