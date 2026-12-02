@@ -9,6 +9,8 @@ import {
 } from "../../components/useClipboardCopy";
 import { CopyIcon } from "../../components/uiIcons";
 import { PlainActionLink } from "../../components/ui/actionLink";
+import { SegmentedControl, type SegmentedOption } from "../../components/ui/segmentedControl";
+import { ChatPreview } from "../../share/chatPreview";
 
 type PublishedBriefCopyControlsProps = {
   /** The week as every surface names it, by its Monday. */
@@ -21,6 +23,12 @@ type PublishedBriefCopyControlsProps = {
 };
 
 type ActiveFormat = "slack" | "email" | "board";
+
+const FORMAT_OPTIONS: readonly SegmentedOption<ActiveFormat>[] = [
+  { key: "slack", label: "Slack" },
+  { key: "email", label: "Email" },
+  { key: "board", label: "Board memo" },
+];
 
 export function PublishedBriefCopyControls({
   weekLabel,
@@ -93,53 +101,24 @@ export function PublishedBriefCopyControls({
 
   return (
     <section data-print-hide className="weather-panel space-y-4 px-6 max-sm:px-0 py-6" aria-labelledby="share-brief-title">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
+      <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
+        <div className="min-w-0">
           <h2 id="share-brief-title" className="type-section">
             Share the week of {weekLabel}
           </h2>
           <p className="text-xs text-slate-400">
-            Copy this week's guidance into Slack, an email or a board memo. Each copy keeps this week's date.
+            Copy this week&apos;s guidance into Slack, an email or a board memo. Each copy keeps this week&apos;s date.
           </p>
         </div>
-        <div className="flex gap-2">
-          <button
-            type="button"
-            onClick={() => setActiveFormat("slack")}
-            aria-pressed={activeFormat === "slack"}
-            className={`inline-flex min-h-11 items-center rounded px-3 text-xs font-semibold transition-colors ${
-              activeFormat === "slack"
-                ? "bg-sky-500/20 text-sky-300 border border-sky-500/40"
-                : "text-slate-400 hover:text-slate-200"
-            }`}
-          >
-            Slack
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveFormat("email")}
-            aria-pressed={activeFormat === "email"}
-            className={`inline-flex min-h-11 items-center rounded px-3 text-xs font-semibold transition-colors ${
-              activeFormat === "email"
-                ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/40"
-                : "text-slate-400 hover:text-slate-200"
-            }`}
-          >
-            Email
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveFormat("board")}
-            aria-pressed={activeFormat === "board"}
-            className={`inline-flex min-h-11 items-center rounded px-3 text-xs font-semibold transition-colors ${
-              activeFormat === "board"
-                ? "bg-purple-500/20 text-purple-300 border border-purple-500/40"
-                : "text-slate-400 hover:text-slate-200"
-            }`}
-          >
-            Board memo
-          </button>
-        </div>
+        {/* The one segmented control, rather than three hand-drawn buttons in
+            the old sky, emerald and purple: colour was doing a selection's work,
+            and the three hues were not a system. */}
+        <SegmentedControl<ActiveFormat>
+          ariaLabel="Copy format"
+          options={FORMAT_OPTIONS}
+          value={activeFormat}
+          onSelect={setActiveFormat}
+        />
       </div>
 
       <div className="flex flex-wrap gap-3">
@@ -182,36 +161,45 @@ export function PublishedBriefCopyControls({
         {/* The format alone (2026-10-09): the heading above names the week and
             the line under it says the copies are date-pinned. */}
         <p className="text-xs text-slate-400">{previewLabel}</p>
-        {/* The clip needs to read as "there is more", not as a rendering fault.
-            max-h-64 cuts horizontally through a line of glyphs, and macOS
-            overlay scrollbars stay hidden until you scroll, so the block just
-            appeared sliced in half on the most linkable page on the site. */}
-        <div className="relative">
-          {/* The block and its fade share one token so the fade is the block's
-              own colour on both themes; a slate-950 gradient stayed black on
-              the light theme while the remap turned the block near-white. */}
-          <pre
-            id="published-brief-preview"
-            className={`${previewOpen ? "max-h-96 overflow-auto overscroll-contain" : "max-h-24 overflow-hidden"} whitespace-pre-wrap break-words rounded-md border border-slate-800/80 bg-[color:var(--bg-nested)] p-3 text-xs leading-relaxed text-slate-200 font-mono`}
-          >
-            {activeText}
-          </pre>
-          {previewOpen ? null : (
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-x-px bottom-px h-10 rounded-b-md bg-gradient-to-t from-[color:var(--bg-nested)] to-transparent"
-            />
-          )}
-        </div>
-        <button
-          type="button"
-          onClick={() => setPreviewOpen((open) => !open)}
-          aria-expanded={previewOpen}
-          aria-controls="published-brief-preview"
-          className="weather-focus-ring inline-flex min-h-11 items-center text-xs font-semibold text-sky-300 hover:text-sky-200"
-        >
-          {previewOpen ? "Show less" : "Show the whole preview"}
-        </button>
+        {/* Drawn as the destination will (2026-12-02), not as a raw monospace
+            block: the Slack update gets the chat frame `/share` uses, and the
+            email and board memo read as prose on paper. The old `<pre>` made
+            every format look like source code and carried the site's old sky,
+            emerald and purple through its tabs. */}
+        {activeFormat === "slack" ? (
+          <ChatPreview label="Slack update" text={activeText} />
+        ) : (
+          <>
+            <div className="relative">
+              <div className="overflow-hidden rounded-md border border-[color:var(--border-subtle)] bg-[var(--bg-nested)]">
+                <p className="border-b border-[color:var(--border-subtle)] bg-[var(--bg-raised)] px-3 py-1.5 text-fluid-nano font-medium text-slate-400">
+                  {previewLabel}
+                </p>
+                <div
+                  id="published-brief-preview"
+                  className={`${previewOpen ? "max-h-96 overflow-auto overscroll-contain" : "max-h-56 overflow-hidden"} whitespace-pre-wrap break-words p-4 text-sm leading-6 text-slate-300`}
+                >
+                  {activeText}
+                </div>
+              </div>
+              {previewOpen ? null : (
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-px bottom-px h-12 rounded-b-md bg-gradient-to-t from-[color:var(--bg-nested)] to-transparent"
+                />
+              )}
+            </div>
+            <button
+              type="button"
+              onClick={() => setPreviewOpen((open) => !open)}
+              aria-expanded={previewOpen}
+              aria-controls="published-brief-preview"
+              className="weather-focus-ring inline-flex min-h-11 items-center text-xs font-semibold text-sky-300 hover:text-sky-200"
+            >
+              {previewOpen ? "Show less" : "Show the whole preview"}
+            </button>
+          </>
+        )}
       </div>
     </section>
   );

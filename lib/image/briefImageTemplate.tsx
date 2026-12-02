@@ -44,7 +44,10 @@ export const parseBriefImageVariant = (source: { get(name: string): string | nul
   const layout: BriefImageLayout = requestedLayout === "landscape" || requestedLayout === "square" || requestedLayout === "portrait"
     ? requestedLayout
     : "standard";
-  return { layout, theme: source.get("theme") === "light" ? "light" : "dark", ...IMAGE_SIZES[layout] };
+  /* The site's primary theme is the light one, so the card a reader shares is
+     drawn on the same paper the page is (2026-12-02). The dark card remains one
+     query away (`theme=dark`) for a dark deck or a night feed. */
+  return { layout, theme: source.get("theme") === "dark" ? "dark" : "light", ...IMAGE_SIZES[layout] };
 };
 
 /*

@@ -1,10 +1,9 @@
 import { Fragment } from "react";
-import { frameFactsAttributes } from "../../lib/navigation/runningHead";
 import { getRegimePublicLabel } from "../../lib/regimePresentation";
 import type { Metadata } from "next";
 import { formatWeekMondayUTC } from "../../lib/formatters";
 import { buildPageMetadata } from "../../lib/seo";
-import { PageShell } from "../components/pageShell";
+import { ReportShell, type ReportShellModel } from "../components/reportShell";
 import { ActionLink } from "../components/ui/actionLink";
 import { ReusableVisuals } from "./reusableVisuals";
 import { SharePageFormats, type ShareFormatOption } from "./sharePageFormats";
@@ -28,6 +27,8 @@ import { buildOEmbedDiscoveryUrl } from "../../lib/export/oembed";
 import { buildSocialComposeUrl, formatSocialPost, type SocialNetwork } from "../../lib/export/socialPosts";
 import { DECISION_CONTRACT_LABELS } from "../../lib/report/reportCopy";
 import { loadWeeklyBriefSnapshot } from "../../lib/report/weeklyBriefSnapshot";
+import { buildTrustStripProps } from "../../lib/report/evidenceReaderModel";
+import { buildDegradedSourceRows } from "../../lib/report/sourceHealth";
 import { getMonthlyRegimeHistory } from "../../lib/summary/monthlyRegimeHistory";
 import { siteUrl } from "../../lib/siteUrl";
 import { utilityLinks } from "../../lib/navigation/informationArchitecture";
@@ -55,18 +56,10 @@ export const metadata: Metadata = {
   alternates: { ...shareMetadata.alternates, types: { "application/json+oembed": buildOEmbedDiscoveryUrl("/share") } },
 };
 
-/** "fred.stlouisfed.org" for a link's text; the raw string when it is not a URL. */
-const describeSourceHost = (source: string) => {
-  try {
-    return new URL(source).hostname.replace(/^www\./, "");
-  } catch {
-    return source;
-  }
-};
-
 const buildCurrentShareArtifact = async () => {
   const { reportData, snapshot } = await loadWeeklyBriefSnapshot(undefined, { route: "/share" });
   const { assessment, treasury } = reportData;
+  const degradedSourceRows = buildDegradedSourceRows(reportData.sourceHealth);
   /* The week as one document, built once from the persisted call: every text
      format on this page renders it, and the island the share rail reads is its
      artifact half. The area rows, the last week and the readings it carries are
@@ -131,9 +124,24 @@ const buildCurrentShareArtifact = async () => {
     ),
     recordDate: treasury.record_date,
     recordDateLabel: reportData.recordDateLabel,
+    fetchedAtLabel: reportData.fetchedAtLabel,
     assessment,
-    sourceUrl: treasury.source,
-    sourceHost: describeSourceHost(treasury.source),
+    /* The page's own reading of the week, in the report shell's intro: the
+       condition word, the data date and the trust strip every reading route
+       carries. /share was a bare stack of pastes above a footer; the shell makes
+       the week it shares visible before the formats are. */
+    trustStrip: buildTrustStripProps({
+      recordDateLabel: reportData.recordDateLabel,
+      isFallback: snapshot.isFallback,
+      isHistorical: Boolean(reportData.historicalSelection),
+      degradedSourceCount: degradedSourceRows.length,
+      confidenceLabel: snapshot.homeBriefModel.confidenceLabel,
+      assessment,
+      scoringBasis: reportData.scoringBasis,
+    }),
+    trustTone: snapshot.homeBriefModel.decisionReadiness.tone,
+    isFallback: snapshot.isFallback,
+    degradedSourceRows,
     // The score lines the pastes below print, shown above the picker so the
     // reader sees what they are about to copy.
     scoreReferences: briefReadingLines(document),
@@ -339,96 +347,97 @@ const apiLink = utilityLinks.find((link) => link.href === "/api-docs");
 export default async function SharePage() {
   const artifact = await buildCurrentShareArtifact();
 
+  /* The same shell every reading route uses: the condition word, the data date
+     and the trust strip over paper sheets. The page had its own bare intro and
+     a single column of unboxed sections, so the week a reader was sharing was
+     less visible here than on the brief it came from. */
+  const weekLabel = artifact.recordDate ? formatWeekMondayUTC(artifact.recordDate) : artifact.recordDateLabel;
+  const shellModel: ReportShellModel = {
+    status: {
+      statusLabel: getRegimePublicLabel(artifact.assessment.regime),
+      regime: artifact.assessment.regime,
+      recordDateLabel: artifact.recordDateLabel,
+      fetchedAtLabel: artifact.fetchedAtLabel,
+    },
+    page: {
+      pageTitle: "Share this week's guidance",
+      pageSummary:
+        `The week of ${weekLabel}. Pick a format, read exactly what will be pasted, and copy it. Every format carries the same pause and restart lines and names its source.`,
+      sectionLinks: [
+        { href: "#formats", label: "Copy a format" },
+        { href: "#image-artifacts", label: "Files and images" },
+        { href: "#reusable-visuals", label: "Reusable visuals" },
+        { href: "#share-elsewhere", label: "For agents and feeds" },
+      ],
+    },
+    trust: {
+      trustStatusTone: artifact.trustTone,
+      degradedSourceRows: artifact.degradedSourceRows,
+      showOfflineBadge: artifact.isFallback,
+      strip: artifact.trustStrip,
+    },
+    chrome: { sidebarVariant: "full" },
+  };
+
   return (
-    <PageShell backdropVariant="default">
-      {/* The share rail's island: the global Share button reads it on this page too. */}
+    <>
+      {/* The share rail's island: the global Share button reads it on this page too.
+          Outside the shell: a script has no box, and the shell wraps each child in a
+          paper row, which drew an empty sheet above the formats. */}
       <BriefArtifactScript artifact={artifact.briefArtifact} />
-      <div className="weather-page-stack mx-auto max-w-6xl">
-        <section
-          className="weather-panel weather-section-stack p-0"
-          aria-labelledby="share-page-title"
-          {...frameFactsAttributes({
-            regime: artifact.assessment.regime,
-            condition: getRegimePublicLabel(artifact.assessment.regime),
-            date: `Week of ${artifact.recordDate ? formatWeekMondayUTC(artifact.recordDate) : artifact.recordDateLabel}`,
-            title: "Share this week's guidance",
-          })}
-        >
-          <div className="max-w-2xl space-y-2">
-            {/* The week is part of the heading line (2026-10-09). It was a kicker
-                above it, and before that the kicker read "Current weekly
-                artifact", the product's internal noun for what a reader calls
-                the brief. */}
-            {/* Its own line since 2026-10-21: run on after the title in a 42rem
-                column, the unbreakable "· Week of …" wrapped whole and opened the
-                second line on a stray dot at desktop widths. */}
-            <h1 id="share-page-title" className="text-fluid-2xl font-semibold text-white/90">
-              Share this week&apos;s guidance
-              <span className="sr-only">, </span>
-              <span className="mt-1 block text-fluid-lg font-normal text-slate-400">
-                Week of {artifact.recordDate ? formatWeekMondayUTC(artifact.recordDate) : artifact.recordDateLabel}
-              </span>
-            </h1>
-            <p className="text-sm leading-relaxed text-white/60">
-              Paste it into Slack, a meeting doc, a ticket or a letter. Every format carries the same
-              pause and restart rules and names its source:{" "}
-              {/* A link named for the host, not a bare URL printed as text. */}
-              <a href={artifact.sourceUrl} className="text-sky-300 underline-offset-2 hover:underline">
-                {artifact.sourceHost}
-              </a>
-              .
-            </p>
-          </div>
-        </section>
 
-        <SharePageFormats
-          scoreReferences={artifact.scoreReferences}
-          options={buildShareOptions(artifact)}
-          calendar={{
-            title: `Whether Weekly Brief review — ${artifact.recordDate}`,
-            details: artifact.calendarDetails,
-            feedUrl: `${siteUrl}${CALENDAR_FEED_PATH}`,
-          }}
-        />
+      <ReportShell model={shellModel}>
+      <SharePageFormats
+        scoreReferences={artifact.scoreReferences}
+        options={buildShareOptions(artifact)}
+        calendar={{
+          title: `Whether Weekly Brief review — ${artifact.recordDate}`,
+          details: artifact.calendarDetails,
+          feedUrl: `${siteUrl}${CALENDAR_FEED_PATH}`,
+        }}
+      />
 
-        {/* Text formats first, then the same call as a picture or a file. */}
-        <ShareImageArtifacts />
-        <ReusableVisuals />
-        {/* The rest of "Use it elsewhere": the same reading for an agent, a
-            script or a feed reader. The API page was a header menu item of its
-            own until 2026-10-08. */}
-        <nav aria-labelledby="share-elsewhere-heading" className="weather-panel weather-section-stack p-0">
-          <h2 id="share-elsewhere-heading" className="type-section">For agents, scripts and feed readers</h2>
-          <p className="text-sm text-slate-300">
-            Ask an assistant what this week means for your company:{" "}
-            {artifact.assistantLinks.map((link, index) => (
-              <Fragment key={link.name}>
-                {/* NBSP before the dot, so a wrap never opens a line on "· Perplexity". */}
-                {index > 0 ? "\u00A0· " : null}
-                <ActionLink href={link.href} variant="inline" target="_blank" rel="noreferrer">
-                  {link.name}
-                </ActionLink>
-              </Fragment>
-            ))}
-          </p>
-          <ul className="flex flex-wrap gap-x-5 gap-y-1 text-sm">
-            {apiLink ? (
-              <li>
-                <ActionLink href={apiLink.href} variant="inline">{apiLink.label}</ActionLink>
-                <span className="ml-2 text-xs text-white/60">{apiLink.description}</span>
-              </li>
-            ) : null}
+      {/* Text formats first, then the same call as a picture or a file. */}
+      <ShareImageArtifacts />
+      <ReusableVisuals />
+      {/* The rest of "Use it elsewhere": the same reading for an agent, a
+          script or a feed reader. The API page was a header menu item of its
+          own until 2026-10-08. */}
+      <nav id="share-elsewhere" aria-labelledby="share-elsewhere-heading" className="weather-section-stack">
+        <h2 id="share-elsewhere-heading" className="type-section">For agents, scripts and feed readers</h2>
+        <p className="text-sm text-slate-300">
+          Ask an assistant what this week means for your company:{" "}
+          {artifact.assistantLinks.map((link, index) => (
+            <Fragment key={link.name}>
+              {/* NBSP before the dot, so a wrap never opens a line on "· Perplexity". */}
+              {index > 0 ? "\u00A0· " : null}
+              <ActionLink href={link.href} variant="inline" target="_blank" rel="noreferrer">
+                {link.name}
+              </ActionLink>
+            </Fragment>
+          ))}
+        </p>
+        <ul className="flex flex-wrap gap-x-5 gap-y-1 text-sm">
+          {apiLink ? (
             <li>
-              {/* A file, not a page: the absolute address the feed autodiscovery
-                  link in the layout's <head> names. */}
-              <a href={`${siteUrl}/feed.xml`} className="inline-flex min-h-[44px] items-center text-fluid-sm font-semibold text-sky-300 hover:text-sky-200">RSS</a>
+              <ActionLink href={apiLink.href} variant="inline">{apiLink.label}</ActionLink>
+              <span className="ml-2 text-xs text-slate-400">{apiLink.description}</span>
             </li>
-            {/* The calendar feed's two links stood here too until 2026-11-11; the
-                subscribe form directly below prints the same pair. */}
-          </ul>
-        </nav>
+          ) : null}
+          <li>
+            {/* A file, not a page: the absolute address the feed autodiscovery
+                link in the layout's <head> names. */}
+            <a href={`${siteUrl}/feed.xml`} className="inline-flex min-h-[44px] items-center text-fluid-sm font-semibold text-sky-300 hover:text-sky-200">RSS</a>
+          </li>
+          {/* The calendar feed's two links stood here too until 2026-11-11; the
+              subscribe form directly below prints the same pair. */}
+        </ul>
+      </nav>
+
+      <div id="share-subscribe">
         <SubscribeForm />
       </div>
-    </PageShell>
+      </ReportShell>
+    </>
   );
 }

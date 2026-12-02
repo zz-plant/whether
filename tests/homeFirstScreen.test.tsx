@@ -309,8 +309,10 @@ describe("the page reads down one left edge", () => {
   it("starts the reading body at the call's left edge", () => {
     const routeSource = readFileSync("app/page.tsx", "utf8");
     const flow = /className="weather-brief-flow ([^"]*)"/.exec(routeSource)?.[1] ?? "";
-    assert.match(flow, /max-w-\[72rem\]/, "the reading measure stays");
-    assert.match(flow, /(?:^|\s)mr-auto(?:\s|$)/);
+    /* The sheets take the brief's whole measure (2026-12-02): a 72rem reading column
+       under an 84rem call stopped short of it and read as a second document. */
+    assert.doesNotMatch(flow, /max-w-\[72rem\]/, "the reading body takes the brief's measure");
+    assert.match(flow, /(?:^|\s)w-full(?:\s|$)/);
     assert.doesNotMatch(flow, /(?:^|\s)mx-auto(?:\s|$)/, "centred, it drifts off the call's edge");
   });
 });

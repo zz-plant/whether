@@ -50,7 +50,7 @@ describe("brief image variants", () => {
   it("keeps the default card size and falls back safely for unknown options", () => {
     for (const query of ["", "layout=unknown&theme=neon"]) {
       assert.deepEqual(parseBriefImageVariant(new URLSearchParams(query)), {
-        layout: "standard", theme: "dark", width: 1200, height: 800,
+        layout: "standard", theme: "light", width: 1200, height: 800,
       });
     }
     assert.deepEqual(renderBriefImage(props), renderBriefImage(props, parseBriefImageVariant(new URLSearchParams())));
@@ -63,7 +63,7 @@ describe("brief image variants", () => {
     const url = new URL(card.preview.src, "https://whether.work");
     assert.equal(url.pathname, "/api/image/brief");
     assert.deepEqual(Object.fromEntries(url.searchParams), {
-      month: "3", year: "2026", sector: "fintech", stage: "series-b", ticker: "ACME", layout: "portrait", theme: "light",
+      month: "3", year: "2026", sector: "fintech", stage: "series-b", ticker: "ACME", layout: "portrait",
     });
     assert.equal(card.preview.width, 1080);
     assert.equal(card.preview.height, 1350);

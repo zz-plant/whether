@@ -649,9 +649,10 @@ approved comp in `.impeccable/mocks/declutter-20261121/brief.png`.
   `LineStateBand`'s sentence, moved inside the call; a close line takes the sky's ink and a
   neutral rule, a crossed line keeps the crossed red.
 - **The brief is wide; the reading body is not.** The call, its rail and the five area rows
-  take the 84rem wide measure (`Shell measure="wide"`, `weather-brief-measure`); the
-  explanatory sections below keep the 72rem reading measure, so tables and prose do not
-  stretch to the comp's full width.
+  take the 84rem wide measure (`Shell measure="wide"`, `weather-brief-measure`). Since
+  2026-12-02 the explanatory sections below are paper sheets on that same measure: a stack
+  that stopped at 72rem left a visible second column under the call. The prose inside still
+  caps at 60–64ch, so the wider sheet buys the tables room rather than longer lines.
 - **Five areas, action and line visible.** `AreaStrip` prints each area's standing, its action
   and the one canonical line that can change that standing: the restart line while it is held,
   the pause line otherwise, under the contract's labels (`Pause if` / `Restart when`). The row

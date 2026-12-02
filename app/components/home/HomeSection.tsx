@@ -2,17 +2,17 @@ import type { ReactNode } from "react";
 import { DatedText, type KnownDate } from "../ui/datedText";
 
 /**
- * One of the homepage's questions, as a section with its own heading.
+ * One of the homepage's questions, as a filed sheet with its own heading.
  *
  * The five answers used to be interleaved inside one hero card; each is a
  * section now, in the reader's order, so a reader who has learned the page can
  * link to, skip or copy one on its own, and J/K can stop on it
- * (`data-page-section`). No box: the section is the outermost thing in the
- * brief column after the hero, and a frame around a table that already has
- * its own rules is a card in a card (§XIII). The heading sits over a hairline
- * at the 20–26px step: the brief is five answers in a row, and at the 16–18px
- * the report shells use for their subsections the five read as one long
- * section with captions in it.
+ * (`data-page-section`). Since 2026-12-02 the section is a paper sheet on the
+ * page ground (`.weather-home-section`), the same stock as the call's panel and
+ * the report rows: the bare column under a 2px rule read as unfinished beside
+ * them. The heading sits over the sheet's first line at the 20–26px step: the
+ * brief is five answers in a row, and at the 16–18px the report shells use for
+ * their subsections the five read as one long section with captions in it.
  */
 export function HomeSection({
   id,

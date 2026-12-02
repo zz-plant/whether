@@ -31,7 +31,7 @@ const SCREEN_KEYED: Record<string, string> = {
   "app/resources/components/resourceArticlePage.tsx": "A guide's aside is hidden below lg, so its column goes with that switch.",
   "app/share/sharePageFormats.tsx": "A phone gets a native select in place of the format list; the column goes with that swap.",
   "app/components/DecisionHero.tsx": "The call card swaps its phone figure for the conditions map at md; the map's column goes with it.",
-  "app/components/home/WhatWouldChangeSection.tsx": "The conditions map hides and resizes at md; its column goes with it.",
+  "app/components/home/RegimeRadar.tsx": "The conditions map puts its key and notes beside the plot at md; the plot and its caption swap there.",
   "app/components/trustStrip.tsx": "On a phone the strip is one run of text, the phone's own layout.",
   "app/components/ui/dialog.tsx": "A dialog is sized to the screen, so its footer answers to the screen.",
   "app/components/ui/segmentedControl.tsx": "The choices fit by auto-fit from sm; below it, a phone pair with an odd last key spanning the row.",

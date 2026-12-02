@@ -131,15 +131,22 @@
   gap: 16px;
   min-width: 0;
 }
+/* Below the call, each question is a filed sheet (2026-12-02). The five answers
+   used to sit bare on the page ground under a 2px rule, so the reading body read
+   as one undifferentiated column while the call, its rail and the report routes
+   were paper. The sheet is the same stock as the hero's panel: panel fill, a
+   hairline, card elevation and one inset. The heading is the sheet's first line,
+   so the rule that used to open each section is gone with the bare ground. */
 .weather-home-section {
-  border-top: 2px solid var(--border-default);
-  margin-top: 8px;
-  padding-top: 24px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-2xl);
+  background: var(--bg-panel);
+  box-shadow: var(--elev-card);
+  padding: 1.15rem 1.25rem;
 }
-@media (min-width: 768px) {
+@media (min-width: 640px) {
   .weather-home-section {
-    margin-top: 12px;
-    padding-top: 28px;
+    padding: 1.5rem 1.75rem;
   }
 }
 

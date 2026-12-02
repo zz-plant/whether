@@ -20,7 +20,9 @@ describe("/brief/[week] leads with the delta, then the guidance, then the share 
     assert.ok(changed !== -1 && share !== -1 && areas !== -1);
     assert.ok(changed < areas, "the delta is read before the area rules");
     assert.ok(areas < share, "the copy panel follows the rules it copies");
-    assert.match(html, /Show the whole preview/, "the preview opens folded");
+    /* The preview is the format drawn as its destination shows it (2026-12-02):
+       the Slack update in a chat frame, not a monospace block filling the screen. */
+    assert.match(html, /data-chat-preview/, "the Slack preview is drawn as a chat frame");
   });
 
   /* The record used to be a panel of tags with the call as body text, so a

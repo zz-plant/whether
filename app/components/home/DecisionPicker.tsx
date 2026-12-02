@@ -239,7 +239,7 @@ export function DecisionPicker({
       data-testid="decision-picker"
       tabIndex={-1}
       aria-labelledby={`${HOME_SECTIONS.areas.id}-heading`}
-      className="weather-section-stack weather-home-section border-t border-[color:var(--border-subtle)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sky-400"
+      className="weather-section-stack weather-home-section focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sky-400"
     >
       <div className="space-y-4">
         <div className="space-y-1">

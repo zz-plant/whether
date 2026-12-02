@@ -311,12 +311,15 @@ export function RuleChartFigure({
   areas,
   readings,
   fundingPressureRates,
+  captionAside = false,
   className = "",
 }: {
   radar: RegimeRadarProps;
   areas: readonly RuleChartArea[];
   readings: readonly RuleChartReading[];
   fundingPressureRates: RuleChartModel["fundingPressureRates"];
+  /** The key and notes beside the plot at `md` up (`RegimeRadar.captionAside`). */
+  captionAside?: boolean;
   className?: string;
 }) {
   const state = useRuleChart();
@@ -354,7 +357,7 @@ export function RuleChartFigure({
   const label = shown ? decisionAreaLabel(shown.area) : null;
   const key = shown ? (
     <span className="block space-y-0.5" data-rule-key="">
-      <span className="flex flex-wrap justify-center gap-x-3 gap-y-0.5 text-slate-300">
+      <span className={`flex flex-wrap gap-x-3 gap-y-0.5 text-slate-300 ${captionAside ? "justify-start" : "justify-center"}`.trim()}>
         <span className="inline-flex items-center gap-1">
           <RegionSwatch kind="pause" />
           <LineStateIcon state="crossed" className="size-3.5" />
@@ -393,6 +396,7 @@ export function RuleChartFigure({
           legend={key}
           rateTicks={rateTicks}
           rateTicksLabel={fundingPressureRates?.name}
+          captionAside={captionAside}
           className="w-full"
         />
       </div>

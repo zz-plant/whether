@@ -222,36 +222,44 @@ export default async function MethodPage({
         <div className="space-y-10">{secondaryContent}</div>
       )}
 
-      {/* The method moved to /about (2026-10-09): it is the product's thesis, and as
-          the last section of the page a reader opens to check this week's reading
-          it read as an appendix. One line points to it. */}
-      <p className="text-sm text-slate-300">
-        {/* The link is what it opens, not "About explains how…", a sentence about another page. */}
-        <Link href="/about#method" className="font-semibold text-sky-200 underline decoration-slate-600 underline-offset-4 hover:text-slate-100">
-          How to use the pause and restart lines
-        </Link>
-        , with a worked example and a blank form.
-      </p>
-      <RunHistorySection runHistory={runHistory} />
-
-      {readerReturns ? <ReaderReturnsSection line={readerReturns.line} generatedAt={readerReturns.generatedAt} /> : null}
-
-      {/* Last, not first: this is the owner's cron-health panel, and it led a
-          page a reader opens to check this week's reading. The anchor and the
-          sr-only heading stay, so the rail and the search still land here. */}
-      <section
-        id="trust-snapshot"
-        data-page-section="trust-snapshot"
-        tabIndex={-1}
-        aria-labelledby="section-trust-snapshot-heading"
-        className="space-y-3 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sky-400"
-      >
-        <h2 id="section-trust-snapshot-heading" className="sr-only">System status</h2>
-        <p className="text-xs leading-5 text-slate-400">
-          {/* PRIMARY_AUDIENCE_SUMMARY already opens with the "not an authority" sentence — don't restate it here. */}
-          {PRIMARY_AUDIENCE_SUMMARY} Check the sources and add your own numbers before acting on anything you can't undo.
+      {/* The page's foot as one sheet (2026-12-02): the method link, the two
+          telemetry panels and the owner's system-status note each took a
+          separate elevated row, so the last screen was three thin cards holding
+          one line apiece. They are one closing section now; the anchors the rail
+          and the search use are unchanged inside it. */}
+      <footer className="space-y-8" aria-labelledby="trust-footer-heading">
+        <h2 id="trust-footer-heading" className="sr-only">About this page</h2>
+        {/* The method moved to /about (2026-10-09): it is the product's thesis, and as
+            the last section of the page a reader opens to check this week's reading
+            it read as an appendix. One line points to it. */}
+        <p className="text-sm text-slate-300">
+          {/* The link is what it opens, not "About explains how…", a sentence about another page. */}
+          <Link href="/about#method" className="font-semibold text-sky-200 underline decoration-slate-600 underline-offset-4 hover:text-slate-100">
+            How to use the pause and restart lines
+          </Link>
+          , with a worked example and a blank form.
         </p>
-      </section>
+        <RunHistorySection runHistory={runHistory} />
+
+        {readerReturns ? <ReaderReturnsSection line={readerReturns.line} generatedAt={readerReturns.generatedAt} /> : null}
+
+        {/* Last, not first: this is the owner's cron-health panel, and it led a
+            page a reader opens to check this week's reading. The anchor and the
+            sr-only heading stay, so the rail and the search still land here. */}
+        <section
+          id="trust-snapshot"
+          data-page-section="trust-snapshot"
+          tabIndex={-1}
+          aria-labelledby="section-trust-snapshot-heading"
+          className="space-y-3 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sky-400"
+        >
+          <h2 id="section-trust-snapshot-heading" className="sr-only">System status</h2>
+          <p className="text-xs leading-5 text-slate-400">
+            {/* PRIMARY_AUDIENCE_SUMMARY already opens with the "not an authority" sentence — don't restate it here. */}
+            {PRIMARY_AUDIENCE_SUMMARY} Check the sources and add your own numbers before acting on anything you can't undo.
+          </p>
+        </section>
+      </footer>
 
     </ReportShell>
   );

@@ -57,7 +57,7 @@ describe("/share current weekly artifact", () => {
   it("opens on the Slack post, built from the persisted call", async () => {
     const html = renderToStaticMarkup(await SharePage());
 
-    assert.match(html, /Week of /);
+    assert.match(html, /The week of Jun 15, 2026/, "the intro names the week the formats carry");
     assert.match(html, /data-share-format="slack-post"/, "the server renders the format the page opens on");
     // The short post leads with the week's one headline action (`weeklyHeadline`), the call.
     assert.match(html, /Share the persisted call exactly\./);
