@@ -14,14 +14,8 @@ import { fitLines, wrappedLines } from "../image/textFit";
 import { REGIME_HEX_COLORS } from "../regimePhaseSpace";
 import { escapeHtml } from "../email/emailShell";
 import {
-  OG_BG,
-  OG_CONDITION_INK,
-  OG_LINE_CROSSED,
-  OG_PANEL,
-  OG_RULE,
-  OG_TEXT,
-  OG_TEXT_MUTED,
-  OG_TEXT_SECONDARY,
+  OG_CONDITION_INK_LIGHT,
+  OG_SLIDE,
 } from "../image/ogTheme";
 
 /*
@@ -140,8 +134,8 @@ export const slideConditions = (payload: MeetingSlidePayload): string => describ
  */
 export const slideConditionColors = (payload: MeetingSlidePayload): { edge: string; ink: string } =>
   isRegimeKey(payload.regime)
-    ? { edge: REGIME_HEX_COLORS[payload.regime], ink: OG_CONDITION_INK[payload.regime] }
-    : { edge: OG_RULE, ink: OG_TEXT };
+    ? { edge: REGIME_HEX_COLORS[payload.regime], ink: OG_CONDITION_INK_LIGHT[payload.regime] }
+    : { edge: OG_SLIDE.rule, ink: OG_SLIDE.ink };
 
 /*
  * The stance the week is called at, above the action it implies; null when the
@@ -222,21 +216,21 @@ export function formatMeetingSlideHtml(payload: MeetingSlidePayload): string {
   const esc = escapeHtml;
 
   return `
-<div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: ${OG_BG}; color: ${OG_TEXT}; padding: 24px; border-radius: 12px; border: 1px solid ${OG_RULE}; max-width: 680px;">
-  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; border-bottom: 1px solid ${OG_RULE}; padding-bottom: 12px;">
+<div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: ${OG_SLIDE.background}; color: ${OG_SLIDE.ink}; padding: 24px; border-radius: 2px; border: 1px solid ${OG_SLIDE.rule}; max-width: 680px;">
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; border-bottom: 1px solid ${OG_SLIDE.rule}; padding-bottom: 12px;">
     <div>
-      <span style="font-size: 12px; color: ${OG_TEXT_MUTED}; font-weight: 600;">Whether · Weekly operating guidance</span>
-      <h2 style="margin: 4px 0 0 0; font-size: 18px; color: ${OG_TEXT};">This week's guidance${payload.stageLabel ? ` — ${esc(payload.stageLabel)}` : ""}</h2>
-      <p style="margin: 4px 0 0 0; font-size: 12px; color: ${OG_TEXT_MUTED};">Conditions: ${esc(slideConditions(payload))}</p>${
+      <span style="font-size: 12px; color: ${OG_SLIDE.muted}; font-weight: 600;">Whether · Weekly operating guidance</span>
+      <h2 style="margin: 4px 0 0 0; font-size: 18px; color: ${OG_SLIDE.ink};">This week's guidance${payload.stageLabel ? ` — ${esc(payload.stageLabel)}` : ""}</h2>
+      <p style="margin: 4px 0 0 0; font-size: 12px; color: ${OG_SLIDE.muted};">Conditions: ${esc(slideConditions(payload))}</p>${
         payload.record
           ? `
-      <p style="margin: 4px 0 0 0; font-size: 12px; color: ${OG_TEXT_MUTED};">${esc(payload.record)}</p>`
+      <p style="margin: 4px 0 0 0; font-size: 12px; color: ${OG_SLIDE.muted};">${esc(payload.record)}</p>`
           : ""
       }
     </div>
     <div style="text-align: right;">
-      <span style="border: 1px solid ${badgeEdge}; color: ${badgeInk}; padding: 4px 10px; border-radius: 9999px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;">${esc(getRegimePublicLabel(payload.regime))}</span>
-      <p style="margin: 4px 0 0 0; font-size: 11px; color: ${OG_TEXT_MUTED};">${esc(payload.recordDate)}</p>
+      <span style="border: 1px solid ${badgeEdge}; color: ${badgeInk}; padding: 4px 10px; border-radius: 2px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;">${esc(getRegimePublicLabel(payload.regime))}</span>
+      <p style="margin: 4px 0 0 0; font-size: 11px; color: ${OG_SLIDE.muted};">${esc(payload.recordDate)}</p>
     </div>
   </div>
 
@@ -245,44 +239,44 @@ export function formatMeetingSlideHtml(payload: MeetingSlidePayload): string {
       ? `
     <tr>
       <td style="padding: 8px 0;">
-        <span style="font-size: 12px; font-weight: 700; color: ${OG_TEXT};">Guidance</span>
-        <div style="font-size: 13px; color: ${OG_TEXT_SECONDARY}; margin-top: 2px;">${esc(guidance)}</div>
+        <span style="font-size: 12px; font-weight: 700; color: ${OG_SLIDE.ink};">Guidance</span>
+        <div style="font-size: 13px; color: ${OG_SLIDE.secondary}; margin-top: 2px;">${esc(guidance)}</div>
       </td>
     </tr>`
       : ""
   }
     <tr>
       <td style="padding: 8px 0;">
-        <span style="font-size: 12px; font-weight: 700; color: ${OG_TEXT};">${SLIDE_LABELS.action}</span>
-        <div style="font-size: 13px; font-weight: 600; color: ${OG_TEXT}; margin-top: 2px;">${esc(payload.actionNow)}</div>
+        <span style="font-size: 12px; font-weight: 700; color: ${OG_SLIDE.ink};">${SLIDE_LABELS.action}</span>
+        <div style="font-size: 13px; font-weight: 600; color: ${OG_SLIDE.ink}; margin-top: 2px;">${esc(payload.actionNow)}</div>
       </td>
     </tr>${
       payload.phrase
         ? `
     <tr>
       <td style="padding: 8px 0;">
-        <span style="font-size: 12px; font-weight: 700; color: ${OG_TEXT};">${SLIDE_LABELS.say}</span>
-        <div style="font-size: 13px; color: ${OG_TEXT_SECONDARY}; margin-top: 2px;">“${esc(payload.phrase.say)}”</div>
-        <span style="display: block; margin-top: 6px; font-size: 12px; font-weight: 700; color: ${OG_TEXT_MUTED};">${SLIDE_LABELS.avoid}</span>
-        <div style="font-size: 13px; color: ${OG_TEXT_MUTED}; margin-top: 2px;">“${esc(payload.phrase.avoid)}”</div>
+        <span style="font-size: 12px; font-weight: 700; color: ${OG_SLIDE.ink};">${SLIDE_LABELS.say}</span>
+        <div style="font-size: 13px; color: ${OG_SLIDE.secondary}; margin-top: 2px;">“${esc(payload.phrase.say)}”</div>
+        <span style="display: block; margin-top: 6px; font-size: 12px; font-weight: 700; color: ${OG_SLIDE.muted};">${SLIDE_LABELS.avoid}</span>
+        <div style="font-size: 13px; color: ${OG_SLIDE.muted}; margin-top: 2px;">“${esc(payload.phrase.avoid)}”</div>
       </td>
     </tr>`
         : ""
     }
     <tr>
       <td style="padding: 8px 0;">
-        <span style="font-size: 12px; font-weight: 700; color: ${OG_LINE_CROSSED};">${SLIDE_LABELS.pause}</span>
-        <div style="font-size: 13px; color: ${OG_TEXT_SECONDARY}; margin-top: 2px;">${esc(payload.pauseIf)}</div>
+        <span style="font-size: 12px; font-weight: 700; color: ${OG_SLIDE.crossed};">${SLIDE_LABELS.pause}</span>
+        <div style="font-size: 13px; color: ${OG_SLIDE.secondary}; margin-top: 2px;">${esc(payload.pauseIf)}</div>
       </td>
     </tr>
     <tr>
       <td style="padding: 8px 0;">
-        <span style="font-size: 12px; font-weight: 700; color: ${OG_TEXT};">${SLIDE_LABELS.callChange}</span>
-        <div style="font-size: 13px; color: ${OG_TEXT_SECONDARY}; margin-top: 2px;">${esc(payload.callChangesIf)}</div>${
+        <span style="font-size: 12px; font-weight: 700; color: ${OG_SLIDE.ink};">${SLIDE_LABELS.callChange}</span>
+        <div style="font-size: 13px; color: ${OG_SLIDE.secondary}; margin-top: 2px;">${esc(payload.callChangesIf)}</div>${
           payload.resumeWhen
             ? `
-        <span style="display: block; margin-top: 8px; font-size: 12px; font-weight: 700; color: ${OG_TEXT};">${SLIDE_LABELS.resume}</span>
-        <div style="font-size: 13px; color: ${OG_TEXT_SECONDARY}; margin-top: 2px;">${esc(payload.resumeWhen)}</div>`
+        <span style="display: block; margin-top: 8px; font-size: 12px; font-weight: 700; color: ${OG_SLIDE.ink};">${SLIDE_LABELS.resume}</span>
+        <div style="font-size: 13px; color: ${OG_SLIDE.secondary}; margin-top: 2px;">${esc(payload.resumeWhen)}</div>`
             : ""
         }
       </td>
@@ -291,21 +285,21 @@ export function formatMeetingSlideHtml(payload: MeetingSlidePayload): string {
         ? `
     <tr>
       <td style="padding: 8px 0;">
-        <span style="font-size: 12px; font-weight: 700; color: ${OG_TEXT};">${DECISION_CONTRACT_LABELS.watch.watchThisWeek}</span>
-        <div style="font-size: 13px; color: ${OG_TEXT_SECONDARY}; margin-top: 2px;">${esc(watch)}</div>
+        <span style="font-size: 12px; font-weight: 700; color: ${OG_SLIDE.ink};">${DECISION_CONTRACT_LABELS.watch.watchThisWeek}</span>
+        <div style="font-size: 13px; color: ${OG_SLIDE.secondary}; margin-top: 2px;">${esc(watch)}</div>
       </td>
     </tr>`
         : ""
     }
   </table>
 
-  <div style="display: flex; justify-content: space-between; gap: 16px; font-size: 10px; color: ${OG_TEXT_MUTED}; padding-top: 8px;">
+  <div style="display: flex; justify-content: space-between; gap: 16px; font-size: 10px; color: ${OG_SLIDE.muted}; padding-top: 8px;">
     <span style="display: flex; flex-direction: column; gap: 2px;">${slideReadingLines(payload).map((line) => `<span>${esc(line)}</span>`).join("")}</span>
     <span>${esc(slideFooterLine(payload))}</span>
   </div>${
     payload.url
       ? `
-  <p style="margin: 8px 0 0 0; font-size: 10px;"><a href="${esc(payload.url)}" style="color: ${OG_TEXT_MUTED};">${esc(payload.url)}</a></p>`
+  <p style="margin: 8px 0 0 0; font-size: 10px;"><a href="${esc(payload.url)}" style="color: ${OG_SLIDE.muted};">${esc(payload.url)}</a></p>`
       : ""
   }
 </div>
@@ -374,45 +368,45 @@ export function formatMeetingSlideSvg(payload: MeetingSlidePayload): string {
      Labels are the ink except the pause label, which is the front red the site
      prints a pause line in; the condition badge is the condition's own colour. */
   return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675">
-  <rect width="1200" height="675" fill="${OG_BG}"/>
+  <rect width="1200" height="675" fill="${OG_SLIDE.background}"/>
 
   <!-- Header -->
   <g transform="translate(80, 70)">
-    <text x="0" y="0" font-family="-apple-system, system-ui, sans-serif" font-size="15" font-weight="600" fill="${OG_TEXT_MUTED}">Whether · Weekly operating guidance</text>
-    <text x="0" y="44" font-family="-apple-system, system-ui, sans-serif" font-size="34" font-weight="800" fill="${OG_TEXT}">This week's guidance${payload.stageLabel ? ` (${esc(payload.stageLabel)})` : ""}</text>
-    <text x="0" y="74" font-family="-apple-system, system-ui, sans-serif" font-size="16" font-weight="500" fill="${OG_TEXT_MUTED}">${esc(payload.recordDate)} · ${esc(slideConditions(payload))}</text>${
+    <text x="0" y="0" font-family="-apple-system, system-ui, sans-serif" font-size="15" font-weight="600" fill="${OG_SLIDE.muted}">Whether · Weekly operating guidance</text>
+    <text x="0" y="44" font-family="-apple-system, system-ui, sans-serif" font-size="34" font-weight="800" fill="${OG_SLIDE.ink}">This week's guidance${payload.stageLabel ? ` (${esc(payload.stageLabel)})` : ""}</text>
+    <text x="0" y="74" font-family="-apple-system, system-ui, sans-serif" font-size="16" font-weight="500" fill="${OG_SLIDE.muted}">${esc(payload.recordDate)} · ${esc(slideConditions(payload))}</text>${
       payload.record
         ? `
-    <text x="0" y="100" font-family="-apple-system, system-ui, sans-serif" font-size="13" font-weight="500" fill="${OG_TEXT_MUTED}">${esc(payload.record)}</text>`
+    <text x="0" y="100" font-family="-apple-system, system-ui, sans-serif" font-size="13" font-weight="500" fill="${OG_SLIDE.muted}">${esc(payload.record)}</text>`
         : ""
     }
 
     <!-- Regime Badge -->
     <g transform="translate(880, 10)">
-      <rect x="0" y="0" width="160" height="42" rx="21" fill="${badgeColor}" fill-opacity="0.15" stroke="${badgeColor}" stroke-width="1.5"/>
+      <rect x="0" y="0" width="160" height="42" rx="2" fill="${badgeColor}" fill-opacity="0.15" stroke="${badgeColor}" stroke-width="1.5"/>
       <text x="80" y="26" font-family="-apple-system, system-ui, sans-serif" font-size="15" font-weight="800" fill="${badgeInk}" text-anchor="middle" letter-spacing="1">${esc(getRegimePublicLabel(payload.regime))}</text>
     </g>
   </g>
 
   <!-- Action now -->
   <g transform="translate(80, 190)">
-    <rect width="1040" height="110" rx="12" fill="${OG_PANEL}" stroke="${OG_RULE}" stroke-width="1"/>
-    <text x="32" y="36" font-family="-apple-system, system-ui, sans-serif" font-size="14" font-weight="700" fill="${OG_TEXT}">${SLIDE_LABELS.action}</text>
-    ${cardBody(payload.actionNow, 20, 700, OG_TEXT)}
+    <rect width="1040" height="110" rx="2" fill="${OG_SLIDE.card}" stroke="${OG_SLIDE.rule}" stroke-width="1"/>
+    <text x="32" y="36" font-family="-apple-system, system-ui, sans-serif" font-size="14" font-weight="700" fill="${OG_SLIDE.ink}">${SLIDE_LABELS.action}</text>
+    ${cardBody(payload.actionNow, 20, 700, OG_SLIDE.ink)}
   </g>
 
   <!-- Pause if -->
   <g transform="translate(80, 320)">
-    <rect width="1040" height="110" rx="12" fill="${OG_PANEL}" stroke="${OG_RULE}" stroke-width="1"/>
-    <text x="32" y="36" font-family="-apple-system, system-ui, sans-serif" font-size="14" font-weight="700" fill="${OG_LINE_CROSSED}">${SLIDE_LABELS.pause}</text>
-    ${cardBody(payload.pauseIf, 18, 500, OG_TEXT_SECONDARY)}
+    <rect width="1040" height="110" rx="2" fill="${OG_SLIDE.card}" stroke="${OG_SLIDE.rule}" stroke-width="1"/>
+    <text x="32" y="36" font-family="-apple-system, system-ui, sans-serif" font-size="14" font-weight="700" fill="${OG_SLIDE.crossed}">${SLIDE_LABELS.pause}</text>
+    ${cardBody(payload.pauseIf, 18, 500, OG_SLIDE.secondary)}
   </g>
 
   <!-- Conditions change if -->
   <g transform="translate(80, 450)">
-    <rect width="1040" height="110" rx="12" fill="${OG_PANEL}" stroke="${OG_RULE}" stroke-width="1"/>
-    <text x="32" y="36" font-family="-apple-system, system-ui, sans-serif" font-size="14" font-weight="700" fill="${OG_TEXT}">${SLIDE_LABELS.callChange}</text>
-    ${cardBody(payload.callChangesIf, 18, 500, OG_TEXT_SECONDARY)}
+    <rect width="1040" height="110" rx="2" fill="${OG_SLIDE.card}" stroke="${OG_SLIDE.rule}" stroke-width="1"/>
+    <text x="32" y="36" font-family="-apple-system, system-ui, sans-serif" font-size="14" font-weight="700" fill="${OG_SLIDE.ink}">${SLIDE_LABELS.callChange}</text>
+    ${cardBody(payload.callChangesIf, 18, 500, OG_SLIDE.secondary)}
   </g>
 
   <!-- Footer: each score against its line, then the margin -->
@@ -420,20 +414,20 @@ export function formatMeetingSlideSvg(payload: MeetingSlidePayload): string {
 ${readingLines
   .map(
     (line, index) =>
-      `    <text x="0" y="${index * 18}" font-family="-apple-system, system-ui, sans-serif" font-size="13" font-weight="600" fill="${OG_TEXT_SECONDARY}">${esc(line)}</text>`,
+      `    <text x="0" y="${index * 18}" font-family="-apple-system, system-ui, sans-serif" font-size="13" font-weight="600" fill="${OG_SLIDE.secondary}">${esc(line)}</text>`,
   )
   .join("\n")}
-    <text x="0" y="${marginTop}" font-family="-apple-system, system-ui, sans-serif" font-size="13" font-weight="600" fill="${OG_TEXT_MUTED}">
-      <tspan fill="${OG_TEXT}">${esc(slideMargin(payload))}</tspan> · ${esc(slideFooterLine(payload).slice(slideMargin(payload).length + 3))}
+    <text x="0" y="${marginTop}" font-family="-apple-system, system-ui, sans-serif" font-size="13" font-weight="600" fill="${OG_SLIDE.muted}">
+      <tspan fill="${OG_SLIDE.ink}">${esc(slideMargin(payload))}</tspan> · ${esc(slideFooterLine(payload).slice(slideMargin(payload).length + 3))}
     </text>${
       resumeLine
         ? `
-    <text x="0" y="${resumeTop}" font-family="-apple-system, system-ui, sans-serif" font-size="13" font-weight="600" fill="${OG_TEXT_SECONDARY}">${esc(resumeLine)}</text>`
+    <text x="0" y="${resumeTop}" font-family="-apple-system, system-ui, sans-serif" font-size="13" font-weight="600" fill="${OG_SLIDE.secondary}">${esc(resumeLine)}</text>`
         : ""
     }${
       payload.url
         ? `
-    <text x="0" y="${urlTop}" font-family="-apple-system, system-ui, sans-serif" font-size="12" font-weight="500" fill="${OG_TEXT_MUTED}">${esc(payload.url)}</text>`
+    <text x="0" y="${urlTop}" font-family="-apple-system, system-ui, sans-serif" font-size="12" font-weight="500" fill="${OG_SLIDE.muted}">${esc(payload.url)}</text>`
         : ""
     }
   </g>

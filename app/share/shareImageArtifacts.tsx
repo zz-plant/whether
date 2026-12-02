@@ -87,7 +87,7 @@ export const buildShareImageArtifacts = (
   /** The brief context in the address, normalized to the keys the card route reads. */
   source: { get(name: string): string | null },
   layout: BriefImageLayout = "standard",
-  theme: BriefImageTheme = "dark",
+  theme: BriefImageTheme = "light",
 ): readonly ImageArtifact[] => {
   const variant = parseBriefImageVariant(new URLSearchParams({ layout, theme }));
   const params = buildSupportedImageBriefSearchParams(source);
@@ -95,7 +95,7 @@ export const buildShareImageArtifacts = (
      it is the same choice the slide beside the card is drawn for. */
   params.set("stage", stage);
   if (layout !== "standard") params.set("layout", layout);
-  if (theme !== "dark") params.set("theme", theme);
+  if (theme !== "light") params.set("theme", theme);
   const briefCardSrc = `/api/image/brief?${params.toString()}`;
 
   return [
@@ -173,8 +173,8 @@ const BRIEF_SHAPE_OPTIONS: readonly SegmentedOption<BriefImageLayout>[] = [
 ];
 
 const BRIEF_THEME_OPTIONS: readonly SegmentedOption<BriefImageTheme>[] = [
-  { key: "dark", label: "Dark" },
   { key: "light", label: "Light" },
+  { key: "dark", label: "Dark" },
 ];
 
 /* The picture the files draw. On a phone it sits behind a "Preview" disclosure:
@@ -201,7 +201,7 @@ export function ShareImageArtifacts() {
   const search = useBrowserSource(locationSearchSource);
   const source = useMemo(() => new URLSearchParams(search), [search]);
   const [layout, setLayout] = useState<BriefImageLayout>("standard");
-  const [theme, setTheme] = useState<BriefImageTheme>("dark");
+  const [theme, setTheme] = useState<BriefImageTheme>("light");
   const artifacts = buildShareImageArtifacts(stage ?? DEFAULT_OPERATOR_STAGE, source, layout, theme);
   return (
     <section

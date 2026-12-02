@@ -18,14 +18,7 @@ import { getRegimePublicLabel } from "../regimePresentation";
 import { DECISION_CONTRACT_LABELS } from "../report/reportCopy";
 import { REGIME_HEX_COLORS } from "../regimePhaseSpace";
 import {
-  OG_BG,
-  OG_LINE_CROSSED,
-  OG_LINE_CROSSED_MARK,
-  OG_PANEL,
-  OG_RULE,
-  OG_TEXT,
-  OG_TEXT_MUTED,
-  OG_TEXT_SECONDARY,
+  OG_SLIDE,
 } from "../image/ogTheme";
 
 // ---------------------------------------------------------------------------
@@ -57,17 +50,18 @@ type SlideColors = {
 /** OOXML and the PDF writer take a colour as six hex digits, no "#". */
 const ooxml = (hex: string) => hex.replace("#", "").toUpperCase();
 
-/* The slide's palette (lib/image/ogTheme.ts). The cards' accents follow the
-   meeting slide's labels: the ink for the action and the line where the call
-   changes, the front red for the pause line. */
+/* The slide's palette (lib/image/ogTheme.ts): the light paper sheet the page
+   prints, not the old dark dashboard. The cards' accents follow the meeting
+   slide's labels: the ink for the action and the line where the call changes,
+   the front red for the pause line. */
 const COLORS: SlideColors = {
-  background: ooxml(OG_BG),
-  card: ooxml(OG_PANEL),
-  cardLine: ooxml(OG_RULE),
-  ink: ooxml(OG_TEXT),
-  inkMuted: ooxml(OG_TEXT_SECONDARY),
-  inkSoft: ooxml(OG_TEXT_MUTED),
-  accents: [ooxml(OG_TEXT), ooxml(OG_LINE_CROSSED), ooxml(OG_TEXT)],
+  background: ooxml(OG_SLIDE.background),
+  card: ooxml(OG_SLIDE.card),
+  cardLine: ooxml(OG_SLIDE.rule),
+  ink: ooxml(OG_SLIDE.ink),
+  inkMuted: ooxml(OG_SLIDE.secondary),
+  inkSoft: ooxml(OG_SLIDE.muted),
+  accents: [ooxml(OG_SLIDE.ink), ooxml(OG_SLIDE.crossed), ooxml(OG_SLIDE.ink)],
 };
 
 /* The condition badge, as the meeting slide draws it. */
@@ -211,7 +205,7 @@ const buildSlideXml = (payload: MeetingSlidePayload) => {
     textBox({ name: "Eyebrow", x: 80, y: 56, width: 780, height: 22, text: EYEBROW, style: { sizePx: 14, bold: true, color: COLORS.inkSoft, tracking: 150 } }),
     textBox({ name: "Title", x: 80, y: 82, width: 860, height: 44, text: titleLine(payload), style: { sizePx: 34, bold: true, color: COLORS.ink } }),
     textBox({ name: "Subtitle", x: 80, y: 130, width: 860, height: 24, text: subtitleLine(payload), style: { sizePx: 16, color: COLORS.inkSoft } }),
-    rectangle({ name: "Regime badge", x: 960, y: 80, width: 160, height: 42, fill: COLORS.card, line: badgeEdge(payload), rounded: true }),
+    rectangle({ name: "Regime badge", x: 960, y: 80, width: 160, height: 42, fill: COLORS.card, line: badgeEdge(payload), rounded: false }),
     textBox({ name: "Regime", x: 960, y: 80, width: 160, height: 42, text: getRegimePublicLabel(payload.regime), style: { sizePx: 15, bold: true, color: badgeInk(payload), tracking: 100 }, align: "ctr", anchor: "ctr" }),
   );
   if (payload.record) {
@@ -220,7 +214,7 @@ const buildSlideXml = (payload: MeetingSlidePayload) => {
 
   for (const card of buildCards(payload)) {
     shapes.push(
-      rectangle({ name: `${card.label} card`, x: CARD_X, y: card.top, width: CARD_WIDTH, height: CARD_HEIGHT, fill: COLORS.card, line: COLORS.cardLine, rounded: true }),
+      rectangle({ name: `${card.label} card`, x: CARD_X, y: card.top, width: CARD_WIDTH, height: CARD_HEIGHT, fill: COLORS.card, line: COLORS.cardLine, rounded: false }),
       rectangle({ name: `${card.label} accent`, x: CARD_X, y: card.top + 8, width: 6, height: CARD_HEIGHT - 16, fill: card.accent }),
       textBox({ name: `${card.label} label`, x: CARD_X + 32, y: card.top + 22, width: CARD_WIDTH - 64, height: 18, text: card.label, style: { sizePx: 12, bold: true, color: card.accent, tracking: 120 } }),
       textBox({ name: `${card.label} body`, x: CARD_X + 32, y: card.top + 46, width: CARD_WIDTH - 64, height: CARD_HEIGHT - 54, text: card.body, style: { sizePx: card.top === CARD_TOPS[0] ? 20 : 18, bold: card.top === CARD_TOPS[0], color: card.top === CARD_TOPS[0] ? COLORS.ink : COLORS.inkMuted } }),
@@ -321,9 +315,9 @@ const THEME_XML =
   `${XML_HEADER}<a:theme ${NS_A} name="Whether"><a:themeElements>` +
   /* The deck's theme colours, for anything a reader adds to it: the four
      conditions as accents 1-4, the front red and the muted ink after them. */
-  `<a:clrScheme name="Whether"><a:dk1><a:srgbClr val="${ooxml(OG_BG)}"/></a:dk1><a:lt1><a:srgbClr val="${ooxml(OG_TEXT)}"/></a:lt1><a:dk2><a:srgbClr val="${ooxml(OG_PANEL)}"/></a:dk2><a:lt2><a:srgbClr val="${ooxml(OG_TEXT_SECONDARY)}"/></a:lt2>` +
-  `<a:accent1><a:srgbClr val="${ooxml(REGIME_HEX_COLORS.EXPANSION)}"/></a:accent1><a:accent2><a:srgbClr val="${ooxml(REGIME_HEX_COLORS.DEFENSIVE)}"/></a:accent2><a:accent3><a:srgbClr val="${ooxml(REGIME_HEX_COLORS.VOLATILE)}"/></a:accent3><a:accent4><a:srgbClr val="${ooxml(REGIME_HEX_COLORS.SCARCITY)}"/></a:accent4><a:accent5><a:srgbClr val="${ooxml(OG_LINE_CROSSED_MARK)}"/></a:accent5><a:accent6><a:srgbClr val="${ooxml(OG_TEXT_MUTED)}"/></a:accent6>` +
-  `<a:hlink><a:srgbClr val="${ooxml(OG_TEXT)}"/></a:hlink><a:folHlink><a:srgbClr val="${ooxml(OG_TEXT_MUTED)}"/></a:folHlink></a:clrScheme>` +
+  `<a:clrScheme name="Whether"><a:dk1><a:srgbClr val="${ooxml(OG_SLIDE.ink)}"/></a:dk1><a:lt1><a:srgbClr val="${ooxml(OG_SLIDE.card)}"/></a:lt1><a:dk2><a:srgbClr val="${ooxml(OG_SLIDE.secondary)}"/></a:dk2><a:lt2><a:srgbClr val="${ooxml(OG_SLIDE.rule)}"/></a:lt2>` +
+  `<a:accent1><a:srgbClr val="${ooxml(REGIME_HEX_COLORS.EXPANSION)}"/></a:accent1><a:accent2><a:srgbClr val="${ooxml(REGIME_HEX_COLORS.DEFENSIVE)}"/></a:accent2><a:accent3><a:srgbClr val="${ooxml(REGIME_HEX_COLORS.VOLATILE)}"/></a:accent3><a:accent4><a:srgbClr val="${ooxml(REGIME_HEX_COLORS.SCARCITY)}"/></a:accent4><a:accent5><a:srgbClr val="${ooxml(OG_SLIDE.crossed)}"/></a:accent5><a:accent6><a:srgbClr val="${ooxml(OG_SLIDE.muted)}"/></a:accent6>` +
+  `<a:hlink><a:srgbClr val="${ooxml(OG_SLIDE.ink)}"/></a:hlink><a:folHlink><a:srgbClr val="${ooxml(OG_SLIDE.muted)}"/></a:folHlink></a:clrScheme>` +
   '<a:fontScheme name="Whether"><a:majorFont><a:latin typeface="Calibri"/><a:ea typeface=""/><a:cs typeface=""/></a:majorFont><a:minorFont><a:latin typeface="Calibri"/><a:ea typeface=""/><a:cs typeface=""/></a:minorFont></a:fontScheme>' +
   '<a:fmtScheme name="Whether"><a:fillStyleLst><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:fillStyleLst>' +
   '<a:lnStyleLst><a:ln w="9525"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:ln><a:ln w="12700"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:ln><a:ln w="19050"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:ln></a:lnStyleLst>' +

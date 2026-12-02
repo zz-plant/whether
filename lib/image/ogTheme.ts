@@ -45,6 +45,24 @@ export const OG_CONDITION_INK: Record<RegimeKey, string> = {
 
 /** The light theme's ground and condition inks (tokens.css `html[data-theme="light"]`), for the formats drawn in both themes. */
 export const OG_BG_LIGHT = "#eef1f6";
+
+/**
+ * The board slide, the deck files and the pasted slide block in the site's
+ * light theme (2026-12-02): the paper sheet a reader crops from the page, not
+ * the old dark dashboard. The card is white on the page ground, its rule a
+ * hairline, and the pause line the front red the light theme uses. The dark
+ * constants above still serve the OG images the social cards are drawn from.
+ */
+export const OG_SLIDE = {
+  background: OG_BG_LIGHT,
+  card: "#ffffff",
+  rule: "#d5dae3",
+  ink: "#0f1419",
+  secondary: "#2a3442",
+  muted: "#4a5568",
+  crossed: "#b81f27",
+} as const;
+
 export const OG_CONDITION_INK_LIGHT: Record<RegimeKey, string> = {
   EXPANSION: "#765600",
   DEFENSIVE: "#46607a",

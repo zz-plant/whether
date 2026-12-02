@@ -194,13 +194,13 @@ export function SharePageFormats({
                           aria-pressed={active}
                           className={`weather-focus-ring flex min-h-11 w-full items-center justify-between rounded-lg border px-3 text-left text-sm transition-colors [@media(hover:hover)_and_(pointer:fine)]:min-h-8 ${
                             active
-                              ? "border-sky-500/30 bg-sky-500/12 font-semibold text-sky-100"
+                              ? "border-[color:var(--border-strong)] bg-[var(--bg-raised)] font-semibold text-slate-100"
                               : "border-transparent text-slate-300 hover:bg-slate-800/50 hover:text-slate-100"
                           }`}
                         >
                           <span>{option.label}</span>
                           {active ? (
-                            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-sky-400" aria-hidden="true" />
+                            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--app-text)]" aria-hidden="true" />
                           ) : null}
                         </button>
                       </li>
