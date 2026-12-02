@@ -193,7 +193,9 @@ export async function buildPlanningPageModel(
         fetchedAtLabel,
       },
       page: {
-        pageTitle: "Operating rules and decision tools",
+        /* "Operating rules and decision tools" until 2026-12-02: two category nouns under a
+           header tab named Plan, over a <title> that opens "This week's plan". */
+        pageTitle: "This week's plan",
         /* The page is the product's authority claim made operable: the reader
            sets the lines ahead of time, so changing course later is a line being
            crossed rather than a meeting. It read as a settings page — a list of

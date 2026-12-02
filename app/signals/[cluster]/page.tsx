@@ -10,7 +10,7 @@ import { buildSignalWatchStructuredData } from "../../../lib/seo/pageStructuredD
 import { JsonLdScript } from "../../components/jsonLdScript";
 import { loadReportDataSafe } from "../../../lib/report/reportData";
 import { isCallStaleForIndexing, isStaleForIndexing } from "../../../lib/seo/freshnessIndexation";
-import { findSignalsCluster, isSignalsClusterSlug, signalsClusterStaticParams } from "../clusterRoutes";
+import { findSignalsCluster, isSignalsClusterSlug, signalScenarioTitle, signalsClusterStaticParams } from "../clusterRoutes";
 import { ContentPageShell } from "../../components/ui/contentPageShell";
 import { SignalReadingPanel } from "../components/signalReadingPanel";
 import { buildSignalClusterReading, isSignalClusterSlug } from "../../../lib/report/signalClusterReading";
@@ -171,7 +171,7 @@ export default async function SignalsClusterPage({ params }: { params: Promise<P
                   href={toRoute(`/signals/${cluster}/${scenario.slug}`)}
                   className="text-sm font-medium text-sky-300 underline decoration-slate-600 underline-offset-4 hover:text-sky-200"
                 >
-                  {clusterDefinition.title}: {scenario.title}
+                  {signalScenarioTitle(clusterDefinition.name, scenario.title)}
                 </Link>
               </li>
             ))}

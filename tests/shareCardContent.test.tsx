@@ -154,7 +154,7 @@ describe("signal scenario cards", () => {
   const base = {
     cluster: "capital-tightness-watch",
     decisionScenario: "hiring",
-    signalTitle: "Funding pressure watch",
+    signalName: "funding pressure",
     signalSummary: "How hard money is to raise this week.",
     scenarioTitle: "Hiring",
   };

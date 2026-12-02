@@ -8,7 +8,7 @@ import {
 import { findPublishedDecisionPage } from "../../lib/answers/answerContentStore";
 import { buildSeoDecisionPayload } from "../../lib/report/seoDecisionPayload";
 import { selectRelatedAnswers } from "../../lib/seo/relatedAnswers";
-import { indexableSignalsClusters } from "../signals/clusterRoutes";
+import { indexableSignalsClusters, signalScenarioTitle } from "../signals/clusterRoutes";
 import { buildAnswerFaqStructuredData } from "../../lib/seo/pageStructuredData";
 import { buildAnswerSectionHeadings } from "../../lib/seo/answerSectionHeadings";
 import { isIndexableAnswerSlug } from "../../lib/seo/indexationPolicy";
@@ -385,14 +385,15 @@ export async function DecisionAnswerPageContent({
               page that says what would change an answer linked to none of the pages that track it. */}
           {leadArea ? (
             <div className="mt-3 space-y-1 text-xs">
-              <p className="text-slate-400">The signals behind these lines, for {decisionAreaLabel(leadArea).toLowerCase()}:</p>
+              {/* Each link names the area itself, so the lead-in no longer does ("…, for hiring:"). */}
+              <p className="text-slate-400">The signals behind these lines:</p>
               {/* One link a row on a phone: each reaches up only into the gap above it
                   (`--weather-hit-up`, controls.css), not into the words of the one before. */}
               <ul className="flex flex-wrap gap-x-4 gap-y-1 [--weather-hit-up:6px]">
                 {indexableSignalsClusters.map((signal) => (
                   <li key={signal.slug}>
                     <ActionLink href={`/signals/${signal.slug}/${leadArea}`} variant="inline">
-                      {signal.title}: {decisionAreaLabel(leadArea)}
+                      {signalScenarioTitle(signal.name, decisionAreaLabel(leadArea))}
                     </ActionLink>
                   </li>
                 ))}

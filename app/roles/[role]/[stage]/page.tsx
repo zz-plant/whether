@@ -50,7 +50,7 @@ export default async function RoleStagePage({ params }: { params: Promise<Params
   if (!role || !stage) notFound();
 
   const { conditions, regime, thresholds, scores } = await loadWeekConditions();
-  const { atCompanies } = stageForWorkers(stage);
+  const { atCompanies, beforeRole } = stageForWorkers(stage);
   const title = titleFor(role.title, atCompanies);
   const rolePath = `/roles/${role.slug}` as const;
   const path = `/roles/${role.slug}/${stage}` as const;
@@ -79,7 +79,10 @@ export default async function RoleStagePage({ params }: { params: Promise<Params
         )}
       />
       <section className="weather-panel space-y-2 px-6 max-sm:px-0 py-6">
-        <h1 className="text-fluid-2xl font-semibold text-slate-100">What {role.label} at {atCompanies} can ask for this week</h1>
+        {/* The stage before the role: "What data analysts and scientists at seed-stage companies
+            can ask for this week" ran to four lines on a phone (2026-12-02). The title keeps the
+            role first, for a result list that cuts from the end. */}
+        <h1 className="text-fluid-2xl font-semibold text-slate-100">What {beforeRole} {role.label} can ask for this week</h1>
         {/* The question the page answers, then the week it answers it in. A second sentence
             listed what the page goes on to show (2026-11-11). */}
         <p className="text-sm text-slate-300">Is now a good time to ask for a raise or more headcount at this stage?</p>

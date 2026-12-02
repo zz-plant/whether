@@ -5,6 +5,8 @@ import resourcePillarsData from "../content/resources/pillars.json";
 
 type ResourcePillarSectionData = {
   heading: string;
+  /** The section's old link, kept when its heading is rewritten (as on the articles). */
+  anchor?: string;
   paragraphs: string[];
   subsections?: ResourcePillarSectionData[];
   /** Reference material (checklists, agendas, appendices) rather than the
@@ -15,6 +17,7 @@ type ResourcePillarSectionData = {
 const resourcePillarSectionSchema: z.ZodType<ResourcePillarSectionData> = z.lazy(() =>
   z.object({
     heading: z.string().min(1),
+    anchor: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).optional(),
     paragraphs: z.array(z.string().min(1)).min(1),
     subsections: z.array(resourcePillarSectionSchema).optional(),
     reference: z.boolean().optional(),
