@@ -230,7 +230,7 @@ describe("/history", () => {
     );
     assert.equal(dataset.isAccessibleForFree, true);
     assert.match(String(dataset.measurementTechnique), /\/about#method$/);
-    assert.ok(records(dataset.distribution).some((entry) => String(entry.contentUrl).endsWith("/api/cli/history")));
+    assert.ok(records(dataset.distribution).some((entry) => String(entry.contentUrl).endsWith("/history/record.csv") && entry.encodingFormat === "text/csv"));
     const page = one(graph, "CollectionPage");
     const mentions = records(page.mentions).map((entry) => String(entry["@id"]));
     assert.ok(mentions.some((id) => id.endsWith("/about#term-funding-pressure")));
