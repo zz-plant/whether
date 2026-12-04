@@ -17,6 +17,7 @@ import { SecondaryPageSection } from "../components/secondaryPageShell";
 import { Breadcrumbs } from "../components/ui/breadcrumbs";
 import { buildGroupBreadcrumbs, toVisibleBreadcrumbs } from "../../lib/navigation/breadcrumbs";
 import { ActionLink } from "../components/ui/actionLink";
+import { ROLES } from "../../lib/report/companyRoles";
 import { ScoreLadder } from "../components/ui/scoreLadder";
 import { AreaTable } from "../components/ui/areaTable";
 import { buildHomeAreaRows } from "../../lib/report/home/homeSectionModel";
@@ -94,6 +95,7 @@ export async function DecisionAnswerPageContent({
      its own headline, and neither was the week's. */
   const headline = weeklyHeadline(snapshot.weeklyCall);
   const { leadArea, leadAnswer } = answer;
+  const leadRoles = leadArea ? ROLES.filter((role) => role.areas.includes(leadArea)) : [];
   /* This week's answer first, then the page's rule for any week (2026-11-25): the card under
      the question, the copied brief and the FAQ markup all lead with it. The object builds it
      (`buildAnswerLead`), so `get_answer` opens on the same sentence. */
@@ -398,6 +400,21 @@ export async function DecisionAnswerPageContent({
                   </li>
                 ))}
               </ul>
+              {/* The roles whose decisions this area bears on (2026-12-04). The role and
+                  company pages hung off two footer links alone, so the page a reader reaches
+                  from the plan named none of them. */}
+              {leadRoles.length > 0 ? (
+                <>
+                  <p className="pt-2 text-slate-400">What it means for a role:</p>
+                  <ul data-answer-role-links className="flex flex-wrap gap-x-4 gap-y-1 [--weather-hit-up:6px]">
+                    {leadRoles.map((role) => (
+                      <li key={role.slug}>
+                        <ActionLink href={`/roles/${role.slug}`} variant="inline">{role.title}</ActionLink>
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              ) : null}
             </div>
           ) : null}
         </SecondaryPageSection>
