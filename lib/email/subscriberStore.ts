@@ -511,10 +511,9 @@ class KvSubscriberStore implements SubscriberStore {
     const email = await this.kv.get(TOKEN_PREFIX + token);
     if (!email) return false;
 
-    const raw = await this.kv.get(SUB_PREFIX + email);
-    if (!raw) return false;
-
-    const stored = hydrateSubscriber(JSON.parse(raw));
+    /* A record that does not parse reads as none, like one that fails hydration: a
+       truncated value must not turn an unsubscribe into a 500. */
+    const stored = parseStoredJson(await this.kv.get(SUB_PREFIX + email), hydrateSubscriber);
     if (!stored) return false;
     // Leaving also drops anything waiting on the inbox, so no older link can undo it.
     const sub: Subscriber = { ...withoutPending(stored), active: false };
@@ -612,7 +611,7 @@ class KvSubscriberStore implements SubscriberStore {
 
     const raw = await this.kv.get(SUB_PREFIX + normalized);
     if (raw) {
-      const sub = hydrateSubscriber(JSON.parse(raw));
+      const sub = parseStoredJson(raw, hydrateSubscriber);
       // A record with no email or token is unusable; fall through to the in-memory copy
       // rather than reindexing junk into the token and active keyspaces.
       if (!sub) return this.fallback.getByEmail(normalized);

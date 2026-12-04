@@ -1,4 +1,4 @@
-import { readKvValues, type KvNamespace } from "../runtime/kv";
+import { parseStoredJson, readKvValues, type KvNamespace } from "../runtime/kv";
 
 type Cursor = string | null;
 
@@ -228,9 +228,8 @@ export class DurableEventLog<T> {
     const current = currentRaw ? Number.parseInt(currentRaw, 10) : -1;
     if (current < 0 || Number.isNaN(current)) return null;
 
-    const raw = await this.kv.get(this.toKey(current));
-    if (!raw) return null;
-    const parsed: unknown = JSON.parse(raw);
-    return this.isEntry(parsed) ? clone(parsed) : null;
+    const entry = parseStoredJson(await this.kv.get(this.toKey(current)), (value) =>
+      this.isEntry(value) ? value : null);
+    return entry ? clone(entry) : null;
   }
 }

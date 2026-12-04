@@ -193,10 +193,7 @@ class KvWebhookStore implements WebhookStore {
 
   async deactivateByUrl(webhookUrl: string): Promise<boolean> {
     const key = await hashUrl(webhookUrl);
-    const raw = await this.kv.get(this.subPrefix + key);
-    if (!raw) return false;
-
-    const sub = this.hydrate(JSON.parse(raw));
+    const sub = parseStoredJson(await this.kv.get(this.subPrefix + key), this.hydrate);
     if (!sub) return false;
     sub.active = false;
 
@@ -241,7 +238,7 @@ class KvWebhookStore implements WebhookStore {
     const key = await hashUrl(webhookUrl);
     const raw = await this.kv.get(this.subPrefix + key);
     if (raw) {
-      const sub = this.hydrate(JSON.parse(raw));
+      const sub = parseStoredJson(raw, this.hydrate);
       if (!sub) return this.fallback.getByUrl(webhookUrl);
       this.fallback.saveToMemory(sub);
       return sub;

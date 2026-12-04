@@ -12,6 +12,7 @@
 import type { IngestionStore, StoredMaterializedRecord, StoredSnapshotRecord } from "./store";
 import type { MaterializedSignalReadModel, SignalEntitySnapshot } from "./types";
 import { buildLineage } from "../storage/lineage";
+import { isStoredMaterializedRecord, isStoredSnapshotRecord } from "./storedRecords";
 
 /**
  * The subset of DurableObjectStorage this store uses, typed against `unknown` so reads are
@@ -38,14 +39,6 @@ const snapshotKey = (sequence: number) => `${SNAPSHOT_PREFIX}${String(sequence).
 type RefreshLock = { expiresAt: number };
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null;
-
-/* Stored values were written by this store, so these checks establish the shape rather than
-   validate every field; anything else in a slot is ignored rather than served. */
-const isStoredSnapshotRecord = (value: unknown): value is StoredSnapshotRecord =>
-  isRecord(value) && typeof value.sequence === "number" && isRecord(value.snapshot) && typeof value.snapshot.signalKey === "string";
-
-const isStoredMaterializedRecord = (value: unknown): value is StoredMaterializedRecord =>
-  isRecord(value) && isRecord(value.model) && isRecord(value.model.signals);
 
 const isRefreshLock = (value: unknown): value is RefreshLock => isRecord(value) && typeof value.expiresAt === "number";
 

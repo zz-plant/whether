@@ -1,3 +1,5 @@
+import { fetchWithTimeout } from "../fetchWithTimeout";
+import { releaseBody } from "../marketData/upstream";
 import { readSetting } from "../runtime/settings";
 import { siteUrl } from "../siteUrl";
 
@@ -40,11 +42,14 @@ export const submitIndexNow = async (
   if (urlList.length === 0) return { submitted: 0, skipped: "no same-host urls" };
 
   try {
-    const response = await fetchImpl(INDEXNOW_ENDPOINT, {
+    /* Bounded: a ping that never answers would otherwise hold the cron step or the
+       publish that sent it until their own deadline. */
+    const response = await fetchWithTimeout(fetchImpl, INDEXNOW_ENDPOINT, {
       method: "POST",
       headers: { "content-type": "application/json; charset=utf-8" },
       body: JSON.stringify({ host, key, keyLocation: indexNowKeyLocation(key), urlList }),
     });
+    await releaseBody(response);
     return { submitted: urlList.length, status: response.status };
   } catch {
     /* A failed ping must not fail the publish that triggered it. */
