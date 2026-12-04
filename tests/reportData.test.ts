@@ -178,6 +178,17 @@ describe("buildReportEvidenceItems", () => {
 
   const oct5 = { tightness: 90, riskAppetite: 48, curveSlope: 0.47 };
 
+  it("reads a move past the weekly sanity threshold as moved, not unchanged", () => {
+    const previous: RegimeAssessment = { ...fixtureAssessment, scores: { ...fixtureAssessment.scores, tightness: 94 } };
+    const assessment: RegimeAssessment = { ...fixtureAssessment, scores: { ...fixtureAssessment.scores, tightness: 0 } };
+    const reportDynamics = buildReportDynamics({ current: assessment, previous });
+    assert.equal(reportDynamics.anomalySignals[0]?.key, "tightness");
+    const items = buildReportEvidenceItems({ reportDynamics, assessment, lastUpdated: "2026-10-05" });
+    const tightness = items.find((entry) => entry.key === "tightness");
+    assert.equal(tightness?.directionLabel, "Easing");
+    assert.doesNotMatch(tightness?.supportingBullets.join(" ") ?? "", /No measurable move/);
+  });
+
   it("titles each item with the signal's canonical name, never the retired 'Capital conditions'", () => {
     const { items, item } = weekOf(oct5);
     assert.equal(item("tightness").title, "Funding pressure");

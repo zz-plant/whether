@@ -218,10 +218,7 @@ export const buildWeekActionNow = (
 };
 
 export const buildGuidanceBundleFromAssessment = (assessment: ReturnType<typeof evaluateRegime>) => {
-  const { playbook, startItems, stopItems } = getPlaybookGuidance(assessment.regime, {
-    thresholds: assessment.thresholds,
-    scores: assessment.scores,
-  });
+  const { playbook, startItems, stopItems } = getPlaybookGuidance(assessment.regime);
   const actionStripItems = buildActionStripItems(
     buildCanonicalBoundedDecisionRules({
       regime: assessment.regime,
@@ -565,8 +562,12 @@ export const buildReportEvidenceItems = ({
   lastUpdated: string | null;
 }): ReportEvidenceItem[] =>
   signalOrder.map((key) => {
-    const movedSignal = reportDynamics.changedSignals.find((item) => item.key === key);
-    const delta = movedSignal?.delta ?? 0;
+    /* A move past its sanity threshold is recorded in `anomalySignals`; reading
+       only `changedSignals` printed such a week as "Unchanged". */
+    const delta =
+      reportDynamics.changedSignals.find((item) => item.key === key)?.delta
+      ?? reportDynamics.anomalySignals.find((item) => item.key === key)?.delta
+      ?? 0;
     /* A rate the earlier reading did not record moved by an unknown amount, and
        "No measurable move" would be a comparison nobody made. */
     const compared = !reportDynamics.notCompared?.some((uncompared) => uncompared === key);

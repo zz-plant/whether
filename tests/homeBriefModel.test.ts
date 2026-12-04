@@ -186,6 +186,10 @@ describe("buildHomeBriefModel", () => {
     );
     assert.equal(model.decisionShiftHeadline, model.weeklyMovement.summary);
     assert.equal(model.decisionMovement?.moved.length, 5);
+    /* The signal strip reads the same list: it printed "No weekly delta" here. */
+    assert.equal(model.regimeSignalIndicators[0]?.trendDeltaLabel, "+27.0 vs Aug 31");
+    assert.equal(model.regimeSignalIndicators[1]?.trendDeltaLabel, "-13.0 vs Aug 31");
+    assert.equal(model.regimeSignalIndicators[0]?.isFallback, false);
   });
 
   it("preserves all normalized evidence items including curve-slope", () => {
