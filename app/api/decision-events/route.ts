@@ -1,7 +1,8 @@
-import { type NextRequest, NextResponse } from "next/server";
+import type { NextRequest } from "next/server";
+import { requireCronAuth } from "../../../lib/api/cronAuth";
 import { getDecisionEventStore, type RegimeDecisionEvent } from "../../../lib/events/decisionEventStore";
 import type { RegimeKey } from "../../../lib/regimeEngine";
-import { constantTimeCompare } from "../../../lib/constantTimeCompare";
+import { parseCursor } from "../../../lib/storage/eventLog";
 
 export const runtime = "edge";
 export const revalidate = 0;
@@ -31,11 +32,11 @@ const json = (body: unknown, status = 200) =>
   });
 
 export async function GET(request: NextRequest) {
-  const authToken = request.headers?.get?.("authorization")?.replace("Bearer ", "");
-  const expectedToken = process.env.WHETHER_CRON_SECRET;
-  if (expectedToken && (!authToken || !constantTimeCompare(authToken, expectedToken))) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  /* The shared scheduler check, as the docs have always said this route takes. The local
+     copy read `process.env` only, where a Workers binding is not, and let every request
+     through whenever it found no secret there. */
+  const authError = requireCronAuth(request);
+  if (authError) return authError;
 
   const nextUrl = request.nextUrl;
   const params = nextUrl.searchParams;
@@ -47,7 +48,8 @@ export async function GET(request: NextRequest) {
   const store = getDecisionEventStore();
   const listed = await store.listSince(cursor, limit);
   const events = listed.events.slice(0, limit);
-  const baseIndex = cursor ? Number.parseInt(cursor, 10) + 1 : 0;
+  // The store reads a cursor that does not parse as the start; so does the page's own count.
+  const baseIndex = parseCursor(cursor) + 1;
   const nextCursor = events.length > 0 ? `${baseIndex + events.length - 1}` : cursor;
   const hasMore = listed.events.length > limit;
 
@@ -81,11 +83,15 @@ export async function GET(request: NextRequest) {
       return json({ error: "initialState is required when replay=1" }, 400);
     }
 
-    response.replay = {
-      initialState,
-      finalState: store.replay(initialState, events),
-      eventCount: events.length,
-    };
+    /* A window whose first event does not start from the given state is the caller's
+       mismatch to fix, not a server fault. */
+    let finalState: RegimeKey;
+    try {
+      finalState = store.replay(initialState, events);
+    } catch (error) {
+      return json({ error: error instanceof Error ? error.message : "Replay failed" }, 400);
+    }
+    response.replay = { initialState, finalState, eventCount: events.length };
   }
 
   return json(response);

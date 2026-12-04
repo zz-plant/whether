@@ -4,6 +4,8 @@ import { checkAgentToolArguments, describeAgentTools, runAgentTool } from "../..
 import { mcpApiCorsHeaders } from "../../../lib/agentApiCors";
 import { buildAgentInterfaceResponse, supportedAgentCadences } from "../../../lib/agentInterface";
 import { subscribeAndSendVerification } from "../../../lib/email/subscriptionFlow";
+import { InvalidEmailError } from "../../../lib/email/subscriberStore";
+import { readJsonObject } from "../../../lib/api/jsonBody";
 import { handleMcpRequest, isMcpStreamOpenRequest } from "../../../lib/mcp/httpMcpServer";
 import { RateLimitedError, rateLimitedResponse } from "../../../lib/runtime/rateLimit";
 import { siteUrl } from "../../../lib/siteUrl";
@@ -203,9 +205,9 @@ async function handlePost(request: Request) {
     }
 
     if (tool === "subscribe") {
-      const body = await request.json().catch(() => ({}));
-      const email = body.email;
-      if (!email || !email.includes("@")) {
+      const body = await readJsonObject(request);
+      const email = typeof body.email === "string" ? body.email : "";
+      if (!email.includes("@")) {
         return NextResponse.json({ error: "Invalid email" }, { status: 400 });
       }
       const { subscriber } = await subscribeAndSendVerification({ email, request });
@@ -216,6 +218,9 @@ async function handlePost(request: Request) {
   } catch (error) {
     if (error instanceof RateLimitedError) {
       return rateLimitedResponse(error.retryAfterSeconds);
+    }
+    if (error instanceof InvalidEmailError) {
+      return NextResponse.json({ error: "Invalid email" }, { status: 400 });
     }
     return NextResponse.json({
       ok: false,

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { readJsonObject } from "../../../lib/api/jsonBody";
 import { subscribeAndSendVerification } from "../../../lib/email/subscriptionFlow";
 import { RateLimitedError, rateLimitedResponse } from "../../../lib/runtime/rateLimit";
 
@@ -6,7 +7,7 @@ export const runtime = "edge";
 
 export async function POST(request: Request) {
   try {
-    const body = await request.json().catch(() => ({}));
+    const body = await readJsonObject(request);
     const email = typeof body.email === "string" ? body.email.trim() : "";
     if (!email || !email.includes("@")) {
       return NextResponse.json({ error: "Valid email required" }, { status: 400 });

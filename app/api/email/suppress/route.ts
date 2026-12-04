@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { readJsonObject } from "../../../../lib/api/jsonBody";
 import { requireCronAuth } from "../../../../lib/api/cronAuth";
 import { getSubscriberStore } from "../../../../lib/email/subscriberStore";
 
@@ -23,7 +24,7 @@ export async function POST(request: Request) {
   if (authError) return authError;
 
   try {
-    const body = await request.json().catch(() => ({}));
+    const body = await readJsonObject(request);
     const email = typeof body.email === "string" ? body.email.trim() : "";
     if (!email || !email.includes("@")) {
       return NextResponse.json({ ok: false, error: "Valid email required." }, { status: 400 });
