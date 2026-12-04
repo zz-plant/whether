@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { loadReportDataSafe } from "../../../../lib/report/reportData";
+import { loadReportRouteContext } from "../../../../lib/api/reportRoute";
 import { buildHomeBriefModel } from "../../../../lib/report/homeBriefModel";
 import { siteUrl } from "../../../../lib/siteUrl";
 import type { PostureApiResponse } from "../../../../lib/types";
@@ -15,8 +15,7 @@ export const runtime = "edge";
 export { type PostureApiResponse, POSTURE_API_VERSION };
 
 export async function GET() {
-  const reportResult = await loadReportDataSafe(undefined, { route: "/api/posture/current" });
-  const reportData = reportResult.ok ? reportResult.data : reportResult.fallback;
+  const { reportData } = await loadReportRouteContext({ route: "/api/posture/current" });
 
   const homeBriefModel = buildHomeBriefModel({
     assessment: reportData.assessment,
