@@ -1,3 +1,4 @@
+import { clsx } from "clsx";
 import type { RegimeSignalKey } from "../../../lib/report/reportFormatting";
 import {
   compositeSignalScales,
@@ -19,7 +20,6 @@ import {
  * All server components: no client JS, no hydration boundary, no layout shift.
  */
 
-const joinClasses = (...values: Array<string | undefined>) => values.filter(Boolean).join(" ");
 
 /**
  * What the current reading means, in operator terms. One sentence, drawn from the
@@ -43,7 +43,7 @@ export function PlainEnglishScoreNote({
   className?: string;
 }) {
   return (
-    <p className={joinClasses("text-fluid-nano leading-snug text-white/55", className)}>
+    <p className={clsx("text-fluid-nano leading-snug text-white/55", className)}>
       {lead ? <span className="text-white/40">{lead}: </span> : null}
       {plainEnglishScoreDescription(signalKey, score)}
     </p>
@@ -81,7 +81,7 @@ export function SignalScaleNote({
   as?: "span" | "p";
 }) {
   return (
-    <Component className={joinClasses("text-fluid-nano text-white/40", className)}>
+    <Component className={clsx("text-fluid-nano text-white/40", className)}>
       {compositeSignalScales[signalKey].directionLabel}
     </Component>
   );
@@ -111,7 +111,7 @@ export function SignalContextDetails({
 
   return (
     <details
-      className={joinClasses("weather-auto-chevron text-fluid-nano font-normal text-slate-400", className)}
+      className={clsx("weather-auto-chevron text-fluid-nano font-normal text-slate-400", className)}
       data-signal-context={signalKey}
     >
       <summary className="cursor-pointer select-none hover:text-slate-200 transition-colors">

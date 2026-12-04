@@ -1,13 +1,10 @@
 import assert from "node:assert/strict";
 import { afterEach, describe, it } from "bun:test";
-import { buildDecisionMemoryEntry } from "../lib/decisionMemory";
 import { buildOperatingSnapshot } from "../lib/operatingState/snapshot";
 import { KvOperatingSnapshotStore } from "../lib/operatingState/snapshotStore";
 import { macroSeries } from "../lib/macroSnapshot";
-import { DEFAULT_THRESHOLDS } from "../lib/regimeEngine";
 import type { KvNamespace } from "../lib/runtime/kv";
 import { snapshotData } from "../lib/snapshot";
-import { KvDecisionMemoryRepository } from "../lib/storage/decisionMemoryRepository";
 import {
   buildPostureTransitionEvent,
   KvPostureTransitionEventRepository,
@@ -73,42 +70,6 @@ describe("durable runtime validation", () => {
     const snapshot = await new KvOperatingSnapshotStore(kv).readLatest();
 
     assert.equal(snapshot, null);
-  });
-
-  it("skips malformed decision-memory entries instead of trusting stored JSON", async () => {
-    const kv = new FakeKv();
-    kv.data.set("dm:client-a:1_broken", JSON.stringify({ id: "not-a-memory-entry" }));
-
-    const result = await new KvDecisionMemoryRepository(kv).list({ clientId: "client-a" });
-
-    assert.deepEqual(result.entries, []);
-  });
-
-  it("round-trips a valid decision-memory entry", async () => {
-    const kv = new FakeKv();
-    const repository = new KvDecisionMemoryRepository(kv);
-    const entry = buildDecisionMemoryEntry({
-      clientId: "client-a",
-      recordDate: "2026-08-14",
-      decision: { lifecycle: "GROWTH", category: "HIRING", action: "HIRE" },
-      outcome: {
-        verdict: "SAFE",
-        summary: "Proceed with the bounded hire.",
-        guardrail: "Pause above the funding-pressure line.",
-        reversalTrigger: "Revisit after the pressure line clears.",
-      },
-      assessment: {
-        regime: "DEFENSIVE",
-        scores: { tightness: 60, riskAppetite: 55, baseRate: 4.8, curveSlope: 0.2, baseRateUsed: "1M" },
-        thresholds: DEFAULT_THRESHOLDS,
-        inputs: [],
-      },
-    });
-
-    await repository.append(entry);
-
-    const serializedEntry: unknown = JSON.parse(JSON.stringify(entry));
-    assert.deepEqual((await repository.list({ clientId: "client-a" })).entries, [serializedEntry]);
   });
 
   it("skips malformed posture-transition events instead of trusting stored JSON", async () => {

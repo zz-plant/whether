@@ -41,6 +41,15 @@ describe("Interactive Slack Action Webhook Handler", () => {
     assert.equal(body.error, "invalid_payload");
   });
 
+  it("answers a body that is not JSON as an invalid payload, not a server error", async () => {
+    for (const body of ["{not json", "null", "[]"]) {
+      const res = await signedPost(body);
+      assert.equal(res.status, 400, body);
+      const parsed: { error: string } = await res.json();
+      assert.equal(parsed.error, "invalid_payload");
+    }
+  });
+
   it("handles acknowledge_decision action", async () => {
     const res = await signedPost(
       JSON.stringify({

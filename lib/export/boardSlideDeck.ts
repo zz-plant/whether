@@ -17,6 +17,7 @@ import { slideConditionColors, slideConditions, slideFooterLine, slideReadingLin
 import { getRegimePublicLabel } from "../regimePresentation";
 import { DECISION_CONTRACT_LABELS } from "../report/reportCopy";
 import { REGIME_HEX_COLORS } from "../regimePhaseSpace";
+import { escapeXml } from "../seo";
 import {
   OG_SLIDE,
 } from "../image/ogTheme";
@@ -112,9 +113,6 @@ const EYEBROW = "WHETHER · WEEKLY OPERATING GUIDANCE";
 // ---------------------------------------------------------------------------
 // PPTX
 // ---------------------------------------------------------------------------
-
-const escapeXml = (text: string) =>
-  text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 const emu = (px: number) => Math.round(px * EMU_PER_PX);
 /** Font size in hundredths of a point, from the SVG's pixel size. */

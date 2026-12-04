@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { readJsonObject } from "../../../../lib/api/jsonBody";
 import { isSlackWebhookUrl } from "../../../../lib/slack/deliverSlackBrief";
 import { getSlackWebhookStore } from "../../../../lib/slack/slackWebhookStore";
 import { RateLimitedError, rateLimitedResponse } from "../../../../lib/runtime/rateLimit";
@@ -10,7 +11,7 @@ const SLACK_PING_TIMEOUT_MS = 5_000;
 
 export async function POST(request: Request) {
   try {
-    const body = await request.json().catch(() => ({}));
+    const body = await readJsonObject(request);
     const webhookUrl = typeof body.webhookUrl === "string" ? body.webhookUrl.trim() : "";
     const channelName = typeof body.channelName === "string" ? body.channelName.trim() : undefined;
 

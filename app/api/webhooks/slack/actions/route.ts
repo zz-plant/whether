@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireSlackSignature } from "../../../../../lib/api/slackSignature";
 import { fetchWithTimeout } from "../../../../../lib/fetchWithTimeout";
-import { getDecisionMemoryRepository } from "../../../../../lib/storage/decisionMemoryRepository";
 
 export const runtime = "edge";
 
@@ -22,16 +21,33 @@ interface SlackActionPayload {
 
 /* Slack posts interactive actions as `application/x-www-form-urlencoded` with the
    JSON under a `payload` field; the JSON shape is kept for direct callers. Both are
-   parsed from the text the signature was checked against, not from a second read. */
+   parsed from the text the signature was checked against, not from a second read.
+   JSON that does not parse is a bad payload like any other: null, so the caller's 400. */
+const parseJson = (text: string): unknown => {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return null;
+  }
+};
+
+/* The shape the handler reads before anything else: an object with a non-empty actions list. */
+const isSlackActionPayload = (value: unknown): value is SlackActionPayload =>
+  typeof value === "object"
+  && value !== null
+  && "actions" in value
+  && Array.isArray(value.actions)
+  && value.actions.length > 0;
+
 const parseSlackActionPayload = (rawBody: string, contentType: string): SlackActionPayload | null => {
+  let parsed: unknown = null;
   if (contentType.includes("application/x-www-form-urlencoded")) {
     const rawPayload = new URLSearchParams(rawBody).get("payload");
-    return rawPayload ? JSON.parse(rawPayload) : null;
+    parsed = rawPayload ? parseJson(rawPayload) : null;
+  } else if (contentType.includes("application/json")) {
+    parsed = parseJson(rawBody);
   }
-  if (contentType.includes("application/json")) {
-    return JSON.parse(rawBody);
-  }
-  return null;
+  return isSlackActionPayload(parsed) ? parsed : null;
 };
 
 /* Slack response URLs live at https://hooks.slack.com/actions/… and nowhere else. The
@@ -73,7 +89,7 @@ export async function POST(request: NextRequest) {
     const contentType = request.headers.get("content-type") || "";
     const payload = parseSlackActionPayload(rawBody, contentType);
 
-    if (!payload || !payload.actions || payload.actions.length === 0) {
+    if (!payload) {
       return NextResponse.json({ ok: false, error: "invalid_payload" }, { status: 400 });
     }
 
@@ -81,14 +97,8 @@ export async function POST(request: NextRequest) {
     const actionId = action.action_id;
     const decisionId = action.value;
 
-    // Handle decision audit actions
+    // Handle decision audit actions. These confirm in-channel only; nothing is stored.
     if (actionId === "acknowledge_decision" || actionId === "revisit_decision" || actionId === "archive_decision") {
-      if (decisionId) {
-        const repo = getDecisionMemoryRepository();
-        const clientId = payload.user?.id || "slack_user";
-        await repo.list({ clientId, limit: 50 }).catch(() => ({ entries: [], nextCursor: null }));
-      }
-
       // If Slack provided response_url, send an ephemeral in-channel confirmation
       const responseUrl = payload.response_url ? slackResponseUrl(payload.response_url) : null;
       if (responseUrl) {

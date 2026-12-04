@@ -1,3 +1,4 @@
+import { clsx } from "clsx";
 import type { HTMLAttributes, ReactNode } from "react";
 import type { RegimeKey } from "../../../lib/types";
 import { ConditionIcon } from "./conceptIcons";
@@ -23,7 +24,6 @@ const toneClassNames: Record<TagTone, string> = {
   slate: "weather-tag-slate",
 };
 
-const joinClasses = (...values: Array<string | undefined>) => values.filter(Boolean).join(" ");
 
 export function Tag({ children, className, tone = "slate", regime, ...props }: TagProps) {
   if (regime) {
@@ -31,7 +31,7 @@ export function Tag({ children, className, tone = "slate", regime, ...props }: T
       <span
         {...props}
         data-regime={regime}
-        className={joinClasses("weather-tag weather-tag-regime type-stamp gap-1", className)}
+        className={clsx("weather-tag weather-tag-regime type-stamp gap-1", className)}
       >
         <ConditionIcon regime={regime} />
         {children}
@@ -39,7 +39,7 @@ export function Tag({ children, className, tone = "slate", regime, ...props }: T
     );
   }
   return (
-    <span {...props} className={joinClasses("weather-tag", toneClassNames[tone], className)}>
+    <span {...props} className={clsx("weather-tag", toneClassNames[tone], className)}>
       {children}
     </span>
   );

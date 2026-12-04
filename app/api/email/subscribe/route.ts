@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { subscribeAndSendVerification } from "../../../../lib/email/subscriptionFlow";
 import { RateLimitedError, rateLimitedResponse } from "../../../../lib/runtime/rateLimit";
+import { readJsonObject } from "../../../../lib/api/jsonBody";
+import { InvalidEmailError } from "../../../../lib/email/subscriberStore";
 import { parsePlanLines } from "../../../../lib/alert/planLines";
 import { isRunwayBand } from "../../../../lib/report/operatorRunway";
 import { isOperatorStage } from "../../../../lib/report/operatorStage";
@@ -9,7 +11,7 @@ export const runtime = "edge";
 
 export async function POST(request: Request) {
   try {
-    const body = await request.json().catch(() => ({}));
+    const body = await readJsonObject(request);
     const email = typeof body.email === "string" ? body.email.trim() : "";
 
     if (!email || !email.includes("@")) {
@@ -48,6 +50,9 @@ export async function POST(request: Request) {
   } catch (error) {
     if (error instanceof RateLimitedError) {
       return rateLimitedResponse(error.retryAfterSeconds);
+    }
+    if (error instanceof InvalidEmailError) {
+      return NextResponse.json({ ok: false, error: "Valid email required." }, { status: 400 });
     }
     return NextResponse.json({
       ok: false,

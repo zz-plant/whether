@@ -9,6 +9,8 @@
  * next send does not count it. One poster for both, so a fix to one reaches the
  * other.
  */
+import { releaseBody } from "../marketData/upstream";
+import { readSetting } from "../runtime/settings";
 import { withDeadline } from "../withDeadline";
 import { fanOut, type DeliveryOutcome, type SentMarkers } from "./fanOut";
 import type { WebhookStore } from "./webhookStore";
@@ -43,7 +45,8 @@ export const createWebhookChannel = <Message>(spec: WebhookChannelSpec) => {
   /** Every webhook a post goes to: the operator's own, plus every channel that subscribed through the form. */
   const listTargets = async (): Promise<string[]> => {
     const urls = new Set<string>();
-    const envUrl = spec.envUrlVar ? process.env[spec.envUrlVar]?.trim() : undefined;
+    /* The Worker binding first, then the environment, like every other setting. */
+    const envUrl = spec.envUrlVar ? readSetting(spec.envUrlVar) : null;
     if (envUrl && spec.isWebhookUrl(envUrl)) urls.add(envUrl);
     try {
       for (const url of await spec.getStore().listActiveWebhooks()) {
@@ -70,6 +73,9 @@ export const createWebhookChannel = <Message>(spec: WebhookChannelSpec) => {
         timeoutMs,
         `${spec.name}-post`,
       );
+      /* Only the status is read. The fan-out runs posts side by side, and an unread body
+         holds one of a Worker's six connections until the runtime cancels it. */
+      await releaseBody(response);
       if (response.ok) return "sent";
       return GONE_STATUSES.has(response.status) ? "gone" : "failed";
     } catch {

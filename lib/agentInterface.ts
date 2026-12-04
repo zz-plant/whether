@@ -6,6 +6,7 @@ import { assessPublishReadiness } from "./report/briefPublishGuard";
 import type { PostureStateContract } from "./report/postureStateContract";
 import { buildPostureState } from "./report/postureStateSource";
 import type { ReportData, ReportDataFallback } from "./report/reportData";
+import { fetchWithTimeout } from "./fetchWithTimeout";
 import { buildSummaryHash } from "./summary/summaryHash";
 import { buildMonthlySummary } from "./summary/monthlySummary";
 import { buildQuarterlySummary, getQuarterLabel } from "./summary/quarterlySummary";
@@ -226,6 +227,9 @@ interface PullRecentSiteInfoOptions {
   fetchImpl?: typeof fetch;
 }
 
+/** The site's own /api/agent answers in well under this; a cold start fits with room. */
+const PULL_SITE_INFO_TIMEOUT_MS = 15_000;
+
 export const pullRecentSiteInfo = async ({
   cadence = "weekly",
   siteBaseUrl,
@@ -235,12 +239,14 @@ export const pullRecentSiteInfo = async ({
   const endpoint = new URL("/api/agent", baseUrl);
   endpoint.searchParams.set("cadence", cadence);
 
-  const response = await fetchImpl(endpoint.toString(), {
+  /* Bounded: this runs inside a local agent's tool call, which waits on it with no deadline
+     of its own, so a site that never answers would hang the agent. */
+  const response = await fetchWithTimeout(fetchImpl, endpoint.toString(), {
     headers: {
       accept: "application/json",
     },
     cache: "no-store",
-  });
+  }, PULL_SITE_INFO_TIMEOUT_MS);
 
   if (!response.ok) {
     throw new Error(

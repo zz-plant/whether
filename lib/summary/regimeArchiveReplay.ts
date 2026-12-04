@@ -15,6 +15,7 @@ import { buildQuarterlySummary } from "./quarterlySummary";
 import { buildWeeklySummary, type WeeklySummary } from "./weeklySummary";
 import { buildYearlySummary } from "./yearlySummary";
 import { resolveHistoricalDate } from "../timeMachine/timeMachine";
+import { getIsoWeekInfo } from "../isoWeek";
 import type { TreasuryData } from "../types";
 import {
   buildArchiveProvenance,
@@ -56,17 +57,6 @@ export type WeeklySummaryArchiveEntry = {
   record_date: string;
   summary: WeeklySummary;
 } & EngineStamp;
-
-const getIsoWeekInfo = (date: Date) => {
-  const target = new Date(
-    Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate())
-  );
-  const day = target.getUTCDay() || 7;
-  target.setUTCDate(target.getUTCDate() + 4 - day);
-  const yearStart = new Date(Date.UTC(target.getUTCFullYear(), 0, 1));
-  const week = Math.ceil(((target.getTime() - yearStart.getTime()) / 86400000 + 1) / 7);
-  return { year: target.getUTCFullYear(), week };
-};
 
 const toIsoDate = (date: Date) => date.toISOString().slice(0, 10);
 

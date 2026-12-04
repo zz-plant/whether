@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { readJsonObject } from "../../../../lib/api/jsonBody";
 import { isRetiredTeamsConnectorUrl, isTeamsWebhookUrl, teamsAlertMessage } from "../../../../lib/teams/teamsCard";
 import { getTeamsWebhookStore } from "../../../../lib/teams/teamsWebhookStore";
 import { RateLimitedError, rateLimitedResponse } from "../../../../lib/runtime/rateLimit";
@@ -19,7 +20,7 @@ const RETIRED_CONNECTOR_ERROR =
 
 export async function POST(request: Request) {
   try {
-    const body = await request.json().catch(() => ({}));
+    const body = await readJsonObject(request);
     const webhookUrl = typeof body.webhookUrl === "string" ? body.webhookUrl.trim() : "";
     const channelName = typeof body.channelName === "string" ? body.channelName.trim() : undefined;
 

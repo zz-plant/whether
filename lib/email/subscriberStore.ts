@@ -450,6 +450,14 @@ const normalizeEmail = (raw: string): string | null => {
   return trimmed;
 };
 
+/** An address that does not normalize: the caller's input, so the routes answer it with a 400. */
+export class InvalidEmailError extends Error {
+  constructor() {
+    super("Invalid email address");
+    this.name = "InvalidEmailError";
+  }
+}
+
 class KvSubscriberStore implements SubscriberStore {
   private readonly fallback = new InMemorySubscriberStore();
 
@@ -458,7 +466,7 @@ class KvSubscriberStore implements SubscriberStore {
   async subscribe(email: string, options?: SubscribeOptions): Promise<Subscriber> {
     const normalized = normalizeEmail(email);
     if (!normalized) {
-      throw new Error("Invalid email address");
+      throw new InvalidEmailError();
     }
 
     const existing = await this.getSubscriberByEmail(normalized);
@@ -503,10 +511,9 @@ class KvSubscriberStore implements SubscriberStore {
     const email = await this.kv.get(TOKEN_PREFIX + token);
     if (!email) return false;
 
-    const raw = await this.kv.get(SUB_PREFIX + email);
-    if (!raw) return false;
-
-    const stored = hydrateSubscriber(JSON.parse(raw));
+    /* A record that does not parse reads as none, like one that fails hydration: a
+       truncated value must not turn an unsubscribe into a 500. */
+    const stored = parseStoredJson(await this.kv.get(SUB_PREFIX + email), hydrateSubscriber);
     if (!stored) return false;
     // Leaving also drops anything waiting on the inbox, so no older link can undo it.
     const sub: Subscriber = { ...withoutPending(stored), active: false };
@@ -604,7 +611,7 @@ class KvSubscriberStore implements SubscriberStore {
 
     const raw = await this.kv.get(SUB_PREFIX + normalized);
     if (raw) {
-      const sub = hydrateSubscriber(JSON.parse(raw));
+      const sub = parseStoredJson(raw, hydrateSubscriber);
       // A record with no email or token is unusable; fall through to the in-memory copy
       // rather than reindexing junk into the token and active keyspaces.
       if (!sub) return this.fallback.getByEmail(normalized);
@@ -702,7 +709,7 @@ class InMemorySubscriberStore implements SubscriberStore {
 
   async subscribe(email: string, options?: SubscribeOptions): Promise<Subscriber> {
     const normalized = normalizeEmail(email);
-    if (!normalized) throw new Error("Invalid email address");
+    if (!normalized) throw new InvalidEmailError();
 
     const existing = this.byEmail.get(normalized);
     const sub = existing ? applySubscribeRequest(existing, options, new Date()) : newSubscriber(normalized, options, new Date());
