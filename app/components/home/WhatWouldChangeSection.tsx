@@ -184,7 +184,7 @@ export function WhatWouldChangeSection({
      market's units and the record that grades them read as one row (2026-12-02). */
   const proof = (
     <p className="max-w-[52ch] text-fluid-sm text-slate-400">
-      How often these lines held, and every brief behind them:{" "}
+      How often these lines held:{" "}
       <Link href="/history#confidence-record" className="weather-hit text-sky-300 underline decoration-sky-700 underline-offset-4 hover:text-sky-200">
         the calibration study
       </Link>{" "}

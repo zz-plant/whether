@@ -415,7 +415,7 @@ export default function ApiDocsPage() {
               Subscribe by URL in any calendar app for all-day Monday events with each week&apos;s conditions and guidance (last 6 months).
             </Endpoint>
           </div>
-          <div id="embed" className="weather-surface scroll-mt-24 px-4 py-3 space-y-2">
+          <div id="embed" className="weather-surface px-4 py-3 space-y-2">
             <p className="text-fluid-sm font-semibold text-slate-100">Embeddable widget</p>
             <p className="text-xs text-slate-300">
               Self-updating weekly badge for dashboards or wikis. Optional:{" "}

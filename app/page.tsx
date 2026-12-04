@@ -52,6 +52,7 @@ import { AlertSection } from "./components/home/AlertSection";
 import { RecordSection } from "./components/home/RecordSection";
 import Link from "next/link";
 import { ActionLink } from "./components/ui/actionLink";
+import { HomeMoreLinks } from "./components/home/HomeMoreLinks";
 import { SubscribeForm } from "./components/SubscribeForm";
 import { WhatWouldChangeSection } from "./components/home/WhatWouldChangeSection";
 import { buildCountedChartHref } from "../lib/report/ruleChartParams";
@@ -909,21 +910,12 @@ async function PageContent({
                 })}
               >
                 <RunwayFold regime={regime} isHistorical={Boolean(historicalSelection)} />
-                {/* The two pages a reader most often missed sit beside the plan link
-                    (2026-12-04): the runway planner, shown on this page only inside the
-                    fold above, and the answers by decision area, whose only other route
-                    from here was the footer (Guides left the header 2026-11-25). Plain
-                    links, so the plan stays the one button. */}
+                {/* The plan button, then the two pages readers missed (HomeMoreLinks). */}
                 <div className="flex flex-wrap items-center gap-x-5 gap-y-2 [--weather-hit-up:4px]">
                   <ActionLink href={operateHref} variant="primary">
                     {cadenceCall?.planLabel ?? "Build this week’s plan →"}
                   </ActionLink>
-                  {!historicalSelection ? (
-                    <span data-home-more-links className="flex flex-wrap items-center gap-x-4 gap-y-1 text-fluid-sm">
-                      <ActionLink href="/operate/financial" variant="inline">Runway planner</ActionLink>
-                      <ActionLink href="/resources#answers" variant="inline">Answers by decision area</ActionLink>
-                    </span>
-                  ) : null}
+                  {!historicalSelection ? <HomeMoreLinks /> : null}
                 </div>
                 {/* The formats a reader with one of these roles came for, named. They sat
                     behind "Share or embed this" at the foot of the page. After the areas
