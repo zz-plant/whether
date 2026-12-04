@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { loadReportDataSafe } from "../../../../lib/report/reportData";
+import { loadReportRouteContext } from "../../../../lib/api/reportRoute";
 import { CLI_QUERIES, parseCliQuery } from "../../../../lib/cli/queryContracts";
 
 export const runtime = "edge";
@@ -10,8 +10,7 @@ export async function GET(request: NextRequest) {
   const query = parseCliQuery(request, CLI_QUERIES.diagnostics);
   if (query instanceof NextResponse) return query;
 
-  const reportResult = await loadReportDataSafe(query.asOf, { route: "/api/cli/diagnostics" });
-  const reportData = reportResult.ok ? reportResult.data : reportResult.fallback;
+  const { reportData, degraded } = await loadReportRouteContext({ route: "/api/cli/diagnostics", searchParams: query.asOf });
 
   return NextResponse.json({
     version: "v1",
@@ -22,6 +21,6 @@ export async function GET(request: NextRequest) {
       directionLabel: item.directionLabel,
       immediateImplication: item.immediateImplication,
     })),
-    degraded: !reportResult.ok,
+    degraded,
   });
 }

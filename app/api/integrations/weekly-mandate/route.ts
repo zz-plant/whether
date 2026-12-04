@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { loadReportDataSafe } from "../../../../lib/report/reportData";
+import { loadReportRouteContext } from "../../../../lib/api/reportRoute";
 import {
   buildWeeklyMandatePayload,
   integrationTargets,
@@ -25,21 +25,20 @@ export async function GET(request: Request) {
     );
   }
 
-  const reportResult = await loadReportDataSafe(undefined, { route: "/api/integrations/weekly-mandate" });
-  const reportData = reportResult.ok ? reportResult.data : reportResult.fallback;
+  const { reportData, degraded } = await loadReportRouteContext({ route: "/api/integrations/weekly-mandate" });
   const { assessment, treasury } = reportData;
   const postureState = await buildPostureState({
     record: treasury,
     assessment,
     reportDynamics: reportData.reportDynamics,
   });
-  const document = await buildBriefDocumentFromReport(reportData, { degraded: !reportResult.ok, postureState });
+  const document = await buildBriefDocumentFromReport(reportData, { degraded, postureState });
 
   return NextResponse.json({
     target,
     recordDate: treasury.record_date,
     payload: buildWeeklyMandatePayload(target, document, postureState),
     postureState,
-    degraded: !reportResult.ok,
+    degraded,
   });
 }

@@ -9,6 +9,7 @@ import { briefSourceFromSnapshot, buildBriefDocument, buildBriefDocumentFromRepo
 import type { OperatingSnapshot } from "../operatingState/types";
 import { siteUrl } from "../siteUrl";
 import { slackChannel } from "../delivery/slack";
+import type { createWebhookChannel } from "../delivery/webhookChannel";
 import { onceFor, weeklyPeriodKey } from "../delivery/onceFor";
 
 /**
@@ -206,7 +207,7 @@ type WeeklyChatBrief =
  * the Slack post and (since 2026-12-04) the Teams post so both channels say the
  * email's call on the same Monday and refuse the same unpublishable reading.
  */
-export const resolveWeeklyChatBrief = async (options: {
+const resolveWeeklyChatBrief = async (options: {
   snapshot?: OperatingSnapshot;
   now: Date;
   route: string;
@@ -252,7 +253,7 @@ export const resolveWeeklyChatBrief = async (options: {
  * route publish. Shared by Slack and Teams, so "posted", "partial" and
  * "skipped_already_posted" mean the same on both.
  */
-export const summarizeChatDelivery = (
+const summarizeChatDelivery = (
   tally: { sent: number; retired: number; failed: number; skipped: number },
   targetCount: number,
   recordDate: string,
@@ -280,11 +281,13 @@ export const summarizeChatDelivery = (
   };
 };
 
-export const deliverSlackBrief = async (options?: {
+/** What the weekly chat senders take, from the cron step and the manual routes alike. */
+export type WeeklyChatBriefOptions = {
   webhookUrls?: string[];
   fetchImpl?: typeof fetch;
+  /** The brief text already built; omitted, it is built here. */
   payload?: { text: string; recordDate: string };
-  /** Public URL of this week's stored screenshot, omitted, the post is text blocks as before. */
+  /** Public URL of this week's stored screenshot; omitted, the post is text as before. */
   imageUrl?: string;
   /** The operating snapshot the caller just materialized; when present the brief
    *  is built from it instead of a second report read. */
@@ -292,9 +295,28 @@ export const deliverSlackBrief = async (options?: {
   now?: Date;
   /** Post to channels that already had this week's post. The manual route's explicit opt-in; the cron never passes it. */
   force?: boolean;
-}): Promise<SlackDeliveryResult> => {
+};
+
+type ChatBriefChannel<Message> = Pick<ReturnType<typeof createWebhookChannel<Message>>, "listTargets" | "deliver">;
+
+/**
+ * The Monday brief to every webhook on one chat channel. Slack and Teams share
+ * it, so both judge the same reading with the same readiness check
+ * (`resolveWeeklyChatBrief`), post once per webhook per ISO week and report the
+ * same outcomes; only the message shape differs.
+ */
+export const deliverWeeklyChatBrief = async <Message>(
+  spec: {
+    channel: ChatBriefChannel<Message>;
+    route: string;
+    periodPrefix: Parameters<typeof weeklyPeriodKey>[0];
+    label: string;
+    buildMessage: (text: string, recordDate: string, imageUrl: string | undefined) => Message;
+  },
+  options?: WeeklyChatBriefOptions,
+): Promise<SlackDeliveryResult> => {
   const now = options?.now ?? new Date();
-  const urls = options?.webhookUrls ?? (await slackChannel.listTargets());
+  const urls = options?.webhookUrls ?? (await spec.channel.listTargets());
   if (urls.length === 0) {
     /* Nothing configured is a real state, not a failure — but it must never be
        reported as "posted". */
@@ -303,7 +325,7 @@ export const deliverSlackBrief = async (options?: {
 
   let payload = options?.payload;
   if (!payload) {
-    const brief = await resolveWeeklyChatBrief({ snapshot: options?.snapshot, now, route: "slack/deliver-brief" });
+    const brief = await resolveWeeklyChatBrief({ snapshot: options?.snapshot, now, route: spec.route });
     if (!brief.ok) {
       return {
         ok: false,
@@ -318,20 +340,31 @@ export const deliverSlackBrief = async (options?: {
   }
 
   const { text, recordDate } = payload;
-  const blocks = buildSlackBriefBlocks(text, recordDate, { imageUrl: options?.imageUrl });
-  /* The top-level text is the notification-preview fallback. A webhook Slack
-     has revoked (404/410) is retired inside the fan-out, awaited, so the next
-     Monday does not count it as a target. Once per webhook per ISO week, so a
-     manual run after the Monday cron does not post the brief twice, and a run
-     that failed part-way reaches only the channels it missed. */
-  const tally = await slackChannel.deliver(
-    urls,
-    { blocks, text: briefPreviewText(text, recordDate) },
-    {
-      fetchImpl: options?.fetchImpl,
-      once: onceFor(weeklyPeriodKey("weekly-slack", now), { force: options?.force }),
-    },
-  );
+  /* A webhook the channel has revoked (404/410) is retired inside the fan-out,
+     awaited, so the next Monday does not count it as a target. Once per
+     webhook per ISO week, so a manual run after the Monday cron does not post
+     the brief twice, and a run that failed part-way reaches only the channels
+     it missed. */
+  const tally = await spec.channel.deliver(urls, spec.buildMessage(text, recordDate, options?.imageUrl), {
+    fetchImpl: options?.fetchImpl,
+    once: onceFor(weeklyPeriodKey(spec.periodPrefix, now), { force: options?.force }),
+  });
 
-  return summarizeChatDelivery(tally, urls.length, recordDate, "Slack");
+  return summarizeChatDelivery(tally, urls.length, recordDate, spec.label);
 };
+
+/** The Monday brief to Slack, as blocks with the preview text as the notification fallback. */
+export const deliverSlackBrief = (options?: WeeklyChatBriefOptions): Promise<SlackDeliveryResult> =>
+  deliverWeeklyChatBrief(
+    {
+      channel: slackChannel,
+      route: "slack/deliver-brief",
+      periodPrefix: "weekly-slack",
+      label: "Slack",
+      buildMessage: (text, recordDate, imageUrl) => ({
+        blocks: buildSlackBriefBlocks(text, recordDate, { imageUrl }),
+        text: briefPreviewText(text, recordDate),
+      }),
+    },
+    options,
+  );

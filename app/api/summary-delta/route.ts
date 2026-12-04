@@ -1,5 +1,5 @@
 import { buildVersionedApiEnvelope, jsonResponse } from "../../../lib/api/edgeResponse";
-import { loadReportDataSafe } from "../../../lib/report/reportData";
+import { loadReportRouteContext } from "../../../lib/api/reportRoute";
 import { buildMonthlySummary } from "../../../lib/summary/monthlySummary";
 import { buildSummaryDelta } from "../../../lib/summary/summaryDelta";
 import { buildWeeklySummary } from "../../../lib/summary/weeklySummary";
@@ -9,8 +9,7 @@ export const runtime = "edge";
 export const revalidate = 3600;
 
 export async function GET() {
-  const reportResult = await loadReportDataSafe(undefined, { route: "/api/summary-delta" });
-  const reportData = reportResult.ok ? reportResult.data : reportResult.fallback;
+  const { reportData, degraded } = await loadReportRouteContext({ route: "/api/summary-delta" });
   const { assessment, treasuryProvenance, recordDateLabel, treasury } = reportData;
   // The record date, as /api/weekly passes it; this passed the week-ending Friday.
   const weeklySummary = buildWeeklySummary({
@@ -42,7 +41,7 @@ export async function GET() {
       postureState,
       generatedAt: new Date().toISOString(),
       version: "v2",
-      degraded: !reportResult.ok,
+      degraded,
       deprecated: {
         note: "Use postureState.currentState, postureState.lastCommittedChangeEvent, and postureState.whatFlipsNext for canonical posture semantics.",
       },

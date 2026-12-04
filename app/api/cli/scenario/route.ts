@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { DEFAULT_THRESHOLDS, evaluateRegime } from "../../../../lib/regimeEngine";
 import { buildScenarioContract } from "../../../../lib/cli/contracts";
 import { applyScenarioOverridesToTreasury } from "../../../../lib/cli/scenarioInputs";
-import { loadReportDataSafe } from "../../../../lib/report/reportData";
+import { loadReportRouteContext } from "../../../../lib/api/reportRoute";
 import { getRegimeDisplayLabel } from "../../../../lib/regimePresentation";
 import { resolvePublishedConfidence } from "../../../../lib/report/confidence";
 import { CLI_QUERIES, parseCliQuery } from "../../../../lib/cli/queryContracts";
@@ -19,8 +19,7 @@ export async function GET(request: NextRequest) {
   const tightness = query.tightness ?? null;
   const riskAppetite = query["risk-appetite"] ?? null;
 
-  const reportResult = await loadReportDataSafe(undefined, { route: "/api/cli/scenario" });
-  const reportData = reportResult.ok ? reportResult.data : reportResult.fallback;
+  const { reportData } = await loadReportRouteContext({ route: "/api/cli/scenario" });
 
   const beforeLabel = getRegimeDisplayLabel({
     regime: reportData.assessment.regime,

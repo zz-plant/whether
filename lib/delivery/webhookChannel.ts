@@ -99,5 +99,17 @@ export const createWebhookChannel = <Message>(spec: WebhookChannelSpec) => {
       once: options.once ? { markers: options.once, keyOf: (url) => url } : undefined,
     });
 
-  return { listTargets, post, retire, deliver };
+  /**
+   * One message to every current target, for the alert and pulse senders that
+   * have no target list of their own. How many posts landed; 0 with no targets.
+   * Throws as `listTargets` and `deliver` do, so each caller keeps its own guard.
+   */
+  const broadcast = async (message: Message): Promise<number> => {
+    const targets = await listTargets();
+    if (targets.length === 0) return 0;
+    const tally = await deliver(targets, message);
+    return tally.sent;
+  };
+
+  return { listTargets, post, retire, deliver, broadcast };
 };

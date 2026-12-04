@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { buildReportDynamics, loadReportDataSafe } from "../../../../lib/report/reportData";
+import { buildReportDynamics } from "../../../../lib/report/reportData";
+import { loadReportRouteContext } from "../../../../lib/api/reportRoute";
 import { findTimeMachineGovernedAssessment } from "../../../../lib/timeMachine/timeMachineCache";
 import { CLI_QUERIES, parseCliQuery, resolveWeeksWindow } from "../../../../lib/cli/queryContracts";
 import { formatConfidencePlainLabel } from "../../../../lib/report/reportFormatting";
@@ -34,8 +35,8 @@ export async function GET(request: NextRequest) {
     maxWeeks: MAX_WINDOW_WEEKS,
   });
 
-  const reportResult = await loadReportDataSafe(query.asOf, { route: "/api/cli/history" });
-  const { regimeSeries, thresholds } = reportResult.ok ? reportResult.data : reportResult.fallback;
+  const { reportData, degraded } = await loadReportRouteContext({ route: "/api/cli/history", searchParams: query.asOf });
+  const { regimeSeries, thresholds } = reportData;
   const newest = regimeSeries.at(-1);
   const windowStart = newest ? Date.parse(newest.recordDate) - weeksParam.windowWeeks * WEEK_MS : 0;
 
@@ -68,6 +69,6 @@ export async function GET(request: NextRequest) {
     maxWeeks: MAX_WINDOW_WEEKS,
     truncatedToMax: weeksParam.truncatedToMax,
     history,
-    degraded: !reportResult.ok,
+    degraded,
   });
 }

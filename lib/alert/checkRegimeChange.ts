@@ -44,9 +44,7 @@ type CheckRegimeChangeResult = {
  */
 const postSlackAlerts = async (header: string, body: string) => {
   try {
-    const webhooks = await slackChannel.listTargets();
-    if (webhooks.length === 0) return;
-    await slackChannel.deliver(webhooks, { blocks: slackAlertBlocks(header, body) });
+    await slackChannel.broadcast({ blocks: slackAlertBlocks(header, body) });
   } catch (error) {
     console.warn("[slack-alert] delivery failed", error);
   }
@@ -59,9 +57,7 @@ const postSlackAlerts = async (header: string, body: string) => {
  */
 const postTeamsAlerts = async (header: string, body: string) => {
   try {
-    const webhooks = await teamsChannel.listTargets();
-    if (webhooks.length === 0) return;
-    await teamsChannel.deliver(webhooks, teamsAlertMessage(header, body));
+    await teamsChannel.broadcast(teamsAlertMessage(header, body));
   } catch (error) {
     console.warn("[teams-alert] delivery failed", error);
   }

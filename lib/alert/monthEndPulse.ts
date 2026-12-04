@@ -136,10 +136,7 @@ type MonthEndPulseResult = {
  */
 const postSlackPulse = async (headline: string, block: string): Promise<number> => {
   try {
-    const targets = await slackChannel.listTargets();
-    if (targets.length === 0) return 0;
-    const tally = await slackChannel.deliver(targets, { blocks: slackAlertBlocks(headline, block) });
-    return tally.sent;
+    return await slackChannel.broadcast({ blocks: slackAlertBlocks(headline, block) });
   } catch {
     return 0;
   }
@@ -148,10 +145,7 @@ const postSlackPulse = async (headline: string, block: string): Promise<number> 
 /** The same block to every Teams channel that subscribed, as an Adaptive Card, never throwing. */
 const postTeamsPulse = async (headline: string, block: string): Promise<number> => {
   try {
-    const targets = await teamsChannel.listTargets();
-    if (targets.length === 0) return 0;
-    const tally = await teamsChannel.deliver(targets, teamsAlertMessage(headline, block));
-    return tally.sent;
+    return await teamsChannel.broadcast(teamsAlertMessage(headline, block));
   } catch {
     return 0;
   }
