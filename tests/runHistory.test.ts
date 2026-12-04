@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, it } from "bun:test";
 import {
   buildCronStepQuery,
+  cronStepLabel,
   loadCronRunHistory,
   resetRunHistoryCacheForTests,
   summarizeCronSteps,
@@ -192,5 +194,18 @@ describe("summarizeCronSteps day strip", () => {
     assert.equal(days.slice(0, 28).every((day) => day.runs === 0), true);
     // Outside the window: counted in the totals, drawn on no day.
     assert.equal(history.steps[0]?.runs, 4);
+  });
+});
+
+/* The trust page names each cron step by this label, and an unlabelled step fell back to
+   its raw key: four steps added after the table read as "teams/deliver-brief" and the like. */
+describe("cronStepLabel", () => {
+  it("names every step the daily cron runs", () => {
+    const source = readFileSync("worker/index.ts", "utf8");
+    const steps = [...source.matchAll(/await step\("([^"]+)"/g)].map((match) => match[1] ?? "");
+    assert.ok(steps.length > 10, "the cron's steps were found");
+    for (const step of steps) {
+      assert.notEqual(cronStepLabel(step), step, `${step} has a label`);
+    }
   });
 });
