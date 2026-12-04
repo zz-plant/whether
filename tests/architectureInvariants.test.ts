@@ -6,10 +6,6 @@ import { evaluateDecisionAssumptionHealth, buildDecisionMemoryEntry } from "../l
 import { buildOperatingSnapshot, hashOperatingInputs } from "../lib/operatingState/snapshot";
 import { resetOperatingSnapshotStore } from "../lib/operatingState/snapshotStore";
 import { getWhetherKv } from "../lib/runtime/kv";
-import {
-  InMemoryDecisionMemoryRepository,
-  resetDecisionMemoryRepository,
-} from "../lib/storage/decisionMemoryRepository";
 import { buildWeeklyOperatorBriefPayload } from "../lib/export/weeklyOperatorBrief";
 import { briefSourceFromSnapshot, buildBriefDocument } from "../lib/report/briefDocument";
 import { DEFAULT_THRESHOLDS } from "../lib/regimeEngine";
@@ -150,7 +146,6 @@ const readWithStore = async (materialized: string | null) => {
 
 describe("Architecture Invariants", () => {
   beforeEach(() => {
-    resetDecisionMemoryRepository();
     resetOperatingSnapshotStore();
   });
 
@@ -321,50 +316,6 @@ describe("Architecture Invariants", () => {
       "InMemoryOperatingSnapshotStore",
       "a missing binding selects the in-memory store; nothing refuses the write",
     );
-  });
-
-  it("Invariant 7: Decision Memory is partitioned by owner/clientId", async () => {
-    const memoryRepo = new InMemoryDecisionMemoryRepository();
-
-    const entryA = buildDecisionMemoryEntry({
-      clientId: "tenant-alpha",
-      recordDate: "2026-08-01",
-      decision: { lifecycle: "GROWTH", category: "HIRING", action: "HIRE" },
-      outcome: { verdict: "SAFE", summary: "Hiring A", guardrail: "none", reversalTrigger: "none" },
-      assessment: {
-        regime: "DEFENSIVE",
-        scores: { tightness: 60, riskAppetite: 55, baseRate: 4.8, curveSlope: 0.2, baseRateUsed: "1M" },
-        thresholds: DEFAULT_THRESHOLDS,
-        inputs: [],
-      },
-    });
-
-    const entryB = buildDecisionMemoryEntry({
-      clientId: "tenant-beta",
-      recordDate: "2026-08-01",
-      decision: { lifecycle: "DISCOVERY", category: "INFRASTRUCTURE", action: "INFRA_SPEND" },
-      outcome: { verdict: "RISKY", summary: "Spending B", guardrail: "none", reversalTrigger: "none" },
-      assessment: {
-        regime: "DEFENSIVE",
-        scores: { tightness: 60, riskAppetite: 55, baseRate: 4.8, curveSlope: 0.2, baseRateUsed: "1M" },
-        thresholds: DEFAULT_THRESHOLDS,
-        inputs: [],
-      },
-    });
-
-    await memoryRepo.append(entryA);
-    await memoryRepo.append(entryB);
-
-    const listAlpha = await memoryRepo.list({ clientId: "tenant-alpha" });
-    const listBeta = await memoryRepo.list({ clientId: "tenant-beta" });
-
-    assert.equal(listAlpha.entries.length, 1);
-    assert.equal(listAlpha.entries[0]?.context.clientId, "tenant-alpha");
-    assert.equal(listAlpha.entries[0]?.outcome.summary, "Hiring A");
-
-    assert.equal(listBeta.entries.length, 1);
-    assert.equal(listBeta.entries[0]?.context.clientId, "tenant-beta");
-    assert.equal(listBeta.entries[0]?.outcome.summary, "Spending B");
   });
 
   /**

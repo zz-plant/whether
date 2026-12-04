@@ -450,6 +450,14 @@ const normalizeEmail = (raw: string): string | null => {
   return trimmed;
 };
 
+/** An address that does not normalize: the caller's input, so the routes answer it with a 400. */
+export class InvalidEmailError extends Error {
+  constructor() {
+    super("Invalid email address");
+    this.name = "InvalidEmailError";
+  }
+}
+
 class KvSubscriberStore implements SubscriberStore {
   private readonly fallback = new InMemorySubscriberStore();
 
@@ -458,7 +466,7 @@ class KvSubscriberStore implements SubscriberStore {
   async subscribe(email: string, options?: SubscribeOptions): Promise<Subscriber> {
     const normalized = normalizeEmail(email);
     if (!normalized) {
-      throw new Error("Invalid email address");
+      throw new InvalidEmailError();
     }
 
     const existing = await this.getSubscriberByEmail(normalized);
@@ -702,7 +710,7 @@ class InMemorySubscriberStore implements SubscriberStore {
 
   async subscribe(email: string, options?: SubscribeOptions): Promise<Subscriber> {
     const normalized = normalizeEmail(email);
-    if (!normalized) throw new Error("Invalid email address");
+    if (!normalized) throw new InvalidEmailError();
 
     const existing = this.byEmail.get(normalized);
     const sub = existing ? applySubscribeRequest(existing, options, new Date()) : newSubscriber(normalized, options, new Date());

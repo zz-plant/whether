@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { beforeEach, describe, it } from "bun:test";
+import { afterEach, beforeEach, describe, it } from "bun:test";
+import { NextRequest } from "next/server";
 import { GET } from "../app/api/decision-events/route";
 import { buildRegimeDecisionEvent, getDecisionEventStore, resetDecisionEventStore } from "../lib/events/decisionEventStore";
 import { DEFAULT_THRESHOLDS } from "../lib/regimeEngine";
@@ -16,9 +17,23 @@ const committedDefensiveEvent = () =>
     transitionReason: "Tightness crossed above 70. Transition committed.",
   });
 
+const SECRET = "test-cron-secret";
+
+const get = (query: string, token: string | null = SECRET) =>
+  GET(
+    new NextRequest(`http://localhost/api/decision-events${query}`, {
+      headers: token === null ? {} : { authorization: `Bearer ${token}` },
+    }),
+  );
+
 describe("/api/decision-events", () => {
   beforeEach(() => {
     resetDecisionEventStore();
+    Object.assign(globalThis, { WHETHER_CRON_SECRET: SECRET });
+  });
+
+  afterEach(() => {
+    Reflect.deleteProperty(globalThis, "WHETHER_CRON_SECRET");
   });
 
   it("returns paginated events with cursor metadata", async () => {
@@ -39,8 +54,7 @@ describe("/api/decision-events", () => {
       }),
     );
 
-    const request = { nextUrl: new URL("http://localhost/api/decision-events?limit=1") };
-    const response = await GET(request as never);
+    const response = await get("?limit=1");
     assert.equal(response.status, 200);
 
     const body = (await response.json()) as {
@@ -61,8 +75,7 @@ describe("/api/decision-events", () => {
       committedDefensiveEvent(),
     );
 
-    const request = { nextUrl: new URL("http://localhost/api/decision-events?replay=1&initialState=EXPANSION") };
-    const response = await GET(request as never);
+    const response = await get("?replay=1&initialState=EXPANSION");
     assert.equal(response.status, 200);
     const body = (await response.json()) as {
       replay?: { initialState: string; finalState: string; eventCount: number };
@@ -71,5 +84,32 @@ describe("/api/decision-events", () => {
     assert.equal(body.replay?.initialState, "EXPANSION");
     assert.equal(body.replay?.finalState, "DEFENSIVE");
     assert.equal(body.replay?.eventCount, 1);
+  });
+
+  /* The route read `process.env` alone for its secret, where a Workers binding is not, and
+     let every request through whenever it found none there. */
+  it("refuses a request without the secret, and every request when none is configured", async () => {
+    assert.equal((await get("", null)).status, 401);
+    assert.equal((await get("", "wrong")).status, 401);
+    Reflect.deleteProperty(globalThis, "WHETHER_CRON_SECRET");
+    assert.equal((await get("")).status, 503);
+  });
+
+  it("reads a cursor that does not parse as the start, as the store does", async () => {
+    getDecisionEventStore().append(committedDefensiveEvent());
+
+    const body: { pagination: { nextCursor: string | null } } = await (await get("?cursor=abc")).json();
+
+    assert.equal(body.pagination.nextCursor, "0");
+  });
+
+  it("answers a replay that does not start from the given state with a 400", async () => {
+    getDecisionEventStore().append(committedDefensiveEvent());
+
+    const response = await get("?replay=1&initialState=SCARCITY");
+
+    assert.equal(response.status, 400);
+    const body: { error: string } = await response.json();
+    assert.match(body.error, /Replay divergence/);
   });
 });
