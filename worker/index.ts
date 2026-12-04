@@ -11,6 +11,7 @@ import { installAssetFetcher } from "../lib/runtime/staticAssets";
 import { withDeadline } from "../lib/withDeadline";
 import { sendWeeklyBrief } from "../lib/email/sendWeeklyBrief";
 import { deliverSlackBrief } from "../lib/slack/deliverSlackBrief";
+import { deliverTeamsBrief } from "../lib/teams/deliverTeamsBrief";
 import { captureAndStoreBriefScreenshot } from "../lib/export/briefScreenshot";
 import { checkRegimeChange } from "../lib/alert/checkRegimeChange";
 import { runScheduledAlertDelivery } from "../lib/alert/alertDelivery";
@@ -170,8 +171,8 @@ export default {
     if (!isDailyIngestion && snapshot && weeklyCall) {
       await step("email/send-weekly", () => sendWeeklyBrief({ snapshot, weeklyCall }));
 
-      /* The weekly call as rendered, for the Slack post's image block. Unconfigured is a
-         skip and a failure is logged; either way the post below still goes out as text. */
+      /* The weekly call as rendered, for the Slack and Teams posts' image. Unconfigured is a
+         skip and a failure is logged; either way the posts below still go out as text. */
       let briefImageUrl: string | undefined;
       await step("artifact/brief-screenshot", async () => {
         const result = await captureAndStoreBriefScreenshot({ recordDate: snapshot.recordDate });
@@ -180,6 +181,11 @@ export default {
       });
       await step("slack/deliver-brief", () =>
         deliverSlackBrief({ snapshot, imageUrl: briefImageUrl }),
+      );
+      /* Teams channels get the same brief as an Adaptive Card, in a step of its own so a
+         slow Teams edge cannot cost the Slack post its deadline (lib/teams/deliverTeamsBrief.ts). */
+      await step("teams/deliver-brief", () =>
+        deliverTeamsBrief({ snapshot, imageUrl: briefImageUrl }),
       );
     }
 

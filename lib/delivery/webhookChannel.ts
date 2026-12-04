@@ -1,0 +1,97 @@
+/**
+ * A chat channel that posts JSON to webhooks: who gets a post, how one is sent,
+ * and what happens to a webhook the channel has deleted.
+ *
+ * This was the Slack channel alone (`lib/delivery/slack.ts`, which keeps its
+ * history). Microsoft Teams posts the same way — a JSON body to a URL a channel
+ * pasted into the form — and needs the same three guards: a bounded post, the
+ * one tally (`./fanOut.ts`), and a webhook that answers 404/410 retired so the
+ * next send does not count it. One poster for both, so a fix to one reaches the
+ * other.
+ */
+import { withDeadline } from "../withDeadline";
+import { fanOut, type DeliveryOutcome, type SentMarkers } from "./fanOut";
+import type { WebhookStore } from "./webhookStore";
+
+/**
+ * How long one webhook post may take. Slack and Teams answer in well under a
+ * second; a post still open after this is an edge that will not answer, and
+ * every chat send runs inside a cron step whose whole budget is 60s.
+ */
+const WEBHOOK_POST_TIMEOUT_MS = 10_000;
+
+/** What Slack and Teams answer for a webhook that has been revoked or deleted. */
+const GONE_STATUSES = new Set([404, 410]);
+
+type WebhookPostOptions = {
+  fetchImpl?: typeof fetch;
+  timeoutMs?: number;
+};
+
+type WebhookChannelSpec = {
+  /** Names the channel in logs and in the deadline label. */
+  name: string;
+  /** Only URLs this passes are posted to. */
+  isWebhookUrl: (url: string) => boolean;
+  /** The channels that subscribed through the form. */
+  getStore: () => WebhookStore;
+  /** The operator's own webhook, read from the environment on each send, when the channel has one. */
+  envUrlVar?: string;
+};
+
+export const createWebhookChannel = <Message>(spec: WebhookChannelSpec) => {
+  /** Every webhook a post goes to: the operator's own, plus every channel that subscribed through the form. */
+  const listTargets = async (): Promise<string[]> => {
+    const urls = new Set<string>();
+    const envUrl = spec.envUrlVar ? process.env[spec.envUrlVar]?.trim() : undefined;
+    if (envUrl && spec.isWebhookUrl(envUrl)) urls.add(envUrl);
+    try {
+      for (const url of await spec.getStore().listActiveWebhooks()) {
+        if (spec.isWebhookUrl(url)) urls.add(url);
+      }
+    } catch (error) {
+      console.warn(`[${spec.name}] failed to load stored webhooks`, error);
+    }
+    return [...urls];
+  };
+
+  /** One post to one webhook, bounded. Never throws. */
+  const post = async (url: string, message: Message, options: WebhookPostOptions = {}): Promise<DeliveryOutcome> => {
+    const doFetch = options.fetchImpl ?? globalThis.fetch;
+    const timeoutMs = options.timeoutMs ?? WEBHOOK_POST_TIMEOUT_MS;
+    try {
+      const response = await withDeadline(
+        doFetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(message),
+          signal: AbortSignal.timeout(timeoutMs),
+        }),
+        timeoutMs,
+        `${spec.name}-post`,
+      );
+      if (response.ok) return "sent";
+      return GONE_STATUSES.has(response.status) ? "gone" : "failed";
+    } catch {
+      return "failed";
+    }
+  };
+
+  /** Stops counting a deleted webhook as a target. Awaited by the fan-out, never thrown. */
+  const retire = async (url: string): Promise<void> => {
+    await spec.getStore().deactivateByUrl(url).catch(() => undefined);
+  };
+
+  /** One message to every target, retiring the ones the channel says are gone. */
+  const deliver = (
+    targets: readonly string[],
+    message: Message,
+    options: WebhookPostOptions & { once?: SentMarkers } = {},
+  ) =>
+    fanOut(targets, (url) => post(url, message, options), {
+      retire,
+      once: options.once ? { markers: options.once, keyOf: (url) => url } : undefined,
+    });
+
+  return { listTargets, post, retire, deliver };
+};

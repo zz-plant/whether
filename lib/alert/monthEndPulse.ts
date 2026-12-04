@@ -31,6 +31,8 @@ import { getSubscriberStore } from "../email/subscriberStore";
 import { createCloudflareEmailAdapter, emailDeliveryOutcome, recordRefusedRecipient } from "../email/emailDelivery";
 import { escapeHtml, renderEmailShell, subscriberFooterText, unsubscribeHeaders } from "../email/emailShell";
 import { slackAlertBlocks, slackChannel } from "../delivery/slack";
+import { teamsChannel } from "../delivery/teams";
+import { teamsAlertMessage } from "../teams/teamsCard";
 import { fanOut } from "../delivery/fanOut";
 import { resolveOperatingSnapshot } from "../operatingState/resolveSnapshot";
 import { getRegimePublicLabel } from "../regimePresentation";
@@ -122,6 +124,7 @@ type MonthEndPulseResult = {
   changed?: boolean;
   sentEmail?: number;
   postedSlack?: number;
+  postedTeams?: number;
   headline?: string;
 };
 
@@ -136,6 +139,18 @@ const postSlackPulse = async (headline: string, block: string): Promise<number> 
     const targets = await slackChannel.listTargets();
     if (targets.length === 0) return 0;
     const tally = await slackChannel.deliver(targets, { blocks: slackAlertBlocks(headline, block) });
+    return tally.sent;
+  } catch {
+    return 0;
+  }
+};
+
+/** The same block to every Teams channel that subscribed, as an Adaptive Card, never throwing. */
+const postTeamsPulse = async (headline: string, block: string): Promise<number> => {
+  try {
+    const targets = await teamsChannel.listTargets();
+    if (targets.length === 0) return 0;
+    const tally = await teamsChannel.deliver(targets, teamsAlertMessage(headline, block));
     return tally.sent;
   } catch {
     return 0;
@@ -227,6 +242,7 @@ export const runMonthEndPulse = async (options?: {
   const block = buildBlock(snapshot, weeklyCall);
   const sentEmail = await sendEmailPulse(verdict.headline, block, options?.baseUrl);
   const postedSlack = await postSlackPulse(verdict.headline, block);
+  const postedTeams = await postTeamsPulse(verdict.headline, block);
   await kv.put(LAST_PULSED_KEY, verdict.monthKey).catch(() => undefined);
 
   return {
@@ -236,5 +252,6 @@ export const runMonthEndPulse = async (options?: {
     headline: verdict.headline,
     sentEmail,
     postedSlack,
+    postedTeams,
   };
 };
