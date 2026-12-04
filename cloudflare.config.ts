@@ -56,13 +56,14 @@ const buildWorker = (shape: Shape): WorkerConfig => {
     placement: { mode: "smart" },
     // Invocation logs unsampled while we tune cost. Traces (open beta) give spans for every
     // handler invocation, external fetch and KV/DO operation: the evidence the read-deadline
-    // and zero-writes invariants lacked in the 2026-08-30 to 2026-09-02 incidents. Spans move to
-    // unified volume pricing on December 1, 2026; the sampling rate is the cost knob. Server
+    // and zero-writes invariants lacked in the 2026-08-30 to 2026-09-02 incidents. Spans moved to
+    // unified volume pricing on December 1, 2026; the sampling rate is the cost knob, and traces
+    // sample 10% of invocations (cut from 100% on 2026-12-04). Server
     // source maps come from vite.config.ts and `cf deploy` uploads what the build emits.
     observability: {
       enabled: true,
       headSamplingRate: 1,
-      traces: { enabled: true, headSamplingRate: 1 },
+      traces: { enabled: true, headSamplingRate: 0.1 },
     },
     assets: { notFoundHandling: "none" },
     // Daily 02:00 UTC ingest, and the weekly send at 14:00 UTC Monday. Weekdays are written as
