@@ -20,6 +20,7 @@
 
 import { formatDateUTC } from "../formatters";
 import type { ProfileRunway } from "../operatorProfile";
+import { readCookieValue } from "./cookieValue";
 
 export type RunwayBand = "critical" | "tight" | "balanced" | "abundant";
 
@@ -156,19 +157,6 @@ export type RunwayBandAge = { chosen: RunwayBand; setOn: string; band: RunwayBan
 /** One sentence for the reader, so a band they did not pick never reads as one they did. */
 export const describeRunwayBandAge = ({ chosen, setOn, band }: RunwayBandAge): string =>
   `Your runway was ${runwayBandPhrase(chosen)} on ${formatDateUTC(setOn)}, so this now assumes ${runwayBandPhrase(band)}.`;
-
-const readCookieValue = (cookieHeader: string, name: string): string | null => {
-  for (const part of cookieHeader.split(";")) {
-    const [rawKey, ...rest] = part.split("=");
-    if (rawKey?.trim() !== name) continue;
-    try {
-      return decodeURIComponent(rest.join("=").trim());
-    } catch {
-      return null;
-    }
-  }
-  return null;
-};
 
 const SET_ON_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 

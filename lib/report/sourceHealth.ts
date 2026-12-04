@@ -139,6 +139,8 @@ export const listCachedLiveMacroSeries = (
   return macroSeries.filter((series) => fetchBacked.has(series.id) && !series.isLive).map((series) => series.label);
 };
 
+/* Weekdays and midnights in UTC, as on Workers: local-time methods made a
+   source's freshness depend on the timezone of the machine running it. */
 const getBusinessDayElapsedHours = (timestamp: string, now: Date): number => {
   const then = Date.parse(timestamp);
   if (Number.isNaN(then)) return Infinity;
@@ -147,15 +149,15 @@ const getBusinessDayElapsedHours = (timestamp: string, now: Date): number => {
   const cursor = new Date(then);
 
   while (cursor < now) {
-    const dayOfWeek = cursor.getDay();
+    const dayOfWeek = cursor.getUTCDay();
     if (dayOfWeek >= 1 && dayOfWeek <= 5) {
       const endOfDay = new Date(cursor);
-      endOfDay.setHours(23, 59, 59, 999);
+      endOfDay.setUTCHours(23, 59, 59, 999);
       const sliceEnd = endOfDay < now ? endOfDay : now;
       elapsed += (sliceEnd.getTime() - cursor.getTime()) / 3_600_000;
     }
-    cursor.setDate(cursor.getDate() + 1);
-    cursor.setHours(0, 0, 0, 0);
+    cursor.setUTCDate(cursor.getUTCDate() + 1);
+    cursor.setUTCHours(0, 0, 0, 0);
   }
 
   return elapsed;

@@ -15,6 +15,7 @@
 import type { LifecycleStage } from "../decisionShield";
 import type { StartupVariantMode } from "./boundedDecisionRules";
 import type { PlannerStage } from "./runwayPlanner";
+import { readCookieValue } from "./cookieValue";
 
 export type OperatorStage = Extract<StartupVariantMode, "seed" | "series-a" | "series-b" | "bootstrapped">;
 
@@ -99,19 +100,6 @@ export const operatorStageForLifecycleChoice = (lifecycle: LifecycleStage, curre
   if (current === "bootstrapped") return current;
   if (lifecycle === "DISCOVERY") return "seed";
   return lifecycle === "GROWTH" ? "series-a" : "series-b";
-};
-
-const readCookieValue = (cookieHeader: string, name: string): string | null => {
-  for (const part of cookieHeader.split(";")) {
-    const [rawKey, ...rest] = part.split("=");
-    if (rawKey?.trim() !== name) continue;
-    try {
-      return decodeURIComponent(rest.join("=").trim());
-    } catch {
-      return null;
-    }
-  }
-  return null;
 };
 
 /**

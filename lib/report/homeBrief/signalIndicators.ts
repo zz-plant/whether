@@ -8,6 +8,7 @@ import {
   type RegimeSignalKey,
 } from "../reportFormatting";
 import { comparisonBasis } from "../comparisonBasis";
+import { signalOrder } from "../briefFormatting";
 import { normalizeSignalContributions } from "../signalFormatting";
 import type { NormalizedSignalContribution } from "../signalFormatting";
 import type {
@@ -16,143 +17,53 @@ import type {
   RegimeSignalIndicator,
 } from "../homeBriefModel";
 
-const signalSeriesByKey: Partial<
-  Record<RegimeSignalKey, NonNullable<HomeReportData["macroSeries"]>[number]["id"]>
-> = {
-  tightness: "CHICAGO_FCI",
-  riskAppetite: "VIX_INDEX",
-};
-
-const fallbackTrendDeltaByKey: Record<RegimeSignalKey, number | null> = {
-  tightness: null,
-  riskAppetite: null,
-  baseRate: null,
-  curveSlope: null,
-};
-
-const getMacroSeriesDelta = (
-  macroSeries: HomeReportData["macroSeries"],
-  id: NonNullable<HomeReportData["macroSeries"]>[number]["id"],
-) => {
-  const series = macroSeries?.find((reading) => reading.id === id);
-  const latest = typeof series?.value === "number" ? series.value : null;
-  const history = series?.history ?? [];
-  const previousValue = history.length >= 2 ? history[history.length - 2]?.value : null;
-  const previous = typeof previousValue === "number" ? previousValue : null;
-  const delta = typeof latest === "number" && typeof previous === "number" ? latest - previous : null;
-
-  return { latest, delta };
-};
-
 export const buildRegimeSignalIndicators = ({
   assessment,
   reportDynamics,
-  macroSeries,
 }: {
   assessment: HomeReportData["assessment"];
   reportDynamics: HomeReportData["reportDynamics"];
-  macroSeries: HomeReportData["macroSeries"];
 }): RegimeSignalIndicator[] => {
-  const changedSignals = reportDynamics?.changedSignals ?? [];
-  /* The composite scores, the base rate and the curve are moved against the
-     week's comparison reading (last week's brief, or the previous month-end),
-     and say so by its date. The two market inputs
-     below move against their own previous observation, which is a different
-     comparison, so they keep "vs last week". */
+  /* Each signal is moved against the week's comparison reading (last week's
+     brief, or the previous month-end), and says so by its date. */
   const versusPrevious = comparisonBasis(reportDynamics?.comparedWith).versus;
+  /* A move past its sanity threshold lands in `anomalySignals`, not
+     `changedSignals`; reading only the first printed such a week as "No weekly
+     delta". */
+  const recordedDelta = (key: RegimeSignalKey): number | null =>
+    reportDynamics?.changedSignals?.find((signal) => signal.key === key)?.delta
+    ?? reportDynamics?.anomalySignals?.find((signal) => signal.key === key)?.delta
+    ?? null;
 
-  const resolveSparkline = (key: RegimeSignalKey): number[] => {
-    if (key === "tightness") {
-      return [assessment.thresholds.tightnessRegime, assessment.scores.tightness];
-    }
-    if (key === "riskAppetite") {
-      return [assessment.thresholds.riskAppetiteRegime, assessment.scores.riskAppetite];
-    }
-    if (key === "baseRate") {
-      return typeof assessment.scores.baseRate === "number"
-        ? [DEFAULT_THRESHOLDS.baseRateTightness, assessment.scores.baseRate]
-        : [];
-    }
-    if (key === "curveSlope") {
-      return typeof assessment.scores.curveSlope === "number"
-        ? [0, assessment.scores.curveSlope]
-        : [];
-    }
-
-    const seriesId = signalSeriesByKey[key];
-    const series = seriesId ? macroSeries?.find((entry) => entry.id === seriesId) : undefined;
-    const historyValues = (series?.history ?? [])
-      .slice(-3)
-      .map((entry) => entry.value)
-      .filter((value): value is number => typeof value === "number");
-    const latestValue = typeof series?.value === "number" ? [series.value] : [];
-    const sparkline = [...historyValues, ...latestValue];
-    return sparkline.length ? sparkline.slice(-4) : [];
+  const scoreFor = (key: RegimeSignalKey): number | null => {
+    if (key === "tightness") return assessment.scores.tightness;
+    if (key === "riskAppetite") return assessment.scores.riskAppetite;
+    const value = key === "baseRate" ? assessment.scores.baseRate : assessment.scores.curveSlope;
+    return typeof value === "number" ? value : null;
   };
 
-  const indicatorForSignal = (key: RegimeSignalKey): RegimeSignalIndicator => {
-    if (key === "tightness" || key === "riskAppetite") {
-      const rawValue = key === "tightness" ? assessment.scores.tightness : assessment.scores.riskAppetite;
-      const changed = changedSignals.find((signal) => signal.key === key);
-      const delta = changed?.delta ?? fallbackTrendDeltaByKey[key];
-      return {
-        key,
-        label: regimeSignalLabelByKey[key],
-        valueLabel: formatRegimeSignalValue(rawValue, key),
-        rawValue,
-        trendArrow: formatTrendArrow(delta),
-        trendDeltaLabel: delta === null ? "No weekly delta" : `${delta > 0 ? "+" : ""}${delta.toFixed(1)} ${versusPrevious}`,
-        sparkline: resolveSparkline(key),
-        isFallback: delta === null,
-      };
-    }
+  const sparklineFor = (key: RegimeSignalKey, rawValue: number | null): number[] => {
+    if (key === "tightness") return [assessment.thresholds.tightnessRegime, assessment.scores.tightness];
+    if (key === "riskAppetite") return [assessment.thresholds.riskAppetiteRegime, assessment.scores.riskAppetite];
+    if (rawValue === null) return [];
+    return [key === "baseRate" ? DEFAULT_THRESHOLDS.baseRateTightness : 0, rawValue];
+  };
 
-    if (key === "baseRate" || key === "curveSlope") {
-      const rawValue =
-        key === "baseRate"
-          ? typeof assessment.scores.baseRate === "number"
-            ? assessment.scores.baseRate
-            : null
-          : typeof assessment.scores.curveSlope === "number"
-            ? assessment.scores.curveSlope
-            : null;
-      const changed = changedSignals.find((signal) => signal.key === key);
-      const delta = changed?.delta ?? fallbackTrendDeltaByKey[key];
-      return {
-        key,
-        label: regimeSignalLabelByKey[key],
-        valueLabel: formatRegimeSignalValue(rawValue, key),
-        rawValue,
-        trendArrow: formatTrendArrow(delta),
-        trendDeltaLabel: delta === null ? "No weekly delta" : `${delta > 0 ? "+" : ""}${delta.toFixed(1)} ${versusPrevious}`,
-        sparkline: resolveSparkline(key),
-        isFallback: rawValue === null || delta === null,
-      };
-    }
-
-    const seriesId = signalSeriesByKey[key];
-    const macroDelta = seriesId
-      ? getMacroSeriesDelta(macroSeries, seriesId)
-      : { latest: null, delta: null };
+  return signalOrder.map((key) => {
+    const rawValue = scoreFor(key);
+    const delta = recordedDelta(key);
     return {
       key,
       label: regimeSignalLabelByKey[key],
-      valueLabel: formatRegimeSignalValue(macroDelta.latest, key),
-      rawValue: macroDelta.latest,
-      trendArrow: formatTrendArrow(macroDelta.delta),
-      trendDeltaLabel:
-        macroDelta.delta === null ? "No weekly delta" : `${macroDelta.delta > 0 ? "+" : ""}${macroDelta.delta.toFixed(1)} vs last week`,
-      sparkline: resolveSparkline(key),
-      isFallback: macroDelta.latest === null || macroDelta.delta === null,
+      valueLabel: formatRegimeSignalValue(rawValue, key),
+      rawValue,
+      trendArrow: formatTrendArrow(delta),
+      trendDeltaLabel: delta === null ? "No weekly delta" : `${delta > 0 ? "+" : ""}${delta.toFixed(1)} ${versusPrevious}`,
+      sparkline: sparklineFor(key, rawValue),
+      isFallback: rawValue === null || delta === null,
     };
-  };
-
-  return (["tightness", "riskAppetite", "baseRate", "curveSlope"] as const).map((key) =>
-    indicatorForSignal(key),
-  );
+  });
 };
-
-const inputInfluenceKeyOrder: RegimeSignalKey[] = ["tightness", "riskAppetite", "baseRate", "curveSlope"];
 
 const buildInputInfluenceFallback = ({
   assessment,
@@ -404,7 +315,7 @@ export const buildInputInfluenceItems = ({
   );
   const indicatorByKey = new Map(regimeSignalIndicators.map((item) => [item.key, item]));
 
-  return inputInfluenceKeyOrder.map((key) => {
+  return signalOrder.map((key) => {
     const indicator = indicatorByKey.get(key);
     const contribution = contributionByKey.get(key);
     const influencePercent = contribution ? Math.round(contribution.normalized * 100) : 0;
