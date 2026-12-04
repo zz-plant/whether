@@ -14,6 +14,8 @@ import { ConditionWord } from "../ui/conceptIcons";
 import { buildLatitudeChart } from "../../../lib/report/latitudeChart";
 import { LatitudeChart } from "./latitudeChart";
 import type { HistoryQuestion } from "./historyQuestions";
+import { MONTH_END_RECORD_CSV_PATH, MONTH_END_RECORD_JSON_PATH } from "../../../lib/report/monthEndRecordPaths";
+import { publishedDataLicenseUrl } from "../../../lib/publisher";
 
 /**
  * The record of what this product has called, framed as evidence rather than as
@@ -248,6 +250,24 @@ export function TrackRecordTable({
       {/* The score across every month, above the rows it draws (2026-11-18); the table
           stays in its fold for copying and citing. */}
       {latitudeChart ? <LatitudeChart chart={latitudeChart} /> : null}
+
+      {/* The whole record as a file (2026-12-04): the table below folds 178 rows behind a
+          disclosure, and a writer charting or citing them should not have to copy them out. */}
+      <p className="max-w-prose text-fluid-sm text-slate-400" data-record-download>
+        Download every month-end reading:{" "}
+        <a href={MONTH_END_RECORD_CSV_PATH} download className="weather-hit text-sky-300 underline decoration-sky-700 underline-offset-4 hover:text-sky-200">
+          CSV
+        </a>{" "}
+        ·{" "}
+        <a href={MONTH_END_RECORD_JSON_PATH} className="weather-hit text-sky-300 underline decoration-sky-700 underline-offset-4 hover:text-sky-200">
+          JSON
+        </a>
+        . Free to reuse with credit (
+        <a href={publishedDataLicenseUrl} rel="license" className="weather-hit underline decoration-slate-600 underline-offset-4 hover:text-slate-200">
+          CC BY 4.0
+        </a>
+        ).
+      </p>
 
       <UrlDetails
         queryKey="months"

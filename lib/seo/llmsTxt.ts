@@ -1,4 +1,5 @@
 import { AGENT_START_TOOL, API_CATALOG_PATH, WHETHER_AGENT_MANIFEST_PATH, buildAgentEndpoints, buildAgentStartPointers } from "../agent/discovery";
+import { MONTH_END_RECORD_CSV_PATH, MONTH_END_RECORD_JSON_PATH } from "../report/monthEndRecordPaths";
 import { describeToolParams } from "../agent/registry";
 import { describeAgentTools } from "../agent/tools";
 import { MCP_PROTOCOL_VERSIONS } from "../mcp/serverIdentity";
@@ -190,6 +191,7 @@ export const buildLlmsTxt = (baseUrl: string) => {
     `- Brief (Markdown): ${endpoints.brief}`,
     `- Agent API: ${endpoints.agent}`,
     `- MCP server: ${endpoints.mcp}`,
+    `- Month-end record since 2012 (CC BY 4.0): ${baseUrl}${MONTH_END_RECORD_CSV_PATH} (CSV), ${baseUrl}${MONTH_END_RECORD_JSON_PATH} (JSON)`,
     `- Authentication: ${baseUrl}/auth.md`,
   ].join("\n");
 };

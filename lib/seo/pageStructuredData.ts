@@ -6,6 +6,7 @@ import type { PostureArchivePeriod } from "../summary/postureArchiveTypes";
 import type { PublishedBrief } from "../report/publishedBriefs";
 import { MARKET_DATA_PROVIDER_LABELS, type SaaSValuationSnapshot } from "../saasMultiples";
 import type { SeoDecisionPayload } from "../report/seoDecisionPayload";
+import { MONTH_END_RECORD_CSV_PATH, MONTH_END_RECORD_JSON_PATH } from "../report/monthEndRecordPaths";
 import { isDecisionArea, type DecisionArea } from "../report/boundedDecisionRules";
 import { conditionTermSlug, definedTermReference, type DefinedTermSlug } from "./definedTerms";
 import { getRegimePublicLabel, isRegimeKey } from "../regimePresentation";
@@ -134,7 +135,7 @@ export const questionNodes = (questions: readonly VisibleQuestion[]) =>
     }));
 
 /** A route that serves a dataset, for `distribution`: the API or file a reader downloads it from. */
-export const dataDownload = (path: `/${string}`, encodingFormat: "application/json" | "text/markdown") => ({
+export const dataDownload = (path: `/${string}`, encodingFormat: "application/json" | "text/markdown" | "text/csv") => ({
   "@type": "DataDownload",
   encodingFormat,
   contentUrl: buildCanonicalUrl(path),
@@ -364,8 +365,14 @@ export const buildHistoryStructuredData = ({
         scoreVariable("Room to move"),
       ],
       measurementTechnique: buildCanonicalUrl("/about#method"),
-      /* The routes that serve the record: month-end rows by API, and this week's reading beside them. */
-      distribution: [dataDownload("/api/cli/history", "application/json"), dataDownload("/api/scores", "application/json")],
+      /* The files that hold the whole record (`lib/report/monthEndRecordDownload.ts`), and this week's
+         reading beside them. `/api/cli/history` was the download until 2026-12-04, and it answers the
+         last 52 weeks without scores, short of the "every month-end since 2012" this node describes. */
+      distribution: [
+        dataDownload(MONTH_END_RECORD_CSV_PATH, "text/csv"),
+        dataDownload(MONTH_END_RECORD_JSON_PATH, "application/json"),
+        dataDownload("/api/scores", "application/json"),
+      ],
     },
     {
       "@type": "ItemList",
