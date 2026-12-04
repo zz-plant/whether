@@ -130,6 +130,32 @@ describe("the Slack channel", () => {
     assert.equal(await slackChannel.post(url, message, { fetchImpl: throwing }), "failed");
   });
 
+  /* Posts run side by side, and a Worker holds one of six connections for each body left
+     unread until the runtime cancels it. Only the status is wanted, so the body goes back. */
+  it("hands back the body of every answer it reads", async () => {
+    for (const status of [200, 404, 500]) {
+      let cancelled = false;
+      const body = new ReadableStream({
+        cancel() {
+          cancelled = true;
+        },
+      });
+      const answer: typeof fetch = async () => new Response(body, { status });
+      await slackChannel.post(url, message, { fetchImpl: answer });
+      assert.equal(cancelled, true, `the ${status} body was released`);
+    }
+  });
+
+  /* The operator's own webhook was read from process.env alone, where a Worker binding is not. */
+  it("posts to the operator's webhook when it is set as a Worker binding", async () => {
+    Object.assign(globalThis, { SLACK_WEBHOOK_URL: url });
+    try {
+      assert.deepEqual(await slackChannel.listTargets(), [url]);
+    } finally {
+      Reflect.deleteProperty(globalThis, "SLACK_WEBHOOK_URL");
+    }
+  });
+
   /* The alert and pulse posts had no bound: an edge that accepted the
      connection and never answered held the cron step to its 60s deadline. */
   it("gives up on a post that never answers", async () => {

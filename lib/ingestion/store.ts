@@ -2,7 +2,8 @@ import { promises as fs } from "node:fs";
 import path from "node:path";
 import type { MaterializedSignalReadModel, SignalEntitySnapshot } from "./types";
 import { buildLineage, type DurableLineage } from "../storage/lineage";
-import { getWhetherKv, readKvValues, type KvNamespace } from "../runtime/kv";
+import { getWhetherKv, parseStoredJson, readKvValues, type KvNamespace } from "../runtime/kv";
+import { isStoredMaterializedRecord, isStoredSnapshotRecord } from "./storedRecords";
 import { IngestCoordinatorStore, coordinatorStubFor, resolveIngestCoordinatorNamespace } from "./coordinatorStore";
 
 export type StoredSnapshotRecord = DurableLineage & {
@@ -125,17 +126,6 @@ const REFRESH_LOCK_KEY = "ingestion:refresh-lock";
 const DEFAULT_SNAPSHOT_READ_LIMIT = 1500;
 
 const formatSnapshotKey = (sequence: number) => `${SNAPSHOT_PREFIX}${String(sequence).padStart(12, "0")}`;
-
-/* Narrowed rather than asserted: this is JSON out of KV, written by an earlier deploy. A
-   record without a numeric sequence and a keyed snapshot is skipped like unparseable JSON. */
-const isStoredSnapshotRecord = (value: unknown): value is StoredSnapshotRecord => {
-  if (typeof value !== "object" || value === null) return false;
-  const snapshot: unknown = Reflect.get(value, "snapshot");
-  return typeof Reflect.get(value, "sequence") === "number"
-    && typeof snapshot === "object"
-    && snapshot !== null
-    && typeof Reflect.get(snapshot, "signalKey") === "string";
-};
 
 const getKvBinding = () => {
   const binding = getWhetherKv();
@@ -263,11 +253,11 @@ export class KvIngestionStore implements IngestionStore {
 
   async readLatestMaterialized() {
     await this.queue;
-    const raw = await this.kv.get(MATERIALIZED_KEY);
-    if (!raw) {
-      return null;
-    }
-    return (JSON.parse(raw) as StoredMaterializedRecord).model;
+    /* A record that does not parse, or is not one, reads as none: the read path then
+       ingests inline as it does on a cold store, rather than throwing on every request. */
+    const stored = parseStoredJson(await this.kv.get(MATERIALIZED_KEY), (value) =>
+      isStoredMaterializedRecord(value) ? value : null);
+    return stored?.model ?? null;
   }
 
   async writeLatestMaterialized(model: MaterializedSignalReadModel) {
