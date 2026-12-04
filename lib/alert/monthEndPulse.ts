@@ -221,11 +221,17 @@ export const runMonthEndPulse = async (options?: {
     return { ok: false, error: "KV not available; month-end state cannot be recorded." };
   }
 
-  let lastPulsed: string | null = null;
+  /* This marker is the only thing between a daily cron and a second send to
+     every subscriber, so a failed read stops the step rather than reading as
+     "never pulsed": an outage is not a missing record. */
+  let lastPulsed: string | null;
   try {
     lastPulsed = await kv.get(LAST_PULSED_KEY);
-  } catch {
-    /* non-fatal: absence reads as never pulsed */
+  } catch (error) {
+    return {
+      ok: false,
+      error: `Month-end marker could not be read; nothing sent. ${error instanceof Error ? error.message : String(error)}`,
+    };
   }
 
   if (lastPulsed === verdict.monthKey) {

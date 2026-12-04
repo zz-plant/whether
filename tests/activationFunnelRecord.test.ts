@@ -164,6 +164,35 @@ describe("activation funnel record", () => {
     );
   });
 
+  /* The write rebuilds the key from what it reads, so a read that failed, or a value that
+     no longer parses, must not stand in for "nothing stored": that replaced up to twelve
+     recorded weeks with this run's two. */
+  it("leaves stored weeks alone when the stored read fails", async () => {
+    const kv = installKv();
+    await recordActivationFunnel({ read: async () => ok(5) });
+    kv.get = async () => {
+      throw new Error("KV unavailable");
+    };
+
+    const result = await recordActivationFunnel({ read: async () => ok(9) });
+
+    assert.equal(result.ok, false);
+    assert.equal(result.wrote, false);
+    assert.match(result.error ?? "", /KV unavailable/);
+    assert.equal(kv.puts.length, 1, "a failed read writes nothing");
+  });
+
+  it("leaves a stored value that does not parse alone", async () => {
+    const kv = installKv({ [ACTIVATION_FUNNEL_KV_KEY]: "{truncated" });
+
+    const result = await recordActivationFunnel({ read: async () => ok(9) });
+
+    assert.equal(result.ok, false);
+    assert.equal(result.wrote, false);
+    assert.equal(kv.puts.length, 0);
+    assert.equal(await kv.get(ACTIVATION_FUNNEL_KV_KEY), "{truncated");
+  });
+
   it("reports no KV rather than throwing", async () => {
     clearKv();
     const result = await recordActivationFunnel({ read: async () => ok(5) });

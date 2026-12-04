@@ -35,6 +35,7 @@ const CRON_STEP_LABELS: Record<string, string> = {
   "refresh-operating-state": "Signal refresh",
   "email/send-weekly": "Weekly email",
   "slack/deliver-brief": "Slack brief",
+  "teams/deliver-brief": "Teams brief",
   "artifact/brief-screenshot": "Brief screenshot",
   "summary-history": "Month in progress",
   /* Monday only. Records how many readers came back, which is the one number the product
@@ -43,6 +44,9 @@ const CRON_STEP_LABELS: Record<string, string> = {
   "activation-funnel": "Reader return record",
   "check-regime-change": "Regime-change check",
   "alert-deliveries": "Alert deliveries",
+  "month-end-pulse": "Month-end pulse",
+  "companies/refresh-filings": "Company filings refresh",
+  "seo/indexnow-sync": "Search engine notice",
   "regime-history-workflow": "Regime archive rebuild started",
   /* Two rows, because they answer different questions. The `-start` row is green
      the moment the cron hands the workflow to Cloudflare; the other is written by

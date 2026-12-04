@@ -17,6 +17,7 @@ import { decisionAreaLabel, decisionAreaOrder, formatStandingRuleTriplet, isDeci
 import type { RegimeSignalIndicator } from "../homeBriefModel";
 import { findSignalDelta, type SignalDynamicsSource } from "../evidenceReaderModel";
 import { comparisonBasis, type ComparisonBasis } from "../comparisonBasis";
+import { readCookieValue } from "../cookieValue";
 import { describeScoreMovement } from "../scoreMovement";
 import { describeScoreMoveBand, describeScoreMoveHistogram, type ScoreMoveHistogram } from "../marketMoveScale";
 import { describePastHolds } from "../lastTimeCallChanged";
@@ -62,12 +63,7 @@ const HOME_DECISION_COOKIE_MAX_AGE_SECONDS = 365 * 24 * 60 * 60;
 
 export const readHomeDecisionCookie = (cookieHeader: string | null | undefined): DecisionArea | null => {
   if (!cookieHeader) return null;
-  for (const part of cookieHeader.split(";")) {
-    const [rawKey, ...rest] = part.split("=");
-    if (rawKey?.trim() !== HOME_DECISION_COOKIE) continue;
-    return parseHomeDecision(rest.join("=").trim()) ?? null;
-  }
-  return null;
+  return parseHomeDecision(readCookieValue(cookieHeader, HOME_DECISION_COOKIE) ?? undefined) ?? null;
 };
 
 /** The remembered decision; `null` forgets it, for a reader who closes the area they had open. */
