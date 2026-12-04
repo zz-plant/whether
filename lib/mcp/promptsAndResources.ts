@@ -207,7 +207,7 @@ const PROMPTS: readonly WhetherPrompt[] = [
     title: "Answer an operating question",
     description: "Answers a hiring, fundraising, burn or pricing question with this week's standing and the rules in force.",
     arguments: [{ name: "question", description: "The question as asked, e.g. 'should we raise now or wait?'.", required: true }],
-    build: async ({ question }, transport) => buildAnswerPrompt(question, question, transport),
+    build: async ({ question }, transport) => buildAnswerPrompt(question ?? "", question ?? "", transport),
   },
   /* One tap each: the three questions founders ask most, with no argument to type, so a client
      can show them as buttons. Each passes its answer page's slug, so get_answer matches it exactly
