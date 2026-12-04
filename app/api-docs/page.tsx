@@ -4,6 +4,7 @@ import { PageShell } from "../components/pageShell";
 import { WHETHER_AGENT_MANIFEST_PATH } from "../../lib/agent/discovery";
 import { describeAgentTools } from "../../lib/agent/tools";
 import { siteUrl } from "../../lib/siteUrl";
+import { embedSnippet } from "../../lib/export/embedSnippet";
 import { buildApiDocsStructuredData } from "../../lib/seo/pageStructuredData";
 import { buildPageMetadata } from "../../lib/seo";
 
@@ -70,8 +71,6 @@ const cursorInstallHref = `cursor://anysphere.cursor-deeplink/mcp/install?${new 
 const vscodeInstallHref = `vscode:mcp/install?${encodeURIComponent(JSON.stringify({ name: "whether", type: "http", url: mcpUrl }))}`;
 const claudeCodeCommand = `claude mcp add --transport http whether ${mcpUrl}`;
 
-const embedSnippet = `<div data-whether-embed="brief"></div>
-<script async src="${siteUrl}/embed.js"></script>`;
 
 export default function ApiDocsPage() {
   // Named from the definitions the servers run, so a tool cannot be served and missing from this page.

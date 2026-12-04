@@ -31,6 +31,7 @@ import { buildTrustStripProps } from "../../lib/report/evidenceReaderModel";
 import { buildDegradedSourceRows } from "../../lib/report/sourceHealth";
 import { getMonthlyRegimeHistory } from "../../lib/summary/monthlyRegimeHistory";
 import { siteUrl } from "../../lib/siteUrl";
+import { embedSnippet } from "../../lib/export/embedSnippet";
 import { utilityLinks } from "../../lib/navigation/informationArchitecture";
 
 export const runtime = "edge";
@@ -190,10 +191,6 @@ const buildCurrentShareArtifact = async () => {
 };
 
 import { SubscribeForm } from "../components/SubscribeForm";
-
-/** The API page's snippet (app/api-docs/page.tsx), for readers who come here to embed. */
-const embedSnippet = `<div data-whether-embed="brief"></div>
-<script async src="${siteUrl}/embed.js"></script>`;
 
 /**
  * The formats, in the picker's order. The share rail's four formats are built
@@ -406,7 +403,7 @@ export default async function SharePage() {
       <ReusableVisuals />
       {/* The embed (2026-12-04). /embed redirects here and the API page's widget
           note pointed here, but no section answered either, so both landed at the
-          top of the page. The snippet is the API page's; its options stay there. */}
+          top of the page. The snippet is shared with the API page; its options stay there. */}
       <section id="embed" aria-labelledby="share-embed-heading" className="weather-section-stack">
         <h2 id="share-embed-heading" className="type-section">Embed it on your site</h2>
         <p className="text-sm text-slate-300">
