@@ -9,6 +9,7 @@ import { PROVENANCE_STATUS } from "../report/provenanceStatus";
 import { loadWeeklyBriefSnapshot, type WeeklyBriefSnapshot } from "../report/weeklyBriefSnapshot";
 import { getLatestTimeMachineSnapshot } from "../timeMachine/timeMachineCache";
 import { findSignalsCluster } from "../../app/signals/clusterRoutes";
+import { isTestRuntime } from "../runtime/retry";
 
 const ARTIFACT_ROOT = join(process.cwd(), "artifacts", "seo-payloads");
 const MANIFEST_PATH = join(ARTIFACT_ROOT, "manifest.json");
@@ -132,14 +133,14 @@ const evidenceForCluster = (cluster: string, items: ReportData["reportEvidenceIt
 };
 
 const buildRecordForRoute = (route: ProgrammaticRouteDefinition, context: PayloadContext, siblingsInCluster: { pageKey: string; interpretationLabel?: string; currentCall?: string; immediateAction?: string; evidenceTitles?: string[]; }[] = []): ProgrammaticPayloadRecord => {
-  const isTestRuntime = process.env.NODE_ENV === "test";
-  const seoFreshnessLabel = isTestRuntime ? "0h" : context.reportData.fetchedAtLabel;
+  const underTest = isTestRuntime();
+  const seoFreshnessLabel = underTest ? "0h" : context.reportData.fetchedAtLabel;
   // The live tier's own label, which read "Live (high confidence)" until 2026-10-07.
-  const seoProvenanceStatusLabel = isTestRuntime ? PROVENANCE_STATUS.live : context.reportData.treasuryProvenance?.statusLabel;
-  const seoFetchedAtIso = isTestRuntime ? new Date().toISOString() : context.reportData.treasury.fetched_at;
+  const seoProvenanceStatusLabel = underTest ? PROVENANCE_STATUS.live : context.reportData.treasuryProvenance?.statusLabel;
+  const seoFetchedAtIso = underTest ? new Date().toISOString() : context.reportData.treasury.fetched_at;
   /* The freshness gate reads the call's record date, so the test runtime pins it
      fresh alongside the read; the bundled snapshot's date is months old. */
-  const seoRecordDateIso = isTestRuntime ? new Date().toISOString() : context.reportData.treasury.record_date;
+  const seoRecordDateIso = underTest ? new Date().toISOString() : context.reportData.treasury.record_date;
   const { reportData, isFallbackSnapshot, snapshot } = context;
   const { homeBriefModel } = snapshot;
 

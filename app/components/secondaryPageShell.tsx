@@ -1,3 +1,4 @@
+import { clsx } from "clsx";
 import type { ReactNode } from "react";
 import { frameFactsAttributes } from "../../lib/navigation/runningHead";
 
@@ -17,7 +18,6 @@ type SecondaryPageSectionProps = {
   className?: string;
 };
 
-const joinClasses = (...values: Array<string | undefined>) => values.filter(Boolean).join(" ");
 
 export function SecondaryPageHeader({
   title,
@@ -44,7 +44,7 @@ export function SecondaryPageSection({
   className,
 }: SecondaryPageSectionProps) {
   return (
-    <section className={joinClasses("weather-panel weather-secondary-section", className)}>
+    <section className={clsx("weather-panel weather-secondary-section", className)}>
       {title || description || actions ? (
         <div className="weather-secondary-section-header">
           {title ? <h2 className="weather-secondary-section-title">{title}</h2> : null}

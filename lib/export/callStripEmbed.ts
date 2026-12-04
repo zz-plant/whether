@@ -25,6 +25,7 @@ import { buildFlipProximity } from "../report/flipProximity";
 import { REGIME_ORDER } from "../regimePresentation";
 import type { RegimeKey } from "../types";
 import { siteUrl } from "../siteUrl";
+import { escapeHtml } from "../email/emailShell";
 import {
   OG_CONDITION_INK,
   OG_CONDITION_INK_LIGHT,
@@ -76,14 +77,6 @@ export const buildCallStripEmbedModel = (homepage: HomePageAssembly): CallStripE
     briefUrl: resolveSharedBriefUrl(briefArtifactOf(document), siteUrl),
   };
 };
-
-const escapeHtml = (value: string): string =>
-  value
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#39;");
 
 const REGIME_KEYS = REGIME_ORDER;
 
