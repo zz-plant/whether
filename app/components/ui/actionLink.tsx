@@ -1,3 +1,4 @@
+import { clsx } from "clsx";
 import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
 
@@ -21,7 +22,6 @@ const actionLinkVariantClasses: Record<ActionLinkVariant, string> = {
     "weather-hit weather-focus-ring weather-press-scale text-fluid-sm font-semibold tabular-nums text-sky-300 transition-colors hover:text-sky-200",
 };
 
-const joinClasses = (...values: Array<string | undefined>) => values.filter(Boolean).join(" ");
 
 type ActionLinkProps = Omit<ComponentProps<typeof Link>, "className"> & {
   children: ReactNode;
@@ -31,7 +31,7 @@ type ActionLinkProps = Omit<ComponentProps<typeof Link>, "className"> & {
 
 export function ActionLink({ children, className, variant = "pill", ...linkProps }: ActionLinkProps) {
   return (
-    <Link {...linkProps} className={joinClasses(actionLinkVariantClasses[variant], className)}>
+    <Link {...linkProps} className={clsx(actionLinkVariantClasses[variant], className)}>
       {children}
     </Link>
   );
@@ -55,7 +55,7 @@ export function PlainActionLink({
   className?: string;
 }) {
   return (
-    <a {...anchorProps} className={joinClasses(actionLinkVariantClasses[variant], className)}>
+    <a {...anchorProps} className={clsx(actionLinkVariantClasses[variant], className)}>
       {children}
     </a>
   );

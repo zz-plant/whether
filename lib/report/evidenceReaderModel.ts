@@ -4,7 +4,7 @@ import { buildCallChangeLines } from "./reportEvidence";
 import type { RegimeSignalKey } from "./reportFormatting";
 import { regimeSignalLabelByKey } from "./reportFormatting";
 import type { ReportDynamics } from "./reportDataTypes";
-import { describeSignalDirection } from "./signalClusterReading";
+import { describeSignalDirection, SIGNED_TWO, SIGNED_WHOLE } from "./signalClusterReading";
 import { comparisonBasis } from "./comparisonBasis";
 import { DECISION_CONTRACT_LABELS } from "./reportCopy";
 import { describeScoreMovement } from "./scoreMovement";
@@ -120,13 +120,6 @@ const SCORE_UNITS: ScoreUnits = {};
 /* Two places, as the rate is quoted and as the row's header prints it. */
 const PERCENT_UNITS: ScoreUnits = { suffix: "%", scale: "", distance: "", decimals: 2 };
 const SPREAD_UNITS: ScoreUnits = { suffix: "pp", scale: "", distance: "", decimals: 2 };
-
-const SIGNED_WHOLE = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0, signDisplay: "exceptZero" });
-const SIGNED_TWO = new Intl.NumberFormat("en-US", {
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
-  signDisplay: "exceptZero",
-});
 
 /**
  * The recorded move for a signal, from either list it can land in: null when

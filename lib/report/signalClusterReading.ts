@@ -84,11 +84,12 @@ const TWO_PLACES = new Intl.NumberFormat("en-US", {
 /** The recession warning gauge's unit: a gap between two rates, in percentage points. */
 const GAUGE_UNIT = " percentage points";
 const WHOLE = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
-const SIGNED_WHOLE = new Intl.NumberFormat("en-US", {
+/** Signed formatters for a move, shared with the evidence reader so both print a delta alike. */
+export const SIGNED_WHOLE = new Intl.NumberFormat("en-US", {
   maximumFractionDigits: 0,
   signDisplay: "exceptZero",
 });
-const SIGNED_TWO = new Intl.NumberFormat("en-US", {
+export const SIGNED_TWO = new Intl.NumberFormat("en-US", {
   minimumFractionDigits: 2,
   maximumFractionDigits: 2,
   signDisplay: "exceptZero",
