@@ -96,7 +96,7 @@ remedy was clearing the build cache in the dashboard (Settings → Build → cle
 ## Tracing
 
 `cloudflare.config.ts` enables Workers automatic tracing (open beta) on both lanes under
-`observability.traces` with `headSamplingRate: 1`. The runtime emits spans for every handler
+`observability.traces` with `headSamplingRate: 0.1` (10% of invocations, cut from 1 on 2026-12-04). The runtime emits spans for every sampled handler
 invocation, external fetch, and KV or Durable Object operation, with no code change. Export goes
 to an OTLP destination configured in the dashboard (Observability → Destinations); Honeycomb,
 Grafana Cloud, Axiom, and Sentry all accept it. Spans move to unified volume pricing on December 1,
@@ -320,7 +320,7 @@ To deploy one from a workstation, `npx cf auth login` first.
 - `CF_VERSION_METADATA` — Workers [Version Metadata](https://developers.cloudflare.com/workers/runtime-apis/bindings/version-metadata/) binding. Surfaces `id`, `tag`, and `timestamp` for the live deploy. `app/api/health/route.ts` reads `globalThis.CF_VERSION_METADATA.id` to populate the `commitSha` field, replacing the previous Pages-only `CF_PAGES_COMMIT_SHA` lookup.
 - `ANALYTICS` — Workers [Analytics Engine](https://developers.cloudflare.com/analytics/analytics-engine/) dataset (`whether_telemetry` on production, `whether_telemetry_preview` on the preview lane). All three first-party telemetry routes (`/api/telemetry/web-vitals`, `/api/telemetry/operator-workflow`, `/api/telemetry/content-measurement`) write through `lib/telemetry/analyticsEngine.ts`. Schema: `index1 = stream`, `blob1 = stream`, `blob2 = JSON event payload`, with optional typed `doubles` (e.g. web-vitals `value` and `delta`). Datasets auto-create on first write — no extra provisioning needed. When the binding is absent (local dev / tests) the helper falls back to a tagged `console.info` line so behavior matches the previous black-hole path without throwing. **Querying**: the Analytics Engine binding only supports `writeDataPoint` from Workers; to read the data, use the [Cloudflare GraphQL Analytics API](https://developers.cloudflare.com/analytics/graphql-api/) with an API token that has `Workers Analytics Engine` read permissions. Filter on `dataset = 'whether_telemetry'` and extract fields from the JSON blob in `blob2`. `lib/telemetry/runHistory.ts` does this from the Worker for the `cron-step` stream so `/trust` can show what the scheduled jobs did (see `CLOUDFLARE_ANALYTICS_READ_TOKEN` above); `WHETHER_TELEMETRY_DATASET` names the lane's dataset for that read, and is set on the preview lane only.
 
-`observability.enabled` is set on both lanes so tail logs and runtime errors land in the Workers dashboard for the active deploy without extra plumbing. `headSamplingRate` is `1` (no sampling) until invocation volume warrants tuning.
+`observability.enabled` is set on both lanes so tail logs and runtime errors land in the Workers dashboard for the active deploy without extra plumbing. Invocation logs keep `headSamplingRate: 1` (no sampling) until invocation volume warrants tuning; traces sample 10% (see Tracing above).
 
 ### Durable KV (`WHETHER_DURABLE_KV`)
 
