@@ -74,6 +74,14 @@ export const parseStoredActivationFunnel = (raw: string | null): StoredActivatio
   }
 };
 
+const isStoredEnvelope = (raw: string): boolean => {
+  try {
+    return storedEnvelopeSchema.safeParse(JSON.parse(raw)).success;
+  } catch {
+    return false;
+  }
+};
+
 export const readStoredActivationFunnel = async (): Promise<StoredActivationFunnel | null> => {
   const kv = getWhetherKv();
   if (!kv) return null;
@@ -137,8 +145,19 @@ export const recordActivationFunnel = async (
   }
 
   try {
-    const stored = (await readStoredActivationFunnel()) ?? { generatedAt: report.generatedAt, weeks: [] };
-    const weeks = mergeWeeks(stored.weeks, report.weeks, report.generatedAt);
+    /*
+     * The write rebuilds the key from what this read returns, so a failed `get` or a value
+     * that no longer parses must not read as "nothing stored": either would replace up to
+     * twelve recorded weeks with this run's two. A rejecting `get` lands in the catch below.
+     */
+    const raw = await kv.get(ACTIVATION_FUNNEL_KV_KEY);
+    const stored = parseStoredActivationFunnel(raw);
+    /* An envelope whose weeks all fail validation holds nothing a reader could render, so
+       rebuilding over it loses nothing; anything that is not an envelope at all is left. */
+    if (raw !== null && stored === null && !isStoredEnvelope(raw)) {
+      return { ok: false, wrote: false, error: "Stored activation funnel did not parse; left as it is.", report };
+    }
+    const weeks = mergeWeeks(stored?.weeks ?? [], report.weeks, report.generatedAt);
 
     await kv.put(ACTIVATION_FUNNEL_KV_KEY, JSON.stringify({ generatedAt: report.generatedAt, weeks } satisfies StoredActivationFunnel));
     return { ok: true, wrote: true, report };

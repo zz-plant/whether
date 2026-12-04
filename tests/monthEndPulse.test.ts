@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
-import { describe, it } from "bun:test";
-import { evaluateMonthEndPulse } from "../lib/alert/monthEndPulse";
+import { afterEach, describe, it } from "bun:test";
+import { evaluateMonthEndPulse, runMonthEndPulse } from "../lib/alert/monthEndPulse";
+import { FakeKv } from "./fixtures/fakeKv";
 import { buildOperatingSnapshot } from "../lib/operatingState/snapshot";
 import type { TreasuryData } from "../lib/types";
 import type { MonthlyRegimeHistoryEntry } from "../lib/summary/monthlyRegimeHistory";
@@ -95,5 +96,41 @@ describe("evaluateMonthEndPulse", () => {
     });
 
     assert.equal(verdict.changed, false);
+  });
+});
+describe("runMonthEndPulse", () => {
+  const originalFetch = globalThis.fetch;
+  afterEach(() => {
+    globalThis.fetch = originalFetch;
+    Reflect.deleteProperty(globalThis, "WHETHER_DURABLE_KV");
+  });
+
+  /* The month's marker is the only thing between a daily cron and a second send
+     to every subscriber. A failed read used to read as "never pulsed". */
+  it("sends nothing when the month's marker cannot be read", async () => {
+    class FailingReadKv extends FakeKv {
+      override async get(): Promise<string | null> {
+        throw new Error("KV unavailable");
+      }
+    }
+    const kv = new FailingReadKv();
+    Object.assign(globalThis, { WHETHER_DURABLE_KV: kv });
+    let fetches = 0;
+    globalThis.fetch = async () => {
+      fetches += 1;
+      return new Response("", { status: 202 });
+    };
+    const snapshot = buildOperatingSnapshot({
+      treasury: mockTreasury({ oneMonth: 9.5, threeMonth: 9.4, twoYear: 8.9, tenYear: 7.2 }, "2099-12-31"),
+      macroSeries: [],
+      now: new Date("2099-12-31T13:00:00.000Z"),
+    });
+
+    const result = await runMonthEndPulse({ snapshot, weeklyCall: snapshot.weeklyCall });
+
+    assert.equal(result.ok, false);
+    assert.match(result.error ?? "", /marker could not be read/);
+    assert.equal(fetches, 0);
+    assert.equal(kv.entries.size, 0);
   });
 });
