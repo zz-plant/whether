@@ -223,7 +223,9 @@ counted in `agent-tool` telemetry as the tool it ran. Tests: `tests/mcpPromptsAn
 | --- | --- | --- |
 | `check-plan` | `plan`, `runway_months` (optional) | `stress_test_plan`'s answer and the state |
 | `answer-question` | `question` | `get_answer`'s answer, or its refusal |
+| `should-we-hire`, `should-we-raise`, `should-we-cut-burn` | none | `get_answer`'s answer for one fixed answer page (`should-we-freeze-or-selectively-hire`, `should-startups-raise-capital-now`, `when-should-startups-cut-burn`), so a client can show it as one tap (2026-12-04) |
 | `share-this-week` | none | `get_standup_line` and the state, for a note of four lines at most |
+| `what-changed` | `since` (optional) | `get_changes_since`'s answer, or its refusal, and the state, for a weekly digest that ends on the `nextSince` to pass next time (2026-12-04) |
 
 A prompt runs its tools before the model sees anything. The verdict and the lines arrive as data,
 so the prompt works in a client that does not let the model call tools. Every prompt ends on the

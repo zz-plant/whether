@@ -44,7 +44,7 @@ describe("MCP prompts and resources", () => {
     await Promise.all([createWhetherMcpServer("stdio").connect(serverSide), client.connect(clientSide)]);
     try {
       assert.deepEqual(client.getServerCapabilities()?.resources, { subscribe: false, listChanged: false });
-      assert.equal((await client.listPrompts()).prompts.length, 3);
+      assert.equal((await client.listPrompts()).prompts.length, 7);
     } finally {
       await client.close();
     }
@@ -89,9 +89,17 @@ describe("MCP prompts and resources", () => {
     }
   });
 
-  it("lists three prompts with their arguments", async () => {
+  it("lists seven prompts with their arguments", async () => {
     const { result } = await rpc("prompts/list");
-    assert.deepEqual(result.prompts.map((prompt: { name: string }) => prompt.name), ["check-plan", "answer-question", "share-this-week"]);
+    assert.deepEqual(result.prompts.map((prompt: { name: string }) => prompt.name), [
+      "check-plan",
+      "answer-question",
+      "should-we-hire",
+      "should-we-raise",
+      "should-we-cut-burn",
+      "share-this-week",
+      "what-changed",
+    ]);
     const checkPlan = result.prompts[0];
     assert.deepEqual(checkPlan.arguments.map((arg: { name: string; required: boolean }) => [arg.name, arg.required]), [["plan", true], ["runway_months", false]]);
   });
@@ -128,6 +136,57 @@ describe("MCP prompts and resources", () => {
     // The prompt's own words, before the data it carries: the guidance never presumes a team, a board or an approver.
     const instructions = text.slice(0, text.indexOf("Standup line (get_standup_line):"));
     assert.doesNotMatch(instructions, /\b(your|the) (team|teams|engineers|board|manager|approver|leadership)\b/i, "it presumes no team or board");
+  });
+
+  it("lists the one-tap questions with nothing to type", async () => {
+    const { result } = await rpc("prompts/list");
+    for (const name of ["should-we-hire", "should-we-raise", "should-we-cut-burn", "share-this-week"]) {
+      const prompt = result.prompts.find((candidate: { name: string }) => candidate.name === name);
+      assert.ok(prompt, name);
+      assert.deepEqual(prompt.arguments, [], `${name} takes no argument, so a client can show it as one tap`);
+    }
+  });
+
+  it("carries the answer page each one-tap question names, not a refusal", async () => {
+    const pages: Record<string, string> = {
+      "should-we-hire": "should-we-freeze-or-selectively-hire",
+      "should-we-raise": "should-startups-raise-capital-now",
+      "should-we-cut-burn": "when-should-startups-cut-burn",
+    };
+    for (const [name, slug] of Object.entries(pages)) {
+      const { result } = await rpc("prompts/get", { name });
+      const text: string = result.messages[0].content.text;
+      const answer = JSON.parse(nth(text.split("Answer (get_answer):\n"), 1));
+      assert.equal(answer.slug, slug, name);
+      assert.equal(typeof answer.currentStanding.recordDate, "string", `${name} carries the reading's date`);
+      assert.match(text, /Quote the reading's date and link the page/);
+      const instructions = text.slice(0, text.indexOf("Answer (get_answer):"));
+      assert.doesNotMatch(instructions, /\b(your|the) (team|teams|engineers|board|manager|approver|leadership)\b/i, `${name} presumes no team or board`);
+    }
+  });
+
+  it("builds what-changed from get_changes_since and the state, with or without a week", async () => {
+    const recent = await rpc("prompts/get", { name: "what-changed" });
+    const recentText: string = recent.result.messages[0].content.text;
+    assert.match(recentText, /over the last eight published weeks/);
+    const changesJson = nth(nth(recentText.split("Changes (get_changes_since):\n"), 1).split("\n\n"));
+    const changes = JSON.parse(changesJson);
+    assert.equal(changes.type, "published_changes");
+    assert.equal(changes.since, null);
+    assert.match(recentText, /This week's state \(get_state\):\n\{/);
+
+    const week = nth(getPublishedBriefs(), 1).slug;
+    const since = await rpc("prompts/get", { name: "what-changed", arguments: { since: week } });
+    const sinceText: string = since.result.messages[0].content.text;
+    assert.match(sinceText, new RegExp(`changed since ${week}\\?`));
+    const sinceChanges = JSON.parse(nth(nth(sinceText.split("Changes (get_changes_since):\n"), 1).split("\n\n")));
+    assert.equal(sinceChanges.since, week);
+    assert.equal(sinceChanges.nextSince, newest);
+  });
+
+  it("passes on a week what-changed cannot read instead of failing the prompt", async () => {
+    const { result } = await rpc("prompts/get", { name: "what-changed", arguments: { since: "last month" } });
+    assert.match(result.messages[0].content.text, /"refused":"since must be a week slug/);
   });
 
   it("refuses an unknown prompt and a missing required argument as invalid params", async () => {
