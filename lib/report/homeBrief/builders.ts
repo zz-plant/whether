@@ -235,7 +235,6 @@ export const buildHomeBriefModelInternal = (
     stopItems,
     reportDynamics,
     recordDateLabel,
-    macroSeries,
     forecast,
     historicalAnalogs,
     fetchedAtLabel,
@@ -610,7 +609,6 @@ export const buildHomeBriefModelInternal = (
   const regimeSignalIndicators = buildRegimeSignalIndicators({
     assessment,
     reportDynamics,
-    macroSeries,
   });
   const inputInfluence = buildInputInfluenceItems({
     assessment,
