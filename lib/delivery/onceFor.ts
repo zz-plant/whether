@@ -90,7 +90,7 @@ export const onceFor = (periodKey: string, options: { force?: boolean } = {}): S
  * run later the same week finds the Monday cron's markers, and next Monday's
  * does not.
  */
-export const weeklyPeriodKey = (channel: "weekly-email" | "weekly-slack", now: Date): string =>
+export const weeklyPeriodKey = (channel: "weekly-email" | "weekly-slack" | "weekly-teams", now: Date): string =>
   `${channel}:${formatIsoWeekSlug(getIsoWeekInfo(now))}`;
 
 /**

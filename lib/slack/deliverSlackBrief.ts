@@ -31,7 +31,7 @@ type SlackDeliveryStatus =
   | "refused_unpublishable"
   | "failed";
 
-type SlackDeliveryResult = {
+export type SlackDeliveryResult = {
   /** True when every configured webhook accepted the post, or none are configured. */
   ok: boolean;
   status: SlackDeliveryStatus;
@@ -86,7 +86,7 @@ const splitSectionText = (text: string): string[] => {
  * The post's first line without its bold marks, for the notification preview: the week's
  * answer (`buildSlackBrief` opens on it), or the title where a brief has no line to give.
  */
-const briefPreviewText = (briefText: string, recordDate: string) =>
+export const briefPreviewText = (briefText: string, recordDate: string) =>
   briefText
     .split("\n")
     .find((line) => line.trim() !== "")
@@ -196,6 +196,90 @@ const buildSlackBriefPayloadFromSnapshot = async (
   };
 };
 
+/** What the weekly brief came to for a chat channel: the text to post, or why nothing goes out. */
+type WeeklyChatBrief =
+  | { ok: true; text: string; recordDate: string }
+  | { ok: false; status: "refused_unpublishable" | "failed"; recordDate?: string; error: string };
+
+/**
+ * The weekly brief's text for a chat channel, judged for readiness, shared by
+ * the Slack post and (since 2026-12-04) the Teams post so both channels say the
+ * email's call on the same Monday and refuse the same unpublishable reading.
+ */
+export const resolveWeeklyChatBrief = async (options: {
+  snapshot?: OperatingSnapshot;
+  now: Date;
+  route: string;
+}): Promise<WeeklyChatBrief> => {
+  try {
+    /* The cron's snapshot when it passed one. Otherwise the report read, which
+       is GET /api/brief/slack's path, so a manual post and the read endpoint
+       say the same thing; the store is not read here because the report
+       loader already projects the stored snapshot. Either way, readiness is
+       the email's check (lib/operatingState/resolveSnapshot.ts). */
+    const reading = await resolveOperatingSnapshot({
+      given: { snapshot: options.snapshot },
+      onMiss: "report",
+      consultStore: false,
+      route: options.route,
+    });
+    const built = reading.source === "report"
+      ? await buildSlackBriefPayload(reading, options.now)
+      : await buildSlackBriefPayloadFromSnapshot(reading.snapshot, options.now);
+    if (!built.readiness.ok) {
+      /* Not a failure of the dispatcher, and not a post either. A channel
+         that is told nothing this Monday can ask; a channel handed a stale
+         reading under this week's heading cannot tell. */
+      return {
+        ok: false,
+        status: "refused_unpublishable",
+        recordDate: built.recordDate,
+        error: `refused_unpublishable: ${built.readiness.reason}`,
+      };
+    }
+    return { ok: true, text: built.text, recordDate: built.recordDate };
+  } catch (error) {
+    return {
+      ok: false,
+      status: "failed",
+      error: `brief build failed: ${error instanceof Error ? error.message : String(error)}`,
+    };
+  }
+};
+
+/**
+ * A chat channel's fan-out tally as the result the cron step and the manual
+ * route publish. Shared by Slack and Teams, so "posted", "partial" and
+ * "skipped_already_posted" mean the same on both.
+ */
+export const summarizeChatDelivery = (
+  tally: { sent: number; retired: number; failed: number; skipped: number },
+  targetCount: number,
+  recordDate: string,
+  channelLabel: string,
+): SlackDeliveryResult => {
+  const skipped = tally.skipped > 0 ? { skipped: tally.skipped } : {};
+  const attempted = targetCount - tally.skipped;
+  if (attempted === 0) {
+    return { ok: true, status: "skipped_already_posted", attempted: 0, delivered: 0, recordDate, ...skipped };
+  }
+
+  const delivered = tally.sent;
+  /* A retired webhook still missed this week's post, so it counts as failed here. */
+  const failed = tally.failed + tally.retired;
+  const status: SlackDeliveryStatus = delivered === 0 ? "failed" : failed > 0 ? "partial" : "posted";
+
+  return {
+    ok: failed === 0,
+    status,
+    attempted,
+    delivered,
+    recordDate,
+    ...(failed > 0 ? { error: `${failed}/${attempted} ${channelLabel} webhooks failed` } : {}),
+    ...skipped,
+  };
+};
+
 export const deliverSlackBrief = async (options?: {
   webhookUrls?: string[];
   fetchImpl?: typeof fetch;
@@ -219,44 +303,18 @@ export const deliverSlackBrief = async (options?: {
 
   let payload = options?.payload;
   if (!payload) {
-    try {
-      /* The cron's snapshot when it passed one. Otherwise the report read, which
-         is GET /api/brief/slack's path, so a manual post and the read endpoint
-         say the same thing; the store is not read here because the report
-         loader already projects the stored snapshot. Either way, readiness is
-         the email's check (lib/operatingState/resolveSnapshot.ts). */
-      const reading = await resolveOperatingSnapshot({
-        given: { snapshot: options?.snapshot },
-        onMiss: "report",
-        consultStore: false,
-        route: "slack/deliver-brief",
-      });
-      const built = reading.source === "report"
-        ? await buildSlackBriefPayload(reading, now)
-        : await buildSlackBriefPayloadFromSnapshot(reading.snapshot, now);
-      if (!built.readiness.ok) {
-        /* Not a failure of this dispatcher, and not a post either. A channel
-           that is told nothing this Monday can ask; a channel handed a stale
-           reading under this week's heading cannot tell. */
-        return {
-          ok: false,
-          status: "refused_unpublishable",
-          attempted: 0,
-          delivered: 0,
-          recordDate: built.recordDate,
-          error: `refused_unpublishable: ${built.readiness.reason}`,
-        };
-      }
-      payload = { text: built.text, recordDate: built.recordDate };
-    } catch (error) {
+    const brief = await resolveWeeklyChatBrief({ snapshot: options?.snapshot, now, route: "slack/deliver-brief" });
+    if (!brief.ok) {
       return {
         ok: false,
-        status: "failed",
-        attempted: urls.length,
+        status: brief.status,
+        attempted: brief.status === "failed" ? urls.length : 0,
         delivered: 0,
-        error: `brief build failed: ${error instanceof Error ? error.message : String(error)}`,
+        ...(brief.recordDate ? { recordDate: brief.recordDate } : {}),
+        error: brief.error,
       };
     }
+    payload = { text: brief.text, recordDate: brief.recordDate };
   }
 
   const { text, recordDate } = payload;
@@ -275,24 +333,5 @@ export const deliverSlackBrief = async (options?: {
     },
   );
 
-  const skipped = tally.skipped > 0 ? { skipped: tally.skipped } : {};
-  const attempted = urls.length - tally.skipped;
-  if (attempted === 0) {
-    return { ok: true, status: "skipped_already_posted", attempted: 0, delivered: 0, recordDate, ...skipped };
-  }
-
-  const delivered = tally.sent;
-  /* A retired webhook still missed this week's post, so it counts as failed here. */
-  const failed = tally.failed + tally.retired;
-  const status: SlackDeliveryStatus = delivered === 0 ? "failed" : failed > 0 ? "partial" : "posted";
-
-  return {
-    ok: failed === 0,
-    status,
-    attempted,
-    delivered,
-    recordDate,
-    ...(failed > 0 ? { error: `${failed}/${attempted} Slack webhooks failed` } : {}),
-    ...skipped,
-  };
+  return summarizeChatDelivery(tally, urls.length, recordDate, "Slack");
 };

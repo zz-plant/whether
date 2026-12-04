@@ -6,6 +6,8 @@ import type { OperatingSnapshot } from "../operatingState/types";
 import type { WeeklyCallContract } from "../report/weeklyCallContract";
 import { assessReadingReadiness, resolveOperatingSnapshot } from "../operatingState/resolveSnapshot";
 import { slackAlertBlocks, slackChannel } from "../delivery/slack";
+import { teamsChannel } from "../delivery/teams";
+import { teamsAlertMessage } from "../teams/teamsCard";
 import { evaluateFlashMoves, FLASH_EXPEDITE_LINE, FLASH_GUIDANCE, flashInputsFrom, type FlashMove } from "./flashMoves";
 import { formatExportConfidenceWord } from "../export/exportTerms";
 import { resolvePublishedConfidence } from "../report/confidence";
@@ -48,6 +50,27 @@ const postSlackAlerts = async (header: string, body: string) => {
   } catch (error) {
     console.warn("[slack-alert] delivery failed", error);
   }
+};
+
+/**
+ * The same alert to every Teams channel that subscribed, as an Adaptive Card,
+ * never throwing for the same reason. Separate from the Slack post so one
+ * failing edge cannot keep the alert from the other.
+ */
+const postTeamsAlerts = async (header: string, body: string) => {
+  try {
+    const webhooks = await teamsChannel.listTargets();
+    if (webhooks.length === 0) return;
+    await teamsChannel.deliver(webhooks, teamsAlertMessage(header, body));
+  } catch (error) {
+    console.warn("[teams-alert] delivery failed", error);
+  }
+};
+
+/** Every chat channel the alert goes to: Slack, then Teams. */
+const postChatAlerts = async (header: string, body: string) => {
+  await postSlackAlerts(header, body);
+  await postTeamsAlerts(header, body);
 };
 
 /**
@@ -106,7 +129,7 @@ export const checkRegimeChange = async (options?: {
     alerts.push(
       `Conditions changed from ${getRegimePublicLabel(previousRegime)} to ${getRegimePublicLabel(currentRegime)}.${recordBasisCause ? ` ${recordBasisCause}` : ""} Read the brief before acting on last week's plan.`,
     );
-    await postSlackAlerts(
+    await postChatAlerts(
       "Conditions changed",
       `*${getRegimePublicLabel(previousRegime)}* → *${getRegimePublicLabel(currentRegime)}*\n${recordBasisCause ? `${recordBasisCause}\n` : ""}Read this week's guidance before acting on last week's plan.`,
     );
@@ -122,7 +145,7 @@ export const checkRegimeChange = async (options?: {
     : [];
   for (const move of flashMoves) {
     alerts.push(`FLASH — ${move.headline}`);
-    await postSlackAlerts(
+    await postChatAlerts(
       "Flash — an unusually large move since the last reading",
       `${move.headline}\n${FLASH_GUIDANCE}\n${FLASH_EXPEDITE_LINE}`,
     );
@@ -143,7 +166,7 @@ export const checkRegimeChange = async (options?: {
     const prevWeeks = prevWeeksToFlip ? parseInt(prevWeeksToFlip, 10) : null;
     if (prevWeeks === null || projection.weeksToFlip < prevWeeks) {
       alerts.push(`WATCH — conditions could change soon: ${projection.velocityLabel}`);
-      await postSlackAlerts(
+      await postChatAlerts(
         "Conditions could change soon",
         `${projection.velocityLabel}\nA score is closing in on a change in conditions. Hold anything you can't undo until it settles.`,
       );

@@ -129,3 +129,44 @@ export async function requestSlackSubscription(
     return { ok: false, message: NETWORK_MESSAGE };
   }
 }
+
+const TEAMS_INVALID_URL_MESSAGE =
+  "Enter the URL from the channel's \"Send webhook alerts to a channel\" workflow. It starts with https://.";
+const TEAMS_CONNECTED_MESSAGE = "A welcome card is on its way to the channel.";
+const TEAMS_FAILURE_MESSAGE = "The channel was not connected. Check the workflow URL, then try again.";
+
+const TEAMS_SUBSCRIBE_ENDPOINT = "/api/teams/subscribe";
+
+/**
+ * POST /api/teams/subscribe. The route makes the real URL check (host and
+ * workflow path); this only refuses what cannot be a URL, so the reader hears
+ * the route's own sentence for a retired connector webhook.
+ */
+export async function requestTeamsSubscription(
+  webhookUrl: string,
+  options?: { channelName?: string },
+): Promise<SlackSubscribeResult> {
+  const trimmed = webhookUrl.trim();
+  if (!trimmed || !trimmed.startsWith("https://")) {
+    return { ok: false, message: TEAMS_INVALID_URL_MESSAGE };
+  }
+
+  try {
+    const res = await fetch(TEAMS_SUBSCRIBE_ENDPOINT, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        webhookUrl: trimmed,
+        channelName: options?.channelName?.trim() || undefined,
+      }),
+    });
+    const data: { ok?: boolean; error?: string; channelName?: string } | null = await res.json().catch(() => null);
+
+    if (res.ok && data?.ok) {
+      return { ok: true, message: TEAMS_CONNECTED_MESSAGE, channelName: data.channelName };
+    }
+    return { ok: false, message: describeRejection(res.status, data?.error, TEAMS_FAILURE_MESSAGE) };
+  } catch {
+    return { ok: false, message: NETWORK_MESSAGE };
+  }
+}

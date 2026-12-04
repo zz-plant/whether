@@ -3,20 +3,59 @@
 import { useId, useState } from "react";
 import { usePathname } from "next/navigation";
 import { Check } from "lucide-react";
-import { requestSubscription, requestSlackSubscription } from "./subscribeRequest";
+import { requestSubscription, requestSlackSubscription, requestTeamsSubscription } from "./subscribeRequest";
 import { trackActivationEvent } from "../../lib/activationFunnel";
 import { CalendarReviewActions } from "./CalendarReviewActions";
 import { SegmentedControl, type SegmentedOption } from "./ui/segmentedControl";
 import { useOperatorStage } from "./useOperatorStage";
 import { useOperatorRunway } from "./useOperatorRunway";
 
-type SubscribeChannel = "email" | "slack";
+type SubscribeChannel = "email" | "slack" | "teams";
+type ChatChannel = Exclude<SubscribeChannel, "email">;
 type EmailFrequency = "alerts" | "weekly";
 
 const CHANNEL_OPTIONS: readonly SegmentedOption<SubscribeChannel>[] = [
   { key: "email", label: "Email" },
   { key: "slack", label: "Slack" },
+  { key: "teams", label: "Teams" },
 ];
+
+/*
+ * The words and field ids that differ between the two chat channels. Slack keeps
+ * the ids it always had; Teams (2026-12-04) takes its webhook from the channel's
+ * "Send webhook alerts to a channel" workflow, since Teams retired connectors.
+ */
+const chatCopy = (channel: ChatChannel) =>
+  channel === "teams"
+    ? {
+        name: "Teams",
+        title: "Get the Monday brief in a Microsoft Teams channel",
+        description:
+          "In the channel, open Workflows and choose “Send webhook alerts to a channel”, then paste the URL it gives you. The brief arrives there every Monday at 9:00 AM ET.",
+        urlLabel: "Teams workflow webhook URL",
+        urlId: "teams-webhook-url",
+        urlName: "teamsWebhookUrl",
+        placeholder: "https://…environment.api.powerplatform.com/…",
+        channelId: "teams-channel-name",
+        channelFieldName: "teamsChannelName",
+        channelPlaceholder: "Leadership (optional)",
+        connected: "Teams channel connected",
+        stop: "To stop delivery, turn off or delete the workflow in Teams. Whether stops posting once it is gone.",
+      }
+    : {
+        name: "Slack",
+        title: "Get the Monday brief in a Slack channel",
+        description: "Paste the incoming webhook URL for a channel. The brief arrives there every Monday at 9:00 AM ET.",
+        urlLabel: "Slack incoming webhook URL",
+        urlId: "slack-webhook-url",
+        urlName: "slackWebhookUrl",
+        placeholder: "https://hooks.slack.com/services/…",
+        channelId: "slack-channel-name",
+        channelFieldName: "slackChannelName",
+        channelPlaceholder: "#leadership (optional)",
+        connected: "Slack channel connected",
+        stop: "To stop delivery, delete the webhook in Slack. Whether stops posting once it is gone.",
+      };
 
 const FREQUENCY_OPTIONS: readonly SegmentedOption<EmailFrequency>[] = [
   { key: "alerts", label: "Only when it changes" },
@@ -61,7 +100,7 @@ export function SubscribeForm({
   const alertsOnly = channel === "email" && frequency === "alerts";
   const inlineId = useId();
   const [email, setEmail] = useState("");
-  const [slackWebhookUrl, setSlackWebhookUrl] = useState("");
+  const [webhookUrl, setWebhookUrl] = useState("");
   const [channelName, setChannelName] = useState("");
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [message, setMessage] = useState("");
@@ -70,12 +109,13 @@ export function SubscribeForm({
     e.preventDefault();
     setStatus("loading");
 
-    if (channel === "slack") {
-      const result = await requestSlackSubscription(slackWebhookUrl, { channelName });
+    if (channel !== "email") {
+      const request = channel === "teams" ? requestTeamsSubscription : requestSlackSubscription;
+      const result = await request(webhookUrl, { channelName });
       setStatus(result.ok ? "success" : "error");
       setMessage(result.message);
       if (result.ok) {
-        setSlackWebhookUrl("");
+        setWebhookUrl("");
         setChannelName("");
         trackActivationEvent({ step: "committed", path: pathname, commitment: "subscribed" });
       }
@@ -142,7 +182,7 @@ export function SubscribeForm({
           <p className="text-fluid-nano text-[var(--app-text-secondary)]">
             One email a week, one more the day conditions change. Unsubscribe in one click.{" "}
             <a href={moreHref} className="underline decoration-[color:var(--border-strong)] underline-offset-4 hover:text-[var(--app-text)]">
-              Alerts only, or Slack
+              Alerts only, Slack or Teams
             </a>
           </p>
         ) : null}
@@ -160,17 +200,15 @@ export function SubscribeForm({
             claimed a state that only becomes true when the reader clicks the
             link in the mail. */}
         <p className="text-fluid-sm font-semibold text-slate-50">
-          {channel === "slack" ? "Slack channel connected" : "Check your inbox"}
+          {channel === "email" ? "Check your inbox" : chatCopy(channel).connected}
         </p>
         <p className="text-fluid-nano text-slate-300">
           {message}
           {alertsOnly ? " After that, you hear from us only when something moves." : null}
         </p>
-        {channel === "slack" ? (
-          <p className="text-fluid-nano text-slate-400">
-            To stop delivery, delete the webhook in Slack. Whether stops posting once it is gone.
-          </p>
-        ) : null}
+        {channel === "email" ? null : (
+          <p className="text-fluid-nano text-slate-400">{chatCopy(channel).stop}</p>
+        )}
         <button
           type="button"
           onClick={() => {
@@ -179,7 +217,7 @@ export function SubscribeForm({
           }}
           className="mt-2 text-fluid-nano text-sky-400 hover:text-sky-300 underline"
         >
-          {channel === "slack" ? "Connect another channel" : "Use a different address"}
+          {channel === "email" ? "Use a different address" : "Connect another channel"}
         </button>
       </div>
     );
@@ -192,8 +230,8 @@ export function SubscribeForm({
       <div className="space-y-1">
         <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
           <p className="text-fluid-sm font-medium text-slate-50">
-            {channel === "slack"
-              ? "Get the Monday brief in a Slack channel"
+            {channel !== "email"
+              ? chatCopy(channel).title
               : alertsOnly
                 ? "Tell me when the guidance changes"
                 : "Get the guidance every Monday, and a note the day it changes"}
@@ -214,8 +252,8 @@ export function SubscribeForm({
           />
         </div>
         <p className="max-w-[60ch] text-fluid-sm text-slate-400">
-          {channel === "slack"
-            ? "Paste the incoming webhook URL for a channel. The brief arrives there every Monday at 9:00 AM ET."
+          {channel !== "email"
+            ? chatCopy(channel).description
             : alertsOnly
               ? "We’ll email you the day the guidance changes, an area pauses or restarts, or a market input jumps."
               : "Monday morning: the conditions, the one action they call for, and a link to the evidence behind it."}
@@ -271,32 +309,32 @@ export function SubscribeForm({
           </div>
         ) : (
           <div className="flex flex-wrap gap-2">
-            <label htmlFor="slack-webhook-url" className="sr-only">Slack incoming webhook URL</label>
+            <label htmlFor={chatCopy(channel).urlId} className="sr-only">{chatCopy(channel).urlLabel}</label>
             <input
-              id="slack-webhook-url"
-              name="slackWebhookUrl"
+              id={chatCopy(channel).urlId}
+              name={chatCopy(channel).urlName}
               type="url"
               inputMode="url"
               spellCheck={false}
-              value={slackWebhookUrl}
+              value={webhookUrl}
               onChange={(e) => {
-                setSlackWebhookUrl(e.target.value);
+                setWebhookUrl(e.target.value);
                 if (status === "error") setStatus("idle");
               }}
-              placeholder="https://hooks.slack.com/services/…"
+              placeholder={chatCopy(channel).placeholder}
               disabled={status === "loading"}
               aria-invalid={status === "error" ? true : undefined}
               aria-describedby={message ? "subscribe-message" : undefined}
               className="min-h-11 min-w-0 grow-[999] basis-56 rounded-lg border border-[color:var(--border-strong)] bg-[var(--bg-nested)] px-3 py-2 text-base sm:text-xs text-slate-100 transition-colors placeholder:text-slate-500 disabled:opacity-50 weather-focus-ring weather-press-scale"
             />
-            <label htmlFor="slack-channel-name" className="sr-only">Channel name</label>
+            <label htmlFor={chatCopy(channel).channelId} className="sr-only">Channel name</label>
             <input
-              id="slack-channel-name"
-              name="slackChannelName"
+              id={chatCopy(channel).channelId}
+              name={chatCopy(channel).channelFieldName}
               type="text"
               value={channelName}
               onChange={(e) => setChannelName(e.target.value)}
-              placeholder="#leadership (optional)"
+              placeholder={chatCopy(channel).channelPlaceholder}
               disabled={status === "loading"}
               className="min-h-11 min-w-0 grow basis-36 rounded-lg border border-[color:var(--border-strong)] bg-[var(--bg-nested)] px-3 py-2 text-base sm:text-xs text-slate-100 transition-colors placeholder:text-slate-500 disabled:opacity-50 weather-focus-ring"
             />
@@ -305,7 +343,7 @@ export function SubscribeForm({
               disabled={status === "loading"}
               className="weather-button-primary min-h-11 grow px-4 py-2 text-fluid-sm font-semibold disabled:opacity-50 weather-focus-ring weather-press-scale"
             >
-              {status === "loading" ? "Connecting…" : "Connect Slack"}
+              {status === "loading" ? "Connecting…" : `Connect ${chatCopy(channel).name}`}
             </button>
           </div>
         )}
@@ -321,7 +359,7 @@ export function SubscribeForm({
         <span>
           {alertsOnly
             ? "Alerts only, no Monday email. Unsubscribe in one click."
-            : channel === "slack"
+            : channel !== "email"
               ? "Set a recurring Monday hold"
               : "Prefer calendar holds over email?"}
         </span>
