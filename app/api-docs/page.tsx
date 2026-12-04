@@ -1,5 +1,4 @@
 import { Fragment } from "react";
-import Link from "next/link";
 import type { Metadata } from "next";
 import { PageShell } from "../components/pageShell";
 import { WHETHER_AGENT_MANIFEST_PATH } from "../../lib/agent/discovery";
@@ -417,7 +416,7 @@ export default function ApiDocsPage() {
               Subscribe by URL in any calendar app for all-day Monday events with each week&apos;s conditions and guidance (last 6 months).
             </Endpoint>
           </div>
-          <div className="weather-surface px-4 py-3 space-y-2">
+          <div id="embed" className="weather-surface scroll-mt-24 px-4 py-3 space-y-2">
             <p className="text-fluid-sm font-semibold text-slate-100">Embeddable widget</p>
             <p className="text-xs text-slate-300">
               Self-updating weekly badge for dashboards or wikis. Optional:{" "}
@@ -427,14 +426,6 @@ export default function ApiDocsPage() {
             <pre className="overflow-x-auto rounded-lg border border-[color:var(--border-subtle)] bg-[var(--bg-nested)] p-3 text-fluid-sm leading-relaxed text-slate-300">
               {embedSnippet}
             </pre>
-            {/* A 44px tap area that stops at the snippet above, so a swipe across the
-                snippet still scrolls it (`--weather-hit-up`, controls.css). */}
-            <Link
-              href="/share#embed"
-              className="weather-hit inline-flex text-fluid-nano text-sky-200 underline decoration-sky-600 [--weather-hit-up:8px]"
-            >
-              Configure it with a live preview →
-            </Link>
           </div>
         </section>
 

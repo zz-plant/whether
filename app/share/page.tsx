@@ -191,6 +191,10 @@ const buildCurrentShareArtifact = async () => {
 
 import { SubscribeForm } from "../components/SubscribeForm";
 
+/** The API page's snippet (app/api-docs/page.tsx), for readers who come here to embed. */
+const embedSnippet = `<div data-whether-embed="brief"></div>
+<script async src="${siteUrl}/embed.js"></script>`;
+
 /**
  * The formats, in the picker's order. The share rail's four formats are built
  * here against the canonical site URL rather than in the browser against the
@@ -400,6 +404,23 @@ export default async function SharePage() {
       {/* Text formats first, then the same call as a picture or a file. */}
       <ShareImageArtifacts />
       <ReusableVisuals />
+      {/* The embed (2026-12-04). /embed redirects here and the API page's widget
+          note pointed here, but no section answered either, so both landed at the
+          top of the page. The snippet is the API page's; its options stay there. */}
+      <section id="embed" aria-labelledby="share-embed-heading" className="weather-section-stack">
+        <h2 id="share-embed-heading" className="type-section">Embed it on your site</h2>
+        <p className="text-sm text-slate-300">
+          A badge with this week&apos;s conditions that updates itself every Monday, for a dashboard, wiki or
+          portfolio page. Paste these two lines where it should appear.
+        </p>
+        <pre className="overflow-x-auto rounded-lg border border-[color:var(--border-subtle)] bg-[var(--bg-nested)] p-3 text-fluid-sm leading-relaxed text-slate-300">
+          {embedSnippet}
+        </pre>
+        <p className="text-sm text-slate-300">
+          <ActionLink href="/api-docs#embed" variant="inline">Stage and ticker options</ActionLink>
+          {" "}are on the API page.
+        </p>
+      </section>
       {/* The rest of "Use it elsewhere": the same reading for an agent, a
           script or a feed reader. The API page was a header menu item of its
           own until 2026-10-08. */}
