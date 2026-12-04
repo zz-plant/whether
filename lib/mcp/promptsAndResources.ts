@@ -156,6 +156,26 @@ const readRunway = (value: string | undefined): { months?: number; note?: string
   return { note: `The runway given (${JSON.stringify(value)}) is not a number of months, so the test did not use it; say so.` };
 };
 
+/* The answer-question prompt's body: `asked` is shown to the model, `query` is what get_answer
+   matches (the user's words, or an answer page's slug for a one-tap prompt). */
+const buildAnswerPrompt = async (asked: string, query: string, transport: AgentToolTransport) => {
+  const answer = await runOrRefusal("get_answer", { question: query }, transport);
+  return [
+    `Answer this question from Whether's guidance: ${asked}`,
+    "Open with the answer's leadAnswer, the line its page opens on, then the rules in force that bear on it. " +
+      "If the answer was refused, say Whether has no answer for this question and pass on where the refusal points, rather than stretching another answer to fit.",
+    ANSWER_RULES,
+    block("Answer (get_answer)", answer),
+  ].join("\n\n");
+};
+
+/* Each slug is an answer page in content/answers/pages.json; the test holds every one to a match. */
+const ONE_TAP_QUESTIONS = [
+  { name: "should-we-hire", title: "Should we hire right now?", question: "Should we hire right now, or hold?", slug: "should-we-freeze-or-selectively-hire" },
+  { name: "should-we-raise", title: "Should we raise now?", question: "Should we raise now, or wait?", slug: "should-startups-raise-capital-now" },
+  { name: "should-we-cut-burn", title: "Should we cut burn?", question: "Should we cut burn now?", slug: "when-should-startups-cut-burn" },
+] as const;
+
 const PROMPTS: readonly WhetherPrompt[] = [
   {
     name: "check-plan",
@@ -187,17 +207,18 @@ const PROMPTS: readonly WhetherPrompt[] = [
     title: "Answer an operating question",
     description: "Answers a hiring, fundraising, burn or pricing question with this week's standing and the rules in force.",
     arguments: [{ name: "question", description: "The question as asked, e.g. 'should we raise now or wait?'.", required: true }],
-    build: async ({ question }, transport) => {
-      const answer = await runOrRefusal("get_answer", { question }, transport);
-      return [
-        `Answer this question from Whether's guidance: ${question}`,
-        "Open with the answer's leadAnswer, the line its page opens on, then the rules in force that bear on it. " +
-          "If the answer was refused, say Whether has no answer for this question and pass on where the refusal points, rather than stretching another answer to fit.",
-        ANSWER_RULES,
-        block("Answer (get_answer)", answer),
-      ].join("\n\n");
-    },
+    build: async ({ question }, transport) => buildAnswerPrompt(question, question, transport),
   },
+  /* One tap each: the three questions founders ask most, with no argument to type, so a client
+     can show them as buttons. Each passes its answer page's slug, so get_answer matches it exactly
+     and the prompt carries the same answer as that page. */
+  ...ONE_TAP_QUESTIONS.map(({ name, title, question, slug }) => ({
+    name,
+    title,
+    description: `${question} This week's answer, its standing and the rules in force, with no question to type.`,
+    arguments: [],
+    build: (_args: Record<string, string>, transport: AgentToolTransport) => buildAnswerPrompt(question, slug, transport),
+  })),
   {
     name: "share-this-week",
     title: "Write this week's call to share",
@@ -214,6 +235,31 @@ const PROMPTS: readonly WhetherPrompt[] = [
         "Use the state's own words for the conditions and the guidance; do not add advice it does not give.",
         ANSWER_RULES,
         block("Standup line (get_standup_line)", standup),
+        block("This week's state (get_state)", state),
+      ].join("\n\n");
+    },
+  },
+  {
+    name: "what-changed",
+    title: "What changed since a week",
+    description:
+      "Whether the call changed since a week you name, or over the last eight weeks: each area that crossed a line, the call now, and the week to pass next time. Suits a weekly digest.",
+    arguments: [
+      { name: "since", description: "A published week, e.g. '2026-w41'. Leave it out for the last eight weeks.", required: false },
+    ],
+    build: async ({ since }, transport) => {
+      const week = since?.trim();
+      const [changes, state] = await Promise.all([
+        runOrRefusal("get_changes_since", week ? { since: week } : {}, transport),
+        runAgentTool("get_state", {}, transport),
+      ]);
+      return [
+        week ? `Has Whether's call changed since ${week}?` : "How has Whether's call changed over the last eight published weeks?",
+        "Lead with whether the call changed, in the changes' own summary, then each week and area that crossed a pause or restart line, then the call now. " +
+          "If this week's brief is overdue or an earlier week was corrected, say so. End with the week to pass as since next time (nextSince). " +
+          "If the week given was refused, say it is not a week Whether can read and give the form it asks for.",
+        ANSWER_RULES,
+        block("Changes (get_changes_since)", changes),
         block("This week's state (get_state)", state),
       ].join("\n\n");
     },
