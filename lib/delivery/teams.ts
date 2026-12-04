@@ -13,5 +13,5 @@ import { createWebhookChannel } from "./webhookChannel";
 export const teamsChannel = createWebhookChannel<TeamsMessage>({
   name: "teams",
   isWebhookUrl: isTeamsWebhookUrl,
-  getStore: getTeamsWebhookStore,
+  getStore: () => getTeamsWebhookStore(),
 });

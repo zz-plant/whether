@@ -26,7 +26,7 @@ export const slackChannel = createWebhookChannel<SlackMessage>({
   /* Called, not passed: this module and deliverSlackBrief import each other, so the
      function is not defined yet when this line first runs. */
   isWebhookUrl: (url) => isSlackWebhookUrl(url),
-  getStore: getSlackWebhookStore,
+  getStore: () => getSlackWebhookStore(),
   envUrlVar: "SLACK_WEBHOOK_URL",
 });
 
