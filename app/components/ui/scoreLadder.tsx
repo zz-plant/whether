@@ -117,6 +117,22 @@ const LINE_CLASS: Record<LadderLineKind, string> = {
   callChange: "bg-slate-300 text-slate-200",
 };
 
+/* Calibrated instrument graduations along the 0–100 scale: major marks at
+   quarters (25, 50, 75) and minor marks at 10-point intervals. */
+const GRADUATION_MARKS: readonly { value: number; major: boolean }[] = [
+  { value: 10, major: false },
+  { value: 20, major: false },
+  { value: 25, major: true },
+  { value: 30, major: false },
+  { value: 40, major: false },
+  { value: 50, major: true },
+  { value: 60, major: false },
+  { value: 70, major: false },
+  { value: 75, major: true },
+  { value: 80, major: false },
+  { value: 90, major: false },
+];
+
 const clampPercent = (value: number, max: number) => Math.min(100, Math.max(0, (value / max) * 100));
 
 /* Two places, so a subtraction's float error ("8.000000000000007%") never reaches the markup. */
@@ -669,6 +685,19 @@ export function ScoreLadder({
               </span>
             ) : null}
             <span className="absolute inset-x-0 top-[9px] h-0.5 bg-[color:var(--app-text)]" />
+            <span className="pointer-events-none absolute inset-x-0 top-0 bottom-0" data-ladder-graduations>
+              {GRADUATION_MARKS.filter((mark) => mark.value < max).map((mark) => (
+                <span
+                  key={mark.value}
+                  className={
+                    mark.major
+                      ? "absolute top-[5px] h-[10px] w-px -translate-x-1/2 bg-[color:var(--app-text)] opacity-30"
+                      : "absolute top-[7px] h-[6px] w-px -translate-x-1/2 bg-[color:var(--app-text)] opacity-15"
+                  }
+                  style={{ left: `${at(mark.value)}%` }}
+                />
+              ))}
+            </span>
             {pauseZone ? (
               <span
                 data-ladder-zone="pause"
@@ -747,6 +776,19 @@ export function ScoreLadder({
             />
           ))}
         </div>
+        <span className="pointer-events-none absolute inset-x-0 top-0 bottom-0" data-ladder-graduations>
+          {GRADUATION_MARKS.filter((mark) => mark.value < max).map((mark) => (
+            <span
+              key={mark.value}
+              className={
+                mark.major
+                  ? "absolute top-[10px] h-[10px] w-px -translate-x-1/2 bg-[color:var(--app-text)] opacity-30"
+                  : "absolute top-[12px] h-[6px] w-px -translate-x-1/2 bg-[color:var(--app-text)] opacity-15"
+              }
+              style={{ left: `${at(mark.value)}%` }}
+            />
+          ))}
+        </span>
         {rangeBands.map((range) => (
           <span
             key={range.band}

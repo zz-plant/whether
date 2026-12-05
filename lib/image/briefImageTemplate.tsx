@@ -130,6 +130,50 @@ const cardPalette = (theme: BriefImageTheme, regime: string): CardPalette => {
    to a line, the crossed state's red, as the site prints it. */
 const confidenceColor = (label: string, palette: CardPalette) => (label === "HIGH" ? palette.paper.text : palette.paper.crossed);
 
+/* Pure inline SVG conditions mini-map for Satori share cards: plots the two
+   published scores on the 4-quadrant plane (50 / 70 change lines) with the active
+   quadrant highlighted. No text nodes, so it respects the 22px typography floor. */
+const conditionsMiniMap = (
+  readings: readonly ScoreReadingParts[],
+  regime: string,
+  palette: CardPalette,
+  size = 64,
+): ReactElement | null => {
+  const tightnessRaw = readings.find((r) => r.metric === "tightness")?.value;
+  const riskRaw = readings.find((r) => r.metric === "riskAppetite")?.value;
+  const tightness = tightnessRaw !== undefined ? Number.parseFloat(tightnessRaw) : Number.NaN;
+  const risk = riskRaw !== undefined ? Number.parseFloat(riskRaw) : Number.NaN;
+  if (!Number.isFinite(tightness) || !Number.isFinite(risk)) return null;
+  const pad = 4;
+  const inner = size - pad * 2;
+  const x = pad + (Math.min(100, Math.max(0, risk)) / 100) * inner;
+  const y = pad + (Math.min(100, Math.max(0, tightness)) / 100) * inner;
+  const bx = pad + 0.5 * inner;
+  const by = pad + 0.7 * inner;
+  const key = regime.toUpperCase();
+  const activeBox =
+    key === "EXPANSION"
+      ? { x: bx, y: pad, w: pad + inner - bx, h: by - pad }
+      : key === "VOLATILE"
+        ? { x: pad, y: pad, w: bx - pad, h: by - pad }
+        : key === "DEFENSIVE"
+          ? { x: bx, y: by, w: pad + inner - bx, h: pad + inner - by }
+          : key === "SCARCITY"
+            ? { x: pad, y: by, w: bx - pad, h: pad + inner - by }
+            : null;
+  return (
+    <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
+      <rect x={pad} y={pad} width={inner} height={inner} rx={4} fill={palette.paper.panel} fillOpacity={0.18} stroke={palette.ink} strokeOpacity={0.35} strokeWidth={1.5} />
+      {activeBox ? (
+        <rect x={activeBox.x} y={activeBox.y} width={activeBox.w} height={activeBox.h} fill={palette.ink} fillOpacity={0.18} />
+      ) : null}
+      <line x1={pad} y1={by} x2={pad + inner} y2={by} stroke={palette.ink} strokeOpacity={0.42} strokeWidth={1} strokeDasharray="3 2" />
+      <line x1={bx} y1={pad} x2={bx} y2={pad + inner} stroke={palette.ink} strokeOpacity={0.42} strokeWidth={1} strokeDasharray="3 2" />
+      <circle cx={x} cy={y} r={5.5} fill={palette.paper.panel} stroke={palette.ink} strokeWidth={2.5} />
+    </svg>
+  );
+};
+
 /* The condition, as the site's first screen sets it: a word in the display voice on the sky, no box. */
 const weatherWord = (regime: string, palette: CardPalette): ReactElement => (
   <div
@@ -265,22 +309,33 @@ const renderStandardBriefImage = (props: BriefImageProps, palette: CardPalette):
 
   return (
     <div style={{ ...frameStyle, background: palette.ground, color: palette.ink }}>
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          paddingBottom: 10,
+          borderBottom: `1px solid ${palette.muted}`,
+        }}
+      >
         <div style={{ display: "flex", fontSize: 22, fontWeight: 600, letterSpacing: "0.12em", color: palette.muted }}>
           {eyebrow}
         </div>
         <div style={{ display: "flex", fontSize: 22, color: palette.muted }}>{`Data as of ${recordDate}`}</div>
       </div>
 
-      <div style={{ display: "flex", alignItems: "baseline", gap: 16, marginTop: 22 }}>
-        {weatherWord(props.regime, palette)}
-        {context ? <div style={{ display: "flex", fontSize: 22, fontWeight: 600, color: palette.ink }}>{context}</div> : null}
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, marginTop: 18 }}>
+        <div style={{ display: "flex", alignItems: "baseline", gap: 16 }}>
+          {weatherWord(props.regime, palette)}
+          {context ? <div style={{ display: "flex", fontSize: 22, fontWeight: 600, color: palette.ink }}>{context}</div> : null}
+        </div>
+        {conditionsMiniMap(readings, props.regime, palette, 58)}
       </div>
 
       <div
         style={{
           display: "flex",
-          marginTop: 14,
+          marginTop: 12,
           fontSize: call.size,
           lineHeight: 1.1,
           fontWeight: 700,
@@ -291,13 +346,13 @@ const renderStandardBriefImage = (props: BriefImageProps, palette: CardPalette):
         {call.text}
       </div>
 
-      <div style={{ display: "flex", flex: 1, minHeight: 20 }} />
+      <div style={{ display: "flex", flex: 1, minHeight: 16 }} />
 
       <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         {readings.map((reading) => readingRow(reading, valueWidth, palette.paper))}
       </div>
 
-      <div style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 14 }}>
+      <div style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 12, paddingTop: 10, borderTop: `1px solid ${palette.muted}` }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
           {marginStamp(props.confidenceLabel, palette)}
           <div style={{ display: "flex", fontSize: 24, fontWeight: 600, color: palette.ink }}>whether.work</div>
@@ -335,16 +390,28 @@ const renderVariantBriefImage = (props: BriefImageProps, variant: BriefImageVari
       padding, background: palette.ground, color: palette.ink, position: "relative",
       fontFamily: `${OG_FONT_BODY}, ui-sans-serif, system-ui, sans-serif`,
     }}>
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 24 }}>
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: 24,
+          paddingBottom: 10,
+          borderBottom: `1px solid ${palette.muted}`,
+        }}
+      >
         <div style={{ display: "flex", fontSize: 22, fontWeight: 600, letterSpacing: "0.1em", color: palette.muted }}>
           {["WHETHER", toImageSafeText(props.briefLabel ?? "Weekly Brief")].join(" · ").toUpperCase()}
         </div>
         <div style={{ display: "flex", fontSize: 22, color: palette.muted }}>{`Data as of ${toImageSafeText(props.recordDate)}`}</div>
       </div>
 
-      <div style={{ display: "flex", flexDirection: landscape ? "row" : "column", flex: 1, gap: landscape ? 36 : 28, marginTop: 24, justifyContent: "space-between" }}>
+      <div style={{ display: "flex", flexDirection: landscape ? "row" : "column", flex: 1, gap: landscape ? 36 : 28, marginTop: 20, justifyContent: "space-between" }}>
         <div style={{ display: "flex", flexDirection: "column", width: landscape ? columnWidth : "100%", gap: 16 }}>
-          <div style={{ display: "flex" }}>{weatherWord(props.regime, palette)}</div>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16 }}>
+            {weatherWord(props.regime, palette)}
+            {conditionsMiniMap(readings, props.regime, palette, landscape ? 52 : 64)}
+          </div>
           {context ? <div style={{ display: "flex", fontSize: 22, lineHeight: 1.25, color: palette.muted }}>{context}</div> : null}
           <div style={{
             display: "flex", fontSize: callSize, lineHeight: 1.08, fontWeight: 700, letterSpacing: "-0.01em",
@@ -376,7 +443,7 @@ const renderVariantBriefImage = (props: BriefImageProps, variant: BriefImageVari
         </div>
       </div>
 
-      <div style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 24 }}>
+      <div style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 20, paddingTop: 12, borderTop: `1px solid ${palette.muted}` }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 24 }}>
           {marginStamp(props.confidenceLabel, palette)}
           <div style={{ display: "flex", fontSize: 24, fontWeight: 600, color: palette.ink }}>whether.work</div>

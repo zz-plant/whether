@@ -134,6 +134,25 @@ body:has([data-record-plate]) .record-band-plate {
   vector-effect: non-scaling-stroke;
 }
 
+.record-band-transition-tick {
+  stroke: var(--band-line-on-dense);
+  stroke-width: 2.5px;
+  vector-effect: non-scaling-stroke;
+}
+
+.record-band-year-notch line {
+  stroke: var(--band-line-on-light);
+  stroke-opacity: 0.48;
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}
+
+.record-band-now {
+  stroke: var(--band-line-on-dense);
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke;
+}
+
 .record-band-published-from {
   stroke: var(--band-line-on-dense);
   stroke-width: 1.5px;

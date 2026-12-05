@@ -139,6 +139,7 @@
    so the rule that used to open each section is gone with the bare ground. */
 .weather-home-section {
   border: 1px solid var(--border-subtle);
+  border-top: 2px solid var(--app-text);
   border-radius: var(--radius-2xl);
   background: var(--bg-panel);
   box-shadow: var(--elev-card);
@@ -147,6 +148,38 @@
 @media (min-width: 640px) {
   .weather-home-section {
     padding: 1.5rem 1.75rem;
+  }
+}
+
+/* Asymmetric almanac grid on wide desktop: narrow left editorial rail for the
+   section heading and claim, wide right column for the data and rules. Pure CSS
+   placement keeps DOM order and all existing markup contracts intact. */
+@media (min-width: 1280px) {
+  .weather-home-section {
+    display: grid;
+    grid-template-columns: 16.5rem minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr;
+    column-gap: 2.25rem;
+    row-gap: 0.65rem;
+    align-items: start;
+  }
+  .weather-home-section > * {
+    margin-top: 0;
+  }
+  .weather-home-section > div:first-child {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .weather-home-section > [data-section-lead] {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .weather-home-section > :not(:first-child):not([data-section-lead]) {
+    grid-column: 2;
+  }
+  .weather-home-section > :nth-child(2):not([data-section-lead]),
+  .weather-home-section > [data-section-lead] + * {
+    grid-row: 1 / span 3;
   }
 }
 
@@ -629,9 +662,10 @@ a.weather-hub-link-card:hover {
 
 @media (min-width: 768px) {
   .weather-editorial-hero .text-display {
-    font-size: clamp(2.125rem, 2.85vw, 2.85rem);
-    line-height: 1.04;
-    letter-spacing: -0.025em;
+    font-size: clamp(2.25rem, 3.1vw, 3.15rem);
+    font-weight: 800;
+    line-height: 1.03;
+    letter-spacing: -0.028em;
   }
 
   /* Measure only. This rule also set 24-32px, so the first section on the home page

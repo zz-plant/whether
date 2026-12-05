@@ -121,9 +121,10 @@ svg :where(.type-eyebrow, .type-badge) {
 .type-stamp {
   font-family: var(--font-display);
   font-stretch: var(--font-stretch-stamp);
+  font-optical-sizing: auto;
   font-weight: 800;
   text-transform: none;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
 }
 
 /* A score as a figure: the two published numbers, and any reading set beside its
@@ -131,10 +132,11 @@ svg :where(.type-eyebrow, .type-badge) {
    changes does not move what follows it. Size comes from the caller. */
 .type-figure {
   font-family: var(--font-display);
+  font-optical-sizing: auto;
   font-weight: 800;
   font-variant-numeric: tabular-nums lining-nums;
-  letter-spacing: -0.03em;
-  line-height: 0.9;
+  letter-spacing: -0.035em;
+  line-height: 0.88;
 }
 
 .type-data {
@@ -155,6 +157,7 @@ svg :where(.type-eyebrow, .type-badge) {
   font-size: var(--text-display);
   font-family: var(--font-display);
   font-stretch: var(--font-stretch-display);
+  font-optical-sizing: auto;
 }
 
  :where(.weather-panel p, .weather-panel li, .weather-surface p, .weather-surface li) {

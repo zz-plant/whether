@@ -13,6 +13,7 @@ import { scaleLinear } from "d3-scale";
 import { CONDITION_SIDE_MEANINGS, getRegimePublicLabel } from "../../../lib/regimePresentation";
 import { formatThresholdNumber } from "../../../lib/formatters";
 import { RadarScrubOverlay } from "./RadarScrubOverlay";
+import { RadarContours, RadarMomentumTrail } from "./RadarContoursAndTrail";
 import { RateTickColumn, type RateTick } from "./RateTickColumn";
 import { classifyRegime } from "../../../lib/regimeEngineCore";
 import { UrlDetails } from "../ui/urlDetails";
@@ -567,6 +568,11 @@ export function RegimeRadar({
         }}
       >
         <title>{`Funding pressure ${tightness} vs risk appetite ${riskAppetite} (${weatherLabel})`}</title>
+        <defs>
+          <clipPath id={`${regionIdPrefix}-plot`}>
+            <rect x={PLOT_X} y={PLOT_Y} width={PLOT_SIZE} height={PLOT_SIZE} />
+          </clipPath>
+        </defs>
 
         {/* The four conditions: Stormy top left, Sunny top right, Freezing
             bottom left, Cloudy bottom right. The week's is drawn twice over. */}
@@ -648,6 +654,16 @@ export function RegimeRadar({
         <ConditionIcon regime="DEFENSIVE" x={PLOT_RIGHT + 2} y={BOTTOM_ICON_Y} width={QUADRANT_ICON} height={QUADRANT_ICON} />
         <ConditionIcon regime="VOLATILE" x={PLOT_X - QUADRANT_ICON - 2} y={TOP_ICON_Y} width={QUADRANT_ICON} height={QUADRANT_ICON} />
         <ConditionIcon regime="EXPANSION" x={PLOT_RIGHT + 2} y={TOP_ICON_Y} width={QUADRANT_ICON} height={QUADRANT_ICON} />
+
+        <RadarContours
+          clipId={`${regionIdPrefix}-plot`}
+          boundaryX={boundaryX}
+          boundaryY={boundaryY}
+          plotX={PLOT_X}
+          plotBottom={PLOT_BOTTOM}
+          xFor={xFor}
+          yFor={yFor}
+        />
 
         {/* Grid and threshold boundary crosshairs */}
         <line
@@ -746,43 +762,15 @@ export function RegimeRadar({
           />
         )}
 
-        {/* The path: earlier readings joined to the current one, older dots
-            fainter, so the direction of travel reads before any number does. */}
         {hasTrail ? (
-          <g>
-            <polyline
-              points={[...trailPoints, { x: currentX, y: currentY }].map((point) => `${point.x},${point.y}`).join(" ")}
-              fill="none"
-              stroke="var(--app-text-muted)"
-              strokeWidth="1.2"
-              strokeLinejoin="round"
-              strokeOpacity="0.55"
-            />
-            {trailPoints.map((point, index) => (
-              <g
-                key={`${point.x}-${point.y}-${index}`}
-                /* The month this dot stands for, for the page's month cursor: it sets
-                   `data-month-active` here, and the ring under it shows (2026-11-18). */
-                data-month={point.month}
-                onPointerEnter={point.label ? () => setInspectedTrailIndex(index) : undefined}
-                onPointerLeave={point.label ? () => setInspectedTrailIndex((prev) => (prev === index ? null : prev)) : undefined}
-              >
-                {point.month ? (
-                  <circle cx={point.x} cy={point.y} r="5" fill="none" stroke="var(--app-text)" strokeWidth="1.2" className="hidden in-data-[month-active]:inline" />
-                ) : null}
-                <circle
-                  cx={point.x}
-                  cy={point.y}
-                  r="2.4"
-                  fill="var(--app-text-muted)"
-                  fillOpacity={0.3 + (0.6 * (index + 1)) / trailPoints.length}
-                />
-                {/* The ring is the pointer's target; its radius keeps it from
-                    covering a neighbour's date (see hitRadii). */}
-                {point.dated ? <circle cx={point.x} cy={point.y} r={hitRadii[index]} fill="transparent" /> : null}
-              </g>
-            ))}
-          </g>
+          <RadarMomentumTrail
+            trailPoints={trailPoints}
+            currentX={currentX}
+            currentY={currentY}
+            hitRadii={hitRadii}
+            onInspect={(index) => setInspectedTrailIndex(index)}
+            onClearInspect={(index) => setInspectedTrailIndex((prev) => (prev === index ? null : prev))}
+          />
         ) : null}
 
         {/* Previous reading with dashed trail. Named when a surface passes a
