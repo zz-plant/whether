@@ -141,8 +141,25 @@ export function RecordBand() {
             ))}
           </g>
           {model.runs.slice(1).map((run) => (
-            <line key={run.start} className="record-band-seam" x1={run.start} x2={run.start} y1={0} y2={RECORD_BAND_HEIGHT} />
+            <g key={run.start}>
+              <line className="record-band-seam" x1={run.start} x2={run.start} y1={0} y2={RECORD_BAND_HEIGHT} />
+              <line className="record-band-transition-tick" x1={run.start} x2={run.start} y1={0} y2={7} />
+            </g>
           ))}
+          {model.years.map(({ year, at }) => (
+            <g key={`notch-${year}`} className="record-band-year-notch" data-year-notch={year}>
+              <line x1={at * model.months} x2={at * model.months} y1={0} y2={4.5} />
+              <line x1={at * model.months} x2={at * model.months} y1={RECORD_BAND_HEIGHT - 4.5} y2={RECORD_BAND_HEIGHT} />
+            </g>
+          ))}
+          <line
+            className="record-band-now"
+            data-record-band-now
+            x1={model.months - 0.12}
+            x2={model.months - 0.12}
+            y1={0}
+            y2={RECORD_BAND_HEIGHT}
+          />
           {model.publishedFrom !== null ? (
             <line
               className="record-band-published-from"

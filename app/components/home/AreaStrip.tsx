@@ -66,8 +66,12 @@ export function AreaStrip({
                   </span>
                 ) : null}
                 {cell.line ? (
-                  <span className="block text-fluid-sm leading-[1.3] text-[var(--app-text-muted)]" data-area-line>
-                    <span className="font-semibold text-[var(--app-text-secondary)]">{cell.line.label}</span>{" "}
+                  <span
+                    className={`flex flex-wrap items-baseline gap-x-2 text-fluid-sm leading-[1.3] text-[var(--app-text-muted)] ${cell.action ? "border-t border-dotted border-[color:var(--border-faint)] pt-1" : ""}`.trim()}
+                    data-area-line
+                  >
+                    <span className="font-semibold text-[var(--app-text-secondary)]">{cell.line.label}</span>
+                    <span aria-hidden="true" className="hidden min-w-4 flex-1 border-b border-dotted border-[color:var(--border-subtle)] @[44rem]:inline-block" />
                     <span className="tabular-nums">{cell.line.text}</span>
                   </span>
                 ) : null}

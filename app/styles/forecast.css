@@ -58,7 +58,9 @@
   --border-strong: color-mix(in srgb, var(--regime-sky-ink) 55%, transparent);
 }
 
-/* Observatory architectural zenith sheen + faint barometric grid lines on the sky. */
+/* Observatory architectural zenith sheen + faint barometric grid lines on the sky,
+   differentiated by condition so each weather regime carries its own atmospheric motif
+   before a word is read (zero literal colours; ink contrast unchanged). */
 .weather-hero-sky::before {
   content: "";
   position: absolute;
@@ -68,6 +70,35 @@
   background:
     radial-gradient(ellipse 90% 55% at 85% -12%, color-mix(in oklab, var(--regime-sky-cloud) 80%, transparent), transparent 65%),
     repeating-linear-gradient(90deg, color-mix(in oklab, var(--regime-sky-ink) 5%, transparent) 0 1px, transparent 1px 72px);
+}
+
+/* Sunny: warm solar arc + concentric horizon rings from top-right zenith. */
+.weather-hero-card[data-regime="EXPANSION"] .weather-hero-sky::before {
+  background:
+    radial-gradient(circle at 92% -10%, color-mix(in oklab, var(--regime-sky-cloud) 90%, transparent) 0%, transparent 48%),
+    repeating-radial-gradient(circle at 92% -10%, transparent 0 44px, color-mix(in oklab, var(--regime-sky-ink) 5.5%, transparent) 44px 45px);
+}
+
+/* Cloudy: layered horizontal cirrus strata + faint barometric meridian grid. */
+.weather-hero-card[data-regime="DEFENSIVE"] .weather-hero-sky::before {
+  background:
+    linear-gradient(180deg, color-mix(in oklab, var(--regime-sky-cloud) 65%, transparent) 0%, transparent 42%, color-mix(in oklab, var(--regime-sky-cloud) 35%, transparent) 72%, transparent 100%),
+    repeating-linear-gradient(90deg, color-mix(in oklab, var(--regime-sky-ink) 4.5%, transparent) 0 1px, transparent 1px 72px);
+}
+
+/* Stormy: crisp diagonal weather-front lines + concentrated zenith sheen. */
+.weather-hero-card[data-regime="VOLATILE"] .weather-hero-sky::before {
+  background:
+    radial-gradient(ellipse 85% 50% at 80% -15%, color-mix(in oklab, var(--regime-sky-cloud) 70%, transparent), transparent 62%),
+    repeating-linear-gradient(-28deg, color-mix(in oklab, var(--regime-sky-ink) 7%, transparent) 0 1px, transparent 1px 26px);
+}
+
+/* Freezing: fine barometric cross-grid contour lines + crisp frost horizon sheen. */
+.weather-hero-card[data-regime="SCARCITY"] .weather-hero-sky::before {
+  background:
+    radial-gradient(ellipse 90% 50% at 50% -18%, color-mix(in oklab, var(--regime-sky-cloud) 82%, transparent), transparent 60%),
+    repeating-linear-gradient(90deg, color-mix(in oklab, var(--regime-sky-ink) 5%, transparent) 0 1px, transparent 1px 56px),
+    repeating-linear-gradient(0deg, color-mix(in oklab, var(--regime-sky-ink) 4%, transparent) 0 1px, transparent 1px 56px);
 }
 
 @media (min-width: 768px) {

@@ -308,13 +308,40 @@ export function WhatChangedSection({
                   {/* A reading measure, so a row that spans the table keeps its fold key
                       beside the text it opens instead of at the far edge of the sheet. */}
                   <div className="max-w-[64ch] space-y-1">
-                    <Link
-                      href={`/signals#${row.key}`}
-                      className={`weather-hit text-base font-semibold text-slate-100 hover:text-sky-300 underline decoration-slate-600 hover:decoration-sky-400 underline-offset-2 transition-colors ${quiet}`.trim()}
-                      title={`View ${row.label} evidence and historical charts`}
-                    >
-                      {row.label}
-                    </Link>
+                    <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+                      <Link
+                        href={`/signals#${row.key}`}
+                        className={`weather-hit text-base font-semibold text-slate-100 hover:text-sky-300 underline decoration-slate-600 hover:decoration-sky-400 underline-offset-2 transition-colors ${quiet}`.trim()}
+                        title={`View ${row.label} evidence and historical charts`}
+                      >
+                        {row.label}
+                      </Link>
+                      {compact && isScore && (history?.[row.key]?.length ?? 0) >= 3 ? (() => {
+                        const points = history?.[row.key] ?? [];
+                        const refLine = row.lines?.find((line) => line.kind === "pause") ?? row.lines?.find((line) => line.kind === "callChange");
+                        const latestValue = typeof row.value === "number" ? row.value : points[points.length - 1]?.value;
+                        const crossed = refLine !== undefined && typeof latestValue === "number"
+                          ? (row.increaseIsPositive ? latestValue < refLine.value : latestValue > refLine.value)
+                          : false;
+                        return (
+                          <span
+                            className="inline-flex items-center gap-1.5 text-slate-400"
+                            data-inline-signal-sparkline={row.key}
+                            title={`${row.label} month-end trend (0–100)`}
+                          >
+                            <Sparkline
+                              points={points}
+                              label={`${row.label}, month-end trend`}
+                              domain={[0, 100]}
+                              widthEm={6.5}
+                              tone={crossed ? "caution" : "unchanged"}
+                              reference={refLine ? { value: refLine.value, crossed } : undefined}
+                              decorative
+                            />
+                          </span>
+                        );
+                      })() : null}
+                    </div>
                     {/* With nothing to compare, the lead over the table says so once. */}
                     {comparisonUnavailable ? null : <MoveMeaning row={row} meaning={meanings.get(row.key) ?? meaningOf(row, basis)} quiet={quiet} />}
                     {/* An input that moves the open area says so in its own line, through the
