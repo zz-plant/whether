@@ -73,6 +73,6 @@ describe("a brief frame worth opening", () => {
         <figure>band</figure>
       </HomeSection>,
     );
-    assert.match(html, /Has this happened before\?<\/h2>[\s\S]*data-section-lead[^>]*>This spell has run 2 month-ends so far\.<\/p><figure>/);
+    assert.match(html, /Has this happened before\?<\/h2>[\s\S]*data-section-lead[^>]*>This spell has run 2 month-ends so far\.<\/p>[\s\S]*<figure>/);
   });
 });

@@ -51,21 +51,28 @@ export function HomeSection({
       aria-labelledby={headingId}
       className={`weather-section-stack weather-home-section focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sky-400 ${className}`.trim()}
     >
-      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
-        {/* 22px on a phone, from the fluid step's 20 (2026-10-27): the heading is a phone
-            frame's title, and Slack previews a phone screenshot at about 0.43 of its
-            size, where 20px type lands under the 9px a reader can make out. */}
-        <h2 id={headingId} className="type-section">
-          <DatedText text={heading} dates={dates} />
-        </h2>
-        {action}
+      {/* Heading and claim are one rail, so the sheet's two columns can flow
+          independently at desktop widths: the rail answers the question, the body
+          carries the evidence and controls. Without the wrapper the grid let the
+          left rail's height push a short right column's controls down the sheet
+          (2026-12-05). */}
+      <div className="weather-home-section-rail">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
+          {/* 22px on a phone, from the fluid step's 20 (2026-10-27): the heading is a phone
+              frame's title, and Slack previews a phone screenshot at about 0.43 of its
+              size, where 20px type lands under the 9px a reader can make out. */}
+          <h2 id={headingId} className="type-section">
+            <DatedText text={heading} dates={dates} />
+          </h2>
+          {action}
+        </div>
+        {lead ? (
+          <p className="text-fluid-lg font-medium leading-snug text-slate-50" data-section-lead>
+            {typeof lead === "string" ? <DatedText text={lead} dates={dates} /> : lead}
+          </p>
+        ) : null}
       </div>
-      {lead ? (
-        <p className="text-fluid-lg font-medium leading-snug text-slate-50" data-section-lead>
-          {typeof lead === "string" ? <DatedText text={lead} dates={dates} /> : lead}
-        </p>
-      ) : null}
-      {children}
+      <div className="weather-home-section-body">{children}</div>
     </section>
   );
 }

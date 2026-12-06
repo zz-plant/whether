@@ -151,35 +151,26 @@
   }
 }
 
-/* Asymmetric almanac grid on wide desktop: narrow left editorial rail for the
-   section heading and claim, wide right column for the data and rules. Pure CSS
-   placement keeps DOM order and all existing markup contracts intact. */
+/* The rail (heading and claim) and body (evidence and controls) are two columns
+   from 1280px: each flows on its own, so a short right column sits at the top
+   beside a tall claim instead of being pushed down the sheet by it. */
+.weather-home-section-rail,
+.weather-home-section-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--layout-content-gap);
+  min-width: 0;
+}
+.weather-home-section-rail > *,
+.weather-home-section-body > * {
+  margin-block: 0;
+}
 @media (min-width: 1280px) {
   .weather-home-section {
     display: grid;
     grid-template-columns: 16.5rem minmax(0, 1fr);
-    grid-template-rows: auto auto 1fr;
     column-gap: 2.25rem;
-    row-gap: 0.65rem;
     align-items: start;
-  }
-  .weather-home-section > * {
-    margin-top: 0;
-  }
-  .weather-home-section > div:first-child {
-    grid-column: 1;
-    grid-row: 1;
-  }
-  .weather-home-section > [data-section-lead] {
-    grid-column: 1;
-    grid-row: 2;
-  }
-  .weather-home-section > :not(:first-child):not([data-section-lead]) {
-    grid-column: 2;
-  }
-  .weather-home-section > :nth-child(2):not([data-section-lead]),
-  .weather-home-section > [data-section-lead] + * {
-    grid-row: 1 / span 3;
   }
 }
 
@@ -670,7 +661,7 @@ a.weather-hub-link-card:hover {
 
   /* Measure only. This rule also set 24-32px, so the first section on the home page
      drew at 26px and the next three at 32px. */
-  .weather-home-section > div:first-child > h2 {
+  .weather-home-section-rail > :first-child h2 {
     max-width: 28ch;
   }
 
