@@ -241,7 +241,7 @@ export function DecisionPicker({
       aria-labelledby={`${HOME_SECTIONS.areas.id}-heading`}
       className="weather-section-stack weather-home-section focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sky-400"
     >
-      <div className="space-y-4">
+      <div className="weather-home-section-rail">
         <div className="space-y-1">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h2 id={`${HOME_SECTIONS.areas.id}-heading`} className="type-section">
@@ -289,7 +289,7 @@ export function DecisionPicker({
         </details>
       </div>
 
-      {children}
+      <div className="weather-home-section-body">{children}</div>
     </section>
   );
 }
