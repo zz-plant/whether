@@ -18,9 +18,9 @@ describe("month-end record download", () => {
   const series = getTimeMachineRegimeSeries(Number.MAX_SAFE_INTEGER);
   const rows = buildMonthEndRecordRows(series);
 
-  it("holds every month-end on the record, oldest first, from January 2012", () => {
+  it("holds every month-end on the record, oldest first, from January 1990", () => {
     assert.equal(rows.length, series.length);
-    assert.ok(rows[0]?.recordDate.startsWith("2012-01"), rows[0]?.recordDate);
+    assert.ok(rows[0]?.recordDate.startsWith("1990-01"), rows[0]?.recordDate);
     const dates = rows.map((row) => row.recordDate);
     assert.deepEqual(dates, dates.slice().sort());
   });

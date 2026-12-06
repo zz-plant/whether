@@ -19,13 +19,16 @@ import { getTimeMachineSnapshots } from "../../lib/timeMachine/timeMachineCache"
 
 export const RATE_INPUTS_PATH = "data/research/premise-test-rate-inputs.json";
 
-/** The last month-end of the registered record (§2): 177 month-ends, January 2012 to September 2026.
- *  Later cache months are outside the test, so a monthly refresh does not change it. */
+/** The registered record (§2): 177 month-ends, January 2012 to September 2026.
+ *  Earlier backdated months and later cache months are outside the test, so refreshes do not change it. */
+const REGISTERED_RECORD_START = "2012-01-31";
 export const REGISTERED_RECORD_END = "2026-09-30";
 
 /** The archive's month-ends inside the registered record. */
 export const registeredRecordSnapshots = () =>
-  getTimeMachineSnapshots().filter((snapshot) => snapshot.record_date <= REGISTERED_RECORD_END);
+  getTimeMachineSnapshots().filter(
+    (snapshot) => snapshot.record_date >= REGISTERED_RECORD_START && snapshot.record_date <= REGISTERED_RECORD_END,
+  );
 
 const FIRST_WINDOW_MONTH = "2002-01";
 const LAST_WINDOW_MONTH = "2011-12";

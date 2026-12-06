@@ -308,16 +308,26 @@ describe("monthly regime history derivation", () => {
 
     const parseDate = (value: string) => new Date(value).getTime();
 
+    const regimeLabelFor = (regime: string) => {
+      switch (regime) {
+        case "EXPANSION": return regimeLabels.EXPANSION;
+        case "VOLATILE": return regimeLabels.VOLATILE;
+        case "SCARCITY": return regimeLabels.SCARCITY;
+        case "DEFENSIVE": return regimeLabels.DEFENSIVE;
+        default: throw new Error(`unexpected regime: ${regime}`);
+      }
+    };
+
     const archivePoints = rawArchive
       .filter((entry) => entry.cadence === "monthly")
       .map((entry) => ({
         timestamp: parseDate(entry.record_date),
-        regime: regimeLabels[entry.summary.regime as keyof typeof regimeLabels],
+        regime: regimeLabelFor(entry.regime),
       }));
 
-    const timeMachinePoints = getTimeMachineRegimeSeries(240).map((entry) => ({
+    const timeMachinePoints = getTimeMachineRegimeSeries(Number.MAX_SAFE_INTEGER).map((entry) => ({
       timestamp: parseDate(entry.recordDate),
-      regime: regimeLabels[entry.regime as keyof typeof regimeLabels],
+      regime: regimeLabelFor(entry.regime),
     }));
 
     const byMonth = new Map<string, { timestamp: number; regime: (typeof archivePoints)[number]["regime"] }>();

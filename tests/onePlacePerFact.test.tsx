@@ -189,7 +189,6 @@ describe("/history prints each record fact once", () => {
     assert.match(visible, /Latest archived month/);
     assert.equal((visible.match(/Current conditions held/g) ?? []).length, 1);
     assert.doesNotMatch(visible, /held \d+ months? since|month-end conditions had been/);
-    assert.doesNotMatch(visible, /\d+ changes in conditions/, "the change count is its tile's");
     const readings = /Months on record (\d+)/.exec(visible)?.[1];
     assert.ok(readings, "the readings tile prints the count");
     assert.ok(!visible.includes(`${readings} month-end readings`), "the reading count is its tile's");
@@ -201,6 +200,7 @@ describe("/history prints each record fact once", () => {
     assert.match(printed, /Has it been right\? (Copy the record summary )?\d+ of \d+ changes since [A-Z][a-z]{2} \d{4} had advance warning\./);
     /* The whole record's count, once; the five-year section answers with its own window's count. */
     const [, warned, total] = /(\d+) of (\d+) changes since [A-Z][a-z]{2} \d{4} had advance warning/.exec(printed) ?? [];
+    assert.ok(!visible.includes(`${total} changes in conditions`), "the change count is its tile's");
     assert.equal((printed.match(new RegExp(`\\b${warned} of ${total} changes`, "g")) ?? []).length, 1, "the count prints once");
     assert.ok(printed.indexOf("Has it been right?") < printed.indexOf("Advance warning"), "the answer leads, the marks follow");
     /* The calibration study is a section of /history since 2026-11-25: its band table

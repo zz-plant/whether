@@ -31,6 +31,7 @@ const MonthlyRegimeHistoryEntrySchema = z.object({
   record_date: z.string(),
   regime: z.enum(["SCARCITY", "DEFENSIVE", "VOLATILE", "EXPANSION"]) as z.ZodType<RegimeKey>,
   tightness: z.number().optional(),
+  tightnessPressure: z.number().optional(),
   riskAppetite: z.number().optional(),
 });
 

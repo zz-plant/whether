@@ -58,7 +58,7 @@ describe("question markup mirrors the page", () => {
     const nodes = docs.flatMap((doc) => (isRecord(doc) && Array.isArray(doc["@graph"]) ? doc["@graph"].filter(isRecord) : []));
     const dataset = nodes.find((node) => node["@type"] === "Dataset");
     assert.ok(dataset, "the month-end record is a Dataset");
-    assert.match(String(dataset.temporalCoverage), /^2012-01\/\d{4}-\d{2}$/);
+    assert.match(String(dataset.temporalCoverage), /^1990-01\/\d{4}-\d{2}$/);
     const measured = Array.isArray(dataset.variableMeasured) ? dataset.variableMeasured.filter(isRecord) : [];
     assert.deepEqual(measured.map((variable) => variable.name), ["Funding pressure", "Risk appetite", "Room to move"]);
     for (const variable of measured) {

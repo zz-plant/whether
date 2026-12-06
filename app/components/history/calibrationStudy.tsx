@@ -42,7 +42,7 @@ export function CalibrationStudy() {
       <JsonLdScript data={buildCalibrationStudyStructuredData({ totals, questions: [premiseQuestion] })} />
 
       <ConfidenceRecordSection
-        description={`Checked across ${totals.months} month-to-month comparisons since 2012: how often conditions held at each distance from the change line.`}
+        description={`Checked across ${totals.months} month-to-month comparisons since 1990: how often conditions held at each distance from the change line.`}
       />
 
       {/* The question, asked as one, and its answer first (2026-11-25). */}

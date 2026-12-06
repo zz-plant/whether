@@ -353,7 +353,7 @@ export const buildHistoryStructuredData = ({
       "@id": `${url}#dataset`,
       name: "Whether month-end record",
       description:
-        "Every month-end reading since January 2012: the two scores, the room to move they make, the conditions they set, each change in conditions and how long each lasted. Scored from public US Treasury and market series with today's formula.",
+        "Every month-end reading since January 1990: the two scores, the room to move they make, the conditions they set, each change in conditions and how long each lasted. Scored from public US Treasury and market series with today's formula.",
       url,
       creator: buildPublisherSchema(organizationName),
       license: publishedDataLicenseUrl,

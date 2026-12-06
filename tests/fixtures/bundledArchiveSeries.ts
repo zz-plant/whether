@@ -47,13 +47,16 @@ const ArchiveEntrySchema = z.object({
   quarter: z.number().optional(),
   asOf: z.string(),
   record_date: z.string(),
+  regime: z.string(),
   tightness: z.number().optional(),
+  tightnessPressure: z.number().optional(),
   riskAppetite: z.number().optional(),
-  summary: z.object({
-    regime: z.string(),
-    inputs: z.array(
-      z.object({ id: z.string(), label: z.string(), value: z.number().nullable(), recordDate: z.string() }),
-    ),
+  baseRateUsed: z.enum(["1M", "3M", "FED"]).optional(),
+  inputs: z.object({
+    baseRate: z.number().nullable(),
+    twoYear: z.number().nullable(),
+    tenYear: z.number().nullable(),
+    curveSlope: z.number().nullable(),
   }),
 });
 
@@ -94,23 +97,23 @@ export const buildBundledSeries = () => {
     put(series.DGS10, entry.record_date, entry.yields.tenYear ?? null);
     const window = entry.baseRateVelocityWindow;
     if (window) {
-      put(series.DGS1MO, window.compareDate, window.compareValue);
-      put(series.DGS1MO, window.latestDate, window.latestValue);
+      const targetSeries = entry.yields.oneMonth !== null && entry.yields.oneMonth !== undefined ? series.DGS1MO : series.DGS3MO;
+      put(targetSeries, window.compareDate, window.compareValue);
+      put(targetSeries, window.latestDate, window.latestValue);
     }
     for (const point of entry.vixHistory ?? []) put(series.VIXCLS, point.date, point.value);
     for (const point of entry.chicagoFciHistory ?? []) put(series.NFCI, point.date, point.value);
   }
   for (const entry of bundledArchive) {
     if (entry.cadence === "monthly") continue;
-    for (const input of entry.summary.inputs) {
-      if (input.value === null) continue;
-      if (input.id === "base-rate") {
-        put(input.label.includes("(3M)") ? series.DGS3MO : series.DGS1MO, input.recordDate, input.value);
-      } else if (input.id === "two-year") {
-        put(series.DGS2, input.recordDate, input.value);
-      } else if (input.id === "ten-year") {
-        put(series.DGS10, input.recordDate, input.value);
-      }
+    if (entry.inputs.baseRate !== null) {
+      put(entry.baseRateUsed === "3M" ? series.DGS3MO : series.DGS1MO, entry.record_date, entry.inputs.baseRate);
+    }
+    if (entry.inputs.twoYear !== null) {
+      put(series.DGS2, entry.record_date, entry.inputs.twoYear);
+    }
+    if (entry.inputs.tenYear !== null) {
+      put(series.DGS10, entry.record_date, entry.inputs.tenYear);
     }
   }
 

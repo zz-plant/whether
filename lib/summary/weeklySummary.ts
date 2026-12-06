@@ -202,7 +202,7 @@ const weeklyOutputTemplatesSaturatedFinancing: Record<RegimeAssessment["regime"]
   },
 };
 
-const getWeeklyActionGuidance = (
+export const getWeeklyActionGuidance = (
   regime: RegimeAssessment["regime"],
   options: { financingSaturated?: boolean } = {},
 ) =>

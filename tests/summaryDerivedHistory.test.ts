@@ -20,7 +20,7 @@ describe("derived summary history artifacts", () => {
       .slice(-4)
       .map((entry) => ({
         record_date: entry.record_date,
-        regime: entry.summary.regime,
+        regime: entry.regime,
       }))
       .sort(byRecordDateAscending);
 
@@ -33,8 +33,9 @@ describe("derived summary history artifacts", () => {
       .sort(byAsOfAscending)
       .map((entry) => ({
         record_date: entry.record_date,
-        regime: entry.summary.regime,
+        regime: entry.regime,
         tightness: entry.tightness,
+        ...(entry.tightnessPressure !== undefined ? { tightnessPressure: entry.tightnessPressure } : {}),
         riskAppetite: entry.riskAppetite,
       }))
       .sort(byRecordDateAscending);
