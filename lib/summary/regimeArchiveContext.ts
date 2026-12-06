@@ -26,7 +26,12 @@ export type SeriesDataset = { points: SeriesPoint[]; map: Map<string, number> };
 
 export const MS_PER_DAY = 86400000;
 
-const VIX_LOOKBACK_DAYS = 130;
+const BASE_RATE_LOOKBACK_DAYS = 130;
+/** Trailing daily VIX window stored per month-end. The market-stress veto reads
+ *  the last 10 daily closes; 40 calendar days (~28 trading days) covers every
+ *  trading day of a 31-day month with overlap so pooled month-ends also cover
+ *  every weekly replay without duplicating 93 days per entry. */
+const VIX_HISTORY_DAYS = 40;
 
 /**
  * Parse a FRED CSV export into the dataset shape the generators slice.
@@ -99,7 +104,7 @@ const resolveBaseRateWindow = (
   recordDate: string,
   asOfTime: number,
 ): { date: string; value: number | null }[] => {
-  const cutoffMs = asOfTime - VIX_LOOKBACK_DAYS * MS_PER_DAY;
+  const cutoffMs = asOfTime - BASE_RATE_LOOKBACK_DAYS * MS_PER_DAY;
   return dataset.points
     .filter((point) => point.time <= asOfTime && point.time >= cutoffMs)
     .map((point) => ({ date: point.date, value: point.value }));
@@ -203,7 +208,7 @@ export const resolveVixReading = (
     return null;
   }
   const history = atOrBefore
-    .filter((point) => point.time >= asOfTime - VIX_LOOKBACK_DAYS * MS_PER_DAY)
+    .filter((point) => point.time >= asOfTime - VIX_HISTORY_DAYS * MS_PER_DAY)
     .map((point) => ({ date: point.date, value: point.value }));
 
   return buildReplayVixReading({ value: latest.value, recordDate: latest.date, fetchedAt, history });
@@ -218,7 +223,7 @@ const SERIES_CATALOG = {
 
 const FRED_SERIES_URL = "https://fred.stlouisfed.org/series/";
 
-const SERIES_SOURCE_URLS = {
+export const SERIES_SOURCE_URLS = {
   oneMonth: `${FRED_SERIES_URL}${SERIES_CATALOG.oneMonth}`,
   threeMonth: `${FRED_SERIES_URL}${SERIES_CATALOG.threeMonth}`,
   twoYear: `${FRED_SERIES_URL}${SERIES_CATALOG.twoYear}`,
@@ -434,7 +439,11 @@ export const replayArchivePeriods = <Period extends { asOf: string }>({
       vixReading,
       chicagoFciReading,
       macroSeries: [vixReading, chicagoFciReading].filter((reading): reading is MacroSeriesReading => reading !== null),
-      baseRateHistory: resolveBaseRateWindow(datasets.oneMonth, recordDate, asOfTime),
+      baseRateHistory: resolveBaseRateWindow(
+        treasury.yields.oneMonth !== null ? datasets.oneMonth : datasets.threeMonth,
+        recordDate,
+        asOfTime,
+      ),
     };
   });
 
@@ -477,7 +486,7 @@ const formatArchiveAge = (value: string, now: Date) => {
   return `${hours}h.`;
 };
 
-const ARCHIVE_SOURCE_LABEL = "US Treasury Daily Treasury Yield Curve Rates (via FRED)";
+export const ARCHIVE_SOURCE_LABEL = "US Treasury Daily Treasury Yield Curve Rates (via FRED)";
 
 /** The provenance block every archived summary carries. */
 export const buildArchiveProvenance = (fetchedAt: string, now: Date) => ({
@@ -488,26 +497,4 @@ export const buildArchiveProvenance = (fetchedAt: string, now: Date) => ({
   statusLabel: "Historical (simulated)",
 });
 
-/**
- * A summary's inputs cited to the FRED series each was read from, rather than
- * to the live client's combined source label.
- */
-export const withArchiveInputSources = <Summary extends { inputs: RegimeAssessment["inputs"] }>(
-  summary: Summary,
-  baseRateUsed: RegimeAssessment["scores"]["baseRateUsed"],
-): Summary => {
-  const inputSourceUrls = {
-    "base-rate": baseRateUsed === "3M" ? SERIES_SOURCE_URLS.threeMonth : SERIES_SOURCE_URLS.oneMonth,
-    "two-year": SERIES_SOURCE_URLS.twoYear,
-    "ten-year": SERIES_SOURCE_URLS.tenYear,
-    "curve-slope": SERIES_SOURCE_URLS.tenYear,
-  } as const;
-  return {
-    ...summary,
-    inputs: summary.inputs.map((input) => ({
-      ...input,
-      sourceLabel: ARCHIVE_SOURCE_LABEL,
-      sourceUrl: inputSourceUrls[input.id],
-    })),
-  };
-};
+

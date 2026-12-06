@@ -120,12 +120,28 @@ describe("comparing this week with any change on the record", () => {
     currentScores: { tightness: 90, riskAppetite: 43 },
   };
 
-  it("offers every change since 2012 that has a month-end after it, oldest first, the last one the same way by default", () => {
+  it("offers every change since 1990 that has a month-end after it, oldest first, the last one the same way by default", () => {
     const record = findLastTimeCallChanged(args);
     assert.ok(record);
     assert.deepEqual(
       record.choices.map((choice) => `${choice.month} · ${choice.change}`),
       [
+        "Nov 1990 · Freezing to Cloudy",
+        "Apr 1992 · Cloudy to Sunny",
+        "Apr 1994 · Sunny to Cloudy",
+        "Oct 1997 · Cloudy to Freezing",
+        "Jan 2001 · Freezing to Cloudy",
+        "May 2001 · Cloudy to Sunny",
+        "Nov 2005 · Sunny to Freezing",
+        "Sep 2007 · Freezing to Sunny",
+        "Oct 2007 · Sunny to Cloudy",
+        "Nov 2007 · Cloudy to Sunny",
+        "Sep 2008 · Sunny to Stormy",
+        "Dec 2009 · Stormy to Sunny",
+        "May 2010 · Sunny to Stormy",
+        "Oct 2010 · Stormy to Sunny",
+        "Aug 2011 · Sunny to Stormy",
+        "Jan 2012 · Stormy to Sunny",
         "Dec 2018 · Sunny to Stormy",
         "Mar 2021 · Stormy to Sunny",
         "Mar 2022 · Sunny to Stormy",
@@ -172,7 +188,7 @@ describe("comparing this week with any change on the record", () => {
     const comparisons = findCallChangeComparisons(args);
     assert.ok(comparisons);
     assert.equal(comparisons.defaultKey, "2022-09");
-    assert.equal(Object.keys(comparisons.byKey).length, 7);
+    assert.equal(Object.keys(comparisons.byKey).length, 23);
     for (const [key, record] of Object.entries(comparisons.byKey)) {
       assert.equal(record.changedAt.recordDate.slice(0, 7), key);
     }
@@ -186,7 +202,7 @@ describe("comparing this week with any change on the record", () => {
       <LastTimeCallChangedCard record={record} comparisons={comparisons} callChangeLines={{ tightness: 70, riskAppetite: 50 }} query={{ decision: "hiring" }} />,
     );
     assert.match(html, /<p id="last-change-question"[^>]*>Like which time\?<\/p>/);
-    assert.equal(count(html, /data-view-choice=/g), 7);
+    assert.equal(count(html, /data-view-choice=/g), 23);
     const chosen = tagWith(html, 'data-view-choice="2021-03"');
     assert.match(chosen, /href="\/\?decision=hiring&amp;compare=2021-03#last-change"/, "a link to the view, the rest of the query kept");
     assert.match(chosen, /aria-current="page"/);

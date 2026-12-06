@@ -284,7 +284,7 @@ export function FormulaReference({
             <li id="record-basis">
               <span className="font-semibold text-slate-100">3. Count only what the record can test.</span>{" "}
               <span className="text-slate-300">
-                {upperFirst(joinAnd(recordBasis.counted))} move the scores. Each has month-end history since 2012.
+                {upperFirst(joinAnd(recordBasis.counted))} move the scores. Each has month-end history since 1990.
                 {recordBasis.shownBecause.length > 0
                   ? ` ${upperFirst(recordBasis.shownBecause.join("; "))}. We score and show each of them, but none of them moves the scores.`
                   : null}

@@ -62,7 +62,7 @@ describe("governed historical assessment", () => {
   });
 
   it("returns null for dates outside the walk", () => {
-    assert.equal(findTimeMachineGovernedAssessment("1990-01-31"), null);
+    assert.equal(findTimeMachineGovernedAssessment("1989-12-31"), null);
   });
 
   /**

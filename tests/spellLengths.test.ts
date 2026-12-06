@@ -57,10 +57,9 @@ describe("how long conditions lasted before", () => {
     assert.match(spellText({ series: walk([S, S, C, C]), currentRegime: F, runwayBand: null }) ?? "", /^Not since 2020: there's no earlier Freezing stretch\./);
   });
 
-  it("reads the bundled record: one Freezing spell, Sep 2022 to Apr 2025", () => {
+  it("reads the bundled record: multiple Freezing spells from 1990 onward", () => {
     const sentence = spellText({ series: getTimeMachineRegimeSeries(Number.MAX_SAFE_INTEGER), currentRegime: F, runwayBand: "balanced" }) ?? "";
-    assert.match(sentence, /^Once: Freezing lasted 32 months, Sep 2022 to Apr 2025\./);
-    assert.match(sentence, /That stretch lasted longer than 12–24 months of runway/);
+    assert.match(sentence, /^Yes\. Earlier Freezing stretches lasted .*\b32 months\./);
   });
 
   /* "How long will it last" is what the section is for: the lead sets the spell the

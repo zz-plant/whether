@@ -46,9 +46,9 @@ import { RISK_APPETITE_REGIME_THRESHOLD, TIGHTNESS_REGIME_THRESHOLD } from "../.
    to, and the page's heading and header tab say History. The section that answers the question
    still asks it. */
 export const metadata: Metadata = buildPageMetadata({
-  title: "Guidance history and track record since 2012",
+  title: "Guidance history and track record since 1990",
   description:
-    "Every published weekly brief, unedited, and the line that would have changed it. Funding conditions every month since 2012, scored the same way today.",
+    "Every published weekly brief, unedited, and the line that would have changed it. Funding conditions every month since 1990, scored the same way today.",
   path: "/history",
   imageAlt: "Whether history and track record",
   imageParams: { template: "record", eyebrow: "History" },

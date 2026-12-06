@@ -68,5 +68,115 @@
     "slug": "2012",
     "title": "2012",
     "operatorLabel": "Sunny"
+  },
+  {
+    "slug": "2011",
+    "title": "2011",
+    "operatorLabel": "Sunny"
+  },
+  {
+    "slug": "2010",
+    "title": "2010",
+    "operatorLabel": "Sunny"
+  },
+  {
+    "slug": "2009",
+    "title": "2009",
+    "operatorLabel": "Sunny"
+  },
+  {
+    "slug": "2008",
+    "title": "2008",
+    "operatorLabel": "Sunny"
+  },
+  {
+    "slug": "2007",
+    "title": "2007",
+    "operatorLabel": "Freezing"
+  },
+  {
+    "slug": "2006",
+    "title": "2006",
+    "operatorLabel": "Freezing"
+  },
+  {
+    "slug": "2005",
+    "title": "2005",
+    "operatorLabel": "Sunny"
+  },
+  {
+    "slug": "2004",
+    "title": "2004",
+    "operatorLabel": "Sunny"
+  },
+  {
+    "slug": "2003",
+    "title": "2003",
+    "operatorLabel": "Sunny"
+  },
+  {
+    "slug": "2002",
+    "title": "2002",
+    "operatorLabel": "Sunny"
+  },
+  {
+    "slug": "2001",
+    "title": "2001",
+    "operatorLabel": "Sunny"
+  },
+  {
+    "slug": "2000",
+    "title": "2000",
+    "operatorLabel": "Freezing"
+  },
+  {
+    "slug": "1999",
+    "title": "1999",
+    "operatorLabel": "Freezing"
+  },
+  {
+    "slug": "1998",
+    "title": "1998",
+    "operatorLabel": "Freezing"
+  },
+  {
+    "slug": "1997",
+    "title": "1997",
+    "operatorLabel": "Cloudy"
+  },
+  {
+    "slug": "1996",
+    "title": "1996",
+    "operatorLabel": "Cloudy"
+  },
+  {
+    "slug": "1995",
+    "title": "1995",
+    "operatorLabel": "Cloudy"
+  },
+  {
+    "slug": "1994",
+    "title": "1994",
+    "operatorLabel": "Cloudy"
+  },
+  {
+    "slug": "1993",
+    "title": "1993",
+    "operatorLabel": "Sunny"
+  },
+  {
+    "slug": "1992",
+    "title": "1992",
+    "operatorLabel": "Sunny"
+  },
+  {
+    "slug": "1991",
+    "title": "1991",
+    "operatorLabel": "Cloudy"
+  },
+  {
+    "slug": "1990",
+    "title": "1990",
+    "operatorLabel": "Freezing"
   }
 ]

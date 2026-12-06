@@ -143,7 +143,7 @@ const AnalogPatternDisclosure = ({
         <p className="text-fluid-nano text-slate-500">
           Cycle notes are editorial summaries of that period&apos;s public record, not a measured sample of companies.{" "}
           <Link href="/history" className="font-semibold text-sky-200 underline decoration-slate-600 underline-offset-4 hover:text-slate-100">
-            Every month-end since 2012, on History
+            Every month-end since 1990, on History
           </Link>
         </p>
       </div>

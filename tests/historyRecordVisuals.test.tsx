@@ -336,6 +336,6 @@ describe("room to move is drawn from the rows the table prints", () => {
     assert.ok(html.indexOf("data-latitude-chart") < html.indexOf("<details"), "the chart, then the fold");
     assert.equal((html.match(/<a href="\/\?month=\d+&amp;year=\d+" tabindex="-1" aria-label="[^"]+" data-index=/g) ?? []).length, track.allRows.length);
     assert.match(html, /data-latitude-line="44"/);
-    assert.match(textOf(html), /Room to move at each month-end, Jan 2012 – \w{3} \d{4}, on its 0–100 scale\. The dashed line is 44/);
+    assert.match(textOf(html), /Room to move at each month-end, Jan 1990 – \w{3} \d{4}, on its 0–100 scale\. The dashed line is 44/);
   });
 });

@@ -484,7 +484,7 @@ describe("get_record hands an agent the rows two charts plot", () => {
       ["riskAppetite", ["curve", "marketStress"]],
     ]);
     assert.equal(composition.months, undefined, "the summary stays small");
-    assert.ok(JSON.stringify(summary).length < 12_000, "about what get_state costs, not the full record");
+    assert.ok(JSON.stringify(summary).length < 28_000, "compact summary of 1990–present changes, not the full month-by-month record");
 
     const detailed = await runAgentTool("get_record", { detail: "Months" }, "http");
     const months = compositionShape.parse(detailed.composition).months ?? [];

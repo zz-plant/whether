@@ -156,7 +156,7 @@ describe("treasury client", () => {
 
   it("returns snapshot fallback with explicit reason for historical cache miss", async () => {
     const data = await fetchTreasuryData({
-      asOf: "2010-01-31",
+      asOf: "1989-01-31",
       snapshotFallback: snapshotFallback({
         record_date: "2024-08-31",
         fetched_at: "2024-09-01T00:00:00Z",

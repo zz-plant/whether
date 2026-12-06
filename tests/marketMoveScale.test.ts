@@ -50,10 +50,10 @@ describe("the size of a market move", () => {
     assert.equal(describeMarketMoveScale({ input: "curveSlope", move: 0.05, baseRateUsed: "1M", series: series.slice(0, 6) }), null);
   });
 
-  it("counts the bundled record from 2012", () => {
+  it("counts the bundled record from 2001 for 1M bill", () => {
     const record = getTimeMachineYieldCurveSeries(Number.MAX_SAFE_INTEGER);
     const sentence = describeMarketMoveScale({ input: "baseRate", move: 0.18, baseRateUsed: "1M", series: record }) ?? "";
-    const counted = /about 1 month in (\d+) since 2012\.$/.exec(sentence);
+    const counted = /about 1 month in (\d+) since (?:2001|1990)\.$/.exec(sentence);
     assert.ok(counted, sentence);
     assert.ok(Number(counted[1]) > 2, "a 0.18 move is uncommon, not unheard of");
   });

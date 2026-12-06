@@ -505,7 +505,7 @@ const AGENT_TOOLS = [
     name: "get_record",
     title: "Get the month-end record as tables",
     description:
-      "The month-end record since 2012 as the tables behind the site's charts, for reasoning from the numbers: every change in conditions with the score that crossed its line, whether it had advance warning, and that score's distance from its line at the six month-ends either side; and how each score was made, input by input, with the sentences the site prints beside each chart. Use it to answer how the guidance has held up, what a change looked like before and after, or which input drives a score. Counts of past months, not a forecast. detail 'months' adds every month-end's scores and their split (about 30KB).",
+      "The month-end record since 1990 as the tables behind the site's charts, for reasoning from the numbers: every change in conditions with the score that crossed its line, whether it had advance warning, and that score's distance from its line at the six month-ends either side; and how each score was made, input by input, with the sentences the site prints beside each chart. Use it to answer how the guidance has held up, what a change looked like before and after, or which input drives a score. Counts of past months, not a forecast. detail 'months' adds every month-end's scores and their split.",
     input: {
       detail: recordDetailInput.optional().describe("summary (default), or months to add every month-end's two scores split by input."),
     },

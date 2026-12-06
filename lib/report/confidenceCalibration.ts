@@ -76,13 +76,16 @@ const BUCKET_EDGES = [0, 5, 10, 20, 37] as const;
  * missing one is skipped rather than crashing a page — the archive is
  * generated data and predates some of its own columns.
  */
-const archiveMonthSchema = z.object({
-  cadence: z.literal("monthly"),
-  asOf: z.string(),
-  tightness: z.number(),
-  riskAppetite: z.number(),
-  summary: z.object({ regime: z.string() }).loose(),
-});
+const archiveMonthSchema = z
+  .object({
+    cadence: z.literal("monthly"),
+    asOf: z.string(),
+    tightness: z.number(),
+    riskAppetite: z.number(),
+    regime: z.string().optional(),
+    summary: z.object({ regime: z.string() }).loose().optional(),
+  })
+  .refine((row) => row.regime !== undefined || row.summary !== undefined);
 
 const calibrationMonthSchema = z.object({
   asOf: z.string(),
@@ -101,8 +104,10 @@ export const extractCalibrationMonths = (archive: unknown): CalibrationMonth[] =
     .parse(archive)
     .flatMap((row) => {
       const parsed = archiveMonthSchema.safeParse(row);
-      return parsed.success
-        ? [{ asOf: parsed.data.asOf, tightness: parsed.data.tightness, riskAppetite: parsed.data.riskAppetite, regime: parsed.data.summary.regime }]
+      if (!parsed.success) return [];
+      const regime = parsed.data.regime ?? parsed.data.summary?.regime;
+      return regime
+        ? [{ asOf: parsed.data.asOf, tightness: parsed.data.tightness, riskAppetite: parsed.data.riskAppetite, regime }]
         : [];
     })
     .sort((left, right) => left.asOf.localeCompare(right.asOf));

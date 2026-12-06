@@ -22,7 +22,7 @@ const HOME_QUESTION_LINES = [
   `- ${changedHeading({ since: "since the last reading" })} (The page names its date.) Each score as it stands now, after its move since then.`,
   `- ${diagnosisHeading({ regimeLabel: "these conditions", pending: false })} (The page names them: "Why Freezing?".) What the two scores mean together, then each score against the line where conditions change.`,
   `- ${HOME_SECTIONS.watch.heading} The week's "Conditions change if" sentence: how far each score has to move.`,
-  `- ${HOME_SECTIONS.record.heading} The earlier stretches of these conditions since 2012, with how long each lasted.`,
+  `- ${HOME_SECTIONS.record.heading} The earlier stretches of these conditions since 1990, with how long each lasted.`,
   `- ${HOME_SECTIONS.alert.heading} ${ALERT_ANSWER}`,
 ];
 
@@ -191,7 +191,7 @@ export const buildLlmsTxt = (baseUrl: string) => {
     `- Brief (Markdown): ${endpoints.brief}`,
     `- Agent API: ${endpoints.agent}`,
     `- MCP server: ${endpoints.mcp}`,
-    `- Month-end record since 2012 (CC BY 4.0): ${baseUrl}${MONTH_END_RECORD_CSV_PATH} (CSV), ${baseUrl}${MONTH_END_RECORD_JSON_PATH} (JSON)`,
+    `- Month-end record since 1990 (CC BY 4.0): ${baseUrl}${MONTH_END_RECORD_CSV_PATH} (CSV), ${baseUrl}${MONTH_END_RECORD_JSON_PATH} (JSON)`,
     `- Authentication: ${baseUrl}/auth.md`,
   ].join("\n");
 };

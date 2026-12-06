@@ -94,17 +94,16 @@ describe("posture archive index", () => {
     assert.equal(buildPostureArchivePath("2022-q2"), "/history/2022-q2");
   });
 
-  /* The quarterly and yearly entries reach back to 2010; the record starts at the
-     first month-end, Jan 31, 2012. The ten earlier periods had no readings behind
-     them and were listed beside "Record starts Jan 31, 2012" as closed years. */
+  /* The record starts at the first month-end, Jan 31, 1990. Every indexed period
+     has monthly or weekly readings behind it. */
   it("starts where the record starts, with readings behind every period", () => {
     for (const period of periods) {
-      assert.ok(period.asOf >= "2012-01-31", `${period.slug} closes before the record starts`);
+      assert.ok(period.asOf >= "1990-01-31", `${period.slug} closes before the record starts`);
       assert.ok(period.sampleCount > 0 && period.regimeMix.length > 0, `${period.slug} has no readings behind it`);
     }
-    assert.equal(isPostureArchiveSlug("2011"), false);
-    assert.equal(isPostureArchiveSlug("2010-q4"), false);
-    assert.ok(!postureArchiveYears.some((year) => Number(year.slug) < 2012));
+    assert.equal(isPostureArchiveSlug("1989"), false);
+    assert.equal(isPostureArchiveSlug("1989-q4"), false);
+    assert.ok(!postureArchiveYears.some((year) => Number(year.slug) < 1990));
   });
 
   /* /history/2022-q3 was headlined Stormy, with Stormy's guidance, over 9 Freezing

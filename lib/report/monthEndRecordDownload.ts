@@ -69,7 +69,7 @@ export const buildMonthEndRecordCsv = (rows: readonly MonthEndRecordRow[]) =>
 export const buildMonthEndRecordJson = (rows: readonly MonthEndRecordRow[], siteUrl: string) => ({
   name: "Whether month-end record",
   description:
-    "Every month-end reading since January 2012: funding pressure and risk appetite (0 to 100), the room to move they make, and the conditions they set. Scored from public US Treasury and market series with today's formula.",
+    "Every month-end reading since January 1990: funding pressure and risk appetite (0 to 100), the room to move they make, and the conditions they set. Scored from public US Treasury and market series with today's formula.",
   url: `${siteUrl}/history`,
   method: `${siteUrl}/about#method`,
   license: publishedDataLicenseUrl,

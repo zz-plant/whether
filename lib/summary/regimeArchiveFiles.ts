@@ -51,6 +51,10 @@ export type ArchiveFileStore = {
 type ArchiveMode = "replace" | "merge";
 
 const toJsonFile = (value: unknown) => `${JSON.stringify(value, null, 2)}\n`;
+/** One JSON object per line inside an array: keeps git diffs 1-line-per-period and keeps
+ *  the expanded 1990–present archive compact (~520KB) for Worker 128MB memory limits. */
+const toCompactArrayJsonFile = (entries: readonly unknown[]) =>
+  entries.length === 0 ? "[]\n" : `[\n${entries.map((entry) => `  ${JSON.stringify(entry)}`).join(",\n")}\n]\n`;
 
 const guardFor =
   <Row>(schema: z.ZodType<Row>) =>
@@ -95,7 +99,7 @@ const nextTimeMachineCache = (existing: string | null, entries: TimeMachineCache
   const incoming = carryUnchangedEntries(stored, entries, getKey);
   const nextEntries =
     mode === "merge" ? Array.from(new Map([...stored, ...incoming].map((entry) => [getKey(entry), entry])).values()) : incoming;
-  return toJsonFile(nextEntries.sort(byRecordDateAscending));
+  return toCompactArrayJsonFile(nextEntries.sort(byRecordDateAscending));
 };
 
 // ── The summary archive and the calibration extract ──
@@ -103,19 +107,25 @@ const nextTimeMachineCache = (existing: string | null, entries: TimeMachineCache
 const CADENCES = ["weekly", "monthly", "quarterly", "yearly"] as const;
 type Cadence = (typeof CADENCES)[number];
 
+const RegimeSchema = z.enum(["SCARCITY", "DEFENSIVE", "VOLATILE", "EXPANSION"]);
+
 const isStoredArchiveRow = guardFor(
-  z.looseObject({
-    cadence: z.enum(CADENCES),
-    year: z.number(),
-    week: z.number().optional(),
-    month: z.number().optional(),
-    quarter: z.number().optional(),
-    asOf: z.string(),
-    record_date: z.string(),
-    summary: z.looseObject({ regime: z.enum(["SCARCITY", "DEFENSIVE", "VOLATILE", "EXPANSION"]) }),
-    tightness: z.number().optional(),
-    riskAppetite: z.number().optional(),
-  }),
+  z
+    .looseObject({
+      cadence: z.enum(CADENCES),
+      year: z.number(),
+      week: z.number().optional(),
+      month: z.number().optional(),
+      quarter: z.number().optional(),
+      asOf: z.string(),
+      record_date: z.string(),
+      regime: RegimeSchema.optional(),
+      summary: z.looseObject({ regime: RegimeSchema }).optional(),
+      tightness: z.number().optional(),
+      tightnessPressure: z.number().optional(),
+      riskAppetite: z.number().optional(),
+    })
+    .refine((row) => row.regime !== undefined || row.summary !== undefined),
 );
 type ArchiveRow = {
   cadence: Cadence;
@@ -125,10 +135,14 @@ type ArchiveRow = {
   quarter?: number;
   asOf: string;
   record_date: string;
-  summary: { regime: string };
+  regime?: string;
+  summary?: { regime: string };
   tightness?: number;
+  tightnessPressure?: number;
   riskAppetite?: number;
 };
+
+const getArchiveRowRegime = (entry: ArchiveRow): string => entry.regime ?? entry.summary?.regime ?? "";
 
 // Periods ending on the same day keep one order whichever generator ran last.
 const CADENCE_ORDER: Record<Cadence, number> = { monthly: 0, weekly: 1, quarterly: 2, yearly: 3 };
@@ -145,10 +159,6 @@ const getArchiveKey = (entry: ArchiveRow) => {
       return `${entry.year}`;
   }
 };
-
-/** Which engine calibration scored the entry; absent on entries written before 2026-10-06. */
-const carryEngineStamp = ({ engineVersion }: { engineVersion?: string }) =>
-  engineVersion === undefined ? {} : { engineVersion };
 
 const mergeCadenceEntries = (existing: ArchiveRow[], cadence: Cadence, incoming: ArchiveRow[]) => {
   const preserved = existing.filter((entry) => entry.cadence !== cadence);
@@ -184,74 +194,29 @@ const nextSummaryArchive = (
   };
 
   if (weeklyEntries) {
-    add(
-      "weekly",
-      weeklyEntries.map((entry) => ({
-        cadence: "weekly",
-        year: entry.year,
-        week: entry.week,
-        asOf: entry.asOf,
-        record_date: entry.record_date,
-        summary: entry.summary,
-        ...carryEngineStamp(entry),
-      })),
-    );
+    add("weekly", weeklyEntries);
   }
 
   if (monthlyEntries) {
-    add(
-      "monthly",
-      monthlyEntries.map((entry) => ({
-        cadence: "monthly",
-        year: entry.year,
-        month: entry.month,
-        asOf: entry.asOf,
-        record_date: entry.record_date,
-        summary: entry.summary,
-        tightness: entry.tightness,
-        riskAppetite: entry.riskAppetite,
-        ...carryEngineStamp(entry),
-      })),
-    );
+    add("monthly", monthlyEntries);
   }
 
   if (quarterlyEntries) {
-    add(
-      "quarterly",
-      quarterlyEntries.map((entry) => ({
-        cadence: "quarterly",
-        year: entry.year,
-        quarter: entry.quarter,
-        asOf: entry.asOf,
-        record_date: entry.record_date,
-        summary: entry.summary,
-        ...carryEngineStamp(entry),
-      })),
-    );
+    add("quarterly", quarterlyEntries);
   }
 
   if (yearlyEntries) {
-    add(
-      "yearly",
-      yearlyEntries.map((entry) => ({
-        cadence: "yearly",
-        year: entry.year,
-        asOf: entry.asOf,
-        record_date: entry.record_date,
-        summary: entry.summary,
-        ...carryEngineStamp(entry),
-      })),
-    );
+    add("yearly", yearlyEntries);
   }
 
   const sorted = carryUnchangedEntries(stored, nextEntries, (entry) => `${entry.cadence}:${getArchiveKey(entry)}`).sort(
     (a, b) => byAsOfAscending(a, b) || CADENCE_ORDER[a.cadence] - CADENCE_ORDER[b.cadence],
   );
   return {
-    archive: toJsonFile(sorted),
-    // The confidence record reads a five-field extract of this file so its pages do not
-    // bundle 5MB (lib/report/confidenceCalibration.ts). Written with the archive, so no
-    // stage can refresh one and forget the other; tests/confidenceCalibration.test.ts
+    archive: toCompactArrayJsonFile(sorted),
+    // The confidence record reads a four-field extract of this file so its pages do not
+    // bundle the full archive (lib/report/confidenceCalibration.ts). Written with the archive,
+    // so no stage can refresh one and forget the other; tests/confidenceCalibration.test.ts
     // fails if they ever disagree.
     calibrationMonths: `${JSON.stringify(extractCalibrationMonths(sorted))}\n`,
   };
@@ -266,10 +231,16 @@ const writeSummaryArchive = async (store: ArchiveFileStore, entries: ArchiveCade
 
 // ── The month rail and the homepage's four weeks, derived from the archive ──
 
-const toDerivedHistoryEntry = (entry: ArchiveRow) => ({
+const toDerivedWeeklyHistoryEntry = (entry: ArchiveRow) => ({
   record_date: entry.record_date,
-  regime: entry.summary.regime,
+  regime: getArchiveRowRegime(entry),
+});
+
+const toDerivedMonthlyHistoryEntry = (entry: ArchiveRow) => ({
+  record_date: entry.record_date,
+  regime: getArchiveRowRegime(entry),
   tightness: entry.tightness,
+  ...(entry.tightnessPressure !== undefined ? { tightnessPressure: entry.tightnessPressure } : {}),
   riskAppetite: entry.riskAppetite,
 });
 
@@ -279,11 +250,11 @@ const writeDerivedSummaryHistory = async (store: ArchiveFileStore, archive: stri
 
   await store.write(
     REGIME_ARCHIVE_PATHS.weeklyPostureHistory,
-    toJsonFile(history("weekly").slice(-4).map(toDerivedHistoryEntry).sort(byRecordDateAscending)),
+    toJsonFile(history("weekly").slice(-4).map(toDerivedWeeklyHistoryEntry).sort(byRecordDateAscending)),
   );
   await store.write(
     REGIME_ARCHIVE_PATHS.monthlyRegimeHistory,
-    toJsonFile(history("monthly").map(toDerivedHistoryEntry).sort(byRecordDateAscending)),
+    toJsonFile(history("monthly").map(toDerivedMonthlyHistoryEntry).sort(byRecordDateAscending)),
   );
 };
 

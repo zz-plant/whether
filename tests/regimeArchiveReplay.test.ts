@@ -52,9 +52,9 @@ describe("archive replay from bundled series", () => {
     const replayed = new Map(entries.map((entry) => [`${entry.year}-${entry.month}`, entry]));
     const diffs = onRecord.flatMap((entry) => {
       const replay = replayed.get(`${entry.year}-${entry.month}`);
-      const expected = `${entry.record_date} ${entry.summary.regime} ${entry.tightness}/${entry.riskAppetite}`;
+      const expected = `${entry.record_date} ${entry.regime} ${entry.tightness}/${entry.riskAppetite}`;
       const actual = replay
-        ? `${replay.record_date} ${replay.summary.regime} ${replay.tightness}/${replay.riskAppetite}`
+        ? `${replay.record_date} ${replay.regime} ${replay.tightness}/${replay.riskAppetite}`
         : "missing";
       return expected === actual ? [] : [`${entry.year}-${entry.month}: replay ${actual} vs record ${expected}`];
     });
@@ -106,14 +106,14 @@ describe("archive replay from bundled series", () => {
 
     const diffs = compared.flatMap((entry) => {
       const replay = replayed.get(entry.asOf);
-      return replay?.record_date === entry.record_date && replay.summary.regime === entry.summary.regime
+      return replay?.record_date === entry.record_date && replay.regime === entry.regime
         ? []
-        : [`${entry.asOf}: replay ${replay?.record_date} ${replay?.summary.regime} vs record ${entry.record_date} ${entry.summary.regime}`];
+        : [`${entry.asOf}: replay ${replay?.record_date} ${replay?.regime} vs record ${entry.record_date} ${entry.regime}`];
     });
     assert.deepEqual(diffs, []);
   });
 
-  it("reproduces every quarterly and yearly regime and record date from 2012", () => {
+  it("reproduces every quarterly and yearly regime and record date from 1990", () => {
     const { quarterlyEntries, yearlyEntries } = buildQuarterlyYearlyArchive({ ...bundled, now: NOW });
     const cases = [
       {
@@ -129,16 +129,16 @@ describe("archive replay from bundled series", () => {
     ];
     for (const { onRecord, replayed, key } of cases) {
       assert.equal(replayed.length, onRecord.length);
-      const byKey = new Map<string, { record_date: string; summary: { regime: string } }>(
+      const byKey = new Map<string, { record_date: string; regime: string }>(
         replayed.map((entry) => [key(entry), entry]),
       );
-      const compared = onRecord.filter((entry) => entry.year >= 2012);
-      assert.ok(compared.length > 10);
+      const compared = onRecord.filter((entry) => entry.year >= 1990);
+      assert.ok(compared.length > 30);
       const diffs = compared.flatMap((entry) => {
         const replay = byKey.get(key(entry));
-        return replay?.record_date === entry.record_date && replay.summary.regime === entry.summary.regime
+        return replay?.record_date === entry.record_date && replay.regime === entry.regime
           ? []
-          : [`${key(entry)}: replay ${replay?.record_date} ${replay?.summary.regime} vs record ${entry.record_date} ${entry.summary.regime}`];
+          : [`${key(entry)}: replay ${replay?.record_date} ${replay?.regime} vs record ${entry.record_date} ${entry.regime}`];
       });
       assert.deepEqual(diffs, []);
     }
@@ -172,7 +172,7 @@ describe("archive replay from bundled series", () => {
     );
     const diffs = entries.flatMap((entry) => {
       const runtime = walk.get(`${entry.year}-${entry.month}`);
-      return runtime?.regime === entry.summary.regime &&
+      return runtime?.regime === entry.regime &&
         runtime.tightness === entry.tightness &&
         runtime.riskAppetite === entry.riskAppetite
         ? []

@@ -9,25 +9,20 @@
  * resolves its periods, scores them as one threaded walk
  * (`replayArchivePeriods`), and turns each reading into the archived entry.
  */
-import { ENGINE_VERSION } from "../regimeEngine";
-import { buildMonthlySummary, type MonthlySummary } from "./monthlySummary";
-import { buildQuarterlySummary } from "./quarterlySummary";
-import { buildWeeklySummary, type WeeklySummary } from "./weeklySummary";
-import { buildYearlySummary } from "./yearlySummary";
+import { ENGINE_VERSION, type RegimeAssessment } from "../regimeEngine";
+import { resolveSummaryConfidence } from "./summaryFormatting";
 import { resolveHistoricalDate } from "../timeMachine/timeMachine";
 import { getIsoWeekInfo } from "../isoWeek";
 import type { TreasuryData } from "../types";
 import {
-  buildArchiveProvenance,
-  formatArchiveDate,
   replayArchivePeriods,
   resolveBaseRateVelocityWindow,
   resolveEffectiveEndTime,
-  withArchiveInputSources,
   type BaseRateVelocityWindow,
   type ArchiveDatasets,
 } from "./regimeArchiveContext";
 import { resolveYearRange, type ArchiveScope } from "./summaryRange";
+import type { SlimSummaryArchiveEntry } from "./summaryArchive";
 
 /** The series (the Chicago Fed index is on the record basis since engine-2026-10-09b) and the run. */
 type ArchiveInputs = ArchiveDatasets & {
@@ -39,24 +34,36 @@ type ArchiveInputs = ArchiveDatasets & {
 
 type ArchiveMode = "replace" | "merge";
 
-/**
- * Which engine calibration scored an entry. Every entry these builders write
- * carries it; entries written before it existed do not, so readers treat it as
- * optional.
- */
-type EngineStamp = { engineVersion: string };
+const toSlimArchiveFields = (assessment: RegimeAssessment, fetchedAt: string) => {
+  const valueOf = (id: "base-rate" | "two-year" | "ten-year" | "curve-slope") =>
+    assessment.inputs.find((input) => input.id === id)?.value ?? null;
+  return {
+    regime: assessment.regime,
+    tightness: assessment.scores.tightness,
+    ...(assessment.scores.tightnessPressure !== undefined
+      ? { tightnessPressure: assessment.scores.tightnessPressure }
+      : {}),
+    riskAppetite: assessment.scores.riskAppetite,
+    confidence: resolveSummaryConfidence(assessment),
+    transitionWatch: assessment.diagnostics.transitionWatch,
+    intensity: assessment.diagnostics.intensity,
+    baseRateUsed: assessment.scores.baseRateUsed,
+    inputs: {
+      baseRate: valueOf("base-rate"),
+      twoYear: valueOf("two-year"),
+      tenYear: valueOf("ten-year"),
+      curveSlope: valueOf("curve-slope"),
+    },
+    fetchedAt,
+    engineVersion: ENGINE_VERSION,
+  };
+};
 
 // ── Weekly ──
 
-const WEEKLY_START_YEAR = 2018;
+const WEEKLY_START_YEAR = 2002;
 
-export type WeeklySummaryArchiveEntry = {
-  year: number;
-  week: number;
-  asOf: string;
-  record_date: string;
-  summary: WeeklySummary;
-} & EngineStamp;
+export type WeeklySummaryArchiveEntry = Extract<SlimSummaryArchiveEntry, { cadence: "weekly" }>;
 
 const toIsoDate = (date: Date) => date.toISOString().slice(0, 10);
 
@@ -107,7 +114,7 @@ const buildWeekDescriptors = (
 };
 
 /**
- * Every Friday-ending week from 2018 to the last completed one. The walk
+ * Every Friday-ending week from 2002 to the last completed one. The walk
  * threads every week of the range even when `scope.historyWeeks` limits the write,
  * so a merge lands with the confirmations a full replay would have produced.
  */
@@ -147,23 +154,14 @@ export const buildWeeklyArchive = ({ datasets, vixDataset, chicagoFciDataset, no
     coverage: "week-lag",
   })
     .filter(({ period }) => scopedAsOfs.has(period.asOf))
-    .map(({ period: { year, week, asOf }, treasury, assessment }) => {
-      // Weekly artifacts should display the week-ending label even when the
-      // underlying Treasury series falls back to the latest common prior day.
-      const summary = buildWeeklySummary({
-        assessment,
-        provenance: buildArchiveProvenance(treasury.fetched_at, now),
-        recordDateLabel: formatArchiveDate(asOf),
-      });
-      return {
-        year,
-        week,
-        asOf,
-        record_date: treasury.record_date,
-        summary: withArchiveInputSources(summary, assessment.scores.baseRateUsed),
-        engineVersion: ENGINE_VERSION,
-      };
-    });
+    .map(({ period: { year, week, asOf }, treasury, assessment }) => ({
+      cadence: "weekly" as const,
+      year,
+      week,
+      asOf,
+      record_date: treasury.record_date,
+      ...toSlimArchiveFields(assessment, treasury.fetched_at),
+    }));
 
   return {
     entries,
@@ -173,17 +171,9 @@ export const buildWeeklyArchive = ({ datasets, vixDataset, chicagoFciDataset, no
 
 // ── Monthly ──
 
-const MONTHLY_START_YEAR = 2012;
+const MONTHLY_START_YEAR = 1990;
 
-export type MonthlySummaryArchiveEntry = {
-  year: number;
-  month: number;
-  asOf: string;
-  record_date: string;
-  summary: MonthlySummary;
-  tightness: number;
-  riskAppetite: number;
-} & EngineStamp;
+export type MonthlySummaryArchiveEntry = Extract<SlimSummaryArchiveEntry, { cadence: "monthly" }>;
 
 export type TimeMachineCacheEntry = TreasuryData & {
   year: number;
@@ -215,7 +205,7 @@ const isSameMonthAndYear = (value: string, asOf: string) => {
 };
 
 /**
- * Every month-end from 2012. A partial run (`scope.startYear`, from `HISTORY_START_YEAR`, which
+ * Every month-end from 1990. A partial run (`scope.startYear`, from `HISTORY_START_YEAR`, which
  * `time-machine:update-summaries` sets to 2024 by default) still walks from
  * the first year and only filters which records it writes. Starting the walk at
  * the requested year began it with no machine state, so the first selected
@@ -265,29 +255,23 @@ export const buildMonthlyArchive = ({ datasets, vixDataset, chicagoFciDataset, n
   }).filter(({ period }) => period.year >= startYear);
 
   return {
-    entries: readings.map(({ period: { year, month, asOf }, treasury, assessment }) => {
-      const summary = buildMonthlySummary({
-        assessment,
-        provenance: buildArchiveProvenance(treasury.fetched_at, now),
-        recordDateLabel: formatArchiveDate(treasury.record_date),
-      });
-      return {
-        year,
-        month,
-        asOf,
-        record_date: treasury.record_date,
-        summary: withArchiveInputSources(summary, assessment.scores.baseRateUsed),
-        tightness: assessment.scores.tightness,
-        riskAppetite: assessment.scores.riskAppetite,
-        engineVersion: ENGINE_VERSION,
-      };
-    }),
+    entries: readings.map(({ period: { year, month, asOf }, treasury, assessment }) => ({
+      cadence: "monthly" as const,
+      year,
+      month,
+      asOf,
+      record_date: treasury.record_date,
+      ...toSlimArchiveFields(assessment, treasury.fetched_at),
+    })),
     timeMachineEntries: readings.map(({ period: { year, month }, asOfTime, treasury, vixReading, chicagoFciReading }) => ({
       year,
       month,
       vix: vixReading?.value ?? null,
       vixHistory: vixReading?.history ?? null,
-      baseRateVelocityWindow: resolveBaseRateVelocityWindow(datasets.oneMonth, asOfTime),
+      baseRateVelocityWindow: resolveBaseRateVelocityWindow(
+        treasury.yields.oneMonth !== null ? datasets.oneMonth : datasets.threeMonth,
+        asOfTime,
+      ),
       chicagoFci: chicagoFciReading?.value ?? null,
       chicagoFciHistory: chicagoFciReading?.history ?? null,
       ...treasury,
@@ -298,22 +282,11 @@ export const buildMonthlyArchive = ({ datasets, vixDataset, chicagoFciDataset, n
 
 // ── Quarterly and yearly ──
 
-const QUARTERLY_START_YEAR = 2010;
+const QUARTERLY_START_YEAR = 1990;
 
-export type QuarterlySummaryArchiveEntry = {
-  year: number;
-  quarter: number;
-  asOf: string;
-  record_date: string;
-  summary: ReturnType<typeof buildQuarterlySummary>;
-} & EngineStamp;
+export type QuarterlySummaryArchiveEntry = Extract<SlimSummaryArchiveEntry, { cadence: "quarterly" }>;
 
-export type YearlySummaryArchiveEntry = {
-  year: number;
-  asOf: string;
-  record_date: string;
-  summary: ReturnType<typeof buildYearlySummary>;
-} & EngineStamp;
+export type YearlySummaryArchiveEntry = Extract<SlimSummaryArchiveEntry, { cadence: "yearly" }>;
 
 type QuarterOrYear =
   | { kind: "quarter"; year: number; quarter: number; asOf: string }
@@ -396,36 +369,22 @@ export const buildQuarterlyYearlyArchive = ({ datasets, vixDataset, chicagoFciDa
   const quarterlyEntries: QuarterlySummaryArchiveEntry[] = [];
   const yearlyEntries: YearlySummaryArchiveEntry[] = [];
   for (const { period, treasury, assessment } of readings) {
-    const provenance = buildArchiveProvenance(treasury.fetched_at, now);
-    const recordDateLabel = formatArchiveDate(treasury.record_date);
     if (period.kind === "quarter") {
-      const summary = buildQuarterlySummary({
-        assessment,
-        provenance,
-        recordDateLabel,
-        periodLabel: `Q${period.quarter} ${period.year}`,
-      });
       quarterlyEntries.push({
+        cadence: "quarterly",
         year: period.year,
         quarter: period.quarter,
         asOf: period.asOf,
         record_date: treasury.record_date,
-        summary: withArchiveInputSources(summary, assessment.scores.baseRateUsed),
-        engineVersion: ENGINE_VERSION,
+        ...toSlimArchiveFields(assessment, treasury.fetched_at),
       });
     } else {
-      const summary = buildYearlySummary({
-        assessment,
-        provenance,
-        recordDateLabel,
-        periodLabel: `${period.year}`,
-      });
       yearlyEntries.push({
+        cadence: "yearly",
         year: period.year,
         asOf: period.asOf,
         record_date: treasury.record_date,
-        summary: withArchiveInputSources(summary, assessment.scores.baseRateUsed),
-        engineVersion: ENGINE_VERSION,
+        ...toSlimArchiveFields(assessment, treasury.fetched_at),
       });
     }
   }

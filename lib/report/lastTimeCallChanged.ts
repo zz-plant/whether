@@ -553,6 +553,11 @@ export const describeSpellLengths = ({
   } else if (earlier.length === 1) {
     const only = earlier.at(0);
     if (only) lead = `Once: ${label} lasted ${monthEnds(only.months)}, ${spellRange(only)}.${soFar}`;
+  } else if (earlier.length > 4) {
+    const lengths = earlier.map((spell) => spell.months);
+    const min = Math.min(...lengths);
+    const max = Math.max(...lengths);
+    lead = `Yes. ${earlier.length} earlier ${label} stretches lasted ${min === max ? monthEnds(min) : `${min} to ${monthEnds(max)}`}.${soFar}`;
   } else {
     const lengths = earlier.map((spell) => spell.months);
     const listed = `${lengths.slice(0, -1).join(", ")} and ${monthEnds(lengths.at(-1) ?? 0)}`;

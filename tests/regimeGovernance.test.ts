@@ -357,7 +357,7 @@ describe("governed replay parity", () => {
     month: z.number(),
     tightness: z.number(),
     riskAppetite: z.number(),
-    summary: z.object({ regime: z.string() }),
+    regime: z.string(),
   });
 
   const rawArchiveEntries = z.array(z.record(z.string(), z.unknown())).parse(summaryArchive);
@@ -385,13 +385,13 @@ describe("governed replay parity", () => {
         continue;
       }
       if (
-        replayed.regime !== entry.summary.regime ||
+        replayed.regime !== entry.regime ||
         replayed.tightness !== entry.tightness ||
         replayed.riskAppetite !== entry.riskAppetite
       ) {
         diffs.push(
           `${entry.year}-${entry.month}: walk ${replayed.regime} ${replayed.tightness}/${replayed.riskAppetite}` +
-            ` vs archive ${entry.summary.regime} ${entry.tightness}/${entry.riskAppetite}`,
+            ` vs archive ${entry.regime} ${entry.tightness}/${entry.riskAppetite}`,
         );
       }
     }

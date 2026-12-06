@@ -161,8 +161,9 @@ const ArchiveRowSchema = z.object({
   month: z.number().optional(),
   asOf: z.string(),
   record_date: z.string(),
-  summary: z.object({ regime: z.string() }),
+  regime: z.string(),
   tightness: z.number().optional(),
+  tightnessPressure: z.number().optional(),
   riskAppetite: z.number().optional(),
 });
 const readJson = (files: Map<string, string>, path: string): unknown => JSON.parse(files.get(path) ?? "null");
@@ -210,11 +211,17 @@ describe("commitRegimeArchiveRebuild", () => {
 
     assert.deepEqual(
       readJson(files, REGIME_ARCHIVE_PATHS.monthlyRegimeHistory),
-      monthly.map(({ record_date, summary, tightness, riskAppetite }) => ({ record_date, regime: summary.regime, tightness, riskAppetite })),
+      monthly.map(({ record_date, regime, tightness, tightnessPressure, riskAppetite }) => ({
+        record_date,
+        regime,
+        tightness,
+        ...(tightnessPressure !== undefined ? { tightnessPressure } : {}),
+        riskAppetite,
+      })),
     );
     assert.deepEqual(
       readJson(files, REGIME_ARCHIVE_PATHS.weeklyPostureHistory),
-      weekly.slice(-4).map(({ record_date, summary }) => ({ record_date, regime: summary.regime })),
+      weekly.slice(-4).map(({ record_date, regime }) => ({ record_date, regime })),
     );
     assert.deepEqual(readJson(files, REGIME_ARCHIVE_PATHS.calibrationMonths), extractCalibrationMonths(rawArchive));
     const cache = z.array(z.object({ year: z.number(), month: z.number(), record_date: z.string() })).parse(
