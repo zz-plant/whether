@@ -435,7 +435,7 @@ export default async function SharePage() {
             </Fragment>
           ))}
         </p>
-        <ul className="flex flex-wrap gap-x-5 gap-y-1 text-sm">
+        <ul className="flex flex-wrap items-baseline gap-x-6 gap-y-2 text-sm">
           {apiLink ? (
             <li>
               <ActionLink href={apiLink.href} variant="inline">{apiLink.label}</ActionLink>
@@ -445,7 +445,7 @@ export default async function SharePage() {
           <li>
             {/* A file, not a page: the absolute address the feed autodiscovery
                 link in the layout's <head> names. */}
-            <a href={`${siteUrl}/feed.xml`} className="inline-flex min-h-[44px] items-center text-fluid-sm font-semibold text-sky-300 hover:text-sky-200">RSS</a>
+            <a href={`${siteUrl}/feed.xml`} className="weather-hit text-fluid-sm font-semibold text-sky-300 underline decoration-slate-600 underline-offset-4 hover:text-sky-200">RSS</a>
           </li>
           {/* The calendar feed's two links stood here too until 2026-11-11; the
               subscribe form directly below prints the same pair. */}

@@ -144,7 +144,7 @@ export default async function ResourcesHubPage({
             <p data-pause-line-count className="text-fluid-sm font-medium text-slate-200">{pauseLineCount}</p>
           ) : null}
 
-          <div className="@container weather-grid gap-6 [--col-min:26rem] [--grid-max:2]">
+          <div className="@container weather-grid items-start gap-6 [--col-min:26rem] [--grid-max:2]">
           {areaGroups.map((group, index) => {
             /* The area's standing once, beside its name (2026-10-09). Every decision
                answer in a group argues that area first, so each of its rows printed
@@ -154,8 +154,9 @@ export default async function ResourcesHubPage({
             const areaStanding = group.answers
               .map((page) => describeAnswerStanding({ page, areaRows, conditionsLabel }))
               .find((standing) => standing?.kind === "area");
+            const spansFull = index === areaGroups.length - 1 && areaGroups.length % 2 === 1;
             return (
-              <section key={group.area} id={`area-${group.area}`} aria-labelledby={`area-${group.area}-heading`} className={`weather-surface min-w-0 space-y-2 p-5 ${index === areaGroups.length - 1 && areaGroups.length % 2 === 1 ? "@[52rem]:col-span-2" : ""}`.trim()}>
+              <section key={group.area} id={`area-${group.area}`} aria-labelledby={`area-${group.area}-heading`} className={`weather-surface min-w-0 space-y-2 p-5 ${spansFull ? "@[52rem]:col-span-2" : ""}`.trim()}>
                 <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
                   <h3 id={`area-${group.area}-heading`} className="flex items-center gap-1.5 text-sm font-semibold text-slate-200">
                     <AreaIcon area={group.area} />
@@ -163,7 +164,7 @@ export default async function ResourcesHubPage({
                   </h3>
                   {areaStanding ? <AnswerStandingStamp standing={areaStanding} regime={regime} className="" /> : null}
                 </div>
-                <ul className="@container divide-y divide-[color:var(--border-default)] border-y border-[color:var(--border-default)]">
+                <ul className={spansFull ? "@container weather-grid gap-x-8 [--col-min:22rem] [--grid-max:2] border-t border-[color:var(--border-default)]" : "@container divide-y divide-[color:var(--border-default)] border-y border-[color:var(--border-default)]"}>
                   {group.answers.map((page) => {
                     const answerStanding = describeAnswerStanding({ page, areaRows, conditionsLabel });
                     const standing = answerStanding?.kind === "conditions" ? answerStanding : undefined;
@@ -172,7 +173,7 @@ export default async function ResourcesHubPage({
                          reads a row whose one child is a link as prose. The row then stopped at
                          60ch, and its rule with it, short of the group's rule above and the
                          list's below, with the chevron adrift in the column (2026-11-17). */
-                      <li key={page.slug} className="max-w-none">
+                      <li key={page.slug} className={`max-w-none ${spansFull ? "border-b border-[color:var(--border-default)]" : ""}`.trim()}>
                         {/* The title is the anchor's own first child, not nested in a
                             wrapper, because that is what the underline rule in
                             decision-flow.css keys on: `a:has(p)` clears the inherited
@@ -207,7 +208,7 @@ export default async function ResourcesHubPage({
                     );
                   })}
                   {group.guides.map((entry) => (
-                    <li key={entry.href} className="max-w-none">
+                    <li key={entry.href} className={`max-w-none ${spansFull ? "border-b border-[color:var(--border-default)]" : ""}`.trim()}>
                       <Link href={entry.href} className={ROW_CLASS}>
                         <p className="col-start-1 row-start-1 text-sm font-semibold text-slate-100">{entry.title}</p>
                         <span aria-hidden="true" className="col-start-2 row-span-2 row-start-1 shrink-0 text-slate-500">›</span>
@@ -266,7 +267,7 @@ export default async function ResourcesHubPage({
               tools" cards listed the same worksheets again, so the panel now
               draws only when a search sends a query (`?toolkitQuery=`). */}
           <div id="toolkit-library" className="space-y-3">
-            <p className="text-sm text-slate-300">
+            <p className="max-w-none text-sm text-slate-300">
               One-decision worksheets:{" "}
               {toolkitDefinitions.map((toolkit, index) => (
                 <Fragment key={toolkit.slug}>

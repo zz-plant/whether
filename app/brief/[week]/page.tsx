@@ -276,55 +276,54 @@ export default async function PublishedBriefPage({ params }: { params: Promise<P
           <SharedArrivalNote orientation={homeOrientationLine} />
         </header>
 
-        {/* The delta follows the card, then the share tool. The copy panel used
-            to sit directly under the header, so a cold reader arriving from a
-            pasted link met a monospace Slack preview before "What changed", which
-            sat on the desktop fold (2026-09-30 attention pass). The action and
-            both lines are on the card now, so this section carries only the
-            delta. */}
-        <section className="weather-panel space-y-3 px-6 max-sm:px-0 py-6">
-          <h2 className="type-section">What changed this week</h2>
-          <p className="text-sm text-slate-300">{display.whatChanged}</p>
-        </section>
+        {/* The delta follows the card, then the outcome beside it when a later
+            brief exists, so two short cards share one row on desktop instead of
+            stacking vertically. */}
+        <div className={outcome.kind === "superseded" && outcomeAnswer ? "weather-switch gap-6 [--col-min:20rem]" : ""}>
+          <section className="weather-panel space-y-3 px-6 py-6">
+            <h2 className="type-section">What changed this week</h2>
+            <p className="text-sm text-slate-300">{display.whatChanged}</p>
+          </section>
+
+          {/* What the record says happened next. The page ended at the week's own
+              delta, so a cited link showed a claim and never an outcome; the one
+              thing a reader forwarding it cannot check is whether the line the
+              brief published is the line the next reading met. It states both and
+              claims nothing about which score crossed, because the record holds
+              month-ends and published weeks, not the reading between them. */}
+          {outcome.kind === "superseded" && outcomeAnswer ? (
+            <section className="weather-panel space-y-3 px-6 py-6" aria-labelledby="what-happened-next">
+              {/* The question a reader checking a cited week asks, answered first (2026-11-25). It
+                  was "What happened after this week", over "The next published brief, for the
+                  week of …", which left whether conditions held for the end of the sentence. */}
+              <h2 id="what-happened-next" className="type-section">{outcomeAnswer.question}</h2>
+              <p className="text-sm text-slate-300" data-section-answer>
+                {outcomeAnswer.lead}{" "}
+                {next ? <BriefWeekTime brief={next}>{outcomeAnswer.weekLabel}</BriefWeekTime> : outcomeAnswer.weekLabel}
+                {outcomeAnswer.tail}
+              </p>
+              <p className="text-sm text-slate-300">
+                They were set to change if <BoundedValue>{outcome.changeLine}</BoundedValue>.
+              </p>
+              <ActionLink href={buildPublishedBriefPath(outcome.slug)} variant="inline" className="self-start">
+                Read the week of {outcome.weekLabel}
+              </ActionLink>
+            </section>
+          ) : null}
+        </div>
 
         {/* The Monday email after the call and the delta (2026-11-26; a link
             since 2026-12-02). The full form sat here and again at the foot, so a
             shared link met two subscribe boxes around the readings. One line
             points at the form below, where the alerts-only and Slack choices
             already live. */}
-        <p id="monday-email" className="max-w-2xl px-6 max-sm:px-0 text-sm text-slate-300" data-print-hide>
+        <p id="monday-email" className="max-w-2xl px-1 text-sm text-slate-300" data-print-hide>
           Get next week&rsquo;s guidance by email:{" "}
           <ActionLink href="#monday-email-options" variant="inline">
             every Monday, or only when it changes
           </ActionLink>
           .
         </p>
-
-        {/* What the record says happened next. The page ended at the week's own
-            delta, so a cited link showed a claim and never an outcome; the one
-            thing a reader forwarding it cannot check is whether the line the
-            brief published is the line the next reading met. It states both and
-            claims nothing about which score crossed, because the record holds
-            month-ends and published weeks, not the reading between them. */}
-        {outcome.kind === "superseded" && outcomeAnswer ? (
-          <section className="weather-panel space-y-3 px-6 max-sm:px-0 py-6" aria-labelledby="what-happened-next">
-            {/* The question a reader checking a cited week asks, answered first (2026-11-25). It
-                was "What happened after this week", over "The next published brief, for the
-                week of …", which left whether conditions held for the end of the sentence. */}
-            <h2 id="what-happened-next" className="type-section">{outcomeAnswer.question}</h2>
-            <p className="text-sm text-slate-300" data-section-answer>
-              {outcomeAnswer.lead}{" "}
-              {next ? <BriefWeekTime brief={next}>{outcomeAnswer.weekLabel}</BriefWeekTime> : outcomeAnswer.weekLabel}
-              {outcomeAnswer.tail}
-            </p>
-            <p className="text-sm text-slate-300">
-              They were set to change if <BoundedValue>{outcome.changeLine}</BoundedValue>.
-            </p>
-            <ActionLink href={buildPublishedBriefPath(outcome.slug)} variant="inline" className="self-start">
-              Read the week of {outcome.weekLabel}
-            </ActionLink>
-          </section>
-        ) : null}
 
         {readings.length > 0 ? (
           <section className="weather-panel space-y-4 px-6 max-sm:px-0 py-6" aria-labelledby="published-readings">
@@ -513,14 +512,15 @@ export default async function PublishedBriefPage({ params }: { params: Promise<P
         <nav aria-label="Adjacent weeks" className="space-y-2">
           <div className="flex flex-wrap gap-2">
             {previous ? (
-              <ActionLink href={buildPublishedBriefPath(previous.slug)} variant="ghost">
-                <span aria-hidden="true">← </span>Week of <BriefWeekTime brief={previous} />
+              <ActionLink href={buildPublishedBriefPath(previous.slug)} variant="ghost" className="gap-1.5">
+                <span aria-hidden="true">←</span>
+                <span>Week of <BriefWeekTime brief={previous} /></span>
               </ActionLink>
             ) : null}
             {next ? (
-              <ActionLink href={buildPublishedBriefPath(next.slug)} variant="ghost">
-                Week of <BriefWeekTime brief={next} />
-                <span aria-hidden="true"> →</span>
+              <ActionLink href={buildPublishedBriefPath(next.slug)} variant="ghost" className="gap-1.5">
+                <span>Week of <BriefWeekTime brief={next} /></span>
+                <span aria-hidden="true">→</span>
               </ActionLink>
             ) : null}
           </div>

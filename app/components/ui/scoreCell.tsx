@@ -132,21 +132,25 @@ export function ScoreCell({ label, value, line, previous = null, previousLabel =
   const side = distance === 0 ? "at the line" : `${formatDistance(distance, resolved)} ${value > line.value ? "above" : "below"}`;
   const hasPrevious = typeof previous === "number" && Number.isFinite(previous);
   return (
-    <dl className={`grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-xs ${className}`.trim()}>
-      <dt className="text-slate-400">{label}</dt>
-      <dd className="tabular-nums text-slate-100">
-        <span className="text-base font-semibold">{formatPoints(value, resolved.decimals)}{resolved.suffix}</span>
-        {resolved.scale ? <span className="text-slate-400"> {resolved.scale}</span> : null}
-      </dd>
-      <dt className="text-slate-400">{line.label}</dt>
-      <dd className="tabular-nums text-slate-300">
-        {formatPoints(line.value, resolved.decimals)}{resolved.suffix} · {side}
-      </dd>
+    <dl className={`space-y-0.5 text-xs ${className}`.trim()}>
+      <div className="flex flex-wrap items-baseline gap-x-2">
+        <dt className="text-slate-400">{label}</dt>
+        <dd className="tabular-nums text-slate-100">
+          <span className="text-base font-semibold">{formatPoints(value, resolved.decimals)}{resolved.suffix}</span>
+          {resolved.scale ? <span className="text-slate-400"> {resolved.scale}</span> : null}
+        </dd>
+      </div>
+      <div className="flex flex-wrap items-baseline gap-x-2">
+        <dt className="text-slate-400">{line.label}</dt>
+        <dd className="tabular-nums text-slate-300">
+          {formatPoints(line.value, resolved.decimals)}{resolved.suffix} · {side}
+        </dd>
+      </div>
       {hasPrevious ? (
-        <>
+        <div className="flex flex-wrap items-baseline gap-x-2">
           <dt className="text-slate-400">{previousLabel}</dt>
           <dd className="tabular-nums text-slate-300">{formatPoints(previous, resolved.decimals)}{resolved.suffix}</dd>
-        </>
+        </div>
       ) : null}
       {children}
     </dl>

@@ -47,9 +47,9 @@ export function SignalFlowDiagram({ flow }: { flow: SignalFlow }) {
   const dim = (on: boolean) => (lit && !on ? "opacity-25" : "opacity-100");
 
   return (
-    <figure className="max-w-[40rem]" data-signal-flow>
+    <figure className="weather-sidebar items-center gap-x-8 gap-y-3 [--aside:16rem] [--main-min:55%]" data-signal-flow>
       <div
-        className="relative"
+        className="relative max-w-[40rem]"
         style={{ height: `${HEIGHT_REM}rem` }}
         onPointerLeave={() => setActive(null)}
       >
@@ -126,7 +126,7 @@ export function SignalFlowDiagram({ flow }: { flow: SignalFlow }) {
           </ul>
         ))}
       </div>
-      <figcaption className="mt-2 max-w-[60ch] text-fluid-nano text-slate-400">{flow.caption}</figcaption>
+      <figcaption className="max-w-[42ch] text-fluid-nano leading-relaxed text-slate-400">{flow.caption}</figcaption>
     </figure>
   );
 }

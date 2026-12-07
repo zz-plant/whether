@@ -172,24 +172,23 @@ export default async function MethodPage({
           three in-page links point at #trust-snapshot as "System status". */}
 
 
-      <div className="weather-grid gap-8 [--col-min:28rem] [--grid-max:2] items-start">
-        <SourceBoard
-          question={questions.sources}
-          rows={sourceBoardRows}
-          treasurySourceUrl={reportData.treasuryProvenance.sourceUrl}
-          macroSourceUrl={reportData.macroProvenance.sourceUrl}
-        />
-        <FormulaReference
-          question={questions.scores}
-          scoringBasis={reportData.scoringBasis}
-          composition={scoreComposition}
-          rateDial={rateDial ? { ...rateDial, initialRate: parseRateParam(resolvedSearchParams?.[RATE_PARAM]) } : null}
-          plainLanguageFolded={!isFallback && warnings.length === 0}
-          plainLanguageOpen={isDisclosureOpenInParams(resolvedSearchParams, "derivation")}
-          compositionHistory={buildScoreCompositionHistory()}
-          compositionHistoryOpen={isDisclosureOpenInParams(resolvedSearchParams, COMPOSITION_HISTORY_QUERY_KEY)}
-        />
-      </div>
+      <SourceBoard
+        question={questions.sources}
+        rows={sourceBoardRows}
+        treasurySourceUrl={reportData.treasuryProvenance.sourceUrl}
+        macroSourceUrl={reportData.macroProvenance.sourceUrl}
+      />
+
+      <FormulaReference
+        question={questions.scores}
+        scoringBasis={reportData.scoringBasis}
+        composition={scoreComposition}
+        rateDial={rateDial ? { ...rateDial, initialRate: parseRateParam(resolvedSearchParams?.[RATE_PARAM]) } : null}
+        plainLanguageFolded={!isFallback && warnings.length === 0}
+        plainLanguageOpen={isDisclosureOpenInParams(resolvedSearchParams, "derivation")}
+        compositionHistory={buildScoreCompositionHistory()}
+        compositionHistoryOpen={isDisclosureOpenInParams(resolvedSearchParams, COMPOSITION_HISTORY_QUERY_KEY)}
+      />
 
       {/* The query key stays "sources": a link someone already shared with
           `?sources=1` still opens this panel, though the board itself is

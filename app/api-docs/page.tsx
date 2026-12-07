@@ -1,6 +1,7 @@
 import { Fragment } from "react";
 import type { Metadata } from "next";
-import { PageShell } from "../components/pageShell";
+import { ContentPageShell } from "../components/ui/contentPageShell";
+import { JsonLdScript } from "../components/jsonLdScript";
 import { WHETHER_AGENT_MANIFEST_PATH } from "../../lib/agent/discovery";
 import { describeAgentTools } from "../../lib/agent/tools";
 import { siteUrl } from "../../lib/siteUrl";
@@ -32,7 +33,7 @@ function Endpoint({ signature, children, tryHref, tryLabel, tryAriaLabel }: Endp
   return (
     <div className="weather-surface px-4 py-3 space-y-1">
       <code className="block text-fluid-sm font-semibold text-slate-100">{signature}</code>
-      <p className="text-xs text-slate-300">{children}</p>
+      <p className="text-fluid-sm text-slate-300">{children}</p>
       {tryHref ? (
         <a
           href={tryHref}
@@ -76,16 +77,19 @@ export default function ApiDocsPage() {
   // Named from the definitions the servers run, so a tool cannot be served and missing from this page.
   const toolNames = describeAgentTools("http").map((tool) => tool.name);
   return (
-    <PageShell backdropVariant="default" structuredData={buildApiDocsStructuredData()}>
-      <article className="weather-panel space-y-6 px-5 max-sm:px-0 py-5 max-w-3xl">
-        <h1 className="text-fluid-2xl font-semibold text-slate-100">API and agent tools</h1>
-        <p className="text-sm text-slate-300">
-          Free, no-auth access to this week&apos;s guidance, scores, and pause/restart lines via MCP, REST, CLI, or an embeddable widget.
-        </p>
+    <ContentPageShell measure="content">
+      <JsonLdScript data={buildApiDocsStructuredData()} />
+      <article className="space-y-8">
+        <header className="space-y-2">
+          <h1 className="text-fluid-2xl font-semibold text-slate-100">API and agent tools</h1>
+          <p className="text-fluid-base text-slate-300">
+            Free, no-auth access to this week&apos;s guidance, scores, and pause/restart lines via MCP, REST, CLI, or an embeddable widget.
+          </p>
+        </header>
 
         <section className="space-y-4">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 className="type-eyebrow">Connect Claude, Cursor and AI agents (MCP)</h2>
+            <h2 className="type-section">Connect Claude, Cursor and AI agents (MCP)</h2>
             <span className="text-fluid-nano font-mono text-emerald-400">Streamable HTTP • No auth required</span>
           </div>
           <p className="text-xs text-slate-300">
@@ -132,7 +136,7 @@ export default function ApiDocsPage() {
         </section>
 
         <section className="space-y-4">
-          <h2 className="type-eyebrow">MCP tools over plain HTTP</h2>
+          <h2 className="type-section">MCP tools over plain HTTP</h2>
           <p className="text-xs text-slate-300">
             Every MCP tool also answers a plain GET, for agents without an MCP client.
           </p>
@@ -169,7 +173,7 @@ export default function ApiDocsPage() {
         </section>
 
         <section className="space-y-4">
-          <h2 className="type-eyebrow">For developers</h2>
+          <h2 className="type-section">For developers</h2>
           <div className="space-y-3">
             <Endpoint
               signature={`GET ${WHETHER_AGENT_MANIFEST_PATH}`}
@@ -299,7 +303,7 @@ export default function ApiDocsPage() {
         </section>
 
         <section className="space-y-4">
-          <h2 className="type-eyebrow">Artifacts to paste and embed</h2>
+          <h2 className="type-section">Artifacts to paste and embed</h2>
           <div className="space-y-3">
             <Endpoint
               signature="GET /api/brief/slack"
@@ -429,7 +433,7 @@ export default function ApiDocsPage() {
         </section>
 
         <section className="space-y-4">
-          <h2 className="type-eyebrow">Command line</h2>
+          <h2 className="type-section">Command line</h2>
           <p className="text-xs text-slate-300">
             The CLI&apos;s commands read public endpoints, so a script can make the same requests without it:
           </p>
@@ -509,6 +513,6 @@ export default function ApiDocsPage() {
 
         <p className="text-fluid-nano text-slate-400">Data is provided for informational purposes.</p>
       </article>
-    </PageShell>
+    </ContentPageShell>
   );
 }
