@@ -219,7 +219,9 @@
 /* Reading-page sections under ContentPageShell (/brief/[week], /answers, /about, etc.)
    lift onto crisp paper sheets rather than floating bare on the page ground. */
 main#main-content > section.weather-panel,
-main#main-content > article > section.weather-panel {
+main#main-content > article > section.weather-panel,
+main#main-content > article > footer.weather-panel,
+main#main-content > article > .weather-switch > section.weather-panel {
   border-radius: var(--radius-2xl);
   border: 1px solid var(--border-subtle);
   background: var(--bg-panel);

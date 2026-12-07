@@ -257,13 +257,16 @@ export function DecisionPicker({
             </p>
           ) : null}
         </div>
+      </div>
 
+      <div className="weather-home-section-body">
         {/* The five answers are in the brief above (`AreaStrip`), each with its action
             and its line. This section is the optional exploration: the condition each
             group of areas waits on, the cash test, and the links. It folds by default
             (2026-11-21) so the first screen is the brief, and a `?decision=` link or a
             row's "View lines" opens it on the area the reader meant (`AnchorFeedback`
-            opens a disclosure around a hash target). */}
+            opens a disclosure around a hash target). Placed in the body column so
+            opening it uses the full sheet width instead of squeezing into the 16.5rem rail. */}
         <details
           className="weather-auto-chevron"
           data-decision-explore
@@ -287,9 +290,8 @@ export function DecisionPicker({
             />
           </div>
         </details>
+        {children}
       </div>
-
-      <div className="weather-home-section-body">{children}</div>
     </section>
   );
 }

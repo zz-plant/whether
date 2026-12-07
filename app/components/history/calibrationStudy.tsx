@@ -51,46 +51,50 @@ export function CalibrationStudy() {
       </ReportSection>
 
       <ReportSection id="calibration-method" title="How the study was measured">
-        <ul className="space-y-2 text-base text-slate-300">
-          <li>
-            <span className="text-slate-100">Sample.</span> {totals.months} monthly readings with a following month to compare.
-            {record ? (
-              <>
-                {" "}The record holds {record.readings} readings, {since} to {formatMonthYearShortFromValue(record.latestRecordDate)}.
-              </>
-            ) : null}
-          </li>
-          <li>
-            <span className="text-slate-100">Outcome.</span> Whether conditions stayed the same one month later. Every month counts the same, and nothing else is scored.
-          </li>
-          <li>
-            <span className="text-slate-100">Bands.</span> Pre-set distance bands from the nearest change line (in funding-pressure points, converting risk-appetite points the same way).
-          </li>
-          <li>
-            <span className="text-slate-100">Sources.</span> Rates from the{" "}
-            <a
-              href="https://fred.stlouisfed.org/"
-              className="underline decoration-slate-600 underline-offset-4 hover:text-slate-100"
-            >
-              St. Louis Fed (FRED) Treasury series
-            </a>{" "}
-            (DGS1MO, DGS3MO, DGS2, DGS10).
-          </li>
-        </ul>
-        <h3 className="mt-6 text-sm font-semibold text-slate-100">What it does not show</h3>
-        <ul className="mt-2 space-y-2 text-base text-slate-300">
-          {/* No count here: the "Has it been right?" tiles above print the changes in
-              conditions, and a page prints each count once. */}
-          <li>
-            Too few changes in conditions since {since} to fit a probability to each band. A fitted curve would read about 97% every week and tell the bands apart not at all.
-          </li>
-          <li>
-            Only the one-month horizon is tested; nothing here measures a quarter.
-          </li>
-          <li>
-            One model over U.S. rates—evidence about this score, not forecasting generally.
-          </li>
-        </ul>
+        <div className="weather-switch items-start gap-x-8 gap-y-6 [--col-min:20rem]">
+          <ul className="space-y-2 text-base text-slate-300">
+            <li>
+              <span className="text-slate-100">Sample.</span> {totals.months} monthly readings with a following month to compare.
+              {record ? (
+                <>
+                  {" "}The record holds {record.readings} readings, {since} to {formatMonthYearShortFromValue(record.latestRecordDate)}.
+                </>
+              ) : null}
+            </li>
+            <li>
+              <span className="text-slate-100">Outcome.</span> Whether conditions stayed the same one month later. Every month counts the same, and nothing else is scored.
+            </li>
+            <li>
+              <span className="text-slate-100">Bands.</span> Pre-set distance bands from the nearest change line (in funding-pressure points, converting risk-appetite points the same way).
+            </li>
+            <li>
+              <span className="text-slate-100">Sources.</span> Rates from the{" "}
+              <a
+                href="https://fred.stlouisfed.org/"
+                className="underline decoration-slate-600 underline-offset-4 hover:text-slate-100"
+              >
+                St. Louis Fed (FRED) Treasury series
+              </a>{" "}
+              (DGS1MO, DGS3MO, DGS2, DGS10).
+            </li>
+          </ul>
+          <div className="space-y-2">
+            <h3 className="text-sm font-semibold text-slate-100">What it does not show</h3>
+            <ul className="space-y-2 text-base text-slate-300">
+              {/* No count here: the "Has it been right?" tiles above print the changes in
+                  conditions, and a page prints each count once. */}
+              <li>
+                Too few changes in conditions since {since} to fit a probability to each band. A fitted curve would read about 97% every week and tell the bands apart not at all.
+              </li>
+              <li>
+                Only the one-month horizon is tested; nothing here measures a quarter.
+              </li>
+              <li>
+                One model over U.S. rates—evidence about this score, not forecasting generally.
+              </li>
+            </ul>
+          </div>
+        </div>
       </ReportSection>
     </>
   );

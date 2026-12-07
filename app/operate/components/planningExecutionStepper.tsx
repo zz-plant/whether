@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
+import { ChevronDownIcon } from "../../components/uiIcons";
 
 type OperationsExecutionStep = {
   id: string;
@@ -126,7 +127,7 @@ function StepPanel({
       className="weather-step-panel space-y-4 py-8 first:pt-0"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0 space-y-1">
+        <div className="min-w-0 flex-1 space-y-1">
           {/* No `step.label` eyebrow here. All six read as a word already
               in the title underneath — PLAN over "Weekly plan", RULES
               over "Rules before you commit" — so the page opened six
@@ -135,22 +136,19 @@ function StepPanel({
               expand/collapse, which §IV says is a button. Deep links arrive
               through the section id, and they open a step without closing
               the others. A step that is always open is a plain heading. */}
-          <h2 className="max-w-2xl type-section">
+          <h2 className={foldable ? "type-section w-full" : "max-w-2xl type-section"}>
             {foldable ? (
               <button
                 type="button"
                 onClick={onToggleOpen}
                 aria-expanded={isOpen}
                 aria-controls={`${step.id}-body`}
-                className="inline-flex min-h-11 items-center gap-2 text-left text-slate-100 hover:text-sky-100"
+                className="flex min-h-11 w-full items-center justify-between gap-4 text-left text-slate-100 hover:text-sky-100"
               >
-                <span
-                  aria-hidden="true"
-                  className={`text-slate-500 transition-transform motion-reduce:transition-none ${isOpen ? "rotate-90" : ""}`}
-                >
-                  ›
-                </span>
-                {step.title}
+                <span>{step.title}</span>
+                <ChevronDownIcon
+                  className={`size-4 shrink-0 text-slate-400 transition-transform duration-200 motion-reduce:transition-none ${isOpen ? "rotate-180" : ""}`}
+                />
               </button>
             ) : (
               step.title

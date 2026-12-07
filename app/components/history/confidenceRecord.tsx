@@ -255,31 +255,33 @@ function ConfidenceRecordBody() {
         distance from the change line, not a probability.
       </p>
 
-      <MarginReliabilityChart rows={rows} />
+      <div className="weather-switch items-start gap-8 [--col-min:20rem]">
+        <MarginReliabilityChart rows={rows} />
 
-      <table className="w-full text-sm text-slate-200">
-        <caption className="sr-only">
-          How often conditions held, by distance from the nearest change line
-        </caption>
-        <thead>
-          <tr className="type-eyebrow text-slate-400">
-            <th scope="col" className="py-1 text-left font-normal">Points from the line</th>
-            <th scope="col" className="py-1 pl-3 text-right font-normal">Published %</th>
-            <th scope="col" className="py-1 pl-3 text-right font-normal">Held</th>
-            <th scope="col" className="py-1 pl-3 text-right font-normal">Months</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row) => (
-            <tr key={row.from} className="border-t border-slate-800/80">
-              <th scope="row" className="py-1.5 text-left font-normal">{row.label}</th>
-              <td className="py-1.5 pl-3 text-right tabular-nums text-slate-400">{percentFormat(row.published)}</td>
-              <td className="py-1.5 pl-3 text-right tabular-nums">{percentFormat(row.held)}</td>
-              <td className="py-1.5 pl-3 text-right tabular-nums text-slate-400">{row.months}</td>
+        <table className="w-full text-sm text-slate-200">
+          <caption className="sr-only">
+            How often conditions held, by distance from the nearest change line
+          </caption>
+          <thead>
+            <tr className="type-eyebrow text-slate-400">
+              <th scope="col" className="py-1 text-left font-normal">Points from the line</th>
+              <th scope="col" className="py-1 pl-3 text-right font-normal">Published %</th>
+              <th scope="col" className="py-1 pl-3 text-right font-normal">Held</th>
+              <th scope="col" className="py-1 pl-3 text-right font-normal">Months</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {rows.map((row) => (
+              <tr key={row.from} className="border-t border-slate-800/80">
+                <th scope="row" className="py-1.5 text-left font-normal">{row.label}</th>
+                <td className="py-1.5 pl-3 text-right tabular-nums text-slate-400">{percentFormat(row.published)}</td>
+                <td className="py-1.5 pl-3 text-right tabular-nums">{percentFormat(row.held)}</td>
+                <td className="py-1.5 pl-3 text-right tabular-nums text-slate-400">{row.months}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
 
       <RecentYearParagraph />
 

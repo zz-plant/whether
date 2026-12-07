@@ -41,15 +41,15 @@ export default function ContactPage() {
     <ContentPageShell measure="prose">
       <JsonLdScript data={structuredData} />
 
-      <section className="weather-panel space-y-4 px-6 max-sm:px-0 py-6">
+      <section className="weather-panel space-y-4 px-5 py-5 sm:px-6 sm:py-6">
         {/* No emblem beside the heading (2026-10-09): an editorial-desk drawing
             said nothing the heading and the address do not. */}
         <div className="space-y-2 max-w-xl">
           <h1 className="text-fluid-2xl font-semibold text-slate-100">Contact</h1>
-          <p className="text-sm text-slate-300">
+          <p className="text-fluid-base text-slate-300">
             Whether is written and maintained by {publisherAuthor.name}, its editor.
           </p>
-          <p className="text-sm text-slate-300">
+          <p className="text-fluid-base text-slate-300">
             Email:{" "}
             <a
               href={`mailto:${publisherAuthor.email}`}
@@ -61,9 +61,9 @@ export default function ContactPage() {
         </div>
       </section>
 
-      <section className="weather-panel space-y-3 px-6 max-sm:px-0 py-6">
-        <h2 className="text-lg font-semibold text-slate-100">What to send</h2>
-        <ul className="space-y-2 text-sm text-slate-300">
+      <section className="weather-panel space-y-3 px-5 py-5 sm:px-6 sm:py-6">
+        <h2 className="type-section">What to send</h2>
+        <ul className="space-y-2 text-fluid-base text-slate-300">
           <li className="flex gap-2">
             <span aria-hidden="true" className="text-slate-500">
               •
