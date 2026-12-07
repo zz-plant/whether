@@ -1,9 +1,21 @@
+import { z } from "zod";
+import rawFlipDates from "../../data/regime_flip_dates.json";
 import { getRegimePublicLabel } from "../regimePresentation";
 import { buildChangeAlignment } from "../report/advanceWarning";
+import { weeklyConfidenceCalibration, weeklyConfidenceCalibrationTotals } from "../report/confidenceCalibration";
 import { buildScoreCompositionHistory } from "../report/scoreCompositionHistory";
 import { buildUseConstraint } from "../report/useConstraint";
 import { buildCanonicalUrl } from "../seo";
 import { getTimeMachineRegimeSeries } from "../timeMachine/timeMachineCache";
+
+const FlipDateSchema = z.object({
+  month: z.string(),
+  firstCrossingDate: z.string(),
+});
+
+const firstCrossingByMonth = new Map(
+  z.array(FlipDateSchema).catch([]).parse(rawFlipDates).map((entry) => [entry.month, entry.firstCrossingDate]),
+);
 
 /**
  * The month-end record as the tables behind two of the site's drawings (2026-12-01).
@@ -46,19 +58,23 @@ export const buildRecordTables = ({ months = false }: { months?: boolean } = {})
           findings: alignment.sentences,
           items: alignment.panels
             .flatMap((panel) =>
-              panel.traces.map((trace) => ({
-                month: trace.atDate.slice(0, 7),
-                from: conditions(trace.from),
-                to: conditions(trace.to),
-                score: panel.axis,
-                scoreLabel: panel.name,
-                changeLine: panel.line,
-                hadAdvanceWarning: trace.signaled,
-                summary: trace.label,
-                /* True while the record has fewer month-ends after the change than the table runs to. */
-                stillRunning: trace.open,
-                distances: trace.points.map((point) => ({ offset: point.offset, month: point.recordDate.slice(0, 7), distance: point.distance })),
-              })),
+              panel.traces.map((trace) => {
+                const month = trace.atDate.slice(0, 7);
+                return {
+                  month,
+                  firstCrossingDate: firstCrossingByMonth.get(month) ?? null,
+                  from: conditions(trace.from),
+                  to: conditions(trace.to),
+                  score: panel.axis,
+                  scoreLabel: panel.name,
+                  changeLine: panel.line,
+                  hadAdvanceWarning: trace.signaled,
+                  summary: trace.label,
+                  /* True while the record has fewer month-ends after the change than the table runs to. */
+                  stillRunning: trace.open,
+                  distances: trace.points.map((point) => ({ offset: point.offset, month: point.recordDate.slice(0, 7), distance: point.distance })),
+                };
+              }),
             )
             .sort((left, right) => left.month.localeCompare(right.month)),
         }
@@ -85,6 +101,7 @@ export const buildRecordTables = ({ months = false }: { months?: boolean } = {})
                   month: month.recordDate.slice(0, 7),
                   conditions: month.regime,
                   fundingPressure: month.published.tightness,
+                  fundingPressureUncapped: month.tightnessPressure,
                   riskAppetite: month.published.riskAppetite,
                   /* Points by input; the first four sum to funding pressure, the last two to risk appetite. Null where the month could not be split. */
                   points: month.points,
@@ -93,6 +110,10 @@ export const buildRecordTables = ({ months = false }: { months?: boolean } = {})
             : {}),
         }
       : null,
+    weeklyCalibration: {
+      ...weeklyConfidenceCalibrationTotals(),
+      bands: weeklyConfidenceCalibration().map(({ from, to, months: weeks, held }) => ({ from, to, weeks, held })),
+    },
     links: {
       changes: buildCanonicalUrl("/history#track-record"),
       composition: buildCanonicalUrl("/trust?split-record=1#formula-reference"),

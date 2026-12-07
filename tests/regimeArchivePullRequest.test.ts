@@ -4,7 +4,8 @@ import { describe, it } from "bun:test";
 import { z } from "zod";
 
 import { GitHubApiError, GitHubRepoClient } from "../lib/github/repoClient";
-import { extractCalibrationMonths } from "../lib/report/confidenceCalibration";
+import { extractCalibrationMonths, extractCalibrationWeeks } from "../lib/report/confidenceCalibration";
+import { parsePostureArchiveIndex } from "../lib/summary/postureArchive";
 import { buildPostureArchivePeriods } from "../lib/summary/postureArchiveIndex";
 import { REGIME_ARCHIVE_PATHS } from "../lib/summary/regimeArchiveFiles";
 import { commitRegimeArchiveRebuild, openRegimeArchivePullRequest } from "../lib/summary/regimeArchivePullRequest";
@@ -224,12 +225,13 @@ describe("commitRegimeArchiveRebuild", () => {
       weekly.slice(-4).map(({ record_date, regime }) => ({ record_date, regime })),
     );
     assert.deepEqual(readJson(files, REGIME_ARCHIVE_PATHS.calibrationMonths), extractCalibrationMonths(rawArchive));
+    assert.deepEqual(readJson(files, REGIME_ARCHIVE_PATHS.calibrationWeeks), extractCalibrationWeeks(rawArchive));
     const cache = z.array(z.object({ year: z.number(), month: z.number(), record_date: z.string() })).parse(
       readJson(files, REGIME_ARCHIVE_PATHS.timeMachineCache),
     );
     assert.equal(cache.at(-1)?.record_date, monthly.at(-1)?.record_date);
     assert.deepEqual(
-      readJson(files, REGIME_ARCHIVE_PATHS.postureArchiveIndex),
+      parsePostureArchiveIndex(readJson(files, REGIME_ARCHIVE_PATHS.postureArchiveIndex)),
       JSON.parse(JSON.stringify(buildPostureArchivePeriods(parseSummaryArchive(rawArchive)))),
     );
   });

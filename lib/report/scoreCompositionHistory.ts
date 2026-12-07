@@ -39,6 +39,7 @@ export type CompositionHistoryMonth = {
   recordDate: string;
   regime: RegimeKey;
   published: Record<ScoreKey, number>;
+  tightnessPressure: number;
   /** The points each counted input gave that month; null when the stages do not rebuild the published scores. */
   points: Record<CountedCompositionSource, number> | null;
 };
@@ -100,6 +101,7 @@ const readMonths = (): CompositionHistoryMonth[] =>
         recordDate: step.snapshot.record_date,
         regime: assessment.regime,
         published: { tightness: assessment.scores.tightness, riskAppetite: assessment.scores.riskAppetite },
+        tightnessPressure: assessment.scores.tightnessPressure ?? assessment.scores.tightness,
         points: stages?.points ?? null,
       },
     ];

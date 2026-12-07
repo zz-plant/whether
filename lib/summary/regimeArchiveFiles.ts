@@ -19,12 +19,14 @@
  * would silently drop its history from a merge.
  */
 import { z } from "zod";
-import { extractCalibrationMonths } from "../report/confidenceCalibration";
+import { extractCalibrationMonths, extractCalibrationWeeks } from "../report/confidenceCalibration";
 import { carryUnchangedEntries } from "./carryUnchangedEntries";
 import { buildPostureArchivePeriods, buildPostureArchiveYears, buildPostureOgTimeline } from "./postureArchiveIndex";
+import { dehydratePostureArchivePeriod } from "./postureArchiveTypes";
 import type {
   MonthlySummaryArchiveEntry,
   QuarterlySummaryArchiveEntry,
+  RegimeFlipDateEntry,
   TimeMachineCacheEntry,
   WeeklySummaryArchiveEntry,
   YearlySummaryArchiveEntry,
@@ -34,6 +36,8 @@ import { parseSummaryArchive } from "./summaryArchive";
 export const REGIME_ARCHIVE_PATHS = {
   summaryArchive: "data/summary_archive.json",
   calibrationMonths: "data/confidence_record_months.json",
+  calibrationWeeks: "data/confidence_record_weeks.json",
+  regimeFlipDates: "data/regime_flip_dates.json",
   timeMachineCache: "data/time_machine_cache.json",
   weeklyPostureHistory: "data/summary_memory_rail_weekly.json",
   monthlyRegimeHistory: "data/summary_monthly_regime_history.json",
@@ -219,13 +223,15 @@ const nextSummaryArchive = (
     // so no stage can refresh one and forget the other; tests/confidenceCalibration.test.ts
     // fails if they ever disagree.
     calibrationMonths: `${JSON.stringify(extractCalibrationMonths(sorted))}\n`,
+    calibrationWeeks: `${JSON.stringify(extractCalibrationWeeks(sorted))}\n`,
   };
 };
 
 const writeSummaryArchive = async (store: ArchiveFileStore, entries: ArchiveCadenceEntries, mode: ArchiveMode) => {
-  const { archive, calibrationMonths } = nextSummaryArchive(await store.read(REGIME_ARCHIVE_PATHS.summaryArchive), entries, mode);
+  const { archive, calibrationMonths, calibrationWeeks } = nextSummaryArchive(await store.read(REGIME_ARCHIVE_PATHS.summaryArchive), entries, mode);
   await store.write(REGIME_ARCHIVE_PATHS.summaryArchive, archive);
   await store.write(REGIME_ARCHIVE_PATHS.calibrationMonths, calibrationMonths);
+  await store.write(REGIME_ARCHIVE_PATHS.calibrationWeeks, calibrationWeeks);
   return archive;
 };
 
@@ -263,13 +269,21 @@ const writeDerivedSummaryHistory = async (store: ArchiveFileStore, archive: stri
 /** `scripts/generateMonthlySummaries.ts`: the archive's month-ends, the Time Machine cache, the derived history. */
 export const writeMonthlyArchive = async (
   store: ArchiveFileStore,
-  built: { entries: MonthlySummaryArchiveEntry[]; timeMachineEntries: TimeMachineCacheEntry[]; mode: ArchiveMode },
+  built: {
+    entries: MonthlySummaryArchiveEntry[];
+    timeMachineEntries: TimeMachineCacheEntry[];
+    flipDates?: RegimeFlipDateEntry[];
+    mode: ArchiveMode;
+  },
 ) => {
   const archive = await writeSummaryArchive(store, { monthlyEntries: built.entries }, built.mode);
   await store.write(
     REGIME_ARCHIVE_PATHS.timeMachineCache,
     nextTimeMachineCache(await store.read(REGIME_ARCHIVE_PATHS.timeMachineCache), built.timeMachineEntries, built.mode),
   );
+  if (built.flipDates) {
+    await store.write(REGIME_ARCHIVE_PATHS.regimeFlipDates, toCompactArrayJsonFile(built.flipDates));
+  }
   await writeDerivedSummaryHistory(store, archive);
 };
 
@@ -308,9 +322,11 @@ export const writePostureArchiveIndex = async (store: ArchiveFileStore) => {
 
   const periods = buildPostureArchivePeriods(archive);
   const calibrationMonths = extractCalibrationMonths(raw);
-  await store.write(REGIME_ARCHIVE_PATHS.postureArchiveIndex, toJsonFile(periods));
+  const calibrationWeeks = extractCalibrationWeeks(raw);
+  await store.write(REGIME_ARCHIVE_PATHS.postureArchiveIndex, toCompactArrayJsonFile(periods.map(dehydratePostureArchivePeriod)));
   await store.write(REGIME_ARCHIVE_PATHS.postureArchiveYears, toJsonFile(buildPostureArchiveYears(periods)));
   await store.write(REGIME_ARCHIVE_PATHS.postureOgTimeline, toJsonFile(buildPostureOgTimeline(periods)));
   await store.write(REGIME_ARCHIVE_PATHS.calibrationMonths, `${JSON.stringify(calibrationMonths)}\n`);
-  return { periods, calibrationMonths };
+  await store.write(REGIME_ARCHIVE_PATHS.calibrationWeeks, `${JSON.stringify(calibrationWeeks)}\n`);
+  return { periods, calibrationMonths, calibrationWeeks };
 };

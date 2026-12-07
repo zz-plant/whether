@@ -41,9 +41,9 @@ describe("month-end record download", () => {
 
   it("writes one CSV line per month-end under a header", () => {
     const lines = buildMonthEndRecordCsv(rows).trimEnd().split("\n");
-    assert.equal(lines[0], "record_date,conditions,regime,funding_pressure,risk_appetite,room_to_move,conditions_changed");
+    assert.equal(lines[0], "record_date,conditions,regime,funding_pressure,funding_pressure_uncapped,risk_appetite,room_to_move,conditions_changed");
     assert.equal(lines.length, rows.length + 1);
-    assert.ok(lines.slice(1).every((line) => line.split(",").length === 7));
+    assert.ok(lines.slice(1).every((line) => line.split(",").length === 8));
   });
 
   it("names its license, range and count in the JSON", () => {
