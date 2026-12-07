@@ -215,6 +215,7 @@ export type TimeMachineRegimeEntry = {
   regime: RegimeKey;
   summary: string;
   tightness: number;
+  tightnessPressure?: number;
   riskAppetite: number;
   /** True when this entry's flip committed as a shock crossing — the axis
    *  jumped its line from beyond the near-band, so no published reversal
@@ -357,6 +358,7 @@ const buildThreadedRegimeWalk = (overrides?: Partial<RegimeThresholds>): TimeMac
       regime: assessment.regime,
       summary: assessment.description,
       tightness: assessment.scores.tightness,
+      tightnessPressure: assessment.scores.tightnessPressure,
       riskAppetite: assessment.scores.riskAppetite,
       shock: assessment.regimeTransition?.shock || undefined,
     };

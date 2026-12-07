@@ -22,6 +22,7 @@ type MonthEndRecordRow = {
   /** The engine's key for it, as `/api/agent` and `/api/scores` print it. */
   regime: TimeMachineRegimeEntry["regime"];
   fundingPressure: number;
+  fundingPressureUncapped: number;
   riskAppetite: number;
   roomToMove: number;
   /** True when the conditions differ from the month before. */
@@ -39,6 +40,7 @@ export const buildMonthEndRecordRows = (series: readonly TimeMachineRegimeEntry[
       conditions: getRegimePublicLabel(entry.regime),
       regime: entry.regime,
       fundingPressure: round1(entry.tightness),
+      fundingPressureUncapped: round1(entry.tightnessPressure ?? entry.tightness),
       riskAppetite: round1(entry.riskAppetite),
       roomToMove: buildBoldnessScore(entry.tightness, entry.riskAppetite),
       changed: index > 0 && entry.regime !== ordered[index - 1]?.regime,
@@ -49,6 +51,7 @@ const CSV_COLUMNS = [
   ["conditions", "conditions"],
   ["regime", "regime"],
   ["funding_pressure", "fundingPressure"],
+  ["funding_pressure_uncapped", "fundingPressureUncapped"],
   ["risk_appetite", "riskAppetite"],
   ["room_to_move", "roomToMove"],
   ["conditions_changed", "changed"],

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import rawCalibrationMonths from "../../data/confidence_record_months.json";
+import rawCalibrationWeeks from "../../data/confidence_record_weeks.json";
 import { DEFAULT_THRESHOLDS } from "../regimeEngineCore";
 import { resolveDistanceToFlip } from "./confidence";
 
@@ -76,16 +77,20 @@ const BUCKET_EDGES = [0, 5, 10, 20, 37] as const;
  * missing one is skipped rather than crashing a page — the archive is
  * generated data and predates some of its own columns.
  */
-const archiveMonthSchema = z
-  .object({
-    cadence: z.literal("monthly"),
-    asOf: z.string(),
-    tightness: z.number(),
-    riskAppetite: z.number(),
-    regime: z.string().optional(),
-    summary: z.object({ regime: z.string() }).loose().optional(),
-  })
-  .refine((row) => row.regime !== undefined || row.summary !== undefined);
+const archivePeriodSchemaFor = (cadence: "monthly" | "weekly") =>
+  z
+    .object({
+      cadence: z.literal(cadence),
+      asOf: z.string(),
+      tightness: z.number(),
+      riskAppetite: z.number(),
+      regime: z.string().optional(),
+      summary: z.object({ regime: z.string() }).loose().optional(),
+    })
+    .refine((row) => row.regime !== undefined || row.summary !== undefined);
+
+const archiveMonthSchema = archivePeriodSchemaFor("monthly");
+const archiveWeekSchema = archivePeriodSchemaFor("weekly");
 
 const calibrationMonthSchema = z.object({
   asOf: z.string(),
@@ -112,9 +117,28 @@ export const extractCalibrationMonths = (archive: unknown): CalibrationMonth[] =
     })
     .sort((left, right) => left.asOf.localeCompare(right.asOf));
 
+/** The week-end rows the weekly calibration record needs, out of a full summary archive, in date order. */
+export const extractCalibrationWeeks = (archive: unknown): CalibrationMonth[] =>
+  z
+    .array(z.unknown())
+    .catch([])
+    .parse(archive)
+    .flatMap((row) => {
+      const parsed = archiveWeekSchema.safeParse(row);
+      if (!parsed.success) return [];
+      const regime = parsed.data.regime ?? parsed.data.summary?.regime;
+      return regime
+        ? [{ asOf: parsed.data.asOf, tightness: parsed.data.tightness, riskAppetite: parsed.data.riskAppetite, regime }]
+        : [];
+    })
+    .sort((left, right) => left.asOf.localeCompare(right.asOf));
+
 /** The month-end rows the extract holds, in date order. The one input every calibration question reads. */
 export const calibrationMonthRows = (): CalibrationMonth[] =>
   z.array(calibrationMonthSchema).catch([]).parse(rawCalibrationMonths);
+
+const calibrationWeekRows = (): CalibrationMonth[] =>
+  z.array(calibrationMonthSchema).catch([]).parse(rawCalibrationWeeks);
 
 const bucketFor = (distance: number): number => {
   for (let index = BUCKET_EDGES.length - 1; index >= 0; index -= 1) {
@@ -157,10 +181,15 @@ export const calibrationBuckets = (months: CalibrationMonth[]): ConfidenceCalibr
 };
 
 let cached: ConfidenceCalibrationBucket[] | null = null;
+let cachedWeekly: ConfidenceCalibrationBucket[] | null = null;
 
 /** The bands, each with how many month-ends landed in it and how many held. */
 export const confidenceCalibration = (): ConfidenceCalibrationBucket[] =>
   (cached ??= calibrationBuckets(calibrationMonthRows()));
+
+/** The bands over the weekly archive (1990–present), matching the weekly brief cadence. */
+export const weeklyConfidenceCalibration = (): ConfidenceCalibrationBucket[] =>
+  (cachedWeekly ??= calibrationBuckets(calibrationWeekRows()));
 
 /** The band a reading at this distance belongs to, or null when the archive has none. */
 export const calibrationForDistance = (distance: number): ConfidenceCalibrationBucket | null => {
@@ -173,6 +202,13 @@ export const confidenceCalibrationTotals = (): { months: number; held: number } 
   confidenceCalibration().reduce(
     (totals, bucket) => ({ months: totals.months + bucket.months, held: totals.held + bucket.held }),
     { months: 0, held: 0 },
+  );
+
+/** Every week-end compared, across all bands. */
+export const weeklyConfidenceCalibrationTotals = (): { weeks: number; held: number } =>
+  weeklyConfidenceCalibration().reduce(
+    (totals, bucket) => ({ weeks: totals.weeks + bucket.months, held: totals.held + bucket.held }),
+    { weeks: 0, held: 0 },
   );
 
 /**

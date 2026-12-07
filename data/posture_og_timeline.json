@@ -11,13 +11,13 @@
   },
   {
     "label": "Q3 1990",
-    "regime": "SCARCITY",
-    "intensity": 1
+    "regime": "DEFENSIVE",
+    "intensity": 0.85
   },
   {
     "label": "Q4 1990",
     "regime": "DEFENSIVE",
-    "intensity": 0.67
+    "intensity": 1
   },
   {
     "label": "Q1 1991",
@@ -37,17 +37,17 @@
   {
     "label": "Q4 1991",
     "regime": "DEFENSIVE",
-    "intensity": 1
+    "intensity": 0.92
   },
   {
     "label": "Q1 1992",
     "regime": "DEFENSIVE",
-    "intensity": 1
+    "intensity": 0.93
   },
   {
     "label": "Q2 1992",
     "regime": "EXPANSION",
-    "intensity": 1
+    "intensity": 0.92
   },
   {
     "label": "Q3 1992",
@@ -87,7 +87,7 @@
   {
     "label": "Q2 1994",
     "regime": "DEFENSIVE",
-    "intensity": 1
+    "intensity": 0.77
   },
   {
     "label": "Q3 1994",
@@ -97,12 +97,12 @@
   {
     "label": "Q4 1994",
     "regime": "DEFENSIVE",
-    "intensity": 1
+    "intensity": 0.85
   },
   {
     "label": "Q1 1995",
-    "regime": "DEFENSIVE",
-    "intensity": 1
+    "regime": "SCARCITY",
+    "intensity": 0.54
   },
   {
     "label": "Q2 1995",
@@ -157,7 +157,7 @@
   {
     "label": "Q4 1997",
     "regime": "SCARCITY",
-    "intensity": 1
+    "intensity": 0.77
   },
   {
     "label": "Q1 1998",
@@ -177,7 +177,7 @@
   {
     "label": "Q4 1998",
     "regime": "SCARCITY",
-    "intensity": 1
+    "intensity": 0.92
   },
   {
     "label": "Q1 1999",
@@ -221,13 +221,13 @@
   },
   {
     "label": "Q1 2001",
-    "regime": "DEFENSIVE",
+    "regime": "SCARCITY",
     "intensity": 1
   },
   {
     "label": "Q2 2001",
     "regime": "EXPANSION",
-    "intensity": 0.67
+    "intensity": 0.85
   },
   {
     "label": "Q3 2001",

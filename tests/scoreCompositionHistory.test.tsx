@@ -86,6 +86,7 @@ describe("the record's scores split by input", () => {
       recordDate: "2022-10-31",
       regime: "SCARCITY",
       published: { tightness: 100, riskAppetite: 15 },
+      tightnessPressure: 100,
       points: { rateLevel: 41, inversion: 21, rateSpeed: 38, financialConditions: 0, curve: 24, marketStress: -9 },
     };
     assert.deepEqual(placeCompositionMonth(month, "tightness"), [

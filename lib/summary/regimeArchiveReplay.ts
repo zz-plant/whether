@@ -15,6 +15,7 @@ import { resolveHistoricalDate } from "../timeMachine/timeMachine";
 import { getIsoWeekInfo } from "../isoWeek";
 import type { TreasuryData } from "../types";
 import {
+  findFirstDailyCrossing,
   replayArchivePeriods,
   resolveBaseRateVelocityWindow,
   resolveEffectiveEndTime,
@@ -61,7 +62,7 @@ const toSlimArchiveFields = (assessment: RegimeAssessment, fetchedAt: string) =>
 
 // ── Weekly ──
 
-const WEEKLY_START_YEAR = 2002;
+const WEEKLY_START_YEAR = 1990;
 
 export type WeeklySummaryArchiveEntry = Extract<SlimSummaryArchiveEntry, { cadence: "weekly" }>;
 
@@ -114,7 +115,7 @@ const buildWeekDescriptors = (
 };
 
 /**
- * Every Friday-ending week from 2002 to the last completed one. The walk
+ * Every Friday-ending week from 1990 to the last completed one. The walk
  * threads every week of the range even when `scope.historyWeeks` limits the write,
  * so a merge lands with the confirmations a full replay would have produced.
  */
@@ -212,9 +213,20 @@ const isSameMonthAndYear = (value: string, asOf: string) => {
  * month instant-committed its quadrant and later confirmations could differ
  * from the full replay the merge target was built from.
  */
+export type RegimeFlipDateEntry = {
+  month: string;
+  monthEndDate: string;
+  firstCrossingDate: string;
+  from: MonthlySummaryArchiveEntry["regime"];
+  to: MonthlySummaryArchiveEntry["regime"];
+  tightnessAtCrossing: number;
+  riskAppetiteAtCrossing: number;
+};
+
 export const buildMonthlyArchive = ({ datasets, vixDataset, chicagoFciDataset, now, scope = {} }: ArchiveInputs): {
   entries: MonthlySummaryArchiveEntry[];
   timeMachineEntries: TimeMachineCacheEntry[];
+  flipDates: RegimeFlipDateEntry[];
   mode: ArchiveMode;
 } => {
   const fetchedAt = now.toISOString();
@@ -239,7 +251,7 @@ export const buildMonthlyArchive = ({ datasets, vixDataset, chicagoFciDataset, n
     }
   }
 
-  const readings = replayArchivePeriods({
+  const allReadings = replayArchivePeriods({
     periods,
     datasets,
     vixDataset,
@@ -252,7 +264,33 @@ export const buildMonthlyArchive = ({ datasets, vixDataset, chicagoFciDataset, n
         : `Latest available yield curve data ${recordDate} does not fall within ${year}-${String(
             month
           ).padStart(2, "0")}.`,
-  }).filter(({ period }) => period.year >= startYear);
+  });
+  const readings = allReadings.filter(({ period }) => period.year >= startYear);
+
+  const flipDates: RegimeFlipDateEntry[] = [];
+  for (let index = 1; index < allReadings.length; index += 1) {
+    const previous = allReadings[index - 1];
+    const current = allReadings[index];
+    if (!previous || !current || previous.assessment.regime === current.assessment.regime) continue;
+    const crossing = findFirstDailyCrossing({
+      afterDate: previous.treasury.record_date,
+      throughDate: current.treasury.record_date,
+      targetRegime: current.assessment.regime,
+      datasets,
+      vixDataset,
+      chicagoFciDataset,
+      fetchedAt,
+    });
+    flipDates.push({
+      month: current.treasury.record_date.slice(0, 7),
+      monthEndDate: current.treasury.record_date,
+      firstCrossingDate: crossing?.date ?? current.treasury.record_date,
+      from: previous.assessment.regime,
+      to: current.assessment.regime,
+      tightnessAtCrossing: crossing?.tightness ?? current.assessment.scores.tightness,
+      riskAppetiteAtCrossing: crossing?.riskAppetite ?? current.assessment.scores.riskAppetite,
+    });
+  }
 
   return {
     entries: readings.map(({ period: { year, month, asOf }, treasury, assessment }) => ({
@@ -276,6 +314,7 @@ export const buildMonthlyArchive = ({ datasets, vixDataset, chicagoFciDataset, n
       chicagoFciHistory: chicagoFciReading?.history ?? null,
       ...treasury,
     })),
+    flipDates,
     mode: isPartial ? "merge" : "replace",
   };
 };

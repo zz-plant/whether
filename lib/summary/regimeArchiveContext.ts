@@ -18,7 +18,7 @@
  */
 import type { MacroSeriesReading, TreasuryData } from "../types";
 import { FRED_BASE_URL, FRED_FETCH_HEADERS, isMissingFredValue } from "../fred";
-import { resolveBaseRateVelocityPair, type RegimeAssessment } from "../regimeEngine";
+import { evaluateRegime, resolveBaseRateVelocityPair, type RegimeAssessment, type RegimeKey } from "../regimeEngine";
 import { buildReplayChicagoFciReading, buildReplayVixReading, replayRegimeWalk } from "../timeMachine/regimeReplay";
 
 type SeriesPoint = { date: string; time: number; value: number | null };
@@ -455,6 +455,55 @@ export const replayArchivePeriods = <Period extends { asOf: string }>({
     chicagoFciReading: step.chicagoFciReading,
     assessment,
   }));
+};
+
+/**
+ * Find the first daily trading date inside `(afterDate, throughDate]` where the
+ * raw quadrant reading matches `targetRegime`. Used to pin each monthly regime
+ * transition to its exact daily crossing date without publishing noisy daily pages.
+ */
+export const findFirstDailyCrossing = ({
+  afterDate,
+  throughDate,
+  targetRegime,
+  datasets,
+  vixDataset,
+  chicagoFciDataset,
+  fetchedAt,
+}: {
+  afterDate: string;
+  throughDate: string;
+  targetRegime: RegimeKey;
+  datasets: TreasuryDatasets;
+  vixDataset: SeriesDataset | null;
+  chicagoFciDataset: SeriesDataset;
+  fetchedAt: string;
+}): { date: string; tightness: number; riskAppetite: number } | null => {
+  for (const point of datasets.tenYear.points) {
+    const { date, time } = point;
+    if (date <= afterDate || date > throughDate) continue;
+    if (!datasets.twoYear.map.has(date) || !datasets.tenYear.map.has(date)) continue;
+    const hasBill = datasets.oneMonth.map.has(date) || datasets.threeMonth.map.has(date);
+    if (!hasBill) continue;
+    const treasury = buildTreasurySnapshot(date, fetchedAt, datasets);
+    const vixReading = resolveVixReading(vixDataset, date, time, fetchedAt);
+    const chicagoFciReading = resolveChicagoFciReading(chicagoFciDataset, time, fetchedAt);
+    const macroSeries = [vixReading, chicagoFciReading].filter((reading): reading is MacroSeriesReading => reading !== null);
+    const baseRateHistory = resolveBaseRateWindow(
+      treasury.yields.oneMonth !== null ? datasets.oneMonth : datasets.threeMonth,
+      date,
+      time,
+    );
+    const assessment = evaluateRegime(treasury, undefined, macroSeries, null, { baseRateHistory });
+    if (assessment.regime === targetRegime) {
+      return {
+        date,
+        tightness: assessment.scores.tightness,
+        riskAppetite: assessment.scores.riskAppetite,
+      };
+    }
+  }
+  return null;
 };
 
 const dateFormatter = new Intl.DateTimeFormat("en-US", {
