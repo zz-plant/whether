@@ -1,0 +1,87 @@
+/*
+ * The bee (lib/image/beeMascot.tsx), set moving where a page passes `motion`.
+ *
+ * It plays once on arrival and settles: every loop below ends inside four seconds,
+ * so nothing keeps moving beside text a reader is trying to read (WCAG 2.2.2 asks
+ * for a pause control past five), and the site's rule that only the sky's clouds
+ * loop still holds. Transform and dash offset only, and nothing at all under
+ * reduced motion, in print or in screenshot mode.
+ */
+.bee-mascot {
+  display: block;
+  flex: none;
+}
+
+.bee-motion {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-screenshot="true"]) .bee-motion-wings {
+    transform-origin: 50% 100%;
+    animation: bee-wings 0.2s ease-in-out 20;
+  }
+  html:not([data-screenshot="true"]) .bee-motion-bob {
+    animation: bee-bob 2s ease-in-out 2;
+  }
+  html:not([data-screenshot="true"]) .bee-motion-sway {
+    animation: bee-sway 1s ease-in-out 4;
+  }
+  html:not([data-screenshot="true"]) .bee-motion-breathe {
+    animation: bee-breathe 2s ease-in-out 2;
+  }
+  html:not([data-screenshot="true"]) .bee-motion-drift {
+    animation: bee-drift 4s ease-in-out 1;
+  }
+  html:not([data-screenshot="true"]) .bee-motion-drift-back {
+    animation: bee-drift 4s ease-in-out 1 reverse;
+  }
+  html:not([data-screenshot="true"]) .bee-motion-rain {
+    animation: bee-rain 0.5s linear 8;
+  }
+  html:not([data-screenshot="true"]) .bee-motion-snow {
+    animation: bee-snow 4s linear 1;
+  }
+  html:not([data-screenshot="true"]) .bee-motion-trail {
+    animation: bee-trail 1s linear 4;
+  }
+}
+
+@keyframes bee-wings {
+  50% { transform: scaleY(0.42); }
+}
+
+@keyframes bee-bob {
+  50% { transform: translateY(-4px); }
+}
+
+@keyframes bee-sway {
+  25% { transform: rotate(-5deg); }
+  75% { transform: rotate(5deg); }
+}
+
+@keyframes bee-breathe {
+  50% { transform: scale(1.05); }
+}
+
+@keyframes bee-drift {
+  50% { transform: translateX(12px); }
+}
+
+@keyframes bee-rain {
+  from { transform: translateY(-24px); }
+}
+
+@keyframes bee-snow {
+  from { transform: translateY(-40px); }
+}
+
+@keyframes bee-trail {
+  from { stroke-dashoffset: 18; }
+  to { stroke-dashoffset: 0; }
+}
+
+@media print {
+  .bee-mascot { display: none; }
+}

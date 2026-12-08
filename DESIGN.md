@@ -651,6 +651,20 @@ No kicker above the title, no hue on the block.
 
 Both are leaves, never containers.
 
+### The bee (mascot)
+
+One mascot, a honeybee, in four poses read from the week's label: out foraging far from the
+hive (Sunny), working a flower close to it (Cloudy), guarding the hive's entrance (Stormy), and
+in the winter cluster on the comb (Freezing). Honey is runway. It is drawn once, in
+`lib/image/beeMascot.tsx`, as plain SVG on the condition's day sky (`OG_SKY.light`), so the same
+picture serves the site, the weekly social card and the Monday email's header (a PNG in
+`public/mascot/`, drawn by `bun run assets:mascot`).
+
+It appears where a reader has nothing else to look at: the 404, an empty search, an empty preset
+list, the email header and the weekly card. It stays off the brief, the record and the answer
+pages, where a reading is the point, and it never stands in for the condition word. Where the
+week cannot be read, the page draws no bee rather than a guessed pose.
+
 ### Motion
 
 Motion is functional and short: `120ms` for a press (`--transition-press`), `150–200ms` for
@@ -664,7 +678,8 @@ title morphing in place. The sky cross-fades to another condition in 300ms (its 
 registered with `@property`, so they interpolate): a week picked in the stepper, or a month read
 off the record band. Nothing animates on scroll, and nothing loops except a GPU-composited loading
 shimmer (`transform` only) and the sky's clouds (34–46s drifts, `transform` only), both still under
-reduced motion.
+reduced motion. The bee plays once on arrival and settles inside four seconds (wings, a bob, its weather;
+`app/styles/mascot.css`), still under reduced motion, print and screenshot mode.
 
 **The week's move** is the one authored exception: on a week the conditions changed or an area
 changed standing, the guidance block replays it once on arrival. The reading travels from the

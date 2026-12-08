@@ -5,6 +5,7 @@ import { isSearchEntityJob } from "./searchCommand";
 import { noindexRobots } from "../../lib/seo/indexationPolicy";
 import { PageShell } from "../components/pageShell";
 import { Breadcrumbs } from "../components/ui/breadcrumbs";
+import { loadCurrentRegime } from "../../lib/report/currentRegime";
 
 export const runtime = "edge";
 
@@ -37,6 +38,8 @@ export default async function SearchPage({
   const query = q.trim();
   const normalizedJob = job.trim().toLowerCase();
   const activeJob = isSearchEntityJob(normalizedJob) ? normalizedJob : undefined;
+  /* For the bee in the empty state, which a query typed after arrival reaches too. */
+  const regime = await loadCurrentRegime("/search");
 
   return (
     <PageShell backdropVariant="hub">
@@ -50,7 +53,7 @@ export default async function SearchPage({
             into the initial HTML, so `?q=` arrives as results rather than as an
             empty box that fills in after hydration. What the browser adds is
             answering the next keystroke without a round trip. */}
-        <SearchResults initialQuery={query} activeJob={activeJob} />
+        <SearchResults initialQuery={query} activeJob={activeJob} regime={regime} />
       </article>
     </PageShell>
   );

@@ -202,6 +202,7 @@ export const DecisionShieldPanel = ({
               <DecisionShieldPresetsSection
                 currentSelection={currentSelection}
                 onApplyPreset={applyPresetSelection}
+                regime={assessment.regime}
               />
 
               <div className="weather-switch gap-4 [--col-min:18rem]">

@@ -8,6 +8,8 @@ type SecondaryPageHeaderProps = {
   title: string;
   description?: string;
   actions?: ReactNode;
+  /** A picture above the heading, such as the 404's bee. */
+  media?: ReactNode;
 };
 
 type SecondaryPageSectionProps = {
@@ -23,10 +25,12 @@ export function SecondaryPageHeader({
   title,
   description,
   actions,
+  media,
 }: SecondaryPageHeaderProps) {
   return (
     /* The running head names the page once this header has scrolled away. */
     <section className="weather-panel weather-secondary-header" {...frameFactsAttributes({ title })}>
+      {media}
       <div className="weather-secondary-heading">
         <h1 className="weather-secondary-title">{title}</h1>
         {description ? <p className="weather-secondary-description">{description}</p> : null}

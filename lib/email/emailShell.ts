@@ -117,21 +117,44 @@ export const emailTextFooter = (
  * the night-chart ground, the ink, and the button filled with the ink as the
  * site's primary is.
  */
+/**
+ * A picture beside the title, such as the weekly email's bee (2026-12-08). A hosted
+ * file, since mail clients draw no inline SVG; `alt` is empty where the body already
+ * says what it shows, so a client that blocks images prints nothing in its place.
+ */
+type EmailHeaderImage = { src: string; alt: string; size: number };
+
+const titleHtml = (title: string) =>
+  `<h1 style="font-size:1.25rem;font-weight:600;margin:0 0 4px;color:${OG_TEXT};">${escapeHtml(title)}</h1>`;
+
+/* A table, not flex: Outlook's Word engine lays out nothing else side by side. */
+const headerHtml = (title: string, image?: EmailHeaderImage) =>
+  image
+    ? [
+        `<table role="presentation" style="border-collapse:collapse;margin:0 0 16px;"><tr>`,
+        `<td style="padding:0 16px 0 0;vertical-align:middle;"><img src="${escapeHtml(image.src)}" width="${image.size}" height="${image.size}" alt="${escapeHtml(image.alt)}" style="display:block;border:0;border-radius:12px;" /></td>`,
+        `<td style="vertical-align:middle;">${titleHtml(title)}</td>`,
+        `</tr></table>`,
+      ].join("")
+    : titleHtml(title);
+
 export const renderEmailShell = ({
   title,
   body,
   unsubscribeToken,
   baseUrl = siteUrl,
+  headerImage,
 }: {
   title: string;
   body: string;
   unsubscribeToken?: string | null;
   /** The origin this mail was sent from; see `lib/email/publicBaseUrl.ts`. */
   baseUrl?: string;
+  headerImage?: EmailHeaderImage;
 }): string =>
   [
     `<!DOCTYPE html><html><body style="font-family:sans-serif;max-width:600px;margin:0 auto;padding:20px;background:${OG_BG};color:${OG_TEXT_SECONDARY};">`,
-    `<h1 style="font-size:1.25rem;font-weight:600;margin:0 0 4px;color:${OG_TEXT};">${escapeHtml(title)}</h1>`,
+    headerHtml(title, headerImage),
     body,
     `<div style="margin-top:24px;">`,
     `<a href="${baseUrl}" style="display:inline-block;padding:12px 24px;border-radius:8px;background:${OG_TEXT};color:${OG_BG};text-decoration:none;font-weight:600;font-size:0.9rem;">View full brief →</a>`,

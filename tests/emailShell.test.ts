@@ -150,7 +150,17 @@ describe("the shared email shell, on production", () => {
     assert.ok(message, "the subscriber was mailed");
     const lines = message.html.split("\n");
     assert.equal(lines[0], PRODUCTION_SHELL_HEAD);
-    assert.equal(lines[1], `<h1 style="font-size:1.25rem;font-weight:600;margin:0 0 4px;color:#e8ecf4;">Whether Weekly Brief</h1>`);
+    /* The one move in the head since: the week's bee beside the title (2026-12-08), a
+       hosted PNG at 96px with an empty alt, since the body's first lines name the
+       condition. The title itself is the line it always was. */
+    assert.match(
+      lines[1] ?? "",
+      /^<table role="presentation"[^>]*><tr><td[^>]*><img src="https:\/\/whether\.work\/mascot\/bee-(sunny|cloudy|stormy|freezing)\.png" width="96" height="96" alt="" [^>]*\/><\/td><td[^>]*>/,
+    );
+    assert.ok(
+      (lines[1] ?? "").includes(`<h1 style="font-size:1.25rem;font-weight:600;margin:0 0 4px;color:#e8ecf4;">Whether Weekly Brief</h1>`),
+      "the title is unchanged",
+    );
     assert.deepEqual(
       lines.slice(-PRODUCTION_SHELL_FOOTER.length),
       PRODUCTION_SHELL_FOOTER.map((line) => line.replace("TOKEN", encodeURIComponent(subscriber.token))),
@@ -200,6 +210,7 @@ describe("the shared email shell, on a deployment that is not production", () =>
     const [message] = await mailWeeklyBrief(now, { baseUrl: previewOrigin });
     assert.ok(message);
     assert.match(message.html, /abc123-whether\.example\.workers\.dev\/api\/email\/unsubscribe\?token=/, "the footer link reaches the deployment that sent it");
+    assert.match(message.html, /<img src="https:\/\/abc123-whether\.example\.workers\.dev\/mascot\/bee-/, "the header bee comes from the deployment that sent it");
     assert.match(message.text, /https:\/\/abc123-whether\.example\.workers\.dev\/operate#ops-plan-lines/, "the plan-lines link stays on the deployment");
     assert.doesNotMatch(message.text, /https:\/\/whether\.work/, "no link in the brief points at production");
   });
