@@ -5,34 +5,26 @@ Thanks for helping improve Whether.
 This is the **human contributor** source of truth for day-to-day development workflows.
 For AI/agent operating rules, use `AGENTS.md` and `docs/agents/*`.
 
-## 1) Environment and bootstrap
+## 1) Setup and commands
 
-### Required toolchain
-- Node.js 22+ (`.nvmrc`, `mise.toml`)
-- Bun 1.3.14+ (pinned via `packageManager` in `package.json`; `mise install` sets up both)
+Prerequisites, install steps and the everyday commands are in the README:
+[Run it locally](README.md#run-it-locally) and [Common commands](README.md#common-commands).
+In short: Bun 1.3.14+ and Node.js 22.18+ (`mise install` sets up both), then `bun install` and
+`bun run dev`.
 
-### First run
-1. Install dependencies: `bun install`
-2. Start local server: `bun run dev`
-3. Open `http://localhost:3000`
+Two things to know before your first push:
 
-## 2) Command reference
+- Run tests through `bun run test`, not bare `bun test`: the runner in `scripts/run-tests.mjs` pins
+  `NODE_ENV` and strips credentials from the environment, so a result does not depend on your shell.
+- `git push` runs the checks through `.husky/pre-push` and fails if one fails. It is the only gate before
+  a merge: the GitHub workflows run only when started by hand. Cloudflare runs its own checks before
+  each deploy.
 
-| Goal | Command |
-| --- | --- |
-| Development server | `bun run dev` |
-| Production build pipeline | `bun run build` |
-| Lint | `bun run lint` |
-| Type-check | `bun run typecheck` |
-| One test file | `bun run test <path>` |
-| Tests | `bun run test` |
-| Tests in watch mode | `bun run test:watch` |
-| Full pre-PR checks | `bun run check` |
+## 2) Project status
 
-Run tests through `bun run test`, not bare `bun test`: the runner in `scripts/run-tests.mjs` pins
-`NODE_ENV` and strips credentials from the environment, so a result does not depend on your shell.
-`bun run check` also runs on `git push` (`.husky/pre-push`); it is the only check gate, because the
-GitHub workflows run by hand.
+Whether is in maintenance mode (since 2026-11-10): fixes for broken behavior, security and dependency
+updates are welcome; new features, pages and redesigns are not being taken. `AGENTS.md` lists exactly
+what is in and out.
 
 ## 3) Contribution workflow
 

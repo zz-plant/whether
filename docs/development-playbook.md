@@ -10,7 +10,7 @@ For baseline project orientation, start with `CONTRIBUTING.md`.
 
 ## 1) Preferred day-to-day workflow
 
-**Runtime policy:** Bun is the primary runtime/package manager. Node.js `>=22` is required for Vinext build/deploy scripts.
+**Runtime policy:** Bun is the primary runtime/package manager. Node.js `>=22.18` is required for the dev server, build and deploy scripts.
 
 1. **Sync and install**
    - `git pull --rebase`
