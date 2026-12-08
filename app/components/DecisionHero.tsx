@@ -37,6 +37,11 @@ type Props = {
    */
   location?: { label: string; href: string; hint: string };
   /**
+   * The stage-and-runway panel whose summary is the `location` line (2026-12-08), so the
+   * settings open in place. Printed instead of the location link when given.
+   */
+  calibration?: ReactNode;
+  /**
    * This week's published brief, by its number ("2026-W45"), beside the week control
    * (docs/design/rebuild-covenant.md): the brief is a dated, numbered statement, and
    * the number is what a reader cites. Absent where no brief is published for the week.
@@ -210,6 +215,7 @@ export function DecisionHero({
   weeklyCall,
   periodControl,
   location,
+  calibration,
   briefNumber,
   callDetail,
   regime,
@@ -402,9 +408,22 @@ export function DecisionHero({
     </>
   );
 
+  /* The one link to the basis (2026-12-08). Where the card says how sure it is, the link
+     closes that sentence: "how sure" and "why" are one thought, and on its own line it
+     was a thin row between the caveat and the areas. */
+  const whyLink = reading ? (
+    <Link
+      href={reading.whyHref}
+      data-hero-why
+      className="weather-hit text-fluid-sm font-semibold leading-snug text-[var(--app-text)] underline decoration-[var(--border-strong)] underline-offset-4 hover:text-[var(--app-text-secondary)]"
+    >
+      {whyLabel}
+    </Link>
+  ) : null;
   const confidenceLine = confidence ? (
     <p className="weather-caveat-mark max-w-2xl text-pretty text-fluid-sm leading-snug text-[var(--app-text-secondary)]" data-hero-confidence>
       <span className="font-semibold text-caveat-fg">Before you act:</span> {confidence.text}
+      {whyLink ? <> {whyLink}</> : null}
     </p>
   ) : null;
 
@@ -446,7 +465,8 @@ export function DecisionHero({
       {/* Whose rules these are, under the areas they scale (2026-11-10). It was a boxed
           chip beside the condition word, a second box on the line that names the week.
           Still the control that opens stage and runway, and it still says so in words. */}
-      {location ? (
+      {/* The reader's settings open in place under the line that names them (2026-12-08). */}
+      {calibration ? calibration : location ? (
         <p className="text-fluid-sm leading-snug text-[var(--app-text-muted)]">
           Rules for{" "}
           <Link
@@ -535,15 +555,7 @@ export function DecisionHero({
                         (2026-12-08). It was printed twice, in the phone's score panel and in
                         the rail from `md` up, one copy hidden at each width; once here, the
                         rail has room for the plan button without the brief growing. */}
-                    {reading ? (
-                      <Link
-                        href={reading.whyHref}
-                        data-hero-why
-                        className="weather-hit self-start text-fluid-sm font-semibold leading-snug text-[var(--app-text)] underline decoration-[var(--border-strong)] underline-offset-4 hover:text-[var(--app-text-secondary)]"
-                      >
-                        {whyLabel}
-                      </Link>
-                    ) : null}
+                    {whyLink && !confidenceLine ? <span className="self-start">{whyLink}</span> : null}
                   </div>
                 </div>
                 <div className="@container mt-4 flex min-w-0 flex-col gap-3 sm:mt-5">

@@ -47,6 +47,11 @@ describe("home route render contract", () => {
    * do I do, what would change it, how far can I trust it — and keeps the plan
    * before the evidence.
    *
+   * Since 2026-12-08 the stage and runway open from the card's "Rules for" line
+   * (inside DecisionHero), and the evidence is one block under the call, ahead of
+   * the areas' own section: the brief's five rows above it are the plan, and the
+   * section below the evidence is where an area's full rule opens.
+   *
    * A source read, and it has to be: the claim is about which file mounts what, in
    * what order, and this page suspends at its data boundary in this suite.
    */
@@ -54,7 +59,6 @@ describe("home route render contract", () => {
     const routeSource = readFileSync("app/page.tsx", "utf8");
     const order = [
       "<DecisionHero",
-      "<DecisionPicker",
       "<CompanyCalibration",
       /* Delta before explanation: what changed this week, then what the
          reading is made of. The reader scanning for "what is different"
@@ -63,6 +67,8 @@ describe("home route render contract", () => {
       "<WhyConditionsSection",
       "<WhatWouldChangeSection",
       "<RecordSection",
+      "<RunwayFold",
+      "<DecisionPicker",
       "<AlertSection",
     ];
     for (const section of order) {
@@ -71,8 +77,9 @@ describe("home route render contract", () => {
     const positions = order.map((tag) => routeSource.indexOf(tag));
     assert.deepEqual([...positions].sort((a, b) => a - b), positions, "the sections read in the reader's order");
     assert.ok(routeSource.indexOf("groups={buildAreaGroups(") > routeSource.indexOf("<DecisionPicker"), "the picker is handed every area's rule");
-    assert.ok(routeSource.indexOf("<RunwayFold") > routeSource.indexOf("groups={buildAreaGroups("), "the distances fold under the rules");
-    assert.ok(routeSource.indexOf("<RunwayFold") < routeSource.indexOf("<WhatWouldChangeSection"));
+    /* The runway planner follows the evidence it reads against and comes before the areas'
+       full rules (2026-12-08); the order list above holds both sides. */
+    assert.ok(routeSource.indexOf("<RunwayFold") > routeSource.indexOf("<WhatWouldChangeSection"), "the runway planner follows the evidence");
     for (const retired of ["<WhatItChangesSection", "<DoAndShareSection", "<FirstVisitExplainer", "offersFirstVisitFold", "<ShareLinks", "<CopyStandupButton", "<CopyExecSummaryButton"]) {
       assert.ok(!routeSource.includes(retired), `${retired} has no place on /`);
     }

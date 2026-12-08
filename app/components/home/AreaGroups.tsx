@@ -118,14 +118,18 @@ export function AreaGroups({
                 <DatedText text={group.history} dates={dates} />
               </p>
             ) : null}
-            <ul className="space-y-2">
+            {/* Where the brief above prints each area's action, the names here are one row of
+                switches and the open area's detail spans the group under them (2026-12-08):
+                a row a name made each area read as a second list of the five, and a press
+                on a brief row opens the same detail (DecisionPicker). */}
+            <ul className={rulesAbove && onToggle ? "flex flex-wrap gap-2" : "space-y-2"}>
               {group.areas.map((entry) => {
                 const open = selected === entry.area;
                 return (
                   <li
                     key={entry.area}
                     id={`area-${entry.area}`}
-                    className="max-w-[68ch] space-y-1 text-fluid-base leading-snug text-slate-200"
+                    className={`${rulesAbove && onToggle ? "" : "max-w-[68ch] "}space-y-1 text-fluid-base leading-snug text-slate-200`}
                   >
                     {/* The rule answers a tap as the name does (2026-11-03): only the name was
                         the button, and a reader who learned the row opens tapped the sentence
@@ -156,17 +160,34 @@ export function AreaGroups({
                         {rulesAbove ? null : <span data-area-group-rule>{sentence(entry.rule)}</span>}
                       </p>
                     </div>
-                    {entry.changed ? <p className="text-fluid-sm text-slate-400">{entry.changed}</p> : null}
-                    {note ? <div className="empty:hidden">{note(entry.area)}</div> : null}
-                    {open && detail ? (
-                      <div id={`area-${entry.area}-detail`} aria-live="polite">
-                        {detail(entry.area)}
-                      </div>
-                    ) : null}
+                    {rulesAbove && onToggle ? null : (
+                      <>
+                        {entry.changed ? <p className="text-fluid-sm text-slate-400">{entry.changed}</p> : null}
+                        {note ? <div className="empty:hidden">{note(entry.area)}</div> : null}
+                        {open && detail ? (
+                          <div id={`area-${entry.area}-detail`} aria-live="polite">
+                            {detail(entry.area)}
+                          </div>
+                        ) : null}
+                      </>
+                    )}
                   </li>
                 );
               })}
             </ul>
+            {rulesAbove && onToggle
+              ? group.areas.map((entry) => (
+                  <div key={entry.area} className="max-w-[68ch] space-y-1 empty:hidden">
+                    {entry.changed ? <p className="text-fluid-sm text-slate-400">{entry.changed}</p> : null}
+                    {selected === entry.area && note ? <div className="empty:hidden">{note(entry.area)}</div> : null}
+                    {selected === entry.area && detail ? (
+                      <div id={`area-${entry.area}-detail`} aria-live="polite">
+                        {detail(entry.area)}
+                      </div>
+                    ) : null}
+                  </div>
+                ))
+              : null}
             {alerts && group.state === "crossed" ? (
               /* One email call to action on the page (2026-12-08): the Monday call already
                  sends one the day an area restarts, so this points to it rather than offering

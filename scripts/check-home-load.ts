@@ -116,9 +116,18 @@ export const HOME_LOAD_BASELINE: HomeLoadMeasure = {
      evidence below the areas folds under one "Why Sunny?" every week. The same pass cut
      buttons 15 → 13, fields 17 → 14 (the runway test asks for cash and spend first) and
      jargon 6 → 2 (plain names for the market inputs). */
-  words: 1331,
+  /* 1,331 → 1,289 words and 13 → 11 buttons, with 301 → 1,153 before the areas
+     (2026-12-08, progressive disclosure and the evidence under the call). A deliberate
+     raise of one metric, said here and in its PR, for a layout the owner asked for by
+     name: the evidence (what changed, why, what would change it, the record) now sits as
+     one block right under the call, ahead of the areas' section, so every word of it
+     counts as before the areas. The areas' first answer is still on the first screen, in
+     the brief's five rows above the evidence. The same pass cut words and buttons: each
+     signal row says what it measures in one line instead of a fold and a tap-to-define
+     term, and the rules line opens the stage and runway in place. */
+  words: 1289,
   numbers: 227,
-  wordsBeforeAreas: 301,
+  wordsBeforeAreas: 1153,
   folds: 10,
   /* 8 → 11 (2026-11-03): three tap-to-define terms on the card (funding pressure, risk
      appetite, room before a change). A deliberate raise, said here and in its PR.
@@ -134,7 +143,7 @@ export const HOME_LOAD_BASELINE: HomeLoadMeasure = {
      → 15 buttons and 9 → 6 jargon terms (2026-11-25, merging the drawings and controls of
      feature log §1.1.108–109): the conditions chart's "Copy link" is one button, and its rate
      labels replaced three jargon terms in the "In interest-rate terms" fold. */
-  buttons: 13,
+  buttons: 11,
   fields: 14,
   /* 24 → 18 and 29 → 23 (2026-11-25, distill): lowered to the measure, with the cut
      that stopped the score figures restating the hiring row's restart. */

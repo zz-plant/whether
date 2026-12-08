@@ -140,6 +140,21 @@ describe("the optional exploration folds", () => {
     assert.match(html, /id="area-hiring-detail"/);
   });
 
+  it("gives each group's names as one row of switches, the open area's detail under the row (2026-12-08)", () => {
+    const html = renderToStaticMarkup(<DecisionPicker options={OPTIONS} groups={GROUPS} regime="SCARCITY" rulesAbove initialSelected="hiring" />);
+    assert.match(html, /<ul class="flex flex-wrap gap-2">/, "the names wrap as one row");
+    const list = html.indexOf('id="area-hiring"');
+    const detail = html.indexOf('id="area-hiring-detail"');
+    assert.ok(list >= 0 && detail > list, "the detail follows the row of names");
+    assert.ok(html.indexOf("</ul>", list) < detail, "outside the list, so it spans the group");
+  });
+
+  it("opens an area from a brief row's #area- link, as well as from its name", () => {
+    const source = readFileSync("app/components/home/DecisionPicker.tsx", "utf8");
+    assert.match(source, /a\[href\^='#area-'\]/, "a press on a brief row selects its area");
+    assert.match(source, /addEventListener\("hashchange"/, "and so does arriving on the hash");
+  });
+
   it("stays open on a saved copy or an archived month, where the groups are the five answers", () => {
     const html = renderToStaticMarkup(<DecisionPicker options={OPTIONS} groups={GROUPS} regime="SCARCITY" />);
     assert.match(details(html), /\bopen\b/);
@@ -357,5 +372,18 @@ describe("the area open runs through the page", () => {
     assert.equal(buildHomeViewHref({ decision: "hiring", cadence: "monthly" }, { compare: "2022-03" }, "last-change"), "/?decision=hiring&cadence=monthly&compare=2022-03#last-change");
     assert.equal(buildHomeViewHref({ decision: "hiring", trail: "since-2012" }, { trail: null }), "/?decision=hiring");
     assert.equal(buildHomeViewHref(undefined, { trail: null }), "/");
+  });
+});
+
+describe("the stage and runway open from the card's rules line (2026-12-08)", () => {
+  it("is the panel's own summary, with the section's id kept for every link to it", async () => {
+    const { CompanyCalibration } = await import("../app/components/home/CompanyCalibration");
+    const html = renderToStaticMarkup(
+      <CompanyCalibration stageLabel="Series A" activeStage="series-a" rulesFor={{ label: "Series A · 12–24 mo", hint: "Change your stage and runway" }} />,
+    );
+    assert.match(html, /<section id="company-calibration"/);
+    assert.match(html, /<summary[^>]*data-reading-location[^>]*>.*Rules for.*Series A · 12–24 mo/);
+    assert.doesNotMatch(html, /Same weather, your rules/, "the line is said once, as the summary");
+    assert.doesNotMatch(html, /\bhidden has-\[details\[open\]\]:block/, "never hidden: it is the line on the card");
   });
 });

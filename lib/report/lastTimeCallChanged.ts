@@ -453,6 +453,8 @@ export type SpellLengthPlot = {
   axisMax: number;
   /** The months the plot reads: "Jan 2012 to Oct 2026". */
   range: string;
+  /** Whether this week's conditions are the ones the record ends in, so the latest stretch is this week's. */
+  ongoing: boolean;
   /** What the open mark is, for the key. */
   latestKey: string;
 };
@@ -492,6 +494,7 @@ const buildSpellLengthPlot = (spells: readonly Spell[], ongoing: boolean, shorte
     shortest,
     axisMax: Math.max(12, Math.ceil(longest / 12) * 12),
     range: `${formatMonthLabel(first.start.year, first.start.month)} to ${lastMonth}`,
+    ongoing,
     latestKey: ongoing ? "this one, so far" : `latest, to ${lastMonth}`,
   };
 };

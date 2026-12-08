@@ -434,15 +434,14 @@ async function PageContent({
      trailing clause is the band's own meaning ("cash first"), printed only when
      the band actually reshaped the rule — a default band reads "follow the
      guidance", which is what the shared call already says. */
-  const readingLocation = !historicalSelection && activeCadence === "weekly"
-    ? {
-        label: runwayScopedAdjustment?.runwayLabel
-          ? `${stageLabel} · ${runwayBandLabel(activeRunway ?? DEFAULT_RUNWAY_BAND)} · ${runwayBandSublabel(activeRunway ?? DEFAULT_RUNWAY_BAND).toLowerCase()}`
-          : `${stageLabel} · ${runwayBandLabel(activeRunway ?? DEFAULT_RUNWAY_BAND)}`,
-        href: `#${HOME_SECTIONS.calibration.id}`,
-        hint: "Change your stage and runway",
-      }
-    : undefined;
+  const calibrationLine = {
+    label: runwayScopedAdjustment?.runwayLabel
+      ? `${stageLabel} · ${runwayBandLabel(activeRunway ?? DEFAULT_RUNWAY_BAND)} · ${runwayBandSublabel(activeRunway ?? DEFAULT_RUNWAY_BAND).toLowerCase()}`
+      : `${stageLabel} · ${runwayBandLabel(activeRunway ?? DEFAULT_RUNWAY_BAND)}`,
+    href: `#${HOME_SECTIONS.calibration.id}`,
+    hint: "Change your stage and runway",
+  };
+  const readingLocation = !historicalSelection && activeCadence === "weekly" ? calibrationLine : undefined;
   /* A chosen stage's own action, as a stage line; the headline stays the
      week's, which is the same for every reader. */
   const stageAction = calibrationChosen && !homepage.weeklyCall.policyOverrideActive
@@ -781,6 +780,21 @@ async function PageContent({
               <DecisionHero
                 periodControl={historicalSelection ? undefined : periodControl}
                 location={readingLocation}
+                /* 3. Whose rules these are, and the settings behind them, opened from the
+                   line that names them (2026-12-08). Live briefs only: the profile holds
+                   the reader's company as of today. It was its own section under the
+                   areas, which the card's line linked down to. */
+                calibration={!historicalSelection ? (
+                  <CompanyCalibration
+                    stageLabel={stageLabel}
+                    activeStage={activeStage}
+                    activeRunway={activeRunway}
+                    runwayEmphasis={runwayEmphasis}
+                    stageAction={stageAction}
+                    horizon={{ control: <CadenceSelector />, current: activeCadence }}
+                    rulesFor={{ label: calibrationLine.label, hint: calibrationLine.hint }}
+                  />
+                ) : undefined}
                 briefNumber={citableBrief ? { label: citableBrief.slug.toUpperCase(), href: buildPublishedBriefPath(citableBrief.slug) } : undefined}
                 reading={heroReading}
                 weeklyCall={cardCall.action}
@@ -900,71 +914,13 @@ async function PageContent({
                 the tables room, not longer lines. It keeps the call's left edge, so
                 the page reads down one axis. */}
             <div className="weather-brief-flow w-full">
-              {/* 2. The five areas: the picker, all five side by side folded under it,
-                  and the one plan link. */}
-              <DecisionPicker
-                options={decisionPickerOptions}
-                initialSelected={chosenArea}
-                regime={regime}
-                stageLabel={stageLabel}
-                activeRunway={activeRunway}
-                savedReadingDate={savedReadingDate}
-                isHistorical={Boolean(historicalSelection)}
-                rulesAbove={Boolean(areaStripModel)}
-                question={homeQuestions.areas} dates={basisDates}
-                groups={buildAreaGroups(homeAreaRows, { tightness, riskAppetite }, {
-                  comparison: previousScores ? { scores: previousScores, since: basis.since } : null,
-                  /* An archived month's record would have to end at that month. */
-                  record: historicalSelection ? undefined : recordSeries,
-                })}
-              >
-                <RunwayFold regime={regime} isHistorical={Boolean(historicalSelection)} />
-                {/* The two pages readers missed; the plan button is the card's next step. */}
-                {!historicalSelection ? <HomeMoreLinks /> : null}
-                {/* The formats a reader with one of these roles came for, named. They sat
-                    behind "Share or embed this" at the foot of the page. After the areas
-                    rather than beside Copy Brief: the decision, then the artifact, and the
-                    words-before-the-areas budget stands. A wrapped row reaches up only
-                    across the 4px gap (`--weather-hit-up`, controls.css). */}
-                {!historicalSelection ? (
-                  <div data-role-formats className="flex flex-wrap items-center gap-x-4 gap-y-1 text-fluid-sm text-[var(--app-text-muted)] [--weather-hit-up:4px]">
-                    <span>Share as:</span>
-                    {ROLE_FORMAT_LINKS.map((format) =>
-                      format.href === "/share#image-artifacts" ? (
-                        <BoardSlidePreviewLink
-                          key={format.href}
-                          href={format.href}
-                          label={format.label}
-                          stage={activeStage}
-                        />
-                      ) : (
-                        <ActionLink key={format.href} href={format.href} variant="inline">
-                          {format.label}
-                        </ActionLink>
-                      ),
-                    )}
-                  </div>
-                ) : null}
-              </DecisionPicker>
 
-              {/* 3. Whose rules these are, and the settings behind them. Live briefs
-                  only: the profile holds the reader's company as of today. At every
-                  horizon since 2026-11-03, because the horizon control folds here too.
-                  Sits after the areas because the table above already names the
-                  company it is scaled to; this is where the reader changes that. */}
-              {!historicalSelection ? (
-                <CompanyCalibration
-                  stageLabel={stageLabel}
-                  activeStage={activeStage}
-                  activeRunway={activeRunway}
-                  runwayEmphasis={runwayEmphasis}
-                  stageAction={stageAction}
-                  horizon={{ control: <CadenceSelector />, current: activeCadence }}
-                  namedAbove={Boolean(readingLocation)}
-                />
-              ) : null}
+              {/* The evidence, as one block right under the call (2026-12-08): what
+                  changed, why these conditions, what would change them and the record.
+                  It followed the areas' section and the settings, so the gauges and the
+                  table that explain the call sat a long scroll from it.
 
-              {/* 4. What changed. One table, every signal, each against the earlier
+                  4. What changed. One table, every signal, each against the earlier
                   reading and against its own lines. It opens on the table: the card
                   says what the week did to the conditions and why, and each area's
                   row says which of its lines moved. Only a read with nothing to
@@ -1050,6 +1006,58 @@ async function PageContent({
                   record={historicalSelection ? undefined : recordSeries} question={homeQuestions.record}
                 />
               </QuietWeekFold>
+
+              {/* The runway planner after the evidence it reads against (2026-12-08):
+                  its runway is the one the card's "Rules for" line sets, and it links
+                  back there. It sat inside the areas' section, between the rules and
+                  the share links. */}
+              <RunwayFold regime={regime} isHistorical={Boolean(historicalSelection)} />
+
+              {/* 2. The five areas: the picker, all five side by side folded under it,
+                  and the one plan link. */}
+              <DecisionPicker
+                options={decisionPickerOptions}
+                initialSelected={chosenArea}
+                regime={regime}
+                stageLabel={stageLabel}
+                activeRunway={activeRunway}
+                savedReadingDate={savedReadingDate}
+                isHistorical={Boolean(historicalSelection)}
+                rulesAbove={Boolean(areaStripModel)}
+                question={homeQuestions.areas} dates={basisDates}
+                groups={buildAreaGroups(homeAreaRows, { tightness, riskAppetite }, {
+                  comparison: previousScores ? { scores: previousScores, since: basis.since } : null,
+                  /* An archived month's record would have to end at that month. */
+                  record: historicalSelection ? undefined : recordSeries,
+                })}
+              >
+                {/* The two pages readers missed; the plan button is the card's next step. */}
+                {!historicalSelection ? <HomeMoreLinks /> : null}
+                {/* The formats a reader with one of these roles came for, named. They sat
+                    behind "Share or embed this" at the foot of the page. After the areas
+                    rather than beside Copy Brief: the decision, then the artifact, and the
+                    words-before-the-areas budget stands. A wrapped row reaches up only
+                    across the 4px gap (`--weather-hit-up`, controls.css). */}
+                {!historicalSelection ? (
+                  <div data-role-formats className="flex flex-wrap items-center gap-x-4 gap-y-1 text-fluid-sm text-[var(--app-text-muted)] [--weather-hit-up:4px]">
+                    <span>Share as:</span>
+                    {ROLE_FORMAT_LINKS.map((format) =>
+                      format.href === "/share#image-artifacts" ? (
+                        <BoardSlidePreviewLink
+                          key={format.href}
+                          href={format.href}
+                          label={format.label}
+                          stage={activeStage}
+                        />
+                      ) : (
+                        <ActionLink key={format.href} href={format.href} variant="inline">
+                          {format.label}
+                        </ActionLink>
+                      ),
+                    )}
+                  </div>
+                ) : null}
+              </DecisionPicker>
 
               {/* 9. The alert: hearing the day a line is crossed is how the page is
                   meant to be used, so it follows everything it watches. */}

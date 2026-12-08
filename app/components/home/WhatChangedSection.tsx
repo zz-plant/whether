@@ -6,6 +6,7 @@ import { Sparkline, interquartileRange, sparklineDomain, type SparklinePoint } f
 import { ScoreLadder } from "../ui/scoreLadder";
 import { GovernedAreas } from "../ui/governedAreas";
 import { SignalContextDetails } from "../ui/plainLanguage";
+import { signalPlainEnglish } from "../../../lib/report/signalTranslations";
 import type { ScoreMoveRanges } from "../../../lib/report/marketMoveScale";
 import type { RegimeKey } from "../../../lib/types";
 import { TrendGlyph, trendToneClass } from "../illustrations/TrendGlyph";
@@ -326,7 +327,9 @@ export function WhatChangedSection({
                         {row.label}
                       </Link>
                       {(() => {
-                        const term = SIGNAL_ROW_TERMS[row.key];
+                        /* On the home page the row says what the signal is in its own line,
+                           so the popover would say it twice. */
+                        const term = compact ? undefined : SIGNAL_ROW_TERMS[row.key];
                         return term ? (
                           <span className="text-xs font-normal text-slate-400">
                             <DefinedTerm term={term} label={`What is the ${row.label.toLowerCase()}?`}>
@@ -361,6 +364,14 @@ export function WhatChangedSection({
                         );
                       })() : null}
                     </div>
+                    {/* What the signal is, in one line under its name (2026-12-08): on the
+                        home page it sat in a fold ("What the score means") on the score rows
+                        and behind a popover on the inputs, a press away on every row. */}
+                    {compact ? (
+                      <p className="text-fluid-nano font-normal text-slate-400" data-signal-in-brief={row.key}>
+                        {signalPlainEnglish[row.key].inBrief}
+                      </p>
+                    ) : null}
                     {/* With nothing to compare, the lead over the table says so once. */}
                     {comparisonUnavailable ? null : <MoveMeaning row={row} meaning={meanings.get(row.key) ?? meaningOf(row, basis)} quiet={quiet} />}
                     {/* An input that moves the open area says so in its own line, through the
@@ -393,7 +404,7 @@ export function WhatChangedSection({
                     ) : null}
                     {/* What the score captures and what this reading means, folded so the
                         table scans. */}
-                    {!compact || row.lines ? <SignalContextDetails
+                    {!compact ? <SignalContextDetails
                       signalKey={row.key}
                       score={typeof row.value === "number" ? row.value : undefined}
                       scaleLabel={row.scaleLabel}
