@@ -50,7 +50,6 @@ import { RunwayFold } from "./components/home/RunwayFold";
 import { CompanyCalibration } from "./components/home/CompanyCalibration";
 import { AlertSection } from "./components/home/AlertSection";
 import { RecordSection } from "./components/home/RecordSection";
-import Link from "next/link";
 import { ActionLink } from "./components/ui/actionLink";
 import { HomeMoreLinks } from "./components/home/HomeMoreLinks";
 import { SubscribeForm } from "./components/SubscribeForm";
@@ -811,6 +810,8 @@ async function PageContent({
                   ) : undefined
                 }
                 move={weekMove}
+                /* The plan button, on the first screen (DecisionHero `nextStep`). */
+                nextStep={<ActionLink href={operateHref} variant="primary" className="w-full">{cadenceCall?.planLabel ?? "Build this week’s plan →"}</ActionLink>}
                 feelsLike={countedReading ? { regime: countedReading.regime, href: `#${HOME_SECTIONS.diagnosis.id}` } : undefined}
                 captionDetail={historicalSelection ? `Archived: ${cadenceTitle ?? periodLabel}` : undefined}
                 /* Both scores on a phone too, side by side under the areas: the number and
@@ -828,10 +829,6 @@ async function PageContent({
                         {phoneFigureStanding.rest}
                       </p>
                     ) : null}
-                    {/* The facts line's one link to the basis, which it carries from md up. */}
-                    <Link href={heroReading.whyHref} className="weather-hit col-span-2 text-fluid-sm leading-snug text-[var(--app-text-secondary)] underline decoration-slate-600 underline-offset-4">
-                      {heroReading.whyLabel}
-                    </Link>
                   </div>
                 }
               />
@@ -910,13 +907,8 @@ async function PageContent({
                 })}
               >
                 <RunwayFold regime={regime} isHistorical={Boolean(historicalSelection)} />
-                {/* The plan button, then the two pages readers missed (HomeMoreLinks). */}
-                <div className="flex flex-wrap items-center gap-x-5 gap-y-2 [--weather-hit-up:4px]">
-                  <ActionLink href={operateHref} variant="primary">
-                    {cadenceCall?.planLabel ?? "Build this week’s plan →"}
-                  </ActionLink>
-                  {!historicalSelection ? <HomeMoreLinks /> : null}
-                </div>
+                {/* The two pages readers missed; the plan button is the card's next step. */}
+                {!historicalSelection ? <HomeMoreLinks /> : null}
                 {/* The formats a reader with one of these roles came for, named. They sat
                     behind "Share or embed this" at the foot of the page. After the areas
                     rather than beside Copy Brief: the decision, then the artifact, and the

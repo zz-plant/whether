@@ -34,6 +34,7 @@ const STORAGE_KEY_SECTIONS: Record<keyof typeof STORAGE_KEYS, string> = {
   decisionShieldPresets: "2.3 — stays in the browser, never sent",
   decisionMemory: "2.2 and 2.3 — keyed to the browser identifier, and stored server-side",
   measurementOff: "5 — the reader's choice to send no 2.5 measurement from this browser",
+  landing: "2.5 — the page template this tab landed on, so the landing is counted once",
 };
 
 /** Every `TELEMETRY_STREAMS` entry, against the section of /privacy that covers it. */
@@ -45,6 +46,7 @@ const TELEMETRY_STREAM_SECTIONS: Record<(typeof TELEMETRY_STREAMS)[number], stri
   "content-measurement": "2.5 — coarse acquisition bucket",
   search: "2.5 — the shape of a search, never its text",
   "dead-click": "2.5 — a click that did nothing: the page, the section and the kind of element",
+  landing: "2.5 — the kind of page a visit arrived on, its arrival bucket, and whether a second page followed",
   /* Worker-authored. No browser writes these and no reader appears in them, but
      they are listed so the census covers the whole union rather than the part
      that happens to be browser-facing. */

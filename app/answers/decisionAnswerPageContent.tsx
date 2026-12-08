@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { weeklyHeadline } from "../../lib/report/reportEvidence";
 import { decisionAreaCorporateTransmission, decisionAreaLabel } from "../../lib/report/boundedDecisionRules";
@@ -277,6 +278,28 @@ export async function DecisionAnswerPageContent({
           />
         </div>
 
+        {/* The other answers, as cards, straight under the answer (2026-12-08). They closed
+            the page as a row of pills under the FAQ, so a reader from search who had what they
+            came for met the next page only after every section, and most left from the card. */}
+        <SecondaryPageSection title={headings.next}>
+          <ul data-answer-related className="weather-switch gap-3 [--col-min:13rem]">
+            {relatedPages.map((related) => (
+              <li key={related.slug} className="min-w-0">
+                <Link href={`/answers/${related.slug}`} className="weather-hub-link-card weather-focus-ring h-full">
+                  <span className="text-pretty text-fluid-sm font-semibold leading-snug text-[var(--app-text)]">{related.title}</span>
+                  <span className="flex items-center justify-between gap-2 text-fluid-nano text-[var(--app-text-muted)]">
+                    <span>{related.mappedDecisionAreas.map(decisionAreaLabel).join(" · ")}</span>
+                    <span aria-hidden="true" className="text-[var(--app-text)]">→</span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <div className="mt-3 rounded-lg border border-[color:var(--border-subtle)] bg-[color:var(--bg-nested)] p-3 text-xs text-slate-300">
+            <span className="font-medium text-slate-100">Your company:</span> Set your stage and runway to fit this rule and its pause line to your cash, in the <ActionLink href="/" variant="inline">Weekly Brief →</ActionLink>
+          </div>
+        </SecondaryPageSection>
+
         <SecondaryPageSection title={headings.posture}>
           <div className="space-y-2 text-sm text-slate-200">
             {/* The guidance and its action are the card's now, dated by its trust
@@ -446,19 +469,6 @@ export async function DecisionAnswerPageContent({
           </SecondaryPageSection>
         ) : null}
 
-        <SecondaryPageSection title={headings.next}>
-          <div className="mb-3 rounded-lg border border-[color:var(--border-subtle)] bg-[color:var(--bg-nested)] p-3 text-xs text-slate-300">
-            <span className="font-medium text-slate-100">Your company:</span> Set your stage and runway to fit this rule and its pause line to your cash, in the <ActionLink href="/" variant="inline">Weekly Brief →</ActionLink>
-          </div>
-          {/* The other answers only. "Weekly brief" repeated the link in the line above,
-              and "Plan the week" and "More direct answers" the header's Plan tab and
-              the breadcrumb's Guides (2026-11-11). */}
-          <div className="flex flex-wrap gap-2">
-            {relatedPages.map((related) => (
-              <ActionLink key={related.slug} href={`/answers/${related.slug}`} variant="pill">{related.title}</ActionLink>
-            ))}
-          </div>
-        </SecondaryPageSection>
       </div>
     </ContentPageShell>
   );

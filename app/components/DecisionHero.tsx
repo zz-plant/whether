@@ -148,6 +148,16 @@ type Props = {
    * area strip are passed the same model and move themselves.
    */
   move?: WeekMove | null;
+  /**
+   * The page's one next step, in the margin under the trust sheet (2026-12-08): on the
+   * first screen from `md` up, and on a phone after the areas, ahead of the share bar
+   * and the picker. The plan button sat after the areas and the picker, past the first
+   * screen at every width, so a desktop reader who had read the call had no next page
+   * in view. One copy, after the areas in source order, so it adds nothing to the words
+   * read before them (`HOME_LOAD_BASELINE`), and the phone's tab bar already carries
+   * Plan on every screen. Hidden in print; the shared image is drawn server-side.
+   */
+  nextStep?: ReactNode;
 };
 
 /**
@@ -213,6 +223,7 @@ export function DecisionHero({
   move,
   notice,
   dates,
+  nextStep,
 }: Props) {
   const regimeDisplay = getRegimePublicLabel(regime);
   const regimeKey = isRegimeKey(regime) ? regime : undefined;
@@ -502,6 +513,19 @@ export function DecisionHero({
                     {heading}
                     {notice ? <LineStateBand model={notice} /> : null}
                     {phoneScoresAndFacts}
+                    {/* The one link to the basis, under the call it explains, at every width
+                        (2026-12-08). It was printed twice, in the phone's score panel and in
+                        the rail from `md` up, one copy hidden at each width; once here, the
+                        rail has room for the plan button without the brief growing. */}
+                    {reading ? (
+                      <Link
+                        href={reading.whyHref}
+                        data-hero-why
+                        className="weather-hit self-start text-fluid-sm font-semibold leading-snug text-[var(--app-text)] underline decoration-[var(--border-strong)] underline-offset-4 hover:text-[var(--app-text-secondary)]"
+                      >
+                        {whyLabel}
+                      </Link>
+                    ) : null}
                   </div>
                 </div>
                 <div className="@container mt-4 flex min-w-0 flex-col gap-3 sm:mt-5">{bodyItems}</div>
@@ -521,16 +545,17 @@ export function DecisionHero({
                     ) : null}
                     {reading ? (
                       <nav aria-label="Why this reading" className={`weather-hero-rail-links flex flex-wrap gap-x-5 gap-y-1 text-sm ${trust ? "border-t border-[color:var(--border-faint)] pt-3" : ""}`.trim()}>
-                        {/* From `md` up only (2026-11-25): on a phone the scores' panel in the sky
-                            carries this link, and the rail stacks two screens below it. */}
-                        <Link href={reading.whyHref} className="weather-hit max-md:hidden font-semibold text-[var(--app-text)] underline decoration-[var(--border-strong)] underline-offset-4 hover:text-[var(--app-text-secondary)]">
-                          {whyLabel}
-                        </Link>
+                        {/* "Why Freezing?" is the sky's now, under the call at every width (2026-12-08). */}
                         <Link href="/history" className="weather-hit font-semibold text-[var(--app-text)] underline decoration-[var(--border-strong)] underline-offset-4 hover:text-[var(--app-text-secondary)]">
                           History
                         </Link>
                       </nav>
                     ) : null}
+                  </div>
+                ) : null}
+                {nextStep ? (
+                  <div data-print-hide data-hero-next-step>
+                    {nextStep}
                   </div>
                 ) : null}
               </aside>

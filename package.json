@@ -80,6 +80,7 @@
     "secrets:check": "bun run scripts/check-secrets.ts",
     "telemetry:streams": "bun run scripts/telemetry-stream-census.ts",
     "telemetry:dead-clicks": "bun run scripts/dead-click-report.ts",
+    "telemetry:landings": "bun run scripts/landing-report.ts",
     "telemetry:agent-tools": "bun run scripts/agent-tool-report.ts",
     "telemetry:first-acts": "bun run scripts/first-act-report.ts",
     "telemetry:traffic": "bun run scripts/traffic-grid.ts",

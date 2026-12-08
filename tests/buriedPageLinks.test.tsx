@@ -13,7 +13,7 @@ describe("pages that sat too many clicks deep", () => {
     const source = readFileSync("app/page.tsx", "utf8");
     assert.ok(
       source.indexOf("<HomeMoreLinks") > source.indexOf("Build this week’s plan →"),
-      "the links follow the plan button, which stays the one button",
+      "the links follow the plan button (the card's next step), which stays the one button",
     );
   });
 
