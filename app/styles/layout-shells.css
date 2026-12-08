@@ -136,10 +136,12 @@
    as one undifferentiated column while the call, its rail and the report routes
    were paper. The sheet is the same stock as the hero's panel: panel fill, a
    hairline, card elevation and one inset. The heading is the sheet's first line,
-   so the rule that used to open each section is gone with the bare ground. */
+   so the rule that used to open each section is gone with the bare ground.
+   2026-12-08: the 2px ink cap each sheet still carried is gone too. Every section
+   wore it, so it ranked nothing, and it made five sheets read as five headers. The
+   ink rule stays where it means "a list follows": over the five-area ledger. */
 .weather-home-section {
   border: 1px solid var(--border-subtle);
-  border-top: 2px solid var(--app-text);
   border-radius: var(--radius-2xl);
   background: var(--bg-panel);
   box-shadow: var(--elev-card);
@@ -315,7 +317,6 @@ html[data-focus-mode] [data-home-shell-main] {
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-xl);
   background: var(--bg-surface);
-  box-shadow: var(--elev-card);
 }
 
 .weather-legal-content :where(section:not(:first-of-type)) {
@@ -340,21 +341,16 @@ html[data-focus-mode] [data-home-shell-main] {
   padding: 1.125rem;
   text-decoration: none;
   color: inherit;
-  background: var(--bg-raised);
-  box-shadow: var(--elev-card);
-  transition:
-    transform var(--transition-base) var(--ease-out),
-    border-color var(--transition-base) var(--ease-out),
-    background-color var(--transition-base) var(--ease-out),
-    box-shadow var(--transition-base) var(--ease-out);
+  background: var(--bg-panel);
+  transition: border-color var(--transition-base) var(--ease-out);
 }
 
-/* A link, so it lifts; a card, so it does not glow. Its focus ring is the
-   element rule in decision-flow.css — this used to carry a yellow one of its
-   own, the only control on the site not drawn in --accent-action. */
+/* A link tile: flat at rest, like every tile (DESIGN.md "Card chrome"). Under the
+   pointer its hairline darkens to the strong border. It used to jump 2px and turn
+   its edge full ink, which read as a selected state. Its focus ring is the element
+   rule in decision-flow.css. */
 a.weather-hub-link-card:hover {
-  transform: translateY(-2px);
-  border-color: var(--app-text);
+  border-color: var(--border-strong);
 }
 
 .weather-hub-chip {

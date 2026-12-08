@@ -16,6 +16,9 @@
    The outermost tier carries the layered card depth (--elev-card, Forecast,
    2026-11-12): a sheet lifts off the paper. Covenant drew no shadow at all from
    2026-11-10 to 2026-11-12. Anything nested loses it (the ladder below).
+   Since 2026-12-08 the card tier is flat (a hairline on panel stock, no lift):
+   a tile sits on its sheet or in a grid, and only a sheet lifts. A box inside a
+   sheet is .weather-inset, a tint with no edge (DESIGN.md "Card chrome").
      .weather-panel    layout tier. Padding only; appearance comes from the
                        shell. For a page section that shouldn't read as a
                        floating object.
@@ -51,7 +54,16 @@
   border-color: var(--border-subtle);
   transition: border-color 250ms ease;
   background: var(--bg-panel);
-  box-shadow: var(--elev-card);
+}
+
+/* A note set apart inside a sheet ("Your company:", a data note, a review step).
+   These were eleven hand-rolled boxes, each a hairline round a darker well, so a
+   sheet held a second sheet. An inset is a quiet tint and nothing else: no edge,
+   no lift, the small radius. It never encloses a container. */
+.weather-inset {
+  border-radius: var(--radius-lg);
+  background: var(--bg-nested-light);
+  padding: 0.75rem 0.875rem;
 }
 
 /* No hover on a container. A stat card that lifts and glows under the pointer

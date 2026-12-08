@@ -117,7 +117,7 @@ export function SignalContextDetails({
       <summary className="cursor-pointer select-none hover:text-slate-200 transition-colors">
         {isComposite ? "What the score means" : "What this signal means"}
       </summary>
-      <div className="mt-1 space-y-1.5 rounded-md border border-[color:var(--border-subtle)] bg-[color:var(--bg-nested)] p-2.5 text-fluid-nano">
+      <div className="weather-inset mt-1 space-y-1.5 text-fluid-nano">
         <p className="text-slate-300">
           <span className="font-semibold text-slate-200">What it captures: </span>
           {info.whatItMeasures}

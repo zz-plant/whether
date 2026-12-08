@@ -216,16 +216,27 @@
   }
 }
 
-/* Reading-page sections under ContentPageShell (/brief/[week], /answers, /about, etc.)
-   lift onto crisp paper sheets rather than floating bare on the page ground. */
+/* Reading-page sections under ContentPageShell (/companies, /brief/[week], /about,
+   etc.) are the document, not objects on it (2026-12-08). Until then each one was a
+   lifted sheet, so a company page stacked six shadowed slabs, one of them round the
+   title alone, while an answer page set the same kind of section bare. The hero is the
+   page's one sheet; the sections under it sit on the ground, flush with the hero's text,
+   divided by a hairline. Unlayered, so it beats the px-6 / max-sm:px-0 on each caller,
+   which left these sections with no inset at all on a phone. */
 main#main-content > section.weather-panel,
 main#main-content > article > section.weather-panel,
 main#main-content > article > footer.weather-panel,
 main#main-content > article > .weather-switch > section.weather-panel {
-  border-radius: var(--radius-2xl);
-  border: 1px solid var(--border-subtle);
-  background: var(--bg-panel);
-  box-shadow: var(--elev-card);
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  padding-inline: 0;
+}
+main#main-content > section.weather-panel + section.weather-panel,
+main#main-content > article > section.weather-panel + section.weather-panel,
+main#main-content > article > section.weather-panel + footer.weather-panel {
+  border-top: 1px solid var(--border-faint);
 }
 
 /* Unified Observatory × Horizon banner for inner report routes (/signals, /operate,
@@ -307,7 +318,7 @@ main#main-content > article > .weather-switch > section.weather-panel {
   color: var(--app-text);
   background: color-mix(in srgb, var(--bg-panel) 88%, transparent);
   border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-3xl);
+  border-radius: var(--radius-2xl);
   box-shadow: var(--elev-card);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);

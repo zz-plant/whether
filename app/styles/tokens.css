@@ -357,13 +357,15 @@
   --elev-4: 0 calc(4 * var(--sh)) calc(9 * var(--sh)) calc(-4 * var(--sh)) var(--shadow-color-soft),
             0 calc(24 * var(--sh)) calc(48 * var(--sh)) calc(-24 * var(--sh)) var(--shadow-color-mid);
 
-  /* A card's depth (Forecast, 2026-11-12): three layers, a contact edge, a short lift
-     and a wide soft fall, so a sheet reads as lifted off the paper rather than drawn on
-     it. The outermost box carries it and the de-escalation ladder in surfaces.css takes
-     it off anything nested. Covenant drew no shadow at all (2026-11-10). */
+  /* A card's depth (Forecast, 2026-11-12; quietened 2026-12-08): three layers, a
+     contact edge, a short lift and a soft fall pulled in under the sheet, so a sheet
+     reads as lifted off the paper without a grey halo round every box. The wide 24px
+     fall made a page of six sheets read as six floating slabs. Only a sheet carries it
+     (the one-sheet-per-job rule, DESIGN.md "Card chrome"); tiles and anything nested
+     stay flat. Covenant drew no shadow at all (2026-11-10). */
   --elev-card: 0 calc(1 * var(--sh)) calc(2 * var(--sh)) var(--shadow-color-faint),
-               0 calc(4 * var(--sh)) calc(8 * var(--sh)) var(--shadow-color-faint),
-               0 calc(12 * var(--sh)) calc(24 * var(--sh)) var(--shadow-color-faint);
+               0 calc(2 * var(--sh)) calc(6 * var(--sh)) calc(-1 * var(--sh)) var(--shadow-color-faint),
+               0 calc(8 * var(--sh)) calc(16 * var(--sh)) calc(-6 * var(--sh)) var(--shadow-color-faint);
   /* A button's depth: the same three layers at a third of the reach, so a control sits
      on the paper the way a card does, only lower. On hover it rises to the card's. */
   --elev-control: 0 calc(1 * var(--sh)) calc(1 * var(--sh)) var(--shadow-color-faint),
