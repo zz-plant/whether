@@ -101,7 +101,7 @@ export function QuietWeekFold({
      what the fold holds instead. */
   const label = quiet
     ? `The full reading: what changed, why conditions are ${regimeLabel} and what would change them`
-    : `Why ${regimeLabel}? What changed, why, and what would change the call`;
+    : `Why ${regimeLabel}?`;
   return (
     <section data-quiet-week={quiet ? "" : undefined} data-evidence-fold aria-label="The full reading" className="space-y-3 border-t border-[color:var(--border-subtle)] pt-4">
       {quiet ? (

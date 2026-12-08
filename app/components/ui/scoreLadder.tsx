@@ -754,7 +754,7 @@ export function ScoreLadder({
               className="absolute top-[-24px] -translate-x-1/2 whitespace-nowrap text-[11px] font-semibold leading-none text-[var(--app-text)]"
               style={{ left: `${Math.min(92, Math.max(8, at(value)))}%` }}
             >
-              now {formatPoints(value)}
+              now
             </span>
             {pause ? named(pause, pauseReadsLeft, `pause ${formatPoints(pause.value)}`, "text-line-crossed-fg") : null}
             {resume ? named(resume, !pauseReadsLeft, `restart ${formatPoints(resume.value)}`, "text-slate-300") : null}

@@ -14,7 +14,7 @@ describe("a quiet week folds the explanation", () => {
 
   it("folds the sections under one \"Why\" on a week that is not quiet too (2026-12-08)", () => {
     const html = renderToStaticMarkup(<QuietWeekFold quiet={false} regimeLabel="Sunny">{sections}</QuietWeekFold>);
-    assert.match(html, /<details[^>]*data-quiet-week-fold[^>]*>\s*<summary[^>]*>Why Sunny\? What changed, why, and what would change the call<\/summary>/);
+    assert.match(html, /<details[^>]*data-quiet-week-fold[^>]*>\s*<summary[^>]*>Why Sunny\?<\/summary>/);
     assert.doesNotMatch(html, /data-quiet-week=/);
     assert.doesNotMatch(html, /Nothing is close to changing/);
     assert.ok(html.indexOf('id="what-changed"') > html.indexOf("<details"), "the sections are inside the fold, still server-rendered");

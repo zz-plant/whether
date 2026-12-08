@@ -124,7 +124,6 @@ function InputHistoryGrid({ series }: { series: readonly { key: string; label: s
             <div className="flex items-baseline justify-between gap-2">
               <span className="truncate text-fluid-nano text-slate-300" title={entry.term}>
                 {entry.label}
-                {entry.term ? <span className="sr-only"> ({entry.term})</span> : null}
               </span>
             </div>
             <Sparkline
@@ -330,8 +329,8 @@ export function WhatChangedSection({
                         const term = SIGNAL_ROW_TERMS[row.key];
                         return term ? (
                           <span className="text-xs font-normal text-slate-400">
-                            <DefinedTerm term={term}>
-                              What is this?<span className="sr-only">{` ${row.label}`}</span>
+                            <DefinedTerm term={term} label={`What is the ${row.label.toLowerCase()}?`}>
+                              What is this?
                             </DefinedTerm>
                           </span>
                         ) : null;

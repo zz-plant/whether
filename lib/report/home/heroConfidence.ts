@@ -36,26 +36,28 @@ export const describeAddedConsequence = (consequence: string | null | undefined,
 };
 
 export const describeHeroConfidence = ({
-  sourcesLive,
-  sourcesLabel,
-  leftOut,
-  consequence,
+  trust,
   heldAreas,
   comparisonCaveat,
 }: {
-  sourcesLive: boolean;
-  sourcesLabel: string;
-  /** "Startup-market inputs left out" (`ScoringBasis.warningShort`). */
-  leftOut: string | null | undefined;
-  consequence: string | null | undefined;
+  /** The trust strip's sources cell and scoring basis: "Startup-market inputs left out" is `basis.warningShort`. */
+  trust: {
+    sourcesLive: boolean;
+    sourcesLabel: string;
+    basis: { warningShort?: string | null; consequence?: string | null };
+  };
   heldAreas: readonly DecisionArea[];
   /** "The Nov 30 scores were built from interest rates alone." */
   comparisonCaveat: string | null | undefined;
 }): HeroConfidence | null => {
+  const { sourcesLive, sourcesLabel, basis } = trust;
+  const leftOut = basis.warningShort;
+  const consequence = basis.consequence;
   const parts: string[] = [];
   if (!sourcesLive) parts.push(`Sources are ${sourcesLabel.toLowerCase()}.`);
   if (leftOut) {
-    parts.push(`${leftOut.replace(/ left out$/, "")} aren't counted.`);
+    const inputs = leftOut.replace(/ left out$/, "");
+    parts.push(`${inputs.charAt(0).toUpperCase()}${inputs.slice(1)} aren't counted.`);
     const added = describeAddedConsequence(consequence, heldAreas);
     if (added) parts.push(added);
   }

@@ -23,10 +23,12 @@ export type DefinedTermKey = (typeof DEFINED_TERMS)[number];
 
 const popoverId = (value: DefinedTermKey) => `term-${value}`;
 
-export function DefinedTerm({ term, children }: { term: DefinedTermKey; children: ReactNode }) {
+/** `label` names the button for a screen reader where its text alone ("What is this?") would not say what it defines. */
+export function DefinedTerm({ term, children, label }: { term: DefinedTermKey; children: ReactNode; label?: string }) {
   return (
     <button
       type="button"
+      aria-label={label}
       popoverTarget={popoverId(term)}
       className="weather-hit inline cursor-help rounded-sm p-0 text-inherit underline decoration-slate-500 decoration-dotted underline-offset-4 transition-colors duration-150 hover:decoration-slate-300 motion-reduce:transition-none"
     >

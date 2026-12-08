@@ -26,10 +26,14 @@ describe("the line under the call that says how far to trust it", () => {
 
   it("joins every caveat in the order a reader weighs them", () => {
     const line = describeHeroConfidence({
-      sourcesLive: false,
-      sourcesLabel: "Partly current",
-      leftOut: "Startup-market inputs left out",
-      consequence: "With them counted, Hiring, Roadmap, Fundraising and New bets would pause.",
+      trust: {
+        sourcesLive: false,
+        sourcesLabel: "Partly current",
+        basis: {
+          warningShort: "Startup-market inputs left out",
+          consequence: "With them counted, Hiring, Roadmap, Fundraising and New bets would pause.",
+        },
+      },
       heldAreas: ["hiring", "capital-raising", "expansion-bets"],
       comparisonCaveat: "The Nov 30 scores were built from interest rates alone.",
     });
@@ -41,7 +45,7 @@ describe("the line under the call that says how far to trust it", () => {
 
   it("says nothing on a week with nothing to qualify", () => {
     assert.equal(
-      describeHeroConfidence({ sourcesLive: true, sourcesLabel: "All sources live", leftOut: null, consequence: null, heldAreas: [], comparisonCaveat: null }),
+      describeHeroConfidence({ trust: { sourcesLive: true, sourcesLabel: "All sources live", basis: {} }, heldAreas: [], comparisonCaveat: null }),
       null,
     );
   });

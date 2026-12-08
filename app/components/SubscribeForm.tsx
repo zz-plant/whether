@@ -180,7 +180,6 @@ export function SubscribeForm({
         ) : null}
         {moreHref ? (
           <p className="text-fluid-nano text-[var(--app-text-secondary)]">
-            One email a week, one more the day an area pauses or restarts. Unsubscribe in one click.{" "}
             Or get{" "}
             <a href={moreHref} className="underline decoration-[color:var(--border-strong)] underline-offset-4 hover:text-[var(--app-text)]">
               alerts only, Slack or Teams

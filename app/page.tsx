@@ -622,16 +622,11 @@ async function PageContent({
      distance is /trust's. */
   /* The call's caveats, in one line under it (`describeHeroConfidence`, 2026-12-08).
      A live reading's alone: a saved copy and an archived month carry banners of their own. */
-  const heroConfidence = historicalSelection || savedCopy
-    ? null
-    : describeHeroConfidence({
-        sourcesLive: trustStripProps.sourcesLive,
-        sourcesLabel: trustStripProps.sourcesLabel,
-        leftOut: trustStripProps.basis.warningShort,
-        consequence: trustStripProps.basis.consequence,
-        heldAreas: homeAreaRows.filter((row) => row.pause?.met).map((row) => row.area),
-        comparisonCaveat: comparisonUnavailable ? null : conditionsTrail.caveat,
-      });
+  const heroConfidence = historicalSelection || savedCopy ? null : describeHeroConfidence({
+    trust: countedReading ? { ...trustStripProps, basis: { ...trustStripProps.basis, consequence: null } } : trustStripProps,
+    heldAreas: homeAreaRows.filter((row) => row.pause?.met).map((row) => row.area),
+    comparisonCaveat: comparisonUnavailable ? null : conditionsTrail.caveat,
+  });
   const heroTrust = {
     ...trustStripProps,
     baseRate: null,
