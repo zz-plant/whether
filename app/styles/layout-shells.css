@@ -201,6 +201,40 @@
   }
 }
 
+/* Under 36rem, on a phone, four keys do not fit one row (2026-12-08). They wrapped as a
+   flex row of uneven keys, three and one, two and two, and the scale engraved under each
+   key broke with them: a rule that stopped partway, ticks left under the second row, a
+   pointer under the chosen key that pointed at nothing. A scale that cannot be one line
+   is not a scale, so here the keys sit two by two at equal widths and the rule, ticks and
+   the apart key's divider are left out. The chosen key still reads by its raised fill and
+   lit lamp, and the order still runs left to right, top to bottom. */
+@container (width < 36rem) {
+  .weather-company-options fieldset[data-ordinal] {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2px;
+    width: 100%;
+    min-width: 0;
+  }
+  .weather-company-options fieldset[data-ordinal] label {
+    display: flex;
+    min-width: 0;
+  }
+  .weather-company-options fieldset[data-ordinal] .weather-segment-option {
+    width: 100%;
+    flex: 1;
+    justify-content: flex-start;
+  }
+  .weather-company-options fieldset[data-ordinal] .weather-segment-scale {
+    display: none;
+  }
+  .weather-company-options fieldset[data-ordinal] .weather-segment-apart {
+    margin-inline-start: 0;
+    padding-inline-start: 0;
+    border-inline-start: 0;
+  }
+}
+
 .weather-report-sections {
   display: flex;
   flex-direction: column;
