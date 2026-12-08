@@ -390,6 +390,9 @@ export const CONFIDENCE_PERCENT_IMPUTED_CEILING = 30;
  * of synthetic inputs and fails when that output moves under an unchanged
  * version.
  *
+ * The live record is locked to this version (`tests/engineLock.test.ts`, since
+ * 2026-10-26): a bump ends that test window, so it waits on the owner's word.
+ *
  * The archive generators stamp it on every entry they write (`engineVersion`),
  * and the operating snapshot's input hash includes it, so two snapshots of the
  * same inputs scored by different calibrations are stored as two snapshots.
