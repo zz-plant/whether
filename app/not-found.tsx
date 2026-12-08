@@ -1,6 +1,6 @@
 import { navigationGroups } from "../lib/navigation/informationArchitecture";
-import { BeeScene } from "../lib/image/beeMascot";
-import { loadCurrentRegime } from "../lib/report/currentRegime";
+import { Suspense } from "react";
+import { NotFoundBee } from "./notFoundBee";
 import { SecondaryPageHeader } from "./components/secondaryPageShell";
 import { ActionLink } from "./components/ui/actionLink";
 import { ContentPageShell } from "./components/ui/contentPageShell";
@@ -9,14 +9,17 @@ import { ContentPageShell } from "./components/ui/contentPageShell";
    kept "Planning" and "Decision Tools" after the header renamed both.
    The bee above the heading is posed by this week's label (2026-12-08); on a
    failed read the page goes without it rather than guess a condition. */
-export default async function NotFound() {
-  const regime = await loadCurrentRegime("/404");
+export default function NotFound() {
   return (
     <ContentPageShell measure="content">
       <SecondaryPageHeader
         title="Page not found"
         description="There is no page at this address. The weekly brief and the pages behind it are still here."
-        media={regime ? <BeeScene regime={regime} size={128} motion /> : null}
+        media={(
+          <Suspense fallback={null}>
+            <NotFoundBee />
+          </Suspense>
+        )}
         actions={(
           <>
             {navigationGroups.map((group, index) => (

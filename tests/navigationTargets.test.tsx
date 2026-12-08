@@ -160,7 +160,7 @@ describe("links into Plan and Resolve use the names the header prints", () => {
     const DecisionShieldOverview = (await import("../app/resources/decision-shield-overview/page")).default;
     const { SearchResults } = await import("../app/search/searchResults");
     const surfaces: Array<{ name: string; html: string }> = [
-      { name: "/404", html: renderToStaticMarkup(await NotFound()) },
+      { name: "/404", html: renderToStaticMarkup(<NotFound />) },
       { name: `/answers/${answerPages[0].slug}`, html: await renderAnswer() },
       { name: "/resources/decision-shield-overview", html: renderToStaticMarkup(await DecisionShieldOverview()) },
       { name: "/resources/capital-posture-template", html: await renderResource("capital-posture-template") },
@@ -183,7 +183,7 @@ describe("links into Plan and Resolve use the names the header prints", () => {
 
   it("offers every group in the header on the 404 page, by its IA label", async () => {
     const NotFound = (await import("../app/not-found")).default;
-    const links = linksIn(renderToStaticMarkup(await NotFound()));
+    const links = linksIn(renderToStaticMarkup(<NotFound />));
     for (const group of navigationGroups) {
       assert.ok(
         links.some((link) => link.href === group.href && link.text === group.label),
