@@ -121,7 +121,7 @@ describe("privacy policy", () => {
 
   it("carries its own effective date, not the one the first two legal pages shipped with", () => {
     const html = renderPrivacyPage();
-    assert.match(html, /Effective Date: 10\/14\/2026/);
+    assert.match(html, /Effective Date: 12\/08\/2026/);
     assert.doesNotMatch(html, /Effective Date: 2\/23\/2026/);
   });
 

@@ -38,7 +38,7 @@ const subheading = "text-lg font-semibold text-slate-100";
 
 export default function PrivacyPage() {
   return (
-    <LegalPageShell title="Privacy" effectiveDate="10/14/2026">
+    <LegalPageShell title="Privacy" effectiveDate="12/08/2026">
       <section className="space-y-4">
         <p className={paragraph}>
           The guidance is built on public macroeconomic data, and reading it needs no account. Neither do
@@ -178,6 +178,14 @@ export default function PrivacyPage() {
               sent. Section 5 cannot turn this off, because the request does not come from a browser.
             </p>
             <p className={paragraph}>
+              When you use Whether through Claude, ChatGPT or another assistant, each call carries only the
+              arguments the assistant sends for that one tool, such as your question, a plan you described or
+              your company&apos;s figures. They are used to work out that answer and are not stored. The server
+              never asks for your conversation, your account with the assistant or who you are, and every tool
+              only reads. The plain-GET form of the endpoint puts the arguments in the address, and an address
+              can appear in the request logs described in 2.6.
+            </p>
+            <p className={paragraph}>
               What is written is the event and nothing around it: no IP address, no user-agent
               string, and none of the identifiers above. The intake refuses any record carrying a
               field it does not expect.
@@ -243,7 +251,8 @@ export default function PrivacyPage() {
         <h2 className={heading}>4. How long things are kept</h2>
         <p className={paragraph}>
           A subscription is kept until you unsubscribe. Saved decisions are kept until you ask for
-          them to be deleted or the browser that owns them is cleared. Measurement is retained by Cloudflare Analytics Engine on its own schedule and is read back
+          them to be deleted or the browser that owns them is cleared. Cloudflare keeps the request logs
+          and traces in 2.6 for up to seven days. Measurement is retained by Cloudflare Analytics Engine on its own schedule and is read back
           only in aggregate, over a trailing window, for the operational history published on{" "}
           <Link href="/trust" className="text-sky-300 underline-offset-2 hover:underline">
             the readiness page
