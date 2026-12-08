@@ -119,7 +119,7 @@ export function RunwayMacroFanGhost({
         <line x1={pad.l} x2={W - pad.r} y1={pad.t + plotH} y2={pad.t + plotH} stroke="var(--border-default)" strokeWidth="1" />
       </svg>
       <p className="text-fluid-nano text-slate-400">
-        Enter cash, spend and revenue—or pick a stage benchmark or live ticker above—to plot your runway against these historical {benchmark.regimeLabel} bands.
+        Enter cash, spend and revenue, or pick a stage benchmark or live ticker above, to plot your runway against these historical {benchmark.regimeLabel} bands.
       </p>
     </figure>
   );

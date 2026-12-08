@@ -21,7 +21,7 @@ describe("the plain-language derivation fold", () => {
     assert.match(html, /<details[^>]*class="[^"]*weather-auto-chevron/, "a chevron details carries the fold");
     assert.match(
       html,
-      /In plain language — what each score reads, and how the pair sets the conditions/,
+      /In plain language: what each score reads, and how the pair sets the conditions/,
       "the summary names what is behind it",
     );
     /* The derivation itself stays in the server-rendered markup, not behind a
@@ -37,7 +37,7 @@ describe("the plain-language derivation fold", () => {
 
   it("renders the tier open and unframed by a details when not folded", () => {
     const html = render();
-    assert.doesNotMatch(html, /In plain language — what each score reads/, "no fold summary when open");
+    assert.doesNotMatch(html, /In plain language: what each score reads/, "no fold summary when open");
     assert.match(html, /type-eyebrow">In plain language</, "the visible eyebrow stays when open");
     assert.match(html, /1\. Read two things off public U\.S\. market data\./);
   });

@@ -63,7 +63,7 @@ export function ExportBoardAnnexButton({ record, className = "" }: Props) {
       onClick={() => void copyToClipboard(buildRecordSummary(record, window.location.origin), "board-annex")}
       leadingIcon={<CopyIcon />}
       stateIcons={{ copied: <CheckIcon /> }}
-      buttonLabels={{ error: "Copy failed — select the page text" }}
+      buttonLabels={{ error: "Copy failed: select the page text" }}
       className={className}
       buttonProps={{
         title: "Copy a short memo of what the monthly record shows",

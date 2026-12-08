@@ -20,13 +20,13 @@
         "paragraphs": [
           "A board of a venture-backed company is now judged on what its spending taught the company and how much runway it kept, not on the plan it approved. Treat every dollar of spend as a commitment that must return information: a number that moved, or a test that passed or failed.",
           "While capital was cheap, growth hid governance defects. Teams could grow into mistakes, raise again to cover uncertainty, and call a miss market noise. When capital tightens, the same defects show up as shorter runway, slower decisions, and hurried cuts that remove capability the company still needs.",
-          "A board’s capital discipline model needs three things: a fixed review schedule, thresholds that trigger intervention, and a way to undo each decision wherever one exists. Without them, leadership swings between overconfidence and panic. With them, the company keeps operating through volatility and keeps its options open."
+          "A board’s capital discipline model needs three things: a fixed review schedule, thresholds that trigger intervention, and a way to undo each decision wherever one exists. Without them, leadership swings between overconfidence and panic."
         ],
         "subsections": [
           {
             "heading": "H3: Fund the next stage on evidence, not on the pitch",
             "paragraphs": [
-              "In board meetings, ask for evidence of control. Capital discipline does not cap ambition; it funds ambition one evidenced stage at a time. Replace the question ‘Can we fund this idea?’ with ‘What evidence would justify funding the next stage?’",
+              "In board meetings, ask for evidence of control. Capital discipline funds ambition one evidenced stage at a time. Replace the question ‘Can we fund this idea?’ with ‘What evidence would justify funding the next stage?’",
               "Tying approval to evidence gates changes three things. Functional leaders know a persuasive deck will not get a budget approved. Investors can read the approval criteria and see them applied the same way each time. Teams learn faster because each assumption is written down early and checked against a stated number."
             ]
           },
@@ -43,9 +43,9 @@
         "heading": "How the board structures each spending decision",
         "anchor": "board-level-architecture-for-disciplined-capital-allocation",
         "paragraphs": [
-          "The structure has to be specific, repeated every cycle, and checkable afterward. It has three parts: one standard decision packet, a stated confidence range for each major assumption, and a response agreed in advance for each threshold breach. Without that structure, whoever argues most urgently sets the decision.",
+          "The structure has three parts: one standard decision packet, a stated confidence range for each major assumption, and a response agreed in advance for each threshold breach. Without that structure, whoever argues most urgently sets the decision.",
           "Use one packet structure for every strategic bet: the objective, the spend required, the leading indicators expected to move, the conditions that would reverse it, and the named owner. If each proposal argues in its own format, the board cannot compare them.",
-          "Then hold three kinds of review. Weekly reviews check which way the indicators are moving. Monthly reviews check whether a move has lasted 30 days. Quarterly board sessions decide irreversible commitments. Keeping to these three meetings is what turns data into decisions."
+          "Then hold three kinds of review. Weekly reviews check which way the indicators are moving. Monthly reviews check whether a move has lasted 30 days. Quarterly board sessions decide irreversible commitments."
         ],
         "subsections": [
           {
@@ -58,8 +58,8 @@
           {
             "heading": "H3: A shared scorecard that sets spending limits",
             "paragraphs": [
-              "Build the board scorecard from three views: cash resilience, demand reliability, and execution confidence. For each, show the current value, the direction of the trend, a confidence rating, and whether a threshold is breached.",
-              "Agree in advance what each reading means for spending. If demand reliability deteriorates, spending tightens without a new debate. If an improvement lasts through the 30-day check, selective expansion is justified."
+              "Build the board scorecard from three views: cash, demand and delivery. For each, show the current value, the direction of the trend, a confidence rating, and whether a threshold is breached.",
+              "Agree in advance what each reading means for spending. If demand weakens, spending tightens without a new debate. If an improvement lasts through the 30-day check, selective expansion is justified."
             ]
           }
         ]
@@ -68,7 +68,7 @@
         "heading": "Which commitments to approve first",
         "anchor": "execution-discipline-sequencing-commitments-in-uncertain-regimes",
         "paragraphs": [
-          "Most discipline failures are ordering failures: teams invest in the wrong sequence. Approve commitments that improve information before commitments that add fixed cost.",
+          "Most discipline failures are ordering failures. Approve commitments that improve information before commitments that add fixed cost.",
           "Use this order: first moves that protect runway, then experiments that produce evidence, then commitments that scale. The order stops a team from scaling an assumption before it has tested it.",
           "Turn each strategic goal into staged funding, with each stage tied to a milestone the board can observe."
         ],
@@ -76,7 +76,7 @@
           {
             "heading": "H3: Write a stop condition for every funding stage",
             "paragraphs": [
-              "Give every funding stage a stop condition alongside its success condition. The stop condition says in advance when continuing becomes a governance failure, which keeps the team from spending more because it has already spent.",
+              "Give every funding stage a stop condition alongside its success condition. The stop condition says in advance when carrying on becomes a governance failure. It keeps the team from spending more just because it has already spent.",
               "Write both conditions in operating terms: customer behavior, cycle times, cash conversion, or reliability levels. Reject phrases such as ‘market feels weak’ or ‘momentum is mixed’; no one can act on them."
             ]
           },
@@ -84,7 +84,7 @@
             "heading": "H3: Review product evidence and financial exposure together",
             "paragraphs": [
               "Finance figures read without product evidence push a board toward over-defensive cuts; product evidence read without financial limits pushes it toward optimism. Review the two together in one session.",
-              "In that session, plan the response to three cases: the leading indicators improve slowly, plateau, or reverse. Deciding each response in advance is the difference between planned prudence and an emergency."
+              "In that session, plan the response to three cases: the leading indicators improve slowly, plateau, or reverse."
             ]
           }
         ]
@@ -120,7 +120,7 @@
         "paragraphs": [
           "Strong boards rely on reusable documents, one shared vocabulary, and named owners. That lets governance keep working as the company grows.",
           "They treat a reversal that meets a predefined threshold as governance working. Removing the stigma from rollback makes teams report problems sooner and shortens the time to correct them.",
-          "Instead of cutting every budget by the same share, they move money to the bets with evidence behind them, which keeps options open and keeps the team’s confidence."
+          "Instead of cutting every budget by the same share, they move money to the bets with evidence behind them."
         ],
         "subsections": [
           {
@@ -164,19 +164,21 @@
         "reference": true
       },
       {
-        "heading": "Board Q&A appendix: high-friction governance questions",
+        "heading": "Questions the board should ask",
+        "anchor": "board-qa-appendix-high-friction-governance-questions",
         "paragraphs": [
           "What evidence would make us commit more today, and what evidence would make us pause? Without this question, the case for expanding stays vague while the pull to continue stays strong. A good answer names the metrics, the confidence required, and the person who monitors them. Require it on every material proposal, so no team wins approval on narrative confidence alone.",
           "Where could this decision fail silently before lagging results show it? Silent failure shows up first in quality drift, rising support load, longer sales cycles, and fragile staffing. Name these channels early, and attach a leading indicator and an escalation rule to each before the damage compounds.",
           "Which assumptions depend on outside events, and which can we control? Give outside dependencies larger buffers and shorter review intervals. Give internal assumptions a named owner and dated checkpoints. The split shows the board where its scrutiny can change the outcome.",
-          "How does this proposal change our options 90 days from now? A strong proposal keeps or widens the company’s options while it gathers evidence; a weak one uses options up fast and teaches little. Asking this makes directors judge flexibility.",
+          "How does this proposal change our options 90 days from now? A strong proposal keeps or widens the company’s options while it gathers evidence; a weak one uses options up fast and teaches little.",
           "If a threshold is breached, what do we do in the first 48 hours? Strong teams set containment, communication, and the handoff of the decision in advance. Without a 48-hour plan, escalation turns into late triage and the damage spreads.",
           "Which decision from last quarter would we make differently with what we know now, and what have we changed so we will not repeat it? The answer should name a rule, threshold or document the board changed after last quarter’s retrospective."
         ],
         "reference": true
       },
       {
-        "heading": "Implementation anti-patterns and remediation actions",
+        "heading": "Common mistakes and how to fix them",
+        "anchor": "implementation-anti-patterns-and-remediation-actions",
         "paragraphs": [
           "Anti-pattern one: introducing too many categories, metrics and templates at once. Fix: start in the one decision area with the most risk, and expand only after teams produce reliable documents there.",
           "Anti-pattern two: thresholds too wide to ever trigger, which leaves decisions under stress to whoever tells the best story. Fix: narrow the thresholds, set how long a breach must last, and give each threshold an action owner and a deadline.",
@@ -188,7 +190,8 @@
         "reference": true
       },
       {
-        "heading": "12-month governance cadence blueprint",
+        "heading": "12 months, month by month",
+        "anchor": "12-month-governance-cadence-blueprint",
         "paragraphs": [
           "Month 1: list current commitments and mark how hard each is to undo. The board packet shows the current thresholds, a reliability note for each figure, and the gaps in the data. Leave the month with a named owner for each gap in instrumentation and each open question about who decides.",
           "Month 2: set threshold levels and how exceptions are handled. Teams present draft escalation rules and rehearse one realistic breach. Directors confirm response windows and when the board is notified before the next cycle.",
@@ -262,7 +265,7 @@
         "anchor": "the-three-layer-framework",
         "paragraphs": [
           "Keep three layers apart: market conditions, company capacity, and decision rules. Separating them stops two common mistakes: blaming weak execution on the market, and treating a temporary market swing as a strategic collapse.",
-          "Layer one, market conditions, covers the cost of capital, demand reliability, and the company’s options for raising money. Layer two, company capacity, covers cash resilience, execution throughput, and strain on the organization. Layer three, decision rules, covers escalation thresholds, how hard each decision is to undo, and the review schedule.",
+          "Layer one, market conditions, covers the cost of capital, demand reliability, and the company’s options for raising money. Layer two, company capacity, covers cash, delivery capacity and workload. Layer three, decision rules, covers escalation thresholds, how hard each decision is to undo, and the review schedule.",
           "Review all three layers in the same meeting. Reading one layer alone produces false confidence and decisions made in the wrong order."
         ],
         "subsections": [
@@ -364,19 +367,21 @@
         ]
       },
       {
-        "heading": "Framework diagnostics: how to know the discipline is actually working",
+        "heading": "How to tell the framework is working",
+        "anchor": "framework-diagnostics-how-to-know-the-discipline-is-actually-working",
         "paragraphs": [
           "A working framework changes decisions and behavior in ways you can measure. Early signs: fewer exceptions, escalated issues closed faster, and spending that moves when confidence moves. If none of these appear, the framework exists on paper only.",
           "Count the board requests that management did not see coming. When management knows which documents will be required, surprise requests drop. Frequent surprises point to unclear limits or uneven enforcement.",
           "Measure the quality of reversals as well as their number. A high count can mean healthy discipline or unstable planning. Score each reversal on four measures: time to detection, adherence to the notification rule, collateral impact, and a written lesson. Prefer a timely, open reversal to a delayed defense.",
-          "Watch where meeting time goes. Early on, most of it goes to arguing about data quality and who owns the process. Once the framework works, it goes to trade-offs and sequencing, a reliable sign the foundations are holding.",
+          "Watch where meeting time goes. Early on, most of it goes to arguing about data quality and who owns the process. Once the framework works, it goes to trade-offs and the order of work.",
           "Track decision speed by class. Delegated decisions should get faster while reserved decisions stay deliberate and evidence-heavy. If every class slows down, the process is too heavy. If reserved decisions speed up without more evidence, rigor is slipping.",
           "Audit threshold settings every quarter. A threshold that never triggers may be too loose; one that triggers constantly may be too sensitive or tied to a metric no one can act on. Setting thresholds is a quarterly job."
         ],
         "reference": true
       },
       {
-        "heading": "Board implementation playbook: quarter-by-quarter sequencing",
+        "heading": "Rolling it out quarter by quarter",
+        "anchor": "board-implementation-playbook-quarter-by-quarter-sequencing",
         "paragraphs": [
           "Quarter one: set the foundation: the levels of commitment, the decision classes, and the documents required for material commitments. Keep the scope narrow to avoid rollout fatigue. The goal is that every material decision uses the same format, even before the format is polished.",
           "Quarter two: build the framework into budgeting, roadmap reviews, and hiring plans. Reuse the same data in each meeting so teams report it once.",
@@ -539,7 +544,8 @@
         ]
       },
       {
-        "heading": "Reversibility drills: from policy statement to operational muscle",
+        "heading": "Rehearse the rollback",
+        "anchor": "reversibility-drills-from-policy-statement-to-operational-muscle",
         "paragraphs": [
           "A rollback policy fails if the team never rehearses it. Require regular drills on high-impact decisions such as pricing changes, major feature launches, and channel experiments at scale. Each drill checks that a rollback can be started, communicated, and finished within the stated window.",
           "Test detection first. Can the team spot a threshold breach quickly from trusted data? If detection depends on stitching data together by hand, the rollback window may close before anyone acts. Slow detection is often the largest hidden risk.",
@@ -551,13 +557,14 @@
         "reference": true
       },
       {
-        "heading": "Portfolio governance: balancing reversible exploration with irreversible commitments",
+        "heading": "Balancing experiments and irreversible bets",
+        "anchor": "portfolio-governance-balancing-reversible-exploration-with-irreversible-commitments",
         "paragraphs": [
           "A healthy portfolio mixes reversible experiments with a few deliberate irreversible bets. The board’s job is to let irreversible exposure grow only as the evidence improves. Review the ratio of the two every month and discuss any drift.",
           "Give each experiment a fixed budget and a hard stop condition. Teams can then test quickly without returning for approval, and the downside stays capped. Speed with a capped downside is what reversibility governance buys.",
           "Hold irreversible bets to a higher bar: strategic fit, evidence that has lasted, and a contingency plan ready to run. A compelling upside story without a contingency plan cannot qualify for approval.",
-          "As the portfolio grows, map the dependencies between decisions. Two decisions that are each reversible can become hard to unwind together if they share infrastructure, sales commitments, or promises to customers. Group decisions that share infrastructure, sales commitments, or customer promises together in the board pack.",
-          "For each decision, list the future choices it rules out alongside its expected value. Reversible decisions keep future paths open; irreversible ones close them, so ration irreversible decisions deliberately.",
+          "As the portfolio grows, map the dependencies between decisions. Two decisions that are each reversible can become hard to unwind together if they share infrastructure, sales commitments, or promises to customers. Group such decisions together in the board pack.",
+          "For each decision, list the future choices it rules out alongside its expected value. Reversible decisions keep future paths open; irreversible ones close them, so ration them.",
           "Keep committing, but in a form the company can still change, and keep the cost of correcting below the level of material damage."
         ],
         "reference": true
@@ -568,8 +575,7 @@
         "paragraphs": [
           "A written way to undo each decision lets the board approve experiments without losing control, and step in quickly without disrupting execution.",
           "When the route to correction is clear, teams are more candid about uncertainty. That candor improves the data the board sees and keeps spending tied to what is happening.",
-          "The result over time is not perfect forecasts. It is fewer surprise failures, faster recovery when assumptions break, and more trust between management and the board.",
-          "Boards that keep this up over several cycles usually see better capital efficiency, clearer communication under pressure, and more confidence about when to accelerate and when to hold, reset, or reduce risk."
+          "Over time the result is fewer surprise failures, faster recovery when assumptions break, and more trust between management and the board."
         ]
       }
     ]

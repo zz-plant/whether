@@ -336,7 +336,7 @@ describe("stress test — the headline names what actually decided", () => {
   it("keeps the regime framing when the regime is what decided", () => {
     const regimeDriven = grade("hire 1 junior contractor at $60k", { companyProfile: cashProfile });
     assert.equal(regimeDriven.verdictDriver, "REGIME");
-    assert.equal(regimeDriven.headline, "Hire is considered SAFE in Sunny conditions.");
+    assert.equal(regimeDriven.headline, "Hire is SAFE in Sunny conditions.");
   });
 });
 
@@ -355,7 +355,7 @@ describe("stress test — bootstrapped mode calibration", () => {
       planText: "hire 2 engineers",
       companyProfile: { runwayMonths: 6, businessModel: "BOOTSTRAPPED" },
     });
-    assert.ok(bootstrappedResult.fragileAssumptions.some((a) => a.includes("navigating Cloudy conditions leaves little room for operating losses")));
+    assert.ok(bootstrappedResult.fragileAssumptions.some((a) => a.includes("Cloudy conditions leave little room for operating losses")));
     assert.ok(!bootstrappedResult.fragileAssumptions.some((a) => a.includes("raising in Cloudy conditions is hard")));
     assert.ok(!bootstrappedResult.fragileAssumptions.some((a) => a.includes("Assumes investors will fund fast burn")));
     assert.ok(!bootstrappedResult.fragileAssumptions.some((a) => a.includes("Assumes capital and debt refinancing remain cheap")));
@@ -368,7 +368,7 @@ describe("stress test — bootstrapped mode calibration", () => {
       planText: "expand product into new vertical",
       companyProfile: { runwayMonths: 18, businessModel: "BOOTSTRAPPED", grossMarginPct: 45 },
     });
-    assert.ok(lowMargin.fragileAssumptions.some((a) => a.includes("Gross margin (45%) provides limited buffer")));
+    assert.ok(lowMargin.fragileAssumptions.some((a) => a.includes("Gross margin (45%) leaves little buffer")));
 
     const highMargin = stressTestDecisionPlan(defensive, {
       planText: "expand product into new vertical",

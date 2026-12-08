@@ -106,7 +106,7 @@ export const agentStateSchema = z.object({
     fallback: z.boolean().describe("True when it is a saved copy, not a live reading."),
     nextCallDue: z
       .string()
-      .describe("ISO time of the next weekly publication (Mondays 14:00 UTC, the cron in cloudflare.config.ts). The call is current until then; after it, re-read before quoting."),
+      .describe("ISO time of the next weekly publication (Mondays 14:00 UTC, the cron in cloudflare.config.ts). The guidance is current until then; after it, re-read before quoting."),
   }),
   automation: z
     .object({
@@ -124,7 +124,7 @@ export const agentStateSchema = z.object({
     percent: z
       .number()
       .describe(
-        "The margin as a number: 55 plus the points of distance from the line where conditions change, floored at 35 and capped at 92. It is the raw distance, not a probability, and it does not step down when `label` does for a stale fallback — the label carries the staleness judgment.",
+        "The margin as a number: 55 plus the points of distance from the line where conditions change, floored at 35 and capped at 92. It is the raw distance, not a probability, and it does not step down when `label` does for a stale fallback. The label carries the staleness judgment.",
       ),
     meaning: z.string(),
   }),

@@ -453,7 +453,7 @@ export const buildApiDocsStructuredData = (): JsonLdGraph => {
       "@id": `${url}#api`,
       name: "Whether Agent API",
       description:
-        "Programmatic access to the weekly operating guidance, regime data, SaaS multiples, and the decision framework: an MCP server, REST endpoints, a Markdown brief, and an embeddable widget. No API key.",
+        "Programmatic access to the weekly operating guidance, the month-end record, SaaS multiples and the decision rules: an MCP server, REST endpoints, a Markdown brief and an embeddable widget. No API key.",
       documentation: url,
       url: buildCanonicalUrl("/api/agent"),
       termsOfService: buildCanonicalUrl("/terms-of-service"),

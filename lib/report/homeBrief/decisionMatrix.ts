@@ -73,7 +73,7 @@ export const buildDecisionMatrixPayload = ({
       cells: {
         approve: {
           text: compactMatrixText(rule ? formatBoundedDecisionAction(rule) : "", fallbackApprove),
-          detail: rule?.rationale ?? "Use current guidance until signal quality improves.",
+          detail: rule?.rationale ?? "Use the current guidance until the data improves.",
           action: rule ? formatBoundedDecisionAction(rule) : fallbackApprove,
           threshold: rule ? formatBoundedDecisionThreshold(rule) : FALLBACK_PAUSE_THRESHOLD,
           reversal: rule ? formatBoundedDecisionReverse(rule) : "Restart only after conditions recover",
@@ -83,14 +83,14 @@ export const buildDecisionMatrixPayload = ({
           detail: rule?.pauseTrigger ?? "Pause if a score nears a change in conditions.",
           action: compactMatrixText(rule?.avoidNow[0] ?? "", fallbackDelay),
           threshold: rule ? formatBoundedDecisionThreshold(rule) : FALLBACK_PAUSE_THRESHOLD,
-          reversal: rule ? formatBoundedDecisionReverse(rule) : "Reverse only after threshold recovery",
+          reversal: rule ? formatBoundedDecisionReverse(rule) : "Restart only after conditions recover",
         },
         flip: {
-          text: compactMatrixText(flipSummary, "Resume only after the reading recovers past the line"),
-          detail: flipDetail || "Resume only with sustained threshold recovery.",
+          text: compactMatrixText(flipSummary, "Restart only after the scores recover"),
+          detail: flipDetail || "Restart only once the scores recover and stay there.",
           action: rule ? formatBoundedDecisionAction(rule) : fallbackApprove,
           threshold: rule ? formatBoundedDecisionThreshold(rule) : fallbackFlipCondition,
-          reversal: compactMatrixText(flipSummary, "Resume only after the reading recovers past the line"),
+          reversal: compactMatrixText(flipSummary, "Restart only after the scores recover"),
         },
       },
     };

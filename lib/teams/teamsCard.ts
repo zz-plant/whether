@@ -55,7 +55,7 @@ export const isRetiredTeamsConnectorUrl = (value: string): boolean => {
  * that; the margin is for the envelope and for a long held week.
  */
 const TEAMS_MESSAGE_LIMIT_BYTES = 27_000;
-const TRUNCATED_LINE = "… (truncated — full brief on the site)";
+const TRUNCATED_LINE = "… (truncated: the full brief is on the site)";
 
 type TeamsCardElement = Record<string, unknown>;
 

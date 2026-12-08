@@ -27,9 +27,9 @@
       {
         "heading": "Which roles to approve or pause",
         "paragraphs": [
-          "Safe roles protect current operations or revenue: production reliability, renewals support and finance controls for cash visibility. Keep them open with constrained approval.",
+          "Safe roles protect current operations or revenue: production reliability, renewals support and finance controls for cash visibility. Keep them open, and approve each one individually.",
           "Risky roles support initiatives that have not shown repeatable demand. Approve one hire, set a 30-day evidence target and review the result before approving another.",
-          "Dangerous roles lack a clear owner, a validated market or measurable milestones. Pause them until the business case and restart conditions are explicit."
+          "Dangerous roles lack a clear owner, a validated market or measurable milestones. Pause them until the business case and restart conditions are written down."
         ],
         "anchor": "safe-risky-dangerous-framework-for-hiring-decisions"
       },
@@ -99,7 +99,7 @@
         "paragraphs": [
           "Safe band: 20–24 months when financing is uncertain and a large share of costs is hard to reverse.",
           "Risky band: 15–19 months with mixed demand. Review burn multiple monthly, set stop conditions for each investment and hold irreversible expansion.",
-          "Dangerous band: below 15 months with limited financing options or high fixed costs. Inventory commitments, sequence cash-preservation actions and freeze non-core spending.",
+          "Dangerous band: below 15 months with limited financing options or high fixed costs. List your commitments, put the cash-saving steps in order and freeze non-core spending.",
           "These are planning defaults. Adjust them for revenue concentration, collection risk and the time your company needs to cut costs."
         ],
         "anchor": "safe-risky-dangerous-runway-bands"

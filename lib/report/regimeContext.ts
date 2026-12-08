@@ -120,7 +120,7 @@ export function getRegimeProjection(
   riskAppetiteThreshold = 50,
 ): RegimeProjection {
   if (tightnessVelocity === 0 && riskAppetiteVelocity === 0) {
-    return { weeksToFlip: null, projectedRegime: null, velocityLabel: "Stable — no significant movement." };
+    return { weeksToFlip: null, projectedRegime: null, velocityLabel: "Neither score is moving." };
   }
 
   /* Determine which dimension is moving toward its threshold */
@@ -137,13 +137,13 @@ export function getRegimeProjection(
   const minDist = Math.min(Math.abs(tightDist), Math.abs(riskDist));
 
   if (maxVelocity < 0.5 || minDist > 40) {
-    return { weeksToFlip: null, projectedRegime: null, velocityLabel: "Slow movement — no change in conditions expected soon." };
+    return { weeksToFlip: null, projectedRegime: null, velocityLabel: "Barely moving. No change in conditions expected soon." };
   }
 
   const weeksEstimate = Math.round(minDist / maxVelocity);
   const velocityLabel = weeksEstimate <= 4
     ? `At this pace, conditions could change within ${weeksEstimate} ${weeksEstimate === 1 ? "week" : "weeks"}.`
-    : `Slow trend — no change in conditions expected soon.`;
+    : `Moving slowly. No change in conditions expected soon.`;
 
   /* Project which regime would follow */
   const tightDir = tightnessVelocity > 0 ? "tightening" : "easing";
@@ -196,10 +196,10 @@ export function projectRegimeFromPace({
   const sitsIn = quadrantAt(0);
 
   if (tightnessPerWeek === 0 && riskAppetitePerWeek === 0) {
-    return { weeksToFlip: null, projectedRegime: null, velocityLabel: "Stable — no significant movement.", sitsIn };
+    return { weeksToFlip: null, projectedRegime: null, velocityLabel: "Neither score is moving.", sitsIn };
   }
   if (Math.max(Math.abs(tightnessPerWeek), Math.abs(riskAppetitePerWeek)) < MIN_PACE_POINTS_PER_WEEK) {
-    return { weeksToFlip: null, projectedRegime: null, velocityLabel: "Slow movement — no change in conditions expected soon.", sitsIn };
+    return { weeksToFlip: null, projectedRegime: null, velocityLabel: "Barely moving. No change in conditions expected soon.", sitsIn };
   }
 
   for (let week = 1; week <= PROJECTION_HORIZON_WEEKS; week += 1) {
@@ -222,7 +222,7 @@ export function projectRegimeFromPace({
     weeksToFlip: null,
     projectedRegime: null,
     velocityLabel: closing
-      ? "Slow trend — no change in conditions expected soon."
+      ? "Moving slowly. No change in conditions expected soon."
       : "Moving away from a change in conditions; none expected soon.",
     sitsIn,
   };

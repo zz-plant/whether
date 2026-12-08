@@ -525,7 +525,7 @@ const buildStressHeadline = ({
   if (verdictDriver === "REVERSIBILITY") {
     return `${actionLabel} is ${verdict} because the plan is structured to be reversible.`;
   }
-  return `${actionLabel} is considered ${verdict} in ${regimeLabel} conditions.`;
+  return `${actionLabel} is ${verdict} in ${regimeLabel} conditions.`;
 };
 
 interface DecisionGradeInput {
@@ -580,7 +580,7 @@ const gradeDecision = (
       verdictDriver = "RUNWAY";
       fragileAssumptions.push(
         profile.businessModel === "BOOTSTRAPPED"
-          ? `With under ${RUNWAY_CRITICAL_MONTHS} months of cash reserve, navigating ${regimeLabel} conditions leaves little room for operating losses.`
+          ? `With under ${RUNWAY_CRITICAL_MONTHS} months of cash in reserve, ${regimeLabel} conditions leave little room for operating losses.`
           : `With under ${RUNWAY_CRITICAL_MONTHS} months of cash, raising in ${regimeLabel} conditions is hard.`
       );
       financialImpactSummary = `Runway of ${profile.runwayMonths} months is under the ${RUNWAY_CRITICAL_MONTHS}-month line this rule uses for ${regimeLabel} conditions.`;
@@ -627,7 +627,7 @@ const gradeDecision = (
     if (runwayShare.share >= COMMITMENT_SHARE_SEVERE) {
       verdict = "DANGEROUS";
       verdictDriver = "SIZE";
-      sizingNote = `${spend} in the first year is ${pct}% of ${runwayShare.cashBasis} — at or over the ${Math.round(COMMITMENT_SHARE_SEVERE * 100)}% line, so this is graded dangerous on size alone.`;
+      sizingNote = `${spend} in the first year is ${pct}% of ${runwayShare.cashBasis}. That is at or over the ${Math.round(COMMITMENT_SHARE_SEVERE * 100)}% line, so this is graded dangerous on size alone.`;
       fragileAssumptions.push(
         profile?.businessModel === "BOOTSTRAPPED"
           ? `Assumes customer revenue that refills ${pct}% of available cash arrives before this commitment ends.`
@@ -636,14 +636,14 @@ const gradeDecision = (
     } else if (runwayShare.share >= COMMITMENT_SHARE_ELEVATED) {
       verdict = adjustVerdict(verdict, "up");
       verdictDriver = "SIZE";
-      sizingNote = `${spend} in the first year is ${pct}% of ${runwayShare.cashBasis} — over the ${Math.round(COMMITMENT_SHARE_ELEVATED * 100)}% line, so the verdict is one step harsher than conditions alone would give.`;
+      sizingNote = `${spend} in the first year is ${pct}% of ${runwayShare.cashBasis}. That is over the ${Math.round(COMMITMENT_SHARE_ELEVATED * 100)}% line, so the verdict is one step harsher than conditions alone would give.`;
     } else {
       sizingNote = `${spend} in the first year is ${pct}% of ${runwayShare.cashBasis}, under the ${Math.round(COMMITMENT_SHARE_ELEVATED * 100)}% line that would move the verdict.`;
     }
   } else if (sizedUsd !== null && revenueCoversSpend) {
     sizingNote = `Read ${describeSpend(sizedUsd, sizedCount)} for the first year. Revenue covers your spending, so there is no burn to size it against: sizing it needs your cash in the bank, and without it the verdict rests on conditions alone.`;
   } else if (sizedUsd !== null) {
-    sizingNote = `Read ${describeSpend(sizedUsd, sizedCount)} for the first year, but sizing it needs your cash, or your runway and monthly spend — without them the verdict rests on conditions alone.`;
+    sizingNote = `Read ${describeSpend(sizedUsd, sizedCount)} for the first year, but sizing it needs your cash, or your runway and monthly spend. Without them the verdict rests on conditions alone.`;
   } else {
     sizingNote = "No amount in the plan, so this is graded on conditions only. Add a figure to size it against your cash.";
   }
@@ -664,7 +664,7 @@ const gradeDecision = (
     );
   } else if (profile?.businessModel === "BOOTSTRAPPED" && profile.grossMarginPct !== undefined && profile.grossMarginPct < 50) {
     fragileAssumptions.push(
-      `Gross margin (${profile.grossMarginPct}%) provides limited buffer if customer demand slows.`
+      `Gross margin (${profile.grossMarginPct}%) leaves little buffer if customer demand slows.`
     );
   }
   if (fragileAssumptions.length === 0) {
@@ -691,10 +691,10 @@ const gradeDecision = (
       "Give a discount only for the full year paid upfront, so it brings in cash you don't have to raise.";
   } else if (category === "ROADMAP") {
     reversibleAlternative =
-      "Stage the technical refactor in 2-week vertical slices rather than a monolithic multi-month lock-in.";
+      "Stage the refactor in 2-week vertical slices, so you can stop after any one of them.";
   } else {
     reversibleAlternative =
-      "Structure agreement with 90-day review windows and explicit break clauses tied to quarterly revenue targets.";
+      "Write 90-day reviews into the agreement, with break clauses tied to quarterly revenue targets.";
   }
 
   return {
@@ -903,7 +903,7 @@ export const compareDecisionPlans = (
     comparativeRecommendation = `Plan A (${planA.verdict}) holds up better than Plan B (${planB.verdict}) in ${REGIME_LABELS[assessment.regime]} conditions.`;
   } else if (scoreB > scoreA) {
     preferredPlan = "B";
-    comparativeRecommendation = `Plan B (${planB.verdict}) is structurally safer than Plan A (${planA.verdict}) by preserving higher reversibility.`;
+    comparativeRecommendation = `Plan B (${planB.verdict}) is safer than Plan A (${planA.verdict}) because it is easier to reverse.`;
   } else {
     preferredPlan = "TIE";
     comparativeRecommendation = `Both plans grade ${planA.verdict}. Prefer the one with the shorter commitment.`;

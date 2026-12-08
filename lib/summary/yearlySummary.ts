@@ -27,13 +27,13 @@ export type YearlySummary = {
 
 const yearlyActionGuidance: Record<RegimeAssessment["regime"], string> = {
   SCARCITY:
-    "commit only to survival priorities, extend runway, and reset plans around cash preservation",
+    "commit only to what keeps the company running, extend runway, and replan around cash",
   DEFENSIVE:
-    "anchor the roadmap on retention, reliability, and margin resilience",
+    "build the roadmap around retention, reliability, and margin",
   VOLATILE:
-    "keep the plan flexible, sequence bets with exit ramps, and protect the core business",
+    "keep the plan flexible, give each bet a point where you can stop, and protect the core business",
   EXPANSION:
-    "commit to growth investments, scale core winners, and maintain payback discipline",
+    "invest in growth, scale what already works, and hold new spending to a payback bar",
 };
 
 export const getYearlyActionGuidance = (regime: RegimeAssessment["regime"]) =>

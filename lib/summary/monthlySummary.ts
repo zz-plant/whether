@@ -44,13 +44,13 @@ export type MonthlySummary = {
 
 const monthlyActionGuidance: Record<RegimeAssessment["regime"], string> = {
   SCARCITY:
-    "lock discretionary spend, protect runway, and require short payback windows for new bets",
+    "freeze discretionary spend, protect runway, and fund new bets only if they pay back quickly",
   DEFENSIVE:
-    "double down on retention, reduce fixed costs, and ship the work that protects revenue first",
+    "put retention first, cut fixed costs, and ship the work that protects revenue",
   VOLATILE:
-    "cap concurrent experiments, stage fixed-cost approvals, and assign a named checkpoint owner",
+    "cap how many experiments run at once, approve fixed costs in stages, and give each commitment a named owner",
   EXPANSION:
-    "scale proven bets, invest in durable growth channels, and keep payback discipline",
+    "scale proven bets and channels, and hold new spending to a payback bar",
 };
 
 /** Saturated-financing variant: same rule as the weekly builder — when the
@@ -59,7 +59,7 @@ const monthlyActionGuidance: Record<RegimeAssessment["regime"], string> = {
 const monthlyActionGuidanceSaturatedFinancing: Record<RegimeAssessment["regime"], string> = {
   ...monthlyActionGuidance,
   EXPANSION:
-    "scale proven bets selectively, hold rollback criteria explicit, and keep payback discipline",
+    "scale only proven bets, agree in advance what would make you roll back, and hold new spending to a payback bar",
 };
 
 
@@ -78,7 +78,7 @@ const getMonthlyOperatingRules = (assessment: RegimeAssessment): MonthlyStructur
   if (assessment.regime === "VOLATILE") {
     return [
       {
-        action: "Run no more than three concurrent experiments, each with a named rollback owner.",
+        action: "Run no more than three experiments at once, each with a named owner who can roll it back.",
         threshold: `Pause new experiments if risk appetite falls below ${formatThresholdNumber(riskPause)}.`,
         reversal: `Reopen slots when risk appetite is above ${formatThresholdNumber(riskResume)} and weekly direction stabilizes or improves.`,
       },
@@ -158,9 +158,9 @@ export const buildMonthlyStructured = ({
       : "Conditions are clear of their change lines.",
   ];
   const boundedNextActions = [
-    "Approve only work that serves the month's priority; hold the rest for the next read.",
+    "Approve only work that serves the month's priority, and hold the rest for the next reading.",
     transitionWatch
-      ? "Keep new commitments reversible until the next read confirms stability."
+      ? "Keep new commitments reversible until the next reading shows which way conditions go."
       : "Keep new commitments inside the current constraints.",
   ];
   const reversalConditions = [
@@ -171,7 +171,7 @@ export const buildMonthlyStructured = ({
   ];
   const source = formatSourceLine(provenance);
   const planningLanguage = transitionWatch
-    ? `Plan the month to ${guidance} — and keep scope reversible until the next read confirms stability.`
+    ? `Plan the month to ${guidance}. Keep scope reversible until the next reading shows which way conditions go.`
     : `Plan the month to ${guidance}, and keep execution inside the current constraints.`;
 
   return {

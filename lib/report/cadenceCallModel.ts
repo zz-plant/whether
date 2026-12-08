@@ -281,7 +281,7 @@ const buildHistoryDelta = ({
   }
 
   const noun = run === 1 ? periodNoun : periodNounPlural;
-  return `${current.regimeLabel} for every ${periodNoun} shown — ${run} ${noun}.`;
+  return `${current.regimeLabel} for every ${periodNoun} shown (${run} ${noun}).`;
 };
 
 export const buildCadenceCallModel = ({

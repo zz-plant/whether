@@ -165,9 +165,9 @@ export async function SaasMultiplesSection() {
           <div className="space-y-3">
             <h3 className="text-base font-semibold text-slate-100">Use public multiples in a fundraising discussion</h3>
             <ul className="list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-slate-300">
-              <li>Use the basket to test valuation assumptions—not as a direct multiplier on private ARR.</li>
+              <li>Use the basket to test valuation assumptions. Do not multiply your private ARR by it.</li>
               <li>Adjust for growth, gross margin, retention, scale, revenue basis, and private-round illiquidity.</li>
-              <li>Log the observation date, chosen comparable, and key differences; revisit when investor feedback or cash deadlines shift.</li>
+              <li>Note the date, the comparable you chose and its main differences from your company. Check again when investor feedback or cash deadlines change.</li>
             </ul>
             <ActionLink href="/answers/should-startups-raise-capital-now" variant="inline">Decide when to prepare a raise</ActionLink>
           </div>

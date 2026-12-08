@@ -66,7 +66,7 @@ export const stakeholderGuides: readonly StakeholderGuide[] = [
     hearing: [
       {
         from: "Hiring manager",
-        question: "This role is too important to wait — leaving it open will cost us the quarter.",
+        question: "This role is too important to wait. Leaving it open will cost us the quarter.",
         answer: "While hiring is paused, only backfills that protect current revenue go through. New roles wait until hiring restarts.",
         area: "hiring",
       },
@@ -119,7 +119,7 @@ export const stakeholderGuides: readonly StakeholderGuide[] = [
     hearing: [
       {
         from: "Sales",
-        question: "We already promised a customer this feature for the quarter — we can't push it back.",
+        question: "We already promised a customer this feature for the quarter. We can't push it back.",
         answer: "If the current team can ship it with a short payback, keep it. If it needs new spend, name the score it waits on.",
         area: "product-tempo",
       },
@@ -170,13 +170,13 @@ export const stakeholderGuides: readonly StakeholderGuide[] = [
     hearing: [
       {
         from: "Investors",
-        question: "Public markets bounced this month — we should go out and raise now.",
+        question: "Public markets bounced this month, so we should go out and raise now.",
         answer: "One warm week isn't spring. Wait until both scores meet fundraising's restart condition before opening a round.",
         area: "capital-raising",
       },
       {
         from: "Budget owners",
-        question: "This spend was already in the approved annual plan — why is it on hold now?",
+        question: "This spend was already in the approved annual plan. Why is it on hold now?",
         answer: "An approved budget sets the ceiling; the pause sets the timing. Uncommitted spend waits until spending restarts.",
         area: "burn-discipline",
       },
@@ -220,7 +220,7 @@ export const stakeholderGuides: readonly StakeholderGuide[] = [
     hearing: [
       {
         from: "Department leads",
-        question: "Our internal numbers look fine — why let outside interest rates slow our plan?",
+        question: "Our internal numbers look fine. Why let outside interest rates slow our plan?",
         answer: "Internal results set what we can afford today; the cost of money sets how hard the next dollar is to raise.",
         area: "burn-discipline",
       },
@@ -275,7 +275,7 @@ export const stakeholderGuides: readonly StakeholderGuide[] = [
       },
       {
         from: "Finance",
-        question: "Cloud and tooling costs keep creeping up — why can't we pause reliability work this quarter?",
+        question: "Cloud and tooling costs keep creeping up. Why can't we pause reliability work this quarter?",
         answer: "Infrastructure built ahead of demand pauses; reliability work that keeps current customers paying stays.",
         area: "burn-discipline",
       },
@@ -320,7 +320,7 @@ export const stakeholderGuides: readonly StakeholderGuide[] = [
     hearing: [
       {
         from: "Other directors",
-        question: "Every portfolio company is cutting right now — should management cut 20% across the board too?",
+        question: "Every portfolio company is cutting right now. Should management cut 20% across the board too?",
         answer: "Blanket cuts punish working products. Check whether each area is paused, and your runway, before cutting across the board.",
         area: "burn-discipline",
       },

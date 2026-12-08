@@ -24,25 +24,25 @@ const STARTER_SCENARIOS: readonly {
   action: CurrentSelection["action"];
 }[] = [
   {
-    name: "Procurement: Vendor discount vs yield",
+    name: "Vendor discount for paying upfront",
     lifecycle: "GROWTH",
     category: "PRICING",
     action: "DISCOUNT",
   },
   {
-    name: "Engineering: Tech debt refactor window",
+    name: "Tech debt refactor",
     lifecycle: "GROWTH",
     category: "ROADMAP",
     action: "REWRITE",
   },
   {
-    name: "Talent: Strategic senior hire",
+    name: "Senior hire",
     lifecycle: "GROWTH",
     category: "HIRING",
     action: "HIRE",
   },
   {
-    name: "Capital: Discretionary spend control",
+    name: "Restructure to cut spending",
     lifecycle: "GROWTH",
     category: "RESTRUCTURING",
     action: "RESTRUCTURE",

@@ -217,7 +217,7 @@ describe("buildCadenceCallModel", () => {
 
     assert.equal(
       build("monthly", flat).historyDelta,
-      "Sunny for every month shown — 3 months.",
+      "Sunny for every month shown (3 months).",
     );
   });
 

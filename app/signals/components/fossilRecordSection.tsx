@@ -51,8 +51,8 @@ export function FossilRecordSection({
         </p>
         <p className="mt-1 text-fluid-sm leading-relaxed text-slate-400">
           {isTightClimate
-            ? "With money this expensive, it is worth checking whether any of these still shape your budget."
-            : "A way to check how your company is set up against habits from low-rate and high-rate years."}
+            ? "With money this expensive, check whether any of these still shape your budget."
+            : "Check how your company is set up against habits from low-rate and high-rate years."}
         </p>
       </div>
       <div className="mt-3 overflow-x-auto">

@@ -68,10 +68,10 @@ describe("DecisionShieldPresetsSection markup", () => {
     assert.ok(markup.includes("Keeps the 8 newest presets"));
     assert.ok(markup.includes("No presets yet. Save one to come back to this decision."));
     assert.ok(markup.includes("Or start from an example:"));
-    assert.ok(markup.includes("Procurement: Vendor discount vs yield"));
-    assert.ok(markup.includes("Engineering: Tech debt refactor window"));
-    assert.ok(markup.includes("Talent: Strategic senior hire"));
-    assert.ok(markup.includes("Capital: Discretionary spend control"));
+    assert.ok(markup.includes("Vendor discount for paying upfront"));
+    assert.ok(markup.includes("Tech debt refactor"));
+    assert.ok(markup.includes("Senior hire"));
+    assert.ok(markup.includes("Restructure to cut spending"));
     assert.ok(markup.includes("Save preset"));
   });
 });

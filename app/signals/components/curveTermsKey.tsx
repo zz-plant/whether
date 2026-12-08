@@ -46,12 +46,12 @@ const TERM_COPY: Record<CurveTerm, { label: string; toneClass: string; definitio
   pp: {
     label: "pp",
     toneClass: "text-slate-300",
-    definition: "Percentage point — the unit of a gap between two rates: 5% minus 4% is 1pp.",
+    definition: "Percentage point: the unit of a gap between two rates. 5% minus 4% is 1pp.",
   },
   bp: {
     label: "bp",
     toneClass: "text-slate-300",
-    definition: "Basis point — one hundredth of a percentage point.",
+    definition: "Basis point: one hundredth of a percentage point.",
   },
 };
 

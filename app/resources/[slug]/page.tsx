@@ -315,7 +315,7 @@ export default async function ResourcePillarPage({ params }: { params: Promise<P
           </div>
           {isParentGuide ? null : (
             <p className="text-sm text-slate-300">
-              The board Q&amp;A, the anti-patterns, the 12-month cadence and the director checklist are in the reference section of{" "}
+              The board&apos;s questions, the common mistakes, the 12-month calendar and the director checklist are in the reference section of{" "}
               <Link href={`${canonicalCapitalDisciplinePath}#reference`} className={linkClass}>Capital discipline for venture-backed companies</Link>.
             </p>
           )}
