@@ -28,16 +28,27 @@ export const MCP_SERVER_INFO = {
    said hire, raise or burn. It names tools by hand, as prose grouped by use; get_signals,
    get_analog_playbook and list_agent_skills are left to tools/list on purpose.
    `tests/agentDiscoveryParity.test.ts` fails on a name the registry does not serve, and on a
-   tool added to the registry until it is named here or left out on purpose there. */
+   tool added to the registry until it is named here or left out on purpose there.
+
+   The opening paragraph stands on its own within 512 characters: ChatGPT's developer-mode
+   guide asks servers to keep the first 512 self-contained, and until 2026-12-08 that cut fell
+   mid-sentence, before the reading's date, the link and the advice limit were named.
+   `tests/mcpServerInstructions.test.ts` holds it there. */
+export const MCP_SERVER_INSTRUCTIONS_LEAD =
+  "Whether gives startup leaders this week's call on hiring, fundraising and burn, from U.S. interest-rate and " +
+  "credit-market data, published every Monday. Use it when someone asks whether to hire or freeze hiring, raise now " +
+  "or wait, cut burn, or what today's funding climate means for their plans. " +
+  `Call ${AGENT_START_TOOL} first, quote the reading's date and link the source page. ` +
+  "If automation.ready is false, say the reading is not current. " +
+  "Informational only: not investment, legal, tax or employment advice.";
+
 export const MCP_SERVER_INSTRUCTIONS =
-  "Whether turns public U.S. interest-rate and credit-market data into weekly operating guidance for startup leaders: " +
-  "when to pause or resume hiring, spending and fundraising. It answers when someone asks whether their company should hire " +
-  "or freeze hiring, raise now or wait, cut burn, or what the current funding or macro climate means for those plans. " +
-  `Call ${AGENT_START_TOOL} first: one small answer with the conditions, the margin, whether the data is live and current ` +
-  "(automation.ready; when it is false, tell the user the reading is not current, and do not act on it without a person looking), " +
+  `${MCP_SERVER_INSTRUCTIONS_LEAD}\n\n` +
+  `${AGENT_START_TOOL} is one small answer: the conditions, the margin, whether the data is live and current ` +
+  "(when automation.ready is false, do not act on it without a person looking), " +
   "where each score sits against its pause, resume and change lines, what moved each score, and the guidance. " +
   "The call is the same for every company; what it means for one depends on its runway and stage, so apply it to those " +
-  "when the user gives them. Quote the reading's date and link the page an answer came from. " +
+  "when the user gives them. " +
   "get_brief is the full weekly brief (about 22KB), for its wording, provenance and the other cadences. " +
   "get_changes_since says whether the published call changed since a week you name; a scheduled agent passes the nextSince it got last time and acts only when changed is true. " +
   "get_standup_line is the daily standup line with guidance movement and flip conditions. " +
@@ -46,5 +57,4 @@ export const MCP_SERVER_INSTRUCTIONS =
   "get_context and get_projection place today's conditions in history and estimate how soon they change; both default to today's reading. " +
   "get_record is the month-end record as tables: each change in conditions with the months either side of it, and each score split by input. " +
   "get_recent_history gives one signal's trailing window, get_comps the SaaS valuation multiples, and " +
-  "stress_test_plan, lint_commitment, lint_sprint_goal and audit_sprint_retro check a plan or sprint against today's conditions. " +
-  "Informational only: not investment, legal, tax or employment advice.";
+  "stress_test_plan, lint_commitment, lint_sprint_goal and audit_sprint_retro check a plan or sprint against today's conditions.";
