@@ -1,0 +1,36 @@
+# Search Console and Cloudflare read, 2026-12-08
+
+The first read of Search Console since the 2026-11-26 technical audit, with Cloudflare's Web
+Analytics and AI Crawl Control beside it.
+
+## What the data shows
+
+- **Indexed, but not shown.** 461 pages indexed; 211 impressions and no clicks in three months
+  (Sep 7 to Dec 6), at an average position of 10.4. No query had more than 3 impressions. The most
+  shown pages were /api-docs, /trust, /concepts and /share.
+- **Soft 404s and "crawled, not indexed" on content pages.** Ten soft 404s, mostly company-role and
+  role-stage pages, and 51 pages crawled but not indexed, among them /resources, company pages and
+  published weeks.
+- **Why: the first HTML held almost none of the page.** Every route sits under `app/loading.tsx`,
+  so a streamed render puts the loading shell in `<main>` and the page in hidden divs at the foot
+  of `<body>`. Measured on the production build: `<main>` held 3 words on a company-role page (of
+  737), 8 on a role-stage page (540), 13 on /resources (1,419) and 58 on an answer page (1,117), for
+  Googlebot as for a browser. Crawlers that run no script, and extractors that drop hidden
+  elements, see an empty page; Google judged some of them empty.
+- **Crawlers are busy.** 63k AI-crawler requests in 30 days, 15k of them to `/` (1.3 GB);
+  Googlebot about 300 a day, Bingbot 5.
+
+## Fixed
+
+`patches/vinext@<version>.patch` renders a crawler's request (`htmlLimitedBots`) and any render
+that may be written to the shared ISR cache as a whole document: React waits for every Suspense
+boundary before the first byte, so the content arrives inside `<main>`. Background ISR
+revalidation already rendered this way. After the change, on the production build: 601 words in
+`<main>` on the company-role page, 402 on role-stage, 1,152 on /resources and 982 on the answer
+page, for Googlebot, Bingbot, OAI-SearchBot, ClaudeBot and Applebot. A browser on an uncached
+route still streams. Pinned by `tests/htmlLimitedBots.test.ts`.
+
+## What to recheck
+
+Search Console's soft 404 and "crawled, not indexed" counts, indexed pages, and impressions on
+company, role and answer pages, two and four weeks after the deploy.

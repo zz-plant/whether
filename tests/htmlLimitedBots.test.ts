@@ -72,3 +72,24 @@ describe("a cached page keeps its metadata in <head>", () => {
     assert.equal(pkg.patchedDependencies?.[`vinext@${version}`], `patches/vinext@${version}.patch`);
   });
 });
+
+/*
+ * The same two cases hold for the page body. Every route sits under `app/loading.tsx`, a
+ * Suspense boundary, so a streamed render sends the loading shell inside <main> and the page
+ * itself in hidden divs at the foot of <body>, moved into place by script. Search Console
+ * (2026-12-08) listed company-role and role-stage pages as soft 404s and /resources as crawled
+ * but not indexed: in their first HTML, <main> held 1 to 13 words of a page of 400 to 1,150.
+ * patches/vinext@<version>.patch renders a crawler's request, and any render that may be written
+ * to the shared ISR cache, as a whole document: it waits for every boundary before the first byte,
+ * so the content arrives inside <main>. A browser on an uncached route still streams.
+ */
+describe("a crawler and the cache get the whole page in the HTML", () => {
+  const dispatch = readFileSync("node_modules/vinext/dist/server/app-page-dispatch.js", "utf8");
+
+  it("is patched into the installed vinext", () => {
+    assert.match(
+      dispatch,
+      /renderWholeDocument: \(options\.renderWholeDocument === true \|\| !serveStreamingMetadata \|\| isCacheCandidate\) && !options\.isRscRequest,/,
+    );
+  });
+});
