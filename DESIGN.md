@@ -426,9 +426,11 @@ a 2px ink rule above, a default hairline under each row.
 
 ## Elevation & Depth
 
-Sheets lift off the paper (Forecast, 2026-11-12). The outermost card or surface carries
-`--elev-card`: three layers, a contact edge, a short lift and a wide soft fall (1/2, 4/8 and
-12/24, in `--shadow-color-faint`), so a sheet reads as a physical sheet rather than a drawn box.
+Sheets lift off the paper (Forecast, 2026-11-12). A sheet carries `--elev-card`: three layers,
+a contact edge, a short lift and a soft fall pulled in under it (1/2, 2/6 spread −1 and 8/16
+spread −6, in `--shadow-color-faint`; quietened 2026-12-08 from a 12/24 fall that haloed every
+box), so a sheet reads as a physical sheet rather than a drawn box. Which boxes are sheets is
+the card-chrome rule below.
 A button carries `--elev-control`, the same three layers at a third of the reach, and rises to
 the card's on hover. A container nested inside another drops its shadow and blur, and at the
 third level its border and fill (`app/styles/surfaces.css`, the de-escalation ladder), so depth
@@ -463,12 +465,30 @@ hand-picked 40 or 50. Bare `z-10`/`z-20` stay legal for stacking inside a positi
 it is flat. A card inside a card is still wrong, shadow or not. Covenant's Flat Paper Rule (no
 surface casts a shadow, 2026-11-10 to 2026-11-12) is retired.
 
+**Card chrome: one sheet per job, nothing inside it boxed (2026-12-08).** A box is one of four
+things, and each is drawn one way on both themes:
+
+| Kind | What it is | Chrome |
+| --- | --- | --- |
+| Sheet | a page's hero or report banner, a homepage section, the area ledger, a hub section | panel fill, 1px `--border-subtle`, `2xl` radius, `--elev-card` |
+| Tile | an item in a grid or list: `.weather-card`, `.weather-hub-card`, a link tile | panel fill, 1px `--border-subtle`, `xl` radius, no shadow; a link tile's hairline darkens to `--border-strong` on hover and does not move |
+| Inset | a note set apart inside a sheet: `.weather-inset` | `--bg-nested-light` tint, `lg` radius, no edge, no shadow |
+| Section | a reading page's sections under the hero (company, brief, about) | no box: flush with the hero's text, a `--border-faint` hairline between sections |
+
+Rules carry meaning, not decoration. A 3px condition rule tops the one hero or banner per page;
+a 2px ink rule sits over a list (the area ledger, ruled rows); a 2px ink rule tops a caveat.
+Nothing else wears a cap. Before this, 15 hand-rolled sheet classes and about 60 inline boxes
+drew the same idea four ways: company pages stacked six shadowed sheets (one round the title
+alone) while answer pages set the same sections bare, every homepage section wore the ink cap,
+and notes sat in a hairline well inside a sheet.
+
 ## Shapes
 
 Small radii, in two registers assigned by role (`--radius-*`, mirrored in the `@theme inline`
 block; `tests/shapeRegister.test.ts` fails a drift). Sharp asserts: a status stamp or chip
-(`sm`, 2px), a data tile or rule segment (`md`, 3px), a control (`lg`, 4px). Soft holds: a card
-(`xl`, 6px), a surface, sheet or dialog (`2xl`, 8px). A card is never on the control radius and
+(`sm`, 2px), a data tile or rule segment (`md`, 3px), a control or an inset (`lg`, 4px). Soft
+holds: a card or tile (`xl`, 8px), a surface, sheet or dialog (`2xl`, 12px). The sky's score
+panel is a sheet and takes `2xl` like the rest (it was `3xl`, 14px, until 2026-12-08). A card is never on the control radius and
 a stamp never on the card radius. `full` is for round things (dots, markers, switches, the
 ladder's reading ring) and never for a text-bearing element.
 
@@ -624,8 +644,8 @@ No kicker above the title, no hue on the block.
 
 ### Caveat and line bands
 
-- **Caveat band:** ink on the raised tier, a caveat-border hairline with a 2px ink top rule,
-  2px radius, an outlined diamond on its first line.
+- **Caveat band:** ink on a `--bg-nested-light` tint under a 2px ink top rule, no side
+  hairlines (2026-12-08), 2px radius, an outlined diamond on its first line.
 - **Line band:** the crossed red's tint, a red hairline with a 2px red top rule, red text. The
   week's exception, above the guidance.
 
@@ -665,8 +685,9 @@ and opacity only, under two seconds, still under reduced motion, print and scree
 - **Do** draw links, buttons and focus rings in the ink, with links underlined.
 - **Do** set the guidance, condition word, area names, score figures, headings and wordmark in
   Bricolage Grotesque, and everything that explains in Source Sans 3.
-- **Do** lift the outermost sheet with `--elev-card` and a button with `--elev-control`, and
-  separate lists with a 2px ink rule over hairline rows.
+- **Do** lift a sheet with `--elev-card` and a button with `--elev-control`, keep tiles flat,
+  set a note inside a sheet as `.weather-inset`, and separate lists with a 2px ink rule over
+  hairline rows.
 - **Do** read a sky from its tokens (`--regime-sky-*`) and give anything on it the sky's ink.
 - **Do** give every condition a pattern as well as a fill wherever it fills an area, so the
   drawing survives greyscale and colour-vision deficiency.
@@ -678,6 +699,8 @@ and opacity only, under two seconds, still under reduced motion, print and scree
 ### Don't:
 
 - **Don't** put a card inside a card, or a shadow on anything nested in a lifted sheet.
+- **Don't** hand-roll a bordered well (`rounded-lg border … bg-nested`) inside a sheet, or cap a
+  sheet with a rule that does not mean a list, a condition or a caveat.
 - **Don't** draw a zero-offset shadow or a glow.
 - **Don't** use a condition's colour for a control or a section label, or wash a page in it
   outside the homepage's sky.

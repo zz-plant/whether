@@ -53,13 +53,15 @@
    stay with each use; a band across a page and a note inside a card are not one
    size. A leaf, never a container (tests/surfaceDepthLadder.test.ts). */
 .weather-caveat-band {
-  border: 1px solid var(--color-caveat-border);
   /* A ruled top edge since 2026-11-10; it was a 4px left stripe, the callout
-     every generated page wears. The diamond on the first line is still the mark. */
-  border-top-width: 2px;
-  border-top-color: var(--color-caveat-fg);
+     every generated page wears. The diamond on the first line is still the mark.
+     Since 2026-12-08 the rule and a quiet tint are all of it: the muted hairline
+     round the other three sides made it a box inside its sheet, and on the light
+     theme (raised = panel = white) that hairline was the only thing drawing it. */
+  border: 0 solid transparent;
+  border-top: 2px solid var(--color-caveat-fg);
   border-radius: var(--radius-sm);
-  background-color: var(--color-caveat-bg);
+  background-color: var(--bg-nested-light);
   color: var(--color-caveat-fg);
 }
 

@@ -169,7 +169,7 @@ export function GuidedTranslationPanels({
                 {selectedStakeholder.stageSpecificContent.map((entry) => {
                   const stage = findStageGuide(entry.stageSlug);
                   return (
-                    <li key={entry.stageSlug} className="rounded-md border border-[color:var(--border-default)] bg-[color:var(--bg-nested)] px-3 py-3">
+                    <li key={entry.stageSlug} className="weather-inset">
                       <p className="font-semibold text-slate-100">{stage?.title}</p>
                       <p className="mt-1">{entry.guidance}</p>
                       <Link
@@ -223,7 +223,7 @@ export function GuidedTranslationPanels({
             <p className="type-eyebrow">How each team should read this stage</p>
             <ul className="space-y-3 text-sm text-slate-200">
               {relatedStakeholderGuides.map((guide) => (
-                <li key={guide.slug} className="rounded-md border border-[color:var(--border-default)] bg-[color:var(--bg-nested)] px-3 py-3">
+                <li key={guide.slug} className="weather-inset">
                   <p className="font-semibold text-slate-100">{guide.title}</p>
                   <p className="mt-1">{guide.guidance}</p>
                   <Link

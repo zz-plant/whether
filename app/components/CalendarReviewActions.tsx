@@ -91,7 +91,7 @@ export function CalendarReviewActions({
   }
 
   return (
-    <div className="rounded-lg border border-[color:var(--border-subtle)] bg-[color:var(--bg-nested)] p-3 space-y-2 text-fluid-sm text-slate-300">
+    <div className="weather-inset space-y-2 text-fluid-sm text-slate-300">
       <p className="type-eyebrow text-slate-400">Calendar actions</p>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 [--weather-hit-up:8px]">
         <a href={oneTimeUrl} target="_blank" rel="noreferrer" className={linkClass}>

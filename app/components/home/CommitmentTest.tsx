@@ -141,7 +141,7 @@ export function CommitmentTest({
       {impact ? (
         <div aria-live="polite" className="space-y-2 text-fluid-sm">
           {typeof impact.runwayBefore === "number" && typeof impact.runwayAfter === "number" ? (
-            <div className="space-y-1.5 rounded-lg border border-[color:var(--border-subtle)] bg-[color:var(--bg-nested)] p-2.5">
+            <div className="weather-inset space-y-1.5">
               <div className="flex items-center justify-between text-fluid-nano text-slate-300">
                 <span className="font-medium text-slate-400">Runway projection</span>
                 <span className="tabular-nums font-semibold">

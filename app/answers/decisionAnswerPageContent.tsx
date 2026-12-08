@@ -295,7 +295,7 @@ export async function DecisionAnswerPageContent({
               </li>
             ))}
           </ul>
-          <div className="mt-3 rounded-lg border border-[color:var(--border-subtle)] bg-[color:var(--bg-nested)] p-3 text-xs text-slate-300">
+          <div className="weather-inset mt-3 text-xs text-slate-300">
             <span className="font-medium text-slate-100">Your company:</span> Set your stage and runway to fit this rule and its pause line to your cash, in the <ActionLink href="/" variant="inline">Weekly Brief →</ActionLink>
           </div>
         </SecondaryPageSection>
@@ -313,7 +313,7 @@ export async function DecisionAnswerPageContent({
           {leadTransmission ? (
             <div
               data-transmission-note
-              className="mt-3 space-y-2 rounded-lg border border-[color:var(--border-subtle)] bg-[color:var(--bg-nested)] p-3 text-xs"
+              className="weather-inset mt-3 space-y-2 text-xs"
             >
               {leadTransmission.startupMath ? (
                 <p className="leading-snug text-slate-200">
