@@ -22,6 +22,14 @@ const BaseRateVelocityWindowSchema = z.object({
   latestValue: z.number(),
 });
 
+const RegimeKeySchema = z.enum(["SCARCITY", "DEFENSIVE", "VOLATILE", "EXPANSION"]);
+const RegimeMachineSnapshotSchema = z.object({
+  committedState: RegimeKeySchema,
+  pendingState: RegimeKeySchema.nullable(),
+  pendingCount: z.number(),
+  lastSignals: z.object({ tightness: z.number(), riskAppetite: z.number() }).optional(),
+});
+
 const TimeMachineSnapshotSchema = TreasuryDataSchema.extend({
   year: z.number(),
   month: z.number(),
@@ -48,6 +56,12 @@ const TimeMachineSnapshotSchema = TreasuryDataSchema.extend({
    *  does. Absent for caches written before the field existed. */
   chicagoFci: z.number().nullable().optional(),
   chicagoFciHistory: z.array(SeriesHistoryPointSchema).nullable().optional(),
+  /** The machine state the weekly record had reached before this month-end. The
+   *  walk starts the month from it, so the month-end record carries the label the
+   *  weekly record does instead of confirming changes on its own, a month or more
+   *  later. Absent before 2012 and for caches written before the field existed,
+   *  where the walk threads the month-ends alone. */
+  weeklyMachineState: RegimeMachineSnapshotSchema.nullable().optional(),
 });
 
 type TimeMachineSnapshot = z.infer<typeof TimeMachineSnapshotSchema>;
@@ -346,7 +360,20 @@ const buildThreadedRegimeWalk = (overrides?: Partial<RegimeThresholds>): TimeMac
     return memoized;
   }
 
-  const replay = replayRegimeWalk(buildTimeMachineReplaySteps(), overrides);
+  // The published walk starts each month-end from the weekly record's state. A
+  // what-if walk (overrides) threads the month-ends alone: the stored states came
+  // from the published thresholds and would carry them into the counterfactual.
+  const steps = buildTimeMachineReplaySteps();
+  const replay = replayRegimeWalk(
+    overrides
+      ? steps
+      : steps.map((step) =>
+          step.snapshot.weeklyMachineState === undefined || step.snapshot.weeklyMachineState === null
+            ? step
+            : { ...step, seedMachineState: step.snapshot.weeklyMachineState },
+        ),
+    overrides,
+  );
 
   const assessments = new Map<string, RegimeAssessment>();
   const walk: TimeMachineRegimeEntry[] = replay.map(({ step: { snapshot }, assessment }) => {

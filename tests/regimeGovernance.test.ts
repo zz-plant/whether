@@ -408,12 +408,14 @@ describe("governed replay parity", () => {
     // Late Nov and late Dec 2020 the daily VIX averaged 22-23, inside the
     // late-unwind band, so the veto caps risk appetite at 55. A month-end-only
     // mean read those months at 50/VOLATILE; a holiday read as 0 lifted the cap
-    // and published 66/68 EXPANSION. Either defect moves these numbers.
+    // and published 66/68 EXPANSION. Either defect moves these numbers. December
+    // carries the weekly record's Sunny, confirmed in its first week (2026-12-08:
+    // month-ends start from the weekly record's state); November is still Stormy.
     const november = byMonth.get("2020-11");
     const december = byMonth.get("2020-12");
     assert.equal(november?.riskAppetite, 55);
     assert.equal(december?.riskAppetite, 55);
     assert.equal(november?.regime, "VOLATILE");
-    assert.equal(december?.regime, "VOLATILE");
+    assert.equal(december?.regime, "EXPANSION");
   });
 });

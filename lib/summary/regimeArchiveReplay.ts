@@ -14,6 +14,7 @@ import { resolveSummaryConfidence } from "./summaryFormatting";
 import { resolveHistoricalDate } from "../timeMachine/timeMachine";
 import { getIsoWeekInfo } from "../isoWeek";
 import type { TreasuryData } from "../types";
+import type { RegimeMachineSnapshot } from "../regimeStateMachine";
 import {
   findFirstDailyCrossing,
   replayArchivePeriods,
@@ -114,16 +115,8 @@ const buildWeekDescriptors = (
   return weeks.filter((week) => week.year >= startYear && week.year <= endYear);
 };
 
-/**
- * Every Friday-ending week from 1990 to the last completed one. The walk
- * threads every week of the range even when `scope.historyWeeks` limits the write,
- * so a merge lands with the confirmations a full replay would have produced.
- */
-export const buildWeeklyArchive = ({ datasets, vixDataset, chicagoFciDataset, now, scope = {} }: ArchiveInputs): {
-  entries: WeeklySummaryArchiveEntry[];
-  mode: ArchiveMode;
-} => {
-  const fetchedAt = now.toISOString();
+/** The Friday-ending weeks a run covers, from 1990 (or the scope's start) to the last completed one. */
+const resolveWeeks = ({ datasets, now, scope = {} }: Pick<ArchiveInputs, "datasets" | "now" | "scope">) => {
   const effectiveEndTime = resolveEffectiveEndTime(datasets);
   const effectiveEndDate = new Date(effectiveEndTime);
   const effectiveEndYear = effectiveEndDate.getUTCFullYear();
@@ -140,7 +133,20 @@ export const buildWeeklyArchive = ({ datasets, vixDataset, chicagoFciDataset, no
     endYear === effectiveEndYear
       ? latestCompletedWeekEnd
       : new Date(Date.UTC(endYear, 11, 31));
-  const weeks = buildWeekDescriptors(startYear, endYear, endDateOverride);
+  return { weeks: buildWeekDescriptors(startYear, endYear, endDateOverride), isPartial };
+};
+
+/**
+ * Every Friday-ending week from 1990 to the last completed one. The walk
+ * threads every week of the range even when `scope.historyWeeks` limits the write,
+ * so a merge lands with the confirmations a full replay would have produced.
+ */
+export const buildWeeklyArchive = ({ datasets, vixDataset, chicagoFciDataset, now, scope = {} }: ArchiveInputs): {
+  entries: WeeklySummaryArchiveEntry[];
+  mode: ArchiveMode;
+} => {
+  const fetchedAt = now.toISOString();
+  const { weeks, isPartial } = resolveWeeks({ datasets, now, scope });
   const historyWeeksLimit = scope.historyWeeks ?? null;
   const scopedWeeks =
     historyWeeksLimit === null ? weeks : weeks.slice(Math.max(0, weeks.length - historyWeeksLimit));
@@ -170,6 +176,62 @@ export const buildWeeklyArchive = ({ datasets, vixDataset, chicagoFciDataset, no
   };
 };
 
+/**
+ * The first month-end that starts from the weekly record's state: the start of the scored
+ * record (Jan 31, 2012). Before it the weekly readings rest on thinner inputs and never show
+ * 2008-2011 as Stormy, so starting those month-ends from them would erase the crisis spells the
+ * month-end walk has always shown. Those month-ends sit outside the scored record and keep it.
+ */
+const WEEKLY_LABEL_FROM = "2012-01-01";
+
+/**
+ * The machine state the weekly record had reached before a date: the full weekly
+ * walk from 1990, read at the last week whose reading is dated earlier.
+ *
+ * The month-end record used to thread its own walk through month-ends only, so a
+ * change of conditions needed two month-end readings to confirm where the weekly
+ * record needed two weeks. The two records then disagreed for a month or more
+ * after a change (Aug 2022: Freezing in the weekly record from Aug 5, still Stormy
+ * at the month-end; Nov 2026: Freezing in every brief, Cloudy at the month-end).
+ * Each month-end now starts from this state, so the two carry one label. Strictly
+ * earlier, so a month-end that falls on a Friday is not read twice; and without the
+ * change the weekly record may be waiting to confirm, so the month-end's own reading
+ * does not confirm it a few days ahead of the weekly record's next one (Feb 28, 2022).
+ *
+ * From `WEEKLY_LABEL_FROM` only: earlier month-ends keep their own walk (see there).
+ */
+const buildWeeklyMachineStates = ({
+  datasets,
+  vixDataset,
+  chicagoFciDataset,
+  now,
+}: ArchiveInputs): ((recordDate: string) => RegimeMachineSnapshot | null | undefined) => {
+  const { weeks } = resolveWeeks({ datasets, now });
+  const readings = replayArchivePeriods({
+    periods: weeks,
+    datasets,
+    vixDataset,
+    chicagoFciDataset,
+    fetchedAt: now.toISOString(),
+    coverage: "week-lag",
+  });
+  const states: { recordDate: string; state: RegimeMachineSnapshot | null }[] = [];
+  let state: RegimeMachineSnapshot | null = null;
+  for (const { treasury, assessment } of readings) {
+    state = assessment.regimeTransition?.snapshot ?? state;
+    states.push({ recordDate: treasury.record_date, state: state && { ...state, pendingState: null, pendingCount: 0 } });
+  }
+  return (recordDate) => {
+    if (recordDate < WEEKLY_LABEL_FROM) return undefined;
+    let found: RegimeMachineSnapshot | null | undefined;
+    for (const entry of states) {
+      if (entry.recordDate >= recordDate) break;
+      found = entry.state;
+    }
+    return found;
+  };
+};
+
 // ── Monthly ──
 
 const MONTHLY_START_YEAR = 1990;
@@ -194,6 +256,9 @@ export type TimeMachineCacheEntry = TreasuryData & {
    *  the 60 days before, so a replay can rebuild the series from the entries alone. */
   chicagoFci?: number | null;
   chicagoFciHistory?: { date: string; value: number | null }[] | null;
+  /** The machine state the weekly record had reached before the entry's date
+   *  (`buildWeeklyMachineStates`), which the runtime walk starts the month from. */
+  weeklyMachineState?: RegimeMachineSnapshot | null;
 };
 
 const isSameMonthAndYear = (value: string, asOf: string) => {
@@ -251,6 +316,11 @@ export const buildMonthlyArchive = ({ datasets, vixDataset, chicagoFciDataset, n
     }
   }
 
+  const weeklyMachineState = buildWeeklyMachineStates({ datasets, vixDataset, chicagoFciDataset, now });
+  const recordDateSeeds = (recordDate: string) => {
+    const seed = weeklyMachineState(recordDate);
+    return seed === undefined ? {} : { weeklyMachineState: seed };
+  };
   const allReadings = replayArchivePeriods({
     periods,
     datasets,
@@ -258,6 +328,7 @@ export const buildMonthlyArchive = ({ datasets, vixDataset, chicagoFciDataset, n
     chicagoFciDataset,
     fetchedAt,
     coverage: "period-end",
+    seedMachineState: weeklyMachineState,
     checkRecordDate: ({ year, month, asOf }, recordDate) =>
       isSameMonthAndYear(recordDate, asOf)
         ? null
@@ -312,6 +383,7 @@ export const buildMonthlyArchive = ({ datasets, vixDataset, chicagoFciDataset, n
       ),
       chicagoFci: chicagoFciReading?.value ?? null,
       chicagoFciHistory: chicagoFciReading?.history ?? null,
+      ...(recordDateSeeds(treasury.record_date)),
       ...treasury,
     })),
     flipDates,

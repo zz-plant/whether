@@ -16,10 +16,11 @@
   {"month":"2011-08","monthEndDate":"2011-08-31","firstCrossingDate":"2011-08-10","from":"EXPANSION","to":"VOLATILE","tightnessAtCrossing":0,"riskAppetiteAtCrossing":50},
   {"month":"2012-01","monthEndDate":"2012-01-31","firstCrossingDate":"2012-01-03","from":"VOLATILE","to":"EXPANSION","tightnessAtCrossing":0,"riskAppetiteAtCrossing":55},
   {"month":"2018-12","monthEndDate":"2018-12-31","firstCrossingDate":"2018-12-03","from":"EXPANSION","to":"VOLATILE","tightnessAtCrossing":0,"riskAppetiteAtCrossing":46},
-  {"month":"2021-03","monthEndDate":"2021-03-31","firstCrossingDate":"2021-03-01","from":"VOLATILE","to":"EXPANSION","tightnessAtCrossing":0,"riskAppetiteAtCrossing":55},
+  {"month":"2020-12","monthEndDate":"2020-12-31","firstCrossingDate":"2020-12-04","from":"VOLATILE","to":"EXPANSION","tightnessAtCrossing":0,"riskAppetiteAtCrossing":71},
   {"month":"2022-03","monthEndDate":"2022-03-31","firstCrossingDate":"2022-03-01","from":"EXPANSION","to":"VOLATILE","tightnessAtCrossing":0,"riskAppetiteAtCrossing":36},
-  {"month":"2022-09","monthEndDate":"2022-09-30","firstCrossingDate":"2022-09-01","from":"VOLATILE","to":"SCARCITY","tightnessAtCrossing":73,"riskAppetiteAtCrossing":22},
+  {"month":"2022-08","monthEndDate":"2022-08-31","firstCrossingDate":"2022-08-05","from":"VOLATILE","to":"SCARCITY","tightnessAtCrossing":81,"riskAppetiteAtCrossing":22},
   {"month":"2025-05","monthEndDate":"2025-05-30","firstCrossingDate":"2025-05-01","from":"SCARCITY","to":"DEFENSIVE","tightnessAtCrossing":90,"riskAppetiteAtCrossing":55},
   {"month":"2025-12","monthEndDate":"2025-12-31","firstCrossingDate":"2025-12-03","from":"DEFENSIVE","to":"EXPANSION","tightnessAtCrossing":59,"riskAppetiteAtCrossing":63},
-  {"month":"2026-09","monthEndDate":"2026-09-30","firstCrossingDate":"2026-09-10","from":"EXPANSION","to":"DEFENSIVE","tightnessAtCrossing":74,"riskAppetiteAtCrossing":56}
+  {"month":"2026-09","monthEndDate":"2026-09-30","firstCrossingDate":"2026-09-10","from":"EXPANSION","to":"DEFENSIVE","tightnessAtCrossing":74,"riskAppetiteAtCrossing":56},
+  {"month":"2026-11","monthEndDate":"2026-11-30","firstCrossingDate":"2026-11-06","from":"DEFENSIVE","to":"SCARCITY","tightnessAtCrossing":90,"riskAppetiteAtCrossing":46}
 ]

@@ -33,6 +33,15 @@ export const CacheEntrySchema = z.object({
     .optional(),
   chicagoFci: z.number().nullable().optional(),
   chicagoFciHistory: z.array(HistoryPointSchema).nullable().optional(),
+  weeklyMachineState: z
+    .object({
+      committedState: z.enum(["SCARCITY", "DEFENSIVE", "VOLATILE", "EXPANSION"]),
+      pendingState: z.enum(["SCARCITY", "DEFENSIVE", "VOLATILE", "EXPANSION"]).nullable(),
+      pendingCount: z.number(),
+      lastSignals: z.object({ tightness: z.number(), riskAppetite: z.number() }).optional(),
+    })
+    .nullable()
+    .optional(),
   source: z.string(),
   record_date: z.string(),
   fetched_at: z.string(),

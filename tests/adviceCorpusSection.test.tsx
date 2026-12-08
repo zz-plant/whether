@@ -29,7 +29,7 @@ describe("the advice corpus section", () => {
     assert.equal(drawings.length, 2);
     for (const drawing of drawings) assert.equal((drawing.match(/data-change="/g) ?? []).length, 8);
     assert.match(html, /<svg viewBox="0 0 360 [^"]+" class="block h-auto w-full sm:hidden"/, "the phone drawing is 360 units wide");
-    for (const change of ["Dec 2018, Sunny to Stormy", "Sep 2022, Stormy to Freezing", "Sep 2026, Sunny to Cloudy"]) assert.ok(html.includes(change), change);
+    for (const change of ["Dec 2018, Sunny to Stormy", "Aug 2022, Stormy to Freezing", "Sep 2026, Sunny to Cloudy"]) assert.ok(html.includes(change), change);
   });
 
   it("states the measured result and links to the pre-registration and the results", () => {
