@@ -112,6 +112,16 @@ export function SpellLengthPlot({ plot }: { plot: SpellLengthPlotModel }) {
                               : "block size-2.5 rounded-full bg-[var(--regime-ink)] group-hover:scale-125"
                           }
                         />
+                        {/* Each mark names its first year beside it (2026-12-08): the marks
+                            are links to that month, and a dot with a name only for a screen
+                            reader gave a sighted reader no reason to press it. */}
+                        <span
+                          aria-hidden="true"
+                          data-spell-plot-year
+                          className="pointer-events-none absolute left-full top-1/2 -translate-y-1/2 whitespace-nowrap text-[10px] leading-none tabular-nums text-slate-400 underline decoration-dotted underline-offset-2 group-hover:text-[var(--app-text)]"
+                        >
+                          {stretch.start.year}
+                        </span>
                       </a>
                     );
                   })}
@@ -136,6 +146,7 @@ export function SpellLengthPlot({ plot }: { plot: SpellLengthPlotModel }) {
       </MarkReadout>
       <figcaption className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-400">
         <span>Months each stretch lasted, <DatedText text={plot.range} /></span>
+        <span data-spell-plot-hint>Each year opens the month that stretch began.</span>
         <span className="inline-flex items-center gap-1.5">
           <span aria-hidden="true" className="inline-block size-2.5 rounded-full bg-current" />ended
         </span>

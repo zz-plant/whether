@@ -15,8 +15,11 @@ import { CLOSE_CONTROL_CLASS } from "./closeControl";
  * closed definition is not part of the page a reader scrolls and two uses of a term
  * open the same card.
  */
-const DEFINED_TERMS = ["tightness", "risk-appetite", "confidence"] as const;
-type DefinedTermKey = (typeof DEFINED_TERMS)[number];
+/* The two market inputs the brief names by plain names joined the coined terms on
+   2026-12-08: "Short-term borrowing rate" and "Recession warning gauge" said what the
+   number is for and not what it is, and a reader had nowhere to tap to find out. */
+const DEFINED_TERMS = ["tightness", "risk-appetite", "confidence", "base-rate", "curve-slope"] as const;
+export type DefinedTermKey = (typeof DEFINED_TERMS)[number];
 
 const popoverId = (value: DefinedTermKey) => `term-${value}`;
 

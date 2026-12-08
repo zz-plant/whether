@@ -14,6 +14,8 @@ pause threshold, and the reversal condition.
 
 The homepage's visible area rows retain every required restart condition. `buildHomeAreaRows` carries the complete canonical restart text separately from the one-line distance slots used for measurement (`tests/intuitiveReading.test.tsx`). A pause may show one sufficient trigger because its numeric conditions combine with `or`.
 
+The homepage's first screen is the call, what is on hold and when it restarts (2026-12-08). One "Before you act" line under the call carries its caveats (`describeHeroConfidence`, `tests/heroConfidence.test.ts`): sources not current, inputs the scores leave out and the areas counting them would add (areas already on hold are not repeated), and a rates-only comparison. The explanatory sections fold every week under one "Why" (`QuietWeekFold`); a quiet week keeps its "Nothing is close to changing" line. The Monday email field under the call is the page's one email call to action ("Get Monday's call"); the held-area rows, the rules chart and the alert section point to it, and alerts only, Slack and Teams are its options line. On the score figures both rules read worse on the left, with the ends labelled and the gap between an area's pause and restart lines shaded.
+
 | Surface | Canonical code | Tests | Log |
 | --- | --- | --- | --- |
 | Weekly brief / homepage | `app/page.tsx`, `app/components/DecisionHero.tsx`, `lib/report/homeBriefModel.ts`, `lib/report/decisionKnobs.ts` | `tests/homeBriefModel.test.ts`, `tests/homeRouteDecisionTransmissionContract.test.tsx` | [01](decisions/feature-log/01-product-surfaces.md) |

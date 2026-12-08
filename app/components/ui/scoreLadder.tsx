@@ -605,6 +605,9 @@ export function ScoreLadder({
     const resume = lines.find((line) => line.kind === "resume");
     const change = lines.find((line) => line.kind === "callChange");
     const pauseZone = zones.find((zone) => zone.kind === "pause");
+    const holdGap = pause && resume && pause.value !== resume.value
+      ? { left: roundPercent(Math.min(at(pause.value), at(resume.value))), width: roundPercent(Math.abs(at(pause.value) - at(resume.value))) }
+      : null;
     const standing = knownStanding ?? describeFigureStanding(value, lines);
     /* A line's name reads away from the other line, so the two never meet. */
     const pauseReadsLeft = pause && resume ? at(pause.value) <= at(resume.value) : true;
@@ -642,8 +645,14 @@ export function ScoreLadder({
                  figure in half a phone's width it wrapped the label to three lines.
                  Beside the full figure it takes its own line: run on, it split
                  "(higher is / worse)" or "Funding / pressure" in the rail. */
-              <span className={figure === "compact" ? "sr-only" : "block font-normal text-slate-400"} data-ladder-direction={worse}>
-                {worse === "higher" ? "(higher is worse)" : "(higher is better)"}
+              /* Visible in the compact pair too (2026-12-08): the two scores run opposite
+                 ways, and a phone reader who could not see which way each ran read a
+                 high risk appetite as bad. The short form fits half a phone on its own
+                 line under the name. */
+              <span className="block font-normal text-slate-400" data-ladder-direction={worse}>
+                {figure === "compact"
+                  ? worse === "higher" ? "higher is worse" : "higher is better"
+                  : worse === "higher" ? "(higher is worse)" : "(higher is better)"}
               </span>
             ) : null}
           </span>
@@ -660,7 +669,7 @@ export function ScoreLadder({
           </span>
         </figcaption>
         {figure === "compact" ? null : (
-          <div className={`relative h-10 ${distribution ? "mt-6" : "mt-3"}`} aria-hidden="true" data-ladder-rule>
+          <div className={`relative h-10 ${distribution ? "mt-9" : "mt-7"} ${worse ? "mb-4" : ""}`} aria-hidden="true" data-ladder-rule>
             {distribution ? (
               /* The record behind the line: each band's month-ends as a faint bar standing on
                  the pause range's top edge, so the range does not cover it. Heights are in
@@ -698,6 +707,26 @@ export function ScoreLadder({
                 />
               ))}
             </span>
+            {/* Worse to the left on both rules: the higher-is-worse score is drawn
+                right-to-left, so the two figures read the same way (2026-12-08). The
+                ends say so, so a reader need not work out which way each score runs. */}
+            {worse ? (
+              <>
+                <span className="absolute left-0 top-[42px] text-[11px] leading-none text-slate-400" data-ladder-end="worse">worse</span>
+                <span className="absolute right-0 top-[42px] text-[11px] leading-none text-slate-400" data-ladder-end="better">better</span>
+              </>
+            ) : null}
+            {holdGap ? (
+              /* The gap between an area's pause and restart lines, shaded: inside it an
+                 area already on hold stays on hold, so the two ticks read as one span
+                 with the reading somewhere on it, not as two thresholds (2026-12-08). */
+              <span
+                data-ladder-zone="hold"
+                title="Between these lines, an area already on hold stays on hold"
+                className="absolute top-[6px] h-2 bg-[repeating-linear-gradient(135deg,var(--line-crossed)_0_2px,transparent_2px_6px)] opacity-70"
+                style={{ left: `${holdGap.left}%`, width: `${holdGap.width}%` }}
+              />
+            ) : null}
             {pauseZone ? (
               <span
                 data-ladder-zone="pause"
@@ -718,6 +747,15 @@ export function ScoreLadder({
               className="absolute top-0.5 h-[18px] w-[18px] -translate-x-1/2 rounded-full border-[3px] border-[color:var(--app-text)] bg-[var(--bg-body)]"
               style={{ left: `${at(value)}%` }}
             />
+            {/* The reading named where it sits, so the rule reads as one bar with a
+                "you are here" on it. */}
+            <span
+              data-ladder-you-are-here
+              className="absolute top-[-24px] -translate-x-1/2 whitespace-nowrap text-[11px] font-semibold leading-none text-[var(--app-text)]"
+              style={{ left: `${Math.min(92, Math.max(8, at(value)))}%` }}
+            >
+              now {formatPoints(value)}
+            </span>
             {pause ? named(pause, pauseReadsLeft, `pause ${formatPoints(pause.value)}`, "text-line-crossed-fg") : null}
             {resume ? named(resume, !pauseReadsLeft, `restart ${formatPoints(resume.value)}`, "text-slate-300") : null}
             {!pause && !resume && change ? named(change, at(change.value) > 50, `change line ${formatPoints(change.value)}`, "text-slate-300") : null}

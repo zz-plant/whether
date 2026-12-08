@@ -170,7 +170,7 @@ export function SubscribeForm({
             disabled={status === "loading"}
             className="weather-button-primary min-h-11 grow px-4 py-2 text-fluid-sm font-semibold disabled:opacity-50 weather-focus-ring weather-press-scale"
           >
-            {status === "loading" ? "Subscribing…" : "Email me Mondays"}
+            {status === "loading" ? "Subscribing…" : "Get Monday’s call"}
           </button>
         </div>
         {message ? (
@@ -180,10 +180,12 @@ export function SubscribeForm({
         ) : null}
         {moreHref ? (
           <p className="text-fluid-nano text-[var(--app-text-secondary)]">
-            One email a week, one more the day conditions change. Unsubscribe in one click.{" "}
+            One email a week, one more the day an area pauses or restarts. Unsubscribe in one click.{" "}
+            Or get{" "}
             <a href={moreHref} className="underline decoration-[color:var(--border-strong)] underline-offset-4 hover:text-[var(--app-text)]">
-              Alerts only, Slack or Teams
+              alerts only, Slack or Teams
             </a>
+            .
           </p>
         ) : null}
       </form>

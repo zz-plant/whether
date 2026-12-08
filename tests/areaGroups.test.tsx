@@ -181,11 +181,12 @@ describe("AreaGroups", () => {
     assert.equal((html.match(/No restart until funding pressure falls below 66/g) ?? []).length, 1, "the shared condition, once");
   });
 
-  it("offers the restart email on a held group only, live briefs only", () => {
+  it("points a held group to the page's one email, live briefs only", () => {
     const live = renderToStaticMarkup(<AreaGroups groups={buildAreaGroups(ROWS, SCORES)} alerts />);
-    assert.equal((live.match(/Email me when/g) ?? []).length, 1);
-    assert.match(live, /href="\/operate\?watch=hiring,capital-raising,burn-discipline,expansion-bets#ops-plan-lines"[^>]*>Email me when they restart →/);
-    assert.doesNotMatch(html, /Email me when/);
+    assert.equal((live.match(/Monday’s call emails you the day they restart/g) ?? []).length, 1);
+    assert.match(live, /href="#email-monday"[^>]*>Get Monday’s call</);
+    assert.match(live, /href="\/operate\?watch=hiring,capital-raising,burn-discipline,expansion-bets#ops-plan-lines"[^>]*>Only this alert</);
+    assert.doesNotMatch(html, /Monday’s call emails you/);
   });
 
   it("makes each name the control that opens its detail, under its own rule", () => {

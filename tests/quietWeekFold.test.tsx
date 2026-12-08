@@ -12,17 +12,18 @@ import { QuietWeekFold } from "../app/components/home/QuietWeekFold";
 describe("a quiet week folds the explanation", () => {
   const sections = <section id="what-changed"><h2>What changed since Sep 30</h2></section>;
 
-  it("prints the sections open on any week that is not quiet", () => {
+  it("folds the sections under one \"Why\" on a week that is not quiet too (2026-12-08)", () => {
     const html = renderToStaticMarkup(<QuietWeekFold quiet={false} regimeLabel="Sunny">{sections}</QuietWeekFold>);
-    assert.doesNotMatch(html, /<details/);
-    assert.doesNotMatch(html, /data-quiet-week/);
-    assert.match(html, /id="what-changed"/);
+    assert.match(html, /<details[^>]*data-quiet-week-fold[^>]*>\s*<summary[^>]*>Why Sunny\? What changed, why, and what would change the call<\/summary>/);
+    assert.doesNotMatch(html, /data-quiet-week=/);
+    assert.doesNotMatch(html, /Nothing is close to changing/);
+    assert.ok(html.indexOf('id="what-changed"') > html.indexOf("<details"), "the sections are inside the fold, still server-rendered");
   });
 
   it("folds them under the full reading, with the alert's promise above, on a quiet week", () => {
     const html = renderToStaticMarkup(<QuietWeekFold quiet regimeLabel="Sunny">{sections}</QuietWeekFold>);
     assert.match(html, /Nothing is close to changing this week\./);
-    assert.match(html, /href="#subscribe"[^>]*>Get an email the day an area pauses or restarts</);
+    assert.match(html, /href="#email-monday"[^>]*>Monday’s call emails you the day an area pauses or restarts</);
     assert.match(html, /skip the Mondays when nothing moves\./);
     assert.match(html, /<details[^>]*data-quiet-week-fold[^>]*>\s*<summary[^>]*>The full reading: what changed, why conditions are Sunny and what would change them<\/summary>/);
     assert.ok(html.indexOf('id="what-changed"') > html.indexOf("<details"), "the sections are inside the fold, still server-rendered");

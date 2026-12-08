@@ -156,9 +156,9 @@ describe("the conditions chart's rule layer on the brief", () => {
     assert.doesNotMatch(html, /data-restart-email/);
   });
 
-  it("offers the restart email under the key for an area on hold", () => {
+  it("points an area on hold to the page's one email, which says when it restarts", () => {
     const html = section({ ...model, initialArea: "capital-raising", initialReading: null });
-    assert.match(html, /<a[^>]*href="\/operate\?watch=capital-raising#ops-plan-lines"[^>]*>Email me when Fundraising restarts →<\/a>/);
+    assert.match(html, /<a[^>]*href="#email-monday"[^>]*>Monday’s call emails you when Fundraising restarts<\/a>/);
   });
 
   it("plots a chosen reading as the dot, this week's hollow, and answers first under the chart", () => {

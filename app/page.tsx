@@ -28,7 +28,7 @@ import { comparisonBasis } from "../lib/report/comparisonBasis";
 import { buildFlipProximity } from "../lib/report/flipProximity";
 import { describeMarketMoveScale, describeScoreMoveRanges } from "../lib/report/marketMoveScale";
 import { describeGuidanceChange, describeMovementCause } from "../lib/report/decisionMovement";
-import { anyPauseLineMet } from "../lib/report/reportEvidence";
+import { WEEKLY_DIRECTION_LABEL, anyPauseLineMet } from "../lib/report/reportEvidence";
 import { operatorStageForVariantMode, operatorStageLabel } from "../lib/report/operatorStage";
 import { guardrailMatchesRule, ruleMetricLabel } from "../lib/report/boundedDecisionRules";
 import { getMonthlyRegimeHistory, primeMonthlyRegimeHistoryForRead } from "../lib/summary/monthlyRegimeHistory";
@@ -74,6 +74,7 @@ import {
 import { buildHomePageQuestions } from "./homePageQuestions";
 import { withHomeQuestions } from "../lib/report/home/structuredData";
 import { buildWeekMove } from "../lib/report/home/weekMove";
+import { describeHeroConfidence } from "../lib/report/home/heroConfidence";
 import { INPUT_TRAIL_PARAM, buildInputTrails, parseInputTrailSpan } from "../lib/report/home/inputTrail";
 import { DEFAULT_RUNWAY_BAND, runwayBandLabel, runwayBandSublabel } from "../lib/report/operatorRunway";
 import { COMPARE_PARAM, findCallChangeComparisons, parseCompareMonth } from "../lib/report/lastTimeCallChanged";
@@ -421,8 +422,8 @@ async function PageContent({
      earlier reading ("Risk appetite fell through 54."), or that none was.
      Nothing on a week with no comparison, which the stamp line already says. */
   const whyLine = decisionMovement ? describeMovementCause(decisionMovement) : undefined;
-  /* A week nothing moved says so once, on the stamp line, in place of "Holding this week". */
-  const unmovedLine = decisionMovement?.moved.length === 0 && cardCall.directionLabel === "Holding this week" ? whyLine?.replace(/\.$/, "") : undefined;
+  /* A week nothing moved says so once, on the stamp line, in place of "No change this week". */
+  const unmovedLine = decisionMovement?.moved.length === 0 && cardCall.directionLabel === WEEKLY_DIRECTION_LABEL.holding ? whyLine?.replace(/\.$/, "") : undefined;
   /* Whose lines these are: the stage and runway the reader chose, or the
      defaults, said once, at the head of the areas. */
   const calibrationChosen = Boolean(data.operatorContext.companyStage || data.operatorContext.companyRunway);
@@ -619,12 +620,24 @@ async function PageContent({
   const moveRanges = historicalSelection ? null : describeScoreMoveRanges();
   /* The card sizes the room before a change once; the count of months held at this
      distance is /trust's. */
+  /* The call's caveats, in one line under it (`describeHeroConfidence`, 2026-12-08).
+     A live reading's alone: a saved copy and an archived month carry banners of their own. */
+  const heroConfidence = historicalSelection || savedCopy
+    ? null
+    : describeHeroConfidence({
+        sourcesLive: trustStripProps.sourcesLive,
+        sourcesLabel: trustStripProps.sourcesLabel,
+        leftOut: trustStripProps.basis.warningShort,
+        consequence: trustStripProps.basis.consequence,
+        heldAreas: homeAreaRows.filter((row) => row.pause?.met).map((row) => row.area),
+        comparisonCaveat: comparisonUnavailable ? null : conditionsTrail.caveat,
+      });
   const heroTrust = {
     ...trustStripProps,
     baseRate: null,
     basis: {
       ...trustStripProps.basis,
-      consequenceOnCard: Boolean(countedReading),
+      consequenceOnCard: Boolean(countedReading) || Boolean(heroConfidence),
       ...(publishedNotice ? { note: null, omitReason: true } : {}),
     },
   };
@@ -801,6 +814,7 @@ async function PageContent({
                 trust={historicalSelection ? null : heroTrust}
                 published={publishedNotice}
                 notice={lineStateBand}
+                confidence={heroConfidence}
                 areaStrip={
                   areaStripModel ? (
                     <AreaStrip
@@ -867,8 +881,11 @@ async function PageContent({
                 {/* The Monday email as a field beside the copy actions (2026-11-26; unified
                     into one horizontal action bar sheet 2026-12-01). Alerts only and Slack
                     stay on the full form below. */}
+                {/* The page's one email call to action (2026-12-08): the restart links under
+                    held areas, the alert section and the quiet-week line all point here,
+                    and the other channels are one line under it. */}
                 <div id={HOME_MONDAY_EMAIL_HASH} className="min-w-[min(100%,20rem)] flex-1 max-w-lg" data-print-hide>
-                  <SubscribeForm inline />
+                  <SubscribeForm inline moreHref="/share#subscribe-email" />
                 </div>
               </div>
             </div>

@@ -9,14 +9,18 @@ type ReportData = Awaited<ReturnType<typeof loadHomePageAssembly>>["reportData"]
 
 const CONDITIONS_TRAIL_MONTHS = 6;
 
-/** Raw inputs behind the scores, and the names a reader knows them by. */
-const INPUT_HISTORY_LABELS: Record<string, string> = {
-  CPI_YOY: "Inflation (CPI)",
-  UNEMPLOYMENT_RATE: "Unemployment",
-  HY_CREDIT_SPREAD: "High-yield spread",
-  BBB_CREDIT_SPREAD: "BBB spread",
-  VIX_INDEX: "Volatility (VIX)",
-  CHICAGO_FCI: "Financial conditions",
+/**
+ * Raw inputs behind the scores: a plain name to read, and the market's own name on
+ * hover (2026-12-08). "BBB spread" and "High-yield spread" were the market's names
+ * alone, which a founder reading the brief had to look up.
+ */
+const INPUT_HISTORY_LABELS: Record<string, { label: string; term: string }> = {
+  CPI_YOY: { label: "Inflation", term: "CPI, change over a year" },
+  UNEMPLOYMENT_RATE: { label: "Unemployment", term: "U.S. unemployment rate" },
+  HY_CREDIT_SPREAD: { label: "Risky-company borrowing cost", term: "High-yield credit spread over Treasuries" },
+  BBB_CREDIT_SPREAD: { label: "Solid-company borrowing cost", term: "BBB credit spread over Treasuries" },
+  VIX_INDEX: { label: "Stock market nerves", term: "VIX volatility index" },
+  CHICAGO_FCI: { label: "Financial conditions", term: "Chicago Fed financial conditions index" },
 };
 
 /**
@@ -68,7 +72,8 @@ export function buildHomeHistoryModels({
     .filter((series) => series.id in INPUT_HISTORY_LABELS)
     .map((series) => ({
       key: series.id,
-      label: INPUT_HISTORY_LABELS[series.id],
+      label: INPUT_HISTORY_LABELS[series.id].label,
+      term: INPUT_HISTORY_LABELS[series.id].term,
       points: (series.history ?? [])
         .filter((point): point is { date: string; value: number } =>
           typeof point.value === "number" && Number.isFinite(point.value))

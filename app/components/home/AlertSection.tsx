@@ -19,11 +19,9 @@ export function AlertSection({
   return (
     <HomeSection id={HOME_SECTIONS.alert.id} heading={question.question} lead={question.answer}>
       <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-fluid-sm">
+        {/* The page's one email call to action is under the call; this points to it. */}
         <ActionLink href={`#${HOME_MONDAY_EMAIL_HASH}`} variant="inline">
-          The Monday email includes them
-        </ActionLink>
-        <ActionLink href="/share#subscribe-email" variant="inline">
-          Alerts only, or Slack
+          Get Monday’s call, alerts included
         </ActionLink>
       </p>
     </HomeSection>

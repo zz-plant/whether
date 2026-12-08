@@ -54,11 +54,12 @@ const ACTION_NOW_BY_REGIME: Record<RegimeKey, Record<WeeklyTone, string>> = {
 };
 
 /* What the week's direction reads as beside the regime word on the brief's card,
-   where the call itself prints the action alone. */
-const WEEKLY_DIRECTION_LABEL: Record<WeeklyTone, string> = {
+   where the call itself prints the action alone. "No change this week", not "Holding
+   this week" (2026-12-08): beside areas marked "On hold", "holding" read as a hold. */
+export const WEEKLY_DIRECTION_LABEL: Record<WeeklyTone, string> = {
   tightening: "Tightening this week",
   easing: "Easing this week",
-  holding: "Holding this week",
+  holding: "No change this week",
 };
 
 const DIRECTION_SENTENCE = /^Conditions are (tightening|easing|holding)\.\s+/;

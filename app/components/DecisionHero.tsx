@@ -11,6 +11,7 @@ import { ReplayMoveButton } from "./home/ReplayMoveButton";
 import { LineStateBand } from "./home/LineStateBand";
 import type { LineStateBandModel } from "../../lib/report/home/homeSectionModel";
 import type { WeekMove } from "../../lib/report/home/weekMove";
+import type { HeroConfidence } from "../../lib/report/home/heroConfidence";
 import { DatedText, type KnownDate } from "./ui/datedText";
 
 type Props = {
@@ -65,6 +66,11 @@ type Props = {
    * must leave the decision picker on the first phone screen.
    */
   aside?: ReactNode;
+  /**
+   * The call's caveats in one line under it (`describeHeroConfidence`): how current
+   * the sources are, what the scores leave out and what counting it would add.
+   */
+  confidence?: HeroConfidence | null;
   /** Freshness and confidence, drawn once under the call. Absent on an archived week, which the banner above marks. */
   trust?: Omit<TrustStripProps, "href" | "className"> | null;
   /**
@@ -211,6 +217,7 @@ export function DecisionHero({
   earlier,
   since,
   aside,
+  confidence,
   trust,
   captionDetail,
   question,
@@ -290,6 +297,10 @@ export function DecisionHero({
           ran four facts together ("hard to raise · Tightening this week ·
           Was Cloudy on Sep 30") ahead of the call they lead into. */}
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1.5">
+        {/* The word and what it means, as one unit (2026-12-08): as two flex items a
+            phone set the meaning on a line of its own below the direction, so
+            "Freezing" opened the card with nothing beside it to say what it means. */}
+        <span className="inline-flex min-w-0 flex-wrap items-baseline gap-x-2.5 gap-y-1" data-regime-word>
         <span className="relative inline-flex">
           {/* The earlier conditions' stamp, over this week's until the reading
               crosses the change line (week-move.css). Its word is printed from
@@ -317,11 +328,12 @@ export function DecisionHero({
         {/* What the word means for money, beside it, where the line under the guidance
             carries the two scores instead (2026-11-10): a returning reader met "Cloudy"
             with no gloss on the first screen once the facts took that line. */}
-        {regimeKey && reading?.facts ? (
+        {regimeKey && (reading?.facts || aside) ? (
           <span className="text-fluid-base leading-snug text-[var(--app-text-secondary)]" data-regime-gloss>
             {REGIME_WEATHER_RATIONALES[regimeKey]}
           </span>
         ) : null}
+        </span>
 
         {since || direction || earlier ? (
           <span className="text-fluid-sm font-medium leading-snug text-[var(--app-text-secondary)]">
@@ -389,6 +401,12 @@ export function DecisionHero({
       )}
     </>
   );
+
+  const confidenceLine = confidence ? (
+    <p className="weather-caveat-mark max-w-2xl text-pretty text-fluid-sm leading-snug text-[var(--app-text-secondary)]" data-hero-confidence>
+      <span className="font-semibold text-caveat-fg">Before you act:</span> {confidence.text}
+    </p>
+  ) : null;
 
   const phoneScoresAndFacts = (
     <>
@@ -511,8 +529,8 @@ export function DecisionHero({
                     {weekLine}
                     {conditionRow}
                     {heading}
+                    {confidenceLine}
                     {notice ? <LineStateBand model={notice} /> : null}
-                    {phoneScoresAndFacts}
                     {/* The one link to the basis, under the call it explains, at every width
                         (2026-12-08). It was printed twice, in the phone's score panel and in
                         the rail from `md` up, one copy hidden at each width; once here, the
@@ -528,7 +546,17 @@ export function DecisionHero({
                     ) : null}
                   </div>
                 </div>
-                <div className="@container mt-4 flex min-w-0 flex-col gap-3 sm:mt-5">{bodyItems}</div>
+                <div className="@container mt-4 flex min-w-0 flex-col gap-3 sm:mt-5">
+                  {bodyItems}
+                  {/* The phone's two scores after the areas (2026-12-08): the first screen is
+                      the call, what is on hold and when it restarts; the scores are the
+                      evidence for it, under "Why" and here, a scroll below. */}
+                  {phoneFigure ? (
+                    <div className="weather-hero-sheet p-4 md:hidden" data-hero-phone-figure>
+                      {phoneFigure}
+                    </div>
+                  ) : null}
+                </div>
               </div>
               <aside className="weather-hero-aside mt-4 flex min-w-0 flex-col gap-4 md:mt-0">
                 <div className="max-md:hidden">{aside}</div>
@@ -566,6 +594,7 @@ export function DecisionHero({
             {weekLine}
             {conditionRow}
             {heading}
+            {confidenceLine}
             {notice ? <LineStateBand model={notice} /> : null}
             {phoneScoresAndFacts}
             {bodyItems}
