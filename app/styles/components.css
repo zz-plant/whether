@@ -10,6 +10,7 @@
 @import './feedback.css';
 @import './decision-flow.css';
 @import './mobile-workflows.css';
+@import './mascot.css';
 
 /* Scope stroke sizing to plots, never to icons or their internal markers. */
 .weather-data-plot > :is(path, line),

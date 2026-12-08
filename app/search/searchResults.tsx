@@ -33,6 +33,8 @@ import {
   type SearchEntityJob,
 } from "../../lib/search/searchIndex";
 import { navigationGroups } from "../../lib/navigation/informationArchitecture";
+import { BeeScene } from "../../lib/image/beeMascot";
+import type { RegimeKey } from "../../lib/regimeEngine";
 import { ActionLink } from "../components/ui/actionLink";
 import { buildToolkitLibraryHref } from "../resources/components/toolkitLibraryPanels";
 import { SearchTelemetry } from "./searchTelemetry";
@@ -60,19 +62,24 @@ const StartFromAJob = () => (
    2026-10-08 regroup renamed the first two and folded the third, and the 404
    page had been swept for exactly this while /search escaped. Read from the IA
    array so a renamed group renames this too. */
-const NothingMatched = ({ query }: { query: string }) => (
-  <section aria-labelledby="search-empty-heading" className="space-y-3">
-    <h2 id="search-empty-heading" className="type-eyebrow">Nothing matched “{query}”</h2>
-    <p className="text-sm text-slate-300">
-      The index covers toolkits, failure modes, and the site&apos;s main pages. Try the words you&apos;d use
-      out loud (hiring, runway, layoffs, raising, pricing), or start from one of these.
-    </p>
-    <div className="flex flex-wrap gap-2">
-      {navigationGroups.map((group) => (
-        <ActionLink key={group.key} href={group.href} variant="pill">
-          {group.label}
-        </ActionLink>
-      ))}
+const NothingMatched = ({ query, regime }: { query: string; regime?: RegimeKey | null }) => (
+  <section aria-labelledby="search-empty-heading" className="flex items-start gap-4 max-sm:flex-col">
+    {/* The bee in this week's pose (2026-12-08), beside the words rather than in
+        place of them. The page passes none when the week could not be read. */}
+    {regime ? <BeeScene regime={regime} size={96} motion /> : null}
+    <div className="min-w-0 space-y-3">
+      <h2 id="search-empty-heading" className="type-eyebrow">Nothing matched “{query}”</h2>
+      <p className="text-sm text-slate-300">
+        The index covers toolkits, failure modes, and the site&apos;s main pages. Try the words you&apos;d use
+        out loud (hiring, runway, layoffs, raising, pricing), or start from one of these.
+      </p>
+      <div className="flex flex-wrap gap-2">
+        {navigationGroups.map((group) => (
+          <ActionLink key={group.key} href={group.href} variant="pill">
+            {group.label}
+          </ActionLink>
+        ))}
+      </div>
     </div>
   </section>
 );
@@ -80,9 +87,12 @@ const NothingMatched = ({ query }: { query: string }) => (
 export const SearchResults = ({
   initialQuery,
   activeJob,
+  regime,
 }: {
   initialQuery: string;
   activeJob?: SearchEntityJob;
+  /** This week's condition, for the bee in the empty state. */
+  regime?: RegimeKey | null;
 }) => {
   const router = useRouter();
   const [query, setQuery] = useState(initialQuery);
@@ -172,7 +182,7 @@ export const SearchResults = ({
       {!trimmed ? (
         <StartFromAJob />
       ) : results.length === 0 ? (
-        <NothingMatched query={trimmed} />
+        <NothingMatched query={trimmed} regime={regime} />
       ) : (
         <>
           {commandHref ? (

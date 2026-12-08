@@ -3,6 +3,7 @@ import type { HomeSharePreview } from "../../../lib/report/homeSharePreview";
 import { DECISION_CONTRACT_LABELS } from "../../../lib/report/reportCopy";
 import { formatMarginStamp } from "../../../lib/report/reportFormatting";
 import { OG_SKY, ogSkyGround } from "../../../lib/image/ogTheme";
+import { BeeScene } from "../../../lib/image/beeMascot";
 import { SANS_EM, DISPLAY_EM, fitLines, wrappedLines } from "../../../lib/image/textFit";
 import {
   GlyphMotif,
@@ -61,6 +62,16 @@ const frameStyle: CSSProperties = {
  * the brief card shares (`lib/image/textFit.ts`, which says why it errs high).
  */
 const CONTENT_WIDTH = 1200 - 56 * 2;
+/*
+ * The bee in the week's pose (2026-12-08), on its day sky in the top-right corner,
+ * level with the condition word. The condition, the headline and the sentence under
+ * it set in the width left of it, so a long call wraps short of the picture rather
+ * than under it; the boxes below keep the full width.
+ */
+const BEE_SIZE = 148;
+const BEE_GAP = 28;
+const BEE_TOP = 44 + 32 + 26;
+const TOP_TEXT_WIDTH = CONTENT_WIDTH - BEE_SIZE - BEE_GAP;
 const BOX_TEXT_WIDTH = (CONTENT_WIDTH - 16) / 2 - 22 * 2 - 2;
 /* The least air between the sentence under the headline and the boxes; the
    spacer between them takes whatever the budget leaves over. */
@@ -103,13 +114,13 @@ export const layoutReportCard = (
   /* Padding (18 + 18), the label (20px at 1.2) and the gap under it (8), a border (2). */
   const boxHeight = 36 + 24 + 8 + 2 + boxLines * boxValueSize * 1.3;
 
-  const whyItMatters = fitLines(preview.whyItMatters, WHY_SIZE, CONTENT_WIDTH, SANS_EM, MAX_WHY_LINES);
-  const whyHeight = 14 + wrappedLines(whyItMatters, WHY_SIZE, CONTENT_WIDTH, SANS_EM).length * WHY_SIZE * 1.3;
+  const whyItMatters = fitLines(preview.whyItMatters, WHY_SIZE, TOP_TEXT_WIDTH, SANS_EM, MAX_WHY_LINES);
+  const whyHeight = 14 + wrappedLines(whyItMatters, WHY_SIZE, TOP_TEXT_WIDTH, SANS_EM).length * WHY_SIZE * 1.3;
 
   const room = VARIABLE_HEIGHT - boxHeight - whyHeight;
   const headlineSize =
     HEADLINE_SIZES.find((size) => {
-      const lines = wrappedLines(preview.headline, size, CONTENT_WIDTH, DISPLAY_EM).length;
+      const lines = wrappedLines(preview.headline, size, TOP_TEXT_WIDTH, DISPLAY_EM).length;
       return lines <= 3 && 18 + lines * size * 1.06 <= room;
     }) ?? HEADLINE_SIZES[HEADLINE_SIZES.length - 1];
 
@@ -155,46 +166,52 @@ export const renderReportOgImage = (preview: HomeSharePreview): ReactElement => 
         <div style={{ display: "flex", fontSize: 22, color: sky.muted }}>{`Week of ${preview.weekLabel}`}</div>
       </div>
 
-      <div style={{ display: "flex", alignItems: "baseline", gap: 16, marginTop: 26 }}>
-        {/* The condition as the first screen sets it: a word in the display voice, no box. */}
+      <div style={{ display: "flex", position: "absolute", top: BEE_TOP, right: 56 }}>
+        <BeeScene regime={preview.regime} size={BEE_SIZE} radius={16} decorative />
+      </div>
+
+      <div style={{ display: "flex", flexDirection: "column", width: TOP_TEXT_WIDTH }}>
+        <div style={{ display: "flex", alignItems: "baseline", gap: 16, marginTop: 26 }}>
+          {/* The condition as the first screen sets it: a word in the display voice, no box. */}
+          <div
+            style={{
+              display: "flex",
+              color: sky.ink,
+              fontSize: 44,
+              lineHeight: 1.16,
+              fontWeight: 700,
+              fontFamily: `${OG_FONT_STAMP}, ui-sans-serif, system-ui, sans-serif`,
+              letterSpacing: "-0.02em",
+            }}
+          >
+            {preview.statusLabel}
+          </div>
+          {/* Only when the card is not this week's live reading, and why. A caution, in
+              the sky's ink as cautions on the homepage's sky are: the front red is a
+              line's colour and falls under 4.5:1 on Sunny's night sky. */}
+          {preview.contextLabel ? (
+            <div style={{ display: "flex", fontSize: 22, fontWeight: 600, color: sky.ink }}>
+              {preview.contextLabel}
+            </div>
+          ) : null}
+        </div>
+
         <div
           style={{
             display: "flex",
-            color: sky.ink,
-            fontSize: 44,
-            lineHeight: 1.16,
+            marginTop: 18,
+            fontSize: layout.headlineSize,
+            lineHeight: 1.06,
             fontWeight: 700,
-            fontFamily: `${OG_FONT_STAMP}, ui-sans-serif, system-ui, sans-serif`,
-            letterSpacing: "-0.02em",
+            fontFamily: `${OG_FONT_DISPLAY}, ui-sans-serif, system-ui, sans-serif`,
+            letterSpacing: "-0.01em",
           }}
         >
-          {preview.statusLabel}
+          {preview.headline}
         </div>
-        {/* Only when the card is not this week's live reading, and why. A caution, in
-            the sky's ink as cautions on the homepage's sky are: the front red is a
-            line's colour and falls under 4.5:1 on Sunny's night sky. */}
-        {preview.contextLabel ? (
-          <div style={{ display: "flex", fontSize: 22, fontWeight: 600, color: sky.ink }}>
-            {preview.contextLabel}
-          </div>
-        ) : null}
-      </div>
-
-      <div
-        style={{
-          display: "flex",
-          marginTop: 18,
-          fontSize: layout.headlineSize,
-          lineHeight: 1.06,
-          fontWeight: 700,
-          fontFamily: `${OG_FONT_DISPLAY}, ui-sans-serif, system-ui, sans-serif`,
-          letterSpacing: "-0.01em",
-        }}
-      >
-        {preview.headline}
-      </div>
-      <div style={{ display: "flex", marginTop: 14, fontSize: WHY_SIZE, lineHeight: 1.3, color: sky.muted }}>
-        {layout.whyItMatters}
+        <div style={{ display: "flex", marginTop: 14, fontSize: WHY_SIZE, lineHeight: 1.3, color: sky.muted }}>
+          {layout.whyItMatters}
+        </div>
       </div>
 
       <div style={{ display: "flex", flex: 1 }} />

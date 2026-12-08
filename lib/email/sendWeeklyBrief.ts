@@ -8,6 +8,7 @@ import { assessSnapshotReadiness, resolveOperatingSnapshot } from "../operatingS
 import { DECISION_CONTRACT_LABELS } from "../report/reportCopy";
 import { asClause, formatWeekAnswer } from "../report/briefArtifact";
 import { getRegimePublicLabel, getRegimeWeatherRationale } from "../regimePresentation";
+import { BEE_EMAIL_SIZE, beeMascotImagePath } from "../image/beeMascot";
 import { formatDocumentMargin } from "../export/exportTerms";
 import { MARGIN_LABEL } from "../report/reportFormatting";
 import { weeklyHeadline } from "../report/reportEvidence";
@@ -375,6 +376,10 @@ export const sendWeeklyBrief = async (options?: {
         ].join("\n"),
         unsubscribeToken: recipient.token,
         baseUrl,
+        /* The bee in this week's pose (lib/image/beeMascot.tsx), from the origin the
+           mail was sent from so a preview's mail shows the preview's files. Empty alt:
+           the condition is the first thing the body says. */
+        headerImage: { src: `${baseUrl}${beeMascotImagePath(regime)}`, alt: "", size: BEE_EMAIL_SIZE },
       });
 
       const result = await adapter.send({ to: recipient, subject, html, text, headers: unsubscribeHeaders(recipient.token, baseUrl) });

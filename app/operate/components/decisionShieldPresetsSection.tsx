@@ -5,6 +5,8 @@ import { Fieldset } from "@base-ui/react/fieldset";
 import { Form } from "@base-ui/react/form";
 import { Input } from "@base-ui/react/input";
 import { formatDecisionAction } from "../../../lib/decisionShield";
+import { BeeScene } from "../../../lib/image/beeMascot";
+import type { RegimeKey } from "../../../lib/regimeEngine";
 import {
   categoryOptions,
   formatOptionLabel,
@@ -52,9 +54,12 @@ const STARTER_SCENARIOS: readonly {
 export const DecisionShieldPresetsSection = ({
   currentSelection,
   onApplyPreset,
+  regime,
 }: {
   currentSelection: CurrentSelection;
   onApplyPreset: (preset: CurrentSelection) => void;
+  /** The condition the page reads, for the bee beside an empty list. */
+  regime?: RegimeKey;
 }) => {
   const {
     presets,
@@ -120,22 +125,26 @@ export const DecisionShieldPresetsSection = ({
       </output>
       <div className="mt-4 weather-grid gap-3 [--col-min:18rem] [--grid-max:2]">
         {presets.length === 0 ? (
-          <div className="col-span-full space-y-3">
-            <p className="text-sm text-slate-400">
-              No presets yet. Save one to come back to this decision.
-            </p>
-            <div className="flex flex-wrap items-center gap-1.5 pt-1">
-              <span className="text-fluid-nano text-slate-400">Or start from an example:</span>
-              {STARTER_SCENARIOS.map((starter) => (
-                <button
-                  key={starter.name}
-                  type="button"
-                  onClick={() => onApplyPreset(starter)}
-                  className="weather-button weather-focus-ring weather-press-scale inline-flex min-h-[44px] items-center px-3 text-fluid-sm font-medium"
-                >
-                  {starter.name}
-                </button>
-              ))}
+          <div className="col-span-full flex items-start gap-4">
+            {/* The bee in this week's pose (2026-12-08), beside the empty list's words. */}
+            {regime ? <BeeScene regime={regime} size={72} radius={10} motion /> : null}
+            <div className="min-w-0 space-y-3">
+              <p className="text-sm text-slate-400">
+                No presets yet. Save one to come back to this decision.
+              </p>
+              <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                <span className="text-fluid-nano text-slate-400">Or start from an example:</span>
+                {STARTER_SCENARIOS.map((starter) => (
+                  <button
+                    key={starter.name}
+                    type="button"
+                    onClick={() => onApplyPreset(starter)}
+                    className="weather-button weather-focus-ring weather-press-scale inline-flex min-h-[44px] items-center px-3 text-fluid-sm font-medium"
+                  >
+                    {starter.name}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
         ) : (

@@ -23,3 +23,4 @@ The two compatibility entrypoints contain imports only. Add a rule to the narrow
 - `feedback.css` — loading, skeleton, reveal, and progressive-render feedback.
 - `decision-flow.css` — decision hero, delta/step cards, disclosures, and shared content links.
 - `mobile-workflows.css` — scrollbars, mobile navigation/panels, cadence, onboarding, and slide panels.
+- `mascot.css` — the bee's arrival motion (`lib/image/beeMascot.tsx`): plays once, under four seconds, still under reduced motion, print and screenshot mode.
