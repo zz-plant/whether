@@ -19,10 +19,17 @@ import { InputTrailChart } from "../ui/inputTrail";
 import { DatedText, type KnownDate } from "../ui/datedText";
 import { ChosenAreaScope, MovesChosenArea } from "./homeView";
 import { quietUnlessMoves } from "./chosenAreaInk";
+import { DefinedTerm, type DefinedTermKey } from "../ui/definedTerm";
 
 /* The table inside the scope that carries the open area, where the rows follow one. */
 const TableScope = ({ follows, initial, children }: { follows: boolean; initial: DecisionArea | null; children: ReactNode }) =>
   follows ? <ChosenAreaScope param={HOME_DECISION_PARAM} initial={initial}>{children}</ChosenAreaScope> : <>{children}</>;
+
+/* The rows whose plain name needs its market name beside it, tap to read. */
+const SIGNAL_ROW_TERMS: Partial<Record<SignalChangeRow["key"], DefinedTermKey>> = {
+  baseRate: "base-rate",
+  curveSlope: "curve-slope",
+};
 
 const SIGNAL_ROW_IDS: Record<SignalChangeRow["key"], string> = {
   tightness: "signal-funding-pressure",
@@ -105,7 +112,7 @@ function MonthEndHistory({ points, label, showLabel = false }: { points?: readon
 }
 
 /** Compact small-multiples grid of the raw inputs behind the scores, autoscaled per series. */
-function InputHistoryGrid({ series }: { series: readonly { key: string; label: string; points: readonly SparklinePoint[] }[] }) {
+function InputHistoryGrid({ series }: { series: readonly { key: string; label: string; term?: string; points: readonly SparklinePoint[] }[] }) {
   const usable = series.filter((entry) => entry.points.length >= 3);
   if (usable.length === 0) return null;
   return (
@@ -115,7 +122,9 @@ function InputHistoryGrid({ series }: { series: readonly { key: string; label: s
         {usable.map((entry) => (
           <li key={entry.key} className="min-w-0">
             <div className="flex items-baseline justify-between gap-2">
-              <span className="truncate text-fluid-nano text-slate-300">{entry.label}</span>
+              <span className="truncate text-fluid-nano text-slate-300" title={entry.term}>
+                {entry.label}
+              </span>
             </div>
             <Sparkline
               points={entry.points}
@@ -180,7 +189,7 @@ export function WhatChangedSection({
   history?: Partial<Record<SignalChangeRow["key"], readonly SparklinePoint[]>>;
   historyCaveat?: string | null;
   /** Trailing ~90-day history of the raw inputs behind the scores, autoscaled per series. */
-  inputHistory?: readonly { key: string; label: string; points: readonly SparklinePoint[] }[];
+  inputHistory?: readonly { key: string; label: string; term?: string; points: readonly SparklinePoint[] }[];
   /** The two market inputs' daily readings, each ending at the value its row prints (`buildInputTrails`). */
   inputTrails?: Partial<Record<InputTrailKey, InputTrail>>;
   /**
@@ -316,6 +325,16 @@ export function WhatChangedSection({
                       >
                         {row.label}
                       </Link>
+                      {(() => {
+                        const term = SIGNAL_ROW_TERMS[row.key];
+                        return term ? (
+                          <span className="text-xs font-normal text-slate-400">
+                            <DefinedTerm term={term} label={`What is the ${row.label.toLowerCase()}?`}>
+                              What is this?
+                            </DefinedTerm>
+                          </span>
+                        ) : null;
+                      })()}
                       {compact && isScore && (history?.[row.key]?.length ?? 0) >= 3 ? (() => {
                         const points = history?.[row.key] ?? [];
                         const refLine = row.lines?.find((line) => line.kind === "pause") ?? row.lines?.find((line) => line.kind === "callChange");

@@ -11,8 +11,7 @@ import {
   type ReactNode,
 } from "react";
 import { decisionAreaLabel, type DecisionArea } from "../../../lib/report/boundedDecisionRules";
-import { buildHomeDecisionCookie } from "../../../lib/report/home/homeSectionModel";
-import { buildPlanLinesWatchHref } from "../../../lib/navigation/planningNavigation";
+import { HOME_MONDAY_EMAIL_HASH, buildHomeDecisionCookie } from "../../../lib/report/home/homeSectionModel";
 import { DECISION_CONTRACT_LABELS } from "../../../lib/report/reportCopy";
 import {
   RULE_CHART_AREA_PARAM,
@@ -377,8 +376,8 @@ export function RuleChartFigure({
       {/* An area on hold this week: the email the day it restarts, as the area groups offer. */}
       {shown.held ? (
         <span className="block pt-0.5" data-restart-email="">
-          <ActionLink href={buildPlanLinesWatchHref([shown.area])} variant="inline">
-            {`Email me when ${label} restarts →`}
+          <ActionLink href={`#${HOME_MONDAY_EMAIL_HASH}`} variant="inline">
+            {`Monday’s call emails you when ${label} restarts`}
           </ActionLink>
         </span>
       ) : null}

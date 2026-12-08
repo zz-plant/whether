@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useMemo, useState } from "react";
+import { useId, useMemo, useState, type ReactNode } from "react";
 import type { RegimeKey } from "../../../lib/regimeEngine";
 import { decisionAreaLabel, decisionAreaOrder, isDecisionArea, type DecisionArea } from "../../../lib/report/boundedDecisionRules";
 import { buildCommitmentImpact, describeProfileRunway } from "../../../lib/report/runwayConditionedNotes";
@@ -43,17 +43,24 @@ export function CommitmentTest({
   regime,
   area,
   showTitle = true,
+  areaControl,
 }: {
   regime: RegimeKey;
   area: DecisionArea;
   /** False where a disclosure's summary already names it. */
   showTitle?: boolean;
+  /** The decision-area picker, shown with the rest once cash and spend are in. */
+  areaControl?: ReactNode;
 }) {
   const { profile, setProfileField } = useOperatorProfile();
   const { stage } = useOperatorStage();
   const costId = useId();
   const [costDraft, setCostDraft] = useState("");
   const cost = parseMoneyInput(costDraft) ?? undefined;
+  /* Two fields first, then the rest (2026-12-08): six inputs at once read as a form to
+     fill before any answer, and cash and monthly spend alone already give a runway.
+     Revenue, the decision's cost and its area appear once both are in. */
+  const basicsIn = typeof profile.cashUsd === "number" && typeof profile.monthlyBurnUsd === "number";
 
   const runway = useMemo(() => resolveProfileRunway(profile), [profile]);
   const impact = useMemo(
@@ -89,6 +96,10 @@ export function CommitmentTest({
           value={profile.monthlyBurnUsd}
           onCommit={(value) => setProfileField("monthlyBurnUsd", value)}
         />
+      </div>
+      {basicsIn ? (
+      <div className="weather-grid gap-2 [--col-min:13rem] [--grid-max:2]" data-commitment-more>
+        {areaControl}
         <OperatorProfileNumberField
           field="monthlyRevenueUsd"
           label="Monthly revenue"
@@ -131,6 +142,11 @@ export function CommitmentTest({
           </div>
         </div>
       </div>
+      ) : (
+        <p className="text-fluid-nano text-slate-500" data-commitment-start>
+          Start with cash and monthly spend. The decision&rsquo;s cost comes next. Your figures stay in this browser.
+        </p>
+      )}
       {/* The profile is browser-only, so this never renders on the server and
           today's date cannot disagree with a server-rendered one. */}
       {runway ? (
@@ -195,11 +211,11 @@ export function CommitmentTest({
           <p className={impact.bandChange ? "text-amber-200" : "text-slate-200"}>{impact.summary}</p>
           {impact.noteAfter ? <p className="text-slate-300">{impact.noteAfter}</p> : null}
         </div>
-      ) : (
+      ) : basicsIn ? (
         <p className="text-fluid-nano text-slate-500">
           Leave revenue blank if there is none yet. Your figures stay in this browser.
         </p>
-      )}
+      ) : null}
     </div>
   );
 }
@@ -221,26 +237,32 @@ export function CommitmentTestDisclosure({ regime }: { regime: RegimeKey }) {
     <details data-testid="commitment-test-disclosure" className="weather-auto-chevron">
       <summary className="text-fluid-sm font-semibold text-slate-200">Test a decision against your runway</summary>
       <div className="mt-2 space-y-2">
-        <div className="sm:max-w-xs">
-          <label htmlFor={areaId} className="block text-fluid-nano text-slate-400">
-            Decision area
-          </label>
-          <select
-            id={areaId}
-            value={area}
-            onChange={(event) => {
-              if (isDecisionArea(event.target.value)) setArea(event.target.value);
-            }}
-            className="weather-control mt-1"
-          >
-            {decisionAreaOrder.map((option) => (
-              <option key={option} value={option}>
-                {decisionAreaLabel(option)}
-              </option>
-            ))}
-          </select>
-        </div>
-        <CommitmentTest regime={regime} area={area} showTitle={false} />
+        <CommitmentTest
+          regime={regime}
+          area={area}
+          showTitle={false}
+          areaControl={
+            <div>
+              <label htmlFor={areaId} className="block text-fluid-nano text-slate-400">
+                Decision area
+              </label>
+              <select
+                id={areaId}
+                value={area}
+                onChange={(event) => {
+                  if (isDecisionArea(event.target.value)) setArea(event.target.value);
+                }}
+                className="weather-control mt-1"
+              >
+                {decisionAreaOrder.map((option) => (
+                  <option key={option} value={option}>
+                    {decisionAreaLabel(option)}
+                  </option>
+                ))}
+              </select>
+            </div>
+          }
+        />
       </div>
     </details>
   );

@@ -17,22 +17,23 @@ import { evaluateRegime } from "../lib/regimeEngine";
 describe("the Monday email", () => {
   it("is one field under the call on the homepage, on the anchor its links name", () => {
     const route = readFileSync("app/page.tsx", "utf8");
-    assert.match(route, /<div id=\{HOME_MONDAY_EMAIL_HASH\}[^>]*>\s*<SubscribeForm inline \/>/);
+    assert.match(route, /<div id=\{HOME_MONDAY_EMAIL_HASH\}[^>]*>\s*<SubscribeForm inline moreHref="\/share#subscribe-email" \/>/);
     assert.ok(route.indexOf("<SubscribeForm inline") < route.indexOf("<DecisionPicker"), "it sits under the call, ahead of the areas");
   });
 
   it("asks for an address and nothing else, and sends Monday's email", () => {
     const html = renderToStaticMarkup(<SubscribeForm inline />);
     assert.equal(html.match(/<input/g)?.length, 1, "no channel or frequency choice");
-    assert.match(html, />Email me Mondays</);
+    assert.match(html, />Get Monday’s call</);
     assert.doesNotMatch(html, /id="subscribe-email"/, "the full form's id stays the full form's");
   });
 
-  it("leaves the alert section pointing at it, with alerts only and Slack on /share", () => {
+  it("leaves the alert section pointing at it, with alerts only and Slack one line under the field", () => {
     const html = renderToStaticMarkup(<AlertSection />);
     assert.doesNotMatch(html, /<input/, "one email field on the page, not two");
     assert.match(html, new RegExp(`href="#${HOME_MONDAY_EMAIL_HASH}"`));
-    assert.match(html, /href="\/share#subscribe-email"/);
+    assert.doesNotMatch(html, /href="\/share#subscribe-email"/, "the other channels are the form's options, not a second call to action");
+    assert.match(renderToStaticMarkup(<SubscribeForm inline moreHref="/share#subscribe-email" />), /href="\/share#subscribe-email"[^>]*>\s*alerts only, Slack or Teams/);
   });
 
   it("is counted apart from the full form", () => {

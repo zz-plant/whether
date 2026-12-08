@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { HOME_SECTIONS } from "../../../lib/report/home/homeSectionModel";
+import { HOME_MONDAY_EMAIL_HASH } from "../../../lib/report/home/homeSectionModel";
 import type { AreaRuleRegions } from "../../../lib/report/ruleRegions";
 import { ActionLink } from "../ui/actionLink";
 import { RuleRegionShapes } from "../ui/ruleRegionShapes";
@@ -92,20 +92,27 @@ export function QuietWeekFold({
   regimeLabel: string;
   /** Optional miniature conditions radar teased on the closed summary row. */
   preview?: QuietWeekRadarPreview | null;
-  /** The explanatory sections, printed open on any week that is not quiet. */
+  /** The explanatory sections, folded every week. */
   children: ReactNode;
 }) {
-  if (!quiet) return <>{children}</>;
-  const label = `The full reading: what changed, why conditions are ${regimeLabel} and what would change them`;
+  /* Every week folds since 2026-12-08: the first screen is the call, what is on hold
+     and when it restarts, and the evidence for it opens under one "Why". A quiet week
+     still says nothing is close to changing above the fold; a week that moved names
+     what the fold holds instead. */
+  const label = quiet
+    ? `The full reading: what changed, why conditions are ${regimeLabel} and what would change them`
+    : `Why ${regimeLabel}?`;
   return (
-    <section data-quiet-week aria-label="The full reading" className="space-y-3 border-t border-[color:var(--border-subtle)] pt-4">
-      <p className="text-fluid-sm text-slate-300">
-        Nothing is close to changing this week.{" "}
-        <ActionLink href={`#${HOME_SECTIONS.alert.id}`} variant="inline">
-          Get an email the day an area pauses or restarts
-        </ActionLink>
-        , and skip the Mondays when nothing moves.
-      </p>
+    <section data-quiet-week={quiet ? "" : undefined} data-evidence-fold aria-label="The full reading" className="space-y-3 border-t border-[color:var(--border-subtle)] pt-4">
+      {quiet ? (
+        <p className="text-fluid-sm text-slate-300">
+          Nothing is close to changing this week.{" "}
+          <ActionLink href={`#${HOME_MONDAY_EMAIL_HASH}`} variant="inline">
+            Monday’s call emails you the day an area pauses or restarts
+          </ActionLink>
+          , and skip the Mondays when nothing moves.
+        </p>
+      ) : null}
       <details className="weather-auto-chevron group" data-quiet-week-fold>
         <summary className="flex min-h-11 cursor-pointer list-none items-center gap-3 text-sm font-semibold text-sky-200 hover:text-slate-100">
           {preview ? (

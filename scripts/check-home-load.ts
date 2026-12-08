@@ -107,10 +107,19 @@ export const HOME_LOAD_BASELINE: HomeLoadMeasure = {
   /* 1,305 → 1,296 words and 285 → 276 before the areas (2026-12-01): a clear area's row
      names its nearest pause line alone, as the two-line pauses' rows always did. Roadmap's
      glued its qualifier on after a full stop ("Risk appetite < 44. two weekly readings…"). */
-  words: 1296,
-  numbers: 206,
-  wordsBeforeAreas: 276,
-  folds: 9,
+  /* 1,296 → 1,331 words, 206 → 227 numbers, 276 → 301 before the areas and 9 → 10 folds
+     (2026-12-08, the home page ergonomics pass, PR 1918). A deliberate raise, said here and
+     in its PR, for four things the owner asked for by name: each stretch on the "Has this
+     happened before?" plot shows its start year (25 words and numbers), the call carries one
+     "Before you act:" line with the caveats that sat in the trust card and under the history
+     chart, each score bar names its worse and better ends and where the reading sits, and the
+     evidence below the areas folds under one "Why Sunny?" every week. The same pass cut
+     buttons 15 → 13, fields 17 → 14 (the runway test asks for cash and spend first) and
+     jargon 6 → 2 (plain names for the market inputs). */
+  words: 1331,
+  numbers: 227,
+  wordsBeforeAreas: 301,
+  folds: 10,
   /* 8 → 11 (2026-11-03): three tap-to-define terms on the card (funding pressure, risk
      appetite, room before a change). A deliberate raise, said here and in its PR.
      11 → 16 with fields 26 → 21 (2026-11-03): the five area choices were radios and are
@@ -125,13 +134,13 @@ export const HOME_LOAD_BASELINE: HomeLoadMeasure = {
      → 15 buttons and 9 → 6 jargon terms (2026-11-25, merging the drawings and controls of
      feature log §1.1.108–109): the conditions chart's "Copy link" is one button, and its rate
      labels replaced three jargon terms in the "In interest-rate terms" fold. */
-  buttons: 15,
-  fields: 17,
+  buttons: 13,
+  fields: 14,
   /* 24 → 18 and 29 → 23 (2026-11-25, distill): lowered to the measure, with the cut
      that stopped the score figures restating the hiring row's restart. */
   fundingPressure: 18,
   riskAppetite: 23,
-  jargon: 6,
+  jargon: 2,
   hardSentences: 0,
   longestSentence: 22,
 };

@@ -15,15 +15,20 @@ import { CLOSE_CONTROL_CLASS } from "./closeControl";
  * closed definition is not part of the page a reader scrolls and two uses of a term
  * open the same card.
  */
-const DEFINED_TERMS = ["tightness", "risk-appetite", "confidence"] as const;
-type DefinedTermKey = (typeof DEFINED_TERMS)[number];
+/* The two market inputs the brief names by plain names joined the coined terms on
+   2026-12-08: "Short-term borrowing rate" and "Recession warning gauge" said what the
+   number is for and not what it is, and a reader had nowhere to tap to find out. */
+const DEFINED_TERMS = ["tightness", "risk-appetite", "confidence", "base-rate", "curve-slope"] as const;
+export type DefinedTermKey = (typeof DEFINED_TERMS)[number];
 
 const popoverId = (value: DefinedTermKey) => `term-${value}`;
 
-export function DefinedTerm({ term, children }: { term: DefinedTermKey; children: ReactNode }) {
+/** `label` names the button for a screen reader where its text alone ("What is this?") would not say what it defines. */
+export function DefinedTerm({ term, children, label }: { term: DefinedTermKey; children: ReactNode; label?: string }) {
   return (
     <button
       type="button"
+      aria-label={label}
       popoverTarget={popoverId(term)}
       className="weather-hit inline cursor-help rounded-sm p-0 text-inherit underline decoration-slate-500 decoration-dotted underline-offset-4 transition-colors duration-150 hover:decoration-slate-300 motion-reduce:transition-none"
     >

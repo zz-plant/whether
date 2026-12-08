@@ -71,7 +71,8 @@ describe("the sky is drawn where the hero has a margin", () => {
     assert.ok(skyAt >= 0, "the homepage hero draws the sky");
     assert.ok(skyAt < html.indexOf('id="weekly-call-title"'), "the guidance is on the sky");
     assert.match(html, /<aside class="weather-hero-aside [^"]*"><div class="max-md:hidden"><p>the scores<\/p>/);
-    assert.match(html, /<div class="weather-hero-sky-panel md:hidden" data-hero-phone-figure="true"><p>the ladder<\/p>/, "on a phone the scores follow the guidance, on the same paper");
+    assert.match(html, /<div class="weather-hero-sheet p-4 md:hidden" data-hero-phone-figure="true"><p>the ladder<\/p>/, "on a phone the scores follow the areas, on a sheet of their own");
+    assert.ok(html.indexOf("data-hero-phone-figure") > html.indexOf("</h1>"), "the call comes before the scores on a phone");
   });
 
   it("draws the clouds as decoration nobody reads", () => {
