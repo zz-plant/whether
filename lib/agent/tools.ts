@@ -298,7 +298,7 @@ const AGENT_TOOLS = [
     name: "get_answer",
     title: "Get decision answer",
     description:
-      "Whether's answer to one startup operating question, with this week's standing, the rules in force and a line to cite: hiring or a hiring freeze, engineers, sales headcount or a first salesperson, layoffs, compensation, raising capital or a bridge round, runway before a raise, cutting burn, vendors, pricing, retention versus acquisition, the roadmap, new product lines, go-to-market pace, international expansion, preparing for a downturn, a board or executive briefing, the funding climate, or risk-on versus risk-off. Pass the question as the user asked it. A refusal says where to go next, often stress_test_plan.",
+      "Answers one startup operating question in the founder's own words, such as 'should I hire now?', 'is it a good time to raise?' or 'how much runway do I need before raising?', with this week's standing, the rules in force and a line to cite. It covers hiring or a hiring freeze, engineers, sales headcount or a first salesperson, layoffs, compensation, raising capital or a bridge round, runway before a raise, cutting burn, vendors, pricing, retention versus acquisition, the roadmap, new product lines, go-to-market pace, international expansion, preparing for a downturn, a board or executive briefing, the funding climate, or risk-on versus risk-off. Pass the question as the user asked it. A refusal says where to go next, often stress_test_plan.",
     input: {
       question: textInput.describe("The question in the user's words, a topic, or an answer slug (e.g. 'should I hire a second engineer', 'cut burn', 'should-we-freeze-or-selectively-hire')."),
     },
@@ -422,7 +422,7 @@ const AGENT_TOOLS = [
     name: "get_projection",
     title: "Project weeks to a change in conditions",
     description:
-      "Weeks until the scores cross a line where conditions change at a given pace, and the regime they would then be in. A score moving away from its line will not cross it. With no arguments it uses today's scores and their pace; give scores to ask what-if, and any pace you leave out is taken as 0. `inputs` says which values were yours, which were today's, and which were assumed.",
+      "How soon today's conditions could change, for questions like 'how long will this funding climate last?': weeks until the scores cross a line where conditions change at a given pace, and the regime they would then be in. A score moving away from its line will not cross it. With no arguments it uses today's scores and their pace; give scores to ask what-if, and any pace you leave out is taken as 0. `inputs` says which values were yours, which were today's, and which were assumed.",
     input: {
       regime: regimeInput.optional().describe(`${REGIME_ARGUMENT} Defaults to today's conditions. The projection runs from where the scores sit; the result says so when they sit in another regime.`),
       tightness: numberInput.optional().describe("Funding pressure, 0 to 100. Defaults to today's."),
@@ -652,7 +652,8 @@ const AGENT_TOOLS = [
   defineTool({
     name: "list_agent_skills",
     title: "List the agent skills",
-    description: "The skill ids and output order an agent runtime should follow when working from a Whether brief.",
+    description:
+      "The skills a Whether brief's agent handoff is built from, in the brief's order: each one's id, label, purpose, the brief fields it reads and what it produces.",
     input: {},
     example: {},
     run: async () => ({ skills: agentSkills }),

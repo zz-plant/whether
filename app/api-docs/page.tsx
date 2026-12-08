@@ -1,4 +1,5 @@
 import { Fragment } from "react";
+import Link from "next/link";
 import type { Metadata } from "next";
 import { ContentPageShell } from "../components/ui/contentPageShell";
 import { JsonLdScript } from "../components/jsonLdScript";
@@ -8,6 +9,7 @@ import { siteUrl } from "../../lib/siteUrl";
 import { embedSnippet } from "../../lib/export/embedSnippet";
 import { buildApiDocsStructuredData } from "../../lib/seo/pageStructuredData";
 import { buildPageMetadata } from "../../lib/seo";
+import { publisherContactPath } from "../../lib/publisher";
 
 /* Through the shared builder, for the reason /share records: without its own
    `openGraph` this page previewed as the homepage when its link was shared. */
@@ -87,7 +89,7 @@ export default function ApiDocsPage() {
           </p>
         </header>
 
-        <section className="space-y-4">
+        <section id="mcp" className="space-y-4">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h2 className="type-section">Connect Claude, Cursor and AI agents (MCP)</h2>
             <span className="text-fluid-nano font-mono text-emerald-400">Streamable HTTP • No auth required</span>
@@ -136,6 +138,25 @@ export default function ApiDocsPage() {
           </p>
           <p className="text-xs text-slate-300">
             Conditions accept Freezing, Cloudy, Stormy, or Sunny (case-insensitive); invalid arguments return the allowed values.
+          </p>
+          <div className="space-y-1.5">
+            <p className="text-fluid-nano text-slate-400">Once it is connected, try asking:</p>
+            <ul className="list-disc space-y-1 pl-5 text-xs text-slate-300">
+              <li>Should we hire two more engineers this quarter, or wait?</li>
+              <li>Is it a good time to raise our Series A?</li>
+              <li>We have 14 months of runway. Does signing a three-year office lease hold up?</li>
+            </ul>
+          </div>
+          <p className="text-xs text-slate-300">
+            The server only reads, needs no account and keeps none of the questions, plans or figures sent to it; the{" "}
+            <Link href="/privacy" className="text-sky-300 underline-offset-2 hover:underline">
+              privacy page
+            </Link>{" "}
+            lists what it does keep. Questions and problems go through the{" "}
+            <Link href={publisherContactPath} className="text-sky-300 underline-offset-2 hover:underline">
+              contact page
+            </Link>
+            .
           </p>
         </section>
 
