@@ -1,5 +1,5 @@
 diff --git a/dist/server/app-page-dispatch.js b/dist/server/app-page-dispatch.js
-index 66a6f782cbaf2b7b7c0bdec2809577af3537a13a..8d0164d421e9a5fb90c44aeb57b025c3092b017a 100644
+index 66a6f782cbaf2b7b7c0bdec2809577af3537a13a..1b2c6070f79dcbfcc2d8b70e1ab5ee2d8fe9e844 100644
 --- a/dist/server/app-page-dispatch.js
 +++ b/dist/server/app-page-dispatch.js
 @@ -380,6 +380,10 @@ async function dispatchAppPageInner(options) {
@@ -40,3 +40,15 @@ index 66a6f782cbaf2b7b7c0bdec2809577af3537a13a..8d0164d421e9a5fb90c44aeb57b025c3
  				placeStreamedMetadataInHead: options.renderWholeDocument === true,
  				onHeadPrepared
  			});
+@@ -851,7 +855,10 @@ async function dispatchAppPageInner(options) {
+ 		isPrerender,
+ 		isRoutePPREnabled: options.pprRuntime !== void 0,
+ 		isSpeculativePrerender,
+-		renderWholeDocument: options.renderWholeDocument === true && !options.isRscRequest,
++		// whether.work patch: a crawler's render, and a render that may be written to the shared ISR
++		// cache, waits for every Suspense boundary before the first byte, so the page's content is
++		// in the HTML where it belongs instead of in hidden divs moved into place by script.
++		renderWholeDocument: (options.renderWholeDocument === true || !serveStreamingMetadata || isCacheCandidate) && !options.isRscRequest,
+ 		isProduction: options.isProduction,
+ 		isRscRequest: options.isRscRequest,
+ 		traceOperation,
