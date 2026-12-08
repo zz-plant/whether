@@ -251,6 +251,12 @@ change looked the same in `data/`. `ENGINE_VERSION` (`lib/regimeEngineCore.ts`) 
   synthetic grid and pins the digest to the version, so a scoring change under an unchanged version fails.
   The grid is synthetic so a regeneration of the bundled data never reads as a new calibration. Bump the
   version and add a digest; never overwrite an old one.
+- The live record is locked to one engine (2026-12-08). The weekly briefs from 2026-10-26 on are the only
+  calls scored by an engine fixed before their outcomes, so `tests/engineLock.test.ts` pins `ENGINE_VERSION`
+  to `engine-2026-10-21` and checks every stamped brief in that window names it. A bump fails it on purpose:
+  it ends the test window, so it waits on the owner, and the lock then starts a new window at the first
+  brief the new engine scores. `data/published_briefs.json` is the log (date, conditions, scores, inputs,
+  engine), append-only.
 - A bump no longer drops "what changed this week" to the month-end (2026-10-07). Published briefs store
   the inputs their scores were scored from (`inputs`), and the week after a bump scores last week's again
   with the new engine (`rescoreStoredInputs`, `lib/report/comparisonReading.ts`; spec §1.1.53). A
