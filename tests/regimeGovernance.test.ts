@@ -283,7 +283,7 @@ describe("saturated-financing tempo", () => {
       assessment: assessment({ regime: "EXPANSION", tightnessSaturated: true }),
       provenance: summaryProvenance,
     });
-    assert.match(summary.guidance, /selectively inside proven demand lanes/);
+    assert.match(summary.guidance, /scale only where demand is proven/);
     assert.doesNotMatch(summary.guidance, /scale the highest-ROI bets/);
   });
 

@@ -122,7 +122,7 @@ export const ROLES: readonly CompanyRole[] = [
     },
     askFor: {
       tight: "Lead with what customers can use this quarter and the revenue it protects. Keep discovery small enough to stop after one round.",
-      unsettled: "Pitch in stages you can stop, and ask for the first stage rather than the whole plan.",
+      unsettled: "Pitch in stages you can stop, and ask only for the first one.",
       open: "Ask to fund more options at once, including discovery that may not pay off this year.",
     },
   },
@@ -176,7 +176,7 @@ export const ROLES: readonly CompanyRole[] = [
     },
     askFor: {
       tight: "Tie each proposal to a number the business already tracks, such as conversion or retention. Keep research to what changes a near-term decision.",
-      unsettled: "Run quick tests you can act on within weeks, rather than long programs.",
+      unsettled: "Run quick tests you can act on within weeks.",
       open: "Ask for the broader research or redesign that tighter periods tend to squeeze.",
     },
   },

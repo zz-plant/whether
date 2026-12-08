@@ -83,7 +83,7 @@ export const decisionVerdictEmail = ({
   const html = renderEmailShell({
     title: "Whether Alert",
     body: [
-      alertBanner("critical", `<strong>${headline}</strong> — conditions changed since the last reading.`),
+      alertBanner("critical", `<strong>${headline}</strong>: conditions changed since the last reading.`),
       `<div style="margin-top:12px;">`,
       sectionBlock("Why", why),
       `</div>`,

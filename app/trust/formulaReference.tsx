@@ -370,7 +370,7 @@ export function FormulaReference({
           initialOpen={plainLanguageOpen}
           className="weather-auto-chevron group mb-3"
           summaryClassName="flex min-h-11 cursor-pointer list-none items-center gap-2 text-sm font-semibold text-sky-200 hover:text-slate-100"
-          summary="In plain language — what each score reads, and how the pair sets the conditions"
+          summary="In plain language: what each score reads, and how the pair sets the conditions"
         >
           <div className="mt-4">{plainLanguageTier}</div>
         </UrlDetails>

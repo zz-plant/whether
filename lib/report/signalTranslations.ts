@@ -34,21 +34,21 @@ export const signalPlainEnglish: Record<RegimeSignalKey, SignalPlainEnglish> = {
     whatItMeasures:
       "How hard or easy it is for U.S. companies to raise, borrow, and replace cash.",
     highMeans:
-      "Money is tight and capital is scarce. Projects need fast cash payback. Conserve cash, extend runway, and prioritize work that pays back in under 90 days. Fundraising windows are narrow.",
+      "Money is tight. Extend runway and put work that pays back in under 90 days first. Fundraising windows are narrow.",
     lowMeans:
       "Money is flowing and capital is available. You can invest in growth, hire ahead of revenue, and take on longer projects.",
     midMeans:
-      "Money is balanced — fund proven milestones; unproven bets face questions. Keep options open.",
+      "Proven milestones get funded; unproven bets face questions. Keep options open.",
     jargonTerm: "Funding pressure",
   },
   riskAppetite: {
     plainLabel: "Risk appetite",
     whatItMeasures:
-      "How willing customers, buyers, and investors are to take risks on new products, hires, and unproven bets.",
+      "How willing buyers and investors are to back new products and unproven bets.",
     highMeans:
-      "Investors and markets are bold — buyers want new tools, and investors fund growth. Launch new products, expand headcount, and raise capital confidently.",
+      "Buyers want new tools and investors fund growth. It's a good time to launch, hire and raise.",
     lowMeans:
-      "Markets are risk-averse — buyers freeze extra budgets and demand clear return on investment. Focus on retention, profitability, and core product. Delay speculative launches.",
+      "Buyers freeze extra budgets and want a clear return on investment. Protect retention and the core product, and delay speculative launches.",
     midMeans:
       "Markets are selectively open. Buyers require clear customer proof before signing large contracts. Prove traction before scaling.",
     jargonTerm: "Risk appetite",
@@ -66,11 +66,11 @@ export const signalPlainEnglish: Record<RegimeSignalKey, SignalPlainEnglish> = {
     plainLabel: "Short-term borrowing rate",
     whatItMeasures: "The baseline cost of short-term borrowing in U.S. markets. Higher means borrowing costs more.",
     highMeans:
-      "Borrowing is expensive — prioritize cash-flow-positive work, extend runway, and avoid debt-heavy growth.",
+      "Borrowing is expensive. Favor work that pays for itself, and avoid growth funded by debt.",
     lowMeans:
-      "Borrowing is cheap — it's a good time to invest in growth, lock in long-term contracts, and consider measured leverage.",
+      "Borrowing is cheap. It's a good time to invest in growth and lock in long-term contracts.",
     midMeans:
-      "Rates are moderate — plan as if rates stay here; hedge floating-rate exposure if you carry debt.",
+      "Rates are moderate. Plan as if they stay here, and hedge floating-rate debt if you carry any.",
     jargonTerm: "Base rate",
   },
   curveSlope: {
@@ -78,11 +78,11 @@ export const signalPlainEnglish: Record<RegimeSignalKey, SignalPlainEnglish> = {
     whatItMeasures:
       "A U.S. Treasury market signal that historically warns whether economic conditions favor long-horizon bets or short-payback milestones. Negative (inverted) signals caution.",
     highMeans:
-      "No recession warning — the yield curve is normal. Long-horizon planning and multi-year project commitments are safer.",
+      "No recession warning: the yield curve is normal. Long-horizon plans and multi-year commitments are safer.",
     lowMeans:
-      "Recession warning active — short-term rates exceed long-term yields. Favor short-payback projects and keep commitments reversible.",
+      "Recession warning active: short-term rates exceed long-term yields. Favor short-payback projects and keep commitments reversible.",
     midMeans:
-      "Curve is neutral/flat — don't rely on this signal alone; also check funding pressure and risk appetite.",
+      "The curve is flat, so this gauge says little on its own. Check funding pressure and risk appetite.",
     jargonTerm: "Yield curve slope",
   },
 };

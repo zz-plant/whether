@@ -162,7 +162,6 @@ export default function ApiDocsPage() {
             </Endpoint>
             <Endpoint signature="GET /api/mcp?tool=get_projection&amp;regime=DEFENSIVE&amp;tightness=74&amp;riskAppetite=32">
               Weeks until a score crosses its change line at a pace you give, or, with no arguments, at today&apos;s scores and pace.
-              Scenario modeling for agents.
             </Endpoint>
             <Endpoint signature="GET /api/mcp?tool=get_signals">
               Coverage map of which months have signal history available.
@@ -385,7 +384,7 @@ export default function ApiDocsPage() {
               tryLabel="View brief.md"
               tryAriaLabel="View brief.md: the current brief in Markdown"
             >
-              The current brief in Markdown format. Instant, structured, cacheable.
+              The current brief in Markdown, cached for 15 minutes.
             </Endpoint>
             <Endpoint
               signature="GET /llms.txt"

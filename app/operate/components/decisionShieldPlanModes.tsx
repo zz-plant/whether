@@ -135,7 +135,7 @@ export function PlanStressTestMode({
       {engaged ? (
         <div className="space-y-2">
           <p className="text-fluid-sm text-slate-400">
-            Runway and monthly spend are optional; with both, the verdict is sized against the cash they imply, at
+            Runway and monthly spend are optional. With both, the verdict is sized against the cash they imply, at
             spend less any revenue you entered on the runway planner.
           </p>
           <div className="weather-switch gap-3 [--col-min:10rem]">

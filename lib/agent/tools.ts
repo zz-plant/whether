@@ -209,7 +209,7 @@ const AGENT_TOOLS = [
     name: "get_state",
     title: "Get the current state",
     description:
-      "This week's call on startup hiring, spending, fundraising and burn, read from U.S. interest-rate and credit-market data and published every Monday. Use it when someone asks whether to hire or freeze hiring, raise now or wait, cut burn, or what today's funding or macro conditions mean for their company. The smallest answer to decide from, about 3KB: the conditions and the margin from their change lines, each score against its pause, restart and change lines, the moves behind each score since the earlier reading, the areas those moves crossed a line for, the guidance, and the data's freshness. automation.ready is false when the reading is a saved copy or more than 10 days old.",
+      "This week's guidance on startup hiring, spending, fundraising and burn, read from U.S. interest-rate and credit-market data and published every Monday. Use it when someone asks whether to hire or freeze hiring, raise now or wait, cut burn, or what today's funding or macro conditions mean for their company. The smallest answer to decide from, about 3KB: the conditions and the margin from their change lines, each score against its pause, restart and change lines, the moves behind each score since the earlier reading, the areas those moves crossed a line for, the guidance, and the data's freshness. automation.ready is false when the reading is a saved copy or more than 10 days old.",
     input: {},
     output: agentStateSchema,
     example: {},
@@ -278,9 +278,9 @@ const AGENT_TOOLS = [
   }),
   defineTool({
     name: "get_changes_since",
-    title: "Check whether the call changed since a week",
+    title: "Check whether the guidance changed since a week",
     description:
-      "Whether the published weekly call changed since a week you name (e.g. '2026-w41'): the conditions and each area's pause or restart state, compared week by week from the frozen records, never from wording. For an agent that runs on a schedule and acts only on a change: pass the nextSince this returned last time. Without since, the newest eight weeks.",
+      "Whether the published weekly guidance changed since a week you name (e.g. '2026-w41'): the conditions and each area's pause or restart state, compared week by week from the frozen records, never from wording. For an agent that runs on a schedule and acts only on a change: pass the nextSince this returned last time. Without since, the newest eight weeks.",
     input: {
       since: textInput.optional().describe("A published week slug, e.g. '2026-w41'. The comparison starts from the last week published at or before it."),
     },
@@ -359,7 +359,7 @@ const AGENT_TOOLS = [
     name: "get_standup_line",
     title: "Get the daily standup line",
     description:
-      "Returns the daily standup one-liner stating guidance movement this week and the conditions that would change it.",
+      "One line for a daily standup: whether the guidance moved this week and what would change it.",
     input: {},
     example: {},
     run: async () => {
@@ -382,7 +382,7 @@ const AGENT_TOOLS = [
     name: "get_decision_rules",
     title: "Get the bounded decision rules",
     description:
-      "The bounded rules behind the guidance: for each operating area, the action, the line that pauses it and the trigger that reverses it. Keyed by regime; one regime, or all four when none is given. The rules are the same every week; get_state says where today's scores sit against the lines.",
+      "The bounded rules behind the guidance: for each operating area, the action, the line that pauses it and the line that restarts it. Keyed by regime; one regime, or all four when none is given. The rules are the same every week; get_state says where today's scores sit against the lines.",
     input: { regime: regimeInput.optional().describe(`${REGIME_ARGUMENT} Omit for all four.`) },
     example: { regime: "DEFENSIVE" },
     run: async ({ regime }) => Object.fromEntries((regime ? [regime] : REGIME_KEYS).map((key) => [key, rulesFor(key)])),
@@ -586,7 +586,7 @@ const AGENT_TOOLS = [
     name: "audit_sprint_retro",
     title: "Audit sprint decisions for regime pause violations",
     description:
-      "Audits a sprint's recorded commitments against today's bounded pause triggers to surface retro violations (e.g. net-new hiring or platform rewrites committed while pause lines are active).",
+      "Audits a sprint's recorded commitments against today's pause lines and flags any made while one is active (e.g. net-new hiring or platform rewrites).",
     input: {
       planText: textInput.optional().describe("A planned decision or commitment to evaluate against pause lines."),
       lifecycle: lifecycleInput.optional().describe("Company lifecycle stage; defaults to GROWTH."),

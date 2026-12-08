@@ -64,7 +64,7 @@ export const renderWeeklySummaryCopy = ({
     ...structured.climate.summary,
     "",
     "",
-    "Contextual, not moral: this is what the environment is rewarding right now.",
+    "This is what conditions reward right now.",
     "",
     "",
     "---",

@@ -36,7 +36,7 @@ describe("runway-conditioned notes", () => {
     assert.match(raiseNote({ regime: "SCARCITY", runwayMonths: 3 }), /started this quarter/);
     // A band is a range, so it can't say the reader is under three months. It names the limit.
     const band = raiseNote({ regime: "SCARCITY", runwayMonths: 4, runwayPhrase: "less than 6 months", runwayIsExact: false });
-    assert.match(band, /under about three months one is unlikely to close in time/);
+    assert.match(band, /Under about three months, one is unlikely to close in time/);
     // Under three months is about the figure, and a band's representative figure isn't one.
     const lowBand = raiseNote({ regime: "SCARCITY", runwayMonths: 2, runwayPhrase: "less than 6 months", runwayIsExact: false });
     assert.match(lowBand, /started this quarter/);

@@ -79,7 +79,7 @@ const splitSectionText = (text: string): string[] => {
   if (current) sections.push(current);
   if (sections.length <= MAX_SECTIONS) return sections;
   const kept = sections.slice(0, MAX_SECTIONS);
-  kept[MAX_SECTIONS - 1] = `${kept[MAX_SECTIONS - 1]}\n… (truncated — full brief on the site)`;
+  kept[MAX_SECTIONS - 1] = `${kept[MAX_SECTIONS - 1]}\n… (truncated: the full brief is on the site)`;
   return kept;
 };
 

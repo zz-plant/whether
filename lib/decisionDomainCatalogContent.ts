@@ -570,7 +570,7 @@ export const rawDecisionDomainCatalog = {
   failureModeDefinitions: [
     {
       slug: "regime-mismatch",
-      title: "Regime mismatch",
+      title: "Planning for the wrong conditions",
       summary: "Operating as if conditions are stable while demand, capital, or investor risk appetite has already shifted.",
       trigger: "Metrics conflict because teams are following stale assumptions from the prior quarter.",
       symptoms: [
@@ -592,7 +592,7 @@ export const rawDecisionDomainCatalog = {
     {
       slug: "premature-scaling",
       title: "Premature scaling",
-      summary: "Expanding headcount, channel spend, or platform complexity before demand quality is proven.",
+      summary: "Adding headcount, channel spend or platform complexity before demand is proven.",
       trigger: "Top-line signals look exciting, but retention and payback quality are still fragile.",
       symptoms: [
         "Hiring plans assume growth continuation despite weak cohort durability.",
@@ -613,7 +613,7 @@ export const rawDecisionDomainCatalog = {
     {
       slug: "irreversibility",
       title: "Irreversibility",
-      summary: "Committing to decisions that are expensive to unwind before uncertainty has been reduced.",
+      summary: "Making commitments that are expensive to unwind before you know enough to make them.",
       trigger: "A high-cost commitment is framed as urgent even though its assumptions are untested.",
       symptoms: [
         "Long-cycle vendor, hiring, or architecture commitments happen before pilot evidence is complete.",
@@ -634,7 +634,7 @@ export const rawDecisionDomainCatalog = {
     {
       slug: "proxy-lock-in",
       title: "Proxy lock-in",
-      summary: "Optimizing for easy-to-measure proxy metrics that drift away from real customer outcomes.",
+      summary: "Chasing easy-to-measure metrics that have drifted away from what customers get.",
       trigger: "Teams ship rapidly against internal KPIs while external value signals flatten.",
       symptoms: [
         "Success criteria emphasize activity metrics over retained customer behavior.",
@@ -655,7 +655,7 @@ export const rawDecisionDomainCatalog = {
     {
       slug: "feedback-latency",
       title: "Feedback latency",
-      summary: "Learning loops are too slow, so teams repeat mistakes before evidence reaches decision makers.",
+      summary: "Evidence reaches the people deciding too late, so the same mistakes repeat.",
       trigger: "Critical product and market signals arrive after planning and budget decisions are locked.",
       symptoms: [
         "Incident, churn, or adoption insights surface weeks after release decisions.",
@@ -676,7 +676,7 @@ export const rawDecisionDomainCatalog = {
     {
       slug: "portfolio-thrash",
       title: "Portfolio thrash",
-      summary: "Constantly reshuffling priorities creates motion without accumulating meaningful progress.",
+      summary: "Priorities change so often that work keeps starting and little gets finished.",
       trigger: "Leadership changes priorities every cycle without explicit stop/start criteria.",
       symptoms: [
         "Initiatives frequently restart with new framing but identical unresolved dependencies.",
@@ -697,7 +697,7 @@ export const rawDecisionDomainCatalog = {
     {
       slug: "governance-theater",
       title: "Governance theater",
-      summary: "Creating rituals that signal control without improving decision quality or risk outcomes.",
+      summary: "Meetings and sign-offs that look like control but do not improve decisions.",
       trigger: "Review meetings multiply, yet accountability and decision rights remain ambiguous.",
       symptoms: [
         "Approvals occur in many forums, but nobody owns final calls or follow-through.",
@@ -739,7 +739,7 @@ export const rawDecisionDomainCatalog = {
     {
       slug: "complexity-debt",
       title: "Complexity debt",
-      summary: "Accumulated process, architecture, and coordination overhead slows execution below market needs.",
+      summary: "Process, architecture and coordination overhead pile up until simple changes take too long.",
       trigger: "Simple changes require too many teams, approvals, or brittle system touchpoints.",
       symptoms: [
         "Cycle time rises despite no corresponding increase in outcome quality.",
@@ -760,7 +760,7 @@ export const rawDecisionDomainCatalog = {
     {
       slug: "risk-externalization",
       title: "Risk externalization",
-      summary: "Short-term internal gains are created by shifting risk onto customers, partners, or frontline teams.",
+      summary: "Short-term gains that come from shifting risk onto customers, partners or frontline teams.",
       trigger: "Messaging or launch pace outstrips what the product delivers, and customers are promised more than they get.",
       symptoms: [
         "Claims are marketed before delivery confidence is validated.",

@@ -45,7 +45,7 @@ const SEATS: Record<SeatKey, { title: string; stage: OperatorStage; roleSlug?: s
 const CONDITION_QUESTIONS: Record<RegimeKey, readonly { seat: SeatKey; question: string; tool?: QuestionToolKey }[]> = {
   EXPANSION: [
     { seat: "founder", question: "Are we ready to hire for this, or do we need a few more customers using it first?", tool: "reversible" },
-    { seat: "engineeringLead", question: "Would two more engineers actually help, or would they just get stuck on the same stuff?" },
+    { seat: "engineeringLead", question: "Would two more engineers help, or would they just get stuck on the same stuff?" },
     { seat: "productLead", question: "If we gave this another team, what would we get that we’re not getting now?", tool: "payback" },
     { seat: "chiefOfStaff", question: "These all look good individually. Who’s checked whether they need the same people?" },
     { seat: "technicalFounder", question: "We’re spending more time keeping up with demand than improving the product. Is it time to add someone?", tool: "reversible" },
@@ -53,7 +53,7 @@ const CONDITION_QUESTIONS: Record<RegimeKey, readonly { seat: SeatKey; question:
   DEFENSIVE: [
     { seat: "founder", question: "What would this person let us do that we can’t do today?" },
     { seat: "engineeringLead", question: "I think the refactor’s worth it. How do I make the case for taking two people off features?", tool: "payback" },
-    { seat: "productLead", question: "If we can only fund two of these, which two—and what are we giving up?", tool: "payback" },
+    { seat: "productLead", question: "If we can only fund two of these, which two, and what are we giving up?", tool: "payback" },
     { seat: "financeLead", question: "Walk me through the savings. What has to be true for those numbers to work?", tool: "payback" },
     { seat: "technicalFounder", question: "The annual plan’s cheaper, but are we sure we’ll still want this in a year?", tool: "reversible" },
   ],
@@ -65,7 +65,7 @@ const CONDITION_QUESTIONS: Record<RegimeKey, readonly { seat: SeatKey; question:
     { seat: "chiefOfStaff", question: "What are we still waiting on to make this call? Who’s getting us the answer?" },
   ],
   SCARCITY: [
-    { seat: "founder", question: "What’s the quickest way to find out if customers actually want this?" },
+    { seat: "founder", question: "What’s the quickest way to find out if customers want this?" },
     { seat: "engineeringLead", question: "We’ve lost the two hires, but the dates haven’t changed. What are we taking out?" },
     { seat: "productLead", question: "Sales says we need this for renewals. Which customers, and have we checked with them?" },
     { seat: "financeLead", question: "When you say it saves $200k, does that come out of the budget, or do people get time back?", tool: "payback" },
@@ -101,7 +101,7 @@ export const conditionQuestionForRole = (roleSlug: string, regime: RegimeKey): C
   return entry ? toConditionQuestion(entry) : undefined;
 };
 
-export const STARTING_QUESTION = "Is this worth the time and money—and what would make us change our minds?";
+export const STARTING_QUESTION = "Is this worth the time and money, and what would make us change our minds?";
 
 export type WorkSituation = {
   situation: string;
@@ -137,7 +137,7 @@ export const WORK_SITUATIONS: readonly WorkSituation[] = [
   {
     situation: "Agreeing on a trial or rollout",
     askingYourself: "How can we try this before committing the whole team?",
-    beingAsked: "What would we need to see before we roll it out further—and when would we stop?",
+    beingAsked: "What would we need to see before we roll it out further, and when would we stop?",
     tool: QUESTION_TOOLS.reversible,
   },
   {

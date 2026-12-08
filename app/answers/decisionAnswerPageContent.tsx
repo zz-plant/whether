@@ -302,7 +302,7 @@ export async function DecisionAnswerPageContent({
               </p>
               <p className="leading-relaxed text-slate-400">
                 <span className="font-medium text-slate-300">
-                  Operating rationale for {leadArea ? decisionAreaLabel(leadArea).toLowerCase() : "this decision"}:
+                  Why this matters for {leadArea ? decisionAreaLabel(leadArea).toLowerCase() : "this decision"}:
                 </span>{" "}
                 {leadTransmission.transmission} {leadTransmission.whyLineMatters}
               </p>
@@ -448,7 +448,7 @@ export async function DecisionAnswerPageContent({
 
         <SecondaryPageSection title={headings.next}>
           <div className="mb-3 rounded-lg border border-[color:var(--border-subtle)] bg-[color:var(--bg-nested)] p-3 text-xs text-slate-300">
-            <span className="font-medium text-slate-100">Company calibration:</span> Choose your stage and runway to scale this rule and its pause line to your cash in the <ActionLink href="/" variant="inline">weekly operating brief →</ActionLink>
+            <span className="font-medium text-slate-100">Your company:</span> Set your stage and runway to fit this rule and its pause line to your cash, in the <ActionLink href="/" variant="inline">Weekly Brief →</ActionLink>
           </div>
           {/* The other answers only. "Weekly brief" repeated the link in the line above,
               and "Plan the week" and "More direct answers" the header's Plan tab and

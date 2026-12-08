@@ -18,8 +18,8 @@
       "what is the startup market like right now"
     ],
     "category": "climate",
-    "shortAnswer": "Read startup funding conditions through rates and credit alongside your runway, investor conversations and the milestone a round must fund.",
-    "directAnswer": "Use the dated market reading below to review financing assumptions. Keep the company’s cash deadline and investor evidence in the decision; the week's reading cannot determine whether a particular round will close.",
+    "shortAnswer": "Read rates and credit next to your own runway, your investor conversations and the milestone a round has to fund.",
+    "directAnswer": "Check your financing assumptions against the dated reading below. Keep your cash deadline and what investors are telling you in the decision. The reading can't tell you whether a particular round will close.",
     "audience": "Founders, finance leaders and board operators",
     "applyHeading": "What the reading changes in your financing plan",
     "mappedDecisionAreas": [
@@ -29,7 +29,7 @@
     "thresholdFocus": "both",
     "featuredOrder": 10,
     "contextHeading": "How interest rates and credit affect startup funding",
-    "context": "Interest-rate changes can affect borrowing costs, asset prices and spending. A Fed rate cut alone does not establish easier financing for your company. Check loan terms and investor conversations, then review hiring, discretionary spend and fundraising assumptions against the cash plan.",
+    "context": "Interest-rate changes can affect borrowing costs, asset prices and spending. A Fed rate cut alone doesn't make financing easier for your company. Check loan terms and investor conversations first, then check hiring, discretionary spend and fundraising assumptions against the cash plan.",
     "companyInputs": [
       "Exposure to borrowing rates, debt repayment dates and financing terms.",
       "Investor response and the milestone that would justify a new round.",
@@ -59,7 +59,7 @@
     ],
     "category": "climate",
     "shortAnswer": "Partly: investors are selective, not shut. Fund the commitments that carry proof, stage the rest behind a review date, and keep a way to stop.",
-    "directAnswer": "Compare the current risk reading with the commitments you are considering. Better market conditions can support a review of expansion, but each bet still needs customer evidence, a spending limit and a way to stop.",
+    "directAnswer": "Check the commitments you are considering against the current risk appetite score. Better conditions are a reason to look at expansion again, but each bet still needs customer evidence, a spending limit and a way to stop.",
     "audience": "Leadership teams",
     "applyHeading": "Which commitments to check against risk appetite",
     "mappedDecisionAreas": [
@@ -69,8 +69,8 @@
     ],
     "thresholdFocus": "both",
     "featuredOrder": 11,
-    "contextHeading": "Turn market changes into an operating review",
-    "context": "Whether’s forecast concerns movement between operating conditions, not an exact recession date, company revenue or investment return. After a rate or credit event, inspect the dated evidence before changing a plan. Historical comparisons show how the model reads past conditions. They say nothing about how your company would have performed.",
+    "contextHeading": "What the forecast covers",
+    "context": "Whether’s forecast is about movement between conditions. It does not give a recession date, your revenue or an investment return. After a rate or credit event, check the dated evidence before you change a plan. Historical comparisons show how the model reads past conditions. They say nothing about how your company would have done.",
     "companyInputs": [
       "The commitments that become harder to reverse as spending or hiring increases.",
       "Customer demand, available cash and the next evidence milestone for each bet.",
@@ -101,7 +101,7 @@
     ],
     "category": "decision",
     "shortAnswer": "Hire when a specific delivery, reliability or revenue bottleneck justifies the full cost and the downside cash plan can fund the role.",
-    "directAnswer": "Name the work an additional engineer unlocks and compare hiring with reducing scope or reassigning capacity. Approve the role only with a funded ramp period and a measurable outcome; the week's reading can't establish that need.",
+    "directAnswer": "Name the work one more engineer would make possible, and compare hiring with cutting scope or moving someone over. Approve the role only with a funded ramp period and a measurable outcome. The weekly reading can't tell you whether you need the hire.",
     "audience": "Engineering leaders and founders",
     "applyHeading": "When one more engineer is worth hiring",
     "mappedDecisionAreas": [
@@ -112,7 +112,7 @@
     "thresholdFocus": "both",
     "featuredOrder": 2,
     "contextHeading": "Make the engineering hiring case",
-    "context": "A reliability hire may protect existing revenue without a directly attributable payback period. A growth hire needs evidence that capacity, rather than weak demand, limits results. Use different evidence for each case; one payback cutoff does not fit every engineering role.",
+    "context": "A reliability hire can protect existing revenue without a payback period you can point to. A growth hire needs evidence that capacity, not weak demand, is what limits results. Judge each case on its own evidence: one payback cutoff does not fit every engineering role.",
     "companyInputs": [
       "The delivery backlog, incident load or customer commitment this role would address.",
       "Salary, benefits, recruiting and onboarding costs, including management capacity during ramp.",
@@ -142,7 +142,7 @@
     ],
     "category": "decision",
     "shortAnswer": "Cut new scope if it would push out work customers are counting on, or if you don't have the people for it. Protect work that clearly delivers or keeps customers.",
-    "directAnswer": "Separate committed delivery from optional expansion. Stage new scope behind customer evidence and a capacity check, then revisit it when the cash plan and team can support the next milestone.",
+    "directAnswer": "Separate what you have committed to deliver from optional new scope. Put new scope behind customer evidence and a capacity check, and come back to it when cash and capacity can carry the next milestone.",
     "audience": "Product and engineering leadership",
     "applyHeading": "Which roadmap work to keep and which to stage",
     "mappedDecisionAreas": [
@@ -153,7 +153,7 @@
     "thresholdFocus": "both",
     "featuredOrder": 7,
     "contextHeading": "Prioritize the roadmap during a downturn",
-    "context": "A tighter budget should change the amount of work committed and leave the reliability of work already promised intact. Compare initiatives by customer consequence, remaining cost and time to evidence. Market guidance informs the review; it does not rank your backlog.",
+    "context": "A tighter budget should cut how much new work you commit to and leave the work you already promised intact. Compare initiatives by what customers lose if each one slips, what it still costs and how soon it shows results. The weekly guidance is one input to that review. It does not rank your backlog.",
     "companyInputs": [
       "Customer commitments, retention risks and reliability work already funded.",
       "Remaining cost and capacity for each initiative, including maintenance after launch.",
@@ -185,8 +185,8 @@
       "is it a good time to raise money"
     ],
     "category": "decision",
-    "shortAnswer": "Prepare now if the time to close a round plus a delay would leave less than your minimum cash buffer. Do not wait for better conditions to start.",
-    "directAnswer": "Work backward from the date cash would reach your minimum buffer. Include preparation, investor conversations, diligence and a delayed close; do not wait for better market conditions if that leaves the company unable to fund its plan.",
+    "shortAnswer": "Start preparing now if closing a round, plus a delay, would take you below your minimum cash buffer. Do not wait for better conditions to start.",
+    "directAnswer": "Work backward from the date cash hits your minimum buffer. Count preparation, investor conversations, diligence and a delayed close. Waiting for better conditions only works if the company can still fund its plan while it waits.",
     "audience": "Founders, CEOs and CFOs",
     "applyHeading": "When to start the raise",
     "mappedDecisionAreas": [
@@ -196,10 +196,10 @@
     "thresholdFocus": "both",
     "featuredOrder": 3,
     "contextHeading": "Compare a raise with a smaller plan",
-    "context": "Separate preparing a raise from accepting its terms. Compare an equity raise with a smaller operating plan using the same milestone and cash assumptions. Better public-market conditions do not establish investor demand for your round, and public SaaS multiples do not set a private valuation.",
+    "context": "Preparing a raise does not commit you to its terms. Compare an equity raise with a smaller operating plan, using the same milestone and cash assumptions. Better public markets do not mean investors want your round, and public SaaS multiples do not set a private valuation.",
     "companyInputs": [
       "Downside cash runway and the minimum cash buffer you have committed to hold.",
-      "Time and cost to a fundable milestone, plus the expected fundraising process and delay allowance.",
+      "Time and cost to a fundable milestone, plus how long the raise should take and room for a delay.",
       "Investor conversations, acceptable dilution and terms, and a plan if the round does not close."
     ],
     "decisionNote": "Begin [preparation or investor outreach] by [date] to fund [milestone]. Revisit the plan if [cash date or investor evidence] slips. Accept terms within [agreed limits]. Owner: [name]. Review: [date].",
@@ -228,7 +228,7 @@
     ],
     "category": "decision",
     "shortAnswer": "Review burn when your runway no longer funds the next milestone with a cushion; tighter funding conditions make that review more urgent.",
-    "directAnswer": "Model a slower revenue or fundraising case before approving more recurring spend. Reduce commitments that do not protect delivery, retention or the next milestone, and set a cash buffer for restoring them.",
+    "directAnswer": "Model a slower revenue or fundraising case before approving more recurring spend. Reduce commitments that do not protect delivery, retention or the next milestone, and name the cash level that would bring them back.",
     "audience": "Founders, CFOs, fractional CFOs and operations leaders",
     "applyHeading": "Where to cut first",
     "mappedDecisionAreas": [
@@ -270,7 +270,7 @@
     ],
     "category": "decision",
     "shortAnswer": "Freeze hiring when your cash plan can't support new commitments, and decide on backfills and critical roles one by one.",
-    "directAnswer": "Review open requisitions against cash, customer commitments and existing capacity. Give every exception a named approver, a full cost and a review date, and define the evidence that would let you start hiring again.",
+    "directAnswer": "Check each open role against cash, customer commitments and the capacity you already have. Give every exception an approver, a full cost and a review date, and write down the evidence that would let you start hiring again.",
     "audience": "Founders, VPs of engineering and CFOs",
     "applyHeading": "Which open roles to keep",
     "mappedDecisionAreas": [
@@ -280,10 +280,10 @@
     ],
     "thresholdFocus": "both",
     "featuredOrder": 4,
-    "contextHeading": "Set hiring freeze and reopening criteria",
-    "context": "A freeze controls new commitments; it will not resolve workload or determine which work can stop. Pair it with a scope review so the remaining team can meet the commitments you keep. Reopening should depend on affordable capacity needs as well as improving market conditions.",
+    "contextHeading": "When to freeze hiring and when to reopen",
+    "context": "A freeze stops new commitments. It does not fix workload or decide which work can stop, so pair it with a scope review that cuts the work to what the people you have can deliver. Reopen when you need the capacity and can afford it, not on better market conditions alone.",
     "companyInputs": [
-      "Cash impact of approved offers, open requisitions and essential backfills.",
+      "Cash cost of approved offers, open roles and essential backfills.",
       "Work to stop or defer if vacancies remain unfilled.",
       "The cash buffer, workload evidence and approver required to reopen a role."
     ],
@@ -310,7 +310,7 @@
     ],
     "category": "decision",
     "shortAnswer": "Add sales capacity when qualified demand exceeds current coverage and the cash plan can fund recruiting, ramp and the sales cycle.",
-    "directAnswer": "Check whether the bottleneck is sales capacity or insufficient qualified demand. Add a small cohort of reps only after the existing team demonstrates repeatable conversion and the downside plan funds their ramp.",
+    "directAnswer": "Check whether the bottleneck is sales capacity or a shortage of qualified demand. Add a small group of reps only once the current reps convert repeatably and the downside plan can fund a new rep's ramp.",
     "audience": "CROs, CEOs and finance leaders",
     "applyHeading": "When more sales hires pay off",
     "mappedDecisionAreas": [
@@ -321,7 +321,7 @@
     "thresholdFocus": "both",
     "featuredOrder": 6,
     "contextHeading": "Separate sales capacity from demand quality",
-    "context": "Hiring more reps cannot by itself repair weak demand or poor retention. Compare performance by tenure and territory so a few productive reps cannot hide a weak ramp process. Set a company-specific payback limit against gross margin and available cash.",
+    "context": "More reps cannot fix weak demand or poor retention on their own. Compare performance by tenure and territory, so a few strong reps do not hide a weak ramp. Set your own payback limit against gross margin and available cash.",
     "companyInputs": [
       "Qualified demand, win rate and coverage per fully ramped rep.",
       "Recruiting cost, compensation, ramp duration and sales-cycle length.",
@@ -350,7 +350,7 @@
     ],
     "category": "decision",
     "shortAnswer": "Delay a new product line when demand is unproven or its build and support costs would put the core business at risk.",
-    "directAnswer": "Fund the smallest test that can establish demand before committing to a full product line. Set a customer milestone, a spending limit and an exit condition, including the ongoing support the product would require.",
+    "directAnswer": "Fund the smallest test that can show demand before you commit to a full product line. Set a customer milestone, a spending limit and a stop condition, and count the support the product would need after launch.",
     "audience": "VPs of product, CTOs and strategy leads",
     "applyHeading": "How to test a new product line first",
     "mappedDecisionAreas": [
@@ -393,8 +393,8 @@
       "should we spend more on marketing"
     ],
     "category": "decision",
-    "shortAnswer": "Increase go-to-market spend in steps only when retention, conversion and gross-margin-adjusted payback support the added cash commitment.",
-    "directAnswer": "Set the next spending increment against a proven customer segment or channel. Pause further increases when conversion, retention or payback misses the agreed range; restart after new cohort evidence supports the cash plan.",
+    "shortAnswer": "Add go-to-market spend in steps, and only when retention, conversion and gross-margin-adjusted payback can carry the extra cash.",
+    "directAnswer": "Tie the next spending step to a proven customer segment or channel. Stop adding spend when conversion, retention or payback falls outside the range you agreed, and restart once a new cohort's results support the cash plan.",
     "audience": "Growth leaders, CROs and finance partners",
     "applyHeading": "How fast to add go-to-market spend",
     "mappedDecisionAreas": [
@@ -435,7 +435,7 @@
     ],
     "category": "explanation",
     "shortAnswer": "Brief executives on the dated change, the decision it affects, the company evidence and what would make you revisit it.",
-    "directAnswer": "Keep the briefing to one decision note with a source date and an owner. State what changed externally, whether it changes the company plan, and the business evidence required before acting.",
+    "directAnswer": "Keep the briefing to one decision note with a source date and an owner. State what changed outside the company, whether it changes the plan, and what evidence you need before acting.",
     "audience": "Chiefs of staff, CFOs, executive teams and VC operating partners",
     "applyHeading": "What to put in the executive note",
     "mappedDecisionAreas": [
@@ -446,7 +446,7 @@
     "thresholdFocus": "both",
     "featuredOrder": 9,
     "contextHeading": "A market-conditions note for an executive meeting",
-    "context": "Separate the external market reading from the cash, customer and delivery evidence behind management decisions. For a portfolio review, use the same questions across companies but keep each company’s runway and commitments separate. Historical reconstructions provide context; published weekly briefs document what was recorded.",
+    "context": "Separate the external market reading from the cash, customer and delivery evidence behind management decisions. For a portfolio review, use the same questions across companies but keep each company’s runway and commitments separate. Historical reconstructions give context. The published weekly briefs are the record of what was said at the time.",
     "companyInputs": [
       "The source date, the previous reading and any missing or fallback data.",
       "The company decision affected, its owner and the internal evidence supporting a change.",
@@ -669,7 +669,7 @@
     "thresholdFocus": "tightness",
     "featuredOrder": 13,
     "contextHeading": "Headcount during a tighter market",
-    "context": "Layoffs are a cash decision with a long shadow. They buy runway but cost trust, speed and institutional knowledge. Make them deliberate.",
+    "context": "Layoffs are a cash decision with a long shadow. They buy runway but cost trust, speed and institutional knowledge.",
     "companyInputs": [
       "Current runway in months and the burn target needed to extend it.",
       "Which roles map directly to revenue or core delivery.",

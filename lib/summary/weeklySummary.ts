@@ -52,8 +52,8 @@ type WeeklyOutputTemplate = {
 const weeklyActionGuidance: Record<RegimeAssessment["regime"], string> = {
   SCARCITY: "freeze discretionary scope, protect runway, and require proof before new bets",
   DEFENSIVE: "prioritize retention, tighten costs, and ship only revenue or reliability work",
-  VOLATILE: "balance experiments with safeguards, and keep spend approvals flexible",
-  EXPANSION: "scale the highest-ROI bets, hire deliberately, and keep payback discipline",
+  VOLATILE: "run experiments you can stop, and keep spend approvals easy to reverse",
+  EXPANSION: "scale the highest-ROI bets, and hold new spending to a payback bar",
 };
 
 /**
@@ -67,7 +67,7 @@ const weeklyActionGuidance: Record<RegimeAssessment["regime"], string> = {
 const weeklyActionGuidanceSaturatedFinancing: Record<RegimeAssessment["regime"], string> = {
   ...weeklyActionGuidance,
   EXPANSION:
-    "scale selectively inside proven demand lanes, and keep rollback criteria explicit",
+    "scale only where demand is proven, and agree in advance what would make you roll back",
 };
 
 /*
@@ -89,8 +89,8 @@ const weeklyOutputTemplates: Record<RegimeAssessment["regime"], WeeklyOutputTemp
       "Assume slower approvals, tighter scrutiny, and low patience for long-horizon bets.",
     ],
     productMeaning: [
-      "Anchor the roadmap to runway protection and near-term ROI",
-      "Cut bets that depend on external sentiment improving",
+      "Build the roadmap around runway and near-term return",
+      "Cut bets that need investor mood to improve",
       "Use reversible releases and staged commitments by default",
     ],
     safeBets: [
@@ -110,46 +110,46 @@ const weeklyOutputTemplates: Record<RegimeAssessment["regime"], WeeklyOutputTemp
     climateLabel: climateLabelFor("DEFENSIVE"),
     climateSummary: [
       "Capital is expensive, but risk appetite is selective rather than frozen.",
-      "Expect tighter ROI gates and a focus on efficiency over growth-at-any-price.",
+      "Expect a higher bar for return, and efficiency ahead of growth.",
     ],
     productMeaning: [
-      "Run a tighter portfolio with fewer bets and explicit payback",
+      "Run fewer bets, each with a stated payback",
       "Put retention and margin ahead of net-new expansion",
-      "Release in stages with quarterly continuation checkpoints",
+      "Release in stages, and decide each quarter whether to continue",
     ],
     safeBets: [
       "Retention, expansion, and pricing optimization",
-      "Operational efficiency and cost-to-serve reductions",
+      "Work that lowers cost to serve",
       "Revenue protection features with fast payback",
     ],
     failureModes: [
-      "Running low-leverage experiments without clear monetization",
+      "Running experiments with no clear path to revenue",
       "Growing headcount before unit economics are proven",
-      "Pushing aggressive expansions that dilute focus",
+      "Expanding in ways that spread the team thin",
     ],
     planningQuote:
-      "“Commit to efficiency-first bets that improve retention and margins, and enforce explicit payback gates on every expansion proposal.”",
+      "“Fund bets that improve retention and margin, and require a stated payback on every expansion proposal.”",
   },
   VOLATILE: {
     climateLabel: climateLabelFor("VOLATILE"),
     climateSummary: [
-      "Capital is available, but risk tolerance is muted.",
+      "Capital is available, but risk appetite is low.",
       "Expect buyers to favor reliability and proof over novelty.",
     ],
     productMeaning: [
-      "De-risk the roadmap with reliability and trust investments",
+      "Put reliability and trust work at the top of the roadmap",
       "Avoid disruptive changes that unsettle cautious buyers",
       "Launch in reversible stages with clear rollback paths",
     ],
     safeBets: [
       "Reliability, security, and trust improvements",
       "Retention programs and conversion cleanup",
-      "Payback-positive enhancements to core workflows",
+      "Improvements to core workflows that pay back",
     ],
     failureModes: [
       "Shipping flashy launches before value is proven",
       "Attempting broad rebrands or UX overhauls",
-      "Running experiments that erode short-term revenue confidence",
+      "Running experiments that put near-term revenue at risk",
     ],
     planningQuote:
       "“Lead with reliability and evidence, and keep launches reversible until buyer confidence strengthens.”",
@@ -157,26 +157,26 @@ const weeklyOutputTemplates: Record<RegimeAssessment["regime"], WeeklyOutputTemp
   EXPANSION: {
     climateLabel: climateLabelFor("EXPANSION"),
     climateSummary: [
-      "Capital is accessible and financing conditions are supportive.",
+      "Capital is available and financing is easy to get.",
       "Expect faster approvals and higher tolerance for bold bets.",
     ],
     productMeaning: [
       "Prioritize speed and distribution over perfection",
       "Scale proven growth channels and widen market coverage",
-      "Move decisively while enforcing payback guardrails",
+      "Move fast, and hold each bet to a payback bar",
     ],
     safeBets: [
       "Growth experiments with clear scaling paths",
       "New market expansion backed by demand signals",
-      "Product investments that amplify acquisition",
+      "Product work that brings in new customers",
     ],
     failureModes: [
-      "Over-optimizing cost at the expense of momentum",
+      "Cutting cost so hard that growth stalls",
       "Delaying launches while waiting for perfect data",
       "Under-investing in capacity while demand is strong",
     ],
     planningQuote:
-      "“Move quickly on growth bets, maintain payback discipline, and set clear exit criteria before scaling spend.”",
+      "“Move quickly on growth bets, hold each to a payback bar, and agree when you would stop before scaling spend.”",
   },
 };
 
@@ -192,10 +192,10 @@ const weeklyOutputTemplatesSaturatedFinancing: Record<RegimeAssessment["regime"]
     ...weeklyOutputTemplates.EXPANSION,
     climateSummary: [
       weeklyOutputTemplates.EXPANSION.climateSummary[0],
-      "Conditions are late-cycle, so approvals stay fast only inside proven demand lanes.",
+      "Conditions are late-cycle, so approvals stay fast only where demand is proven.",
     ],
     productMeaning: [
-      "Scale selectively inside proven demand lanes before widening coverage",
+      "Scale where demand is proven before widening coverage",
       weeklyOutputTemplates.EXPANSION.productMeaning[1],
       weeklyOutputTemplates.EXPANSION.productMeaning[2],
     ],

@@ -110,7 +110,7 @@ const summarize = (since: string | null, baseline: PublishedBrief | null, weeks:
   const changed = weeks.filter((week) => week.changed);
   const from = baseline ? `since ${baseline.slug}` : "in these weeks";
   if (weeks.length === 0) return `No week has been published ${from}.`;
-  if (changed.length === 0) return `The call has not changed ${from}: ${weeks.length} published week${weeks.length === 1 ? "" : "s"}, the same conditions and the same area states.`;
+  if (changed.length === 0) return `The guidance has not changed ${from}: ${weeks.length} published week${weeks.length === 1 ? "" : "s"}, the same conditions and the same area states.`;
   const parts = changed.map((week) => {
     const clauses = [
       ...(week.changes?.conditions ? [`conditions ${week.changes.conditions.from} to ${week.changes.conditions.to}`] : []),

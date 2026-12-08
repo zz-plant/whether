@@ -420,31 +420,31 @@ export const decisionAreaCorporateTransmission: Record<DecisionArea, DecisionAre
     ruleOfThumb:
       "In Sunny weather, approve revenue and core delivery hires one by one. In Cloudy or Freezing, limit hiring to backfills and critical roles.",
     startupMath:
-      "A $180k hire adds ~$15k/mo in fixed burn—requiring $300k+ in new revenue to justify in tight markets.",
+      "A $180k hire adds ~$15k/mo in fixed burn. In tight markets it takes $300k+ in new revenue to justify.",
   },
   "product-tempo": {
     transmission:
-      "In cautious markets, buyers pay for value delivered this quarter—reliability and clear savings—not 3-year visions.",
+      "In cautious markets, buyers pay for reliability and clear savings they get this quarter. A 3-year vision is a harder sell.",
     whyLineMatters:
-      "Shorter release cycles prove demand faster before you sink months of engineering time.",
+      "Shorter release cycles show whether there is demand before you sink months of engineering time.",
     ruleOfThumb:
       "In Sunny weather, ship for activation and retention. In Stormy or Freezing, back only work that pays back within 12 months.",
     startupMath:
-      "A 3-month detour burns a full quarter of engineering capacity—prioritize work that protects renewals now.",
+      "A 3-month detour burns a full quarter of engineering capacity. Do the work that protects renewals first.",
   },
   "capital-raising": {
     transmission:
-      "When risk appetite drops, investors back proven revenue and healthy runway. Waiting until runway is tight destroys your leverage.",
+      "When risk appetite drops, investors back proven revenue and healthy runway. Wait until runway is tight and you lose your say on terms.",
     whyLineMatters:
-      "Starting early keeps timing and terms on your side instead of the market's.",
+      "Starting early keeps timing and terms in your hands.",
     ruleOfThumb:
       "In Sunny weather, raise opportunistically. In Freezing or Stormy, start early and protect terms over speed.",
     startupMath:
-      "Diligence stretches from 4 weeks in Sunny weather to 12+ weeks in Cloudy or Freezing—start 6 months before your runway floor.",
+      "Diligence stretches from 4 weeks in Sunny weather to 12+ weeks in Cloudy or Freezing. Start 6 months before your runway floor.",
   },
   "burn-discipline": {
     transmission:
-      "Under funding pressure, small recurring costs—unused seats and retainers—quietly drain runway with zero return.",
+      "Under funding pressure, small recurring costs like unused seats and retainers drain runway and return nothing.",
     whyLineMatters:
       "A 6-month payback bar keeps cash in the bank as your best buffer when conditions shift.",
     ruleOfThumb:
@@ -692,7 +692,7 @@ export const buildScopedVariantDecisionAdjustment = ({
         watchAdjustments: [
           withReadingsNow(`Runway: tighten if ${tightnessPauseLine.clause} for 2 readings in a row.`, "or", [tightnessPauseLine]),
         ],
-        thresholdEmphasis: "Protect runway first; fund one proof of demand at a time rather than breadth.",
+        thresholdEmphasis: "Protect runway first, and fund one proof of demand at a time.",
         reversalTriggerDiscipline: withReadingsNow(`Reverse the hold only after ${tightnessResumeLine.clause} for two readings in a row and one shipped milestone shows traction.`, "or", [tightnessResumeLine]),
       };
     }

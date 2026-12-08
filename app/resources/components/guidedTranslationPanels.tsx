@@ -107,7 +107,7 @@ function HearingThread({ guide }: { guide: (typeof stakeholderGuides)[number] })
         <div className="space-y-1">
           <p id="guided-hearing-heading" className="type-eyebrow">What your team will ask</p>
           <p className="max-w-prose text-xs text-slate-400">
-            The pushback, takes and questions that come up in the room, and the reply each line gives. Which reach you depends on who you answer to.
+            What people say in the room, and what to say back. Which of these you hear depends on who you answer to.
           </p>
         </div>
       </div>

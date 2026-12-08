@@ -132,7 +132,7 @@ export function PublishedBriefCopyControls({
           state={clipboardState(formatLabel)}
           disabled={isCopyDisabled(formatLabel)}
           onClick={() => void handleCopy(activeText, formatLabel)}
-          buttonLabels={{ error: "Copy failed — select the preview text" }}
+          buttonLabels={{ error: "Copy failed: select the preview text" }}
           buttonVariant="primary"
         />
         <ClipboardActionRow
@@ -145,7 +145,7 @@ export function PublishedBriefCopyControls({
           state={clipboardState("Permanent link")}
           disabled={isCopyDisabled("Permanent link")}
           onClick={() => void handleCopy(permanentUrl, "Permanent link")}
-          buttonLabels={{ error: "Copy failed — use the address bar" }}
+          buttonLabels={{ error: "Copy failed: use the address bar" }}
           buttonVariant="pill"
         />
         {slidePptxUrl ? (

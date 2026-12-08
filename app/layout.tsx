@@ -153,7 +153,7 @@ export const metadata: Metadata = {
         url: socialImageUrl,
         width: 1200,
         height: 630,
-        alt: "Whether weekly operating brief social preview",
+        alt: "Whether Weekly Brief preview",
       },
     ],
   },

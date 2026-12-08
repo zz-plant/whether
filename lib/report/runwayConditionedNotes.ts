@@ -131,7 +131,7 @@ const criticalCashNote = ({
   if (tooLateToRaise) {
     return `With ${runway} of runway, a new raise process is unlikely to close in time. What can land in time is money from those who already know the company. If that falls short, the decision is a sale or closing in good order.`;
   }
-  return `With ${runway} of runway, a raise process started this quarter is what lands cash before runway ends, and under about three months one is unlikely to close in time. Waiting compresses that margin.${isExpansion ? " A favorable window argues for starting earlier, not later." : ""}`;
+  return `With ${runway} of runway, a raise process started this quarter can land cash before runway ends. Under about three months, one is unlikely to close in time. Waiting compresses that margin.${isExpansion ? " A favorable window argues for starting earlier, not later." : ""}`;
 };
 
 /** What the panel says for a company revenue covers but the figures do not cushion: it has no runway to translate. */

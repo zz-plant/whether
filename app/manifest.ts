@@ -4,7 +4,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Whether",
     short_name: "Whether",
-    description: "Weekly U.S. market brief for turning market signals into clear operating decisions.",
+    description: "Weekly operating guidance for startup leaders: when to pause or restart hiring, spending and fundraising.",
     start_url: "/",
     scope: "/",
     display: "standalone",
@@ -41,19 +41,19 @@ export default function manifest(): MetadataRoute.Manifest {
       {
         name: "Weekly Brief",
         short_name: "Brief",
-        description: "Open this week's operating brief.",
+        description: "Open this week's brief.",
         url: "/",
       },
       {
         name: "Plan",
         short_name: "Plan",
-        description: "Open approvals, pause lines and operating levers.",
+        description: "Set pause and restart rules for your own plan.",
         url: "/operate",
       },
       {
         name: "Evidence",
         short_name: "Evidence",
-        description: "Open the main drivers and the lines that would change the guidance.",
+        description: "Open the evidence behind this week's guidance.",
         url: "/signals",
       },
     ],

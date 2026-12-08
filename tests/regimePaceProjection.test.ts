@@ -56,12 +56,12 @@ describe("projectRegimeFromPace", () => {
   });
 
   it("says stable, slow and slow-trend in the words it always did", () => {
-    assert.equal(project(90, 43, 0, 0).velocityLabel, "Stable — no significant movement.");
-    assert.equal(project(90, 43, 0.2, -0.1).velocityLabel, "Slow movement — no change in conditions expected soon.");
+    assert.equal(project(90, 43, 0, 0).velocityLabel, "Neither score is moving.");
+    assert.equal(project(90, 43, 0.2, -0.1).velocityLabel, "Barely moving. No change in conditions expected soon.");
     // Closing, but not within four weeks.
     const distant = project(95, 10, -1, 1);
     assert.equal(distant.weeksToFlip, null);
-    assert.equal(distant.velocityLabel, "Slow trend — no change in conditions expected soon.");
+    assert.equal(distant.velocityLabel, "Moving slowly. No change in conditions expected soon.");
   });
 });
 
@@ -82,7 +82,7 @@ describe("get_projection", () => {
     const projection = await runAgentTool("get_projection", { regime: "sunny", tightness: 90, riskAppetite: 43, tightnessDelta: 0, riskAppetiteDelta: 0 }, "http");
 
     assert.match(String(projection.note), /These scores sit in SCARCITY, not EXPANSION/);
-    assert.equal(projection.velocityLabel, "Stable — no significant movement.");
+    assert.equal(projection.velocityLabel, "Neither score is moving.");
 
     const matching = await runAgentTool("get_projection", { regime: "scarcity", tightness: 90, riskAppetite: 43, tightnessDelta: -5 }, "http");
     assert.ok(!("note" in matching), "no note when the regime is the scores' own");

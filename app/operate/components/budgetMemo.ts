@@ -76,15 +76,15 @@ ${engineering.projects.map((line) => `- ${line}`).join("\n")}
 **Conditions**: ${conditions} · Pace: ${pace}
 
 ## 1. Summary
-Whether reads current conditions as **${conditions}**. On U.S. credit conditions and investor appetite, the pace this sets is **${pace}**.
+Conditions this week are **${conditions}**, read from U.S. credit conditions and investor appetite. The pace they set is **${pace}**.
 
-This memo lines the budget and spending limits up with those conditions:
+The budget and spending limits below follow from those conditions:
 - **Runway risk**: ${output.runwayRisk.summary}
 - **When to raise**: ${output.raiseTimingWindow.summary}
 - **How far burn can move**: ${output.burnAdjustmentRange.summary}
 - **Payback bar**: ${paybackStrictness.label.toLowerCase()} (${paybackStrictness.level} of 3).
 ${datedLines}
-## 2. Our Inputs
+## 2. Our inputs
 - **Runway**: ${request.runway} months
 - **Monthly spend**: ${usd.format(request.burn)}
 - **Monthly revenue**: ${usd.format(request.revenue)}
