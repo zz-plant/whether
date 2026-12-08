@@ -28,8 +28,8 @@ magick "$TMPDIR/shots-dark/planning-desktop.png" -crop 1600x1120+0+0 +repage -st
 ```
 
 Repeat the first command with `--theme light` for the two light files. The mobile files come from
-`home-mobile-screen.png`, resized with `-resize 430x`. Update the capture date under the README's
-tour when the screens change. The week on screen is whatever production shows that day, so the
+`home-mobile-screen.png`, resized with `-resize 430x`. Update the capture date at the end of the README's
+"More screenshots" section when the screens change. The week on screen is whatever production shows that day, so the
 README's example table should name the same week.
 
 ## The brand kit
