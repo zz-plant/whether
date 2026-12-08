@@ -189,20 +189,27 @@ const ground = ({ color = INK, opacity = 0.25, y = 190 }: { color?: string; opac
   <path d={`M0 ${y} Q100 ${y - 6} 200 ${y}`} fill="none" stroke={color} strokeWidth={2} strokeOpacity={opacity} />
 );
 
-const COMB_RADIUS = 8.2;
-const COMB_CELLS = Array.from({ length: 8 * 7 }, (_, index) => {
+/*
+ * The winter comb, close up: fewer, bigger cells than a whole frame, so the cluster reads at
+ * 72px. The cells nearest the cluster are empty wax (the honey they have eaten through), so
+ * the bees stand on pale cells and not on gold the same colour as their bodies.
+ */
+const COMB_RADIUS = 11;
+const COMB_CENTER = { x: 100, y: 106 };
+const COMB_CELLS = Array.from({ length: 7 * 7 }, (_, index) => {
   const row = Math.floor(index / 7);
   const column = index % 7;
   const dx = Math.sqrt(3) * COMB_RADIUS;
-  const cx = 40 + column * dx + (row % 2 ? dx / 2 : 0);
-  const cy = 62 + row * 1.5 * COMB_RADIUS;
+  const cx = 38 + column * dx + (row % 2 ? dx / 2 : 0);
+  const cy = 56 + row * 1.5 * COMB_RADIUS;
   const points = [0, 1, 2, 3, 4, 5]
     .map((k) => {
       const angle = ((60 * k + 30) * Math.PI) / 180;
       return `${(cx + COMB_RADIUS * Math.cos(angle)).toFixed(1)},${(cy + COMB_RADIUS * Math.sin(angle)).toFixed(1)}`;
     })
     .join(" ");
-  return { points, honey: (row * 7 + column) % 3 !== 1, inside: cx <= 158 };
+  const eaten = Math.hypot((cx - COMB_CENTER.x) * 0.85, cy - COMB_CENTER.y) < 44;
+  return { points, honey: !eaten && (row * 7 + column) % 5 !== 2, inside: cx <= 160 };
 }).filter((cell) => cell.inside);
 
 const scenes: Record<RegimeKey, (motion: boolean) => ReactElement> = {
@@ -243,7 +250,7 @@ const scenes: Record<RegimeKey, (motion: boolean) => ReactElement> = {
       {rain({ motion })}
       {ground({ color: "#eef2f9", opacity: 0.35, y: 192 })}
       {hive({ x: 92, y: 140, scale: 1.45 })}
-      {bee({ x: 118, y: 176, scale: 0.75, flip: true, wings: false, sway: true, motion })}
+      {bee({ x: 128, y: 172, scale: 1, flip: true, wings: false, sway: true, motion })}
     </>
   ),
   SCARCITY: (motion) => (
@@ -254,11 +261,11 @@ const scenes: Record<RegimeKey, (motion: boolean) => ReactElement> = {
         <polygon key={cell.points} points={cell.points} fill={cell.honey ? GOLD : COMB_EMPTY} stroke={COMB_EDGE} strokeWidth={1.3} />
       ))}
       <rect x={26} y={44} width={148} height={128} rx={14} fill="none" stroke={INK} strokeWidth={2.5} />
-      <g transform="translate(100 112)">
+      <g transform="translate(100 110)">
         <g className={motionClass(motion, "breathe")}>
-          {bee({ x: -12, y: 6, scale: 0.62, wings: false, motion })}
-          {bee({ x: 14, y: 8, scale: 0.62, flip: true, wings: false, motion })}
-          {bee({ x: 0, y: -10, scale: 0.66, wings: false, motion })}
+          {bee({ x: -17, y: 12, scale: 0.82, wings: false, motion })}
+          {bee({ x: 21, y: 15, scale: 0.82, flip: true, wings: false, motion })}
+          {bee({ x: 3, y: -12, scale: 0.88, wings: false, motion })}
         </g>
       </g>
       <path d="M26 186 Q100 178 174 186" fill="none" stroke={INK} strokeWidth={2} strokeOpacity={0.25} />
