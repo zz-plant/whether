@@ -59,7 +59,7 @@ describe("how long conditions lasted before", () => {
 
   it("reads the bundled record: multiple Freezing spells from 1990 onward", () => {
     const sentence = spellText({ series: getTimeMachineRegimeSeries(Number.MAX_SAFE_INTEGER), currentRegime: F, runwayBand: "balanced" }) ?? "";
-    assert.match(sentence, /^Yes\. Earlier Freezing stretches lasted .*\b32 months\./);
+    assert.match(sentence, /^Yes\. Earlier Freezing stretches lasted .*\b33 months\./);
   });
 
   /* "How long will it last" is what the section is for: the lead sets the spell the

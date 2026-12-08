@@ -11,6 +11,7 @@ import {
   type RampInputs,
 } from "../lib/research/candidateRamps";
 import { buildTimeMachineReplaySteps, getTimeMachineRegimeSeries } from "../lib/timeMachine/timeMachineCache";
+import { replayRegimeWalk } from "../lib/timeMachine/regimeReplay";
 
 /*
  * The registered candidate ramps (docs/research/premise-test-preregistration.md
@@ -125,20 +126,28 @@ describe("the tight reading (§3)", () => {
   });
 });
 
+/*
+ * The candidates thread the month-ends alone, as the registration fixed (section 5). The
+ * published month-ends have started from the weekly record's state since 2026-12-08, so the
+ * current ramp is held to the engine's own month-end walk for its conditions, and to the
+ * published record for its scores, which the starting state does not move.
+ */
 describe("the parallel scorer with the current ramp", () => {
-  it("reproduces the published month-end record exactly", () => {
+  it("reproduces the engine's month-end walk exactly, and the published scores", () => {
     const steps = buildTimeMachineReplaySteps();
     const replay = replayRamp(
       "current",
       steps.map((step) => ({ ...step, trailingMonthEnds: [] })),
     );
+    const walk = replayRegimeWalk(steps);
     const published = getTimeMachineRegimeSeries(steps.length);
     assert.equal(published.length, replay.length);
+    assert.equal(walk.length, replay.length);
     published.forEach((entry, index) => {
       const score = replay[index];
       assert.deepEqual(
         { date: entry.recordDate, conditions: score.conditions, fundingPressure: score.fundingPressure, riskAppetite: score.riskAppetite },
-        { date: entry.recordDate, conditions: entry.regime, fundingPressure: entry.tightness, riskAppetite: entry.riskAppetite },
+        { date: entry.recordDate, conditions: walk[index]?.assessment.regime, fundingPressure: entry.tightness, riskAppetite: entry.riskAppetite },
       );
     });
   });

@@ -19,6 +19,7 @@
 import type { MacroSeriesReading, TreasuryData } from "../types";
 import { FRED_BASE_URL, FRED_FETCH_HEADERS, isMissingFredValue } from "../fred";
 import { evaluateRegime, resolveBaseRateVelocityPair, type RegimeAssessment, type RegimeKey } from "../regimeEngine";
+import type { RegimeMachineSnapshot } from "../regimeStateMachine";
 import { buildReplayChicagoFciReading, buildReplayVixReading, replayRegimeWalk } from "../timeMachine/regimeReplay";
 
 type SeriesPoint = { date: string; time: number; value: number | null };
@@ -407,6 +408,7 @@ export const replayArchivePeriods = <Period extends { asOf: string }>({
   fetchedAt,
   coverage,
   checkRecordDate,
+  seedMachineState,
 }: {
   periods: readonly Period[];
   datasets: TreasuryDatasets;
@@ -416,6 +418,8 @@ export const replayArchivePeriods = <Period extends { asOf: string }>({
   coverage: CoverageRule;
   /** Return an error message when the record date does not belong to the period. */
   checkRecordDate?: (period: Period, recordDate: string) => string | null;
+  /** The machine state a period starts from, when another walk decides it (`seedMachineState`). */
+  seedMachineState?: (recordDate: string) => RegimeMachineSnapshot | null | undefined;
 }): ArchivePeriodReading<Period>[] => {
   const steps = periods.map((period) => {
     const { asOf } = period;
@@ -438,6 +442,7 @@ export const replayArchivePeriods = <Period extends { asOf: string }>({
       treasury,
       vixReading,
       chicagoFciReading,
+      seedMachineState: seedMachineState?.(recordDate),
       macroSeries: [vixReading, chicagoFciReading].filter((reading): reading is MacroSeriesReading => reading !== null),
       baseRateHistory: resolveBaseRateWindow(
         treasury.yields.oneMonth !== null ? datasets.oneMonth : datasets.threeMonth,

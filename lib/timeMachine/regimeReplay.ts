@@ -20,6 +20,14 @@ type RegimeReplayStep = {
   treasury: TreasuryData;
   macroSeries: MacroSeriesReading[];
   baseRateHistory: RegimeEvaluationContext["baseRateHistory"];
+  /**
+   * The machine state to start this step from, when another walk decides it.
+   * The month-end record starts each month-end from the state the weekly record
+   * had reached before it (`weeklyMachineState`), so a change of conditions
+   * confirms on weekly readings and the two records carry one label. Absent:
+   * the state the previous step left.
+   */
+  seedMachineState?: RegimeMachineSnapshot | null;
 };
 
 /**
@@ -51,6 +59,9 @@ export const replayRegimeWalk = <Step extends RegimeReplayStep>(
 ): { step: Step; assessment: RegimeAssessment }[] => {
   let machineState: RegimeMachineSnapshot | null = null;
   return steps.map((step) => {
+    if (step.seedMachineState !== undefined) {
+      machineState = step.seedMachineState;
+    }
     const assessment = evaluateRegime(step.treasury, overrides, step.macroSeries, machineState, buildReplayContext(step));
     machineState = assessment.regimeTransition?.snapshot ?? machineState;
     return { step, assessment };

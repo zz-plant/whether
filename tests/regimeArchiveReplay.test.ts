@@ -65,9 +65,10 @@ describe("archive replay from bundled series", () => {
 
   it("writes the Time Machine cache the runtime walk reads, entry for entry", () => {
     const { timeMachineEntries } = buildMonthlyArchive({ ...bundled, now: NOW });
-    // Everything but the fetch timestamp: yields, VIX close and tail, and the velocity pair.
+    // Everything but the fetch timestamp: yields, VIX close and tail, the velocity pair and
+    // the weekly record's state the month starts from.
     const comparable = (entries: readonly z.input<typeof CacheEntrySchema>[]) =>
-      entries.map(({ year, month, vix, vixHistory, baseRateVelocityWindow, chicagoFci, chicagoFciHistory, source, record_date, yields }) => ({
+      entries.map(({ year, month, vix, vixHistory, baseRateVelocityWindow, chicagoFci, chicagoFciHistory, weeklyMachineState, source, record_date, yields }) => ({
         year,
         month,
         vix,
@@ -75,11 +76,34 @@ describe("archive replay from bundled series", () => {
         baseRateVelocityWindow,
         chicagoFci,
         chicagoFciHistory,
+        weeklyMachineState,
         source,
         record_date,
         yields,
       }));
     assert.deepEqual(comparable(timeMachineEntries), comparable(cache));
+  });
+
+  /*
+   * One record: each month-end carries the label the weekly record had on that date. The
+   * month-end walk used to confirm changes on its own readings, a month or more after the
+   * weekly record (Aug 2022: Freezing from Aug 5 in the weeks, Sep 30 at the month-ends;
+   * Nov 2026: Freezing in every brief from Nov 20, Cloudy at the month-end). From the
+   * scored record's start; earlier month-ends keep their own walk (`WEEKLY_LABEL_FROM`).
+   */
+  it("labels every month-end since 2012 as the weekly record had it on that date", () => {
+    const weeks = archive
+      .filter((entry) => entry.cadence === "weekly")
+      .sort((left, right) => left.record_date.localeCompare(right.record_date));
+    const diffs = archive
+      .filter((entry) => entry.cadence === "monthly" && entry.record_date >= "2012-01-01")
+      .flatMap((month) => {
+        const week = weeks.filter((entry) => entry.record_date <= month.record_date).at(-1);
+        return !week || week.regime === month.regime
+          ? []
+          : [`${month.record_date}: month ${month.regime} vs week of ${week.record_date} ${week.regime}`];
+      });
+    assert.deepEqual(diffs, []);
   });
 
   /*

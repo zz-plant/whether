@@ -272,3 +272,20 @@ VIX either, so they thread the walk without being compared. Weekly yields come f
 inputs, so for that cadence the test checks the engine and the walk, not the yields. A mutation of the
 machine's confirmation gate fails the monthly, weekly and quarterly replays and the version fingerprint
 together.
+
+## One label per date: month-ends start from the weekly record (2026-12-08)
+
+- The month-end walk used to thread month-ends alone, so a change needed two month-end readings to
+  confirm where the weekly record needed two weeks. The two disagreed a month or more after a change:
+  Aug 2022 (Freezing in the weeks from Aug 5, Stormy at the month-end) and Nov 2026 (Freezing in every
+  brief from Nov 20, Cloudy at the month-end). Since 2012 each month-end starts from the state the weekly
+  record had reached before its date, without the change that state was still waiting to confirm, so the
+  month-end carries the weekly label and does not confirm a change ahead of the weekly record's next read
+  (Feb 28, 2022 would have). `tests/regimeArchiveReplay.test.ts` holds every month-end since 2012 to the
+  weekly label on its date.
+- The state is stored in each Time Machine cache entry (`weeklyMachineState`), so the runtime walk reads it
+  without the weekly series. A what-if walk (threshold overrides) threads the month-ends alone, since the
+  stored states came from the published thresholds; so does the candidate-ramp research, which the
+  premise-test registration fixed to the month-end walk.
+- Before 2012 the weekly readings never show 2008-2011 as Stormy, so those month-ends keep their own walk
+  (`WEEKLY_LABEL_FROM`). Moving that start earlier rewrites the crisis spells; it waits on the owner.
