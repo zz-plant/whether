@@ -12,6 +12,7 @@ import { GlobalTimeMachine } from "./components/globalTimeMachine";
 import { GlobalShareRail } from "./components/globalShareRail";
 import { MobileTabBar } from "./components/MobileTabBar";
 import { DeadClickBeacon } from "./components/deadClickBeacon";
+import { LandingBeacon } from "./components/landingBeacon";
 import { ScrollProgressBar } from "./components/scrollProgressBar";
 import { ScreenshotDetector } from "./components/ScreenshotDetector";
 import { KeyboardShortcuts } from "./components/KeyboardShortcuts";
@@ -270,6 +271,7 @@ export default function RootLayout({
           <MobileTabBar />
           <ScreenshotDetector />
           <DeadClickBeacon />
+          <LandingBeacon />
           {children}
         </ToastProviderRoot>
         <footer className="border-t border-[color:var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-8 sm:py-10">

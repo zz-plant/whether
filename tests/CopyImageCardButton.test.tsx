@@ -10,7 +10,7 @@ describe("CopyImageCardButton", () => {
 
     assert.match(markup, /<button[^>]*type="button"/);
     assert.ok(!markup.includes('disabled=""'), "idle button is not disabled");
-    assert.ok(markup.includes("Copy as an image"));
+    assert.ok(markup.includes("Copy image"));
     assert.ok(markup.includes("1200×800 PNG"));
   });
 });

@@ -166,7 +166,10 @@ export default function PrivacyPage() {
               one was in, though not which control.
               A click that did nothing, on something that looked as if it would (a chart, a stamp, a
               glyph), reports the page, the section it was in and that kind of element: not the words
-              clicked or where on the screen. These go to Cloudflare Analytics Engine, and section 5
+              clicked or where on the screen. A visit that arrives from outside the site reports the kind
+              of page it arrived on (an answer page, say, not which one) and the same coarse bucket, and
+              then whether that tab went on to a second page: not which page, nor how long it stayed. The
+              tab remembers its first page in session storage until it closes. These go to Cloudflare Analytics Engine, and section 5
               turns them off for one browser.
             </p>
             <p className={paragraph}>

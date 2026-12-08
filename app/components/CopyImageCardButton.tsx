@@ -137,7 +137,7 @@ export function CopyImageCardButton({
     <ClipboardActionRow
       compact
       className={className}
-      label="Copy as an image"
+      label="Copy image"
       state={copyState}
       onClick={() => void handleCopy()}
       leadingIcon={<CopyIcon className="size-4 text-slate-400" />}

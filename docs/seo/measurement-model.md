@@ -15,6 +15,26 @@ Analytics model lives in `lib/contentMeasurement.ts`.
 before classification existed). `ai` covers assistant referrals (ChatGPT, Perplexity, Claude,
 Copilot, Gemini); a search engine is still `search` even when an assistant hosts it.
 
+## Bounce rate (the `landing` stream)
+
+Added 2026-12-08 (`lib/landingTelemetry.ts`, mounted site-wide by `app/components/landingBeacon.tsx`).
+Before it, nothing measured whether a reader who arrived on a page opened a second one: the
+activation funnel covers `/` only, and the route tracker covers moves between four routes.
+
+- `landed`: the first page of a tab that arrived from outside the site, as its template
+  (`/`, `/answers/*`, `/companies/*`, …, or `other`) and the arrival bucket above (never
+  `internal`). A link from this site opened in a new tab is not a landing.
+- `continued`: the first time that tab reaches a different page, with the landing's template.
+  Client-side moves and full loads count alike. A reload of the landing page does not.
+- Bounce for a template = 1 − continued ÷ landed. `bun run telemetry:landings` prints it per
+  template for the last 30 days (`WHETHER_TELEMETRY_WINDOW_DAYS` to change), with the buckets.
+
+No path, referrer, query, time on page or identifier is sent, and the intake refuses any other
+key. Readers who turned measurement off on `/privacy` send nothing, so counts are a floor. A tab
+whose second page is opened after the window closes counts as a bounce in that window. Read a
+change against a dated baseline: the first weeks after release are the baseline, since no earlier
+figure exists.
+
 ## Reporting outputs
 - Organic entrances by cluster.
 - AI-referred entrances per page (`aiEntrances30d`), beside search-referred entrances.

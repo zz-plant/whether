@@ -85,6 +85,12 @@ export const TELEMETRY_STREAMS = [
    */
   "dead-click",
   /**
+   * A visit that arrived from outside, by page template and arrival bucket, and whether
+   * that tab then opened a second page: the bounce rate (`lib/landingTelemetry.ts`;
+   * `isLandingEvent` refuses any other key).
+   */
+  "landing",
+  /**
    * Worker-authored: a call to an agent tool over HTTP, as the tool's name, how it ended and a
    * label from a closed set (`describeAgentToolCall`). Never the arguments.
    */

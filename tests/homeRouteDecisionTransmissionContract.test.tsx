@@ -263,7 +263,7 @@ describe("home route render contract", () => {
     const explainerSource = readFileSync("app/components/home/ConditionsLegend.tsx", "utf8");
     assert.ok(!explainerSource.includes("OPERATOR_STAGE_OPTIONS"), "the legend does not ask the stage a third time");
 
-    // One planning CTA: the button that closes the areas section.
+    // One planning CTA: the card's next step, on the first screen (2026-12-08).
     assert.equal(routeSource.split("Build this week’s plan →").length - 1, 1);
     assert.ok(!routeSource.includes("Open in Planning"), "no second plan CTA above the handoff");
 
