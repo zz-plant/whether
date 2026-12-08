@@ -300,7 +300,7 @@ describe("saturated-financing tempo", () => {
       assessment: assessment({ regime: "SCARCITY", tightnessSaturated: true }),
       provenance: summaryProvenance,
     });
-    assert.match(summary.guidance, /lock discretionary spend/);
+    assert.match(summary.guidance, /freeze discretionary spend/);
   });
 });
 

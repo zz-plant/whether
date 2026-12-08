@@ -199,7 +199,7 @@
     "context": "Preparing a raise does not commit you to its terms. Compare an equity raise with a smaller operating plan, using the same milestone and cash assumptions. Better public markets do not mean investors want your round, and public SaaS multiples do not set a private valuation.",
     "companyInputs": [
       "Downside cash runway and the minimum cash buffer you have committed to hold.",
-      "Time and cost to a fundable milestone, plus how long the raise should take and room for a delay.",
+      "Time and cost to a fundable milestone, plus how long the fundraising process should take and room for a delay.",
       "Investor conversations, acceptable dilution and terms, and a plan if the round does not close."
     ],
     "decisionNote": "Begin [preparation or investor outreach] by [date] to fund [milestone]. Revisit the plan if [cash date or investor evidence] slips. Accept terms within [agreed limits]. Owner: [name]. Review: [date].",
