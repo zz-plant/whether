@@ -62,6 +62,14 @@ type Motion = "wings" | "bob" | "sway" | "drift" | "drift-back" | "rain" | "snow
 
 const motionClass = (on: boolean, name: Motion) => (on ? `bee-motion bee-motion-${name}` : undefined);
 
+/*
+ * One bee, facing left unless flipped. Rounder than a real one on purpose: a deep
+ * body, a big eye with a glint and a cheek are what read as a character at 96px.
+ * `asleep` closes the eye into a contented arc (the winter cluster); `guard` sets a brow over it (the
+ * storm). The legs are two short strokes, so it stands on what it lands on.
+ */
+const CHEEK = "#f2907a";
+
 const bee = ({
   x,
   y,
@@ -70,6 +78,8 @@ const bee = ({
   wings = true,
   bob = false,
   sway = false,
+  asleep = false,
+  guard = false,
   motion,
 }: {
   x: number;
@@ -79,27 +89,39 @@ const bee = ({
   wings?: boolean;
   bob?: boolean;
   sway?: boolean;
+  asleep?: boolean;
+  guard?: boolean;
   motion: boolean;
 }) => (
   <g transform={`translate(${x} ${y}) scale(${flip ? -scale : scale} ${scale})`}>
     <g className={motionClass(motion && sway, "sway")}>
       <g className={motionClass(motion && bob, "bob")}>
-        <ellipse cx={0} cy={0} rx={18} ry={14} fill={GOLD} />
-        <path d="M0 -14 L5 -13.4 Q6.5 0 5 13.4 L0 14 Q1.5 0 0 -14Z" fill={INK} />
-        <path d="M9 -12.1 L13 -9.7 Q14.5 0 13 9.7 L9 12.1 Q10.5 0 9 -12.1Z" fill={INK} />
-        <path d="M17 -2.2 L25 0 L17 2.2Z" fill={INK} />
-        <ellipse cx={0} cy={0} rx={18} ry={14} fill="none" stroke={INK} strokeWidth={2.5} />
-        <circle cx={-19} cy={-1} r={9.5} fill={INK} />
-        <circle cx={-22} cy={-3.5} r={2.8} fill={PAPER} />
-        <circle cx={-22.8} cy={-3.6} r={1.3} fill={INK} />
-        <path d="M-23.5 2.6 Q-20.5 5.4 -17.5 2.6" fill="none" stroke={PAPER} strokeWidth={1.6} strokeLinecap="round" />
-        <path d="M-22 -9 Q-26 -19 -31 -20" fill="none" stroke={INK} strokeWidth={2} strokeLinecap="round" />
-        <path d="M-16.5 -9.5 Q-16.5 -20 -20.5 -23.5" fill="none" stroke={INK} strokeWidth={2} strokeLinecap="round" />
-        <circle cx={-31} cy={-20} r={2} fill={INK} />
-        <circle cx={-20.5} cy={-23.5} r={2} fill={INK} />
+        <path d="M-5 13 L-7 19.5 M5 14 L4.5 20" fill="none" stroke={INK} strokeWidth={2.2} strokeLinecap="round" />
+        <ellipse cx={0} cy={0} rx={18} ry={15} fill={GOLD} />
+        <path d="M0 -15 L5 -14.4 Q6.6 0 5 14.4 L0 15 Q1.6 0 0 -15Z" fill={INK} />
+        <path d="M9 -13 L13 -10.4 Q14.6 0 13 10.4 L9 13 Q10.6 0 9 -13Z" fill={INK} />
+        <path d="M17 -2.4 L25.5 0 L17 2.4Z" fill={INK} />
+        <ellipse cx={0} cy={0} rx={18} ry={15} fill="none" stroke={INK} strokeWidth={2.5} />
+        <circle cx={-18} cy={-1} r={10.8} fill={INK} />
+        {asleep ? (
+          <path d="M-25.4 -2.2 Q-21.8 -6.6 -18.2 -2.2" fill="none" stroke={PAPER} strokeWidth={1.8} strokeLinecap="round" />
+        ) : (
+          <>
+            <circle cx={-21.6} cy={-3.6} r={3.8} fill={PAPER} />
+            <circle cx={-22.5} cy={-3.4} r={2} fill={INK} />
+            <circle cx={-21.7} cy={-4.3} r={0.75} fill={PAPER} />
+          </>
+        )}
+        {guard ? <path d="M-26.8 -5.6 L-17.6 -8.8" fill="none" stroke={INK} strokeWidth={3} strokeLinecap="round" /> : null}
+        <circle cx={-15.4} cy={2.8} r={2.2} fill={CHEEK} />
+        <path d="M-25 2.6 Q-22 5.6 -19 2.8" fill="none" stroke={PAPER} strokeWidth={1.6} strokeLinecap="round" />
+        <path d="M-22 -10.4 Q-26 -20 -31 -21" fill="none" stroke={INK} strokeWidth={2} strokeLinecap="round" />
+        <path d="M-16 -11.2 Q-16.5 -21 -20.5 -24.5" fill="none" stroke={INK} strokeWidth={2} strokeLinecap="round" />
+        <circle cx={-31} cy={-21} r={2.2} fill={INK} />
+        <circle cx={-20.5} cy={-24.5} r={2.2} fill={INK} />
         <g className={motionClass(motion && wings, "wings")}>
-          <ellipse cx={-3} cy={-15} rx={7} ry={11} transform="rotate(-20 -3 -15)" fill={PAPER} fillOpacity={0.78} stroke={INK} strokeWidth={2} />
-          <ellipse cx={6} cy={-15} rx={7} ry={11} transform="rotate(20 6 -15)" fill={PAPER} fillOpacity={0.78} stroke={INK} strokeWidth={2} />
+          <ellipse cx={-2.5} cy={-16.5} rx={7.5} ry={11.5} transform="rotate(-22 -2.5 -16.5)" fill={PAPER} fillOpacity={0.78} stroke={INK} strokeWidth={2} />
+          <ellipse cx={7} cy={-16} rx={7} ry={11} transform="rotate(20 7 -16)" fill={PAPER} fillOpacity={0.78} stroke={INK} strokeWidth={2} />
         </g>
       </g>
     </g>
@@ -250,7 +272,7 @@ const scenes: Record<RegimeKey, (motion: boolean) => ReactElement> = {
       {rain({ motion })}
       {ground({ color: "#eef2f9", opacity: 0.35, y: 192 })}
       {hive({ x: 92, y: 140, scale: 1.45 })}
-      {bee({ x: 128, y: 172, scale: 1, flip: true, wings: false, sway: true, motion })}
+      {bee({ x: 128, y: 171, scale: 1, flip: true, wings: false, sway: true, guard: true, motion })}
     </>
   ),
   SCARCITY: (motion) => (
@@ -263,9 +285,9 @@ const scenes: Record<RegimeKey, (motion: boolean) => ReactElement> = {
       <rect x={26} y={44} width={148} height={128} rx={14} fill="none" stroke={INK} strokeWidth={2.5} />
       <g transform="translate(100 110)">
         <g className={motionClass(motion, "breathe")}>
-          {bee({ x: -17, y: 12, scale: 0.82, wings: false, motion })}
-          {bee({ x: 21, y: 15, scale: 0.82, flip: true, wings: false, motion })}
-          {bee({ x: 3, y: -12, scale: 0.88, wings: false, motion })}
+          {bee({ x: -17, y: 12, scale: 0.82, wings: false, asleep: true, motion })}
+          {bee({ x: 21, y: 15, scale: 0.82, flip: true, wings: false, asleep: true, motion })}
+          {bee({ x: 3, y: -12, scale: 0.88, wings: false, asleep: true, motion })}
         </g>
       </g>
       <path d="M26 186 Q100 178 174 186" fill="none" stroke={INK} strokeWidth={2} strokeOpacity={0.25} />
