@@ -195,13 +195,46 @@ export function WhatWouldChangeSection({
     </p>
   );
 
+  /* The rules in the market's own units: each line's everyday size first, the instrument
+     and the record's count second. */
+  const rateList = marketMoves.length > 0 ? (
+    <ul className="space-y-1.5 text-slate-300">
+      {/* The everyday size leads; the instrument and the record's count are the
+          secondary line, for the reader who wants the market's own units. */}
+      {marketMoves.map((line) => {
+        /* The rate the change line sits at is on the chart's funding-pressure
+           axis when it labels rates, so the bill's move is not said again. */
+        const instrument = rateTicks && line.axis === "tightness" ? null : line.instrument;
+        const detail = [instrument, line.scale].filter(Boolean).join(" ");
+        return (
+          <li key={line.sentence} data-flip-axis={line.axis}>
+            {/* Under the answer, which names both scores in this order, a line is
+                its move alone (2026-11-18). */}
+            {question ? null : <><span className="text-slate-400">{line.label}:</span>{" "}</>}
+            {line.sentence}
+            {detail ? <span className="block text-slate-400">{detail}</span> : null}
+          </li>
+        );
+      })}
+    </ul>
+  ) : null;
+  const rateTerms = rateList ? (
+    <details className="weather-auto-chevron text-fluid-sm">
+      <summary className="cursor-pointer select-none font-medium text-slate-300">In interest-rate terms</summary>
+      {rateList}
+    </details>
+  ) : null;
+
   const rules = (
     <>
       {/* Two different questions, each named by its own label (2026-10-22): a change in
           conditions is not permission to resume, and the old flat list read
           as one question with three answers. The conditions question comes
           first because it is the one the weather word answers. */}
-      {(reversalTrigger && !question) || marketMoves.length > 0 ? (
+      {/* The rate translation folds into the chart's own disclosure where there is a
+          chart (2026-12-08): it says the chart's lines in the market's units, and on its
+          own it was a thin fold between the answer and the rules. */}
+      {(reversalTrigger && !question) || (marketMoves.length > 0 && !chart) ? (
         <div className="space-y-2">
           {/* With a question over the section, the sentence is its answer, printed once as
               the lead (2026-11-18); the fold below translates it. */}
@@ -213,30 +246,7 @@ export function WhatWouldChangeSection({
               </div>
             </dl>
           ) : null}
-          {marketMoves.length > 0 ? (
-            <details className="weather-auto-chevron text-fluid-sm">
-              <summary className="cursor-pointer select-none font-medium text-slate-300">In interest-rate terms</summary>
-              <ul className="space-y-1.5 text-slate-300">
-                {/* The everyday size leads; the instrument and the record's count are the
-                    secondary line, for the reader who wants the market's own units. */}
-                {marketMoves.map((line) => {
-                  /* The rate the change line sits at is on the chart's funding-pressure
-                     axis when it labels rates, so the bill's move is not said again. */
-                  const instrument = rateTicks && line.axis === "tightness" ? null : line.instrument;
-                  const detail = [instrument, line.scale].filter(Boolean).join(" ");
-                  return (
-                    <li key={line.sentence} data-flip-axis={line.axis}>
-                      {/* Under the answer, which names both scores in this order, a line is
-                          its move alone (2026-11-18). */}
-                      {question ? null : <><span className="text-slate-400">{line.label}:</span>{" "}</>}
-                      {line.sentence}
-                      {detail ? <span className="block text-slate-400">{detail}</span> : null}
-                    </li>
-                  );
-                })}
-              </ul>
-            </details>
-          ) : null}
+          {marketMoves.length > 0 && !chart ? rateTerms : null}
         </div>
       ) : null}
 
@@ -261,6 +271,17 @@ export function WhatWouldChangeSection({
     </>
   );
 
+  const chartFigure = chart ? (
+    <RuleChartFigure
+      radar={radar}
+      areas={chart.areas}
+      readings={chart.readings}
+      fundingPressureRates={chart.fundingPressureRates}
+      captionAside
+      className={chartWidth}
+    />
+  ) : null;
+
   const body = (
       /* One column: the map with its key beside it (2026-12-02), then the rules and
          their proof as a band under it. The map was a narrow column with the rules
@@ -268,18 +289,7 @@ export function WhatWouldChangeSection({
          down the map's height. */
       <div className="space-y-6">
         {ladders.length > 0 ? (
-          chart ? (
-            <RuleChartFigure
-              radar={radar}
-              areas={chart.areas}
-              readings={chart.readings}
-              fundingPressureRates={chart.fundingPressureRates}
-              captionAside
-              className={chartWidth}
-            />
-          ) : (
-            <RegimeRadar {...radar} captionAside className={chartWidth} />
-          )
+          <RegimeRadar {...radar} captionAside className={chartWidth} />
         ) : null}
         <div className="weather-switch items-start gap-x-8 gap-y-4 [--col-min:18rem]">
           {rules}
@@ -304,12 +314,31 @@ export function WhatWouldChangeSection({
           areas={chart.areas.map((entry) => entry.area)}
           query={chart.query}
         >
+          {/* The nearest trigger leads and the rules follow; the chart, its area and
+              reading switches and the rates fold behind one press (2026-12-08). The
+              chooser above the chart, open on every visit, put six switches between
+              the answer and the rule it answers. A link that names a reading opens it. */}
           <div className="space-y-4">
-            <div className="space-y-2">
-              <RuleChartChooser areas={chart.areas.map((entry) => entry.area)} />
-              <RuleChartReadings readings={chart.readings} />
+            <div className="weather-switch items-start gap-x-8 gap-y-4 [--col-min:18rem]">
+              {rules}
+              {proof}
             </div>
-            {body}
+            <details className="weather-auto-chevron text-fluid-sm" data-rule-chart-explore open={chart.initialReading !== null || undefined}>
+              <summary className="cursor-pointer select-none font-medium text-slate-300 hover:text-slate-100">Explore the chart</summary>
+              <div className="space-y-4 pt-3">
+                <div className="space-y-2">
+                  <RuleChartChooser areas={chart.areas.map((entry) => entry.area)} />
+                  <RuleChartReadings readings={chart.readings} />
+                </div>
+                {chartFigure}
+                {rateList ? (
+                  <div className="space-y-1">
+                    <p className="font-medium text-slate-300">In interest-rate terms</p>
+                    {rateList}
+                  </div>
+                ) : null}
+              </div>
+            </details>
           </div>
         </RuleChartProvider>
       ) : (

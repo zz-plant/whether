@@ -168,6 +168,22 @@ describe("every stretch by how long it lasted", () => {
     assert.match(html, /<time datetime="2020-01">Jan 2020<\/time>/i, "in months a machine can read");
   });
 
+  it("leads with the earlier stretch nearest this one's length and folds the plot (2026-12-08)", () => {
+    const ongoing = describeSpellLengths({ series: walk([F, F, S, S, S, F, F, F, F, F, S, F, F, F, F]), currentRegime: F, runwayBand: null })?.plot;
+    assert.ok(ongoing);
+    const html = renderToStaticMarkup(<SpellLengthPlot plot={ongoing} />).replace(/<\/?time[^>]*>/g, "");
+    assert.match(html, /data-spell-plot-closest[^>]*>Closest earlier stretch: Freezing, Jun 2020 to Oct 2020: 5 months\./, "4 months so far: 5 is nearer than 2");
+    assert.ok(html.indexOf("data-spell-plot-closest") < html.indexOf("<details"), "the match, then the fold");
+    assert.match(html, /<details[^>]*><summary[^>]*>See every stretch<\/summary>/);
+    assert.ok(html.indexOf("data-spell-plot=") > html.indexOf("<details"), "every mark is in the first HTML, inside the fold");
+
+    /* A week whose conditions are not the record's last: the latest stretch is another
+       condition's, so no match is named. */
+    const moved = describeSpellLengths({ series: walk([S, S, S, F, F, F, F, C, C, S, S]), currentRegime: F, runwayBand: null })?.plot;
+    assert.ok(moved);
+    assert.doesNotMatch(renderToStaticMarkup(<SpellLengthPlot plot={moved} />), /data-spell-plot-closest/);
+  });
+
   it("takes the place of the record's key in the section, which printed the same totals", () => {
     const spells = describeSpellLengths({ series: walk([S, S, S, F, F, F, F, C, C, S, S]), currentRegime: F, runwayBand: null });
     assert.ok(spells);
@@ -268,5 +284,16 @@ describe("how big a one-month move is", () => {
     assert.match(html, /data-score-move-mark/);
     assert.match(html, />24 points</);
     assert.match(html, new RegExp(move.caption));
+  });
+
+  it("says how many months moved this far and the latest before the bars, which fold (2026-12-08)", () => {
+    const move = describeScoreMoveHistogram("tightness", 24);
+    assert.ok(move);
+    const html = renderToStaticMarkup(<ScoreMoveBars move={move} />);
+    const tail = move.bins.filter((bin) => bin.size > 0 && bin.size >= move.points && bin.count > 0);
+    const moved = tail.reduce((sum, bin) => sum + bin.count, 0);
+    assert.match(html, new RegExp(`${moved} of ${move.changes} months moved this far, the latest `));
+    assert.ok(html.indexOf("months moved this far") < html.indexOf("<details"), "the count, then the fold");
+    assert.match(html, /<summary[^>]*>See every month<\/summary>/);
   });
 });

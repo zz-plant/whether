@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, type ReactNode } from "react";
 import { announceDecision, showHomeView, useHomeView } from "./homeView";
 import {
   decisionAreaCorporateTransmission,
@@ -120,6 +120,40 @@ export function DecisionPicker({
   const activeTransmission: DecisionAreaCorporateTransmission | undefined = active
     ? decisionAreaCorporateTransmission[active.area]
     : undefined;
+
+  /*
+   * A row of the brief above (`#area-hiring`) opens that area's own detail here
+   * (2026-12-08). It opened this fold on the group, where the reader pressed the area's
+   * name a second time to read what the row had promised. A hash on arrival does the
+   * same. The areas are the five this list knows, so any other hash is left alone.
+   */
+  const exploreRef = useRef<HTMLDetailsElement>(null);
+  /* A string, so the effect runs once: the five areas do not change while the page is open. */
+  const areasKey = options.map((option) => option.area).join(" ");
+  useEffect(() => {
+    const known = new Set(areasKey.split(" "));
+    const areaOf = (hash: string): DecisionArea | null => {
+      const area = parseHomeDecision(/^#area-([a-z-]+)$/.exec(hash)?.[1]);
+      return area && known.has(area) ? area : null;
+    };
+    const open = (area: DecisionArea | null) => {
+      if (!area) return;
+      if (exploreRef.current) exploreRef.current.open = true;
+      recordDecision(area);
+    };
+    const handleClick = (event: MouseEvent) => {
+      const link = event.target instanceof Element ? event.target.closest("a[href^='#area-']") : null;
+      if (link) open(areaOf(link.getAttribute("href") ?? ""));
+    };
+    const handleHash = () => open(areaOf(window.location.hash));
+    handleHash();
+    document.addEventListener("click", handleClick);
+    window.addEventListener("hashchange", handleHash);
+    return () => {
+      document.removeEventListener("click", handleClick);
+      window.removeEventListener("hashchange", handleHash);
+    };
+  }, [areasKey]);
 
   const { status: copyStatus, copyToClipboard } = useClipboardCopy({ commitment: "copied_slack" });
 
@@ -268,6 +302,7 @@ export function DecisionPicker({
             opens a disclosure around a hash target). Placed in the body column so
             opening it uses the full sheet width instead of squeezing into the 16.5rem rail. */}
         <details
+          ref={exploreRef}
           className="weather-auto-chevron"
           data-decision-explore
           /* A saved copy or an archived month has no area strip above, so the groups

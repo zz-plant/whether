@@ -30,6 +30,7 @@ export function CompanyCalibration({
   stageAction,
   horizon,
   namedAbove = false,
+  rulesFor,
 }: {
   /** The chosen stage's name, for the stage line. */
   stageLabel: string;
@@ -55,6 +56,14 @@ export function CompanyCalibration({
    * stage and runway lines below it still print.
    */
   namedAbove?: boolean;
+  /**
+   * The card's own "Rules for Series A · 12–24 mo · change" line, which is this fold's
+   * summary when set (2026-12-08): the line was a link to this section a screen lower,
+   * under the areas, so the page named the reader's settings in two places and opened
+   * them in the second. The panel opens where the line is now, and the section's id
+   * stays on it, so every `#company-calibration` link still opens it.
+   */
+  rulesFor?: { label: string; hint: string };
 }) {
   const detailsRef = useRef<HTMLDetailsElement>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -93,9 +102,13 @@ export function CompanyCalibration({
       id={HOME_SECTIONS.calibration.id}
       aria-label="Your stage and runway"
       data-calibration-updated={justCalibrated ? "" : undefined}
-      className={`group/calibration space-y-3 border-t border-[color:var(--border-subtle)] pt-4 transition-colors duration-150 motion-reduce:transition-none target:block ${
-        namedAbove && !stageAction && !runwayEmphasis ? "hidden has-[details[open]]:block" : ""
-      }`}
+      className={
+        rulesFor
+          ? "group/calibration space-y-2 transition-colors duration-150 motion-reduce:transition-none"
+          : `group/calibration space-y-3 border-t border-[color:var(--border-subtle)] pt-4 transition-colors duration-150 motion-reduce:transition-none target:block ${
+              namedAbove && !stageAction && !runwayEmphasis ? "hidden has-[details[open]]:block" : ""
+            }`
+      }
     >
       {/* Folded to one line (2026-10-14). The two four-key rows stood between
           the call and "What are you deciding?", so the first thing asked of a
@@ -103,9 +116,27 @@ export function CompanyCalibration({
           which is the part every reader needs; the keys are one click away. */}
       <details
         ref={detailsRef}
-        className={`group ${namedAbove ? "hidden open:block" : "block"} group-target/calibration:block`}
+        className={`group ${namedAbove && !rulesFor ? "hidden open:block" : "block"} group-target/calibration:block`}
         data-company-calibration
       >
+        {rulesFor ? (
+          <summary
+            title={rulesFor.hint}
+            data-reading-location
+            className="weather-hit cursor-pointer list-none text-fluid-sm leading-snug text-[var(--app-text-muted)] [&::-webkit-details-marker]:hidden"
+          >
+            <span>
+              Rules for{" "}
+              <span className="font-medium text-[var(--app-text-secondary)] underline decoration-slate-600 underline-offset-4 group-hover:text-[var(--app-text)]">
+                {rulesFor.label}
+                <span aria-hidden="true" className="text-[var(--app-text-muted)]"> · </span>
+                <span className="group-open:hidden">change</span>
+                <span className="hidden group-open:inline">done</span>
+                <span className="sr-only"> stage and runway</span>
+              </span>
+            </span>
+          </summary>
+        ) : (
         <summary className="weather-hit cursor-pointer list-none text-fluid-sm text-slate-300 [&::-webkit-details-marker]:hidden">
           {/* One span: the site's summary rule lays its children out as a flex row, which spread the sentence's words across the line. */}
           <span>
@@ -121,6 +152,7 @@ export function CompanyCalibration({
             <span className="hidden text-[var(--accent-action)] underline underline-offset-4 group-open:inline">Done</span>
           </span>
         </summary>
+        )}
         <div
           className="mt-3 grid gap-3 weather-company-options"
           onClickCapture={(event) => {

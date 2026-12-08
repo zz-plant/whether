@@ -24,18 +24,26 @@ The homepage should read as (one order for every reader since 2026-10-22; `HOME_
 the four questions a reader arrives with — what is happening, what do I do, what would change it, how
 far can I trust it:
 1. settle the weekly guidance: the exception band (only a hold that started since the earlier reading, or a line that is close), the
-   verdict, then the five areas and whose stage and runway their lines are scaled to
-2. answer the plan: the areas' rules, what changed (delta before explanation, 2026-10-31), what the
-   conditions are made of (the two readings, the excluded inputs, the capped score), what would
-   change the guidance, and how unusual this is. Link to Roles for sample conversations.
-3. offer the alert the day a line is crossed, then sharing
+   verdict, then the five areas and whose stage and runway their lines are scaled to (the "Rules for"
+   line, which opens the stage, runway and horizon in place since 2026-12-08)
+2. show the evidence as one block under the call (2026-12-08): what changed (delta before explanation,
+   2026-10-31), what the conditions are made of (the two readings, the excluded inputs, the capped
+   score), what would change the guidance, and how unusual this is
+3. the runway planner, then the areas' full rules (each brief row opens its own area there). Link to
+   Roles for sample conversations.
+4. offer the alert the day a line is crossed, then sharing
+
+Each evidence section leads with its one answer and folds the rest (2026-12-08): the month bars
+under "On hold", every stretch under "Has this happened before?", the chart and its switches under
+"What would change our mind?", score history under "What's changed". Folded content stays in the
+first HTML as `<details>`, never fetched on open.
 
 On a quiet week (2026-11-03: live, compared, no area moved, conditions held, nothing close to
 changing; the rule is `quietWeek` in `app/page.tsx`) step 2's explanatory sections — what changed,
 why conditions are what they are, what would change them, how unusual this is — fold
 under "The full reading" (`QuietWeekFold`), with the alert's promise above the fold. The card, the
 areas and the calibration line stay open: they are the answer. Settings (stage, runway, plan
-horizon) live in the one calibration fold, not beside the call.
+horizon) live in the one calibration fold, opened from the card's "Rules for" line.
 
 Planning is the default next step.
 Evidence, trust, replay, and tools are exception paths.

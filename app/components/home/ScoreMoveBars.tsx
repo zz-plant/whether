@@ -1,6 +1,6 @@
 import { MarkReadout } from "../ui/markReadout";
 import type { ScoreMoveHistogram } from "../../../lib/report/marketMoveScale";
-import { buildMonthBriefHref } from "../../../lib/timeMachine/monthFormatting";
+import { buildMonthBriefHref, formatMonthLabel } from "../../../lib/timeMachine/monthFormatting";
 
 /**
  * How big a move is, drawn (2026-11-18): every one-month move the record holds for the
@@ -22,7 +22,23 @@ import { buildMonthBriefHref } from "../../../lib/timeMachine/monthFormatting";
  * bar that opened nothing would be a button that does nothing. This sits in the picker's
  * client tree, so it imports only the model's type and the month href: a value import of
  * `marketMoveScale` would ship the month-end record to the browser.
+ *
+ * Summary first (2026-12-08): the count and the latest month a move this big landed on
+ * lead, as one sentence, and the bars fold behind "See every month". Open, every bar was
+ * a named month-link in the page's text, about 37 of them under one held group, ahead
+ * of the sentence that said what they added up to. The bars stay in the first HTML.
  */
+
+/** "4 of 177 months moved this far, the latest Mar 2020", from the bars past the mark. */
+const summarizeScoreMove = (move: ScoreMoveHistogram): string | null => {
+  const tail = move.bins.filter((bin) => bin.size > 0 && bin.size >= move.points && bin.count > 0);
+  if (tail.length === 0) return null;
+  const count = tail.reduce((sum, bin) => sum + bin.count, 0);
+  const latest = tail.map((bin) => bin.latest).filter((value): value is string => Boolean(value)).sort().at(-1);
+  const [year, month] = (latest ?? "").split("-").map(Number);
+  const when = year && month ? `, the latest ${formatMonthLabel(year, month)}` : "";
+  return `${count} of ${move.changes} ${move.changes === 1 ? "month" : "months"} moved this far${when}.`;
+};
 
 /** A bar this many times the tallest of the rest is drawn broken, at the top. */
 const BREAK_AT = 1.5;
@@ -40,7 +56,8 @@ export function ScoreMoveBars({ move }: { move: ScoreMoveHistogram }) {
   const share = (markAt / bins.length) * 100;
   const markLabel = `${Number.isInteger(move.points) ? move.points : move.points.toFixed(1)} points`;
   const firstLinked = bins.find((bin) => bin.count > 0 && bin.latest)?.size;
-  return (
+  const summary = summarizeScoreMove(move);
+  const figure = (
     <figure data-score-move-bars className="space-y-1 pt-1">
       <MarkReadout className="block max-w-[18rem]">
         <div className="relative pt-4">
@@ -107,5 +124,15 @@ export function ScoreMoveBars({ move }: { move: ScoreMoveHistogram }) {
       </div>
       <figcaption className="text-xs leading-snug text-slate-400">{move.caption}</figcaption>
     </figure>
+  );
+  if (!summary) return figure;
+  return (
+    <div className="space-y-1" data-score-move-summary>
+      <p className="max-w-[60ch] text-fluid-sm text-slate-300">{summary}</p>
+      <details className="weather-auto-chevron text-fluid-sm">
+        <summary className="cursor-pointer select-none font-medium text-slate-300 hover:text-slate-100">See every month</summary>
+        {figure}
+      </details>
+    </div>
   );
 }

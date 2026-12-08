@@ -18,6 +18,11 @@ type SignalPlainEnglish = {
   plainLabel: string;
   /** One-line summary of what this indicator captures. */
   whatItMeasures: string;
+  /**
+   * What it measures in one short line, printed in the home page's change table beside
+   * each signal (2026-12-08), where a fold ("What the score means") hid it a press away.
+   */
+  inBrief: string;
   /** What a HIGH value typically means for an operator. */
   highMeans: string;
   /** What a LOW value typically means for an operator. */
@@ -33,6 +38,7 @@ export const signalPlainEnglish: Record<RegimeSignalKey, SignalPlainEnglish> = {
     plainLabel: "Funding pressure",
     whatItMeasures:
       "How hard or easy it is for U.S. companies to raise, borrow, and replace cash.",
+    inBrief: "How hard it is to raise, borrow and replace cash.",
     highMeans:
       "Money is tight. Extend runway and put work that pays back in under 90 days first. Fundraising windows are narrow.",
     lowMeans:
@@ -45,6 +51,7 @@ export const signalPlainEnglish: Record<RegimeSignalKey, SignalPlainEnglish> = {
     plainLabel: "Risk appetite",
     whatItMeasures:
       "How willing buyers and investors are to back new products and unproven bets.",
+    inBrief: "How willing buyers and investors are to back new bets.",
     highMeans:
       "Buyers want new tools and investors fund growth. It's a good time to launch, hire and raise.",
     lowMeans:
@@ -65,6 +72,7 @@ export const signalPlainEnglish: Record<RegimeSignalKey, SignalPlainEnglish> = {
      */
     plainLabel: "Short-term borrowing rate",
     whatItMeasures: "The baseline cost of short-term borrowing in U.S. markets. Higher means borrowing costs more.",
+    inBrief: "What short-term borrowing costs in U.S. markets.",
     highMeans:
       "Borrowing is expensive. Favor work that pays for itself, and avoid growth funded by debt.",
     lowMeans:
@@ -77,6 +85,7 @@ export const signalPlainEnglish: Record<RegimeSignalKey, SignalPlainEnglish> = {
     plainLabel: "Recession warning gauge",
     whatItMeasures:
       "A U.S. Treasury market signal that historically warns whether economic conditions favor long-horizon bets or short-payback milestones. Negative (inverted) signals caution.",
+    inBrief: "Below zero, it has warned of slowdowns before.",
     highMeans:
       "No recession warning: the yield curve is normal. Long-horizon plans and multi-year commitments are safer.",
     lowMeans:
