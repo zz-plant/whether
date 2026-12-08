@@ -67,19 +67,29 @@ describe("the bee", () => {
   });
 
   it("sits on the weekly social card in the week's pose", () => {
-    const preview = {
-      regime: "SCARCITY",
+    const preview: HomeSharePreview = {
+      title: "Freezing: Freeze new commitments - Whether",
+      description: "",
+      url: "https://whether.work/",
+      imageUrl: "https://whether.work/api/og",
+      imageAlt: "",
       eyebrow: "Whether weekly brief",
+      audienceLabel: "For operators this week",
       weekLabel: "Dec 7, 2026",
       statusLabel: "Freezing",
+      regime: "SCARCITY",
       contextLabel: null,
       headline: "Freeze new commitments and protect runway.",
       whyItMatters: "Approve only renewals and hires that bring in revenue.",
+      operatingStanceLine: "Freeze new commitments and protect runway.",
       changeSummary: "Conditions tightened.",
+      immediateDecision: "Freeze new commitments and protect runway.",
       flipCondition: "Funding pressure at or below 66 for two readings in a row",
       confidenceLabel: "MED",
       sourceLabel: "US Treasury",
-    } as unknown as HomeSharePreview;
+      isHistorical: false,
+      isFallback: false,
+    };
     const html = renderToStaticMarkup(renderReportOgImage(preview));
     assert.match(html, /bee-sky-scarcity/);
     assert.doesNotMatch(html, /bee-sky-(expansion|defensive|volatile)/);
@@ -93,7 +103,7 @@ describe("the bee", () => {
       const full = join(root, path);
       if (!existsSync(full)) return [];
       if (statSync(full).isFile()) return [full];
-      return (readdirSync(full, { recursive: true }) as string[])
+      return readdirSync(full, { recursive: true, encoding: "utf8" })
         .filter((name) => /\.(tsx?|mdx?)$/.test(name))
         .map((name) => join(full, name));
     });
