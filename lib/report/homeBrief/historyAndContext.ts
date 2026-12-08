@@ -219,14 +219,14 @@ export const buildWhyThisCall = ({
       detail:
         changedSignal
           ? `${regimeSignalLabelByKey[changedSignal.key]} ${describeSignalDirection(changedSignal)}, and ${overallDirectionCopy[reportDynamics?.directionLabel ?? "stable"]}.`
-          : "Nothing moved materially. This week's guidance comes from where the signals already sit, not from new motion.",
+          : "Nothing moved much. This week's guidance comes from where the scores already sit.",
     },
     {
       key: "signal-reliability",
       label: "Change watch",
       detail:
         transitionWatch === "ON"
-          ? "On. Hold net-new headcount, multi-quarter vendors, and irreversible roadmap expansion until the next live weekly refresh confirms the guidance."
+          ? "On. Hold net-new headcount, multi-quarter vendors, and irreversible roadmap expansion until next week's live reading confirms the guidance."
           : "Off. Use this live read for this week's approvals and apply the thresholds in the current guidance.",
     },
   ];

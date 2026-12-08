@@ -30,7 +30,7 @@
 | Renew the data vendor at current seats | Committed | CFO | Month-to-month at +12% | Done |
 | Open the Series B process | Staged | CEO | Withdraw before term sheet | **Deferred to Q4** |
 | Hire 4 engineers against the FY plan | Staged | CTO | Offers rescinded pre-start | Cut to 2, both senior |
-| Two-year compute reservation | Off the table | CTO | None — prepaid, non-refundable | **Not taken** |
+| Two-year compute reservation | Off the table | CTO | None (prepaid, non-refundable) | **Not taken** |
 
 The classification is the decision's reversibility, not its size. The compute
 reservation was the cheapest line on this list per unit and the only one with no
@@ -41,13 +41,13 @@ way back, so it is the one we did not do.
 Each condition is a number, a duration, an owner, and what happens when it is
 met. A condition without all four is a note, not a condition.
 
-1. **Re-open the Series B process** — restart when funding pressure closes below
+1. **Re-open the Series B process:** restart when funding pressure closes below
    52 for two consecutive weekly reads. Owner: CEO. On breach: re-open the
    process at the next Monday reading, no board vote required.
-2. **Release the two held engineering reqs** — restart when risk appetite closes
+2. **Release the two held engineering reqs:** restart when risk appetite closes
    above 50 for two consecutive weekly reads *and* conditions are not Freezing.
    Owner: CTO. On breach: reqs go live within five working days.
-3. **Pause all discretionary spend above $25k** — pause when funding pressure
+3. **Pause all discretionary spend above $25k:** pause when funding pressure
    closes above 75, or conditions read Freezing in any single week. Owner: CFO.
    On breach: spend authority drops to the CFO for the rest of the quarter, and
    this memo is re-issued inside a week.

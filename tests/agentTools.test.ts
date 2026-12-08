@@ -534,7 +534,7 @@ describe("the arguments an agent leaves out", () => {
       tightnessDelta: { value: 0, from: "assumed" },
       riskAppetiteDelta: { value: 0, from: "assumed" },
     });
-    assert.match(String(projection.velocityLabel), /Stable/);
+    assert.match(String(projection.velocityLabel), /Neither score is moving/);
   });
 
   it("get_standup_line returns the standup one-liner for today's conditions", async () => {

@@ -96,7 +96,7 @@ export function CompanyPositionSection({ company, situation }: { company: Compan
             ))}
           </ul>
           <p className="text-xs text-slate-400">
-            Reports material exit or restructuring costs; check the filing for scope (it may not say how many people or teams are affected).
+            Reports material exit or restructuring costs. Check the filing for scope: it may not say how many people or teams are affected.
           </p>
         </div>
       ) : null}

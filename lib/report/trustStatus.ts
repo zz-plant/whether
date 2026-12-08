@@ -482,7 +482,7 @@ export const buildTrustStatus = ({
      point in different directions" for every hold, then appended the stored
      reason, so a week held for missing inputs said both. */
   const detail = historicalSelection
-    ? `A past week, not this one — not for live decisions.${historicalMacroCoverageDetail}`
+    ? `A past week, not this one. Not for live decisions.${historicalMacroCoverageDetail}`
     : isFallback
       ? `Live data is late; this is a cached reading. Keep your current plan and hold anything you can't undo until it returns.${fallbackReason ? ` (${fallbackReason})` : ""}`
       : policyHold

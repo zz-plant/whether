@@ -51,7 +51,7 @@ export const buildDecisionShiftSummary = ({
   }
   if (movementSentence) return withTrigger(movementSentence);
   if (changeCount === 0 || directionLabel === "stable") {
-    return withTrigger("No significant change this week. Keep your current plan.");
+    return withTrigger("Conditions held this week. Keep your current plan.");
   }
   if (severityDelta < 0 || directionLabel === "improving") {
     return withTrigger("Conditions improved. Move faster on what's working.");
@@ -283,7 +283,7 @@ export const buildWeeklyMemoLines = ({
   // The stance line is already line 2, so this line adds the watch state and its
   // condition instead of restating it.
   transitionWatch === "ON"
-    ? `Conditions could change next week, so keep hiring, roadmap, and spend decisions reversible until the next live weekly refresh. ${pauseIf}`
+    ? `Conditions could change next week, so keep hiring, roadmap, and spend decisions reversible until the next live reading. ${pauseIf}`
     : appendCallChangesIf("Conditions are not expected to change next week, so this week's guidance holds.", callChangesIf),
 ];
 

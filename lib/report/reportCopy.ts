@@ -320,7 +320,7 @@ export const TERM_DEFINITIONS: readonly TermDefinition[] = [
     value: "yield-curve",
     term: "Yield curve",
     summary:
-      "The interest rates the U.S. government pays to borrow for different lengths of time — one month, three months, two years, ten years.",
+      "The interest rates the U.S. government pays to borrow for different lengths of time: one month, three months, two years and ten years.",
   },
   {
     value: "spread",

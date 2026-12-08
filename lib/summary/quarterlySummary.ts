@@ -27,13 +27,13 @@ export type QuarterlySummary = {
 
 const quarterlyActionGuidance: Record<RegimeAssessment["regime"], string> = {
   SCARCITY:
-    "lock discretionary spend, extend runway, and demand tighter payback before expanding plans",
+    "freeze discretionary spend, extend runway, and require a shorter payback before expanding plans",
   DEFENSIVE:
     "put revenue that repeats first, cut fixed cost, and order new bets by how easily they can be undone",
   VOLATILE:
-    "balance experiments with clear guardrails, keep approvals reversible, and protect core KPIs",
+    "run experiments you can stop, keep approvals reversible, and protect core metrics",
   EXPANSION:
-    "scale the strongest plays, invest in growth engines, and keep payback discipline steady",
+    "scale what is working best, invest in the channels that bring growth, and hold new spending to a payback bar",
 };
 
 export const getQuarterlyActionGuidance = (regime: RegimeAssessment["regime"]) =>

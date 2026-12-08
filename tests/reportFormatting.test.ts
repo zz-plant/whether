@@ -101,7 +101,7 @@ describe("reportFormatting regime signal helpers", () => {
     });
     assert.equal(degraded.freshnessBadge, "Freshness unavailable");
     assert.equal(degraded.fallbackBadge, "Fallback active");
-    assert.match(degraded.warningCopy ?? "", /review before commitment/i);
+    assert.match(degraded.warningCopy ?? "", /check them before you commit/i);
     assert.equal(degraded.commitmentLabel, "Review before commitment");
   });
 

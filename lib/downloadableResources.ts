@@ -11,7 +11,7 @@ export const downloadableResources = {
       imageParams: { template: "guides", title: "Capital planning template" },
     },
     heroDescription:
-      "Use this skimmable template for weekly leadership syncs and monthly board packets.",
+      "A one-page template for weekly leadership syncs and monthly board packets.",
     heroItems: [
       "Guidance, room before a change and effective date",
       "SAFE / RISKY / DANGEROUS decision map",
@@ -58,9 +58,9 @@ export const downloadableResources = {
     heroItems: [
       "Set the pause line's value and how long a breach must last.",
       "Name the owner and the escalation recipient.",
-      "Document rollback path and execution window.",
-      "Confirm data source quality and update cadence.",
-      "Add board notification trigger language.",
+      "Write down how to roll back and how long it may take.",
+      "Check the data source and how often it updates.",
+      "Write down when the board hears about a breach.",
     ],
     heroItemsOrdered: true,
     downloadCta: {
@@ -88,7 +88,7 @@ export const downloadableResources = {
     metadata: {
       title: "Quarterly capital planning memo example",
       description:
-        "Forward-ready memo example for board updates on capital conditions, risk classes, and pause line logic.",
+        "A worked example memo for board updates on capital conditions, risk classes and pause lines.",
       path: "/resources/quarterly-capital-posture-memo-example",
       imageAlt: "Quarterly capital planning memo example",
       imageParams: { template: "guides", title: "Quarterly capital planning memo example" },

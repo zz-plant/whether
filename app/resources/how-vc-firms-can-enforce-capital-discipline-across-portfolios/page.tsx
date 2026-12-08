@@ -82,7 +82,7 @@ export default async function Page() {
           <li>1. Standardize Safe / Risky / Dangerous commitment classes across every company.</li>
           <li>2. Require one monthly memo format: the current guidance, the thresholds breached, the action taken, and the steps that can still be undone.</li>
           <li>3. Use one escalation rule: a threshold still breached at the second monthly check-in gets a written addendum to the board pack, with an owner, an action and a rollback date.</li>
-          <li>4. Normalize reversibility language so rollback windows, owners, and communication sequencing are explicit.</li>
+          <li>4. Use the same reversibility words everywhere, so every rollback has a written window, an owner and an order for who hears first.</li>
         </ol>
       </section>
 

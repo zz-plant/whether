@@ -175,7 +175,7 @@ export const navigationPages: readonly NavigationPage[] = [
     group: "this-week",
     href: "/signals",
     label: "Why it changed",
-    description: "See what changed, what drove it and which lines are worth watching.",
+    description: "See what changed, what drove it and which scores to watch.",
     placement: "tab",
   },
   {
@@ -186,7 +186,7 @@ export const navigationPages: readonly NavigationPage[] = [
        named what the page holds; "Can I trust this?" is what the reader asks
        before acting on a call they cannot undo. */
     label: "Can I trust this?",
-    description: "Check freshness, the room before a change, source coverage and what would change the brief.",
+    description: "Check how fresh the data is, which sources answered and how much room is left before a change.",
     placement: "secondary",
   },
   {
