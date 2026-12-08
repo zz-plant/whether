@@ -197,6 +197,10 @@ They are prose and name fifteen of the eighteen tools by use; `get_signals`, `ge
 `list_agent_skills` are left to `tools/list` on purpose, since none changes where an agent starts or
 what it checks before acting. `tests/agentDiscoveryParity.test.ts` fails on a name the registry does not
 serve, and on a tool added to the registry until the instructions name it or the test leaves it out.
+They open with a lead paragraph that stands alone within 512 characters (what Whether answers, call
+`get_state` first, quote the date and link the page, check `automation.ready`, not advice), because ChatGPT
+asks servers to keep the first 512 self-contained; `tests/mcpServerInstructions.test.ts` holds it there.
+Connecting from claude.ai, the Claude desktop app and ChatGPT is in the README (Connect an agent).
 
 Tools (all read-only, and annotated so: `readOnlyHint`, `idempotentHint`):
 

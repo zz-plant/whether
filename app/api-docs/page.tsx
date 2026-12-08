@@ -109,12 +109,16 @@ export default function ApiDocsPage() {
               {claudeCodeCommand}
             </pre>
             <p className="text-fluid-nano text-slate-400">
-              Claude or ChatGPT on the web: add a custom connector with the address above.
+              Claude (web or desktop app): Customize → Connectors → Add custom connector, paste the address above, no sign-in.
+            </p>
+            <p className="text-fluid-nano text-slate-400">
+              ChatGPT (web, on plans that allow custom MCP servers): Plugins → + → Add custom MCP server, paste the address above,
+              choose No authentication, then pick Whether with @ in a chat.
             </p>
           </div>
           <div className="space-y-1.5">
             <div className="flex items-center justify-between text-fluid-nano text-slate-400">
-              <span>Claude Desktop (<code className="font-mono text-slate-300">claude_desktop_config.json</code>) or Cursor Settings → MCP:</span>
+              <span>Cursor Settings → MCP, or any client that takes a server address in its config:</span>
             </div>
             <pre className="overflow-x-auto rounded-lg border border-[color:var(--border-subtle)] bg-[var(--bg-nested)] p-3 text-fluid-sm leading-relaxed text-slate-300">
               {mcpClientConfig}

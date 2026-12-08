@@ -140,7 +140,13 @@ The connector alone:
 claude mcp add --transport http whether https://whether.work/api/mcp
 ```
 
-In claude.ai, add `https://whether.work/api/mcp` as a custom connector (Settings → Connectors).
+In claude.ai or the Claude desktop app: **Customize → Connectors → Add custom connector**, paste
+`https://whether.work/api/mcp`, and choose no sign-in. Then ask "should we hire this quarter?" and Claude calls `get_state`.
+(The desktop app's `claude_desktop_config.json` only starts local servers; a remote address goes through Connectors.)
+
+In ChatGPT on the web, on a plan that allows custom MCP servers: **Plugins → + → Add custom MCP server**, paste the same
+address, choose **No authentication**, create it, install it, then type `@` in a chat and pick Whether. Every Whether tool only
+reads, and is marked read-only, so ChatGPT runs them without asking you to confirm each call.
 
 In Cursor or VS Code, one click: [Add to Cursor](https://cursor.com/install-mcp?name=whether&config=eyJ1cmwiOiJodHRwczovL3doZXRoZXIud29yay9hcGkvbWNwIn0%3D) · [Add to VS Code](https://vscode.dev/redirect/mcp/install?name=whether&config=%7B%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A%2F%2Fwhether.work%2Fapi%2Fmcp%22%7D)
 
