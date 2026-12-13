@@ -9,18 +9,11 @@ import {
   formatTrackedDecisionsMarkdown,
   LOCAL_TRACKED_DECISIONS_EVENT,
   LOCAL_TRACKED_DECISIONS_KEY,
-  parseTrackedDecisions,
+  readTrackedDecisions,
+  removeTrackedLocalDecision,
   type TrackedLocalDecision,
 } from "../../../lib/report/localTrackedDecisions";
 import type { StalenessVerdict } from "../../../lib/report/decisionStaleness";
-
-const readTrackedDecisions = (): TrackedLocalDecision[] => {
-  try {
-    return parseTrackedDecisions(window.localStorage.getItem(LOCAL_TRACKED_DECISIONS_KEY));
-  } catch {
-    return [];
-  }
-};
 
 const trackedDecisionsSource = createBrowserSource<TrackedLocalDecision[]>({
   read: readTrackedDecisions,
@@ -37,27 +30,6 @@ const trackedDecisionsSource = createBrowserSource<TrackedLocalDecision[]>({
     };
   },
 });
-
-export const saveTrackedLocalDecision = (decision: TrackedLocalDecision): void => {
-  try {
-    const existing = readTrackedDecisions().filter((item) => item.id !== decision.id);
-    const next = [decision, ...existing].slice(0, 25);
-    window.localStorage.setItem(LOCAL_TRACKED_DECISIONS_KEY, JSON.stringify(next));
-    window.dispatchEvent(new Event(LOCAL_TRACKED_DECISIONS_EVENT));
-  } catch {
-    // Storage unavailable; browser-only tracking skips silently.
-  }
-};
-
-const removeTrackedLocalDecision = (id: string): void => {
-  try {
-    const next = readTrackedDecisions().filter((item) => item.id !== id);
-    window.localStorage.setItem(LOCAL_TRACKED_DECISIONS_KEY, JSON.stringify(next));
-    window.dispatchEvent(new Event(LOCAL_TRACKED_DECISIONS_EVENT));
-  } catch {
-    // Storage unavailable.
-  }
-};
 
 const verdictBadgeClass = (verdict: StalenessVerdict): string => {
   if (verdict === "RECONSIDER") return "border-rose-500/40 bg-rose-500/15 text-rose-200";
