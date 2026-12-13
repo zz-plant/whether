@@ -241,6 +241,7 @@ export function WhatChangedSection({
       heading={heading ?? changedHeading(basis)}
       lead={lead}
       dates={dates}
+      surface="sheet"
       /* In the reader's order: first what moved (the evidence), then what
          that changes (the consequences by area). Keeps DOM and visual order aligned. */
     >
@@ -270,7 +271,7 @@ export function WhatChangedSection({
             {`How each signal compares with ${basis.reference}, and where it stands now`}
           </caption>
           <thead className="max-md:hidden">
-            <tr className="border-b border-[color:var(--border-subtle)] text-xs text-slate-400">
+            <tr className="border-b-2 border-[color:var(--border-default)] text-xs text-[var(--app-text-muted)]">
               <th scope="col" className="py-2 pr-3 font-medium">Signal</th>
               {hasReadingColumn ? <th scope="col" className="py-2 font-medium">Where it stands</th> : null}
             </tr>

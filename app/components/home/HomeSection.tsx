@@ -20,6 +20,7 @@ export function HomeSection({
   lead,
   action,
   dates,
+  surface = "open",
   className = "",
   children,
 }: {
@@ -39,6 +40,12 @@ export function HomeSection({
    * `<time dateTime>` (`DatedText`); a date with its year is found without one.
    */
   dates?: readonly KnownDate[];
+  /**
+   * Visual surface role to break stacked-card monotony:
+   * - "open": directly on the paper ground with a clean top hairline (editorial/explanatory)
+   * - "sheet": elevated paper sheet for dense data tables and interactive workbenches
+   */
+  surface?: "open" | "sheet";
   className?: string;
   children: ReactNode;
 }) {
@@ -47,6 +54,7 @@ export function HomeSection({
     <section
       id={id}
       data-page-section={id}
+      data-section-surface={surface}
       tabIndex={-1}
       aria-labelledby={headingId}
       className={`weather-section-stack weather-home-section focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sky-400 ${className}`.trim()}
@@ -67,7 +75,7 @@ export function HomeSection({
           {action}
         </div>
         {lead ? (
-          <p className="text-fluid-lg font-medium leading-snug text-slate-50" data-section-lead>
+          <p className="text-fluid-lg font-normal leading-snug text-[var(--app-text-secondary)]" data-section-lead>
             {typeof lead === "string" ? <DatedText text={lead} dates={dates} /> : lead}
           </p>
         ) : null}

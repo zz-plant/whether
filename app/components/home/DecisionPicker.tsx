@@ -270,6 +270,7 @@ export function DecisionPicker({
     <section
       id={HOME_SECTIONS.areas.id}
       data-page-section={HOME_SECTIONS.areas.id}
+      data-section-surface="open"
       data-testid="decision-picker"
       tabIndex={-1}
       aria-labelledby={`${HOME_SECTIONS.areas.id}-heading`}
@@ -286,7 +287,7 @@ export function DecisionPicker({
               saved copy the old reading's count with its date. It took the place of the
               count a saved copy alone printed here. */}
           {question ? (
-            <p data-section-lead data-pause-line-count className="text-fluid-lg font-medium leading-snug text-slate-50">
+            <p data-section-lead data-pause-line-count className="text-fluid-lg font-normal leading-snug text-[var(--app-text-secondary)]">
               {question.answer}
             </p>
           ) : null}

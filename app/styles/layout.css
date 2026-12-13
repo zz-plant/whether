@@ -1,4 +1,4 @@
 /* Layout composition: keep imports ordered from shared shells to route-specific flow and effects. */
 @import './layout-shells.css';
-@import './home-flow.css';
-@import './layout-effects.css';
+@import './home-flow.css' layer(components);
+@import './layout-effects.css' layer(components);

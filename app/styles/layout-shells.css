@@ -8,20 +8,23 @@
 
 /* Tier 2: Secondary surfaces — bands, section bodies */
 .weather-surface-secondary {
-  @apply rounded-lg border;
-  border-color: var(--border-default);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-default);
   background: var(--bg-raised);
   box-shadow: none;
 }
 
 .weather-panel-static {
-  @apply rounded-lg border;
-  border-color: var(--border-default);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-default);
   background: var(--bg-raised);
 }
 
 .weather-page-shell {
-  @apply mx-auto flex w-full flex-col;
+  margin-inline: auto;
+  display: flex;
+  width: 100%;
+  flex-direction: column;
   gap: var(--layout-section-gap);
   padding-inline: var(--weather-shell-pad-inline);
   padding-block: var(--layout-section-gap);
@@ -128,19 +131,22 @@
 .weather-brief-flow {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 1.25rem;
   min-width: 0;
 }
-/* Below the call, each question is a filed sheet (2026-12-02). The five answers
-   used to sit bare on the page ground under a 2px rule, so the reading body read
-   as one undifferentiated column while the call, its rail and the report routes
-   were paper. The sheet is the same stock as the hero's panel: panel fill, a
-   hairline, card elevation and one inset. The heading is the sheet's first line,
-   so the rule that used to open each section is gone with the bare ground.
-   2026-12-08: the 2px ink cap each sheet still carried is gone too. Every section
-   wore it, so it ranked nothing, and it made five sheets read as five headers. The
-   ink rule stays where it means "a list follows": over the five-area ledger. */
+/* Below the call, sections alternate surfaces by role to prevent stacked-card
+   monotony (2026-12-07): editorial/explanatory sections sit directly on the
+   paper ground under a hairline rule (`open`), while dense data tables and
+   interactive workbenches lift as paper sheets (`sheet`). */
 .weather-home-section {
+  border-top: 1px solid var(--border-default);
+  padding: 1.5rem 0.25rem 0.5rem;
+}
+.weather-brief-flow > .weather-home-section:first-child:not([data-section-surface="sheet"]) {
+  border-top: 0;
+  padding-top: 0.5rem;
+}
+.weather-home-section[data-section-surface="sheet"] {
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-2xl);
   background: var(--bg-panel);
@@ -148,7 +154,16 @@
   padding: 1.15rem 1.25rem;
 }
 @media (min-width: 640px) {
+  .weather-brief-flow {
+    gap: 1.75rem;
+  }
   .weather-home-section {
+    padding: 2rem 0.25rem 0.75rem;
+  }
+  .weather-brief-flow > .weather-home-section:first-child:not([data-section-surface="sheet"]) {
+    padding-top: 0.75rem;
+  }
+  .weather-home-section[data-section-surface="sheet"] {
     padding: 1.5rem 1.75rem;
   }
 }
@@ -235,24 +250,28 @@
   }
 }
 
+/* Below the atmospheric report banner, all report sections live inside one
+   continuous, hairline-ruled paper sheet rather than 6–8 separate floating
+   cards (2026-12-07). Collapsed disclosures and short blocks read as chapters
+   of one document instead of isolated shadowed boxes. */
 .weather-report-sections {
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
-}
-.weather-report-section-row {
   border-radius: var(--radius-2xl);
   border: 1px solid var(--border-subtle);
   background: var(--bg-panel);
   box-shadow: var(--elev-card);
-  padding: 1.15rem 1.25rem;
+  overflow: clip;
+}
+.weather-report-section-row {
+  padding: 1.25rem 1.25rem;
+}
+.weather-report-section-row:has(> :not([hidden])) ~ .weather-report-section-row {
+  border-top: 1px solid var(--border-subtle);
 }
 @media (min-width: 640px) {
-  .weather-report-sections {
-    gap: 1.5rem;
-  }
   .weather-report-section-row {
-    padding: 1.5rem 1.75rem;
+    padding: 1.75rem 2rem;
   }
 }
 /* A row that holds nothing to draw takes no room. `empty:hidden` on the row covers

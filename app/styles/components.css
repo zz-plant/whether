@@ -1,11 +1,12 @@
-/* Component composition: preserve cascade order while keeping each responsibility discoverable. */
-@import './surfaces.css';
-@import './masthead.css';
-@import './record-band.css';
-@import './month-active.css';
-@import './live-state.css';
-@import './week-move.css';
-@import './controls.css';
+/* Component composition: preserve cascade order while keeping each responsibility discoverable.
+   Component sheets load into Tailwind v4's `components` layer so utilities cleanly win without !important. */
+@import './surfaces.css' layer(components);
+@import './masthead.css' layer(components);
+@import './record-band.css' layer(components);
+@import './month-active.css' layer(components);
+@import './live-state.css' layer(components);
+@import './week-move.css' layer(components);
+@import './controls.css' layer(components);
 @import './typography.css';
 @import './feedback.css';
 @import './decision-flow.css';

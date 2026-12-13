@@ -16,7 +16,9 @@
    title 26–34, h2 22–26, h3 18–20, body 16–17.
    Ink is set here and may be overridden by a caller that has a reason. */
 .type-section {
-  @apply font-bold leading-tight text-slate-100;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--app-text);
   font-size: var(--text-fluid-xl);
   font-family: var(--font-display);
   font-stretch: var(--font-stretch-display);
@@ -27,7 +29,8 @@
    Replaces type-kicker, weather-label, weather-brief-kicker, and weather-hub-stat-label. */
 
 .type-label {
-  @apply font-medium text-slate-400;
+  font-weight: 500;
+  color: var(--app-text-muted);
   font-size: var(--fs-sm);
   letter-spacing: 0.04em;
   text-transform: none;
@@ -51,7 +54,8 @@
    reads as a typo. */
 
 .type-eyebrow {
-  @apply font-semibold text-slate-400;
+  font-weight: 600;
+  color: var(--app-text-muted);
   font-size: var(--fs-sm);
   letter-spacing: 0.01em;
   /* An eyebrow is a label, whatever element carries it. Without this, the
@@ -103,7 +107,8 @@ svg :where(.type-eyebrow, .type-badge) {
    fight them. Sets typography only, never color. */
 
 .type-badge {
-  @apply font-semibold uppercase;
+  font-weight: 600;
+  text-transform: uppercase;
   font-size: var(--fs-nano);
   letter-spacing: 0.08em;
   /* Case-sensitive forms: Source Sans 3 lifts the hyphen to sit between
@@ -140,7 +145,7 @@ svg :where(.type-eyebrow, .type-badge) {
 }
 
 .type-data {
-  @apply leading-relaxed;
+  line-height: 1.625;
   font-size: var(--fs-base);
 }
 

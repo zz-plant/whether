@@ -227,7 +227,7 @@ describe("one listener, two keys, one stylesheet", () => {
 
   it("marks the month in ink, with no motion and no layout", () => {
     const css = source("app/styles/month-active.css");
-    assert.match(source("app/styles/components.css"), /@import '\.\/month-active\.css';/);
+    assert.match(source("app/styles/components.css"), /@import '\.\/month-active\.css'(?: layer\(components\))?;/);
     const declarations = [...css.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([a-z-]+):\s*([^;]+);/g)];
     assert.ok(declarations.length > 0);
     for (const [, property, value] of declarations) {
