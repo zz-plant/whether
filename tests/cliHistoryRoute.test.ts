@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "bun:test";
 import { NextRequest } from "next/server";
-import { GET } from "../app/api/cli/history/route";
+import { GET } from "../app/api/cli/[command]/route";
 import { loadReportDataSafe } from "../lib/report/reportData";
 import { resolvePublishedConfidence } from "../lib/report/confidence";
 import { formatConfidencePlainLabel } from "../lib/report/reportFormatting";
@@ -19,7 +19,9 @@ serveUnreachableUpstreams();
 type HistoryRow = { recordDate: string; regime: string; confidenceLabel: string; trend: string };
 
 const readHistory = async (query: string) => {
-  const response = await GET(new NextRequest(`http://localhost:3000/api/cli/history${query}`));
+  const response = await GET(new NextRequest(`http://localhost:3000/api/cli/history${query}`), {
+    params: Promise.resolve({ command: "history" }),
+  });
   assert.equal(response.status, 200);
   const body: { windowWeeks: number; requestedWeeks: number; truncatedToMax: boolean; history: HistoryRow[] } =
     await response.json();

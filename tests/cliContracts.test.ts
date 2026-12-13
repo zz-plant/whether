@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { describe, it } from "bun:test";
 import fs from "node:fs";
 import path from "node:path";
+import { NextRequest } from "next/server";
+import { GET as getCliCommand } from "../app/api/cli/[command]/route";
 import { DEFAULT_THRESHOLDS } from "../lib/regimeEngineCore";
 import { buildCanonicalBoundedDecisionRules } from "../lib/report/boundedDecisionRules";
 import { buildActionStripItems } from "../lib/report/operatingCalls";
@@ -151,4 +153,23 @@ describe("cli contracts", () => {
     assert.match(script, /params\.set\(keyMap\[flag\] \?\? flag, String\(value\)\)/);
   });
 
+});
+
+describe("the /api/cli route handler", () => {
+  const call = (command: string) =>
+    getCliCommand(new NextRequest(`https://whether.work/api/cli/${command}`), {
+      params: Promise.resolve({ command }),
+    });
+
+  /*
+   * One handler now answers seven commands, so an unknown one must 404 rather than fall
+   * through to whatever the object inherits: `constructor` and `toString` are functions on
+   * Object.prototype, and calling one would answer 200 with nonsense.
+   */
+  it("answers only the seven commands, never an inherited property", async () => {
+    for (const command of ["constructor", "toString", "__proto__", "hasOwnProperty", "status2"]) {
+      const response = await call(command);
+      assert.equal(response.status, 404, command);
+    }
+  });
 });
