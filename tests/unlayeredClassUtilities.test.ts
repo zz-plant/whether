@@ -4,7 +4,9 @@
  * The stylesheets under app/styles are unlayered, and Tailwind's utilities live in
  * `@layer utilities`. Layer order is decided before specificity, so an unlayered
  * `border-color` on `.weather-surface` beats `border-rose-500/50` on the same element every
- * time. The markup reads as if it is styled and the page draws the class's default instead.
+ * time. (The component sheets moved into `layer(components)` on 2026-12-13, so a utility now
+ * wins over them; the rule stays as a stricter check that a utility repeating the class's own
+ * paint is deleted, and it still guards the sheets that remain unlayered.) The markup reads as if it is styled and the page draws the class's default instead.
  *
  * That shipped for months, and the cases were the ones where colour carried meaning:
  *
@@ -65,6 +67,14 @@ const paintsOf = (body: string): Set<Paint> => {
         paints.add("border-style");
       }
     }
+  }
+  /* The `border` shorthand paints width, style and colour together. The component sheets
+     write it now that they are layered and no longer lean on `@apply border` plus a
+     separate `border-color`. */
+  for (const match of body.matchAll(/(?:^|;|\n)\s*border\s*:\s*([^;}]+)/g)) {
+    paints.add("border-width");
+    paints.add("border-style");
+    if (!/^\s*(?:0|none)\b/i.test(match[1] ?? "")) paints.add("border-color");
   }
   return paints;
 };

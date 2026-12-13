@@ -36,33 +36,33 @@ export function SectionTabs({ currentPath, query }: { currentPath: Route; query?
     <nav
       aria-label={`${resolved.group.label} pages`}
       data-section-tabs={resolved.group.key}
-      className="flex items-center gap-1 max-sm:-mx-4 max-sm:overflow-x-auto max-sm:overscroll-x-contain max-sm:px-4 max-sm:[scrollbar-width:none] sm:inline-flex sm:w-fit sm:flex-wrap sm:rounded-lg sm:border sm:border-[color:var(--border-faint)] sm:bg-[var(--bg-nested)] sm:p-1"
+      className="flex items-center gap-5 border-b border-[color:var(--border-subtle)] max-sm:-mx-4 max-sm:overflow-x-auto max-sm:overscroll-x-contain max-sm:px-4 max-sm:[scrollbar-width:none] sm:flex-wrap"
     >
       {tabs.map((link) => (
         <Link
           key={link.href}
           href={withQuery(link.href)}
           aria-current={link.isActive ? "page" : undefined}
-          className={`weather-focus-ring inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-md px-3 text-sm font-medium no-underline transition-[color,background-color,transform] duration-150 active:translate-y-px motion-reduce:transition-none motion-reduce:active:translate-y-0 ${
+          className={`weather-focus-ring -mb-px inline-flex min-h-11 shrink-0 items-center whitespace-nowrap border-b-2 px-0.5 text-sm no-underline transition-colors duration-150 motion-reduce:transition-none ${
             link.isActive
-              ? "bg-[var(--bg-panel)] font-semibold text-[var(--app-text)] shadow-[var(--elev-control)]"
-              : "text-[var(--app-text-muted)] hover:bg-[var(--bg-panel)]/60 hover:text-[var(--app-text)]"
+              ? "border-[var(--app-text)] font-semibold text-[var(--app-text)]"
+              : "border-transparent font-medium text-[var(--app-text-muted)] hover:border-[var(--border-strong)] hover:text-[var(--app-text)]"
           }`}
         >
           {link.label}
         </Link>
       ))}
       {extras.length > 0 ? (
-        <span className="flex shrink-0 items-center gap-1 border-l border-[color:var(--border-subtle)] pl-2 sm:flex-wrap">
+        <span className="flex shrink-0 items-center gap-4 border-l border-[color:var(--border-subtle)] pl-4 sm:flex-wrap">
           {extras.map((link) => (
             <Link
               key={link.href}
               href={link.href}
               aria-current={link.isActive ? "page" : undefined}
-              className={`weather-focus-ring inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-md px-2.5 text-fluid-sm no-underline transition-[color,background-color,transform] duration-150 active:translate-y-px motion-reduce:transition-none motion-reduce:active:translate-y-0 ${
+              className={`weather-focus-ring -mb-px inline-flex min-h-11 shrink-0 items-center whitespace-nowrap border-b-2 px-0.5 text-fluid-sm no-underline transition-colors duration-150 motion-reduce:transition-none ${
                 link.isActive
-                  ? "bg-[var(--bg-panel)] font-semibold text-[var(--app-text)] shadow-[var(--elev-control)]"
-                  : "text-[var(--app-text-muted)] hover:bg-[var(--bg-panel)]/60 hover:text-[var(--app-text)]"
+                  ? "border-[var(--app-text)] font-semibold text-[var(--app-text)]"
+                  : "border-transparent text-[var(--app-text-muted)] hover:border-[var(--border-strong)] hover:text-[var(--app-text)]"
               }`}
             >
               {link.label}

@@ -305,6 +305,7 @@ export function WhatWouldChangeSection({
       id={HOME_SECTIONS.watch.id}
       heading={question?.question ?? HOME_SECTIONS.watch.fallback}
       lead={question?.answer ?? BOUNDED_CALL_CONTRAST}
+      surface="sheet"
     >
       {chart ? (
         <RuleChartProvider

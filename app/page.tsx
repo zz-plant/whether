@@ -810,7 +810,7 @@ async function PageContent({
                    conditions map this column held is in "What would change our
                    mind", where the change lines are the subject. */
                 aside={
-                  <div className="space-y-8" data-hero-scores>
+                  <div className="divide-y divide-[color:var(--border-faint)] [&>*:not(:first-child)]:pt-6 [&>*:not(:last-child)]:pb-6" data-hero-scores>
                     {scoreLadders.map((ladder) => (
                       <ScoreLadder key={ladder.metric} figure label={ladder.label} value={ladder.value} lines={ladder.lines} standing={figureStanding(ladder.metric)}
                         distribution={historicalSelection ? null : describeScoreDistribution({ series: recordSeries, metric: ladder.metric, value: ladder.value })} />
@@ -883,7 +883,7 @@ async function PageContent({
                   first visit it folds with the brief: on a phone it pushed the
                   decision picker under the tab bar, and that question is the
                   one thing a first visit is asked. */}
-              <div className="weather-surface mt-4 flex flex-wrap items-center justify-between gap-4 px-4 py-3.5 sm:px-5">
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-4 border-y border-[var(--border-subtle)] py-3.5">
                 <div className="weather-brief-actions flex flex-wrap items-center gap-3">
                   <ShareBriefButton text={primaryCall} lines={briefShareLines} slackBlock={briefSlackBlock} url={briefShareUrl} carryArea={{ initial: chosenArea ?? null }} showLabel />
                   <CopyImageCardButton />

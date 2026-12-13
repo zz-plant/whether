@@ -28,8 +28,8 @@
    keeps the ladder readable, so a nested tier does not need its own class. */
 
 .weather-surface {
-  @apply rounded-2xl border;
-  border-color: var(--border-subtle);
+  border-radius: var(--radius-2xl);
+  border: 1px solid var(--border-subtle);
   background: var(--bg-surface);
   /* A sheet lifts off the paper (Observatory × Forecast): a crisp hairline,
      pure elevated paper tone, and three-layer card depth. Nested, the ladder below
@@ -50,8 +50,9 @@
    rgba(10,22,26,0.85) fill with a teal hover glow — the same slab on both
    themes. They are the card tier now. */
 .weather-card {
-  @apply rounded-xl border px-4 py-3.5 sm:px-5 sm:py-4;
-  border-color: var(--border-subtle);
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--border-subtle);
+  padding: 0.875rem 1rem;
   transition: border-color 250ms ease;
   background: var(--bg-panel);
 }
@@ -64,6 +65,11 @@
   border-radius: var(--radius-lg);
   background: var(--bg-nested-light);
   padding: 0.75rem 0.875rem;
+}
+@media (min-width: 640px) {
+  .weather-card {
+    padding: 1rem 1.25rem;
+  }
 }
 
 /* No hover on a container. A stat card that lifts and glows under the pointer
@@ -124,8 +130,8 @@
    Bars replace verdict badges with left color bars. */
 
 .weather-section-border {
-  @apply w-full border-t;
-  border-color: var(--border-subtle);
+  width: 100%;
+  border-top: 1px solid var(--border-subtle);
   padding-top: var(--space-xl);
 }
 
@@ -167,12 +173,12 @@
 :is(
     .weather-panel, .weather-surface, .weather-card,
     .weather-panel-static, .weather-step-panel,
-    .weather-hero-card, .weather-hero-sky, .weather-hero-sky-panel, .weather-report-banner, .weather-report-section-row, .weather-hub-section, .weather-hub-card, .weather-hub-link-card,
+    .weather-hero-card, .weather-hero-sky, .weather-hero-sky-panel, .weather-report-banner, .weather-report-sections, .weather-hub-section, .weather-hub-card, .weather-hub-link-card,
     .weather-surface-secondary, .weather-home-section)
   :is(
     .weather-panel, .weather-surface, .weather-card,
     .weather-panel-static, .weather-step-panel,
-    .weather-hero-card, .weather-hero-sky, .weather-hero-sky-panel, .weather-report-banner, .weather-report-section-row, .weather-hub-section, .weather-hub-card, .weather-hub-link-card,
+    .weather-hero-card, .weather-hero-sky, .weather-hero-sky-panel, .weather-report-banner, .weather-report-sections, .weather-hub-section, .weather-hub-card, .weather-hub-link-card,
     .weather-surface-secondary, .weather-home-section) {
   box-shadow: none;
   backdrop-filter: none;
@@ -186,17 +192,17 @@
 :is(
     .weather-panel, .weather-surface, .weather-card,
     .weather-panel-static, .weather-step-panel,
-    .weather-hero-card, .weather-hero-sky, .weather-hero-sky-panel, .weather-report-banner, .weather-report-section-row, .weather-hub-section, .weather-hub-card, .weather-hub-link-card,
+    .weather-hero-card, .weather-hero-sky, .weather-hero-sky-panel, .weather-report-banner, .weather-report-sections, .weather-hub-section, .weather-hub-card, .weather-hub-link-card,
     .weather-surface-secondary, .weather-home-section)
   :is(
     .weather-panel, .weather-surface, .weather-card,
     .weather-panel-static, .weather-step-panel,
-    .weather-hero-card, .weather-hero-sky, .weather-hero-sky-panel, .weather-report-banner, .weather-report-section-row, .weather-hub-section, .weather-hub-card, .weather-hub-link-card,
+    .weather-hero-card, .weather-hero-sky, .weather-hero-sky-panel, .weather-report-banner, .weather-report-sections, .weather-hub-section, .weather-hub-card, .weather-hub-link-card,
     .weather-surface-secondary, .weather-home-section)
   :is(
     .weather-panel, .weather-surface, .weather-card,
     .weather-panel-static, .weather-step-panel,
-    .weather-hero-card, .weather-hero-sky, .weather-hero-sky-panel, .weather-report-banner, .weather-report-section-row, .weather-hub-section, .weather-hub-card, .weather-hub-link-card,
+    .weather-hero-card, .weather-hero-sky, .weather-hero-sky-panel, .weather-report-banner, .weather-report-sections, .weather-hub-section, .weather-hub-card, .weather-hub-link-card,
     .weather-surface-secondary, .weather-home-section):not([class*="weather-surface-"], [class*="border-"], [class*="bg-"], [data-emphasis]) {
   border-color: transparent;
   background: none;
@@ -213,7 +219,8 @@
 }
 
 .weather-chip {
-  @apply rounded-sm border;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
   padding: 0.2rem 0.6rem;
   font-size: var(--fs-nano);
   font-weight: 600;

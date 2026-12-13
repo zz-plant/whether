@@ -18,10 +18,10 @@ function OutlineItem({
   isActive: boolean;
 }) {
   const isHash = href.startsWith("#");
-  const linkClass = `rounded-lg px-2.5 py-2 text-fluid-sm no-underline transition-colors duration-150 motion-reduce:transition-none min-h-11 flex items-center justify-between group weather-focus-ring ${
+  const linkClass = `-ml-px border-l-2 py-2 pl-3 pr-2 text-fluid-sm no-underline transition-colors duration-150 motion-reduce:transition-none min-h-11 flex items-center justify-between group weather-focus-ring ${
     isActive
-      ? "bg-[var(--bg-nested)] text-[var(--app-text)] font-semibold border-l-2 border-[var(--app-text)] pl-2"
-      : "text-[var(--app-text-muted)] hover:bg-[var(--bg-nested)] hover:text-[var(--app-text)] border-l-2 border-transparent pl-2"
+      ? "border-[var(--app-text)] text-[var(--app-text)] font-semibold"
+      : "border-transparent text-[var(--app-text-muted)] hover:border-[var(--border-strong)] hover:text-[var(--app-text)]"
   }`;
 
   const content = <span className="min-w-0 break-words leading-snug">{label}</span>;
@@ -138,7 +138,7 @@ type AppSidebarProps = {
 export function AppSidebar({ sectionLinks = [] }: AppSidebarProps) {
   if (sectionLinks.length === 0) return null;
   return (
-    <aside className="weather-surface hidden p-3.5 lg:flex lg:flex-col">
+    <aside className="hidden border-l border-[var(--border-subtle)] py-1 lg:flex lg:flex-col">
       <SidebarContent sectionLinks={sectionLinks} />
     </aside>
   );
