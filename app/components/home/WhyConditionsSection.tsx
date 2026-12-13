@@ -36,6 +36,8 @@ export function WhyConditionsSection({
   regime,
   tightness,
   riskAppetite,
+  tightnessSaturated,
+  tightnessPressure,
   changeLines,
   pendingConditions,
   notCounted,
@@ -48,6 +50,10 @@ export function WhyConditionsSection({
   regime: string;
   tightness: number;
   riskAppetite: number;
+  /** True when funding pressure is pinned at the 4.0% base-rate ceiling. */
+  tightnessSaturated?: boolean;
+  /** Uncapped funding pressure behind a saturated score, when available. */
+  tightnessPressure?: number;
   /** The two change lines the conditions are cut at. */
   changeLines: { tightness: number; riskAppetite: number };
   pendingConditions?: string;
@@ -87,12 +93,18 @@ export function WhyConditionsSection({
     }),
   };
 
+  const showSaturationNote =
+    Boolean(tightnessSaturated) &&
+    typeof tightnessPressure === "number" &&
+    Number.isFinite(tightnessPressure) &&
+    Math.round(tightnessPressure) > Math.round(tightness);
+
   return (
     /* The rule that turns two numbers into a weather word leads (2026-10-27): it is
        the answer to the heading, and it sat under the table that is its evidence. No
        table under it: it printed the two scores a third time on the brief. */
     <HomeSection id={HOME_SECTIONS.diagnosis.id} heading={shown.question} lead={shown.answer}>
-      <div className="min-w-0">
+      <div className="min-w-0 space-y-3">
         {notCounted.length > 0 ? (
           /* The band hugs its paragraph (2026-11-17): prose stops at 60ch, and a band
              held to `max-w-3xl` ran 300px past it, a box half empty in a laptop frame. */
@@ -119,6 +131,18 @@ export function WhyConditionsSection({
             ) : null}
           </div>
         ) : null}
+
+        {showSaturationNote ? (
+          <p className="max-w-3xl text-fluid-sm leading-relaxed text-slate-300" data-saturation-note="">
+            Funding pressure is pinned at its 4.0% rate ceiling (uncapped pressure{" "}
+            <span className="font-semibold tabular-nums text-slate-100">{Math.round(tightnessPressure!)}</span> vs. published{" "}
+            <span className="font-semibold tabular-nums text-slate-100">{Math.round(tightness)}</span>): rate moves above 4.0% do not change the headline number.
+          </p>
+        ) : null}
+
+        <p className="max-w-3xl text-fluid-sm leading-relaxed text-slate-400" data-coincident-note="">
+          These scores read current funding conditions, not a forecast.
+        </p>
       </div>
 
       <p className="mt-4 text-fluid-sm text-slate-400">

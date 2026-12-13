@@ -7,6 +7,7 @@ import { loadHomePageAssembly } from "../lib/report/homePageAssemblyLoader";
 import { Shell } from "./components/Shell";
 import { DecisionHero } from "./components/DecisionHero";
 import { SinceLastVisit } from "./components/home/SinceLastVisit";
+import { TrackedDecisionsQueue } from "./components/home/TrackedDecisionsQueue";
 import { ActivationTracker } from "./components/activationTracker";
 import { OperatorWorkflowRouteTracker } from "./components/operatorWorkflowRouteTracker";
 import { ConditionsLegend } from "./components/home/ConditionsLegend";
@@ -872,6 +873,7 @@ async function PageContent({
                   boardDeckHref={`/api/export/board-slide?format=pptx&stage=${encodeURIComponent(activeStage)}`}
                 />
               ) : null}
+              {!historicalSelection ? <TrackedDecisionsQueue tightness={tightness} riskAppetite={riskAppetite} recordDateLabel={homepage.reportShell.recordDateLabel} /> : null}
               {/* The one Copy Brief (DD-005), under the card and its two reader
                   notes (which render nothing for most visits) rather than in it:
                   the card is what people screenshot, so a button inside it would
@@ -914,6 +916,11 @@ async function PageContent({
                 the tables room, not longer lines. It keeps the call's left edge, so
                 the page reads down one axis. */}
             <div className="weather-brief-flow w-full">
+
+              {/* Company runway and commitment stress-test promoted ahead of the
+                  macro evidence sections on live briefs so a founder can test a
+                  hire or spend against their own numbers first. */}
+              <RunwayFold regime={regime} isHistorical={Boolean(historicalSelection)} trackingContext={historicalSelection ? undefined : { recordDate: reportData.treasury.record_date, tightness, riskAppetite, tightnessThreshold: reportData.assessment.thresholds.tightnessRegime, riskAppetiteThreshold: reportData.assessment.thresholds.riskAppetiteRegime }} />
 
               {/* The evidence, as one block right under the call (2026-12-08): what
                   changed, why these conditions, what would change them and the record.
@@ -964,17 +971,7 @@ async function PageContent({
                 {/* 5. What the conditions are made of, and what the reading leaves out:
                     the two scores with their meanings, the excluded inputs that would
                     change the classification, and the capped score's real distance. */}
-                <WhyConditionsSection
-                  regime={regime}
-                  tightness={tightness}
-                  riskAppetite={riskAppetite}
-                  changeLines={callChangeLines}
-                  pendingConditions={pendingConditions}
-                  question={homeQuestions.diagnosis}
-                  notCounted={reportData.scoringBasis.notCounted}
-                  warning={reportData.scoringBasis.warning}
-                  chartHref={ruleChart.readings.some((reading) => reading.key === "counted") ? buildCountedChartHref(searchParams) : undefined}
-                />
+                <WhyConditionsSection regime={regime} tightness={tightness} riskAppetite={riskAppetite} tightnessSaturated={tightnessSaturated} tightnessPressure={tightnessPressure} changeLines={callChangeLines} pendingConditions={pendingConditions} question={homeQuestions.diagnosis} notCounted={reportData.scoringBasis.notCounted} warning={reportData.scoringBasis.warning} chartHref={ruleChart.readings.some((reading) => reading.key === "counted") ? buildCountedChartHref(searchParams) : undefined} />
 
                 {/* 6. What would change the guidance: its pause and restart lines, the
                     line where conditions change, and where the reading sits. */}
@@ -1006,12 +1003,6 @@ async function PageContent({
                   record={historicalSelection ? undefined : recordSeries} question={homeQuestions.record}
                 />
               </QuietWeekFold>
-
-              {/* The runway planner after the evidence it reads against (2026-12-08):
-                  its runway is the one the card's "Rules for" line sets, and it links
-                  back there. It sat inside the areas' section, between the rules and
-                  the share links. */}
-              <RunwayFold regime={regime} isHistorical={Boolean(historicalSelection)} />
 
               {/* 2. The five areas: the picker, all five side by side folded under it,
                   and the one plan link. */}

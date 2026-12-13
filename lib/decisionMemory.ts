@@ -13,6 +13,19 @@ type DecisionMemoryEntryKind = "decision" | "posture-snapshot";
  * sense. Captured at write time so a later week can compare current conditions
  * against the decision's own assumptions instead of against today's posture.
  */
+type CompanyAssumptionInputs = {
+  /** Minimum runway (in months) the decision assumed. */
+  runwayFloorMonths?: number;
+  /** Assumed monthly net burn in USD when the decision was approved. */
+  monthlyBurnUsd?: number;
+  /** Maximum payback window (in months) the decision required. */
+  paybackCapMonths?: number;
+  /** Optional target fundraising quarter, e.g. "2027-Q2". */
+  targetRaiseQuarter?: string;
+  /** Monthly cost of the commitment being tracked, in USD. */
+  decisionCostMonthlyUsd?: number;
+};
+
 export type DecisionAssumptionSnapshot = {
   /** Funding pressure reading when the decision was recorded. */
   tightness: number;
@@ -24,7 +37,7 @@ export type DecisionAssumptionSnapshot = {
   riskAppetiteThreshold: number;
   /** Optional explicit assumption band labels, e.g. capital availability / demand. */
   assumptionLabels?: string[];
-};
+} & CompanyAssumptionInputs;
 
 export type DecisionDepartment =
   | "Engineering"
@@ -82,6 +95,8 @@ export type DecisionMemoryPayload = {
   decision: DecisionInput;
   outcome: Pick<DecisionOutput, "verdict" | "summary" | "guardrail" | "reversalTrigger">;
   assessment: Pick<RegimeAssessment, "regime" | "scores" | "thresholds" | "inputs">;
+  /** Optional company-side operating assumptions captured alongside macro scores. */
+  companyAssumptions?: CompanyAssumptionInputs;
   /**
    * A stable id for this one decision, so a retried or replayed write is
    * deduped instead of appending the same decision twice. Content-addressed by
@@ -121,6 +136,7 @@ export const buildDecisionMemoryEntry = (payload: DecisionMemoryPayload): Decisi
     sources: [...sourceSet],
     assumptions: buildAssumptionSnapshot({
       assessment: payload.assessment,
+      companyAssumptions: payload.companyAssumptions,
     }),
     writeId: payload.writeId,
   };
@@ -128,13 +144,20 @@ export const buildDecisionMemoryEntry = (payload: DecisionMemoryPayload): Decisi
 
 const buildAssumptionSnapshot = ({
   assessment,
+  companyAssumptions,
 }: {
   assessment: Pick<RegimeAssessment, "scores" | "thresholds">;
+  companyAssumptions?: CompanyAssumptionInputs;
 }): DecisionAssumptionSnapshot => ({
   tightness: assessment.scores.tightness,
   riskAppetite: assessment.scores.riskAppetite,
   tightnessThreshold: assessment.thresholds.tightnessRegime,
   riskAppetiteThreshold: assessment.thresholds.riskAppetiteRegime,
+  ...(companyAssumptions?.runwayFloorMonths !== undefined ? { runwayFloorMonths: companyAssumptions.runwayFloorMonths } : {}),
+  ...(companyAssumptions?.monthlyBurnUsd !== undefined ? { monthlyBurnUsd: companyAssumptions.monthlyBurnUsd } : {}),
+  ...(companyAssumptions?.paybackCapMonths !== undefined ? { paybackCapMonths: companyAssumptions.paybackCapMonths } : {}),
+  ...(companyAssumptions?.targetRaiseQuarter !== undefined ? { targetRaiseQuarter: companyAssumptions.targetRaiseQuarter } : {}),
+  ...(companyAssumptions?.decisionCostMonthlyUsd !== undefined ? { decisionCostMonthlyUsd: companyAssumptions.decisionCostMonthlyUsd } : {}),
 });
 
 const escapeCsvCell = (value: string) => `"${value.replaceAll('"', '""')}"`;
@@ -199,10 +222,16 @@ export const evaluateDecisionAssumptionHealth = ({
   entry,
   currentTightness,
   currentRiskAppetite,
+  currentRunwayMonths,
+  currentMonthlyBurnUsd,
+  currentPaybackMonths,
 }: {
   entry: DecisionMemoryEntry;
   currentTightness: number;
   currentRiskAppetite: number;
+  currentRunwayMonths?: number;
+  currentMonthlyBurnUsd?: number;
+  currentPaybackMonths?: number;
 }): DecisionAssumptionHealthResult => {
   const assumptions: DecisionAssumptionSnapshot = entry.assumptions ?? {
     tightness: typeof entry.regime.scores.tightness === "number" ? entry.regime.scores.tightness : currentTightness,
@@ -217,6 +246,9 @@ export const evaluateDecisionAssumptionHealth = ({
   const staleness = assessDecisionStaleness(assumptions, {
     tightness: currentTightness,
     riskAppetite: currentRiskAppetite,
+    runwayMonths: currentRunwayMonths,
+    monthlyBurnUsd: currentMonthlyBurnUsd,
+    paybackMonths: currentPaybackMonths,
   });
 
   return {
@@ -237,7 +269,13 @@ type CohortDecisionAuditResult = {
 
 export const auditCohortDecisions = (
   entries: DecisionMemoryEntry[],
-  currentSignals: { tightness: number; riskAppetite: number },
+  currentSignals: {
+    tightness: number;
+    riskAppetite: number;
+    runwayMonths?: number;
+    monthlyBurnUsd?: number;
+    paybackMonths?: number;
+  },
 ): CohortDecisionAuditResult => {
   const stand: DecisionMemoryEntry[] = [];
   const watch: Array<{ entry: DecisionMemoryEntry; health: DecisionAssumptionHealthResult }> = [];
@@ -248,6 +286,9 @@ export const auditCohortDecisions = (
       entry,
       currentTightness: currentSignals.tightness,
       currentRiskAppetite: currentSignals.riskAppetite,
+      currentRunwayMonths: currentSignals.runwayMonths,
+      currentMonthlyBurnUsd: currentSignals.monthlyBurnUsd,
+      currentPaybackMonths: currentSignals.paybackMonths,
     });
 
     if (health.verdict === "RECONSIDER") {

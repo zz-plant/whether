@@ -39,11 +39,28 @@ const RUNWAY_BAND_CEILINGS = RUNWAY_BAND_OPTIONS
   .map((option) => option.maxMonths)
   .filter((months): months is number => months !== null);
 
+import { saveTrackedLocalDecision } from "./TrackedDecisionsQueue";
+
+const QUICK_COMPANY_PRESETS = [
+  { id: "seed", label: "Seed", summary: "$1.2M cash, $80k/mo spend, $15k/mo revenue", cashUsd: 1_200_000, monthlyBurnUsd: 80_000, monthlyRevenueUsd: 15_000 },
+  { id: "series-a", label: "Series A", summary: "$3.5M cash, $220k/mo spend, $60k/mo revenue", cashUsd: 3_500_000, monthlyBurnUsd: 220_000, monthlyRevenueUsd: 60_000 },
+  { id: "series-b", label: "Series B+", summary: "$8.5M cash, $450k/mo spend, $200k/mo revenue", cashUsd: 8_500_000, monthlyBurnUsd: 450_000, monthlyRevenueUsd: 200_000 },
+] as const;
+
+export type CommitmentTrackingContext = {
+  recordDate: string;
+  tightness: number;
+  riskAppetite: number;
+  tightnessThreshold: number;
+  riskAppetiteThreshold: number;
+};
+
 export function CommitmentTest({
   regime,
   area,
   showTitle = true,
   areaControl,
+  trackingContext,
 }: {
   regime: RegimeKey;
   area: DecisionArea;
@@ -51,11 +68,16 @@ export function CommitmentTest({
   showTitle?: boolean;
   /** The decision-area picker, shown with the rest once cash and spend are in. */
   areaControl?: ReactNode;
+  /** Current macro reading, attached when the operator tracks a decision locally. */
+  trackingContext?: CommitmentTrackingContext;
 }) {
   const { profile, setProfileField } = useOperatorProfile();
   const { stage } = useOperatorStage();
   const costId = useId();
+  const titleId = useId();
   const [costDraft, setCostDraft] = useState("");
+  const [decisionTitle, setDecisionTitle] = useState("");
+  const [trackedNotice, setTrackedNotice] = useState(false);
   const cost = parseMoneyInput(costDraft) ?? undefined;
   /* Two fields first, then the rest (2026-12-08): six inputs at once read as a form to
      fill before any answer, and cash and monthly spend alone already give a runway.
@@ -63,24 +85,74 @@ export function CommitmentTest({
   const basicsIn = typeof profile.cashUsd === "number" && typeof profile.monthlyBurnUsd === "number";
 
   const runway = useMemo(() => resolveProfileRunway(profile), [profile]);
+  const netBurn = useMemo(() => netMonthlyBurnUsd(profile), [profile]);
   const impact = useMemo(
     () =>
       buildCommitmentImpact({
         regime,
         area,
         runwayMonths: runway && runway.basis !== "cash-flow-positive" ? runway.months : undefined,
-        netMonthlyBurnUsd: netMonthlyBurnUsd(profile),
+        netMonthlyBurnUsd: netBurn,
         cashUsd: profile.cashUsd,
         newMonthlyCostUsd: cost,
         selfFunded: stage === "bootstrapped",
         debtLimitsRunway: Boolean(runway?.debtLimitsRunway),
       }),
-    [regime, area, runway, profile, cost, stage],
+    [regime, area, runway, netBurn, profile, cost, stage],
   );
+
+  const handleTrackDecision = () => {
+    if (!trackingContext) return;
+    const label = decisionTitle.trim() || `${decisionAreaLabel(area)} commitment (${costDraft || "custom"})`;
+    const floorMonths =
+      typeof impact?.runwayAfter === "number"
+        ? Math.max(6, Math.floor(impact.runwayAfter))
+        : runway && runway.basis !== "cash-flow-positive"
+          ? Math.max(6, Math.floor(runway.months))
+          : 12;
+    saveTrackedLocalDecision({
+      id: typeof crypto.randomUUID === "function" ? crypto.randomUUID() : `${Date.now()}`,
+      title: label,
+      area,
+      recordedAt: new Date().toISOString(),
+      recordDate: trackingContext.recordDate,
+      monthlyCostUsd: cost,
+      assumptions: {
+        tightness: trackingContext.tightness,
+        riskAppetite: trackingContext.riskAppetite,
+        tightnessThreshold: trackingContext.tightnessThreshold,
+        riskAppetiteThreshold: trackingContext.riskAppetiteThreshold,
+        runwayFloorMonths: floorMonths,
+        ...(typeof netBurn === "number" && netBurn > 0 ? { monthlyBurnUsd: netBurn + (cost ?? 0) } : {}),
+        ...(typeof cost === "number" ? { decisionCostMonthlyUsd: cost } : {}),
+      },
+    });
+    setDecisionTitle("");
+    setTrackedNotice(true);
+    window.setTimeout(() => setTrackedNotice(false), 2500);
+  };
 
   return (
     <div data-testid="commitment-test" className="space-y-2 border-t border-[color:var(--border-faint)] pt-3">
       {showTitle ? <p className="text-fluid-sm font-medium text-slate-200">Test it against your runway</p> : null}
+      <div className="flex flex-wrap items-center gap-1.5" data-testid="commitment-company-presets">
+        <span className="text-fluid-nano text-slate-500">Presets:</span>
+        {QUICK_COMPANY_PRESETS.map((preset) => (
+          <button
+            key={preset.id}
+            type="button"
+            title={preset.summary}
+            onClick={() => {
+              setProfileField("cashUsd", preset.cashUsd);
+              setProfileField("monthlyBurnUsd", preset.monthlyBurnUsd);
+              setProfileField("monthlyRevenueUsd", preset.monthlyRevenueUsd);
+            }}
+            className="weather-hit rounded-md border border-[color:var(--border-default)] bg-[color:var(--bg-raised)] px-2 py-0.5 text-fluid-nano font-medium text-slate-300 transition-colors hover:border-[color:var(--border-strong)] hover:text-slate-50"
+          >
+            {preset.label}
+          </button>
+        ))}
+      </div>
       <div className="weather-grid gap-2 [--col-min:13rem] [--grid-max:2]">
         <OperatorProfileNumberField
           field="cashUsd"
@@ -144,7 +216,7 @@ export function CommitmentTest({
       </div>
       ) : (
         <p className="text-fluid-nano text-slate-500" data-commitment-start>
-          Start with cash and monthly spend. The decision&rsquo;s cost comes next. Your figures stay in this browser.
+          Enter cash and spend; figures stay in this browser.
         </p>
       )}
       {/* The profile is browser-only, so this never renders on the server and
@@ -210,6 +282,30 @@ export function CommitmentTest({
           ) : null}
           <p className={impact.bandChange ? "text-amber-200" : "text-slate-200"}>{impact.summary}</p>
           {impact.noteAfter ? <p className="text-slate-300">{impact.noteAfter}</p> : null}
+          {trackingContext ? (
+            <div className="flex flex-wrap items-end gap-2 pt-1">
+              <div className="min-w-[12rem] flex-1">
+                <label htmlFor={titleId} className="block text-fluid-nano text-slate-400">
+                  Name this decision to track staleness in this browser
+                </label>
+                <input
+                  id={titleId}
+                  type="text"
+                  placeholder="e.g. Hire senior backend engineer"
+                  value={decisionTitle}
+                  onChange={(event) => setDecisionTitle(event.target.value)}
+                  className="weather-input mt-1 w-full px-3 py-1.5 text-fluid-sm"
+                />
+              </div>
+              <button
+                type="button"
+                onClick={handleTrackDecision}
+                className="weather-button inline-flex min-h-[38px] items-center px-3.5 py-1.5 text-fluid-nano font-semibold text-slate-100"
+              >
+                {trackedNotice ? "Tracked locally" : "Track decision"}
+              </button>
+            </div>
+          ) : null}
         </div>
       ) : basicsIn ? (
         <p className="text-fluid-nano text-slate-500">
@@ -230,17 +326,26 @@ export function CommitmentTest({
  * picks which runway note follows the result. The section folds on a first
  * visit, so this and the picker's copy are never on screen together.
  */
-export function CommitmentTestDisclosure({ regime }: { regime: RegimeKey }) {
+export function CommitmentTestDisclosure({
+  regime,
+  defaultOpen = false,
+  trackingContext,
+}: {
+  regime: RegimeKey;
+  defaultOpen?: boolean;
+  trackingContext?: CommitmentTrackingContext;
+}) {
   const areaId = useId();
   const [area, setArea] = useState<DecisionArea>("hiring");
   return (
-    <details data-testid="commitment-test-disclosure" className="weather-auto-chevron">
+    <details data-testid="commitment-test-disclosure" className="weather-auto-chevron" open={defaultOpen || undefined}>
       <summary className="text-fluid-sm font-semibold text-slate-200">Test a decision against your runway</summary>
       <div className="mt-2 space-y-2">
         <CommitmentTest
           regime={regime}
           area={area}
           showTitle={false}
+          trackingContext={trackingContext}
           areaControl={
             <div>
               <label htmlFor={areaId} className="block text-fluid-nano text-slate-400">

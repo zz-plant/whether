@@ -125,10 +125,10 @@ export const HOME_LOAD_BASELINE: HomeLoadMeasure = {
      the brief's five rows above the evidence. The same pass cut words and buttons: each
      signal row says what it measures in one line instead of a fold and a tap-to-define
      term, and the rules line opens the stage and runway in place. */
-  words: 1289,
-  numbers: 227,
-  wordsBeforeAreas: 1153,
-  folds: 10,
+  words: 1281,
+  numbers: 224,
+  wordsBeforeAreas: 1145,
+  folds: 9,
   /* 8 → 11 (2026-11-03): three tap-to-define terms on the card (funding pressure, risk
      appetite, room before a change). A deliberate raise, said here and in its PR.
      11 → 16 with fields 26 → 21 (2026-11-03): the five area choices were radios and are
@@ -142,8 +142,13 @@ export const HOME_LOAD_BASELINE: HomeLoadMeasure = {
      disclosure; the area rows above are links, not buttons.
      → 15 buttons and 9 → 6 jargon terms (2026-11-25, merging the drawings and controls of
      feature log §1.1.108–109): the conditions chart's "Copy link" is one button, and its rate
-     labels replaced three jargon terms in the "In interest-rate terms" fold. */
-  buttons: 11,
+     labels replaced three jargon terms in the "In interest-rate terms" fold.
+     11 → 14 (2026-12-13): three company presets (Seed, Series A, Series B+) under the runway
+     test, so a founder can try a hire or spend against representative numbers in one click.
+     Real buttons rather than the anchors a first pass used: an anchor to a made-up #id is a
+     link to nowhere, and the landmark audit rejects it. Deliberate raise, said here and in
+     its PR; the same pass cut words 1,289 → 1,281, numbers 227 → 224 and folds 10 → 9. */
+  buttons: 14,
   fields: 14,
   /* 24 → 18 and 29 → 23 (2026-11-25, distill): lowered to the measure, with the cut
      that stopped the score figures restating the hiring row's restart. */

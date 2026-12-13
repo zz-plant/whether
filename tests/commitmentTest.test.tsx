@@ -32,4 +32,12 @@ describe("the commitment test", () => {
     }
     assert.ok(html.includes("data-testid=\"commitment-test\""), "the same test, not a second one");
   });
+
+  it("offers one-click Seed, Series A, and Series B+ presets", () => {
+    const html = renderToStaticMarkup(<CommitmentTest regime="DEFENSIVE" area="hiring" />);
+    assert.ok(html.includes("data-testid=\"commitment-company-presets\""));
+    for (const label of ["Seed", "Series A", "Series B+"]) {
+      assert.ok(html.includes(`>${label}</button>`), `missing preset: ${label}`);
+    }
+  });
 });

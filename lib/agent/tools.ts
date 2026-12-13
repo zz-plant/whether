@@ -15,6 +15,7 @@ import { buildUseConstraint } from "../report/useConstraint";
 import { fetchSaaSValuations, SAAS_BASKET } from "../saasMultiples";
 import { getTimeMachineMonthsByYear } from "../timeMachine/timeMachineCache";
 import { buildStandupLine } from "../report/decisionMovement";
+import { assessDecisionStaleness } from "../report/decisionStaleness";
 import { auditSprintDecisions, type SprintDecisionCandidate } from "../report/sprintRetro";
 import { loadWeeklyBriefSnapshot } from "../report/weeklyBriefSnapshot";
 import {
@@ -531,6 +532,67 @@ const AGENT_TOOLS = [
         companyProfile: companyProfileFromFigures(figures),
       });
       return withAnswerForUngraded(plan, planText);
+    },
+  }),
+  defineTool({
+    name: "check_decision_staleness",
+    title: "Check whether a recorded decision's assumptions still hold",
+    description:
+      "Evaluates a previously made operating decision against today's funding pressure, risk appetite, and current company runway, burn, or payback figures. Returns RECONSIDER, WATCH, or STAND with the exact assumptions that moved.",
+    input: {
+      decisionTitle: textInput.optional().describe("Short name for the recorded decision being checked."),
+      recordedTightness: numberInput.describe("Funding pressure score (0 to 100) when the decision was made."),
+      recordedRiskAppetite: numberInput.describe("Risk appetite score (0 to 100) when the decision was made."),
+      tightnessThreshold: numberInput.optional().describe("Funding pressure threshold to check against; defaults to today's threshold."),
+      riskAppetiteThreshold: numberInput.optional().describe("Risk appetite threshold to check against; defaults to today's threshold."),
+      runwayFloorMonths: numberInput.optional().describe("Minimum months of runway assumed when the decision was made."),
+      recordedMonthlyBurnUsd: numberInput.optional().describe("Monthly net burn in USD assumed when the decision was made."),
+      paybackCapMonths: numberInput.optional().describe("Maximum payback window in months assumed when the decision was made."),
+      currentRunwayMonths: numberInput.optional().describe("Current months of runway."),
+      currentMonthlyBurnUsd: numberInput.optional().describe("Current monthly net burn in USD."),
+      currentPaybackMonths: numberInput.optional().describe("Current payback window in months."),
+    },
+    example: { recordedTightness: 62, recordedRiskAppetite: 58, runwayFloorMonths: 18, currentRunwayMonths: 14 },
+    run: async ({
+      decisionTitle,
+      recordedTightness,
+      recordedRiskAppetite,
+      tightnessThreshold,
+      riskAppetiteThreshold,
+      runwayFloorMonths,
+      recordedMonthlyBurnUsd,
+      paybackCapMonths,
+      currentRunwayMonths,
+      currentMonthlyBurnUsd,
+      currentPaybackMonths,
+    }) => {
+      const { reportData } = await todayContext();
+      const { scores, thresholds } = reportData.assessment;
+      const result = assessDecisionStaleness(
+        {
+          tightness: recordedTightness,
+          riskAppetite: recordedRiskAppetite,
+          tightnessThreshold: tightnessThreshold ?? thresholds.tightnessRegime,
+          riskAppetiteThreshold: riskAppetiteThreshold ?? thresholds.riskAppetiteRegime,
+          ...(runwayFloorMonths !== undefined ? { runwayFloorMonths } : {}),
+          ...(recordedMonthlyBurnUsd !== undefined ? { monthlyBurnUsd: recordedMonthlyBurnUsd } : {}),
+          ...(paybackCapMonths !== undefined ? { paybackCapMonths } : {}),
+        },
+        {
+          tightness: scores.tightness,
+          riskAppetite: scores.riskAppetite,
+          ...(currentRunwayMonths !== undefined ? { runwayMonths: currentRunwayMonths } : {}),
+          ...(currentMonthlyBurnUsd !== undefined ? { monthlyBurnUsd: currentMonthlyBurnUsd } : {}),
+          ...(currentPaybackMonths !== undefined ? { paybackMonths: currentPaybackMonths } : {}),
+        },
+      );
+      return {
+        decisionTitle: decisionTitle ?? null,
+        ...result,
+        recordDate: reportData.treasury.record_date,
+        currentScores: { tightness: scores.tightness, riskAppetite: scores.riskAppetite },
+        use: buildUseConstraint(),
+      };
     },
   }),
   defineTool({
