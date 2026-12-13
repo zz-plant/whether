@@ -36,7 +36,7 @@ Commands no gate runs and no other guide covers. None of them deploys or sends a
 | `bun run lint:fix` | `oxlint --fix`: applies oxlint's safe fixes in place. Review the diff before committing. |
 | `bun run ui:shots:list` | The capture targets `ui:shots` knows, one per line (id, label, path). |
 | `bun run eval:cold-reader` | A local model with no context reads `/` and the answer pages as a first visitor; its answers are checked against `/api/agent?view=state`. Uses a model already resident in Ollama (never loads one) and a running dev server; `-- --allow-missing` exits 0 when either is absent. Exit 1 means a page failed to say what it meant to. Advisory. |
-| `bun run assets:visuals` | Regenerates the visual kit under `public/visual-assets/` offline; `-- --check` reports drift without writing. Needs `rsvg-convert` (Homebrew librsvg). |
+| `bun run assets:visuals` | Writes the visual kit under `public/visual-assets/` (generated, not tracked); `-- --check` reports drift without writing. `predev`, `prebuild` and the `assets` gate task run it. Rasterizes with `next/og`, so no system binary. |
 | `bun run assets:video` | Renders the MP4, poster and captions for a frozen week (`-- --week YYYY-wNN`, default the latest) into `public/videos/briefs/` and records it in `data/brief_videos.json`. Needs `ffmpeg`. |
 | `bun run advice-corpus:extract` / `:prefilter` / `:classify` | The advice-corpus stages between `:discover` and `:validate`. They read the fetched archives (and `:classify` the local model) into an uncommitted cache. Protocol: `docs/research/advice-corpus-results.md`. |
 | `bun run advice-corpus:data` | Regenerates `data/advice-corpus/monthly.json` from `posts.json` (`-- --from-labels` rebuilds `posts.json` from the cache first); `advice-corpus:check` is its `--check`. |
@@ -115,13 +115,14 @@ Available starter skills:
 
 Repository path convention (runtime-dependent — see below):
 - Claude Code: `.claude/skills/<skill-name>/SKILL.md`, index at `.claude/skills/README.md` — canonical
-- Codex: `.codex/skills/<skill-name>/SKILL.md`, index at `.codex/skills/README.md` — generated
+- Codex: `.codex/skills/<skill-name>/SKILL.md`, index at `.codex/skills/README.md` — generated, gitignored
 
 Edit skills under `.claude/skills/` only, then run `bun run skills:sync`, which regenerates
 `.codex/skills/` from it plus the per-runtime overlay in `.codex/skills-overlay/` (the Codex
 `system-skill-router`, which routes to Codex's built-in installer, and `web-design-guidelines`,
-which Claude Code already gets from a global plugin). `tests/skillsMirror.test.ts` fails when
-`.codex/skills/` has drifted from what the sync writes.
+which Claude Code already gets from a global plugin). `prepare` runs the sync on install, so a
+fresh checkout has the mirror; `tests/skillsMirror.test.ts` fails when a present mirror has
+drifted from what the sync writes.
 
 Usage (tool/runtime dependent):
 - invoke by skill name (for example `research-brief`) when the task matches the skill description

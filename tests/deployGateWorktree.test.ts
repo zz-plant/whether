@@ -181,7 +181,7 @@ describe("a pass recorded on a tree", () => {
     "lint:types": "lint:types",
     typecheck: "typecheck",
     test: "test",
-    "assets:check": "assets",
+    "assets:gate": "assets",
     "check:suppressions": "suppressions",
     "check:dead-exports": "dead-exports",
     "review:hotspot-preflight": "hotspot-preflight",

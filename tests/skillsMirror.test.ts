@@ -36,7 +36,15 @@ const canonicalSkills = () =>
     .sort();
 
 describe("Codex skills mirror", () => {
+  /*
+   * The mirror is generated, not tracked: `prepare` runs `bun run skills:sync` on install,
+   * so a checkout that has installed has one and a bare `git clean -xdf` leaves none.
+   * Absence is not drift; a mirror that is present but stale still fails below.
+   */
+  const mirrorExists = existsSync(join(REPO_ROOT, ".codex/skills"));
+
   it("is exactly what `bun run skills:sync` writes", () => {
+    if (!mirrorExists) return;
     assert.deepEqual(
       codexSkillsDrift(REPO_ROOT),
       { missing: [], changed: [], extra: [] },

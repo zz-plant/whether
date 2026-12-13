@@ -240,7 +240,7 @@ describe("deploy preset stages", () => {
         ["lint", "lint"],
         ["typecheck", "typecheck"],
         ["test", "test"],
-        ["assets:check", "assets"],
+        ["assets:gate", "assets"],
         ["check:suppressions", "suppressions"],
         ["check:dead-exports", "dead-exports"],
         ["check:landmarks", "landmarks"],
