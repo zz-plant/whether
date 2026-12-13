@@ -239,7 +239,13 @@ export default async function MethodPage({
         </p>
         <RunHistorySection runHistory={runHistory} />
 
-        {readerReturns ? <ReaderReturnsSection line={readerReturns.line} generatedAt={readerReturns.generatedAt} /> : null}
+        {readerReturns ? (
+          <ReaderReturnsSection
+            line={readerReturns.line}
+            pathsLine={readerReturns.pathsLine}
+            generatedAt={readerReturns.generatedAt}
+          />
+        ) : null}
 
         {/* Last, not first: this is the owner's cron-health panel, and it led a
             page a reader opens to check this week's reading. The anchor and the

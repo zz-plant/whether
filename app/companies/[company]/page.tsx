@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { findCompany, type CompanyEntry } from "../../../lib/companies/companyRegistry";
-import { COMPANY_ROLES } from "../../../lib/report/companyRoles";
 import { buildGroupBreadcrumbs, toVisibleBreadcrumbs } from "../../../lib/navigation/breadcrumbs";
 import { toRoute } from "../../../lib/navigation/routeType";
 import { buildPageMetadata } from "../../../lib/seo";
@@ -11,6 +9,7 @@ import { JsonLdScript } from "../../components/jsonLdScript";
 import { buildCompanyPageStructuredData } from "../../../lib/seo/pageStructuredData";
 import { Breadcrumbs } from "../../components/ui/breadcrumbs";
 import { ContentPageShell } from "../../components/ui/contentPageShell";
+import { MondayCallCta } from "../../components/mondayCallCta";
 import { CompanyCalendarSection, CompanyPositionSection, WeekConditionsLines } from "../companyPageSections";
 import { loadCompanyPage } from "../loadCompanyPage";
 
@@ -20,7 +19,7 @@ export const dynamicParams = true;
 export const revalidate = 3600;
 
 const companyDescription = (company: CompanyEntry) =>
-  `When ${company.name} sets next year's budgets and files its next report, its filed revenue, R&D, cash flow and debt, and what each role can bring to planning.`;
+  `When ${company.name} sets next year's budgets and files its next report, and its filed revenue, R&D, cash flow and debt.`;
 
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
   const company = findCompany((await params).company);
@@ -70,21 +69,16 @@ export default async function CompanyPage({ params }: { params: Promise<Params> 
       />
       <section className="weather-panel space-y-3 px-6 max-sm:px-0 py-6">
         <h1 className="text-fluid-2xl font-semibold text-slate-100">{company.name}: this week&apos;s conditions and its latest filings</h1>
-        <ul className="space-y-1 text-sm">
-          {COMPANY_ROLES.map((role) => (
-            <li key={role.slug}>
-              <Link href={`/companies/${company.slug}/${role.slug}`} className="weather-hit text-[var(--accent-action)] underline underline-offset-4">
-                What {role.label} at {company.name} can bring to planning
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <p className="text-sm text-slate-300">
+          What {company.name} has filed, beside the week every company reads. Whether isn&apos;t affiliated with {company.name}.
+        </p>
       </section>
       {situation ? <CompanyCalendarSection company={company} situation={situation} /> : null}
       <section className="weather-panel space-y-3 px-6 max-sm:px-0 py-6">
         <WeekConditionsLines conditions={conditions} />
       </section>
       {situation ? <CompanyPositionSection company={company} situation={situation} /> : null}
+      <MondayCallCta lead="Every Monday: the conditions beside these filings, the action they call for, and a note the day they change." />
     </ContentPageShell>
   );
 }

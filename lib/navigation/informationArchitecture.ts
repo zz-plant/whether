@@ -234,7 +234,7 @@ export const navigationPages: readonly NavigationPage[] = [
     group: "guides",
     href: "/companies",
     label: "Companies",
-    description: "This week's conditions beside what 50 public tech companies have filed, for each role there.",
+    description: "This week's conditions beside what 50 public tech companies have filed.",
     placement: "secondary",
   },
   /* Guides rather than History since 2026-11-25: a study of what investors and essayists

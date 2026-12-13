@@ -3,6 +3,7 @@ import { describe, it } from "bun:test";
 
 import {
   formatActivationFunnelLine,
+  formatLandingPathsLine,
   funnelWeekSlugs,
   loadActivationFunnelReport,
   resetActivationFunnelCacheForTests,
@@ -112,6 +113,24 @@ describe("activation funnel report", () => {
     assert.equal(current.counts.committed, 3);
     assert.equal(current.counts.returned, 1);
     assert.deepEqual(current.commitments, { copied_slack: 2, subscribed: 1 });
+  });
+
+  it("counts each arrival page, with what happened on it", () => {
+    const weeks = summarizeActivationRows(
+      [
+        row("2026-09-08T09:00:00Z", visit("/")),
+        row("2026-09-08T09:05:00Z", visit("/")),
+        row("2026-09-17T09:00:00Z", visit("/roles/software-engineers")),
+        row("2026-09-17T09:05:00Z", commit("subscribed", "/roles/software-engineers")),
+        row("2026-09-18T09:00:00Z", comeBack("next_week", "/roles/software-engineers")),
+      ],
+      NOW,
+    );
+
+    assert.deepEqual(weeks[0]?.paths, { "/": { visited: 2, returned: 0, subscribed: 0 } });
+    assert.deepEqual(weeks[1]?.paths, {
+      "/roles/software-engineers": { visited: 1, returned: 1, subscribed: 1 },
+    });
   });
 
   it("refuses to count a row whose step is not one of the four", () => {
@@ -224,8 +243,8 @@ describe("activation funnel report", () => {
       status: "ok",
       generatedAt: NOW.toISOString(),
       weeks: [
-        { week: "2026-w37", counts: { visited: 100, oriented: 40, committed: 4, returned: 2 }, commitments: {} },
-        { week: "2026-w38", counts: { visited: 120, oriented: 30, committed: 9, returned: 5 }, commitments: {} },
+        { week: "2026-w37", counts: { visited: 100, oriented: 40, committed: 4, returned: 2 }, commitments: {}, paths: {} },
+        { week: "2026-w38", counts: { visited: 120, oriented: 30, committed: 9, returned: 5 }, commitments: {}, paths: {} },
       ],
     };
 
@@ -243,13 +262,80 @@ describe("activation funnel report", () => {
     assert.doesNotMatch(line, /reader|visitor|people|users/i);
   });
 
+  it("names the pages last week's visits landed on, arrivals first", () => {
+    const report: ActivationFunnelReport = {
+      status: "ok",
+      generatedAt: NOW.toISOString(),
+      weeks: [
+        {
+          week: "2026-w37",
+          counts: { visited: 5, oriented: 1, committed: 1, returned: 1 },
+          commitments: {},
+          paths: { "/": { visited: 5, returned: 1, subscribed: 0 } },
+        },
+        {
+          week: "2026-w38",
+          counts: { visited: 9, oriented: 2, committed: 2, returned: 2 },
+          commitments: { subscribed: 1 },
+          paths: {
+            "/": { visited: 6, returned: 1, subscribed: 0 },
+            "/roles/software-engineers": { visited: 2, returned: 1, subscribed: 1 },
+            "/companies/microsoft": { visited: 1, returned: 0, subscribed: 0 },
+            "/answers/is-now-a-good-time-to-hire": { visited: 0, returned: 0, subscribed: 0 },
+          },
+        },
+      ],
+    };
+
+    const line = formatLandingPathsLine(report);
+
+    // Arrivals rank, and a page that only saw a visit prints no zeroes. A path with no
+    // visit at all is left out rather than printed as "0 visits".
+    assert.equal(
+      line,
+      "Last week by page: / 6 visits, 1 return; /roles/software-engineers 2 visits, 1 return, 1 subscribe; /companies/microsoft 1 visit.",
+    );
+    assert.doesNotMatch(line ?? "", /answers/, "a page nobody arrived on is not a landing page");
+    assert.doesNotMatch(line ?? "", /%|percent|conversion|rate/i);
+  });
+
+  it("says nothing about pages when the week has none, and caps a long list", () => {
+    const empty: ActivationFunnelReport = {
+      status: "ok",
+      generatedAt: NOW.toISOString(),
+      weeks: [
+        { week: "2026-w37", counts: { visited: 0, oriented: 0, committed: 0, returned: 0 }, commitments: {}, paths: {} },
+        { week: "2026-w38", counts: { visited: 0, oriented: 0, committed: 0, returned: 0 }, commitments: {}, paths: {} },
+      ],
+    };
+    assert.equal(formatLandingPathsLine(empty), null);
+
+    const many: ActivationFunnelReport = {
+      status: "ok",
+      generatedAt: NOW.toISOString(),
+      weeks: [
+        { week: "2026-w37", counts: { visited: 0, oriented: 0, committed: 0, returned: 0 }, commitments: {}, paths: {} },
+        {
+          week: "2026-w38",
+          counts: { visited: 15, oriented: 0, committed: 0, returned: 0 },
+          commitments: {},
+          paths: Object.fromEntries(
+            Array.from({ length: 6 }, (_, index) => [`/p${index}`, { visited: 1, returned: 0, subscribed: 0 }]),
+          ),
+        },
+      ],
+    };
+    const line = formatLandingPathsLine(many);
+    assert.match(line ?? "", /2 more pages\.$/);
+  });
+
   it("does not dress a collapse as a negative number", () => {
     const report: ActivationFunnelReport = {
       status: "ok",
       generatedAt: NOW.toISOString(),
       weeks: [
-        { week: "2026-w37", counts: { visited: 10, oriented: 5, committed: 3, returned: 5 }, commitments: {} },
-        { week: "2026-w38", counts: { visited: 0, oriented: 0, committed: 0, returned: 0 }, commitments: {} },
+        { week: "2026-w37", counts: { visited: 10, oriented: 5, committed: 3, returned: 5 }, commitments: {}, paths: {} },
+        { week: "2026-w38", counts: { visited: 0, oriented: 0, committed: 0, returned: 0 }, commitments: {}, paths: {} },
       ],
     };
 
@@ -263,8 +349,8 @@ describe("activation funnel report", () => {
       status: "ok",
       generatedAt: NOW.toISOString(),
       weeks: [
-        { week: "2026-w37", counts: { visited: 0, oriented: 0, committed: 0, returned: 0 }, commitments: {} },
-        { week: "2026-w38", counts: { visited: 0, oriented: 0, committed: 0, returned: 0 }, commitments: {} },
+        { week: "2026-w37", counts: { visited: 0, oriented: 0, committed: 0, returned: 0 }, commitments: {}, paths: {} },
+        { week: "2026-w38", counts: { visited: 0, oriented: 0, committed: 0, returned: 0 }, commitments: {}, paths: {} },
       ],
     };
 

@@ -20,11 +20,17 @@ import { ReportSection } from "../components/reportSection";
  *
  * ## The copy is the reporter's, not this file's
  *
- * `formatActivationFunnelLine` owns the sentence, so the line here and the line the cron
- * logs are the same claim. What this file adds is the sentence around it: what a return is,
- * that the count is events and not people, and when the figure was taken. On a page whose
- * subject is how much to trust the numbers, an undated count is the one number on it that
- * cannot be trusted.
+ * `formatActivationFunnelLine` and `formatLandingPathsLine` own the sentences, so the lines
+ * here and the line the cron logs are the same claim. What this file adds is the sentence
+ * around them: what a return is, that the count is events and not people, and when the
+ * figure was taken. On a page whose subject is how much to trust the numbers, an undated
+ * count is the one number on it that cannot be trusted.
+ *
+ * The per-page line was added with the role and company hubs (2026-12-13), when the
+ * cross-product pages under them were retired on a click count and the hubs were kept on
+ * the condition that their own arrivals could be seen. A subscribe is counted on the page
+ * whose form sent it, not attributed to an earlier visit: no event carries identity, so
+ * that page's number is not the share of arrivals who subscribed.
  */
 
 // Date only, and in UTC: the record is written by a scheduled run, so it has no reader's
@@ -40,11 +46,13 @@ const recordDateFormat = new Intl.DateTimeFormat("en-US", {
 type ReaderReturnsProps = {
   /** Null when no weekly run has ever written a record. */
   line: string | null;
+  /** Where last week's visits landed, per page. Null when the record has no path counts. */
+  pathsLine: string | null;
   /** When the stored record was written, for the stamp. */
   generatedAt: string;
 };
 
-export function ReaderReturnsSection({ line, generatedAt }: ReaderReturnsProps) {
+export function ReaderReturnsSection({ line, pathsLine, generatedAt }: ReaderReturnsProps) {
   /*
    * No stored record yet, or a record whose two weeks both held nothing. Same rule as
    * `RunHistorySection` on an unconfigured read: a section that would say "0" when the
@@ -60,6 +68,7 @@ export function ReaderReturnsSection({ line, generatedAt }: ReaderReturnsProps) 
       description="How many browsers came back to the brief in a later week."
     >
       <p className="text-sm text-slate-100">{line}</p>
+      {pathsLine ? <p className="mt-2 text-sm text-slate-200">{pathsLine}</p> : null}
       <p className="mt-2 text-xs leading-5 text-slate-400">
         At most one return per browser per week. This is a count, not a rate and not a headcount (multiple devices count separately). Recorded{" "}
         {recordDateFormat.format(new Date(generatedAt))}.

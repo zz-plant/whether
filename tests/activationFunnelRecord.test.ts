@@ -50,8 +50,8 @@ const ok = (returned: number, visited = returned * 10): ActivationFunnelReport =
   status: "ok",
   generatedAt: "2026-09-25T09:00:00.000Z",
   weeks: [
-    { week: "2026-w38", counts: { visited, oriented: 4, committed: 2, returned: 1 }, commitments: { copied_slack: 2 } },
-    { week: "2026-w39", counts: { visited, oriented: 5, committed: 3, returned }, commitments: { copied_slack: 2, subscribed: 1 } },
+    { week: "2026-w38", counts: { visited, oriented: 4, committed: 2, returned: 1 }, commitments: { copied_slack: 2 }, paths: {} },
+    { week: "2026-w39", counts: { visited, oriented: 5, committed: 3, returned }, commitments: { copied_slack: 2, subscribed: 1 }, paths: {} },
   ],
 });
 
@@ -133,7 +133,7 @@ describe("activation funnel record", () => {
         read: async () => ({
           status: "ok",
           generatedAt: "2026-09-25T09:00:00.000Z",
-          weeks: [{ week: slug, counts: { visited: 1, oriented: 1, committed: 1, returned: 1 }, commitments: {} }],
+          weeks: [{ week: slug, counts: { visited: 1, oriented: 1, committed: 1, returned: 1 }, commitments: {}, paths: {} }],
         }),
       });
     }

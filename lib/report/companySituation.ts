@@ -17,20 +17,10 @@ import { STALE_PERIOD_DAYS, type SecCompanyFigures, type SecRestructuringFiling 
 import { formatCommitmentUsd } from "../planCommitment";
 import type { CompanyEntry } from "../companies/companyRegistry";
 
-/** The figures a role is told to check when a quarterly report lands (`CompanyRole.planning`). */
-export type FigureKey = "revenueGrowth" | "research" | "capitalSpending" | "freeCashFlow" | "stockPay";
-
-type FiguresRow = { label: string; value: string; key?: FigureKey };
+type FiguresRow = { label: string; value: string };
 
 /** A quarterly or annual report the company is due to file, worked out from its last one. */
 type ExpectedReport = { quarterEndIso: string; dueByIso: string; annual: boolean };
-
-/**
- * Whether the budget new work is paid from is growing with the business, from the filings alone.
- * A restructuring filing in the last year, or R&D falling or growing more than a few points slower
- * than revenue, is `squeezed`. Facts about where money goes, never about whether the company is well.
- */
-export type PlanningPressure = { kind: "squeezed" | "growing"; evidence: string };
 
 export type CompanySituation = {
   rows: FiguresRow[];
@@ -44,8 +34,6 @@ export type CompanySituation = {
   fiscalYear: { startIso: string; budgetSeasonOpensIso: string } | null;
   /** The next few reports, the first one due after today. */
   nextReports: ExpectedReport[];
-  /** Null when the filings carry neither R&D on both years nor a restructuring. */
-  planning: PlanningPressure | null;
   /** Restructuring filings from the last 12 months, newest first. Empty says nothing either way. */
   restructurings: Array<{ filedOn: string; url: string }>;
   /** Filed recently enough that a page can stand behind them. */
@@ -125,32 +113,6 @@ export const expectedReports = (periodEnd: string, fiscalYearEnd: string, now: D
   return reports;
 };
 
-/** R&D within this many points of revenue growth is keeping pace with it. */
-const PACE_TOLERANCE = 0.03;
-
-const describePlanningPressure = (
-  figures: SecCompanyFigures,
-  latestRestructuring: string | null,
-): PlanningPressure | null => {
-  if (latestRestructuring) {
-    return { kind: "squeezed", evidence: `It filed a restructuring notice on ${latestRestructuring}, so expect plans to be checked against cost.` };
-  }
-  const { researchFiscalYearUsd: latest, researchPriorFiscalYearUsd: prior, researchFiscalYearEnd: yearEnd, revenueGrowth } = figures;
-  if (latest === null || prior === null || prior <= 0 || !yearEnd) return null;
-  const change = latest / prior - 1;
-  const research = `R&D ${change >= 0 ? "rose" : "fell"} ${percent(change)}% in the fiscal year to ${formatDateUTC(yearEnd)}`;
-  if (change < 0) return { kind: "squeezed", evidence: `${research}: new work competes for a smaller budget.` };
-  if (revenueGrowth === null) return null;
-  const against = `${research}, against revenue growth of ${revenueGrowth < 0 ? "-" : ""}${percent(revenueGrowth)}% in the latest quarter`;
-  if (change < revenueGrowth - PACE_TOLERANCE) {
-    return { kind: "squeezed", evidence: `${against}: new work competes for a budget growing more slowly than the business.` };
-  }
-  return {
-    kind: "growing",
-    evidence: `${against}: the budget for new work is ${change > revenueGrowth + PACE_TOLERANCE ? "growing faster than" : "keeping pace with"} the business.`,
-  };
-};
-
 const describeResearchChange = (figures: SecCompanyFigures): string | null => {
   const { researchFiscalYearUsd: latest, researchPriorFiscalYearUsd: prior } = figures;
   if (latest === null) return null;
@@ -203,14 +165,14 @@ export const buildCompanySituation = (
       { label: "Revenue, last 12 months", value: formatCommitmentUsd(figures.revenueTtmUsd) },
       ...(figures.revenueGrowth === null
         ? []
-        : [{ key: "revenueGrowth" as const, label: "Revenue growth, latest quarter on a year earlier", value: `${figures.revenueGrowth < 0 ? "-" : ""}${percent(figures.revenueGrowth)}%` }]),
+        : [{ label: "Revenue growth, latest quarter on a year earlier", value: `${figures.revenueGrowth < 0 ? "-" : ""}${percent(figures.revenueGrowth)}%` }]),
       { label: "Cash from operations, last 12 months", value: formatCommitmentUsd(cashFlow) },
-      ...(capital === null ? [] : [{ key: "capitalSpending" as const, label: "Capital spending, last 12 months", value: formatCommitmentUsd(capital) }]),
-      ...(freeCashFlow === null ? [] : [{ key: "freeCashFlow" as const, label: "Free cash flow, last 12 months", value: formatCommitmentUsd(freeCashFlow) }]),
+      ...(capital === null ? [] : [{ label: "Capital spending, last 12 months", value: formatCommitmentUsd(capital) }]),
+      ...(freeCashFlow === null ? [] : [{ label: "Free cash flow, last 12 months", value: formatCommitmentUsd(freeCashFlow) }]),
       ...(research && figures.researchFiscalYearEnd
-        ? [{ key: "research" as const, label: `R&D, fiscal year ended ${formatDateUTC(figures.researchFiscalYearEnd)}`, value: research }]
+        ? [{ label: `R&D, fiscal year ended ${formatDateUTC(figures.researchFiscalYearEnd)}`, value: research }]
         : []),
-      ...(figures.stockCompensationTtmUsd === null ? [] : [{ key: "stockPay" as const, label: "Stock pay, last 12 months", value: formatCommitmentUsd(figures.stockCompensationTtmUsd) }]),
+      ...(figures.stockCompensationTtmUsd === null ? [] : [{ label: "Stock pay, last 12 months", value: formatCommitmentUsd(figures.stockCompensationTtmUsd) }]),
       { label: "Cash and short-term investments", value: formatCommitmentUsd(figures.cashUsd) },
       ...(figures.longTermInvestmentsUsd > 0 ? [{ label: "Long-term investments", value: formatCommitmentUsd(figures.longTermInvestmentsUsd) }] : []),
       ...(figures.debtUsd === null ? [] : [{ label: debtLabel, value: formatCommitmentUsd(figures.debtUsd) }]),
@@ -228,7 +190,6 @@ export const buildCompanySituation = (
       ? { startIso: isoDay(fiscalYearStart), budgetSeasonOpensIso: isoDay(monthsBefore(fiscalYearStart, BUDGET_SEASON_MONTHS)) }
       : null,
     nextReports: fiscalYearStart ? expectedReports(figures.periodEnd, company.fiscalYearEnd, now) : [],
-    planning: describePlanningPressure(figures, restructurings[0]?.filedOn ?? null),
     restructurings,
     current: (now.getTime() - Date.parse(figures.periodEnd)) / MS_PER_DAY <= STALE_PERIOD_DAYS,
     disclaimer: `Whether isn't affiliated with ${company.name}, and knows nothing of its internal plans, budgets or priorities. This is general guidance, not advice about the company or its stock.`,
