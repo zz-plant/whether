@@ -75,3 +75,9 @@ trackers, and preserve source classification when interpreting organic acquisiti
 Expand a cluster when real query evidence and useful downstream actions support it. When impressions
 exist but clicks are weak, review query fit and snippets; when visits arrive without useful actions,
 review the answer and artifact before adding more pages.
+
+## Dated reads
+
+Each read of the streams above is a note here rather than a table that goes stale:
+`search-console-read-2026-12-08.md` (Search Console, indexed pages, crawler volume) and
+`traffic-read-2026-12-13.md` (who requests the site, and what the counters do and do not record).
