@@ -4,7 +4,6 @@ import { buildMonthlySummary } from "../../../lib/summary/monthlySummary";
 import { loadReportRouteContext } from "../../../lib/api/reportRoute";
 import { buildWeeklySummary } from "../../../lib/summary/weeklySummary";
 
-export const runtime = "edge";
 export const revalidate = 3600;
 
 export async function GET() {

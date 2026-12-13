@@ -1,7 +1,5 @@
 import { ADVICE_CORPUS_DOCS } from "../../../lib/research/adviceCorpusDocs";
 
-export const runtime = "edge";
-
 /**
  * Transport only: the text is docs/research/, bundled by
  * scripts/research/publishResearchDocs.ts. Plain text rather than

@@ -11,7 +11,6 @@ import { canonicalPositioningLine, escapeXml, organizationName } from "../../lib
 import { publisherAuthor, weeklyPublicationName } from "../../lib/publisher";
 import { siteUrl } from "../../lib/siteUrl";
 
-export const runtime = "edge";
 export const revalidate = 3600;
 
 const FEED_PATH = "/feed.xml";

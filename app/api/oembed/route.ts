@@ -1,7 +1,5 @@
 import { buildOEmbed } from "../../../lib/export/oembed";
 
-export const runtime = "edge";
-
 /** oEmbed for the live brief (`lib/export/oembed.ts`). JSON only; XML is answered 501, as the spec allows. */
 export function GET(request: Request) {
   const { searchParams } = new URL(request.url);

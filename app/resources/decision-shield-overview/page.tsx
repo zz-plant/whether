@@ -5,7 +5,6 @@ import { ContentPageShell } from "../../components/ui/contentPageShell";
 import { ActionLink } from "../../components/ui/actionLink";
 import { loadPostureLine } from "../postureLine";
 
-export const runtime = "edge";
 export const revalidate = 21600;
 
 export const metadata: Metadata = buildPageMetadata({

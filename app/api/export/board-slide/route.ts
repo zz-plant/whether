@@ -19,7 +19,6 @@ import {
 import { findPublishedBrief } from "../../../../lib/report/publishedBriefs";
 import type { MeetingSlidePayload } from "../../../../lib/export/meetingSlideExport";
 
-export const runtime = "edge";
 export const revalidate = 3600;
 
 /**

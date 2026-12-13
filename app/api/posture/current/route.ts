@@ -10,8 +10,6 @@ import { comparisonBasis } from "../../../../lib/report/comparisonBasis";
 import type { RegimeAssessment } from "../../../../lib/regimeEngine";
 import type { ReportDynamics } from "../../../../lib/report/reportDataTypes";
 
-export const runtime = "edge";
-
 export { type PostureApiResponse, POSTURE_API_VERSION };
 
 export async function GET() {

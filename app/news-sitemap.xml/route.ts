@@ -2,7 +2,6 @@ import { buildPublishedBriefPath, buildPublishedBriefTitle, getPublishedBriefs }
 import { escapeXml, organizationName } from "../../lib/seo";
 import { siteUrl } from "../../lib/siteUrl";
 
-export const runtime = "edge";
 export const revalidate = 3600;
 
 /** Google News reads only articles published in the last two days from this file. */

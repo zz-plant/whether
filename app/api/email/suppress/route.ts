@@ -3,8 +3,6 @@ import { readJsonObject } from "../../../../lib/api/jsonBody";
 import { requireCronAuth } from "../../../../lib/api/cronAuth";
 import { getSubscriberStore } from "../../../../lib/email/subscriberStore";
 
-export const runtime = "edge";
-
 /**
  * POST /api/email/suppress — stop sending to one address without deleting it.
  *

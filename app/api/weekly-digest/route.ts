@@ -4,8 +4,6 @@ import { buildWeeklyDigest } from "../../../lib/signalOps";
 import { buildPostureState } from "../../../lib/report/postureStateSource";
 import { getRegimeAlertRepository } from "../../../lib/storage/regimeAlertRepository";
 
-export const runtime = "edge";
-
 export async function GET() {
   const repository = getRegimeAlertRepository();
   const backend = repository.backendStatus();

@@ -2,7 +2,6 @@ import { NextResponse } from "next/server";
 import { fetchTreasuryData } from "../../../lib/treasury/treasuryClient";
 import { snapshotData } from "../../../lib/snapshot";
 
-export const runtime = "edge";
 export const dynamic = "force-dynamic";
 
 export async function GET() {

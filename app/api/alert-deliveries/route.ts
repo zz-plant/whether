@@ -4,8 +4,6 @@ import { runScheduledAlertDelivery } from "../../../lib/alert/alertDelivery";
 import { requireCronAuth } from "../../../lib/api/cronAuth";
 import { resolveEmailBaseUrl } from "../../../lib/email/publicBaseUrl";
 
-export const runtime = "edge";
-
 /**
  * Cron-only, failing closed. This listed every client's delivery history, and its guard
  * was written as "reject if a secret is configured and does not match" — so a deployment

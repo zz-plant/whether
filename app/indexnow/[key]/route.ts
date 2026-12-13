@@ -1,7 +1,5 @@
 import { readSetting } from "../../../lib/runtime/settings";
 
-export const runtime = "edge";
-
 /**
  * The IndexNow key file, served at `/indexnow/{key}.txt`.
  *

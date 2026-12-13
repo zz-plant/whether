@@ -7,8 +7,6 @@ import { PageShell } from "../components/pageShell";
 import { Breadcrumbs } from "../components/ui/breadcrumbs";
 import { loadCurrentRegime } from "../../lib/report/currentRegime";
 
-export const runtime = "edge";
-
 export const metadata: Metadata = buildPageMetadata({
   title: "Search Whether guidance",
   description:

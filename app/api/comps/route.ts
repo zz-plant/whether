@@ -1,8 +1,6 @@
 import { NextResponse } from "next/server";
 import { fetchSaaSValuations, QuoteSourceUnavailableError } from "../../../lib/saasMultiples";
 
-export const runtime = "edge";
-
 /* GET /api/comps — returns current SaaS valuation multiples */
 export async function GET() {
   try {

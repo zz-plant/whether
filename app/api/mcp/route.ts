@@ -12,8 +12,6 @@ import { siteUrl } from "../../../lib/siteUrl";
 import { QuoteSourceUnavailableError } from "../../../lib/saasMultiples";
 import { buildUseConstraint } from "../../../lib/report/useConstraint";
 
-export const runtime = "edge";
-
 /* Two transports share this route:
 
    1. MCP streamable HTTP (JSON-RPC 2.0): POST /api/mcp with an `initialize` /

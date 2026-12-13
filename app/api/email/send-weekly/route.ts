@@ -4,8 +4,6 @@ import { sendWeeklyBrief } from "../../../../lib/email/sendWeeklyBrief";
 import { resolveEmailBaseUrl } from "../../../../lib/email/publicBaseUrl";
 import { forceRequested } from "../../../../lib/delivery/onceFor";
 
-export const runtime = "edge";
-
 /* POST /api/email/send-weekly — send the weekly brief to all active subscribers.
    The cron trigger calls sendWeeklyBrief() directly (worker/index.ts); this route
    remains for manual/authenticated runs. It sends from the stored reading the cron

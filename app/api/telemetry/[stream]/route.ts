@@ -9,8 +9,6 @@ import { isDeadClickEvent } from "../../../../lib/deadClickTelemetry";
 import { isLandingEvent } from "../../../../lib/landingTelemetry";
 import { checkRateLimit, clientKeyFor, rateLimitedResponse } from "../../../../lib/runtime/rateLimit";
 
-export const runtime = "edge";
-
 /**
  * What a browser may write here, and the validator each one is checked against.
  *

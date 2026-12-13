@@ -34,7 +34,6 @@ import { siteUrl } from "../../lib/siteUrl";
 import { embedSnippet } from "../../lib/export/embedSnippet";
 import { utilityLinks } from "../../lib/navigation/informationArchitecture";
 
-export const runtime = "edge";
 export const revalidate = 300;
 
 // No "| Whether" in the title: the root layout's title template already appends

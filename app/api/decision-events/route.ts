@@ -4,7 +4,6 @@ import { getDecisionEventStore, type RegimeDecisionEvent } from "../../../lib/ev
 import type { RegimeKey } from "../../../lib/regimeEngine";
 import { parseCursor } from "../../../lib/storage/eventLog";
 
-export const runtime = "edge";
 export const revalidate = 0;
 
 const parseLimit = (value: string | null) => {

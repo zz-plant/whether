@@ -7,8 +7,6 @@ import { parsePlanLines } from "../../../../lib/alert/planLines";
 import { isRunwayBand } from "../../../../lib/report/operatorRunway";
 import { isOperatorStage } from "../../../../lib/report/operatorStage";
 
-export const runtime = "edge";
-
 export async function POST(request: Request) {
   try {
     const body = await readJsonObject(request);

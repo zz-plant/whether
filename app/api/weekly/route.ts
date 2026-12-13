@@ -1,7 +1,6 @@
 import { buildCadenceAgentHandoff, buildCadenceRouteResponse } from "../../../lib/api/cadenceRoute";
 import { buildWeeklySummary } from "../../../lib/summary/weeklySummary";
 
-export const runtime = "edge";
 export const revalidate = 0;
 export const dynamic = "force-dynamic";
 

@@ -66,3 +66,7 @@ scratch/
 
 # Cloudflare Build Output, the audit preview built from it, and generated Worker types
 .cloudflare/
+
+# Wrangler local secrets
+.dev.vars*
+!.dev.vars.example

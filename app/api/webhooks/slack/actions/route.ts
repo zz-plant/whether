@@ -2,8 +2,6 @@ import { NextRequest, NextResponse } from "next/server";
 import { requireSlackSignature } from "../../../../../lib/api/slackSignature";
 import { fetchWithTimeout } from "../../../../../lib/fetchWithTimeout";
 
-export const runtime = "edge";
-
 interface SlackActionPayload {
   type: string;
   user: {

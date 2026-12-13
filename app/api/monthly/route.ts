@@ -1,7 +1,6 @@
 import { buildCadenceAgentHandoff, buildCadenceRouteResponse } from "../../../lib/api/cadenceRoute";
 import { buildMonthlySummary } from "../../../lib/summary/monthlySummary";
 
-export const runtime = "edge";
 export const revalidate = 3600;
 
 export async function GET() {

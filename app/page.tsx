@@ -97,7 +97,6 @@ import { formatMonthLabel } from "../lib/timeMachine/monthFormatting";
 import { findLeadAnswerForArea } from "./answers/decisionPages";
 
 export const revalidate = 300;
-export const runtime = "edge";
 
 export const generateMetadata = async ({
   searchParams,
