@@ -259,6 +259,15 @@ export function shouldReuseCurrentBundle({ skipBuildIfCurrent = false, targetEnv
 
 /** `vinext build` runs Vite in its production mode; `CLOUDFLARE_PREVIEW_BUILD` in `env` makes it a preview build. */
 function runVinextBuild(env) {
+  // `public/visual-assets/` is generated, not tracked: a build that skips this ships a
+  // `/visual-assets/` page with nothing behind it. The gate's `assets` task does it too;
+  // this covers a deploy run without the gate, and the generator is idempotent.
+  const assets = spawnSync("bun", ["scripts/generate-visual-assets.tsx"], { env, stdio: "inherit" });
+  if ((assets.status ?? 1) !== 0) {
+    console.error("[cloudflare-run] visual asset generation failed; refusing to build a deploy with an empty /visual-assets/.");
+    return assets.status ?? 1;
+  }
+
   const result = spawnSync(process.execPath, ["scripts/vinext-run.mjs", "build"], { env, stdio: "inherit" });
 
   return result.status ?? 1;

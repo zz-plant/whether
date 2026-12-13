@@ -83,7 +83,13 @@ describe("/.well-known/api-catalog", () => {
         assert.equal(manifest.baseUrl, "https://whether.work");
         continue;
       }
-      const served = pathname === "/api-docs" ? await import("../app/api-docs/page") : await import(`../app${pathname}/route`);
+      /* `/api/cli/<command>` is one dynamic handler; every other catalog href has its own file. */
+      const served =
+        pathname === "/api-docs"
+          ? await import("../app/api-docs/page")
+          : pathname.startsWith("/api/cli/")
+            ? await import("../app/api/cli/[command]/route")
+            : await import(`../app${pathname}/route`);
       assert.ok(typeof (served.GET ?? served.default) === "function", `${href} is served`);
       assert.ok(robotsAllows(pathname), `${pathname} is linked from the catalog and closed by robots.txt`);
     }

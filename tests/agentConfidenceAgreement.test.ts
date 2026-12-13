@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "bun:test";
 import { GET as getAgent } from "../app/api/agent/route";
-import { GET as getCliStatus } from "../app/api/cli/status/route";
+import { GET as getCliStatus } from "../app/api/cli/[command]/route";
 import { GET as getMcpShim } from "../app/api/mcp/route";
 import { GET as getFeed } from "../app/feed.xml/route";
 import { buildAgentInterfaceFromContext, loadAgentInterfaceContext } from "../lib/agentInterface";
@@ -57,7 +57,11 @@ describe("the agent interface's confidence", () => {
     const expected = resolvePublishedConfidence({ assessment, record: treasury });
 
     const agent = await (await getAgent(new Request("https://whether.work/api/agent"))).json();
-    const cli = await (await getCliStatus(new NextRequest("https://whether.work/api/cli/status"))).json();
+    const cli = await (
+      await getCliStatus(new NextRequest("https://whether.work/api/cli/status"), {
+        params: Promise.resolve({ command: "status" }),
+      })
+    ).json();
     const shim = await (await getMcpShim(new Request("https://whether.work/api/mcp?tool=get_brief"))).json();
 
     assert.deepEqual(agent.confidence, expected, "/api/agent");

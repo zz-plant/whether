@@ -19,7 +19,7 @@ const CHECK_TASKS = [
   { name: "test", script: "test" },
   // The tests that import the changed files. On demand: `test` covers it wherever the suite runs.
   { name: "test:changed", script: "test:changed", onDemand: true },
-  { name: "assets", script: "assets:check" },
+  { name: "assets", script: "assets:gate" },
   // Counts the suppressions that could turn every other ratchet green without a fix.
   { name: "suppressions", script: "check:suppressions" },
   // Exports nothing references, held at zero.

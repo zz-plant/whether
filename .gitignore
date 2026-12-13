@@ -43,6 +43,14 @@ artifacts/
 opencode.json
 skills-lock.json
 
+# Generated from `.claude/skills/` plus `.codex/skills-overlay/` by `bun run
+# skills:sync` (also run by `prepare`). Edit the canonical skills, never this copy.
+.codex/skills/
+
+# Generated from `lib/image/visualAssetKit.tsx` by `bun run assets:visuals`,
+# which `predev`, `prebuild` and the `assets` gate task run. Never edit by hand.
+public/visual-assets/
+
 # QA screenshots and snapshot dumps.
 # These are one-off local artifacts, never inputs. Keep the repo root scannable:
 # write new scratch output to a temp dir, not here.
