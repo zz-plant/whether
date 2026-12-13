@@ -8,8 +8,7 @@ import { readAnswerPages } from "../lib/answers/answerContentStore";
 import { signalScenarioRoutes } from "./seoRouteClusters";
 import { readCompanyRecord } from "../lib/companies/companyFilingStore";
 import { COMPANIES } from "../lib/companies/companyRegistry";
-import { COMPANY_ROLES, ROLES } from "../lib/report/companyRoles";
-import { ROLE_STAGES } from "../lib/report/roleStages";
+import { ROLES } from "../lib/report/companyRoles";
 import { buildCompanySituation } from "../lib/report/companySituation";
 import { evaluateSeoQualityGates } from "../lib/report/seoQualityGates";
 import { isRetiredSitemapPath } from "./sitemapExclusions";
@@ -346,8 +345,16 @@ export default async function sitemap(options?: {
     (entry): entry is SitemapEntryDescriptor => entry !== null,
   );
 
-  /* Only a company whose filing a page can stand behind, and only while the week's call is
-     current, the same test its page's own robots tag makes. */
+  /*
+   * Only a company whose filing a page can stand behind, and only while the week's call is
+   * current, the same test its page's own robots tag makes.
+   *
+   * The company-role cross-product is not submitted (2026-12-13). It was 300 URLs of long
+   * tail, and the 2026-12-08 Search Console read found ten soft 404s, mostly on company-role
+   * and role-stage pages, with no clicks across the whole indexed corpus. The pages stay
+   * linked and indexable while the empty-first-HTML fix is rechecked; only their submission
+   * is withdrawn, so restoring it later is one edit rather than a reindex cycle.
+   */
   const companyEntries: SitemapEntryDescriptor[] = programmaticEligible
     ? [
         { path: "/companies", lastModified: staticContentLastModified, changeFrequency: "monthly", priority: 0.5 },
@@ -355,28 +362,23 @@ export default async function sitemap(options?: {
           COMPANIES.map(async (company): Promise<SitemapEntryDescriptor[]> => {
             const figures = await readCompanyRecord(company);
             if (!figures || !buildCompanySituation(company, figures, null).current) return [];
-            const entryFor = (path: `/${string}`): SitemapEntryDescriptor => ({ path, lastModified: reportLastModified, changeFrequency: "weekly", priority: 0.5 });
-            return [
-              entryFor(`/companies/${company.slug}`),
-              ...COMPANY_ROLES.map((role) => entryFor(`/companies/${company.slug}/${role.slug}`)),
-            ];
+            return [{ path: `/companies/${company.slug}`, lastModified: reportLastModified, changeFrequency: "weekly", priority: 0.5 }];
           }),
         )).flat(),
       ]
     : [];
 
+  /* One page per role; the five stage variants are withheld for the same reason as the
+     company-role cross-product above (2026-12-13). */
   const roleEntries: SitemapEntryDescriptor[] = programmaticEligible
     ? [
         { path: "/roles", lastModified: staticContentLastModified, changeFrequency: "monthly", priority: 0.5 },
-        ...ROLES.flatMap((role): SitemapEntryDescriptor[] => [
-          { path: `/roles/${role.slug}`, lastModified: reportLastModified, changeFrequency: "weekly", priority: 0.55 },
-          ...ROLE_STAGES.map((stage): SitemapEntryDescriptor => ({
-            path: `/roles/${role.slug}/${stage}`,
-            lastModified: reportLastModified,
-            changeFrequency: "weekly",
-            priority: 0.5,
-          })),
-        ]),
+        ...ROLES.map((role): SitemapEntryDescriptor => ({
+          path: `/roles/${role.slug}`,
+          lastModified: reportLastModified,
+          changeFrequency: "weekly",
+          priority: 0.55,
+        })),
       ]
     : [];
 

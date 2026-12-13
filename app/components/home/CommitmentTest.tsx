@@ -10,6 +10,7 @@ import { netMonthlyBurnUsd, resolveProfileRunway } from "../../../lib/operatorPr
 import { OperatorProfileNumberField } from "../operatorProfileFields";
 import { useOperatorProfile } from "../useOperatorProfile";
 import { useOperatorStage } from "../useOperatorStage";
+import { saveTrackedLocalDecision } from "../../../lib/report/localTrackedDecisions";
 
 /**
  * "Test it against your runway": the step from this week's guidance to the
@@ -38,8 +39,6 @@ import { useOperatorStage } from "../useOperatorStage";
 const RUNWAY_BAND_CEILINGS = RUNWAY_BAND_OPTIONS
   .map((option) => option.maxMonths)
   .filter((months): months is number => months !== null);
-
-import { saveTrackedLocalDecision } from "./TrackedDecisionsQueue";
 
 const QUICK_COMPANY_PRESETS = [
   { id: "seed", label: "Seed", summary: "$1.2M cash, $80k/mo spend, $15k/mo revenue", cashUsd: 1_200_000, monthlyBurnUsd: 80_000, monthlyRevenueUsd: 15_000 },

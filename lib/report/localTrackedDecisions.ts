@@ -45,6 +45,51 @@ export const parseTrackedDecisions = (raw: string | null): TrackedLocalDecision[
   }
 };
 
+/**
+ * Browser-only storage, guarded so a server render (or a browser with storage
+ * disabled) reads as no decisions rather than throwing.
+ */
+const trackedDecisionStorage = (): Storage | null => {
+  try {
+    return typeof window === "undefined" ? null : window.localStorage;
+  } catch {
+    return null;
+  }
+};
+
+/** The decisions this browser is tracking, newest first. Empty off the client. */
+export const readTrackedDecisions = (): TrackedLocalDecision[] => {
+  const storage = trackedDecisionStorage();
+  if (!storage) return [];
+  try {
+    return parseTrackedDecisions(storage.getItem(LOCAL_TRACKED_DECISIONS_KEY));
+  } catch {
+    return [];
+  }
+};
+
+const writeTrackedDecisions = (decisions: readonly TrackedLocalDecision[]): void => {
+  const storage = trackedDecisionStorage();
+  if (!storage) return;
+  try {
+    storage.setItem(LOCAL_TRACKED_DECISIONS_KEY, JSON.stringify(decisions));
+    window.dispatchEvent(new Event(LOCAL_TRACKED_DECISIONS_EVENT));
+  } catch {
+    // Storage unavailable; browser-only tracking skips silently.
+  }
+};
+
+/** Saves one decision, replacing an entry with the same id and keeping the newest 25. */
+export const saveTrackedLocalDecision = (decision: TrackedLocalDecision): void => {
+  writeTrackedDecisions(
+    [decision, ...readTrackedDecisions().filter((item) => item.id !== decision.id)].slice(0, 25),
+  );
+};
+
+export const removeTrackedLocalDecision = (id: string): void => {
+  writeTrackedDecisions(readTrackedDecisions().filter((item) => item.id !== id));
+};
+
 type EvaluatedTrackedDecision = {
   decision: TrackedLocalDecision;
   verdict: StalenessVerdict;
