@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "predev": "bun run assets:visuals",
-    "dev": "node scripts/vinext-run.mjs dev",
+    "dev": "vite dev",
     "prebuild": "bun run assets:visuals",
     "build": "node scripts/vinext-run.mjs build",
     "build:fresh": "bun run clean && bun run build",
