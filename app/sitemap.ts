@@ -349,11 +349,10 @@ export default async function sitemap(options?: {
    * Only a company whose filing a page can stand behind, and only while the week's call is
    * current, the same test its page's own robots tag makes.
    *
-   * The company-role cross-product is not submitted (2026-12-13). It was 300 URLs of long
-   * tail, and the 2026-12-08 Search Console read found ten soft 404s, mostly on company-role
-   * and role-stage pages, with no clicks across the whole indexed corpus. The pages stay
-   * linked and indexable while the empty-first-HTML fix is rechecked; only their submission
-   * is withdrawn, so restoring it later is one edit rather than a reindex cycle.
+   * The company-role cross-product was deleted (2026-12-13), and its URLs 308 to the company
+   * hub (`next.config.js`). It was 300 URLs of long tail, and the 2026-12-08 Search Console
+   * read found ten soft 404s, mostly on company-role and role-stage pages, with no clicks
+   * across the whole indexed corpus.
    */
   const companyEntries: SitemapEntryDescriptor[] = programmaticEligible
     ? [
@@ -368,8 +367,8 @@ export default async function sitemap(options?: {
       ]
     : [];
 
-  /* One page per role; the five stage variants are withheld for the same reason as the
-     company-role cross-product above (2026-12-13). */
+  /* One page per role. The stage variants were deleted with the company-role pages and 308 to
+     the role hub (2026-12-13), for the reason above. */
   const roleEntries: SitemapEntryDescriptor[] = programmaticEligible
     ? [
         { path: "/roles", lastModified: staticContentLastModified, changeFrequency: "monthly", priority: 0.5 },

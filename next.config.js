@@ -204,6 +204,18 @@ export const iaConsolidationRedirectPairs = [
   // The public SaaS basket was its own page under Plan until 2026-11-25. It is a
   // section of the runway planner now, beside the raise window it informs.
   ["/comps", "/operate/financial#saas-multiples"],
+  /*
+   * The programmatic long tail, retired on 2026-12-13 with no click behind it. Search
+   * Console (2026-12-08) found ten soft 404s mostly here and no clicks across the whole
+   * indexed corpus, so the 300 company-role pages and the role-stage variants are
+   * redirects rather than pages: a reader who followed an old link lands on the hub it
+   * belonged to, and the hubs keep their own addresses.
+   *
+   * The company rule spares `calendar.ics`, which is a real route under the same shape
+   * (`app/companies/[company]/calendar.ics/route.ts`): a redirect would shadow the feed.
+   */
+  ["/companies/:company/:role((?!calendar\\.ics$)[^/]+)", "/companies/:company"],
+  ["/roles/:role/:stage", "/roles/:role"],
 ];
 
 /*

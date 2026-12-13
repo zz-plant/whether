@@ -47,6 +47,11 @@ const storedWeekSchema = z.object({
     returned: z.number(),
   }),
   commitments: z.record(z.string(), z.number()),
+  /* Added 2026-12-13. Defaulted rather than required so a record written before the path
+     dimension still parses instead of disappearing from the twelve-week history. */
+  paths: z
+    .record(z.string(), z.object({ visited: z.number(), returned: z.number(), subscribed: z.number() }))
+    .default({}),
   generatedAt: z.string(),
 });
 

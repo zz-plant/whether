@@ -11,7 +11,7 @@ import { buildDegradedSourceRows, buildSourceBoardRows } from "../../lib/report/
 import type { TrustStripProps } from "../components/trustStrip";
 import { loadWeeklyBriefSnapshot } from "../../lib/report/weeklyBriefSnapshot";
 import { loadCronRunHistory } from "../../lib/telemetry/runHistory";
-import { formatActivationFunnelLine } from "../../lib/telemetry/activationFunnelReport";
+import { formatActivationFunnelLine, formatLandingPathsLine } from "../../lib/telemetry/activationFunnelReport";
 import { readStoredActivationFunnel } from "../../lib/telemetry/recordActivationFunnel";
 import { evaluateRegime } from "../../lib/regimeEngine";
 import { buildScoreComposition } from "../../lib/report/scoreComposition";
@@ -33,6 +33,9 @@ export async function buildTrustPageModel() {
      measured zero and an unmeasured week stay out of the markup rather than becoming
      "0 readers" in a place no reader can tell apart from the other. */
   const readerReturnsLine = storedFunnel ? formatActivationFunnelLine({ status: "ok", weeks: storedFunnel.weeks }) : null;
+  /* The per-page half, from the same record: which entry pages got arrivals, and what
+     happened on them. Null when the stored weeks predate the path dimension. */
+  const landingPathsLine = storedFunnel ? formatLandingPathsLine({ status: "ok", weeks: storedFunnel.weeks }) : null;
   const homeBriefModel = snapshot.homeBriefModel;
   const isFallback = snapshot.isFallback;
   const degradedSourceRows = buildDegradedSourceRows(reportData.sourceHealth);
@@ -212,7 +215,9 @@ export async function buildTrustPageModel() {
     revisitBullets,
     trustStrip,
     runHistory,
-    readerReturns: storedFunnel && readerReturnsLine ? { line: readerReturnsLine, generatedAt: storedFunnel.generatedAt } : null,
+    readerReturns: storedFunnel && readerReturnsLine
+      ? { line: readerReturnsLine, pathsLine: landingPathsLine, generatedAt: storedFunnel.generatedAt }
+      : null,
     reportShellModel,
   };
 }

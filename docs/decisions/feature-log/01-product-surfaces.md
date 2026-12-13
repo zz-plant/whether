@@ -2,6 +2,27 @@
 
 ## 1) Product surfaces (UI routes)
 
+### The company-role and role-stage cross-product is retired (2026-12-13)
+
+`/companies/<company>/<role>` and `/roles/<role>/<stage>` were deleted; both shapes 308 to their
+hub (`/companies/<company>`, `/roles/<role>`), and the company rule spares `calendar.ics`, which is
+a real route under the same shape. Three facts made the call: the 2026-12-08 Search Console read
+found ten soft 404s, mostly on these pages, and no clicks across the whole indexed corpus; the
+sitemap had already stopped submitting them; and neither family carried a way to subscribe.
+
+What was kept is the part with a reader: `/companies`, `/companies/<company>`, `/roles` and
+`/roles/<role>` now carry the Monday email form (`app/components/mondayCallCta.tsx`,
+`SubscribeForm` inline), so a hub that has just told someone what the week means offers the weekly
+ritual instead of a link to another page of the same kind. The company hub keeps its filing,
+position and calendar sections and the role hub its decisions, rules and questions; the
+role-specific planning note, the next-links carousel and the stage section went with the pages that
+rendered them.
+
+`formatLandingPathsLine` (`lib/telemetry/activationFunnelReport.ts`) answers whether a hub earns its
+keep: the stored weekly record now carries visits, returns and subscribes per arrival path, and
+`/trust` prints the ranked line beside the returns count. It is still events, not people — one
+browser can visit a page twice and a subscribe is counted on the page whose form sent it.
+
 ### Three header groups, and the record band on History only (2026-11-25)
 
 The header and the frame under it are cut back to the weekly habit:

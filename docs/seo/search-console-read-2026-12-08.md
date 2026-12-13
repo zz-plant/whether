@@ -37,9 +37,11 @@ company, role and answer pages, two and four weeks after the deploy.
 
 ## Follow-up, 2026-12-13
 
-The company-role and role-stage cross-product is no longer submitted. `app/sitemap.ts` keeps the
-`/companies` and `/roles` hubs and one page per company and role, and drops the 300-odd
-`/companies/:company/:role` and `/roles/:role/:stage` URLs. The pages stay linked and indexable
-while the empty-first-HTML fix is rechecked, so restoring submission is one edit rather than a
-reindex cycle. `tests/sitemap.test.ts` pins both halves: no cross-product URL is submitted, and
-the hubs and parent pages still are.
+The company-role and role-stage cross-product is gone, not merely unsubmitted. The 300-odd
+`/companies/:company/:role` pages and the `/roles/:role/:stage` variants were deleted on
+2026-12-13 and both shapes 308 to their hub (`next.config.js`), so an old link lands on the
+`/companies` or `/roles` page it belonged to. `app/sitemap.ts` keeps the hubs and one page per
+company and role. The hubs now carry the Monday email form, and `formatLandingPathsLine`
+(`lib/telemetry/activationFunnelReport.ts`) reports visits, returns and subscribes per arrival
+page from the stored weekly record, so the question "is this hub worth keeping" has a number
+rather than a click count read by hand.

@@ -72,6 +72,23 @@ const ROW_LIMIT = 5_000;
 const MAX_QUERIES = 64;
 const MIN_SLICE_MS = 60 * 60 * 1000;
 
+/**
+ * One page's week, for the pages worth judging: the role and company hubs, the brief, and
+ * whichever answer page a search sent someone to.
+ *
+ * Not a conversion rate and not a cohort. `visited`, `returned` and `subscribed` are
+ * separate event counts, so `subscribed / visited` would divide two unrelated populations
+ * — see the note at the top of this file. What it answers is "does this page get arrivals
+ * at all, and does anything happen on it", which is the question that decides whether a
+ * hub is worth keeping.
+ */
+type FunnelPathCounts = {
+  visited: number;
+  returned: number;
+  /** Subscribes sent from this page, from either form. */
+  subscribed: number;
+};
+
 export type FunnelWeek = {
   /** `2026-w39`. */
   week: string;
@@ -82,6 +99,12 @@ export type FunnelWeek = {
    * artifact travelled, and so the answer to which format is worth keeping.
    */
   commitments: Record<string, number>;
+  /**
+   * The same week per arrival path, for the pages that can be long-lived entry points
+   * (2026-12-13). The cross-product pages were retired on the strength of a click count
+   * read elsewhere; this is the per-page number the hubs now have to earn.
+   */
+  paths: Record<string, FunnelPathCounts>;
 };
 
 export type ActivationFunnelReport =
@@ -151,7 +174,7 @@ type ActivationRow = z.infer<typeof activationRowSchema>;
 export const summarizeActivationRows = (rows: ActivationRow[], now: Date): FunnelWeek[] => {
   const slugs = funnelWeekSlugs(now);
   const buckets = new Map<string, FunnelWeek>(
-    slugs.map((week) => [week, { week, counts: emptyCounts(), commitments: {} }]),
+    slugs.map((week) => [week, { week, counts: emptyCounts(), commitments: {}, paths: {} }]),
   );
 
   for (const row of rows) {
@@ -179,6 +202,11 @@ export const summarizeActivationRows = (rows: ActivationRow[], now: Date): Funne
     if (payload.step === "committed") {
       bucket.commitments[payload.commitment] = (bucket.commitments[payload.commitment] ?? 0) + 1;
     }
+
+    const path = (bucket.paths[payload.path] ??= { visited: 0, returned: 0, subscribed: 0 });
+    if (payload.step === "visited") path.visited += 1;
+    if (payload.step === "returned") path.returned += 1;
+    if (payload.step === "committed" && payload.commitment.startsWith("subscribed")) path.subscribed += 1;
   }
 
   return [...buckets.values()];
@@ -284,4 +312,38 @@ export const formatActivationFunnelLine = (report: FunnelLineInput): string | nu
   const delta = returned - before;
   const move = delta === 0 ? "unchanged from the week before" : `${delta > 0 ? "+" : ""}${delta} vs the week before`;
   return `${returned} return${returned === 1 ? "" : "s"} recorded last week (${move})`;
+};
+
+/** Pages named in the path line: enough to see where traffic starts, few enough for one line. */
+const LANDING_PATHS_SHOWN = 4;
+
+/**
+ * Where last week's visits landed, page by page, or null when no page saw one.
+ *
+ * Ranks by arrivals, because that is the number that decides whether a long-lived entry
+ * page is worth keeping. A return or a subscribe is printed only when it happened, so a
+ * page with neither reads as a plain arrival count rather than a row of zeroes.
+ */
+export const formatLandingPathsLine = (report: FunnelLineInput): string | null => {
+  const current = report.weeks[report.weeks.length - 1];
+  if (!current) return null;
+
+  const ranked = Object.entries(current.paths)
+    .filter(([, counts]) => counts.visited > 0)
+    .sort((a, b) => b[1].visited - a[1].visited || a[0].localeCompare(b[0]));
+  if (ranked.length === 0) return null;
+
+  const parts = ranked.slice(0, LANDING_PATHS_SHOWN).map(([path, counts]) => {
+    const extras = [
+      counts.returned > 0 ? `${counts.returned} return${counts.returned === 1 ? "" : "s"}` : null,
+      counts.subscribed > 0 ? `${counts.subscribed} subscribe${counts.subscribed === 1 ? "" : "s"}` : null,
+    ].filter(Boolean);
+    const visits = `${counts.visited} visit${counts.visited === 1 ? "" : "s"}`;
+    return extras.length > 0 ? `${path} ${visits}, ${extras.join(", ")}` : `${path} ${visits}`;
+  });
+
+  const withheld = ranked.length - parts.length;
+  if (withheld > 0) parts.push(`${withheld} more page${withheld === 1 ? "" : "s"}`);
+
+  return `Last week by page: ${parts.join("; ")}.`;
 };

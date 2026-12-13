@@ -3,16 +3,13 @@ import { describe, it } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
 import {
   CompanyCalendarSection,
-  CompanyNextLinks,
   CompanyPositionSection,
   RoleDecisionsSection,
-  RoleMarketSection,
-  RolePlanningSection,
   WeekConditionsLines,
 } from "../app/companies/companyPageSections";
 import { pilotPeerGrowth, readCompanyRecord, refreshCompanyFilings } from "../lib/companies/companyFilingStore";
 import { COMPANIES, findCompany, type CompanyEntry } from "../lib/companies/companyRegistry";
-import { askForThisWeek, buildPlanningNote, COMPANY_ROLES, findCompanyRole, paybackBarLine } from "../lib/report/companyRoles";
+import { askForThisWeek, findRole, paybackBarLine } from "../lib/report/companyRoles";
 import { buildCompanyCalendarFeed } from "../lib/export/calendarFeed";
 import { findLeadAnswerForArea } from "../app/answers/decisionPages";
 import { buildCanonicalBoundedDecisionRules } from "../lib/report/boundedDecisionRules";
@@ -155,24 +152,8 @@ describe("what a page says beside a company's name", () => {
 });
 
 describe("the page sections", () => {
-  it("gives every role decisions and an ask of its own, under every condition", () => {
-    const seen = new Set<string>();
-    for (const role of COMPANY_ROLES) {
-      for (const decision of role.decisions) {
-        assert.ok(!seen.has(decision), `${role.slug} repeats "${decision}"`);
-        seen.add(decision);
-      }
-      for (const regime of ["SCARCITY", "DEFENSIVE", "VOLATILE", "EXPANSION"] as const) {
-        assert.ok(askForThisWeek(role, regime).length > 0);
-      }
-      const asks = new Set(Object.values(role.askFor));
-      assert.equal(asks.size, 3, `${role.slug} gives the same ask under different conditions`);
-    }
-    assert.equal(new Set(COMPANY_ROLES.map((role) => role.slug)).size, COMPANY_ROLES.length);
-  });
-
   it("asks for less when conditions are tight, and prints the rule's own bar", () => {
-    const engineers = findCompanyRole("software-engineers");
+    const engineers = findRole("software-engineers");
     assert.ok(engineers);
     assert.equal(askForThisWeek(engineers, "SCARCITY"), askForThisWeek(engineers, "DEFENSIVE"));
     assert.notEqual(askForThisWeek(engineers, "DEFENSIVE"), askForThisWeek(engineers, "EXPANSION"));
@@ -186,7 +167,7 @@ describe("the page sections", () => {
   });
 
   it("links each general rule to the answer that argues it", () => {
-    const role = findCompanyRole("software-engineers");
+    const role = findRole("software-engineers");
     assert.ok(role);
     const lead = findLeadAnswerForArea("hiring");
     assert.ok(lead);
@@ -233,21 +214,6 @@ describe("the page sections", () => {
     assert.match(html, /Every company reads the same conditions/);
     assert.match(html, /href="\/"/, "every company and role page links back to the brief");
   });
-
-  it("walks the role to other companies, and to the role at any company", () => {
-    const role = findCompanyRole("product-managers");
-    assert.ok(role);
-    const html = renderToStaticMarkup(<CompanyNextLinks company={company} role={role} />);
-    assert.match(html, /href="\/companies\/google\/product-managers"/);
-    assert.match(html, /href="\/roles\/product-managers"/);
-  });
-
-  it("wraps round the end of the list", () => {
-    const last = COMPANIES.at(-1);
-    const role = findCompanyRole("product-managers");
-    assert.ok(last && role);
-    assert.match(renderToStaticMarkup(<CompanyNextLinks company={last} role={role} />), /href="\/companies\/microsoft\/product-managers"/);
-  });
 });
 
 describe("the company's planning year", () => {
@@ -270,60 +236,6 @@ describe("the company's planning year", () => {
     assert.equal(late[0]?.quarterEndIso, "2026-12-31", "the September quarter was due Nov 9");
   });
 
-  it("reads planning from R&D against revenue, and from a restructuring before either", () => {
-    const planning = (changes: Partial<SecCompanyFigures> & { restructurings?: Array<{ filedOn: string; url: string }> }) =>
-      buildCompanySituation(company, { ...figures, ...changes }, peers, NOW).planning;
-    const slower = planning({});
-    assert.equal(slower?.kind, "squeezed");
-    assert.equal(slower?.evidence, "R&D rose 10% in the fiscal year to Jun 30, 2026, against revenue growth of 19% in the latest quarter: new work competes for a budget growing more slowly than the business.");
-    assert.match(planning({ revenueGrowth: 0.11 })?.evidence ?? "", /keeping pace with the business/);
-    assert.match(planning({ revenueGrowth: 0.02 })?.evidence ?? "", /growing faster than the business/);
-    assert.equal(planning({ revenueGrowth: 0.11 })?.kind, "growing");
-    assert.match(planning({ researchFiscalYearUsd: 30e9 })?.evidence ?? "", /R&D fell 8%.*smaller budget/);
-    const restructured = planning({ revenueGrowth: 0.02, restructurings: [{ filedOn: "2026-10-06", url: "https://www.sec.gov/x.htm" }] });
-    assert.equal(restructured?.kind, "squeezed");
-    assert.match(restructured?.evidence ?? "", /restructuring notice on Oct 6, 2026/);
-    assert.equal(planning({ researchPriorFiscalYearUsd: null }), null);
-    assert.equal(planning({ revenueGrowth: null }), null);
-  });
-
-  it("gives every company-page role its own lines for planning and the report", () => {
-    const seen = new Set<string>();
-    assert.equal(COMPANY_ROLES.length, 6);
-    for (const role of COMPANY_ROLES) {
-      for (const line of [...Object.values(role.planning.bring), role.planning.reportWhy]) {
-        assert.ok(!seen.has(line), `${role.slug} repeats "${line}"`);
-        seen.add(line);
-      }
-      const rows = buildCompanySituation(company, figures, peers, NOW).rows;
-      for (const key of role.planning.reportFigures) assert.ok(rows.some((row) => row.key === key), `${role.slug} reads ${key}, which no row carries`);
-    }
-  });
-
-  it("writes a planning note that pastes as plain text and says where it came from", () => {
-    const role = findCompanyRole("product-managers");
-    assert.ok(role);
-    const situation = buildCompanySituation(company, figures, peers, NOW);
-    const note = buildPlanningNote({ role, company, situation, url: "https://whether.work/companies/microsoft/product-managers" });
-    assert.match(note, /^Product managers at Microsoft: planning note\n/);
-    assert.match(note, /Next report: Its next quarterly report covers the quarter ending around Dec 31, 2026, and is due by about Feb 9, 2027\./);
-    assert.match(note, /Revenue growth, latest quarter on a year earlier: 19%; R&D, fiscal year ended Jun 30, 2026: \$35\.6B, up 10%\./);
-    assert.match(note, /To bring: Bring a roadmap that names what it stops/);
-    assert.match(note, /To ask at my next 1:1: What would it take to get discovery funded next quarter\?/);
-    assert.match(note, /Whether isn't affiliated with Microsoft\.$/);
-    assert.doesNotMatch(note, /[<>*#]/);
-  });
-
-  it("leaves the planning line out when the filings can't support it", () => {
-    const role = findCompanyRole("software-engineers");
-    assert.ok(role);
-    const situation = buildCompanySituation(company, { ...figures, researchPriorFiscalYearUsd: null }, peers, NOW);
-    const html = renderToStaticMarkup(<RolePlanningSection role={role} situation={situation} note="n" />);
-    assert.doesNotMatch(html, /To planning/);
-    assert.match(html, /To your next 1:1/);
-    assert.match(html, /Copy as a planning note/);
-  });
-
   it("links a calendar the reader can subscribe to, with the season, the year and the reports", () => {
     const situation = buildCompanySituation(company, figures, peers, NOW);
     const html = renderToStaticMarkup(<CompanyCalendarSection company={company} situation={situation} />);
@@ -338,37 +250,6 @@ describe("the company's planning year", () => {
     assert.match(feed, /SUMMARY:Microsoft: annual report due/);
     assert.equal(feed.match(/BEGIN:VEVENT/g)?.length, 6);
     for (const line of feed.split("\r\n")) assert.ok(new TextEncoder().encode(line).length <= 75, `unfolded: ${line}`);
-  });
-
-  it("keeps the startup rules to their action and the answer, without a startup's pause scores", () => {
-    const lead = findLeadAnswerForArea("hiring");
-    assert.ok(lead);
-    const rules = buildCanonicalBoundedDecisionRules({
-      regime: "DEFENSIVE",
-      thresholds: DEFAULT_THRESHOLDS,
-      scores: { tightness: 72, riskAppetite: 42 },
-    }).filter((rule) => rule.area === "hiring");
-    const week = { label: "Cloudy", rationale: "Money is costly.", guidance: "Hold.", recordDateLabel: "Nov 3, 2026", recordDateIso: "2026-11-03" };
-    const html = renderToStaticMarkup(<RoleMarketSection conditions={week} askFor="a" paybackBar="b" rules={rules} />);
-    assert.ok(html.includes(`href="/answers/${lead.slug}"`));
-    assert.doesNotMatch(html, /Pause if|Restart when/);
-  });
-
-  it("says no word about runway or health on any company's role page", async () => {
-    for (const entry of COMPANIES) {
-      const stored = await readCompanyRecord(entry, null);
-      assert.ok(stored);
-      const situation = buildCompanySituation(entry, stored, pilotPeerGrowth(), NOW);
-      for (const role of COMPANY_ROLES) {
-        const html = renderToStaticMarkup(
-          <>
-            <CompanyCalendarSection company={entry} situation={situation} />
-            <RolePlanningSection role={role} situation={situation} note="n" />
-          </>,
-        );
-        assert.doesNotMatch(html, /runway|cushion|solven|bankrupt|distress|at risk|months of cash|layoff/i, `${entry.name} ${role.slug}`);
-      }
-    }
   });
 });
 

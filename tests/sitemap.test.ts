@@ -193,16 +193,16 @@ describe("segmented sitemaps", () => {
     assert.deepEqual(segments.map((segment) => segment.id), ["pages", "answers", "signals", "companies", "roles", "history", "briefs"]);
   });
 
-  it("lists company hubs and pages, and withholds the role cross-product", async () => {
+  it("lists company hubs and pages, and no company-role page", async () => {
     const companies = await sitemap({ id: "companies", programmaticEligible: true });
     assert.ok(companies.every((entry) => entry.url.includes("/companies")));
     assert.ok(companies.some((entry) => entry.url.endsWith("/companies/rivian")));
-    /* The cross-product is not submitted while the 2026-12-08 read is rechecked (2026-12-13). */
+    /* Deleted 2026-12-13; the URL now 308s to the company hub. */
     assert.ok(!companies.some((entry) => entry.url.endsWith("/companies/microsoft/product-managers")));
     assert.deepEqual(await sitemap({ id: "companies", programmaticEligible: false }), []);
   });
 
-  it("lists one page per role, withholds the stage cross-product, and keeps new families off company pages", async () => {
+  it("lists one page per role and no stage variant", async () => {
     const roles = await sitemap({ id: "roles", programmaticEligible: true });
     assert.equal(roles.length, 1 + ROLES.length);
     assert.ok(roles.some((entry) => entry.url.endsWith("/roles/recruiters")));
@@ -214,9 +214,8 @@ describe("segmented sitemaps", () => {
 
   /*
    * The 2026-12-08 Search Console read found 461 pages indexed with no clicks in three
-   * months, ten soft 404s mostly on company-role and role-stage pages. Their empty first
-   * HTML is fixed; this withholds their submission until the 4-week recheck, without
-   * deindexing them, so restoring submission is one edit.
+   * months and ten soft 404s mostly on company-role and role-stage pages. Both page families
+   * were deleted on 2026-12-13 and 308 to their hub, so nothing of theirs may submit.
    */
   it("submits no company-role or role-stage cross-product URLs", async () => {
     const urls = (await sitemap({ programmaticEligible: true })).map((entry) => entry.url);

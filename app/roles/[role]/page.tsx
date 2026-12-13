@@ -4,7 +4,6 @@ import { buildGroupBreadcrumbs, toVisibleBreadcrumbs } from "../../../lib/naviga
 import { toRoute } from "../../../lib/navigation/routeType";
 import { buildPageMetadata } from "../../../lib/seo";
 import { askForThisWeek, findRole, paybackBarLine } from "../../../lib/report/companyRoles";
-import { ROLE_STAGES, stageForWorkers } from "../../../lib/report/roleStages";
 import { conditionQuestionForRole, workSituationsForRole } from "../../../lib/report/workQuestions";
 import { buildRolePageStructuredData } from "../../../lib/seo/pageStructuredData";
 import { RoleDecisionsSection, WeekConditionsLines } from "../../companies/companyPageSections";
@@ -14,6 +13,7 @@ import { JsonLdScript } from "../../components/jsonLdScript";
 import { ActionLink } from "../../components/ui/actionLink";
 import { Breadcrumbs } from "../../components/ui/breadcrumbs";
 import { ContentPageShell } from "../../components/ui/contentPageShell";
+import { MondayCallCta } from "../../components/mondayCallCta";
 import { LeadershipQuestionsSection } from "../leadershipQuestionsSection";
 import { ConditionQuestionsSection, WorkSituationsSection } from "../workQuestionsSections";
 import { getRoleResources } from "../../../lib/report/roleResources";
@@ -104,19 +104,7 @@ export default async function RolePage({ params }: { params: Promise<Params> }) 
           ) : null}
         </div>
       </section>
-      {/* The role at each stage: the only links to those four pages. The brief is in the
-          conditions lines; the other roles and the company figures are on /roles and
-          /companies, a breadcrumb and a footer link away (2026-11-11). */}
-      <section className="weather-panel space-y-3 px-6 max-sm:px-0 py-6">
-        <h2 className="text-lg font-semibold text-slate-100">Where to go next</h2>
-        <div className="flex flex-wrap gap-2 text-xs font-semibold">
-          {ROLE_STAGES.map((stage) => (
-            <ActionLink key={stage} href={`/roles/${role.slug}/${stage}`} variant="pill">
-              At {stageForWorkers(stage).atCompanies}
-            </ActionLink>
-          ))}
-        </div>
-      </section>
+      <MondayCallCta lead="Every Monday: these conditions, the action they call for in each area, and a note the day they change." />
     </ContentPageShell>
   );
 }

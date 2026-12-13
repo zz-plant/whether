@@ -7,6 +7,7 @@ import { buildHubStructuredData } from "../../lib/seo/pageStructuredData";
 import { WeekConditionsLines } from "../companies/companyPageSections";
 import { loadWeekConditions } from "../companies/loadCompanyPage";
 import { JsonLdScript } from "../components/jsonLdScript";
+import { MondayCallCta } from "../components/mondayCallCta";
 import { SectionTabs } from "../components/sectionTabs";
 import { ContentPageShell } from "../components/ui/contentPageShell";
 import { ConditionQuestionsSection } from "./workQuestionsSections";
@@ -68,6 +69,7 @@ export default async function RolesPage() {
           has about a paused hire or roadmap, drawn from the stakeholder guides on /resources,
           where they still print. Beside the questions above they were a second list of what
           might come up, written for the other side of the table. */}
+      <MondayCallCta lead="Every Monday: these conditions, the action they call for in each area, and a note the day they change." />
     </ContentPageShell>
   );
 }

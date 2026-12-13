@@ -20,8 +20,11 @@ import { ReaderReturnsSection } from "../app/trust/readerReturnsSection";
 /** Words that belong to the implementation, not to the person reading the page. */
 const MAINTAINER_VOCABULARY = /\b(worker|cron|crons|telemetry|binding|dataset|analytics engine|kv|isolate|iso week)\b/i;
 
-const render = (line: string | null, generatedAt = "2026-09-21T14:00:00.000Z") =>
-  renderToStaticMarkup(<ReaderReturnsSection line={line} generatedAt={generatedAt} />);
+const render = (
+  line: string | null,
+  generatedAt = "2026-09-21T14:00:00.000Z",
+  pathsLine: string | null = null,
+) => renderToStaticMarkup(<ReaderReturnsSection line={line} pathsLine={pathsLine} generatedAt={generatedAt} />);
 
 describe("reader returns section", () => {
   it("states the count, its movement, and when it was taken", () => {
@@ -40,6 +43,27 @@ describe("reader returns section", () => {
     assert.doesNotMatch(markup, /\b(5|five) (readers|visitors|people|users)\b/i);
     // And it says why, rather than leaving the reader to assume the count is a headcount.
     assert.match(markup, /not a headcount/i);
+  });
+
+  it("names the pages the visits landed on, when the record holds them", () => {
+    const markup = render(
+      "5 returns recorded last week (+3 vs the week before)",
+      undefined,
+      "Last week by page: / 96 visits; /roles/software-engineers 14 visits, 3 returns.",
+    );
+
+    assert.match(markup, /Last week by page: \/ 96 visits/);
+    assert.match(markup, /\/roles\/software-engineers 14 visits, 3 returns/);
+    // One event count per page, never a rate between them.
+    assert.doesNotMatch(markup, /%|percent|conversion rate/i);
+    assert.doesNotMatch(markup, /\b\d+ (readers|visitors|people|users)\b/i);
+  });
+
+  it("leaves out a record written before the path dimension", () => {
+    // A stored week from before 2026-12-13 parses with no paths. The section still renders
+    // the returns line and says nothing about pages, rather than printing an empty claim.
+    const markup = render("5 returns recorded last week (+3 vs the week before)");
+    assert.doesNotMatch(markup, /Last week by page/);
   });
 
   it("keeps the implementation out of the page", () => {
