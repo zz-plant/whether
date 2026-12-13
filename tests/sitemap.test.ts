@@ -193,22 +193,37 @@ describe("segmented sitemaps", () => {
     assert.deepEqual(segments.map((segment) => segment.id), ["pages", "answers", "signals", "companies", "roles", "history", "briefs"]);
   });
 
-  it("lists every pilot company and role while they can be stood behind, and none when the week can't be", async () => {
+  it("lists company hubs and pages, and withholds the role cross-product", async () => {
     const companies = await sitemap({ id: "companies", programmaticEligible: true });
     assert.ok(companies.every((entry) => entry.url.includes("/companies")));
-    assert.ok(companies.some((entry) => entry.url.endsWith("/companies/microsoft/product-managers")));
     assert.ok(companies.some((entry) => entry.url.endsWith("/companies/rivian")));
+    /* The cross-product is not submitted while the 2026-12-08 read is rechecked (2026-12-13). */
+    assert.ok(!companies.some((entry) => entry.url.endsWith("/companies/microsoft/product-managers")));
     assert.deepEqual(await sitemap({ id: "companies", programmaticEligible: false }), []);
   });
 
-  it("lists every role while the week can be stood behind, and keeps new families off company pages", async () => {
+  it("lists one page per role, withholds the stage cross-product, and keeps new families off company pages", async () => {
     const roles = await sitemap({ id: "roles", programmaticEligible: true });
-    assert.equal(roles.length, 1 + ROLES.length * 5);
+    assert.equal(roles.length, 1 + ROLES.length);
     assert.ok(roles.some((entry) => entry.url.endsWith("/roles/recruiters")));
-    assert.ok(roles.some((entry) => entry.url.endsWith("/roles/recruiters/series-b")));
+    assert.ok(!roles.some((entry) => entry.url.endsWith("/roles/recruiters/series-b")));
     assert.deepEqual(await sitemap({ id: "roles", programmaticEligible: false }), []);
     const companies = await sitemap({ id: "companies", programmaticEligible: true });
     assert.ok(!companies.some((entry) => entry.url.endsWith("/recruiters")));
+  });
+
+  /*
+   * The 2026-12-08 Search Console read found 461 pages indexed with no clicks in three
+   * months, ten soft 404s mostly on company-role and role-stage pages. Their empty first
+   * HTML is fixed; this withholds their submission until the 4-week recheck, without
+   * deindexing them, so restoring submission is one edit.
+   */
+  it("submits no company-role or role-stage cross-product URLs", async () => {
+    const urls = (await sitemap({ programmaticEligible: true })).map((entry) => entry.url);
+    assert.ok(urls.every((url) => !/\/companies\/[^/]+\/[^/]+$/.test(url)), "a company-role URL is still submitted");
+    assert.ok(urls.every((url) => !/\/roles\/[^/]+\/[^/]+$/.test(url)), "a role-stage URL is still submitted");
+    assert.ok(urls.some((url) => /\/companies\/[^/]+$/.test(url)), "the company pages still submit");
+    assert.ok(urls.some((url) => /\/roles\/[^/]+$/.test(url)), "the role pages still submit");
   });
 
   it("keeps history and briefs when the live answer segment is withheld", async () => {

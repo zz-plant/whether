@@ -34,3 +34,12 @@ route still streams. Pinned by `tests/htmlLimitedBots.test.ts`.
 
 Search Console's soft 404 and "crawled, not indexed" counts, indexed pages, and impressions on
 company, role and answer pages, two and four weeks after the deploy.
+
+## Follow-up, 2026-12-13
+
+The company-role and role-stage cross-product is no longer submitted. `app/sitemap.ts` keeps the
+`/companies` and `/roles` hubs and one page per company and role, and drops the 300-odd
+`/companies/:company/:role` and `/roles/:role/:stage` URLs. The pages stay linked and indexable
+while the empty-first-HTML fix is rechecked, so restoring submission is one edit rather than a
+reindex cycle. `tests/sitemap.test.ts` pins both halves: no cross-product URL is submitted, and
+the hubs and parent pages still are.
