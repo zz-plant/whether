@@ -2,8 +2,6 @@ import { NextResponse } from "next/server";
 import { requireCronAuth } from "../../../lib/api/cronAuth";
 import { checkRegimeChange } from "../../../lib/alert/checkRegimeChange";
 
-export const runtime = "edge";
-
 /* POST /api/check-regime-change — checks regime, distance-to-flip velocity, and confidence.
    The cron trigger calls checkRegimeChange() directly (worker/index.ts); this route
    remains for manual/authenticated runs. */

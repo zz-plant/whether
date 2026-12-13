@@ -5,8 +5,6 @@ import { getTeamsWebhookStore } from "../../../../lib/teams/teamsWebhookStore";
 import { RateLimitedError, rateLimitedResponse } from "../../../../lib/runtime/rateLimit";
 import { fetchWithTimeout } from "../../../../lib/fetchWithTimeout";
 
-export const runtime = "edge";
-
 /*
  * A Workflows webhook queues the run and answers 202 at once; the card lands in
  * the channel a few seconds later. The bound is for the reader waiting on the form.

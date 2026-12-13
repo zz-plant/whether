@@ -1,7 +1,5 @@
 import { PREMISE_TEST_DOCS } from "../../../lib/research/premiseTestDocs";
 
-export const runtime = "edge";
-
 /**
  * Transport only: the text is docs/research/, bundled by
  * scripts/research/publishResearchDocs.ts. Plain text rather than

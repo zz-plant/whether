@@ -3,8 +3,6 @@ import { requireCronAuth } from "../../../lib/api/cronAuth";
 import { runMonthEndPulse } from "../../../lib/alert/monthEndPulse";
 import { resolveEmailBaseUrl } from "../../../lib/email/publicBaseUrl";
 
-export const runtime = "edge";
-
 /* POST /api/month-end-pulse — fires the month-end pulse (once per month, only
    when the reading differs from the prior month-end). The cron trigger calls
    runMonthEndPulse() directly (worker/index.ts); this route remains for

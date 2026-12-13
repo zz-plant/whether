@@ -35,8 +35,6 @@ import { SectionTabs } from "../../components/sectionTabs";
 import { AdvicePlane, type AdvicePlanePoint } from "./advicePlane";
 import { AdviceCorpusSection } from "./adviceCorpusSection";
 
-export const runtime = "edge";
-
 /**
  * Widely read writing on products and capital, against the month-end record.
  *

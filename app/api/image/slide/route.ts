@@ -6,7 +6,6 @@ import {
   type StartupVariantMode,
 } from "../../../../lib/report/boundedDecisionRules";
 
-export const runtime = "edge";
 export const revalidate = 3600;
 
 export async function GET(request: NextRequest) {

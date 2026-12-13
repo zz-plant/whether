@@ -3,8 +3,6 @@ import { requireCronAuth } from "../../../../../lib/api/cronAuth";
 import { deliverSlackBrief } from "../../../../../lib/slack/deliverSlackBrief";
 import { forceRequested } from "../../../../../lib/delivery/onceFor";
 
-export const runtime = "edge";
-
 /* POST /api/brief/slack/deliver — push the weekly brief to configured Slack
    webhooks. The Monday cron calls deliverSlackBrief() directly (worker/index.ts);
    this route exists for manual/authenticated runs, mirroring email/send-weekly.

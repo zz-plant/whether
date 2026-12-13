@@ -2,8 +2,6 @@ import { SITEMAP_SEGMENTS } from "../sitemap";
 import { escapeXml } from "../../lib/seo";
 import { siteUrl } from "../../lib/siteUrl";
 
-export const runtime = "edge";
-
 /**
  * The sitemap index.
  *

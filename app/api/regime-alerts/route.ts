@@ -9,8 +9,6 @@ import {
 import { buildLineage } from "../../../lib/storage/lineage";
 import { requireCronAuth } from "../../../lib/api/cronAuth";
 
-export const runtime = "edge";
-
 /* Alert history is browser-readable; only the cron-owned write path requires its secret. */
 export async function GET(request: Request) {
   const url = new URL(request.url);

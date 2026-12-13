@@ -4,8 +4,6 @@ import type { CompanyFilingFailure } from "../../../lib/report/companyFiling";
 import { getWhetherKv } from "../../../lib/runtime/kv";
 import { checkRateLimit, clientKeyFor } from "../../../lib/runtime/rateLimit";
 
-export const runtime = "edge";
-
 const failed = (failure: CompanyFilingFailure, status: number) =>
   NextResponse.json({ ok: false, failure }, { status, headers: { "cache-control": "no-store" } });
 

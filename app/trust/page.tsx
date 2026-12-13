@@ -25,7 +25,6 @@ import { DistanceHeldChoice } from "./distanceHeldChoice";
 import { InstrumentQuestion } from "../signals/components/instrumentQuestion";
 import { TRUST_PAGE_QUESTION, trustPageDescription } from "./trustQuestions";
 
-export const runtime = "edge";
 export const revalidate = 900;
 
 export const metadata: Metadata = buildPageMetadata({

@@ -6,7 +6,6 @@ import {
 } from "../../../lib/export/callStripEmbed";
 import { parseEmbedTheme } from "../../../lib/export/oembed";
 
-export const runtime = "edge";
 export const revalidate = 900;
 
 /*

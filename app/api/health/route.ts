@@ -9,7 +9,6 @@ import { missingRequiredSecrets } from "../../../lib/runtime/deploymentSecrets";
 import { readSetting } from "../../../lib/runtime/settings";
 import { readFailingRuns } from "../../../lib/delivery/runOutcomes";
 
-export const runtime = "edge";
 export const revalidate = 0;
 export const dynamic = "force-dynamic";
 

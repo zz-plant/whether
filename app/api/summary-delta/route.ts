@@ -5,7 +5,6 @@ import { buildSummaryDelta } from "../../../lib/summary/summaryDelta";
 import { buildWeeklySummary } from "../../../lib/summary/weeklySummary";
 import { buildPostureState } from "../../../lib/report/postureStateSource";
 
-export const runtime = "edge";
 export const revalidate = 3600;
 
 export async function GET() {

@@ -1,7 +1,6 @@
 import { buildLlmsTxt } from "../../lib/seo/llmsTxt";
 import { resolveSiteUrl } from "../../lib/siteUrl";
 
-export const runtime = "edge";
 export const revalidate = 3600;
 
 /**

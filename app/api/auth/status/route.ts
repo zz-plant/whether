@@ -2,7 +2,6 @@ import { NextResponse } from "next/server";
 import { constantTimeCompare } from "../../../../lib/constantTimeCompare";
 import { readSetting } from "../../../../lib/runtime/settings";
 
-export const runtime = "edge";
 export const revalidate = 0;
 export const dynamic = "force-dynamic";
 

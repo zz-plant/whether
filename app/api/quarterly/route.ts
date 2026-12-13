@@ -1,7 +1,6 @@
 import { buildCadenceRouteResponse } from "../../../lib/api/cadenceRoute";
 import { buildQuarterlySummary, getQuarterLabel } from "../../../lib/summary/quarterlySummary";
 
-export const runtime = "edge";
 export const revalidate = 3600;
 
 export async function GET() {

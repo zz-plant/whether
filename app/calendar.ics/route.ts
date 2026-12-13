@@ -1,7 +1,6 @@
 import { buildBriefCalendarFeed } from "../../lib/export/calendarFeed";
 import { getPublishedBriefs } from "../../lib/report/publishedBriefs";
 
-export const runtime = "edge";
 export const revalidate = 3600;
 
 /** A subscribed calendar: each Monday carries its own week's guidance (`lib/export/calendarFeed.ts`). */

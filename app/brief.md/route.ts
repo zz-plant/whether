@@ -15,7 +15,6 @@ import { formatGuidance } from "../../lib/export/briefBuilders";
 
 type HomePage = Awaited<ReturnType<typeof assembleHomePage>>;
 
-export const runtime = "edge";
 export const revalidate = 900;
 
 /** Interpolates primitives; anything else is JSON rather than "[object Object]" in a published artifact. */

@@ -2,8 +2,6 @@ import { getSubscriberStore } from "../../../../lib/email/subscriberStore";
 import { confirmationLead, describeConfirmation, describeSubscription } from "../../../../lib/email/subscriptionFlow";
 import { ACTION_HOME_LINK, actionForm, actionPage, actionParagraph, postedToken } from "../../../../lib/email/actionPage";
 
-export const runtime = "edge";
-
 /*
  * Opening the link shows what it would change; only the button changes it.
  *

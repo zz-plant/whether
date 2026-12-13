@@ -5,8 +5,6 @@ import { getSlackWebhookStore } from "../../../../lib/slack/slackWebhookStore";
 import { RateLimitedError, rateLimitedResponse } from "../../../../lib/runtime/rateLimit";
 import { fetchWithTimeout } from "../../../../lib/fetchWithTimeout";
 
-export const runtime = "edge";
-
 const SLACK_PING_TIMEOUT_MS = 5_000;
 
 export async function POST(request: Request) {

@@ -1,7 +1,6 @@
 import { resolveSiteUrl } from "../../lib/siteUrl";
 import { buildLlmsFullCorpus } from "../../lib/seo/llmsFullCorpus";
 
-export const runtime = "edge";
 export const revalidate = 3600;
 
 /**

@@ -10,7 +10,6 @@ import { operatePageDescription, operatePageName } from "./planQuestions";
 export { buildActionsExpansionHref } from "./planningPageModel";
 
 
-export const runtime = "edge";
 export const metadata: Metadata = buildPageMetadata({
   title: operatePageName,
   description: operatePageDescription,

@@ -11,7 +11,6 @@ import { buildSignalsPageModel, focusLabelByTab, type SignalsPageSearchParams } 
 import { signalsEvidenceSections } from "./components/evidencePageBody";
 import { SIGNALS_PAGE_QUESTION } from "./signalsQuestions";
 
-export const runtime = "edge";
 export const revalidate = 900;
 
 /* The description answers the page's question in two spoken sentences (2026-11-25). It listed

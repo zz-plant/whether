@@ -13,8 +13,6 @@ import { buildGroupBreadcrumbs } from "../../../lib/navigation/breadcrumbs";
 import { WORKSTREAMS, isWorkstream, workstreamSlugs } from "../workstreams";
 import { isSavedCopy } from "../../../lib/report/provenanceStatus";
 
-export const runtime = "edge";
-
 type Params = { workstream: string };
 
 export const generateStaticParams = () => workstreamSlugs.map((workstream) => ({ workstream }));

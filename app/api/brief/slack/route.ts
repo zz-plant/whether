@@ -4,7 +4,6 @@ import { loadReportRouteContext } from "../../../../lib/api/reportRoute";
 import { buildPostureState } from "../../../../lib/report/postureStateSource";
 import { buildBriefDocumentFromReport } from "../../../../lib/report/briefDocument";
 
-export const runtime = "edge";
 export const revalidate = 0;
 export const dynamic = "force-dynamic";
 

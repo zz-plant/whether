@@ -2,8 +2,6 @@ import { NextResponse } from "next/server";
 import { requireCronAuth } from "../../../../lib/api/cronAuth";
 import { readAnswerPagesWithSource } from "../../../../lib/answers/answerContentStore";
 
-export const runtime = "edge";
-
 /**
  * Read what would be published, before it is live.
  *

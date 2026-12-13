@@ -4,8 +4,6 @@ import { publishAnswerPages } from "../../../../lib/answers/answerContentStore";
 import { submitIndexNow } from "../../../../lib/seo/indexNow";
 import { siteUrl } from "../../../../lib/siteUrl";
 
-export const runtime = "edge";
-
 /**
  * Publish a set of answer pages without a deploy.
  *

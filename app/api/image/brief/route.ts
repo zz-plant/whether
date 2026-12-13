@@ -10,8 +10,6 @@ import { buildSharedCorridorRails } from "../../../../lib/report/operatingCalls"
 import { SECTOR_TAXONOMY, type SectorKey } from "../../../../lib/report/sectorSensitivity";
 import { operatorStageLabel } from "../../../../lib/report/operatorStage";
 
-export const runtime = "edge";
-
 const cadenceLabel: Record<string, string> = {
   weekly: "Weekly Brief",
   monthly: "Monthly Brief",

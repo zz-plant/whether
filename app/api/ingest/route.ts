@@ -2,8 +2,6 @@ import { NextResponse } from "next/server";
 import { requireCronAuth } from "../../../lib/api/cronAuth";
 import { executeIngest } from "../../../lib/ingestion/executeIngest";
 
-export const runtime = "edge";
-
 export async function POST(request: Request) {
   const authError = requireCronAuth(request);
   if (authError) return authError;
