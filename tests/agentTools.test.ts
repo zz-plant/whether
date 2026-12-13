@@ -553,6 +553,26 @@ describe("the arguments an agent leaves out", () => {
     assert.ok(Array.isArray(report.activePauseTriggers));
     assert.ok(typeof report.markdown === "string");
   });
+
+  it("check_decision_staleness evaluates recorded macro and company assumptions against today's reading", async () => {
+    const stale = await runAgentTool(
+      "check_decision_staleness",
+      {
+        decisionTitle: "Hire two engineers",
+        recordedTightness: 55,
+        recordedRiskAppetite: 65,
+        runwayFloorMonths: 18,
+        recordedMonthlyBurnUsd: 100_000,
+        currentRunwayMonths: 13,
+        currentMonthlyBurnUsd: 125_000,
+      },
+      "http",
+    );
+    assert.equal(stale.decisionTitle, "Hire two engineers");
+    assert.equal(stale.verdict, "RECONSIDER");
+    assert.ok(Array.isArray(stale.moved) && stale.moved.length >= 2);
+    assert.ok(typeof stale.recordDate === "string");
+  });
 });
 
 describe("the catalogue rows", () => {

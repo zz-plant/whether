@@ -67,4 +67,11 @@ describe("why conditions", () => {
     assert.doesNotMatch(html, /What the headline reading leaves out/);
   });
 
+  it("surfaces uncapped funding pressure when tightness is saturated and states coincident framing", () => {
+    const html = render({ tightnessSaturated: true, tightnessPressure: 112 });
+    assert.match(html, /data-saturation-note/);
+    assert.match(html, /uncapped pressure[^<]*<span[^>]*>112<\/span>/);
+    assert.match(html, /data-coincident-note/);
+    assert.match(html, /current funding conditions, not a forecast/);
+  });
 });

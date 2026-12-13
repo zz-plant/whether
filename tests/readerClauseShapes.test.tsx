@@ -51,7 +51,7 @@ mockAny.module("next/navigation", () => ({
  *    today)". Digits are ignored, so "(90 today)" and "(49 today)" count as one gloss. Exempt:
  *    the ladders' distance tags ("(24 pts away)", "(crossed)", "(at the line)"), which are a
  *    structured form rather than a gloss, and the API argument notes on /llms.txt
- *    ("(optional number)").
+ *    ("(optional number)", "(required number)").
  *
  * Plus the builders the pass fixed once for every page: no rule line, change line or stage
  * line carries a reading in parentheses ("(already true at 90)", "(90 today)").
@@ -69,7 +69,7 @@ const NOUN_LIST_ENDING_IN_WH = new RegExp(`^(?!${ADVERBIAL_OPENING})(?![^,]*\\b$
 /* The mirror shape, after a colon only: wh-clauses that close on a noun phrase ("…: what to do now,
    the line that pauses it, and the line that resumes it"). */
 const WH_LIST_ENDING_IN_NOUN = new RegExp(`^${WH}\\b[^,]+(?:,\\s+[^,]+)*,\\s+(?:and|or)\\s+(?:the|a|an|its|their|this|each)\\b`, "i");
-const STRUCTURED_TAG = /^(?:# pts? away|crossed|at the line|already met|optional[^)]*|required)$/i;
+const STRUCTURED_TAG = /^(?:# pts? away|crossed|at the line|already met|optional[^)]*|required[^)]*)$/i;
 
 /** The part of a sentence a list lives in: after its last colon, when the list follows one. */
 const listPart = (sentence: string) => {

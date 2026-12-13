@@ -56,5 +56,6 @@ export const MCP_SERVER_INSTRUCTIONS =
   "get_answer pulls one decision answer — hiring, raising capital, burn — with its current standing and the rules in force. " +
   "get_context and get_projection place today's conditions in history and estimate how soon they change; both default to today's reading. " +
   "get_record is the month-end record as tables: each change in conditions with the months either side of it, and each score split by input. " +
-  "get_recent_history gives one signal's trailing window, get_comps the SaaS valuation multiples, and " +
+  "get_recent_history gives one signal's trailing window, get_comps the SaaS valuation multiples, " +
+  "check_decision_staleness checks whether a recorded decision's macro and company assumptions still hold, and " +
   "stress_test_plan, lint_commitment, lint_sprint_goal and audit_sprint_retro check a plan or sprint against today's conditions.";

@@ -52,6 +52,10 @@ describe("home route render contract", () => {
    * the areas' own section: the brief's five rows above it are the plan, and the
    * section below the evidence is where an area's full rule opens.
    *
+   * Since 2026-12-13 the runway and commitment test opens the brief, ahead of the
+   * evidence: a founder can stress-test a hire or spend against their own cash
+   * before reading what the conditions are made of.
+   *
    * A source read, and it has to be: the claim is about which file mounts what, in
    * what order, and this page suspends at its data boundary in this suite.
    */
@@ -60,14 +64,13 @@ describe("home route render contract", () => {
     const order = [
       "<DecisionHero",
       "<CompanyCalibration",
-      /* Delta before explanation: what changed this week, then what the
-         reading is made of. The reader scanning for "what is different"
-         met three paragraphs of mechanism first. */
+      /* Decision before evidence: the runway and commitment test first, then what
+         changed this week and what the reading is made of. */
+      "<RunwayFold",
       "<WhatChangedSection",
       "<WhyConditionsSection",
       "<WhatWouldChangeSection",
       "<RecordSection",
-      "<RunwayFold",
       "<DecisionPicker",
       "<AlertSection",
     ];
@@ -77,9 +80,9 @@ describe("home route render contract", () => {
     const positions = order.map((tag) => routeSource.indexOf(tag));
     assert.deepEqual([...positions].sort((a, b) => a - b), positions, "the sections read in the reader's order");
     assert.ok(routeSource.indexOf("groups={buildAreaGroups(") > routeSource.indexOf("<DecisionPicker"), "the picker is handed every area's rule");
-    /* The runway planner follows the evidence it reads against and comes before the areas'
-       full rules (2026-12-08); the order list above holds both sides. */
-    assert.ok(routeSource.indexOf("<RunwayFold") > routeSource.indexOf("<WhatWouldChangeSection"), "the runway planner follows the evidence");
+    /* The runway planner and commitment test open the brief, ahead of the evidence
+       they read against and before the areas' full rules (2026-12-13). */
+    assert.ok(routeSource.indexOf("<RunwayFold") < routeSource.indexOf("<WhatChangedSection"), "the runway planner opens the brief ahead of the evidence");
     for (const retired of ["<WhatItChangesSection", "<DoAndShareSection", "<FirstVisitExplainer", "offersFirstVisitFold", "<ShareLinks", "<CopyStandupButton", "<CopyExecSummaryButton"]) {
       assert.ok(!routeSource.includes(retired), `${retired} has no place on /`);
     }

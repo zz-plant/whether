@@ -77,4 +77,76 @@ describe("decision staleness", () => {
       riskAppetiteThreshold: DEFAULT_THRESHOLDS.riskAppetiteRegime,
     });
   });
+
+  it("evaluates company runway floor, burn drift (>10%), and payback cap alongside macro scores", () => {
+    const companySnapshot = {
+      ...baseSnapshot,
+      runwayFloorMonths: 18,
+      monthlyBurnUsd: 100_000,
+      paybackCapMonths: 12,
+    };
+
+    const withinBounds = assessDecisionStaleness(companySnapshot, {
+      tightness: 64,
+      riskAppetite: 52,
+      runwayMonths: 19,
+      monthlyBurnUsd: 108_000,
+      paybackMonths: 11,
+    });
+    assert.equal(withinBounds.verdict, "STAND");
+    assert.equal(withinBounds.moved.length, 0);
+
+    const runwayBreach = assessDecisionStaleness(companySnapshot, {
+      tightness: 64,
+      riskAppetite: 52,
+      runwayMonths: 14,
+      monthlyBurnUsd: 100_000,
+      paybackMonths: 10,
+    });
+    assert.equal(runwayBreach.verdict, "WATCH");
+    assert.deepEqual(runwayBreach.moved.map((item) => item.dimension), ["runway"]);
+
+    const combinedBreach = assessDecisionStaleness(companySnapshot, {
+      tightness: 78,
+      riskAppetite: 52,
+      runwayMonths: 14,
+      monthlyBurnUsd: 120_000,
+      paybackMonths: 16,
+    });
+    assert.equal(combinedBreach.verdict, "RECONSIDER");
+    assert.deepEqual(
+      combinedBreach.moved.map((item) => item.dimension),
+      ["capital", "runway", "burn", "payback"],
+    );
+  });
+
+  it("preserves optional companyAssumptions on decision-memory entries", () => {
+    const entry = buildDecisionMemoryEntry({
+      clientId: "client-2",
+      recordDate: "2026-12-01",
+      decision: { lifecycle: "GROWTH", category: "HIRING", action: "HIRE" },
+      outcome: {
+        verdict: "SAFE",
+        summary: "Hiring remains open.",
+        guardrail: "Pause if tightness crosses 70.",
+        reversalTrigger: "tightness falls below 70",
+      },
+      companyAssumptions: {
+        runwayFloorMonths: 18,
+        monthlyBurnUsd: 150_000,
+        decisionCostMonthlyUsd: 20_000,
+      },
+      assessment: {
+        regime: "DEFENSIVE",
+        scores: { tightness: 60, riskAppetite: 55, baseRate: 4.9, curveSlope: 0.4, baseRateUsed: "1M" },
+        thresholds: DEFAULT_THRESHOLDS,
+        inputs: [],
+      },
+    });
+
+    assert.ok(entry.assumptions);
+    assert.equal(entry.assumptions.runwayFloorMonths, 18);
+    assert.equal(entry.assumptions.monthlyBurnUsd, 150_000);
+    assert.equal(entry.assumptions.decisionCostMonthlyUsd, 20_000);
+  });
 });
