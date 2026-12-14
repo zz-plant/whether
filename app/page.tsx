@@ -29,7 +29,7 @@ import {
   buildV2HeroSignalData,
   type SignalDirection,
 } from "./viewModel";
-import { formatDateUTC, formatWeekMondayUTC } from "../lib/formatters";
+import { formatDateUTC } from "../lib/formatters";
 import { comparisonBasis } from "../lib/report/comparisonBasis";
 import { buildFlipProximity } from "../lib/report/flipProximity";
 import { describeMarketMoveScale, describeScoreMoveRanges } from "../lib/report/marketMoveScale";
@@ -41,14 +41,9 @@ import { getMonthlyRegimeHistory, primeMonthlyRegimeHistoryForRead } from "../li
 import { HomeBriefLoadError } from "./components/home/HomeBriefLoadError";
 import { buildHomePageArtifact } from "./homePageArtifact";
 import { buildHomeHistoryModels } from "./homePageHistory";
-import {
-  buildTimeMachineHref,
-  getAdjacentTimeMachineRequest,
-  parseTimeMachineRequest,
-  resolveTimeMachineSelection,
-} from "../lib/timeMachine/timeMachineSelection";
+import { resolveHomeTimeMachineContext } from "../lib/report/home/homeTimeMachineContext";
+import { buildTimeMachineHref } from "../lib/timeMachine/timeMachineSelection";
 import { HistoricalBanner } from "./components/historicalBanner";
-import { resolveHistoricalDate } from "../lib/timeMachine/timeMachine";
 import { WhatChangedSection } from "./components/home/WhatChangedSection";
 import { WhyConditionsSection } from "./components/home/WhyConditionsSection";
 import { AreaStrip } from "./components/home/AreaStrip";
@@ -88,7 +83,6 @@ import { buildTrustStripProps } from "../lib/report/evidenceReaderModel";
 import { buildPublishedBriefPath, describeCitableBriefBasis, getPublishedBriefs, publishedBriefWeekLabel, selectCitablePermalinkBrief } from "../lib/report/publishedBriefs";
 import { previousScoresFromDynamics } from "../lib/export/scoreReference";
 import { getTimeMachineRegimeSeries, getTimeMachineYieldCurveSeries } from "../lib/timeMachine/timeMachineCache";
-import { getLatestTimeMachineSnapshot } from "../lib/timeMachine/timeMachineCache";
 import { HomePageTail } from "./components/home/HomePageTail";
 import { PublishedCallWatcher } from "./components/publishedCallWatcher";
 import { OfflineNotice } from "./components/offlineNotice";
@@ -182,40 +176,24 @@ async function PageContent({
   const savedCopy = homepage.reportShell.showOfflineBadge;
   const savedReadingDate = savedCopy ? reportData.recordDateLabel : undefined;
 
-  const timeMachineRequest = parseTimeMachineRequest(searchParams);
-  const operateHref = buildTimeMachineHref("/operate", timeMachineRequest);
+  const {
+    historicalSelection,
+    nextHistoricalRequest,
+    operateHref,
+    prevWeekHref,
+    nextWeekHref,
+    periodLabel,
+    alignedRegimeHistory,
+  } = resolveHomeTimeMachineContext({
+    searchParams,
+    regimeHistory,
+    recordDate: reportData.treasury.record_date,
+  });
 
-  /*
-   * `/signals` and `/operate` have marked the archived view since the time machine
-   * shipped; `/` never did, and `/` is where the picker in the header actually lands
-   * you (`router.push("/?month=…&year=…")`). The only signals were a "Mar 2020" chip
-   * inside the timeline rail, which reads as a timeline label rather than a mode, and
-   * a "PARTLY CACHED" line in the provenance strip. So the hero — the thing this
-   * product exists to have screenshotted into Slack — announced a March 2020 call in
-   * exactly the layout it uses for this week's.
-   *
-   * Resolved, not parsed: `resolveTimeMachineSelection` checks coverage, so a
-   * hand-typed `?month=99` falls back to the live brief instead of claiming an
-   * archived view of a month that has no data.
-   */
-  const historicalSelection = resolveTimeMachineSelection(searchParams);
   /* Set by the Slack and agenda copy formats on the link they print
      (`resolveSharedBriefUrl`), so a reader who followed a teammate's paste is
      greeted as one. Any other value of `ref` is somebody else's tag. */
   const arrivedFromShare = searchParams?.[SHARE_REFERRAL_PARAM] === SHARE_REFERRAL_VALUE;
-  const previousHistoricalRequest = historicalSelection
-    ? getAdjacentTimeMachineRequest(historicalSelection, "previous")
-    : null;
-  const nextHistoricalRequest = historicalSelection
-    ? getAdjacentTimeMachineRequest(historicalSelection, "next")
-    : null;
-  const latestSnapshot = getLatestTimeMachineSnapshot();
-  const prevWeekHref = historicalSelection
-    ? (previousHistoricalRequest ? buildTimeMachineHref("/", previousHistoricalRequest) : null)
-    : (latestSnapshot ? buildTimeMachineHref("/", { month: latestSnapshot.month, year: latestSnapshot.year }) : null);
-  const nextWeekHref = historicalSelection
-    ? (nextHistoricalRequest ? buildTimeMachineHref("/", nextHistoricalRequest) : "/")
-    : null;
 
   const confidenceLabel = homepage.weeklyDecisionCardModel.status.confidenceLabel;
   const regime = homepage.reportShell.regime;
@@ -228,24 +206,6 @@ async function PageContent({
   const runwayEmphasis = runwayScopedAdjustment?.runwayLabel
     ? runwayScopedAdjustment.thresholdEmphasis
     : undefined;
-
-  /* The week by its Monday, as the frozen brief and every share name it. The
-     reading's own date (often a Wednesday) is the trust strip's "Data as of". */
-  const weekOfLabel = `Week of ${formatWeekMondayUTC(reportData.treasury.record_date)}`;
-  /* The archive is month-end readings, so an archived view is named by its
-     month-end, not by a Monday (2026-10-14). It said "Week of Sep 28" under a
-     banner reading "Viewing September 2026", and the arrows said "week" while
-     stepping a month at a time. */
-  const periodLabel = historicalSelection
-    ? `Month-end ${formatDateUTC(historicalSelection.asOf)}`
-    : weekOfLabel;
-  const asOfDate = timeMachineRequest
-    ? resolveHistoricalDate(timeMachineRequest.year, timeMachineRequest.month)
-    : null;
-  const asOfTimestamp = asOfDate ? new Date(asOfDate).getTime() : Number.NaN;
-  const alignedRegimeHistory = Number.isFinite(asOfTimestamp)
-    ? regimeHistory.filter((entry) => new Date(entry.record_date).getTime() <= asOfTimestamp)
-    : regimeHistory;
 
   /* Last week, through the one derivation every surface and export shares:
      null when no comparison was made, the anomaly list counted (a move past the

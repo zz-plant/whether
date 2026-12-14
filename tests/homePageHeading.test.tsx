@@ -117,6 +117,12 @@ describe("homepage heading contract", () => {
     // horizon the stepper still names the week (2026-10-29): the horizon band
     // names its own period on its card below the call.
     assert.match(page, /currentDateLabel=\{periodLabel\}/, "the stepper names the week at every horizon");
-    assert.match(page, /const periodLabel = historicalSelection\s*\?\s*`Month-end \$\{formatDateUTC\(historicalSelection\.asOf\)\}`\s*:\s*weekOfLabel/, "a live week is named by its Monday, an archived one by its month-end");
+    const timeMachineContext = readFileSync("lib/report/home/homeTimeMachineContext.ts", "utf8");
+    assert.match(page, /resolveHomeTimeMachineContext\(/, "the homepage derives periodLabel from resolveHomeTimeMachineContext");
+    assert.match(
+      timeMachineContext,
+      /const periodLabel = historicalSelection\s*\?\s*`Month-end \$\{formatDateUTC\(historicalSelection\.asOf\)\}`\s*:\s*weekOfLabel/,
+      "a live week is named by its Monday, an archived one by its month-end",
+    );
   });
 });
