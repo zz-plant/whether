@@ -288,6 +288,42 @@ describe("/api/agent?view=state", () => {
     const bogus = await get("?view=state&cadence=hourly");
     assert.equal(bogus.status, 400);
   });
+
+  it("reports per-area standing and nextLine distances against current scores", async () => {
+    const context = await loadAgentInterfaceContext("test");
+    const state = buildAgentState(context);
+    assert.equal(state.areas.length, 5);
+    assert.deepEqual(
+      state.areas.map((area) => area.area),
+      ["hiring", "burn-discipline", "capital-raising", "product-tempo", "expansion-bets"],
+    );
+    for (const area of state.areas) {
+      assert.ok(area.label.length > 0);
+      assert.ok(area.action.length > 0);
+      if (area.state === "pause") {
+        assert.equal(area.nextLine?.kind, "resume");
+      } else if (area.nextLine) {
+        assert.equal(area.nextLine.kind, "pause");
+      }
+    }
+  });
+
+  it("returns ETag and 304 Not Modified for conditional polling on state and changes views", async () => {
+    for (const query of ["?view=state", "?view=changes"]) {
+      const first = await get(query);
+      assert.equal(first.status, 200);
+      const etag = first.headers.get("etag");
+      assert.ok(etag, `${query} includes an ETag`);
+      assert.equal(first.headers.get("access-control-expose-headers"), "ETag");
+
+      const second = await getAgent(
+        new Request(`https://whether.example/api/agent${query}`, { headers: { "If-None-Match": etag } }),
+      );
+      assert.equal(second.status, 304);
+      assert.equal(second.headers.get("etag"), etag);
+      assert.equal(await second.text(), "");
+    }
+  });
 });
 
 /* `/api/cli/status` predates the state and overlaps it. Its guidance is the state's, read by the

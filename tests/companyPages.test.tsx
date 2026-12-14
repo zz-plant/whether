@@ -9,10 +9,10 @@ import {
 } from "../app/companies/companyPageSections";
 import { pilotPeerGrowth, readCompanyRecord, refreshCompanyFilings } from "../lib/companies/companyFilingStore";
 import { COMPANIES, findCompany, type CompanyEntry } from "../lib/companies/companyRegistry";
-import { askForThisWeek, findRole, paybackBarLine } from "../lib/report/companyRoles";
+import { askForThisWeek, findRole, formatRoleBriefText, paybackBarLine } from "../lib/report/companyRoles";
 import { buildCompanyCalendarFeed } from "../lib/export/calendarFeed";
 import { findLeadAnswerForArea } from "../app/answers/decisionPages";
-import { buildCanonicalBoundedDecisionRules } from "../lib/report/boundedDecisionRules";
+import { buildCanonicalBoundedDecisionRules, formatBoundedDecisionAction } from "../lib/report/boundedDecisionRules";
 import { DEFAULT_THRESHOLDS } from "../lib/regimeEngineCore";
 import type { SecCompanyFigures } from "../lib/marketData/secEdgar";
 import { buildCompanySituation, expectedReports } from "../lib/report/companySituation";
@@ -341,5 +341,48 @@ describe("refreshing the stored filings", () => {
     } finally {
       globalThis.fetch = originalFetch;
     }
+  });
+
+  it("formats a copyable role brief and renders role transmission actions", () => {
+    const role = findRole("software-engineers");
+    assert.ok(role, "software-engineers role exists");
+    const rules = buildCanonicalBoundedDecisionRules({
+      regime: "DEFENSIVE",
+      thresholds: DEFAULT_THRESHOLDS,
+      scores: { tightness: 72, riskAppetite: 42 },
+    }).filter((rule) => role.areas.includes(rule.area));
+    const askFor = askForThisWeek(role, "DEFENSIVE");
+    const paybackBar = paybackBarLine("DEFENSIVE");
+    const summary = formatRoleBriefText({
+      role,
+      conditionsLabel: "Stormy",
+      recordDateLabel: "Nov 4, 2026",
+      askFor,
+      paybackBar,
+      ruleLines: rules.map((rule) => ({
+        areaLabel: rule.area,
+        action: formatBoundedDecisionAction(rule),
+        pauseIf: "funding pressure > 76",
+        resumeWhen: "funding pressure < 68",
+      })),
+      permalink: "https://whether.example/roles/software-engineers",
+    });
+
+    assert.match(summary, /Software engineers — Whether weekly conditions: Stormy \(Nov 4, 2026\)/);
+    assert.match(summary, /Source: https:\/\/whether\.example\/roles\/software-engineers/);
+
+    const html = renderToStaticMarkup(
+      <RoleDecisionsSection
+        role={role}
+        askFor={askFor}
+        paybackBar={paybackBar}
+        rules={rules}
+        copySummary={summary}
+      />,
+    );
+    assert.match(html, /data-testid="role-actions"/);
+    assert.match(html, /Copy this summary/);
+    assert.match(html, /href="\/operate#ops-plan-lines"/);
+    assert.match(html, /href="\/share#ticket-brief"/);
   });
 });

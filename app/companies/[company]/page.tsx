@@ -8,6 +8,7 @@ import { ContentMeasurementTracker } from "../../components/contentMeasurementTr
 import { JsonLdScript } from "../../components/jsonLdScript";
 import { buildCompanyPageStructuredData } from "../../../lib/seo/pageStructuredData";
 import { Breadcrumbs } from "../../components/ui/breadcrumbs";
+import { ActionLink } from "../../components/ui/actionLink";
 import { ContentPageShell } from "../../components/ui/contentPageShell";
 import { MondayCallCta } from "../../components/mondayCallCta";
 import { CompanyCalendarSection, CompanyPositionSection, WeekConditionsLines } from "../companyPageSections";
@@ -78,6 +79,26 @@ export default async function CompanyPage({ params }: { params: Promise<Params> 
         <WeekConditionsLines conditions={conditions} />
       </section>
       {situation ? <CompanyPositionSection company={company} situation={situation} /> : null}
+      <section className="weather-panel space-y-3 px-6 max-sm:px-0 py-6" data-testid="company-operating-bridge">
+        <h2 className="text-lg font-semibold text-slate-100">Apply these conditions to your own plan</h2>
+        <p className="text-sm text-slate-300">
+          Public filings show how {company.name} paces spend and headcount; calibrate your own cash, compare past regimes, or pull a meeting-ready artifact for this week.
+        </p>
+        <div className="flex flex-wrap gap-2">
+          <ActionLink href="/operate/financial" variant="pill">
+            Runway planner &rarr;
+          </ActionLink>
+          <ActionLink href="/history" variant="pill">
+            Regime history &rarr;
+          </ActionLink>
+          <ActionLink href="/share#board-slide" variant="pill">
+            Board slide &rarr;
+          </ActionLink>
+          <ActionLink href="/share#portfolio-note" variant="pill">
+            Portfolio note &rarr;
+          </ActionLink>
+        </div>
+      </section>
       <MondayCallCta lead="Every Monday: the conditions beside these filings, the action they call for, and a note the day they change." />
     </ContentPageShell>
   );

@@ -1,4 +1,5 @@
 import { ActionLink, PlainActionLink } from "../components/ui/actionLink";
+import { CopyTextButton } from "../components/copyTextButton";
 import { companyCalendarPath } from "../../lib/export/calendarFeed";
 import { findLeadAnswerForArea } from "../answers/decisionPages";
 import { isIndexableAnswerSlug } from "../../lib/seo/indexationPolicy";
@@ -110,12 +111,15 @@ export function RoleDecisionsSection({
   askFor,
   paybackBar,
   rules,
+  copySummary,
 }: {
   role: CompanyRole;
   /** What this role can ask for under this week's conditions (`askForThisWeek`). */
   askFor: string;
   paybackBar: string;
   rules: readonly BoundedDecisionRule[];
+  /** Plain-text brief for pasting into Slack or a 1:1 doc; rendered with a copy action when present. */
+  copySummary?: string;
 }) {
   return (
     <section className={panel}>
@@ -143,6 +147,22 @@ export function RoleDecisionsSection({
           </div>
         );
       })}
+      <div className="flex flex-wrap items-center gap-3 border-t border-[color:var(--border-faint)] pt-4" data-testid="role-actions">
+        {copySummary ? (
+          <CopyTextButton
+            label="Copy this summary"
+            text={copySummary}
+            targetId={`role-${role.slug}`}
+            compact
+          />
+        ) : null}
+        <ActionLink href="/operate#ops-plan-lines" variant="pill">
+          Set alert lines &rarr;
+        </ActionLink>
+        <ActionLink href="/share#ticket-brief" variant="pill">
+          More formats &rarr;
+        </ActionLink>
+      </div>
     </section>
   );
 }
