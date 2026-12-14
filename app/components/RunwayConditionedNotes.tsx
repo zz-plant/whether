@@ -135,9 +135,10 @@ export function RunwayConditionedNotes({
             wide screen while a phone's control is the header pill. The anchor
             opens the section at every width (`AnchorFeedback`). */}
         <p className="text-fluid-nano text-slate-400">
-          {/* Nested, the answer to "What about our runway?" leads; the default's value is on
-              the card's "Rules for" line and in the calibration section. */}
-          {nested ? "It’s the default until you " : `Showing ${runwayBandLabel(DEFAULT_RUNWAY_BAND)} until you `}
+          {/* Name the subject ("default runway") even when nested: RunwayFold leads with
+              "Test a decision against your runway", so a bare "It's the default" had no
+              antecedent, while repeating "12–24 mo" adds two numbers to the homepage budget. */}
+          {nested ? "Default runway until you " : `Showing ${runwayBandLabel(DEFAULT_RUNWAY_BAND)} until you `}
           <a href={`#${HOME_SECTIONS.calibration.id}`} className="weather-hit text-[var(--accent-action)] underline underline-offset-4">
             pick your cash runway
           </a>

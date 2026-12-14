@@ -470,7 +470,11 @@ describe("reader vocabulary", () => {
         if (found) violations.push(`${surface.name}: ${rule.name} — "${found[0]}"`);
       }
     }
-    assert.deepEqual(violations, [], `\n${violations.join("\n")}\n`);
+    assert.deepEqual(
+      violations,
+      [],
+      `\n${violations.join("\n")}\nFix: replace banned/retired words using the glossary table at the top of docs/editorial-guardrails.md (single source: lib/report/reportCopy.ts, lib/regimePresentation.ts).\n`,
+    );
   });
 
   it("holds each ratcheted word at or below its baseline", async () => {
@@ -493,6 +497,7 @@ describe("reader vocabulary", () => {
       rose,
       [],
       `\nratcheted words rose:\n${rose.join("\n")}\n(${summary})\n` +
+        "Fix: check the glossary table at the top of docs/editorial-guardrails.md and reuse canonical labels from lib/report/reportCopy.ts or lib/regimePresentation.ts.\n" +
         "WHETHER_VOCABULARY_REPORT=1 bun run test tests/readerVocabulary.test.tsx lists each surface's count.\n",
     );
   });
@@ -528,7 +533,11 @@ describe("reader vocabulary", () => {
         if (short && (!long || long.index > short.index)) violations.push(`${label}: "${short[0]}" before any expansion`);
       }
     }
-    assert.deepEqual(violations, [], `\n${violations.join("\n")}\n`);
+    assert.deepEqual(
+      violations,
+      [],
+      `\n${violations.join("\n")}\nFix: replace banned/retired words using the glossary table at the top of docs/editorial-guardrails.md (single source: lib/report/reportCopy.ts, lib/regimePresentation.ts).\n`,
+    );
   });
 
   it("expands an abbreviation before using it, or does not use it", async () => {
@@ -542,7 +551,11 @@ describe("reader vocabulary", () => {
         if (!long || long.index > short.index) violations.push(`${surface.name}: "${short[0]}" before any expansion`);
       }
     }
-    assert.deepEqual(violations, [], `\n${violations.join("\n")}\n`);
+    assert.deepEqual(
+      violations,
+      [],
+      `\n${violations.join("\n")}\nFix: replace banned/retired words using the glossary table at the top of docs/editorial-guardrails.md (single source: lib/report/reportCopy.ts, lib/regimePresentation.ts).\n`,
+    );
   });
 
   /* docs/objections.md (2026-11-17): a route or an artifact answers only the objections a
@@ -555,6 +568,10 @@ describe("reader vocabulary", () => {
         for (const why of presupposedObjections(surface.name, sentence)) violations.push(`${surface.name}: ${why}\n    ${sentence.slice(0, 160)}`);
       }
     }
-    assert.deepEqual(violations, [], `\n${violations.join("\n")}\n`);
+    assert.deepEqual(
+      violations,
+      [],
+      `\n${violations.join("\n")}\nFix: replace banned/retired words using the glossary table at the top of docs/editorial-guardrails.md (single source: lib/report/reportCopy.ts, lib/regimePresentation.ts).\n`,
+    );
   });
 });

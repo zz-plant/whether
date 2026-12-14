@@ -9,6 +9,7 @@ import {
   readTrackedDecisions,
   removeTrackedLocalDecision,
   saveTrackedLocalDecision,
+  summarizeTrackedDecisions,
   type TrackedLocalDecision,
 } from "../lib/report/localTrackedDecisions";
 import { TrackedDecisionsQueue } from "../app/components/home/TrackedDecisionsQueue";
@@ -125,10 +126,15 @@ describe("local tracked decisions", () => {
     );
 
     const markdown = formatTrackedDecisionsMarkdown(evaluated, "Dec 1, 2026");
-    assert.match(markdown, /Whether decision check \(Dec 1, 2026\)/);
+    assert.match(markdown, /Whether decision check \(Dec 1, 2026\) — 1 to reconsider, 1 to watch/);
     assert.match(markdown, /- Sign annual cloud commit: RECONSIDER/);
     assert.match(markdown, /- Expand paid acquisition: WATCH/);
     assert.match(markdown, /No change: Keep support contractor/);
+
+    assert.equal(summarizeTrackedDecisions([evaluated[0]!]), "1 decision to reconsider");
+    assert.equal(summarizeTrackedDecisions([evaluated[1]!]), "1 decision to watch");
+    assert.equal(summarizeTrackedDecisions([evaluated[2]!]), "1 tracked decision — no change");
+    assert.equal(summarizeTrackedDecisions([evaluated[2]!, evaluated[2]!]), "All 2 tracked decisions — no change");
   });
 
   it("server-renders TrackedDecisionsQueue empty so hydration stays clean", () => {

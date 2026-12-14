@@ -2,6 +2,19 @@
 
 Use this guide for long-form governance resources, pillar pages, and board-facing template copy.
 
+## Quick glossary (single source of truth)
+
+| Concept | Use (reader-facing) | Never use | Canonical source |
+| --- | --- | --- | --- |
+| Conditions | `Freezing`, `Cloudy`, `Stormy`, `Sunny` | `SCARCITY`, `DEFENSIVE`, `VOLATILE`, `EXPANSION`, `Contraction`, `risk-off` | `lib/regimePresentation.ts` (`REGIME_LABELS`) |
+| Stance | `this week's guidance` / `weekly operating guidance` | `the call`, `posture`, `verdict`, `a guidance` | `lib/report/reportCopy.ts` |
+| Forward estimate | `forecast` | `outlook` (for forward estimate), deterministic `will` | `lib/report/forecastModel.ts` |
+| Bounded slots (UI) | `Do now`, `Pause if`, `Restart when`, `Conditions change if` | `Change course if`, `Re-open when`, `Stop or tighten if` | `lib/report/reportCopy.ts` (`DECISION_CONTRACT_LABELS`) |
+| Bounded slots (exports) | `Action`, `Pause line`, `Restart line` | `Threshold`, `Reversal`, `boundary`, `trigger` | `lib/report/reportCopy.ts` |
+| Tracked verdicts | `RECONSIDER`, `WATCH`, `No change` | `needs attention`, `attention needed`, `review now`, `stands` | `lib/report/localTrackedDecisions.ts` (`summarizeTrackedDecisions`) |
+| Category line | `weekly operating guidance for startup leaders` | `macro dashboard`, `data platform`, `pacing authority`, `meeting shorthand` | `lib/seo.ts` (`canonicalPositioningLine`) |
+| Client-saved items | `saved in this browser` / `watch this decision` | `track staleness`, `tracked locally`, `attention queue` | `app/components/home/CommitmentTest.tsx` |
+
 ## Tone and voice
 - Write for directors, founders, and executive staff who need operating clarity under uncertainty.
 - Prioritize concrete governance mechanics (cadence, thresholds, artifacts, and owners).

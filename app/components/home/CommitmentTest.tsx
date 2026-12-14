@@ -135,7 +135,7 @@ export function CommitmentTest({
     <div data-testid="commitment-test" className="space-y-2 border-t border-[color:var(--border-faint)] pt-3">
       {showTitle ? <p className="text-fluid-sm font-medium text-slate-200">Test it against your runway</p> : null}
       <div className="flex flex-wrap items-center gap-1.5" data-testid="commitment-company-presets">
-        <span className="text-fluid-nano text-slate-500">Presets:</span>
+        <span className="text-fluid-nano text-slate-500">Examples:</span>
         {QUICK_COMPANY_PRESETS.map((preset) => (
           <button
             key={preset.id}
@@ -230,7 +230,7 @@ export function CommitmentTest({
           {typeof impact.runwayBefore === "number" && typeof impact.runwayAfter === "number" ? (
             <div className="weather-inset space-y-1.5">
               <div className="flex items-center justify-between text-fluid-nano text-slate-300">
-                <span className="font-medium text-slate-400">Runway projection</span>
+                <span className="font-medium text-slate-400">Runway after this decision</span>
                 <span className="tabular-nums font-semibold">
                   <span className="text-slate-400">{impact.runwayBefore} mo</span>
                   <span className="mx-1 text-slate-500">→</span>
@@ -301,7 +301,7 @@ export function CommitmentTest({
                 onClick={handleTrackDecision}
                 className="weather-button inline-flex min-h-[38px] items-center px-3.5 py-1.5 text-fluid-nano font-semibold text-slate-100"
               >
-                {trackedNotice ? "Tracked locally" : "Track decision"}
+                {trackedNotice ? "Saved in this browser" : "Watch this decision"}
               </button>
             </div>
           ) : null}

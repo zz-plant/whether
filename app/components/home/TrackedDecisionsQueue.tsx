@@ -11,6 +11,7 @@ import {
   LOCAL_TRACKED_DECISIONS_KEY,
   readTrackedDecisions,
   removeTrackedLocalDecision,
+  summarizeTrackedDecisions,
   type TrackedLocalDecision,
 } from "../../../lib/report/localTrackedDecisions";
 import type { StalenessVerdict } from "../../../lib/report/decisionStaleness";
@@ -56,7 +57,7 @@ export function TrackedDecisionsQueue({
 }) {
   const decisions = useBrowserSource(trackedDecisionsSource);
   const { profile } = useOperatorProfile();
-  const [copied, setCopied] = useState(false);
+  const [copyState, setCopyState] = useState<"idle" | "copied" | "failed">("idle");
 
   const runway = useMemo(() => resolveProfileRunway(profile), [profile]);
   const currentRunwayMonths = runway && runway.basis !== "cash-flow-positive" ? runway.months : undefined;
@@ -77,10 +78,11 @@ export function TrackedDecisionsQueue({
     const markdown = formatTrackedDecisionsMarkdown(evaluated, recordDateLabel);
     try {
       await navigator.clipboard.writeText(markdown);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2000);
+      setCopyState("copied");
+      window.setTimeout(() => setCopyState("idle"), 2000);
     } catch {
-      setCopied(false);
+      setCopyState("failed");
+      window.setTimeout(() => setCopyState("idle"), 2500);
     }
   }, [evaluated, recordDateLabel]);
 
@@ -92,21 +94,19 @@ export function TrackedDecisionsQueue({
   return (
     <section
       data-testid="tracked-decisions-queue"
-      aria-label="Tracked decisions attention queue"
+      aria-label="Tracked decisions"
       className="weather-surface mt-4 space-y-3 px-4 py-3.5 sm:px-5"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-fluid-sm font-semibold text-slate-100">
-          {needsAttention.length > 0
-            ? `${needsAttention.length} ${needsAttention.length === 1 ? "decision needs" : "decisions need"} attention`
-            : `All ${evaluated.length} tracked ${evaluated.length === 1 ? "decision stands" : "decisions stand"}`}
+          {summarizeTrackedDecisions(evaluated)}
         </p>
         <button
           type="button"
           onClick={handleCopy}
           className="weather-button inline-flex min-h-[34px] items-center px-3 py-1 text-fluid-nano font-medium text-slate-200"
         >
-          {copied ? "Copied check" : "Copy decision check"}
+          {copyState === "copied" ? "Copied" : copyState === "failed" ? "Copy failed" : "Copy summary"}
         </button>
       </div>
 
@@ -134,7 +134,8 @@ export function TrackedDecisionsQueue({
               <button
                 type="button"
                 onClick={() => removeTrackedLocalDecision(item.decision.id)}
-                className="text-fluid-nano text-slate-400 underline decoration-slate-600 underline-offset-4 hover:text-slate-200"
+                aria-label={`Remove ${item.decision.title}`}
+                className="inline-flex min-h-9 items-center px-1 text-fluid-nano text-slate-400 underline decoration-slate-600 underline-offset-4 hover:text-slate-200"
               >
                 Remove
               </button>
