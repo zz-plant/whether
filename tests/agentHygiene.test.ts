@@ -92,19 +92,25 @@ describe("agent hygiene contracts", () => {
   });
 
   it("blocks direct Edit/Write on main unless WHETHER_ALLOW_MAIN_EDIT=1 is set", () => {
+    /* Printed as plain lines rather than JSON: the result is read back here, and a
+       `JSON.parse(...) as {...}` is an assertion the hotspot preflight refuses. */
     const script = `
       import { mainBranchBlockReason } from "./.claude/hooks/guard-main-branch.mjs";
-      console.log(JSON.stringify({
-        blocked: mainBranchBlockReason({ branch: "main", behindCount: 2, filePath: "app/page.tsx" }),
-        feature: mainBranchBlockReason({ branch: "feat/foo", behindCount: 0, filePath: "app/page.tsx" }),
-        override: mainBranchBlockReason({ branch: "main", behindCount: 0, filePath: "app/page.tsx", allowMain: true }),
-      }));
+      const show = (value) => (value === null ? "null" : value);
+      console.log([
+        "blocked=" + show(mainBranchBlockReason({ branch: "main", behindCount: 2, filePath: "app/page.tsx" })),
+        "feature=" + show(mainBranchBlockReason({ branch: "feat/foo", behindCount: 0, filePath: "app/page.tsx" })),
+        "override=" + show(mainBranchBlockReason({ branch: "main", behindCount: 0, filePath: "app/page.tsx", allowMain: true })),
+      ].join("\\n"));
     `;
     const run = spawnSync("node", ["--input-type=module", "-e", script], { cwd: repoRoot, encoding: "utf8" });
     assert.equal(run.status, 0, run.stderr);
-    const parsed = JSON.parse(run.stdout) as { blocked: string | null; feature: string | null; override: string | null };
-    assert.ok(parsed.blocked?.includes("2 commit(s) behind origin/main"));
-    assert.equal(parsed.feature, null);
-    assert.equal(parsed.override, null);
+    const read = (key: string) => {
+      const line = run.stdout.split("\n").find((candidate) => candidate.startsWith(`${key}=`));
+      return line?.slice(key.length + 1) ?? "";
+    };
+    assert.ok(read("blocked").includes("2 commit(s) behind origin/main"));
+    assert.equal(read("feature"), "null");
+    assert.equal(read("override"), "null");
   });
 });

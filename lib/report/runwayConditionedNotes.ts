@@ -324,11 +324,12 @@ export const buildCommitmentImpact = ({
       };
     }
     const runwayAfter = roundMonths(cashUsd / netBurnAfter);
+    const cashOutAfter = cashOutFor(runwayAfter);
     return {
       runwayBefore: null,
       runwayAfter,
       bandChange: null,
-      cashOut: cashOutFor(runwayAfter) ? { before: null, after: cashOutFor(runwayAfter) as string } : null,
+      cashOut: cashOutAfter ? { before: null, after: cashOutAfter } : null,
       summary:
         `Revenue covers spending today. At ${cost} more a month you would burn ${formatCommitmentUsd(netBurnAfter)} a month, ` +
         `and ${formatCommitmentUsd(cashUsd)} of cash lasts ${runwayAfter > DECADE_MONTHS ? BEYOND_A_DECADE : `about ${runwayAfter} months`}.`,
@@ -355,9 +356,8 @@ export const buildCommitmentImpact = ({
     : runwayBefore > DECADE_MONTHS
       ? `runway goes from ${BEYOND_A_DECADE} to ${runwayAfter} months`
       : `runway goes from ${runwayBefore} to ${runwayAfter} months (${monthsSpent} ${monthsSpent === 1 ? "month" : "months"} spent)`;
-  const cashOut = cashOutFor(runwayAfter)
-    ? { before: cashOutFor(runwayBefore), after: cashOutFor(runwayAfter) as string }
-    : null;
+  const cashOutAfter = cashOutFor(runwayAfter);
+  const cashOut = cashOutAfter ? { before: cashOutFor(runwayBefore), after: cashOutAfter } : null;
 
   const summary =
     `At ${cost} more a month, ${movement}` +
