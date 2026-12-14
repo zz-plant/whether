@@ -1,3 +1,8 @@
+/**
+ * Homepage route (`/`) — the canonical Whether Weekly Brief.
+ * DO NOT add `export const runtime = "edge"` or convert the monthly regime history reader to async.
+ * ALWAYS read `app/components/home/AGENTS.md` and run `bun run agent:brief -- app/page.tsx` before editing.
+ */
 import type { Metadata } from "next";
 import { buildHomeMetadata, type HomePageSearchParams } from "../lib/report/homeMetadata";
 import { BriefArtifactScript } from "./components/briefArtifactScript";

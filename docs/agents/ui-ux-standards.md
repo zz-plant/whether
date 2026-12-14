@@ -1132,3 +1132,12 @@ the frame.
   the stylesheet keys on, so the height is in the first paint, then lays a canvas over the same
   fields with a denser engraving that opens under the pointer. The canvas stays out below 736px
   and draws one still frame under reduced motion.
+
+## Golden component references (copy these patterns)
+
+When building or refining a UI piece, imitate these canonical examples instead of inventing new wrappers or copy registers:
+
+- **Section container**: `app/components/home/HomeSection.tsx` (`surface="open" | "sheet"`, `<time>` via `DatedText`, question heading + one-sentence answer lead).
+- **Interactive browser-local widget**: `app/components/home/TrackedDecisionsQueue.tsx` (`useBrowserSource` for hydration-safe storage, `summarizeTrackedDecisions` for canonical verdict copy, explicit `idle | copied | failed` button feedback, `aria-label` on icon/row actions).
+- **Progressive-disclosure form**: `app/components/home/CommitmentTest.tsx` (two core fields first, optional inputs after, persistent `<label htmlFor>`, `weather-input` / `weather-button`, `aria-live="polite"` for live results).
+

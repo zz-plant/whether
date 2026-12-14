@@ -332,6 +332,24 @@ const runStage = async (selected) => {
   if (failed.length > 0) {
     process.stdout.write(`\n[run-checks] ran on bun ${Bun.version}${engineMismatch() ?? ""}\n`);
 
+    // Print exact single-command reruns so any agent can iterate on one failing file without guessing.
+    const rerunCommands = new Set();
+    for (const result of failed) {
+      const testFiles = [...result.output.matchAll(/\b(tests\/[A-Za-z0-9_./-]+\.(?:test|spec)\.[jt]sx?)\b/g)]
+        .map((match) => match[1]);
+      if ((result.task.name === "test" || result.task.name === "test:changed") && testFiles.length > 0) {
+        for (const file of [...new Set(testFiles)].slice(0, 6)) {
+          rerunCommands.add(`bun run test ${file}`);
+        }
+      } else {
+        rerunCommands.add(`bun run ${result.task.script}`);
+      }
+    }
+    if (rerunCommands.size > 0) {
+      process.stdout.write("[run-checks] rerun just the failing target(s):\n");
+      for (const command of rerunCommands) process.stdout.write(`  ${command}\n`);
+    }
+
     for (const result of plan.repeatFailures ? failed : []) {
       const lines = collapseRepeats(result.output).split("\n");
       const tail = lines.slice(-FAILURE_TAIL_LINES);
