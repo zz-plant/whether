@@ -198,3 +198,32 @@ export const nextReportLine = (situation: CompanySituation): string | null => {
   const kind = next.annual ? "annual report" : "quarterly report";
   return `Its next ${kind} covers the quarter ending around ${formatDateUTC(next.quarterEndIso)}, and is due by about ${formatDateUTC(next.dueByIso)}.`;
 };
+
+/** Compact plain-text summary a functional leader or team member can paste into Slack or a 1:1 doc. */
+export const formatRoleBriefText = ({
+  role,
+  conditionsLabel,
+  recordDateLabel,
+  askFor,
+  paybackBar,
+  ruleLines,
+  permalink,
+}: {
+  role: Pick<CompanyRole, "title">;
+  conditionsLabel: string;
+  recordDateLabel: string;
+  askFor: string;
+  paybackBar: string;
+  ruleLines: readonly { areaLabel: string; action: string; pauseIf: string; resumeWhen: string }[];
+  permalink: string;
+}): string =>
+  [
+    `${role.title} — Whether weekly conditions: ${conditionsLabel} (${recordDateLabel})`,
+    `What to ask for: ${askFor}`,
+    paybackBar,
+    ...ruleLines.map(
+      (rule) =>
+        `- ${rule.areaLabel}: ${rule.action} Pause if ${rule.pauseIf}. Resume when ${rule.resumeWhen}.`,
+    ),
+    `Source: ${permalink}`,
+  ].join("\n");

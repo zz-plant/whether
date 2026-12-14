@@ -207,4 +207,20 @@ describe("/share current weekly artifact", () => {
       assert.ok(options.some((option) => option.id === id), `${id} is still a format`);
     }
   });
+
+  it("renders an inline runway picker on the investor update format", async () => {
+    const { options } = await shareOptions();
+    const investorOption = options.find((option) => option.kind === "investor");
+    assert.ok(investorOption, "investor update format is present");
+    const html = renderToStaticMarkup(
+      <SharePageFormats
+        options={[investorOption]}
+        calendar={{ title: "Monday review", details: "Weekly check", feedUrl: "/calendar.ics" }}
+      />,
+    );
+    assert.match(html, /data-share-runway-picker/);
+    assert.match(html, /&lt;6 mo/);
+    assert.match(html, /24\+ mo/);
+    assert.match(html, /Pick your runway band below/);
+  });
 });

@@ -4,7 +4,8 @@
 export const agentApiCorsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "GET, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type, Accept",
+  "Access-Control-Allow-Headers": "Content-Type, Accept, If-None-Match",
+  "Access-Control-Expose-Headers": "ETag",
 } as const;
 
 /* /api/mcp: the same public, credential-free reads, plus the JSON-RPC POST a browser-based MCP

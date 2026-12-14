@@ -2,8 +2,14 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { buildGroupBreadcrumbs, toVisibleBreadcrumbs } from "../../../lib/navigation/breadcrumbs";
 import { toRoute } from "../../../lib/navigation/routeType";
-import { buildPageMetadata } from "../../../lib/seo";
-import { askForThisWeek, findRole, paybackBarLine } from "../../../lib/report/companyRoles";
+import { buildCanonicalUrl, buildPageMetadata } from "../../../lib/seo";
+import {
+  decisionAreaLabel,
+  formatBoundedDecisionAction,
+  formatBoundedDecisionReverse,
+  formatBoundedDecisionThreshold,
+} from "../../../lib/report/boundedDecisionRules";
+import { askForThisWeek, findRole, formatRoleBriefText, paybackBarLine } from "../../../lib/report/companyRoles";
 import { conditionQuestionForRole, workSituationsForRole } from "../../../lib/report/workQuestions";
 import { buildRolePageStructuredData } from "../../../lib/seo/pageStructuredData";
 import { RoleDecisionsSection, WeekConditionsLines } from "../../companies/companyPageSections";
@@ -49,6 +55,23 @@ export default async function RolePage({ params }: { params: Promise<Params> }) 
   const path = `/roles/${role.slug}` as const;
   const roleQuestion = conditionQuestionForRole(role.slug, regime);
   const { leadershipGuidance, toolkits } = getRoleResources(role.slug);
+  const roleRules = role.areas.flatMap((area) => rules.filter((rule) => rule.area === area));
+  const askFor = askForThisWeek(role, regime);
+  const paybackBar = paybackBarLine(regime);
+  const copySummary = formatRoleBriefText({
+    role,
+    conditionsLabel: conditions.label,
+    recordDateLabel: conditions.recordDateLabel,
+    askFor,
+    paybackBar,
+    ruleLines: roleRules.map((rule) => ({
+      areaLabel: decisionAreaLabel(rule.area),
+      action: formatBoundedDecisionAction(rule),
+      pauseIf: formatBoundedDecisionThreshold(rule),
+      resumeWhen: formatBoundedDecisionReverse(rule),
+    })),
+    permalink: buildCanonicalUrl(path),
+  });
   return (
     <ContentPageShell data-content-measurement-root={path}>
       <ContentMeasurementTracker pagePath={path} cluster="authority" intent="vp-product" />
@@ -69,9 +92,10 @@ export default async function RolePage({ params }: { params: Promise<Params> }) 
       </section>
       <RoleDecisionsSection
         role={role}
-        askFor={askForThisWeek(role, regime)}
-        paybackBar={paybackBarLine(regime)}
-        rules={role.areas.flatMap((area) => rules.filter((rule) => rule.area === area))}
+        askFor={askFor}
+        paybackBar={paybackBar}
+        rules={roleRules}
+        copySummary={copySummary}
       />
       <ConditionQuestionsSection regime={regime} questions={roleQuestion ? [roleQuestion] : []} pagePath={path} />
       <WorkSituationsSection situations={workSituationsForRole(role.slug)} pagePath={path} />

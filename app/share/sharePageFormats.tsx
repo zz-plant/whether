@@ -6,6 +6,7 @@ import {
   formatInvestorUpdateSnippet,
   type InvestorUpdateSnippetParts,
 } from "../../lib/export/investorUpdateSnippet";
+import { RUNWAY_BAND_OPTIONS } from "../../lib/report/operatorRunway";
 import { BriefPreview } from "../components/briefFormatPicker";
 import { ChatPreview } from "./chatPreview";
 import { locationHashSource, useBrowserSource } from "../components/browserSource";
@@ -115,7 +116,7 @@ export function SharePageFormats({
 }) {
   const hash = useBrowserSource(locationHashSource);
   const selected = resolveShareFormat(options, hash);
-  const { runwayBand } = useOperatorRunway();
+  const { runwayBand, setRunwayBand } = useOperatorRunway();
   const { status, error, activeTarget, copiedTarget, copyToClipboard } = useClipboardCopy({
     commitment: (target) => {
       const option = options.find((candidate) => candidate.id === target);
@@ -147,7 +148,7 @@ export function SharePageFormats({
   const previewMedium = selected.kind === "text" && selected.preview === "chat" ? "Chat format" : "Plain text";
   const hint =
     selected.kind === "investor" && !runwayBand
-      ? `${selected.hint} Pick a runway band on the brief to add what it means for your cash.`
+      ? `${selected.hint} Pick your runway band below to add what it means for your cash.`
       : selected.hint;
 
   return (
@@ -228,6 +229,33 @@ export function SharePageFormats({
             />
           </div>
           <p className="text-xs leading-relaxed text-slate-400">{hint}</p>
+          {selected.kind === "investor" ? (
+            <fieldset
+              aria-label="Runway band for investor update"
+              data-share-runway-picker=""
+              className="m-0 flex flex-wrap items-center gap-1.5 border-0 p-0"
+            >
+              <span className="type-eyebrow mr-1 text-slate-400">Runway</span>
+              {RUNWAY_BAND_OPTIONS.map((option) => {
+                const active = runwayBand === option.key;
+                return (
+                  <button
+                    key={option.key}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setRunwayBand(active ? null : option.key)}
+                    className={`weather-focus-ring min-h-8 rounded-lg border px-3 text-xs tabular-nums transition-colors ${
+                      active
+                        ? "border-[color:var(--border-strong)] bg-[var(--bg-raised)] font-semibold text-slate-100"
+                        : "border-[color:var(--border-subtle)] text-slate-300 hover:border-[color:var(--border-strong)] hover:text-slate-100"
+                    }`}
+                  >
+                    {option.label}
+                  </button>
+                );
+              })}
+            </fieldset>
+          ) : null}
           {error ? (
             <p className="text-xs text-amber-200">Clipboard access failed. Select the preview text and copy it manually.</p>
           ) : null}

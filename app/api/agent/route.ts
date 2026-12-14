@@ -28,6 +28,32 @@ import { buildCanonicalUrl } from "../../../lib/seo";
 export const revalidate = 0;
 export const dynamic = "force-dynamic";
 
+const fnv1aHex = (input: string): string => {
+  let hash = 0x811c9dc5;
+  for (let i = 0; i < input.length; i += 1) {
+    hash ^= input.charCodeAt(i);
+    hash = Math.imul(hash, 0x01000193);
+  }
+  return (hash >>> 0).toString(16).padStart(8, "0");
+};
+
+const weakEtag = (prefix: string, fingerprint: string) => `W/"${prefix}-${fnv1aHex(fingerprint)}"`;
+
+const etagMatches = (ifNoneMatch: string | null, etag: string): boolean => {
+  if (!ifNoneMatch) return false;
+  const normalize = (value: string) => value.trim().replace(/^W\//, "");
+  const target = normalize(etag);
+  return ifNoneMatch.split(",").some((candidate) => candidate.trim() === "*" || normalize(candidate) === target);
+};
+
+const jsonWithEtag = (request: Request, payload: unknown, etag: string) => {
+  const headers = { ...agentApiCorsHeaders, ETag: etag };
+  if (etagMatches(request.headers.get("if-none-match"), etag)) {
+    return new NextResponse(null, { status: 304, headers });
+  }
+  return NextResponse.json(payload, { headers });
+};
+
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const requestedCadence = searchParams.get("cadence") ?? "weekly";
@@ -161,7 +187,17 @@ export async function GET(request: Request) {
       );
     }
     try {
-      return NextResponse.json(buildPublishedChanges({ since: searchParams.get("since") }), { headers: agentApiCorsHeaders });
+      const changes = buildPublishedChanges({ since: searchParams.get("since") });
+      const etag = weakEtag(
+        "changes",
+        JSON.stringify({
+          since: changes.since,
+          latest: changes.latest?.slug ?? null,
+          changed: changes.changed,
+          weeks: changes.weeks.map((week) => [week.slug, week.correction ?? null]),
+        }),
+      );
+      return jsonWithEtag(request, changes, etag);
     } catch (error) {
       if (!(error instanceof InvalidSinceWeekError)) throw error;
       return NextResponse.json({ error: error.message }, { status: 400, headers: agentApiCorsHeaders });
@@ -177,7 +213,20 @@ export async function GET(request: Request) {
         { status: 400, headers: agentApiCorsHeaders },
       );
     }
-    return NextResponse.json(await buildAgentStateResponse("/api/agent"), { headers: agentApiCorsHeaders });
+    const state = await buildAgentStateResponse("/api/agent");
+    const etag = weakEtag(
+      "state",
+      JSON.stringify({
+        recordDate: state.recordDate,
+        conditions: state.conditions.key,
+        tightness: state.scores.tightness.value,
+        riskAppetite: state.scores.riskAppetite.value,
+        live: state.freshness.live,
+        fallback: state.freshness.fallback,
+        areas: state.areas.map((area) => [area.area, area.state]),
+      }),
+    );
+    return jsonWithEtag(request, state, etag);
   }
 
   const payload = await buildAgentInterfaceResponse(requestedCadence, {

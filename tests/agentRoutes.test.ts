@@ -13,8 +13,9 @@ describe("agent-facing routes", () => {
     assert.equal(agentApiCorsHeaders["Access-Control-Allow-Methods"], "GET, OPTIONS");
     assert.equal(
       agentApiCorsHeaders["Access-Control-Allow-Headers"],
-      "Content-Type, Accept"
+      "Content-Type, Accept, If-None-Match"
     );
+    assert.equal(agentApiCorsHeaders["Access-Control-Expose-Headers"], "ETag");
   });
 
   it("serves llms.txt guidance", async () => {

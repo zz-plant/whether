@@ -4,10 +4,11 @@ import { buildAgentEndpoints } from "./agent/discovery";
 import { REGIME_KEYS } from "./agent/inputs";
 import { loadAgentInterfaceContext, type AgentInterfaceContext } from "./agentInterface";
 import { REGIME_WEATHER_RATIONALES } from "./regimePresentation";
-import { ruleMetricLabel } from "./report/boundedDecisionRules";
+import { decisionAreaLabel, ruleMetricLabel, type DecisionArea, type RuleCondition } from "./report/boundedDecisionRules";
+import { operatingLeverToDecisionArea } from "./report/businessAreaMap";
 import { assessPublishReadiness } from "./report/briefPublishGuard";
 import { comparisonBasis } from "./report/comparisonBasis";
-import { buildDecisionMovementForReport } from "./report/decisionMovement";
+import { areaStateAt, buildDecisionMovementForReport } from "./report/decisionMovement";
 import { findSignalDelta } from "./report/evidenceReaderModel";
 import { buildSharedCorridorRails } from "./report/operatingCalls";
 import { describeScoreMovementCaveat, listScoreMovementParts } from "./report/scoreMovement";
@@ -94,6 +95,24 @@ const scoringBasisSchema = z
   })
   .describe("Which inputs set the scores. Additive: every other field is unchanged.");
 
+const areaStandingSchema = z.object({
+  area: z.enum(["hiring", "product-tempo", "capital-raising", "burn-discipline", "expansion-bets"]),
+  label: z.string().describe("The area name a reader sees."),
+  state: z
+    .enum(["pause", "hold", "resume"])
+    .describe("pause: a pause line is met. resume: all restart lines are met. hold: between the two."),
+  action: z.string().describe("This week's guidance for this area."),
+  nextLine: z
+    .object({
+      kind: z.enum(["pause", "resume"]).describe("Which line would change this area's state next."),
+      score: z.enum(["tightness", "riskAppetite"]),
+      line: z.number(),
+      distance: z.number().describe("Points from today's score to this line; 0 when at or past it."),
+    })
+    .nullable()
+    .describe("The closest line that would change this area's state (the blocking restart line when paused, otherwise the nearest pause line)."),
+});
+
 export const agentStateSchema = z.object({
   version: z.literal("v1"),
   generatedAt: z.string(),
@@ -170,6 +189,9 @@ export const agentStateSchema = z.object({
     avoidNow: z.array(z.string()),
     flipConditions: z.array(z.string()).describe("What would change the guidance."),
   }),
+  areas: z
+    .array(areaStandingSchema)
+    .describe("Each operating area's standing against its own numeric lines today, in the brief's row order."),
   scoringBasis: scoringBasisSchema,
   use: z.object({ summary: z.string(), humanReview: z.string(), policy: z.string() }),
   links: z.object({ brief: z.string(), full: z.string(), trust: z.string() }),
@@ -235,6 +257,60 @@ export const buildAgentGuidance = ({
     ? [postureState.whatFlipsNext.flipTrigger]
     : [...postureState.whatFlipsNext.thresholds],
 });
+
+const distanceToCondition = (
+  condition: RuleCondition,
+  scores: { tightness: number; riskAppetite: number },
+) => {
+  const current = scores[condition.metric];
+  const gap =
+    condition.operator === ">" || condition.operator === ">="
+      ? condition.value - current
+      : current - condition.value;
+  return roundToTenth(Math.max(0, gap));
+};
+
+const buildAreaStandings = (
+  actionStripItems: AgentInterfaceContext["reportData"]["actionStripItems"],
+  scores: { tightness: number; riskAppetite: number },
+): AgentState["areas"] =>
+  (actionStripItems ?? []).map((item) => {
+    const area: DecisionArea = operatingLeverToDecisionArea[item.lever];
+    const pause = item.pauseConditions ?? [];
+    const resume = item.resumeConditions ?? [];
+    const state = areaStateAt({ pause, resume }, scores);
+    let nextLine: AgentState["areas"][number]["nextLine"] = null;
+    if (state === "pause" && resume.length > 0) {
+      // Restart requires every resume line to hold, so the furthest unmet line is what blocks restart.
+      const blocking = resume.reduce((furthest, candidate) =>
+        distanceToCondition(candidate, scores) > distanceToCondition(furthest, scores) ? candidate : furthest,
+      );
+      nextLine = {
+        kind: "resume",
+        score: blocking.metric,
+        line: blocking.value,
+        distance: distanceToCondition(blocking, scores),
+      };
+    } else if (state !== "pause" && pause.length > 0) {
+      // Pause triggers when any pause line is crossed, so the nearest pause line is what flips next.
+      const nearest = pause.reduce((closest, candidate) =>
+        distanceToCondition(candidate, scores) < distanceToCondition(closest, scores) ? candidate : closest,
+      );
+      nextLine = {
+        kind: "pause",
+        score: nearest.metric,
+        line: nearest.value,
+        distance: distanceToCondition(nearest, scores),
+      };
+    }
+    return {
+      area,
+      label: decisionAreaLabel(area),
+      state,
+      action: item.areaActionNow,
+      nextLine,
+    };
+  });
 
 export const buildAgentState = (
   { reportData, degraded, postureState }: AgentInterfaceContext,
@@ -325,6 +401,7 @@ export const buildAgentState = (
       })),
     },
     guidance: buildAgentGuidance({ reportData, postureState }),
+    areas: buildAreaStandings(actionStripItems, scores),
     scoringBasis: toScoringBasisPayload(reportData.scoringBasis),
     use: buildUseConstraint(),
     links: {
