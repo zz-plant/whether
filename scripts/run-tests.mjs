@@ -168,6 +168,16 @@ const concurrency = process.env.BUN_TEST_CONCURRENCY;
 const concurrencyArgs = concurrency ? [`--max-concurrency=${concurrency}`] : [];
 // `bun test` defaults NODE_ENV only when it is unset; a build container often sets production.
 const childEnv = { ...process.env, NODE_ENV: process.env.WHETHER_TEST_NODE_ENV ?? 'test' };
+// Proxied sandboxes set HTTP_PROXY without NO_PROXY, which intercepts 127.0.0.1 fixture servers
+// (testNetworkGuard, devServerLib, nearDuplicates) and returns HTTP 400. Always bypass loopback.
+const loopbackBypass = ['127.0.0.1', 'localhost', '::1'];
+const existingNoProxy = (childEnv.NO_PROXY ?? childEnv.no_proxy ?? '')
+  .split(',')
+  .map((entry) => entry.trim())
+  .filter(Boolean);
+const mergedNoProxy = [...new Set([...existingNoProxy, ...loopbackBypass])].join(',');
+childEnv.NO_PROXY = mergedNoProxy;
+childEnv.no_proxy = mergedNoProxy;
 // The suite serves its own upstreams. A webhook URL is a credential in its entirety; the
 // Cloudflare four are always present in the build container and nowhere else.
 for (const key of [
