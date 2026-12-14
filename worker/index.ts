@@ -1,3 +1,8 @@
+/**
+ * Cloudflare Worker entrypoint and cron dispatcher.
+ * DO NOT self-fetch HTTP routes from scheduled handlers — call domain functions directly.
+ * ALWAYS resolve KV/DO bindings via `selectStoreByBinding` (no module-level memoized stores).
+ */
 import { refreshCompanyFilings } from "../lib/companies/companyFilingStore";
 import sitemap from "../app/sitemap";
 import { getWhetherKv } from "../lib/runtime/kv";

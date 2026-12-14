@@ -192,7 +192,7 @@ describe("utilities beside an unlayered weather-* class", () => {
       found,
       [],
       `A utility here loses to the class beside it, so the page draws the class's default. ` +
-        `Make it win with the important modifier (!border-…) or delete it:\n${found.join("\n")}`,
+        `Fix: make it win with the important modifier (!border-…) or delete the redundant utility (see tests/cssLayerContracts.test.ts and docs/agents/ui-ux-standards.md):\n${found.join("\n")}`,
     );
   });
 });

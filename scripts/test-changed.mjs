@@ -36,7 +36,58 @@ const TEST_FILE_PATTERN = /\.(test|spec)\.(c|m)?(t|j)sx?$/;
 const GENERIC_BASENAMES = new Set(["index", "page", "layout", "route", "types", "utils", "helpers"]);
 
 /**
- * Files whose effect is read at runtime rather than imported: stylesheets, snapshots,
+ * Contract tests that guard a directory's editorial, layout, or runtime invariants
+ * without necessarily importing every file under it. Only tests that exist in the
+ * checkout are attached, so temp-repo fixtures stay isolated.
+ */
+const SURFACE_CONTRACT_TESTS = [
+  {
+    match: /^app\/components\/home\//,
+    tests: [
+      "tests/readerVocabulary.test.tsx",
+      "tests/readerClauseShapes.test.tsx",
+      "tests/sizeAgnosticGuidance.test.ts",
+      "tests/agentHygiene.test.ts",
+    ],
+  },
+  {
+    match: /^app\/operate\//,
+    tests: [
+      "tests/readerVocabulary.test.tsx",
+      "tests/sizeAgnosticGuidance.test.ts",
+      "tests/agentHygiene.test.ts",
+    ],
+  },
+  {
+    match: /^app\/(?:page\.tsx|globals\.css|styles\/)/,
+    tests: [
+      "tests/unlayeredClassUtilities.test.ts",
+      "tests/cssLayerContracts.test.ts",
+      "tests/agentHygiene.test.ts",
+    ],
+  },
+  {
+    match: /^app\/.*\/(?:page|route)\.tsx?$/,
+    tests: ["tests/agentHygiene.test.ts"],
+  },
+];
+
+export function contractTestsForChangedFiles({ repoRoot, changedFiles } = {}) {
+  const attached = new Set();
+  for (const file of changedFiles ?? []) {
+    const posix = toPosix(file).replace(/^\.\//, "");
+    for (const rule of SURFACE_CONTRACT_TESTS) {
+      if (!rule.match.test(posix)) continue;
+      for (const test of rule.tests) {
+        if (existsSync(path.join(repoRoot, test))) attached.add(test);
+      }
+    }
+  }
+  return [...attached].sort(byCodeUnit);
+}
+
+/**
+ * Files whose effect is read at runtime rather than imported: snapshots,
  * content and public assets. The import graph cannot see them, so a change here runs the
  * whole suite instead of reporting "no owning tests".
  */
@@ -288,12 +339,18 @@ export function planTestRun({ repoRoot, base = "HEAD", changedFiles, depth = 0 }
   }
 
   const graph = buildImportGraph({ repoRoot });
-  const tests = testsForChangedFiles({ repoRoot, changedFiles: changed, graph, depth });
+  const importedTests = testsForChangedFiles({ repoRoot, changedFiles: changed, graph, depth });
+  const contractTests = contractTestsForChangedFiles({ repoRoot, changedFiles: changed });
+  const tests = [...new Set([...importedTests, ...contractTests])].sort(byCodeUnit);
   return {
     changed,
     tests,
+    contractTests,
     full: false,
-    reason: tests.length > 0 ? `${tests.length} test file(s) own the change` : "no test imports these files",
+    reason:
+      tests.length > 0
+        ? `${tests.length} test file(s) own the change${contractTests.length > 0 ? ` (including ${contractTests.length} contract test(s))` : ""}`
+        : "no test imports these files",
   };
 }
 

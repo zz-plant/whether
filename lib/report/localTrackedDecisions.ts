@@ -119,16 +119,37 @@ export const evaluateTrackedDecisions = (
     })
     .sort((left, right) => VERDICT_RANK[left.verdict] - VERDICT_RANK[right.verdict]);
 
+/**
+ * Summarizes evaluated tracked decisions using the canonical verdict vocabulary
+ * (`RECONSIDER`, `WATCH`, `No change`), avoiding invented synonyms like "needs attention".
+ */
+export const summarizeTrackedDecisions = (
+  evaluated: readonly EvaluatedTrackedDecision[],
+): string => {
+  const reconsiderCount = evaluated.filter((item) => item.verdict === "RECONSIDER").length;
+  const watchCount = evaluated.filter((item) => item.verdict === "WATCH").length;
+
+  if (reconsiderCount > 0 && watchCount > 0) {
+    return `${reconsiderCount} to reconsider, ${watchCount} to watch`;
+  }
+  if (reconsiderCount > 0) {
+    return `${reconsiderCount} ${reconsiderCount === 1 ? "decision" : "decisions"} to reconsider`;
+  }
+  if (watchCount > 0) {
+    return `${watchCount} ${watchCount === 1 ? "decision" : "decisions"} to watch`;
+  }
+  return evaluated.length === 1
+    ? "1 tracked decision — no change"
+    : `All ${evaluated.length} tracked decisions — no change`;
+};
+
 export const formatTrackedDecisionsMarkdown = (
   evaluated: readonly EvaluatedTrackedDecision[],
   recordDateLabel: string,
 ): string => {
   const needsAttention = evaluated.filter((item) => item.verdict !== "STAND");
   const standing = evaluated.filter((item) => item.verdict === "STAND");
-  const header =
-    needsAttention.length > 0
-      ? `Whether decision check (${recordDateLabel}) — ${needsAttention.length} ${needsAttention.length === 1 ? "decision needs" : "decisions need"} attention`
-      : `Whether decision check (${recordDateLabel}) — all ${evaluated.length} tracked ${evaluated.length === 1 ? "decision stands" : "decisions stand"}`;
+  const header = `Whether decision check (${recordDateLabel}) — ${summarizeTrackedDecisions(evaluated)}`;
 
   const lines: string[] = [header, ""];
 

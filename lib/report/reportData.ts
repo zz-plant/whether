@@ -2,6 +2,9 @@
  * Shared loader for Whether Weekly Brief pages.
  * Centralizes Treasury data fetching and formatting for multi-page layouts.
  *
+ * DO NOT remove or raise the 10s read deadline (`withDeadline`) or move ingest onto the read path.
+ * ALWAYS prime monthly regime history via `primeMonthlyRegimeHistoryForRead` so sync readers stay sync.
+ *
  * Loop stage owner: signals.
  *
  * Responsibilities:

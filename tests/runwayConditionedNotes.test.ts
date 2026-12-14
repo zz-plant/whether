@@ -4,6 +4,7 @@ import { RUNWAY_BAND_OPTIONS } from "../lib/report/operatorRunway";
 import {
   buildCommitmentImpact, buildRunwayConditionedNotes, describeProfileRunway, resolveRunwayForNotes } from "../lib/report/runwayConditionedNotes";
 import { netMonthlyBurnUsd, resolveProfileRunway, resolveProfileRunwayMonths } from "../lib/operatorProfile";
+import { formatMonthAfter } from "../lib/timeMachine/monthFormatting";
 
 describe("runway-conditioned notes", () => {
   it("renders nothing when no runway is given", () => {
@@ -295,6 +296,33 @@ describe("buildCommitmentImpact", () => {
       describeProfileRunway({ basis: "cash", months: 500, cashUsd: 5_000_000, netBurnUsd: 10_000 }, new Date(2026, 9, 1, 12)),
       "Net burn is $10k a month (spend less revenue), so $5M lasts more than 10 years.",
     );
+  });
+
+  it("names the month the cash runs out when the caller passes today", () => {
+    /* Founders plan a raise by calendar quarter, so the impact carries the month
+       as well as the months: 18 months of runway at $100k of net burn, a $20k
+       commitment, 15 months after. */
+    const now = new Date(2026, 11, 13, 12);
+    const impact = buildCommitmentImpact({
+      regime: "SCARCITY", area: "hiring", runwayMonths: 18, netMonthlyBurnUsd: 100_000, newMonthlyCostUsd: 20_000, now,
+    });
+    assert.equal(impact?.runwayAfter, 15);
+    assert.deepEqual(impact?.cashOut, {
+      before: formatMonthAfter(now, 18),
+      after: formatMonthAfter(now, 15),
+    });
+    // The sentence still counts months; the date is its own field, so the two do not repeat.
+    assert.doesNotMatch(impact?.summary ?? "", /instead of/);
+
+    // Without today there is no date to name, and past a decade a month is not a useful unit.
+    const undated = buildCommitmentImpact({
+      regime: "SCARCITY", area: "hiring", runwayMonths: 18, netMonthlyBurnUsd: 100_000, newMonthlyCostUsd: 20_000,
+    });
+    assert.equal(undated?.cashOut, null);
+    const long = buildCommitmentImpact({
+      regime: "EXPANSION", area: "burn-discipline", runwayMonths: 200, netMonthlyBurnUsd: 10_000, newMonthlyCostUsd: 1_000, now,
+    });
+    assert.equal(long?.cashOut, null);
   });
 
   it("returns nothing rather than a guess when a figure is missing or not positive", () => {
