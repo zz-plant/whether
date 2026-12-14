@@ -85,6 +85,9 @@ export function CommitmentTest({
 
   const runway = useMemo(() => resolveProfileRunway(profile), [profile]);
   const netBurn = useMemo(() => netMonthlyBurnUsd(profile), [profile]);
+  /* Today, read once: the cash-out month is the same date in the runway line and
+     the impact, and it is a browser-only figure either way (the profile is local). */
+  const now = useMemo(() => new Date(), []);
   const impact = useMemo(
     () =>
       buildCommitmentImpact({
@@ -96,13 +99,16 @@ export function CommitmentTest({
         newMonthlyCostUsd: cost,
         selfFunded: stage === "bootstrapped",
         debtLimitsRunway: Boolean(runway?.debtLimitsRunway),
+        now,
       }),
-    [regime, area, runway, netBurn, profile, cost, stage],
+    [regime, area, runway, netBurn, profile, cost, stage, now],
   );
 
   const handleTrackDecision = () => {
     if (!trackingContext) return;
-    const label = decisionTitle.trim() || `${decisionAreaLabel(area)} commitment (${costDraft || "custom"})`;
+    const label =
+      decisionTitle.trim() ||
+      (costDraft.trim() ? `${decisionAreaLabel(area)} (${costDraft.trim()}/mo)` : `${decisionAreaLabel(area)} decision`);
     const floorMonths =
       typeof impact?.runwayAfter === "number"
         ? Math.max(6, Math.floor(impact.runwayAfter))
@@ -222,7 +228,7 @@ export function CommitmentTest({
           today's date cannot disagree with a server-rendered one. */}
       {runway ? (
         <p data-testid="commitment-runway" className="text-fluid-sm text-slate-300">
-          {describeProfileRunway(runway, new Date())}
+          {describeProfileRunway(runway, now)}
         </p>
       ) : null}
       {impact ? (
@@ -279,13 +285,23 @@ export function CommitmentTest({
               </div>
             </div>
           ) : null}
+          {/* The month the cash runs out, because that is the date a founder plans a
+              raise around; the months are the arithmetic (2026-12-13). It sits outside
+              the bar so a company whose revenue covers spending still gets the date. */}
+          {impact.cashOut ? (
+            <p data-testid="commitment-cash-out" className="text-fluid-nano text-slate-400">
+              Cash lasts to{" "}
+              <span className="font-semibold text-slate-200">{impact.cashOut.after}</span>
+              {impact.cashOut.before ? <> instead of {impact.cashOut.before}</> : null}
+            </p>
+          ) : null}
           <p className={impact.bandChange ? "text-amber-200" : "text-slate-200"}>{impact.summary}</p>
           {impact.noteAfter ? <p className="text-slate-300">{impact.noteAfter}</p> : null}
           {trackingContext ? (
             <div className="flex flex-wrap items-end gap-2 pt-1">
               <div className="min-w-[12rem] flex-1">
                 <label htmlFor={titleId} className="block text-fluid-nano text-slate-400">
-                  Name this decision to track staleness in this browser
+                  Name this decision to watch it in this browser
                 </label>
                 <input
                   id={titleId}

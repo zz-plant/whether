@@ -242,6 +242,13 @@ type CommitmentImpact = {
   bandChange: { from: string; to: string } | null;
   /** One sentence: what the commitment does to runway, in the reader's own figures. */
   summary: string;
+  /**
+   * The month the cash runs out, before and after, when the caller passed a date
+   * (2026-12-13). Founders plan fundraising by calendar quarter — "start raising
+   * before November" — and "18.2 months to 15.1" is not a date they can put in a
+   * board pack. Null past a decade, where a month is not a useful unit.
+   */
+  cashOut: { before: string | null; after: string } | null;
   /** The note this week's guidance carries for the area at the runway after, if the band has one. */
   noteAfter: string | null;
 };
@@ -278,6 +285,7 @@ export const buildCommitmentImpact = ({
   newMonthlyCostUsd,
   selfFunded,
   debtLimitsRunway,
+  now,
 }: {
   regime: RegimeKey;
   area: DecisionArea;
@@ -288,9 +296,16 @@ export const buildCommitmentImpact = ({
   newMonthlyCostUsd?: number;
   selfFunded?: boolean;
   debtLimitsRunway?: boolean;
+  /** Today, for the cash-out month. Omitted, the summary counts months and names no date. */
+  now?: Date;
 }): CommitmentImpact | null => {
   if (!valid(newMonthlyCostUsd)) return null;
   const cost = formatCommitmentUsd(newMonthlyCostUsd);
+
+  /* A month past a decade is not a date a founder plans around, so it is left out
+     rather than printed as a year nobody will reach. */
+  const cashOutFor = (months: number | null): string | null =>
+    now && months !== null && months <= DECADE_MONTHS ? formatMonthAfter(now, months) : null;
 
   if (typeof netMonthlyBurnUsd === "number" && Number.isFinite(netMonthlyBurnUsd) && netMonthlyBurnUsd <= 0 && valid(cashUsd)) {
     const netBurnAfter = netMonthlyBurnUsd + newMonthlyCostUsd;
@@ -301,6 +316,7 @@ export const buildCommitmentImpact = ({
         runwayBefore: null,
         runwayAfter: null,
         bandChange: null,
+        cashOut: null,
         summary: surplus >= 1
           ? `Revenue still covers spending at ${cost} more a month: cash keeps growing, by about ${formatCommitmentUsd(surplus)} a month.`
           : `Revenue still covers spending at ${cost} more a month, with nothing left over: cash holds level.`,
@@ -312,6 +328,7 @@ export const buildCommitmentImpact = ({
       runwayBefore: null,
       runwayAfter,
       bandChange: null,
+      cashOut: cashOutFor(runwayAfter) ? { before: null, after: cashOutFor(runwayAfter) as string } : null,
       summary:
         `Revenue covers spending today. At ${cost} more a month you would burn ${formatCommitmentUsd(netBurnAfter)} a month, ` +
         `and ${formatCommitmentUsd(cashUsd)} of cash lasts ${runwayAfter > DECADE_MONTHS ? BEYOND_A_DECADE : `about ${runwayAfter} months`}.`,
@@ -338,6 +355,10 @@ export const buildCommitmentImpact = ({
     : runwayBefore > DECADE_MONTHS
       ? `runway goes from ${BEYOND_A_DECADE} to ${runwayAfter} months`
       : `runway goes from ${runwayBefore} to ${runwayAfter} months (${monthsSpent} ${monthsSpent === 1 ? "month" : "months"} spent)`;
+  const cashOut = cashOutFor(runwayAfter)
+    ? { before: cashOutFor(runwayBefore), after: cashOutFor(runwayAfter) as string }
+    : null;
+
   const summary =
     `At ${cost} more a month, ${movement}` +
     (bandChange ? `, and you move from ${bandChange.from} into ${bandChange.to}.` : ".");
@@ -353,7 +374,7 @@ export const buildCommitmentImpact = ({
     })
       .find((note) => note.area === area)?.note ?? null;
 
-  return { runwayBefore, runwayAfter, bandChange, summary, noteAfter };
+  return { runwayBefore, runwayAfter, bandChange, cashOut, summary, noteAfter };
 };
 
 /**
