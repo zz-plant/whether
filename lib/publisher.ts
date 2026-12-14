@@ -17,7 +17,11 @@ export const publisherAuthor = {
   bio:
     "Kanav Jain writes and maintains Whether's weekly operating brief, and owns the model that turns public U.S. market data into the weekly guidance.",
   /** The author's own site, linked from the footer; `sameAs` on the Person node. */
-  sameAs: ["https://kanav.net"],
+  sameAs: [
+    "https://kanav.net",
+    "https://orcid.org/0009-0009-5202-0920",
+    "https://github.com/zz-plant",
+  ],
 } as const;
 
 /**
@@ -47,6 +51,7 @@ const publisherContactUrl = () => buildCanonicalUrl(publisherContactPath);
 /** schema.org Person for article bylines. */
 export const buildAuthorSchema = () => ({
   "@type": "Person",
+  "@id": "https://kanav.net/#person",
   name: publisherAuthor.name,
   jobTitle: publisherAuthor.role,
   url: publisherProfileUrl(),

@@ -5,6 +5,8 @@ type: software
 authors:
   - family-names: Jain
     given-names: Kanav
+    orcid: "https://orcid.org/0009-0009-5202-0920"
+    website: "https://kanav.net"
 license: MIT
 url: "https://whether.work"
 repository-code: "https://github.com/zz-plant/whether"
