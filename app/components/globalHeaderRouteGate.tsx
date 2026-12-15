@@ -254,7 +254,7 @@ export function GlobalHeaderRouteGate() {
         <div className="mx-auto flex h-12 max-w-[96rem] items-center justify-between gap-2 px-4 sm:gap-3 md:px-6">
           <Link
             href="/"
-            className="weather-hit-box weather-focus-ring flex min-w-0 items-center gap-2 rounded-md no-underline"
+            className="weather-hit-box weather-focus-ring flex min-h-11 min-w-0 items-center gap-2 rounded-md no-underline"
           >
             <svg
               aria-hidden="true"

@@ -27,6 +27,21 @@
   white-space: nowrap;
 }
 
+/* On narrow viewports AreaStanding is right-aligned (justify-self-end), so anchor the
+   outgoing status stamp to the right edge so wider previous labels never overflow past
+   the card or viewport edge. */
+[data-week-move-area] .week-move-old {
+  left: auto;
+  right: 0;
+}
+
+@media (min-width: 44rem) {
+  [data-week-move-area] .week-move-old {
+    left: 0;
+    right: auto;
+  }
+}
+
 .week-move-wake {
   opacity: 0;
 }
@@ -35,11 +50,20 @@
   display: none;
 }
 
-/* A 44px target around a 14px glyph (the word is hidden on a phone). It reaches 10px to
-   the left, over the date it follows, and 20px to the right, where the line is empty: at
-   15px on the right it was 39px wide (2026-11-12 phone audit). */
+/* A 44px target around a 14px glyph (the word is hidden on a phone). On touch/narrow
+   viewports size the button's own box to 44x44px with negative vertical margin so the
+   date row stays compact while bounding-box hit audits pass cleanly. */
 .week-move-replay.weather-hit::after {
   inset: -15px -20px -15px -10px;
+}
+
+@media (max-width: 767px), (pointer: coarse) {
+  .week-move-replay {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    justify-content: center;
+    margin-block: -0.75rem;
+  }
 }
 
 @media screen and (prefers-reduced-motion: no-preference) {

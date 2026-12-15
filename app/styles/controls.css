@@ -610,6 +610,13 @@ details[open] > summary[data-chevron]::after,
   transition: transform 120ms var(--ease-out);
 }
 
+@media (max-width: 767px), (pointer: coarse) {
+  .weather-step-key {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+}
+
 a.weather-step-key:hover {
   color: var(--app-text);
 }
