@@ -36,6 +36,12 @@ export const answerPageSchema = z.object({
   updatedAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
   /** Common ways this decision goes wrong, in the reader's words. */
   watchouts: z.array(z.string().min(1)).min(2).max(5).optional(),
+  /**
+   * The part of the week's reading this page prints under its answer, and `get_answer` returns
+   * as `reading` (lib/answers/answerReading.ts). Unset on most pages: their rules table is the
+   * reading.
+   */
+  liveSection: z.enum(["conditions-run", "rates", "seed", "series-a"]).optional(),
   /** Page-specific questions and answers, distinct from the weekly payload. */
   faq: z
     .array(z.object({ question: z.string().min(1), answer: z.string().min(1) }))

@@ -144,6 +144,18 @@ are optional in `lib/answerContentSource.ts` and render on the page and in its `
 They exist so a page is not a template body with a swapped title: a new page should add at least
 two watchouts and one page-specific question that a sibling page would not answer the same way.
 
+A page's own reading (2026-12-15): `liveSection` names one block of the week's data that the page
+prints under its answer and `get_answer` returns as `reading` (`lib/answers/answerReading.ts`):
+`conditions-run` (how long earlier stretches of the current conditions lasted and what followed,
+from the month-end record), `rates` (the short rate, the 2-year and 10-year yields and the scores
+they feed), and `seed` / `series-a` (the stage's guidance from the Weekly Brief's stage switch and
+the runway planner's band for that stage). Four pages use it, each a different block, so a
+question the funding-climate or raise page answered in passing has its own page with its own
+data. A question with no new data behind it goes into a sibling's `askedAs` instead: "how many
+months of runway do startups need" joined the runway page, and year-tagged questions ("startup
+hiring outlook 2027") got no page, since a dated title goes stale and every title already
+carries its "(updated Mon YYYY)" marker.
+
 ## Distinctness audit: count distinct bodies before generating URLs
 
 Before generating one page per record from any dataset, group the candidate page

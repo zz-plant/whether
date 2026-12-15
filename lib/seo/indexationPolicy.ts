@@ -42,6 +42,10 @@ export const indexableAnswerSlugs = [
   "should-startups-change-compensation-now",
   "should-startups-expand-internationally-now",
   "should-startups-consolidate-vendors-now",
+  "when-will-the-startup-funding-market-recover",
+  "what-do-interest-rates-mean-for-startups",
+  "is-now-a-good-time-to-start-a-company",
+  "should-we-raise-a-series-a-now",
 ] as const;
 
 const indexableAnswerSlugSet = new Set<string>(indexableAnswerSlugs);
