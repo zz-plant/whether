@@ -172,10 +172,10 @@
   max-width: 100%;
   border: 1px solid color-mix(in oklab, var(--line-crossed) 28%, transparent);
   border-top-color: color-mix(in oklab, var(--line-crossed) 58%, transparent);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-sm);
   padding: 0.6rem 0.95rem;
   background: color-mix(in oklab, var(--line-crossed-bg) 72%, var(--bg-panel));
-  box-shadow: var(--elev-control);
+  box-shadow: none;
 }
 .weather-hero-sky .weather-line-band-call ::selection {
   background: var(--line-crossed);
@@ -329,13 +329,12 @@ main#main-content > article > section.weather-panel + footer.weather-panel {
   --border-strong: var(--page-border-strong);
   --focus-halo: var(--page-focus-halo);
   color: var(--app-text);
-  background: color-mix(in srgb, var(--bg-panel) 88%, transparent);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-2xl);
-  box-shadow: var(--elev-card);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  padding: 1rem 1.125rem;
+  background: var(--bg-panel);
+  border: 0;
+  border-top: 1px solid var(--page-border-subtle);
+  border-radius: 0;
+  box-shadow: none;
+  padding: 1rem 1.35rem;
 }
 
 .weather-hero-sky .weather-hero-sky-panel ::selection {
@@ -343,17 +342,19 @@ main#main-content > article > section.weather-panel + footer.weather-panel {
   color: var(--bg-panel);
 }
 
-/* Match surfaces.css level-3 de-escalation specificity (0,4,0) so the paper panel keeps
-   its crisp sheet fill and lift inside .weather-hero-card + .weather-hero-sky. */
+/* Match surfaces.css level-3 de-escalation specificity (0,4,0) so the paper band stays
+   flush and unboxed inside .weather-hero-card + .weather-hero-sky (never a nested card). */
 .weather-hero-card .weather-hero-sky .weather-hero-sky-panel[data-hero-phone-figure] {
-  background: color-mix(in oklab, var(--bg-panel) 96%, transparent);
-  border-color: var(--page-border-subtle);
-  box-shadow: var(--elev-card);
+  background: var(--bg-panel);
+  border: 0;
+  border-top: 1px solid var(--page-border-subtle);
+  border-radius: 0;
+  box-shadow: none;
 }
 
 @media (max-width: 767px) {
   .weather-hero-sky .weather-hero-sky-panel {
-    margin-top: 0.5rem;
-    padding: 0.875rem 1rem;
+    margin: 0.75rem -1.35rem -1.5rem;
+    padding: 0.95rem 1.35rem 1.1rem;
   }
 }

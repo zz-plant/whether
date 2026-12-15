@@ -115,6 +115,7 @@ export function SpellLengthPlot({ plot }: { plot: SpellLengthPlotModel }) {
                     const tabIndex = rowIndex === 0 && index === 0 ? 0 : -1;
                     /* The record is a month-end a month, so a stretch of n months ends n - 1 after it starts. */
                     const from = toMonthKey(stretch.start.year, stretch.start.month);
+                    const nearRightEdge = plot.axisMax > 0 && stretch.months / plot.axisMax >= 0.82;
                     return (
                       <a
                         key={`${stretch.start.year}-${stretch.start.month}`}
@@ -138,11 +139,15 @@ export function SpellLengthPlot({ plot }: { plot: SpellLengthPlotModel }) {
                         />
                         {/* Each mark names its first year beside it (2026-12-08): the marks
                             are links to that month, and a dot with a name only for a screen
-                            reader gave a sighted reader no reason to press it. */}
+                            reader gave a sighted reader no reason to press it. Marks near the
+                            right edge place their year to the left so it never overflows the
+                            viewport on narrow phones. */}
                         <span
                           aria-hidden="true"
                           data-spell-plot-year
-                          className="pointer-events-none absolute left-full top-1/2 -translate-y-1/2 whitespace-nowrap text-fluid-nano leading-none tabular-nums text-slate-400 underline decoration-dotted underline-offset-2 group-hover:text-[var(--app-text)]"
+                          className={`pointer-events-none absolute top-1/2 -translate-y-1/2 whitespace-nowrap text-fluid-nano leading-none tabular-nums text-slate-400 underline decoration-dotted underline-offset-2 group-hover:text-[var(--app-text)] ${
+                            nearRightEdge ? "right-full pr-1" : "left-full pl-0.5"
+                          }`}
                         >
                           {stretch.start.year}
                         </span>
