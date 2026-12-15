@@ -44,6 +44,8 @@ import { JsonLdScript } from "../components/jsonLdScript";
 import { ContentPageShell } from "../components/ui/contentPageShell";
 import { isSavedCopy } from "../../lib/report/provenanceStatus";
 import { buildAnswerObject } from "../../lib/answers/answerObject";
+import { buildAnswerReading } from "../../lib/answers/answerReading";
+import { getTimeMachineRegimeSeries } from "../../lib/timeMachine/timeMachineCache";
 
 export async function DecisionAnswerPageContent({
   slug,
@@ -59,6 +61,14 @@ export async function DecisionAnswerPageContent({
   const { assessment, recordDateLabel, reportDynamics, fetchedAtLabel } = reportData;
   const { homeBriefModel, displayRegime, callCitation } = snapshot;
   const mappedRules = homeBriefModel.decisionRules.filter((rule) => page.mappedDecisionAreas.includes(rule.area));
+  /* The page's own block from the week's data, where it names one (`liveSection`). */
+  const reading = buildAnswerReading({
+    kind: page.liveSection,
+    assessment,
+    recordDateLabel,
+    series: page.liveSection === "conditions-run" ? getTimeMachineRegimeSeries(Number.MAX_SAFE_INTEGER) : [],
+    startupVariantPolicy: homeBriefModel.startupVariantPolicy,
+  });
   /* One answer object: the page renders it and `get_answer` returns it. */
   const answer = buildAnswerObject({
     page,
@@ -66,6 +76,7 @@ export async function DecisionAnswerPageContent({
     regime: assessment.regime,
     scores: assessment.scores,
     mappedRules,
+    reading,
   });
   const ruleStanding = buildHomeAreaRows({
     decisionRules: mappedRules,
@@ -129,6 +140,7 @@ export async function DecisionAnswerPageContent({
     page.title,
     `Short answer: ${leadAnswer}`,
     `For: ${page.audience}`,
+    ...(answer.reading ? [`${answer.reading.heading}: ${answer.reading.lines.join(" ")}`] : []),
     `What to check at your company: ${answer.companyInputs.join(" ")}`,
     `Decision note to complete: ${answer.decisionNote}`,
     `Market guidance as of ${recordDateLabel}`,
@@ -277,6 +289,17 @@ export async function DecisionAnswerPageContent({
             className="weather-button-primary inline-flex min-h-[44px] items-center justify-center px-4 py-2 text-xs font-semibold"
           />
         </div>
+
+        {/* The page's own reading (2026-12-15): how long these conditions lasted before, where
+            rates stand, or the stage's guidance. Under the answer it backs, above the other
+            answers, and in the first HTML like the rest of the page. */}
+        {answer.reading ? (
+          <SecondaryPageSection title={answer.reading.heading}>
+            <ul data-answer-reading={answer.reading.kind} className="list-disc space-y-2 pl-5 text-sm text-slate-200">
+              {answer.reading.lines.map((line) => <li key={line}>{line}</li>)}
+            </ul>
+          </SecondaryPageSection>
+        ) : null}
 
         {/* The other answers, as cards, straight under the answer (2026-12-08). They closed
             the page as a row of pills under the FAQ, so a reader from search who had what they

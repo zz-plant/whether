@@ -3,6 +3,7 @@ import type { BoundedDecisionRule, DecisionArea } from "../report/boundedDecisio
 import { getRegimePublicLabel } from "../regimePresentation";
 import { buildCanonicalUrl } from "../seo";
 import { resolveAnswerUpdatedAt } from "./contentLedger";
+import type { AnswerReading } from "./answerReading";
 import { buildAnswerLead } from "./thisWeeksAnswer";
 
 /**
@@ -48,6 +49,8 @@ type AnswerObject = {
     pauseIf: string;
     resumeWhen: string;
   }>;
+  /** The part of the week's reading the page prints under its answer, where it has one (`liveSection`). */
+  reading?: AnswerReading;
   /** A citeable line for the agent surface; the page keeps its own citation. */
   citation: string;
   attributionSnippet: string;
@@ -59,12 +62,15 @@ export const buildAnswerObject = ({
   regime,
   scores,
   mappedRules,
+  reading,
 }: {
   page: DecisionPageDefinition;
   recordDateLabel: string;
   regime: string;
   scores: { tightness: number; riskAppetite: number };
   mappedRules: BoundedDecisionRule[];
+  /** Built by `buildAnswerReading` from the week's data; the object only carries it, so the page and the tool print the same block. */
+  reading?: AnswerReading | null;
 }): AnswerObject => {
   const permalink = buildCanonicalUrl(`/answers/${page.slug}`);
   const { leadArea, leadAnswer } = buildAnswerLead({ page, mappedRules, scores });
@@ -95,6 +101,7 @@ export const buildAnswerObject = ({
       pauseIf: rule.pauseTrigger,
       resumeWhen: rule.resumeTrigger,
     })),
+    ...(reading ? { reading: { ...reading, lines: [...reading.lines] } } : {}),
     citation: `Whether Weekly Brief (Week of ${recordDateLabel}): "${page.title}" — ${permalink}`,
     /* Quotes what the page says first, so a quote opens on the page's line. It is dated, so the
        week's number belongs in it; the meta description is what keeps that number out of caches. */

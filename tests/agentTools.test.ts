@@ -157,7 +157,7 @@ describe("the agent tool registry", () => {
   });
 
   it("says plainly when nothing covers a question, and lists what does", async () => {
-    const refused = await refusal(runAgentTool("get_answer", { question: "should I quit my job to start a company?" }, "http"));
+    const refused = await refusal(runAgentTool("get_answer", { question: "should I quit my job to go back to school?" }, "http"));
     assert.match(refused.message, /tell the user it has no answer for this/);
     assert.match(refused.message, /Available decision topics/);
     assert.doesNotMatch(refused.message, /stress_test_plan/);
@@ -211,9 +211,9 @@ describe("the agent tool registry", () => {
     const asked: Record<string, string> = {
       "Should I hire a second engineer?": "should-startups-hire-engineers-right-now",
       "is now a good time to raise a seed round": "should-startups-raise-capital-now",
-      "should we raise a series A or wait": "should-startups-raise-capital-now",
+      "should we raise a series A or wait": "should-we-raise-a-series-a-now",
       "how is the VC funding market right now": "startup-funding-climate-this-week",
-      "what do interest rates mean for my startup": "startup-funding-climate-this-week",
+      "what do interest rates mean for my startup": "what-do-interest-rates-mean-for-startups",
       "do we need to cut costs": "when-should-startups-cut-burn",
       "should we slow down hiring": "should-we-freeze-or-selectively-hire",
       "should we hire": "should-we-freeze-or-selectively-hire",
@@ -225,19 +225,24 @@ describe("the agent tool registry", () => {
       "freeze-or-selectively": "should-we-freeze-or-selectively-hire",
       "how much cash do we need": "how-much-runway-should-we-have-before-we-raise",
       // Sent to cutting burn until 2026-11-04: "cut" and the "rate" in "burn rate".
-      "do rate cuts help my startup": "startup-funding-climate-this-week",
-      "will rate cuts help us": "startup-funding-climate-this-week",
+      "do rate cuts help my startup": "what-do-interest-rates-mean-for-startups",
+      "will rate cuts help us": "what-do-interest-rates-mean-for-startups",
       "should we spend more on ads": "how-fast-should-we-scale-go-to-market",
       "should we spend more on advertising": "how-fast-should-we-scale-go-to-market",
       "should we increase our ad spend": "how-fast-should-we-scale-go-to-market",
       // What a model passed in a headless run on 2026-11-02, the company's details and all.
       "should I hire two more engineers this quarter with 14 months of runway": "should-startups-hire-engineers-right-now",
+      // The search questions the answer pages added on 2026-12-15 were written for.
+      "when will the VC market recover?": "when-will-the-startup-funding-market-recover",
+      "how many months of runway do startups need": "how-much-runway-should-we-have-before-we-raise",
+      "should I start a company now": "is-now-a-good-time-to-start-a-company",
+      "is it a good time to raise a Series A": "should-we-raise-a-series-a-now",
     };
     for (const [question, slug] of Object.entries(asked)) {
       assert.equal(matchDecisionPage(question)?.slug, slug, question);
     }
     // One incidental word a page's phrasing happens to use is not a match.
-    for (const offTopic of ["pizza recipes", "cryptocurrency", "", "   ", "should I start a company now", "how much should we budget for AI and GPU spend", "should our support agent offer a 20% discount to save this customer"]) {
+    for (const offTopic of ["pizza recipes", "cryptocurrency", "", "   ", "how much should we budget for AI and GPU spend", "should our support agent offer a 20% discount to save this customer"]) {
       assert.equal(matchDecisionPage(offTopic), undefined, JSON.stringify(offTopic));
     }
   });

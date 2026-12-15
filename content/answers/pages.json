@@ -6,13 +6,8 @@
     "askedAs": [
       "how is the VC funding market right now",
       "is venture funding drying up",
-      "what are interest rates doing to startup funding",
-      "what does a Fed rate cut mean for startups",
       "how are macro conditions for startups",
       "tech funding environment and outlook",
-      "do rate cuts help startups",
-      "will interest rate cuts make fundraising easier",
-      "how do rate hikes and rate cuts affect a startup",
       "is the economy good for startups",
       "are VCs investing right now",
       "what is the startup market like right now"
@@ -178,7 +173,6 @@
     "askedAs": [
       "is now a good time to raise money",
       "should we raise a seed round",
-      "should we raise a series A or wait",
       "when should we fundraise",
       "go out to investors and raise a round",
       "should I raise now or wait",
@@ -473,10 +467,13 @@
       "how much cash do we need before fundraising",
       "is 12 months of runway enough",
       "how much cash should we have",
-      "how long will our money last"
+      "how long will our money last",
+      "how many months of runway do startups need",
+      "how much runway does a startup need",
+      "how much runway should a seed startup have"
     ],
     "category": "decision",
-    "shortAnswer": "Size cash to the safe band for the current conditions: 9 to 18 months of runway in Sunny conditions, 15 to 24 in Cloudy, 18 to 30 in Freezing. Open the raise while you are still above the band's floor.",
+    "shortAnswer": "Size cash to the safe band for the current conditions: 9 to 18 months of runway in Sunny conditions, 12 to 20 in Stormy, 15 to 24 in Cloudy, 18 to 30 in Freezing. Open the raise while you are still above the band's floor.",
     "directAnswer": "Enter cash, monthly spend and revenue in the runway planner, and compare the result to the band your current conditions imply. Then set the raise window the planner gives: months 4 through 8 with comfortable coverage, 2 through 5 when coverage is thin, immediately when it is critical.",
     "audience": "Founders, CFOs and board members",
     "applyHeading": "Compare your runway to the band",
@@ -1057,6 +1054,238 @@
       {
         "question": "What if the payments only work when the next round closes on time?",
         "answer": "Treat that as a reason not to sign. Cut burn or raise equity instead, because the payments stay due if the round slips."
+      }
+    ]
+  },
+  {
+    "slug": "when-will-the-startup-funding-market-recover",
+    "keyword": "when will the startup funding market recover",
+    "title": "When will the startup funding market recover?",
+    "askedAs": [
+      "when will the VC market recover",
+      "how long will this funding climate last",
+      "when will venture funding come back",
+      "how long do funding downturns last",
+      "when will it get easier to raise money",
+      "is the funding winter over"
+    ],
+    "category": "climate",
+    "shortAnswer": "No one can date the turn, so plan for this stretch to last as long as the longest earlier one. The record shows how long past stretches of the same conditions lasted and what came after them. It doesn't say when this one ends.",
+    "directAnswer": "Read how long earlier stretches of the current conditions lasted, and check your runway against the longest of them, not the average. Then tie your plan to the reading instead of a date: change it when the scores cross their lines.",
+    "audience": "Founders, CFOs and board members",
+    "applyHeading": "Plan for the length, not the date",
+    "mappedDecisionAreas": [
+      "capital-raising",
+      "burn-discipline"
+    ],
+    "thresholdFocus": "both",
+    "featuredOrder": 20,
+    "liveSection": "conditions-run",
+    "contextHeading": "Why no one can date the recovery",
+    "context": "Funding conditions change when rates, credit and risk appetite move, and those moves have come both slowly and as sudden jumps. The month-end record counts how long each stretch of conditions lasted and which conditions followed it. That count helps size runway. It is not a forecast, and the site doesn't publish one.",
+    "companyInputs": [
+      "Months of runway at your current spend, and at the spend you would cut to.",
+      "The longest earlier stretch of the current conditions, set against that runway.",
+      "What you would change first when conditions change: hiring, the date of a raise or spend."
+    ],
+    "decisionNote": "Runway now: [months]. Longest earlier stretch of these conditions: [months]. If runway is shorter, cut [spend] by [date] or start the raise by [date]. Revisit when conditions change. Owner: [name]. Review: [date].",
+    "supportingLinks": [
+      {
+        "label": "Every month-end reading on the record",
+        "href": "/history"
+      },
+      {
+        "label": "The runway planner: your numbers against the band",
+        "href": "/operate/financial"
+      }
+    ],
+    "watchouts": [
+      "Planning on the average stretch when the longest one is the one that runs out your cash.",
+      "Taking a good week of headlines for the turn. Conditions change only when the scores cross their lines.",
+      "Holding off a raise your runway needs until the market recovers."
+    ],
+    "faq": [
+      {
+        "question": "Is there a forecast for when funding comes back?",
+        "answer": "No. The site counts how long earlier stretches of the same conditions lasted and what followed them, from the month-end record. A count is not a forecast, and the next stretch can be shorter or longer than any before it."
+      },
+      {
+        "question": "What counts as a recovery on this site?",
+        "answer": "Conditions change when funding pressure or risk appetite crosses its line and holds there. The threshold section lists the distance of each score from its line."
+      }
+    ]
+  },
+  {
+    "slug": "what-do-interest-rates-mean-for-startups",
+    "keyword": "interest rates and startups",
+    "title": "What do interest rates mean for startups?",
+    "askedAs": [
+      "how do interest rates affect startups",
+      "why do interest rates matter for startups",
+      "what are interest rates doing to startup funding",
+      "what does a Fed rate cut mean for startups",
+      "do rate cuts help startups",
+      "will interest rate cuts make fundraising easier",
+      "how do rate hikes and rate cuts affect a startup"
+    ],
+    "category": "climate",
+    "shortAnswer": "Higher short-term rates make money cost more, so lenders and investors ask more of each loan and each round. The gap between long and short rates shows how willing investors are to take risk. Neither sets your round's terms; your runway and your investor conversations do.",
+    "directAnswer": "Read the short rate and the yield gap below, then check the parts of your plan they touch: loan or venture-debt terms, the size and timing of a raise, and spend that only pays when money is cheap. One rate cut changes little by itself. Change the plan when the scores cross their lines.",
+    "audience": "Founders, finance leaders and board operators",
+    "applyHeading": "Where rates reach your plan",
+    "mappedDecisionAreas": [
+      "capital-raising",
+      "burn-discipline"
+    ],
+    "thresholdFocus": "both",
+    "featuredOrder": 21,
+    "liveSection": "rates",
+    "contextHeading": "How rates reach a startup",
+    "context": "Startups feel rates in what lenders charge, in the return investors expect from a company, and in how freely customers spend. The site reads the short-term Treasury rate as the cost of money and the gap between the 10-year and 2-year Treasury yields as a read on risk appetite. A Fed rate cut alone doesn't make financing easier for your company, so check loan terms and investor conversations first.",
+    "companyInputs": [
+      "Any debt, venture debt or credit line, with its rate and repayment dates.",
+      "The raise you are planning and the milestone it has to fund.",
+      "Spend that only makes sense when money is cheap, such as long-payback marketing or a second product line."
+    ],
+    "decisionNote": "Short rate: [%]. Our exposure: [loan, raise or spend]. If funding pressure crosses [line], change [commitment] by [date]. Owner: [name]. Review: [date].",
+    "supportingLinks": [
+      {
+        "label": "Federal Reserve: how monetary policy works",
+        "href": "https://www.federalreserve.gov/monetarypolicy/monetary-policy-what-are-its-goals-how-does-it-work.htm"
+      },
+      {
+        "label": "Evidence behind the market reading",
+        "href": "/signals"
+      }
+    ],
+    "watchouts": [
+      "Reading one Fed meeting as a change in your odds of raising.",
+      "Pricing a loan on the rate you hope for instead of the one in the term sheet.",
+      "Expecting lower rates to bring back the round sizes of an earlier year."
+    ],
+    "faq": [
+      {
+        "question": "Do rate cuts make it easier to raise?",
+        "answer": "Not by themselves. A cut lowers the cost of money, but investors also weigh risk appetite and your own numbers. The reading on this page changes only when the scores cross their lines."
+      },
+      {
+        "question": "Which rates does the site read?",
+        "answer": "A short-term Treasury rate as the cost of money, and the 2-year and 10-year Treasury yields for the gap between them. The rates reading near the top names the series and the date it was read."
+      }
+    ]
+  },
+  {
+    "slug": "is-now-a-good-time-to-start-a-company",
+    "keyword": "is now a good time to start a company",
+    "title": "Is now a good time to start a company?",
+    "askedAs": [
+      "should I start a company now",
+      "is it a good time to start a startup",
+      "should I start a startup in this economy",
+      "is this a bad time to found a company",
+      "starting a company in a downturn"
+    ],
+    "category": "decision",
+    "shortAnswer": "Conditions don't decide whether a company is worth starting; they decide how much cash it needs and how fast it can spend. Start when the idea and the team are ready, and raise for a longer runway when conditions are tight. The runway planner's seed band is three months wider than its base band in every condition.",
+    "directAnswer": "Read the seed guidance below for the current conditions, and size the first round to the seed runway band it gives. Keep the first hires to the ones the first milestone needs, and set the date you would raise again before you spend.",
+    "audience": "First-time founders and people about to start a company",
+    "applyHeading": "Starting under the current conditions",
+    "mappedDecisionAreas": [
+      "capital-raising",
+      "hiring",
+      "burn-discipline"
+    ],
+    "thresholdFocus": "both",
+    "featuredOrder": 22,
+    "liveSection": "seed",
+    "contextHeading": "What conditions change for a new company",
+    "context": "A company started in tight conditions often raises less, on stricter terms, and has to show demand sooner. One started in easy conditions can spend faster, and can get used to spending that way. Neither is a reason to start or not. The reading changes the plan: the size of the first round, the runway it buys and how many people you hire before the first milestone.",
+    "companyInputs": [
+      "Months you can go before the first round closes, personally and for the company.",
+      "The first milestone an investor would fund, and the months it takes to reach.",
+      "The first hires that milestone needs, and the ones that can wait."
+    ],
+    "decisionNote": "First round: [amount] for [months] of runway, against the seed band of [min] to [max] months. First milestone: [milestone] by [date]. First hires: [roles]. Owner: [name]. Review: [date].",
+    "supportingLinks": [
+      {
+        "label": "The runway planner: your numbers against the band",
+        "href": "/operate/financial"
+      },
+      {
+        "label": "Should startups raise capital now?",
+        "href": "/answers/should-startups-raise-capital-now"
+      }
+    ],
+    "watchouts": [
+      "Waiting for a better market while the idea and the team are ready.",
+      "Sizing a first round for easy conditions when they are tight.",
+      "Hiring ahead of the first milestone because the round closed."
+    ],
+    "faq": [
+      {
+        "question": "Should I wait for a better market to start?",
+        "answer": "Only if waiting costs you nothing. Conditions have changed many times on the record, and no one can date the next change. A company that is ready can start and plan its cash for the conditions it starts in."
+      },
+      {
+        "question": "How much runway does a new company need?",
+        "answer": "The seed band in the runway planner is three months wider than its base band in every condition. The seed reading near the top gives the band for the current conditions, before your sector and growth rate move it."
+      }
+    ]
+  },
+  {
+    "slug": "should-we-raise-a-series-a-now",
+    "keyword": "series a market",
+    "title": "Should we raise a Series A now?",
+    "askedAs": [
+      "what is the Series A market like right now",
+      "is it a good time to raise a Series A",
+      "should we raise a series A or wait",
+      "how hard is it to raise a Series A",
+      "when should we start our Series A"
+    ],
+    "category": "decision",
+    "shortAnswer": "Raise the Series A when your sales numbers show growth you can repeat and your runway still covers the raise plus a delay. Tight conditions raise the bar on that proof; they don't change what it is.",
+    "directAnswer": "Read the Series A guidance below for the current conditions, then check two things: that the numbers you already track are improving, and that runway stays inside the planner's Series A band through a delayed close. If both hold, start the raise. If one doesn't, fix it first.",
+    "audience": "Founders and CFOs of seed-stage companies",
+    "applyHeading": "When the Series A is ready to raise",
+    "mappedDecisionAreas": [
+      "capital-raising",
+      "burn-discipline"
+    ],
+    "thresholdFocus": "both",
+    "featuredOrder": 23,
+    "liveSection": "series-a",
+    "contextHeading": "What investors check at Series A",
+    "context": "A Series A funds a company that has found something that works and needs money to repeat it. Investors look for growth they can trace to channels that pay back, and they look harder when conditions are tight. A seed company that raises before that proof is usually raising a bridge, which has its own answer.",
+    "companyInputs": [
+      "Revenue growth over the last two quarters, and the channels it came from.",
+      "Payback on the channels you would spend the round on.",
+      "Runway through the raise plus a delayed close, against the Series A band."
+    ],
+    "decisionNote": "Series A start: [date]. Proof: [metric] at [level] for [period]. Runway at start: [months], against a band of [min] to [max]. If [metric] slips, raise a bridge or cut [spend] instead. Owner: [name]. Review: [date].",
+    "supportingLinks": [
+      {
+        "label": "Should startups raise a bridge round now?",
+        "href": "/answers/should-startups-raise-a-bridge-round-now"
+      },
+      {
+        "label": "How much runway should we have before we raise?",
+        "href": "/answers/how-much-runway-should-we-have-before-we-raise"
+      }
+    ],
+    "watchouts": [
+      "Starting the raise on a calendar date instead of on the numbers.",
+      "Counting growth from a channel that has not paid back yet.",
+      "Letting runway fall below the band while the round is out."
+    ],
+    "faq": [
+      {
+        "question": "Is a Series A harder to raise when conditions are tight?",
+        "answer": "Investors ask for more proof when funding pressure is high, and rounds take longer to close. The Series A reading near the top gives the guidance for the current conditions."
+      },
+      {
+        "question": "What if we are not ready for a Series A?",
+        "answer": "Then the choice is a bridge round or a smaller plan. The bridge-round answer covers when a bridge makes sense."
       }
     ]
   }

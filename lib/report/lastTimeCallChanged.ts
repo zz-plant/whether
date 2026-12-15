@@ -644,3 +644,38 @@ export const describePastHolds = ({
   const median = sorted.at(Math.floor((sorted.length - 1) / 2)) ?? 0;
   return `${lead}The ${holds.length} earlier times, it took ${sorted.at(0)} to ${monthEnds(sorted.at(-1) ?? 0)} to thaw; half took ${monthEnds(median)} or fewer.`;
 };
+
+/**
+ * What came after the earlier stretches of these conditions, from the same month-end walk
+ * `describeSpellLengths` reads (2026-12-15): "After the 4 earlier Freezing stretches, conditions
+ * moved to Cloudy 3 times and Stormy once." It answers "when will the market recover?" with
+ * what the record did, never what it will do. The stretch the record ends in is left out when
+ * it has not ended. Null when no earlier stretch of these conditions ended.
+ */
+export const describeWhatFollowed = ({
+  series,
+  currentRegime,
+}: {
+  series: readonly TimeMachineRegimeEntry[];
+  currentRegime: RegimeKey;
+}): string | null => {
+  const spells = spellsOf(series);
+  const next = new Map<RegimeKey, number>();
+  let ended = 0;
+  for (const [index, spell] of spells.entries()) {
+    const after = spells[index + 1];
+    if (spell.regime !== currentRegime || !after) continue;
+    ended += 1;
+    next.set(after.regime, (next.get(after.regime) ?? 0) + 1);
+  }
+  if (ended === 0) return null;
+  const times = (count: number) => (count === 1 ? "once" : count === 2 ? "twice" : `${count} times`);
+  const moves = [...next.entries()]
+    .sort((left, right) => right[1] - left[1] || REGIME_SEVERITY_RANK[left[0]] - REGIME_SEVERITY_RANK[right[0]])
+    .map(([regime, count]) => `${getRegimePublicLabel(regime)} ${times(count)}`);
+  const listed = moves.length === 1 ? moves[0] : `${moves.slice(0, -1).join(", ")} and ${moves.at(-1)}`;
+  const label = getRegimePublicLabel(currentRegime);
+  return ended === 1
+    ? `After the one earlier ${label} stretch that ended, conditions moved to ${getRegimePublicLabel([...next.keys()][0] ?? currentRegime)}.`
+    : `After the ${ended} earlier ${label} stretches that ended, conditions moved to ${listed}.`;
+};

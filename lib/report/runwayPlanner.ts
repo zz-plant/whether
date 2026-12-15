@@ -185,6 +185,19 @@ const buildSafeBand = (input: RunwayPlannerInput) => {
   return { minMonths, maxMonths };
 };
 
+/**
+ * The planner's safe band for a stage, before sector and growth move it: the band an answer
+ * page can print for "how much runway does a seed company need" without asking for numbers.
+ * Same table and the same clamps as `buildSafeBand`, so the page and the planner agree for a
+ * company in a neutral sector growing at a middling rate.
+ */
+export const stageRunwayBand = (regime: RegimeKey, stage: PlannerStage) => {
+  const base = SAFE_RUNWAY_BAND_BY_REGIME[regime];
+  const minMonths = clamp(base.min + STAGE_BAND_DELTA[stage], 6, 36);
+  const maxMonths = clamp(base.max + STAGE_BAND_DELTA[stage], minMonths + 4, 42);
+  return { minMonths, maxMonths };
+};
+
 const projectRunwayTrajectory = (input: RunwayPlannerInput) => {
   const growth = growthToDecimal(input.growthRate);
   const projectedRevenueInSixMonths = input.revenue * Math.pow(1 + growth, 6);

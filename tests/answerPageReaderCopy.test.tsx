@@ -175,6 +175,23 @@ describe("answer page reader copy", () => {
     }
   });
 
+  /* The four pages added for search questions on 2026-12-15 each print one reading of their
+     own; the page and `get_answer` print the same block, in the first HTML. */
+  it("prints each page's own reading, and serves the agent the same lines", async () => {
+    for (const page of answerPages.filter((candidate) => candidate.liveSection)) {
+      const html = await renderAnswer(page.slug);
+      assert.ok(html.includes(`data-answer-reading="${page.liveSection}"`), `${page.slug} lost its reading`);
+      const agent = decisionAnswerOutputSchema.parse(await runAgentTool("get_answer", { question: page.slug }, "http"));
+      assert.ok(agent.reading, `${page.slug}: get_answer lost the reading`);
+      assert.ok(agent.reading.lines.length >= 2, `${page.slug}: the reading has lines`);
+      const visible = html.replace(/&#x27;|&#39;/g, "'").replace(/&amp;/g, "&");
+      assert.ok(visible.includes(agent.reading.heading), `${page.slug}: page and agent share the heading`);
+      for (const line of agent.reading.lines) assert.ok(visible.includes(line), `${page.slug}: page lost reading line ${line}`);
+    }
+    const plain = decisionAnswerOutputSchema.parse(await runAgentTool("get_answer", { question: "should-startups-raise-prices-now" }, "http"));
+    assert.equal(plain.reading, undefined, "a page with no reading gets none");
+  });
+
   it("renders each page's own watchouts and questions, not a template body", async () => {
     for (const page of answerPages) {
       if (!page.watchouts?.length && !page.faq?.length) continue;

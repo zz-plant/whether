@@ -39,6 +39,31 @@
       "slug": "should-startups-take-venture-debt-now",
       "changedAt": "2026-11-04",
       "summary": "Initial page: venture debt, watchouts, page-specific questions."
+    },
+    {
+      "slug": "when-will-the-startup-funding-market-recover",
+      "changedAt": "2026-12-15",
+      "summary": "Initial page: how long earlier stretches of the current conditions lasted and what followed, watchouts, page-specific questions."
+    },
+    {
+      "slug": "what-do-interest-rates-mean-for-startups",
+      "changedAt": "2026-12-15",
+      "summary": "Initial page: the short rate, the 2-year and 10-year yields and the scores they feed, watchouts, page-specific questions."
+    },
+    {
+      "slug": "is-now-a-good-time-to-start-a-company",
+      "changedAt": "2026-12-15",
+      "summary": "Initial page: seed guidance and the seed runway band for the current conditions, watchouts, page-specific questions."
+    },
+    {
+      "slug": "should-we-raise-a-series-a-now",
+      "changedAt": "2026-12-15",
+      "summary": "Initial page: Series A guidance and the Series A runway band for the current conditions, watchouts, page-specific questions."
+    },
+    {
+      "slug": "how-much-runway-should-we-have-before-we-raise",
+      "changedAt": "2026-12-15",
+      "summary": "Stormy band added to the short answer; asked-as phrasings for startups in general."
     }
   ]
 }

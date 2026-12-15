@@ -14,6 +14,7 @@ const ASKS: Record<string, { area: DecisionArea; askedFor: "open" | "on hold" }>
   "should-we-freeze-or-selectively-hire": { area: "hiring", askedFor: "on hold" },
   "should-we-expand-sales-headcount-now": { area: "hiring", askedFor: "open" },
   "should-startups-raise-capital-now": { area: "capital-raising", askedFor: "open" },
+  "should-we-raise-a-series-a-now": { area: "capital-raising", askedFor: "open" },
   "should-startups-slow-roadmap-expansion": { area: "product-tempo", askedFor: "on hold" },
   "should-we-delay-new-product-lines": { area: "expansion-bets", askedFor: "on hold" },
   "should-we-hire-our-first-salesperson-now": { area: "expansion-bets", askedFor: "open" },

@@ -13,7 +13,7 @@ import { EMPTY_OPERATOR_PROFILE } from "../operatorProfile";
 import { getRegimeContext, projectRegimeFromPace } from "../report/regimeContext";
 import { buildUseConstraint } from "../report/useConstraint";
 import { fetchSaaSValuations, SAAS_BASKET } from "../saasMultiples";
-import { getTimeMachineMonthsByYear } from "../timeMachine/timeMachineCache";
+import { getTimeMachineMonthsByYear, getTimeMachineRegimeSeries } from "../timeMachine/timeMachineCache";
 import { buildStandupLine } from "../report/decisionMovement";
 import { assessDecisionStaleness } from "../report/decisionStaleness";
 import { auditSprintDecisions, type SprintDecisionCandidate } from "../report/sprintRetro";
@@ -32,6 +32,7 @@ import {
 } from "../summary/postureArchive";
 import { answerPages, matchDecisionPage } from "../../app/answers/decisionPages";
 import { buildAnswerObject } from "../answers/answerObject";
+import { buildAnswerReading } from "../answers/answerReading";
 import { buildCanonicalUrl } from "../seo";
 import { REGIME_KEYS, SIGNAL_KEYS, businessModelInput, decisionCategoryInput, lifecycleInput, lowerCasedInput, numberInput, regimeInput, signalKeyInput, textInput } from "./inputs";
 import { writeAnalytics } from "../telemetry/analyticsEngine";
@@ -85,6 +86,10 @@ export const decisionAnswerOutputSchema = z.looseObject({
       resumeWhen: z.string(),
     }),
   ),
+  reading: z
+    .object({ heading: z.string(), lines: z.array(z.string()) })
+    .optional()
+    .describe("The part of the week's reading the page prints under its answer, on pages that have one: how long these conditions lasted before, where rates stand, or a stage's guidance."),
   companyInputs: z.array(z.string()),
   decisionNoteTemplate: z.string(),
   citation: z.string(),
@@ -299,7 +304,7 @@ const AGENT_TOOLS = [
     name: "get_answer",
     title: "Get decision answer",
     description:
-      "Answers one startup operating question in the founder's own words, such as 'should I hire now?', 'is it a good time to raise?' or 'how much runway do I need before raising?', with this week's standing, the rules in force and a line to cite. It covers hiring or a hiring freeze, engineers, sales headcount or a first salesperson, layoffs, compensation, raising capital or a bridge round, runway before a raise, cutting burn, vendors, pricing, retention versus acquisition, the roadmap, new product lines, go-to-market pace, international expansion, preparing for a downturn, a board or executive briefing, the funding climate, or risk-on versus risk-off. Pass the question as the user asked it. A refusal says where to go next, often stress_test_plan.",
+      "Answers one startup operating question in the founder's own words, such as 'should I hire now?', 'is it a good time to raise?' or 'how much runway do I need before raising?', with this week's standing, the rules in force and a line to cite. It covers hiring or a hiring freeze, engineers, sales headcount or a first salesperson, layoffs, compensation, raising capital or a bridge round, runway before a raise, cutting burn, vendors, pricing, retention versus acquisition, the roadmap, new product lines, go-to-market pace, international expansion, preparing for a downturn, a board or executive briefing, the funding climate, when the funding market recovers, what interest rates mean for startups, whether now is a good time to start a company, raising a Series A, or risk-on versus risk-off. Pass the question as the user asked it. A refusal says where to go next, often stress_test_plan.",
     input: {
       question: textInput.describe("The question in the user's words, a topic, or an answer slug (e.g. 'should I hire a second engineer', 'cut burn', 'should-we-freeze-or-selectively-hire')."),
     },
@@ -318,6 +323,13 @@ const AGENT_TOOLS = [
       const mappedRules = snapshot.homeBriefModel.decisionRules.filter((rule) =>
         page.mappedDecisionAreas.includes(rule.area),
       );
+      const reading = buildAnswerReading({
+        kind: page.liveSection,
+        assessment: reportData.assessment,
+        recordDateLabel: reportData.recordDateLabel,
+        series: page.liveSection === "conditions-run" ? getTimeMachineRegimeSeries(Number.MAX_SAFE_INTEGER) : [],
+        startupVariantPolicy: snapshot.homeBriefModel.startupVariantPolicy,
+      });
       /* One answer object, the same one the page renders. */
       const answer = buildAnswerObject({
         page,
@@ -325,6 +337,7 @@ const AGENT_TOOLS = [
         regime: reportData.assessment.regime,
         scores: reportData.assessment.scores,
         mappedRules,
+        reading,
       });
 
       return {
@@ -348,6 +361,7 @@ const AGENT_TOOLS = [
           pauseIf: rule.pauseIf,
           resumeWhen: rule.resumeWhen,
         })),
+        ...(answer.reading ? { reading: { heading: answer.reading.heading, lines: answer.reading.lines } } : {}),
         companyInputs: answer.companyInputs,
         decisionNoteTemplate: answer.decisionNote,
         citation: answer.citation,
