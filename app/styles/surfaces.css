@@ -28,12 +28,9 @@
    keeps the ladder readable, so a nested tier does not need its own class. */
 
 .weather-surface {
-  border-radius: var(--radius-2xl);
-  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-default);
   background: var(--bg-surface);
-  /* A sheet lifts off the paper (Observatory × Forecast): a crisp hairline,
-     pure elevated paper tone, and three-layer card depth. Nested, the ladder below
-     takes the depth off. */
   box-shadow: var(--elev-card);
   transition: border-color 250ms ease;
   container-type: inline-size;
@@ -50,8 +47,9 @@
    rgba(10,22,26,0.85) fill with a teal hover glow — the same slab on both
    themes. They are the card tier now. */
 .weather-card {
-  border-radius: var(--radius-xl);
-  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-default);
+  box-shadow: none;
   padding: 0.875rem 1rem;
   transition: border-color 250ms ease;
   background: var(--bg-panel);
@@ -62,7 +60,7 @@
    sheet held a second sheet. An inset is a quiet tint and nothing else: no edge,
    no lift, the small radius. It never encloses a container. */
 .weather-inset {
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-sm);
   background: var(--bg-nested-light);
   padding: 0.75rem 0.875rem;
 }

@@ -121,9 +121,12 @@
 
 .weather-cta-primary {
   border-color: var(--cta-border);
+  border-radius: var(--radius-sm);
   color: var(--cta-ink);
   background: var(--cta-fill);
   box-shadow: var(--cta-shadow);
+  letter-spacing: 0.015em;
+  font-weight: 700;
 }
 
 /* Rule VI: eliminate the 300ms tap delay on discrete interactive controls.
