@@ -35,7 +35,10 @@ const InlineRun = ({ inline }: { inline: SlackInline }) => {
 /* Lines keep their breaks through `whitespace-pre-wrap` on the frame, so a
    blank line in the text is a blank line here, as it is in the channel. */
 const Block = ({ block }: { block: SlackBlock }) => (
-  <div className={block.quote ? "border-l-4 border-[color:var(--border-strong)] pl-3" : undefined}>
+  <div
+    data-chat-quote={block.quote ? "" : undefined}
+    className={block.quote ? "border-l border-[color:var(--border-strong)] bg-[color:var(--bg-nested)]/35 py-0.5 pl-3.5" : undefined}
+  >
     {block.lines.map((line, lineIndex) => (
       <Fragment key={lineIndex}>
         {lineIndex > 0 ? "\n" : null}

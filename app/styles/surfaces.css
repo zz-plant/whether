@@ -84,7 +84,7 @@
 /* The two scores in the block's margin, at the size the brief gives a figure
    (docs/design/rebuild-covenant.md): the number first, its ladder under it. */
 .weather-hero-aside [data-ladder-figure] {
-  font-size: 4.85rem;
+  font-size: 5.75rem;
 }
 
 /* The week control above the guidance is a line of text with its two steps, not a
@@ -335,7 +335,7 @@ button .weather-chip:active,
   .weather-card,
   .weather-panel {
     background: #ffffff !important;
-    border: 1px solid #cfd1d1 !important;
+    border: 1px solid #e5eaf1 !important;
     box-shadow: none !important;
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;

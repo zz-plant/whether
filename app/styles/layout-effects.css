@@ -48,7 +48,7 @@
 
   [class*="bg-slate-950"], [class*="bg-slate-900"], [class*="bg-slate-800"] {
     background: white !important;
-    border-color: #dcdfde !important;
+    border-color: #e5eaf1 !important;
   }
 
   [class*="bg-gradient"], [class*="from-slate"], [class*="to-slate"] {
@@ -67,14 +67,14 @@
   }
 
   [data-page-section] {
-    border-color: #cfd1d1 !important;
+    border-color: #e5eaf1 !important;
     background: white !important;
     margin-bottom: 1rem;
   }
 
   [data-page-section] h2 {
     color: #384145 !important;
-    border-bottom: 1px solid #dcdfde;
+    border-bottom: 1px solid #e5eaf1;
     padding-bottom: 0.25rem;
     margin-bottom: 0.5rem;
   }
@@ -121,6 +121,12 @@ html[data-screenshot="true"] *::after {
   transform-origin: 0 50%;
   transform: scaleX(0);
   opacity: 0;
+  background: linear-gradient(
+    90deg,
+    color-mix(in oklab, var(--regime-accent, var(--app-text)) 78%, var(--app-text)),
+    var(--regime-accent, var(--app-text))
+  );
+  will-change: transform, opacity;
 }
 
 @supports (animation-timeline: scroll()) {
@@ -128,6 +134,13 @@ html[data-screenshot="true"] *::after {
     animation: scroll-progress-grow linear both, scroll-progress-appear linear both;
     animation-timeline: scroll(root), scroll(root);
     animation-range: 0 100%, 0 120px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-scroll-progress] {
+    animation: none;
+    display: none;
   }
 }
 
@@ -151,11 +164,11 @@ html[data-screenshot="true"] *::after {
  * that is where the next tab is cut, and where a thumb starts the swipe.
  */
 [data-row-fade="end"] {
-  mask-image: linear-gradient(to right, #000 calc(100% - 3.5rem), transparent);
+  mask-image: linear-gradient(to right, #0f1419 calc(100% - 3.5rem), transparent);
 }
 [data-row-fade="start"] {
-  mask-image: linear-gradient(to left, #000 calc(100% - 2rem), transparent);
+  mask-image: linear-gradient(to left, #0f1419 calc(100% - 2rem), transparent);
 }
 [data-row-fade="both"] {
-  mask-image: linear-gradient(to right, transparent, #000 2rem, #000 calc(100% - 3.5rem), transparent);
+  mask-image: linear-gradient(to right, transparent, #0f1419 2rem, #0f1419 calc(100% - 3.5rem), transparent);
 }

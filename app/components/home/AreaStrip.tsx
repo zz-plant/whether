@@ -50,7 +50,7 @@ export function AreaStrip({
               <span aria-hidden="true" className="mono col-start-1 row-start-1 text-xs tabular-nums text-[var(--app-text-muted)]">
                 {String(index + 1).padStart(2, "0")}
               </span>
-              <span className="col-start-2 row-start-1 font-[family-name:var(--font-display)] text-[1.1875rem] font-bold leading-none tracking-[-0.015em] text-[var(--app-text)] group-hover:underline group-hover:underline-offset-4">
+              <span className="col-start-2 row-start-1 font-[family-name:var(--font-display)] text-[1.25rem] font-bold leading-none tracking-[-0.015em] text-[var(--app-text)] group-hover:underline group-hover:underline-offset-4">
                 {decisionAreaLabel(cell.area)}
               </span>
               <span className="col-start-3 row-start-1 justify-self-end @[44rem]:col-start-3 @[44rem]:justify-self-start">

@@ -137,7 +137,7 @@ export function AreaStateHistory({ months }: { months: readonly AreaStateMonth[]
                 >
                   <span>{formatMonthShortUtc(month.month)}</span>
                   {yearShown || yearInBlock ? (
-                    <span className={`text-[0.6875rem] text-slate-500 ${yearInBlock ? "@[44rem]:hidden" : ""}`}>{month.year}</span>
+                    <span className={`text-fluid-nano text-slate-500 ${yearInBlock ? "@[44rem]:hidden" : ""}`}>{month.year}</span>
                   ) : null}
                 </time>,
                 ...month.states.map((entry, row) => (

@@ -28,6 +28,7 @@
   --page-border-subtle: var(--border-subtle);
   --page-border-default: var(--border-default);
   --page-border-strong: var(--border-strong);
+  --page-focus-halo: var(--focus-halo);
 }
 
 /* On the sky, text takes the sky's inks: dark on a light sky, the paper on Stormy's.
@@ -56,6 +57,12 @@
   --border-subtle: color-mix(in srgb, var(--regime-sky-ink) 22%, transparent);
   --border-default: color-mix(in srgb, var(--regime-sky-ink) 32%, transparent);
   --border-strong: color-mix(in srgb, var(--regime-sky-ink) 55%, transparent);
+  --focus-halo: 0 0 0 calc(4 * var(--sh)) color-mix(in srgb, var(--regime-sky-ink) 22%, transparent);
+}
+
+.weather-hero-sky ::selection {
+  background: var(--regime-sky-ink);
+  color: var(--regime-sky);
 }
 
 /* Observatory architectural zenith sheen + faint barometric grid lines on the sky,
@@ -163,16 +170,21 @@
 .weather-hero-sky .weather-line-band-call {
   width: fit-content;
   max-width: 100%;
-  border: 1px solid color-mix(in oklab, var(--line-crossed) 30%, transparent);
-  border-inline-start: 3px solid var(--line-crossed);
+  border: 1px solid color-mix(in oklab, var(--line-crossed) 28%, transparent);
+  border-top-color: color-mix(in oklab, var(--line-crossed) 58%, transparent);
   border-radius: var(--radius-lg);
-  padding: 0.55rem 0.9rem;
-  background: color-mix(in oklab, var(--bg-panel) 94%, transparent);
+  padding: 0.6rem 0.95rem;
+  background: color-mix(in oklab, var(--line-crossed-bg) 72%, var(--bg-panel));
   box-shadow: var(--elev-control);
 }
+.weather-hero-sky .weather-line-band-call ::selection {
+  background: var(--line-crossed);
+  color: var(--bg-panel);
+}
 .weather-hero-sky .weather-line-band-call[data-line-state-band="near"] {
+  background: color-mix(in oklab, var(--bg-panel) 94%, transparent);
   border-color: color-mix(in oklab, var(--page-text) 18%, transparent);
-  border-inline-start-color: color-mix(in oklab, var(--page-text) 55%, transparent);
+  border-top-color: color-mix(in oklab, var(--page-text) 42%, transparent);
   color: var(--page-text);
 }
 
@@ -205,7 +217,7 @@
   overflow: clip;
   border-radius: var(--radius-2xl);
   border: 1px solid var(--border-subtle);
-  border-top: 3px solid var(--regime-accent);
+  border-top-color: color-mix(in oklab, var(--regime-accent) 62%, var(--border-subtle));
   background: linear-gradient(180deg, color-mix(in oklab, var(--regime-sky-top) 24%, var(--bg-panel)) 0%, var(--bg-panel) 65%);
   padding: 1.35rem 1.4rem;
   box-shadow: var(--elev-card);
@@ -247,7 +259,7 @@ main#main-content > article > section.weather-panel + footer.weather-panel {
   overflow: clip;
   border-radius: var(--radius-2xl);
   border: 1px solid var(--border-subtle);
-  border-top: 3px solid var(--regime-accent);
+  border-top-color: color-mix(in oklab, var(--regime-accent) 62%, var(--border-subtle));
   background: linear-gradient(180deg, color-mix(in oklab, var(--regime-sky-top) 26%, var(--bg-panel)) 0%, var(--bg-panel) 72%);
   padding: 1.25rem 1.35rem;
   box-shadow: var(--elev-card);
@@ -315,6 +327,7 @@ main#main-content > article > section.weather-panel + footer.weather-panel {
   --border-subtle: var(--page-border-subtle);
   --border-default: var(--page-border-default);
   --border-strong: var(--page-border-strong);
+  --focus-halo: var(--page-focus-halo);
   color: var(--app-text);
   background: color-mix(in srgb, var(--bg-panel) 88%, transparent);
   border: 1px solid var(--border-subtle);
@@ -323,6 +336,11 @@ main#main-content > article > section.weather-panel + footer.weather-panel {
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   padding: 1rem 1.125rem;
+}
+
+.weather-hero-sky .weather-hero-sky-panel ::selection {
+  background: var(--page-text);
+  color: var(--bg-panel);
 }
 
 /* Match surfaces.css level-3 de-escalation specificity (0,4,0) so the paper panel keeps

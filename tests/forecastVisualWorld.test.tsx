@@ -217,7 +217,7 @@ describe("cards and buttons carry a layered depth", () => {
   it("frames the sky exception on a frosted paper ledge and elevates the split telemetry rail", () => {
     assert.match(forecast, /\.weather-hero-sky \.weather-line-band-call \{[^}]*background: color-mix\(/);
     assert.match(forecast, /\.weather-hero-card \.weather-hero-aside > div:first-child \{[^}]*box-shadow: var\(--elev-card\)/);
-    assert.match(forecast, /\.weather-report-banner \{[^}]*border-top: 3px solid var\(--regime-accent\)/);
+    assert.match(forecast, /\.weather-report-banner \{[^}]*border-top-color: color-mix\(in oklab, var\(--regime-accent\)/);
     const html = renderToStaticMarkup(
       <DecisionHero
         weeklyCall="Hold."

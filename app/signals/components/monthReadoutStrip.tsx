@@ -71,7 +71,7 @@ export function MonthReadoutStrip({
               <span aria-hidden="true" className="text-fluid-nano leading-none text-slate-400">
                 {month.shortLabel}
               </span>
-              <span aria-hidden="true" className="min-h-3 text-[0.625rem] leading-none tabular-nums text-slate-500">
+              <span aria-hidden="true" className="min-h-3 text-fluid-nano leading-none tabular-nums text-slate-500">
                 {month.yearLabel}
               </span>
               {/* One readout at a time: the month under the pointer wins over the

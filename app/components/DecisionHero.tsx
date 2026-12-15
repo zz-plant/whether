@@ -197,7 +197,7 @@ const SCORE_TERMS = [
 /* The condition word, in the binding voice and the condition's own ink (typography.css,
    layout-shells.css). It was an expanded-capitals placard until 2026-11-10. */
 const STAMP_CLASS =
-  "type-stamp weather-tag-placard inline-flex items-center gap-2 text-[1.6875rem] leading-none sm:text-[2.125rem]";
+  "type-stamp weather-tag-placard inline-flex items-center gap-2 text-[1.75rem] leading-none sm:text-[2.125rem]";
 
 const withDefinedScores = (facts: string): ReactNode[] =>
   facts.split(/(funding pressure|risk appetite)/i).map((part, index) => {

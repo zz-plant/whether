@@ -98,10 +98,10 @@ export function MobileNavContent({ navigationLinks: propLinks, currentPathname, 
                       href={page.href}
                       aria-current={isActive ? "page" : undefined}
                       onClick={onClose}
-                      className={`weather-focus-ring flex min-h-11 items-center rounded-lg border-l-2 px-2.5 py-1.5 text-fluid-sm no-underline transition-colors ${
+                      className={`weather-focus-ring flex min-h-11 items-center rounded-lg py-1.5 text-fluid-sm no-underline transition-colors ${
                         isActive
-                          ? "border-[var(--app-text)] bg-[var(--bg-nested)] font-semibold text-[var(--app-text)]"
-                          : `border-transparent ${isHub ? "font-semibold" : "font-medium"} text-[var(--app-text-secondary)] hover:bg-[var(--bg-nested)] hover:text-[var(--app-text)]`
+                          ? "bg-[var(--bg-nested)] pl-3.5 pr-2.5 font-semibold text-[var(--app-text)] ring-1 ring-inset ring-[color:var(--border-subtle)]"
+                          : `px-2.5 ${isHub ? "font-semibold" : "font-medium"} text-[var(--app-text-secondary)] hover:bg-[var(--bg-nested)] hover:text-[var(--app-text)]`
                       }`}
                     >
                       <span className="truncate">{page.label}</span>
@@ -126,10 +126,10 @@ export function MobileNavContent({ navigationLinks: propLinks, currentPathname, 
                     href={link.href}
                     aria-current={isActive ? "page" : undefined}
                     onClick={onClose}
-                    className={`weather-focus-ring flex min-h-11 items-center rounded-lg border-l-2 px-2.5 py-1.5 text-fluid-sm no-underline transition-colors ${
+                    className={`weather-focus-ring flex min-h-11 items-center rounded-lg py-1.5 text-fluid-sm no-underline transition-colors ${
                       isActive
-                        ? "border-[var(--app-text)] bg-[var(--bg-nested)] font-semibold text-[var(--app-text)]"
-                        : "border-transparent font-medium text-[var(--app-text-muted)] hover:bg-[var(--bg-nested)] hover:text-[var(--app-text)]"
+                        ? "bg-[var(--bg-nested)] pl-3.5 pr-2.5 font-semibold text-[var(--app-text)] ring-1 ring-inset ring-[color:var(--border-subtle)]"
+                        : "px-2.5 font-medium text-[var(--app-text-muted)] hover:bg-[var(--bg-nested)] hover:text-[var(--app-text)]"
                     }`}
                   >
                     <span className="truncate">{link.label}</span>

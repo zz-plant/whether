@@ -142,7 +142,7 @@ export function SpellLengthPlot({ plot }: { plot: SpellLengthPlotModel }) {
                         <span
                           aria-hidden="true"
                           data-spell-plot-year
-                          className="pointer-events-none absolute left-full top-1/2 -translate-y-1/2 whitespace-nowrap text-[10px] leading-none tabular-nums text-slate-400 underline decoration-dotted underline-offset-2 group-hover:text-[var(--app-text)]"
+                          className="pointer-events-none absolute left-full top-1/2 -translate-y-1/2 whitespace-nowrap text-fluid-nano leading-none tabular-nums text-slate-400 underline decoration-dotted underline-offset-2 group-hover:text-[var(--app-text)]"
                         >
                           {stretch.start.year}
                         </span>

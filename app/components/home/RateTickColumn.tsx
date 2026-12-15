@@ -79,7 +79,7 @@ export function RateTickColumn({
         </g>
       ))}
       {label ? (
-        <text x={titleX} y={titleY} textAnchor="middle" transform={`rotate(-90, ${titleX}, ${titleY})`} className="fill-slate-400 text-[11px]">
+        <text x={titleX} y={titleY} textAnchor="middle" transform={`rotate(-90, ${titleX}, ${titleY})`} className="fill-slate-400" fontSize={TEXT}>
           {`← ${label}`}
         </text>
       ) : null}

@@ -318,7 +318,7 @@ body:has([data-record-plate]) .record-band-plate {
   flex-direction: column;
   gap: 0.125rem;
 }
-.record-band-reading-figure .type-figure { font-size: 1.5rem; }
+.record-band-reading-figure .type-figure { font-size: 1.625rem; }
 .record-band-reading-label {
   font-size: var(--fs-nano);
   line-height: 1;
@@ -326,7 +326,7 @@ body:has([data-record-plate]) .record-band-plate {
 }
 @container (min-width: 46rem) {
   .record-band-reading { gap: 1rem; padding: 0.5rem 0.875rem; }
-  .record-band-reading-figure .type-figure { font-size: 2.25rem; }
+  .record-band-reading-figure .type-figure { font-size: 2.125rem; }
 }
 .record-band-overlay > canvas {
   display: block;

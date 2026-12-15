@@ -695,7 +695,8 @@ export function RegimeRadar({
           <text
             x={PLOT_RIGHT + 3}
             y={Math.min(LINE_LABEL_MAX_Y, Math.max(LINE_LABEL_MIN_Y, boundaryY)) + 3}
-            className="fill-slate-400 text-[11px] tabular-nums"
+            className="fill-slate-400 tabular-nums"
+            fontSize={11}
             data-change-line="tightness"
           >
             {tightnessLine}
@@ -720,7 +721,8 @@ export function RegimeRadar({
           x={boundaryX}
           y={PLOT_Y - 3}
           textAnchor="middle"
-          className="fill-slate-400 text-[11px] tabular-nums"
+          className="fill-slate-400 tabular-nums"
+          fontSize={11}
           data-change-line="riskAppetite"
         >
           {riskAppetiteLine}
@@ -892,7 +894,8 @@ export function RegimeRadar({
           x={PLOT_X + PLOT_SIZE / 2}
           y={PLOT_BOTTOM + 14}
           textAnchor="middle"
-          className="fill-slate-400 text-[11px]"
+          className="fill-slate-400"
+          fontSize={11}
         >
           Risk appetite →
         </text>
@@ -901,7 +904,8 @@ export function RegimeRadar({
           y={PLOT_Y + PLOT_SIZE / 2}
           textAnchor="middle"
           transform={`rotate(-90, ${PLOT_X - 8}, ${PLOT_Y + PLOT_SIZE / 2})`}
-          className="fill-slate-400 text-[11px]"
+          className="fill-slate-400"
+          fontSize={11}
         >
           ← Funding pressure
         </text>
