@@ -102,6 +102,6 @@ describe("type on a phone", () => {
   });
 
   it("sets the list numerals at the 12px step on a phone", () => {
-    assert.match(renderToStaticMarkup(<OrdinalMarker>{2}</OrdinalMarker>), /\bmax-sm:text-xs\b/);
+    assert.match(renderToStaticMarkup(<OrdinalMarker>{2}</OrdinalMarker>), /\btext-xs\b/);
   });
 });

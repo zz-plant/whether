@@ -123,7 +123,7 @@ describe("/share current weekly artifact", () => {
     assert.match(html, /data-chat-preview/, "the page opens on the Slack post, drawn");
     /* The post leads with the week's answer in bold (2026-11-18), as a person would type it. */
     assert.match(html, /<strong[^>]*>This week \([^)]+\): [^<]+<\/strong>/, "the bold answer is bold, not wrapped in asterisks");
-    assert.match(html, /border-l-4/, "the quoted lines sit beside a bar");
+    assert.match(html, /data-chat-quote/, "the quoted lines sit indented beside a hairline rule");
     // The exact text that copies is still on the page, behind the drawing.
     const raw = /<pre aria-label="Text of Slack post"[^>]*>([\s\S]*?)<\/pre>/.exec(html)?.[1] ?? "";
     assert.ok(raw.includes("*This week ("), "the text keeps its markup");

@@ -145,7 +145,7 @@ export async function SaasMultiplesSection() {
                     )}
                     {flagged ? (
                       <span
-                        className="font-mono text-[0.65rem] uppercase tracking-wide text-slate-400"
+                        className="font-mono text-fluid-nano uppercase tracking-wide text-slate-400"
                         title="Filed an 8-K item 2.05 restructuring in the twelve months before this read"
                       >
                         8-K

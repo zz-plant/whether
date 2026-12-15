@@ -515,8 +515,8 @@ body {
 }
 
 ::selection {
-  background: var(--accent-border);
-  color: var(--app-text);
+  background: var(--app-text);
+  color: var(--bg-body);
 }
 
 /* The parts of the page the browser draws: the caret and an underline's offset
@@ -528,6 +528,7 @@ body {
 :where(a) {
   text-underline-offset: 0.18em;
   text-decoration-thickness: from-font;
+  text-decoration-skip-ink: auto;
 }
 
 /* Scrollbar */

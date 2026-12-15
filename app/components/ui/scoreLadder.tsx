@@ -634,7 +634,7 @@ export function ScoreLadder({
           <span
             data-ladder-figure
             aria-hidden="true"
-            className={`type-figure text-[2.875rem] text-slate-50 ${figure === "compact" ? "" : "row-span-2"}`.trim()}
+            className={`type-figure text-[2.125rem] sm:text-[3.25rem] text-slate-50 ${figure === "compact" ? "" : "row-span-2"}`.trim()}
           >
             {formatPoints(value)}
           </span>
@@ -712,8 +712,8 @@ export function ScoreLadder({
                 ends say so, so a reader need not work out which way each score runs. */}
             {worse ? (
               <>
-                <span className="absolute left-0 top-[42px] text-[11px] leading-none text-slate-400" data-ladder-end="worse">worse</span>
-                <span className="absolute right-0 top-[42px] text-[11px] leading-none text-slate-400" data-ladder-end="better">better</span>
+                <span className="absolute left-0 top-[42px] text-xs leading-none text-slate-400" data-ladder-end="worse">worse</span>
+                <span className="absolute right-0 top-[42px] text-xs leading-none text-slate-400" data-ladder-end="better">better</span>
               </>
             ) : null}
             {holdGap ? (
@@ -751,7 +751,7 @@ export function ScoreLadder({
                 "you are here" on it. */}
             <span
               data-ladder-you-are-here
-              className="absolute top-[-24px] -translate-x-1/2 whitespace-nowrap text-[11px] font-semibold leading-none text-[var(--app-text)]"
+              className="absolute top-[-24px] -translate-x-1/2 whitespace-nowrap text-xs font-semibold leading-none text-[var(--app-text)]"
               style={{ left: `${Math.min(92, Math.max(8, at(value)))}%` }}
             >
               now
