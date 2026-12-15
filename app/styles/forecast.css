@@ -40,9 +40,11 @@
   position: relative;
   isolation: isolate;
   overflow: clip;
-  border-radius: var(--radius-2xl);
-  border: 1px solid color-mix(in oklab, var(--regime-sky-ink) 14%, transparent);
-  box-shadow: var(--elev-card);
+  border-radius: var(--radius-sm);
+  border: 1px solid color-mix(in oklab, var(--regime-sky-ink) 22%, transparent);
+  border-top: 2px solid var(--regime-sky-ink);
+  border-bottom: 2px solid var(--regime-sky-ink);
+  box-shadow: none;
   padding: 1.35rem 1.35rem 1.5rem;
   background: linear-gradient(180deg, var(--regime-sky-top), var(--regime-sky));
   color: var(--regime-sky-ink);
@@ -168,13 +170,13 @@
   color: var(--app-text);
 }
 .weather-hero-sky .weather-line-band-call {
-  width: fit-content;
+  width: 100%;
   max-width: 100%;
-  border: 1px solid color-mix(in oklab, var(--line-crossed) 28%, transparent);
-  border-top-color: color-mix(in oklab, var(--line-crossed) 58%, transparent);
-  border-radius: var(--radius-sm);
-  padding: 0.6rem 0.95rem;
-  background: color-mix(in oklab, var(--line-crossed-bg) 72%, var(--bg-panel));
+  border: 0;
+  border-top: 1px solid color-mix(in oklab, var(--line-crossed) 65%, transparent);
+  border-radius: 0;
+  padding: 0.65rem 0.85rem;
+  background: color-mix(in oklab, var(--line-crossed-bg) 82%, var(--bg-panel));
   box-shadow: none;
 }
 .weather-hero-sky .weather-line-band-call ::selection {
@@ -182,45 +184,45 @@
   color: var(--bg-panel);
 }
 .weather-hero-sky .weather-line-band-call[data-line-state-band="near"] {
-  background: color-mix(in oklab, var(--bg-panel) 94%, transparent);
-  border-color: color-mix(in oklab, var(--page-text) 18%, transparent);
-  border-top-color: color-mix(in oklab, var(--page-text) 42%, transparent);
+  background: color-mix(in oklab, var(--bg-panel) 92%, transparent);
+  border-top-color: color-mix(in oklab, var(--page-text) 45%, transparent);
   color: var(--page-text);
 }
 
-.weather-hero-card .weather-hero-sky {
-  box-shadow: var(--elev-card);
-}
-
-/* Elevated Observatory × Barometer paper sheets inside the borderless hero grid:
-   the five-area ledger sheet and the desktop telemetry rail sheet keep their card
-   elevation because .weather-hero-card itself is unboxed. */
+/* Swiss Meteorological Broadsheet plates inside the borderless hero grid:
+   razor-sharp 2px corners, 2px ink top-rules, 1px perimeter hairlines, and zero
+   soft SaaS drop shadows so the brief reads like a printed telemetry almanac. */
 .weather-hero-card .weather-hero-sheet,
 .weather-hero-card .weather-hero-aside > div:first-child {
   background: var(--bg-panel);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-2xl);
-  box-shadow: var(--elev-card);
+  border: 1px solid var(--border-default);
+  border-top: 2px solid var(--app-text);
+  border-radius: var(--radius-sm);
+  box-shadow: none;
   overflow: clip;
 }
 .weather-hero-card .weather-hero-aside > div:first-child {
   padding: 1.25rem 1.35rem;
+}
+.weather-hero-card .weather-hero-aside [data-hero-scores] > * + * {
+  border-top: 1px solid var(--border-subtle);
+  margin-top: 0.75rem;
+  padding-top: 1rem;
 }
 .weather-hero-card [data-area-strip].weather-hero-sheet {
   border-top: 2px solid var(--app-text);
 }
 
 /* Answer pages, signal clusters, and archived weekly briefs render DecisionHero without
-   a right margin; give them the same Observatory condition header sheet as report routes
-   so every reading page shares one visual world. */
+   a right margin; give them the same sharp broadsheet header plate as report routes. */
 .weather-hero-card:not(:has(.weather-hero-sky)) {
   overflow: clip;
-  border-radius: var(--radius-2xl);
-  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-default);
   border-top-color: color-mix(in oklab, var(--regime-accent) 62%, var(--border-subtle));
   background: linear-gradient(180deg, color-mix(in oklab, var(--regime-sky-top) 24%, var(--bg-panel)) 0%, var(--bg-panel) 65%);
   padding: 1.35rem 1.4rem;
-  box-shadow: var(--elev-card);
+  box-shadow: none;
 }
 @media (min-width: 640px) {
   .weather-hero-card:not(:has(.weather-hero-sky)) {
@@ -257,12 +259,12 @@ main#main-content > article > section.weather-panel + footer.weather-panel {
 .weather-report-banner {
   position: relative;
   overflow: clip;
-  border-radius: var(--radius-2xl);
-  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-default);
   border-top-color: color-mix(in oklab, var(--regime-accent) 62%, var(--border-subtle));
   background: linear-gradient(180deg, color-mix(in oklab, var(--regime-sky-top) 26%, var(--bg-panel)) 0%, var(--bg-panel) 72%);
   padding: 1.25rem 1.35rem;
-  box-shadow: var(--elev-card);
+  box-shadow: none;
 }
 @media (min-width: 640px) {
   .weather-report-banner {
