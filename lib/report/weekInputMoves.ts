@@ -57,6 +57,7 @@ const TRACKED_SERIES: readonly TrackedSeries[] = [
 
 const TREASURY_YIELDS = { TREASURY_1M: "oneMonth", TREASURY_3M: "threeMonth", TREASURY_2Y: "twoYear", TREASURY_10Y: "tenYear" } as const;
 type TreasuryKey = keyof typeof TREASURY_YIELDS;
+const TREASURY_KEYS: readonly TreasuryKey[] = ["TREASURY_1M", "TREASURY_3M", "TREASURY_2Y", "TREASURY_10Y"];
 
 type Point = { date: string; value: number };
 type Series = { spec: TrackedSeries; points: Point[] };
@@ -201,7 +202,7 @@ export const buildWeekInputMoves = ({
   now,
   evaluate,
 }: BuildArgs): WeekInputMovesModel => {
-  const macroById = new Map(macroSeries.map((reading) => [reading.id as string, reading]));
+  const macroById = new Map<string, MacroSeriesReading>(macroSeries.map((reading) => [reading.id, reading]));
   const historyFor = (key: string): Point[] => {
     if (key === "TREASURY_1M") {
       const fromBill = toPoints(treasury.oneMonthHistory);
@@ -242,8 +243,8 @@ export const buildWeekInputMoves = ({
   const score = (state: State): ScoreReading => {
     const value = (key: string) => state.values.get(key)?.value ?? null;
     const yields = { ...treasury.yields };
-    for (const [key, field] of Object.entries(TREASURY_YIELDS) as [TreasuryKey, (typeof TREASURY_YIELDS)[TreasuryKey]][]) {
-      if ((byKey.get(key)?.points.length ?? 0) > 0) yields[field] = value(key);
+    for (const key of TREASURY_KEYS) {
+      if ((byKey.get(key)?.points.length ?? 0) > 0) yields[TREASURY_YIELDS[key]] = value(key);
     }
     const billCut = cutFor(state, "TREASURY_1M");
     const replayTreasury: TreasuryData = {

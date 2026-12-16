@@ -327,10 +327,10 @@ const judge = ({ observedDate, readAt, staleAfterMs, observationLagDays, origin,
     };
   }
   const observedAgeDays = observedDate ? daysBetween(observedDate, now) : null;
-  if (origin === "live" && observedAgeDays !== null && observedAgeDays > observationLagDays) {
+  if (origin === "live" && observedDate && observedAgeDays !== null && observedAgeDays > observationLagDays) {
     return {
       status: "behind" as const,
-      detail: `Read on time, but the source's newest figure is from ${formatDateUTC(observedDate as string)}, ${observedAgeDays} days ago.`,
+      detail: `Read on time, but the source's newest figure is from ${formatDateUTC(observedDate)}, ${observedAgeDays} days ago.`,
       windowUsed,
     };
   }
@@ -390,6 +390,14 @@ const signalRow = (
     statusDetail: verdict.detail,
     windowUsed: verdict.windowUsed,
   };
+};
+
+/** FRED's own series ids for the four Treasury yields, for the source link. */
+const TREASURY_FRED_IDS: Partial<Record<SignalKey, string>> = {
+  TREASURY_1M: "DGS1MO",
+  TREASURY_3M: "DGS3MO",
+  TREASURY_2Y: "DGS2",
+  TREASURY_10Y: "DGS10",
 };
 
 const TREASURY_YIELD: Partial<Record<SignalKey, keyof TreasuryData["yields"]>> = {
@@ -461,15 +469,11 @@ const summarize = (rows: readonly InputFreshnessRow[], counts: Record<InputFresh
 
 export const buildInputFreshness = ({ treasury, macroSeries, materializedSignals, now }: BuildArgs): InputFreshnessModel => {
   const model = parseMaterializedSignals(materializedSignals);
-  const byId = new Map(macroSeries.map((reading) => [reading.id, reading]));
-  const macroKeyById = new Map(Object.entries(MACRO_SIGNAL_KEYS).map(([id, key]) => [key, id as MacroSeriesId]));
 
   const rows: InputFreshnessRow[] = SIGNAL_ROW_ORDER.map((key) => {
     const yieldKey = TREASURY_YIELD[key];
     if (yieldKey) {
-      const seriesId = { TREASURY_1M: "DGS1MO", TREASURY_3M: "DGS3MO", TREASURY_2Y: "DGS2", TREASURY_10Y: "DGS10" }[
-        key as "TREASURY_1M"
-      ];
+      const seriesId = TREASURY_FRED_IDS[key] ?? null;
       return signalRow(
         key,
         model,
@@ -484,7 +488,7 @@ export const buildInputFreshness = ({ treasury, macroSeries, materializedSignals
         now,
       );
     }
-    const reading = byId.get(macroKeyById.get(key) as MacroSeriesId);
+    const reading = macroSeries.find((entry) => MACRO_SIGNAL_KEYS[entry.id] === key);
     return signalRow(
       key,
       model,

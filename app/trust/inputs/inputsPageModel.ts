@@ -43,7 +43,7 @@ export async function buildInputsPageModel(now: Date = new Date()) {
     ? buildCanonicalMacroSeriesFromReadModel(model, reportData.macroSeries)
     : reportData.macroSeries;
   const materializedSignals = model ?? reportData.materializedSignals;
-  const recentHistory = (model?.recentHistory ?? null) as Partial<Record<string, { date: string; value: number | null }[]>> | null;
+  const recentHistory = model?.recentHistory ?? null;
 
   const freshness = buildInputFreshness({ treasury, macroSeries, materializedSignals, now });
   const moves = buildWeekInputMoves({
