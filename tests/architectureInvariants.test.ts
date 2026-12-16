@@ -666,6 +666,8 @@ describe("Architecture Invariants", () => {
       "lib/thresholds.ts",
       // The candidate ramps score in parallel with the engine and keep its boundary.
       "lib/research/candidateRamps.ts",
+      // So does the candidate engine (docs/research/candidate-engine-backtest.md).
+      "lib/research/candidateEngine.ts",
     ];
     const ALSO_ALLOWED = new Set(["lib/types.ts"]);
 
