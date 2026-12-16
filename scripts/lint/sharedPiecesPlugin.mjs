@@ -10,8 +10,10 @@
  * - `navigator.share`, `navigator.canShare` -> shareNatively / canShareNatively
  *   (@whether/ui/nativeShare).
  *
- * The shared pieces themselves (packages/ui/src) and the one fold Fold cannot
- * carry are switched off in .oxlintrc.json. tests/sharedPiecesLint.test.ts runs
+ * .oxlintrc.json turns it on for app/, lib/ and worker/ (packages/ui, where the
+ * shared pieces live, is outside that). A file that may keep one hand-written
+ * piece is named in the rule's `allow` option with the kinds it may keep, so
+ * the exception is written down rather than switched off. tests/sharedPiecesLint.test.ts runs
  * this rule on a fixture so a change to oxlint's plugin API cannot turn it
  * into a silent no-op.
  */
@@ -41,24 +43,43 @@ const useSharedPiece = {
     type: "problem",
     docs: { description: "Use the shared fold, table, clipboard and share pieces." },
     messages: MESSAGES,
-    schema: [],
+    schema: [
+      {
+        type: "object",
+        properties: {
+          allow: {
+            type: "object",
+            additionalProperties: { type: "array", items: { enum: ["details", "table", "clipboard", "share"] } },
+          },
+        },
+        additionalProperties: false,
+      },
+    ],
   },
   create(context) {
+    const allow = context.options[0]?.allow ?? {};
+    const filename = (context.filename ?? context.getFilename?.() ?? "").replaceAll("\\", "/");
+    const allowed = new Set(
+      Object.entries(allow).flatMap(([path, kinds]) => (filename.endsWith(`/${path}`) ? kinds : [])),
+    );
+    const report = (node, messageId) => {
+      if (!allowed.has(messageId)) context.report({ node, messageId });
+    };
     return {
       JSXOpeningElement(node) {
         if (node.name.type !== "JSXIdentifier") return;
-        if (node.name.name === "details") context.report({ node, messageId: "details" });
-        if (node.name.name === "table") context.report({ node, messageId: "table" });
+        if (node.name.name === "details") report(node, "details");
+        if (node.name.name === "table") report(node, "table");
       },
       MemberExpression(node) {
         if (!isNavigator(node.object)) return;
         const name = propertyName(node);
-        if (name === "clipboard") context.report({ node, messageId: "clipboard" });
-        if (name === "share" || name === "canShare") context.report({ node, messageId: "share" });
+        if (name === "clipboard") report(node, "clipboard");
+        if (name === "share" || name === "canShare") report(node, "share");
       },
       NewExpression(node) {
         if (node.callee.type === "Identifier" && node.callee.name === "ClipboardItem") {
-          context.report({ node, messageId: "clipboard" });
+          report(node, "clipboard");
         }
       },
     };

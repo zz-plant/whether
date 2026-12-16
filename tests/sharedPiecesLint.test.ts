@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -9,21 +9,32 @@ import { afterAll, describe, it } from "bun:test";
 /*
  * The shared-pieces lint rule (scripts/lint/sharedPiecesPlugin.mjs, run by
  * `bun run lint`). oxlint's JS plugins are in alpha, so this runs the real
- * linter on a fixture: if a plugin API change ever turns the rule into a
- * silent no-op, this fails instead of the lint passing everything.
+ * linter on fixtures: if a plugin API change ever turns the rule into a
+ * silent no-op, this fails instead of the lint passing everything. The
+ * fixtures live in a scratch folder (so the app's own source walkers never
+ * see them), linted with a config that turns the rule on everywhere; the
+ * repo's own config is checked for where it turns the rule on.
  */
 
 const repoRoot = fileURLToPath(new URL("..", import.meta.url));
 const oxlint = join(repoRoot, "node_modules/.bin/oxlint");
-const config = join(repoRoot, ".oxlintrc.json");
+const repoConfigPath = join(repoRoot, ".oxlintrc.json");
+const plugin = join(repoRoot, "scripts/lint/sharedPiecesPlugin.mjs");
 const scratch = mkdtempSync(join(tmpdir(), "shared-pieces-lint-"));
 afterAll(() => rmSync(scratch, { recursive: true, force: true }));
 
-const lint = (paths: string[]) => {
+type RuleSetting = [string, { allow?: Record<string, string[]> }?];
+const writeConfig = (setting: RuleSetting) => {
+  const path = join(scratch, `oxlintrc-${Math.random().toString(36).slice(2)}.json`);
+  writeFileSync(path, JSON.stringify({ jsPlugins: [plugin], rules: { "shared-pieces/use-shared-piece": setting } }));
+  return path;
+};
+const lint = (config: string, paths: string[]) => {
   const run = spawnSync(oxlint, ["-c", config, ...paths], { cwd: repoRoot, encoding: "utf8" });
   return `${run.stdout}${run.stderr}`;
 };
 const findings = (output: string) => output.split("\n").filter((line) => line.includes("shared-pieces(use-shared-piece)"));
+const ruleOn = writeConfig(["error"]);
 
 describe("shared-pieces/use-shared-piece", () => {
   it("flags a hand-written fold, table, clipboard write and share sheet", () => {
@@ -46,7 +57,7 @@ describe("shared-pieces/use-shared-piece", () => {
         "",
       ].join("\n"),
     );
-    const output = findings(lint([fixture]));
+    const output = findings(lint(ruleOn, [fixture]));
     assert.equal(output.length, 6, output.join("\n"));
     assert.ok(output.some((line) => line.includes("Fold")));
     assert.ok(output.some((line) => line.includes("DataTable")));
@@ -65,9 +76,36 @@ describe("shared-pieces/use-shared-piece", () => {
         "",
       ].join("\n"),
     );
-    assert.deepEqual(findings(lint([fixture])), []);
+    assert.deepEqual(findings(lint(ruleOn, [fixture])), []);
+  });
+
+  it("keeps only the kinds a file is allowed", () => {
+    const fixture = join(scratch, "calibration.tsx");
+    writeFileSync(fixture, "export const C = () => <details><summary>x</summary><table /></details>;\n");
+    const output = findings(lint(writeConfig(["error", { allow: { "calibration.tsx": ["details"] } }]), [fixture]));
+    assert.equal(output.length, 1, output.join("\n"));
+    assert.ok(output[0]?.includes("DataTable"));
+  });
+
+  it("is on for app/, lib/ and worker/ in the repo's config, with one fold allowed", () => {
+    const config = JSON.parse(readFileSync(repoConfigPath, "utf8")) as {
+      jsPlugins: string[];
+      rules: Record<string, unknown>;
+      overrides: { files: string[]; rules: Record<string, RuleSetting | string> }[];
+    };
+    assert.ok(config.jsPlugins.includes("./scripts/lint/sharedPiecesPlugin.mjs"));
+    const enforcing = config.overrides.filter((override) => "shared-pieces/use-shared-piece" in override.rules);
+    assert.equal(enforcing.length, 1);
+    const [only] = enforcing;
+    for (const root of ["app", "lib", "worker"]) {
+      assert.ok(only?.files.includes(`${root}/**/*.tsx`), `the rule should cover ${root}/`);
+    }
+    assert.deepEqual(only?.rules["shared-pieces/use-shared-piece"], [
+      "error",
+      { allow: { "app/components/home/CompanyCalibration.tsx": ["details"] } },
+    ]);
     assert.deepEqual(
-      findings(lint(["packages/ui/src/fold.tsx", "packages/ui/src/dataTable.tsx", "packages/ui/src/clipboard.ts", "packages/ui/src/nativeShare.ts"])),
+      findings(lint(repoConfigPath, ["app/components/home/CompanyCalibration.tsx", "packages/ui/src/fold.tsx", "packages/ui/src/clipboard.ts"])),
       [],
     );
   });

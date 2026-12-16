@@ -41,7 +41,7 @@
     "jsx-a11y/click-events-have-key-events": "error",
     "max-lines": "off",
     "no-restricted-imports": "off",
-    "shared-pieces/use-shared-piece": "error"
+    "shared-pieces/use-shared-piece": "off"
   },
   "overrides": [
     {
@@ -115,13 +115,24 @@
     },
     {
       "files": [
-        "packages/ui/src/**",
-        "tests/**",
-        "scripts/**",
-        "app/components/home/CompanyCalibration.tsx"
+        "app/**/*.ts",
+        "app/**/*.tsx",
+        "lib/**/*.ts",
+        "lib/**/*.tsx",
+        "worker/**/*.ts",
+        "worker/**/*.tsx"
       ],
       "rules": {
-        "shared-pieces/use-shared-piece": "off"
+        "shared-pieces/use-shared-piece": [
+          "error",
+          {
+            "allow": {
+              "app/components/home/CompanyCalibration.tsx": [
+                "details"
+              ]
+            }
+          }
+        ]
       }
     }
   ],
