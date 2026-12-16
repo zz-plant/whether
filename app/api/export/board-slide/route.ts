@@ -34,6 +34,9 @@ export async function GET(request: NextRequest) {
   const rawFormat = searchParams.get("format") ?? "pptx";
   const format = isBoardSlideFormat(rawFormat) ? rawFormat : "pptx";
   const rawWeek = searchParams.get("week");
+  const whiteLabel = searchParams.get("whiteLabel") === "1" || searchParams.get("whiteLabel") === "true";
+  const brandLabel = searchParams.get("brand")?.trim().slice(0, 60) || undefined;
+  const slideOptions = whiteLabel ? { whiteLabel: true, ...(brandLabel ? { brandLabel } : {}) } : undefined;
 
   let payload: MeetingSlidePayload;
   if (rawWeek) {
@@ -61,7 +64,9 @@ export async function GET(request: NextRequest) {
     payload = buildExportSlidePayload(snapshot, stage, request.nextUrl.origin);
   }
 
-  const bytes = format === "pdf" ? await buildBoardSlidePdf(payload) : buildBoardSlidePptx(payload);
+  const bytes = format === "pdf"
+    ? await buildBoardSlidePdf(payload, slideOptions)
+    : buildBoardSlidePptx(payload, slideOptions);
   // Copied into a fresh buffer: the builders return a view over `ArrayBufferLike`,
   // which `BodyInit` does not accept, and a copy costs a few tens of kilobytes.
   const body = new Uint8Array(bytes).buffer;
@@ -70,7 +75,7 @@ export async function GET(request: NextRequest) {
     status: 200,
     headers: {
       "Content-Type": BOARD_SLIDE_FORMATS[format].contentType,
-      "Content-Disposition": `attachment; filename="${boardSlideFileName(payload, format)}"`,
+      "Content-Disposition": `attachment; filename="${boardSlideFileName(payload, format, slideOptions)}"`,
       "Cache-Control": "public, max-age=3600, s-maxage=3600, stale-while-revalidate=86400",
     },
   });

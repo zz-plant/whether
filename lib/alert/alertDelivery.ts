@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { getJson, getWhetherKv } from "../runtime/kv";
 import type { AlertDecision, AlertConditions, LastAlertState } from "./alertEvaluator";
-import { alertDeliveryKey, evaluateAlert } from "./alertEvaluator";
+import { alertDeliveryKey, alertMatchesRolePreset, evaluateAlert } from "./alertEvaluator";
 import { decisionVerdictEmail, flashMoveEmail, planLineEmail, thresholdCrossingEmail } from "./alertTemplates";
 import { describePlanLineCrossing, evaluatePlanLineCrossings, planLineDeliveryKey } from "./planLines";
 import { evaluateFlashMoves, flashInputsFrom } from "./flashMoves";
@@ -306,6 +306,10 @@ export const deliverAlerts = async (
        sent, so the rest of this run's mail to it would be refused the same way. */
     let refusedHere = false;
     for (const alert of alerts) {
+      if (!alertMatchesRolePreset(alert, sub.alertRoles)) {
+        skipped++;
+        continue;
+      }
       // Keyed on the address rather than on the record, because two records could once
       // resolve to one inbox and each got its own "already delivered" marker — the
       // reader received two copies of the same alert.

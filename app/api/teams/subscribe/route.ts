@@ -4,6 +4,7 @@ import { isRetiredTeamsConnectorUrl, isTeamsWebhookUrl, teamsAlertMessage } from
 import { getTeamsWebhookStore } from "../../../../lib/teams/teamsWebhookStore";
 import { RateLimitedError, rateLimitedResponse } from "../../../../lib/runtime/rateLimit";
 import { fetchWithTimeout } from "../../../../lib/fetchWithTimeout";
+import { parseRolePresets } from "../../../../lib/alert/alertEvaluator";
 
 /*
  * A Workflows webhook queues the run and answers 202 at once; the card lands in
@@ -21,6 +22,7 @@ export async function POST(request: Request) {
     const body = await readJsonObject(request);
     const webhookUrl = typeof body.webhookUrl === "string" ? body.webhookUrl.trim() : "";
     const channelName = typeof body.channelName === "string" ? body.channelName.trim() : undefined;
+    const alertRoles = parseRolePresets(body.alertRoles);
 
     if (webhookUrl && isRetiredTeamsConnectorUrl(webhookUrl)) {
       return NextResponse.json({ ok: false, error: RETIRED_CONNECTOR_ERROR }, { status: 400 });
@@ -51,7 +53,7 @@ export async function POST(request: Request) {
     }
 
     const store = getTeamsWebhookStore();
-    const subscription = await store.subscribe(webhookUrl, { channelName });
+    const subscription = await store.subscribe(webhookUrl, { channelName, alertRoles });
 
     return NextResponse.json({
       ok: true,

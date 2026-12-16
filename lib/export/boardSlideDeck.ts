@@ -96,10 +96,23 @@ const buildCards = (payload: MeetingSlidePayload): SlideCard[] => [
  */
 const FOOTER_TOP = 570;
 const FOOTER_LINE_HEIGHT = 18;
-const footerLines = (payload: MeetingSlidePayload): string[] => [
-  ...slideReadingLines(payload),
-  slideFooterLine(payload),
-];
+type BoardSlideOptions = {
+  /** Removes Whether branding (eyebrow, footer site mention, URL, and document author) for board/advisory decks. */
+  whiteLabel?: boolean;
+  /** Optional custom header eyebrow when `whiteLabel` is true (defaults to "WEEKLY OPERATING GUIDANCE"). */
+  brandLabel?: string;
+};
+
+const stripSiteMention = (line: string): string =>
+  line.replace(/\s+via\s+whether\.work/gi, "").replace(/\bwhether\.work\b/gi, "").trim();
+
+const footerLines = (payload: MeetingSlidePayload, options?: BoardSlideOptions): string[] => {
+  const provenance = slideFooterLine(payload);
+  return [
+    ...slideReadingLines(payload),
+    options?.whiteLabel ? stripSiteMention(provenance) : provenance,
+  ];
+};
 
 /* The record's line sits between the subtitle and the first card, where the SVG
    slide draws it (`formatMeetingSlideSvg`, baseline 170). */
@@ -109,6 +122,13 @@ const titleLine = (payload: MeetingSlidePayload) => `This week's guidance${paylo
 /* The badge carries only the weather word; its meaning rides in the subtitle, as on the SVG slide. */
 const subtitleLine = (payload: MeetingSlidePayload) => `${payload.recordDate} · ${slideConditions(payload)}`;
 const EYEBROW = "WHETHER · WEEKLY OPERATING GUIDANCE";
+const WHITE_LABEL_EYEBROW = "WEEKLY OPERATING GUIDANCE";
+
+const eyebrowFor = (options?: BoardSlideOptions): string => {
+  if (!options?.whiteLabel) return EYEBROW;
+  const custom = options.brandLabel?.trim();
+  return custom ? `${custom.toUpperCase()} · WEEKLY OPERATING GUIDANCE` : WHITE_LABEL_EYEBROW;
+};
 
 // ---------------------------------------------------------------------------
 // PPTX
@@ -195,12 +215,12 @@ const EMPTY_SP_TREE_HEAD =
   '<p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr>' +
   '<p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr>';
 
-const buildSlideXml = (payload: MeetingSlidePayload) => {
+const buildSlideXml = (payload: MeetingSlidePayload, options?: BoardSlideOptions) => {
   shapeId = 1;
   const shapes: string[] = [];
 
   shapes.push(
-    textBox({ name: "Eyebrow", x: 80, y: 56, width: 780, height: 22, text: EYEBROW, style: { sizePx: 14, bold: true, color: COLORS.inkSoft, tracking: 150 } }),
+    textBox({ name: "Eyebrow", x: 80, y: 56, width: 780, height: 22, text: eyebrowFor(options), style: { sizePx: 14, bold: true, color: COLORS.inkSoft, tracking: 150 } }),
     textBox({ name: "Title", x: 80, y: 82, width: 860, height: 44, text: titleLine(payload), style: { sizePx: 34, bold: true, color: COLORS.ink } }),
     textBox({ name: "Subtitle", x: 80, y: 130, width: 860, height: 24, text: subtitleLine(payload), style: { sizePx: 16, color: COLORS.inkSoft } }),
     rectangle({ name: "Regime badge", x: 960, y: 80, width: 160, height: 42, fill: COLORS.card, line: badgeEdge(payload), rounded: false }),
@@ -219,7 +239,8 @@ const buildSlideXml = (payload: MeetingSlidePayload) => {
     );
   }
 
-  footerLines(payload).forEach((line, index) => {
+  const footer = footerLines(payload, options);
+  footer.forEach((line, index) => {
     shapes.push(
       textBox({
         name: `Footer line ${index + 1}`,
@@ -228,7 +249,7 @@ const buildSlideXml = (payload: MeetingSlidePayload) => {
         width: 1040,
         height: FOOTER_LINE_HEIGHT,
         text: line,
-        style: { sizePx: 13, bold: true, color: index === footerLines(payload).length - 1 ? COLORS.inkSoft : COLORS.inkMuted },
+        style: { sizePx: 13, bold: true, color: index === footer.length - 1 ? COLORS.inkSoft : COLORS.inkMuted },
       }),
     );
   });
@@ -238,18 +259,18 @@ const buildSlideXml = (payload: MeetingSlidePayload) => {
     // to wrap into. The footer names the site ("via whether.work"), so the
     // right-aligned "whether.work" that sat level with it is gone.
     shapes.push(
-      textBox({ name: "Footer resume", x: 80, y: FOOTER_TOP + footerLines(payload).length * FOOTER_LINE_HEIGHT, width: 1040, height: FOOTER_LINE_HEIGHT * 2, text: resumeLine, style: { sizePx: 13, bold: true, color: COLORS.inkMuted } }),
+      textBox({ name: "Footer resume", x: 80, y: FOOTER_TOP + footer.length * FOOTER_LINE_HEIGHT, width: 1040, height: FOOTER_LINE_HEIGHT * 2, text: resumeLine, style: { sizePx: 13, bold: true, color: COLORS.inkMuted } }),
     );
   }
   /* The address last, under everything: a slide opened in a board pack is read
      by people who were not sent the brief, and the provenance line names the
-     site without saying which page. */
-  if (payload.url) {
+     site without saying which page. Omitted on white-label decks. */
+  if (payload.url && !options?.whiteLabel) {
     shapes.push(
       textBox({
         name: "Footer url",
         x: 80,
-        y: FOOTER_TOP + footerLines(payload).length * FOOTER_LINE_HEIGHT + (resumeLine ? FOOTER_LINE_HEIGHT * 2 : 0),
+        y: FOOTER_TOP + footer.length * FOOTER_LINE_HEIGHT + (resumeLine ? FOOTER_LINE_HEIGHT * 2 : 0),
         width: 1040,
         height: FOOTER_LINE_HEIGHT,
         text: payload.url,
@@ -323,20 +344,27 @@ const THEME_XML =
   '<a:bgFillStyleLst><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:bgFillStyleLst></a:fmtScheme>' +
   "</a:themeElements><a:objectDefaults/><a:extraClrSchemeLst/></a:theme>";
 
-const buildCoreXml = (payload: MeetingSlidePayload, created: string) =>
-  `${XML_HEADER}<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:dcmitype="http://purl.org/dc/dcmitype/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">` +
-  `<dc:title>${escapeXml(`Whether weekly operating guidance — ${payload.recordDate}`)}</dc:title>` +
-  "<dc:creator>Whether</dc:creator>" +
-  `<dcterms:created xsi:type="dcterms:W3CDTF">${created}</dcterms:created>` +
-  `<dcterms:modified xsi:type="dcterms:W3CDTF">${created}</dcterms:modified>` +
-  "</cp:coreProperties>";
+const buildCoreXml = (payload: MeetingSlidePayload, created: string, options?: BoardSlideOptions) => {
+  const creator = options?.whiteLabel ? (options.brandLabel?.trim() || "Operating Brief") : "Whether";
+  const title = options?.whiteLabel
+    ? `Weekly operating guidance — ${payload.recordDate}`
+    : `Whether weekly operating guidance — ${payload.recordDate}`;
+  return (
+    `${XML_HEADER}<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:dcmitype="http://purl.org/dc/dcmitype/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">` +
+    `<dc:title>${escapeXml(title)}</dc:title>` +
+    `<dc:creator>${escapeXml(creator)}</dc:creator>` +
+    `<dcterms:created xsi:type="dcterms:W3CDTF">${created}</dcterms:created>` +
+    `<dcterms:modified xsi:type="dcterms:W3CDTF">${created}</dcterms:modified>` +
+    "</cp:coreProperties>"
+  );
+};
 
-const APP_XML =
+const buildAppXml = (options?: BoardSlideOptions) =>
   `${XML_HEADER}<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties" xmlns:vt="http://schemas.openxmlformats.org/officeDocument/2006/docPropsVTypes">` +
-  "<Application>Whether</Application><Slides>1</Slides></Properties>";
+  `<Application>${escapeXml(options?.whiteLabel ? (options.brandLabel?.trim() || "Operating Brief") : "Whether")}</Application><Slides>1</Slides></Properties>`;
 
 /** Every part of the package, in the order they are written. */
-const buildPptxParts = (payload: MeetingSlidePayload, created: string): Array<[string, string]> => [
+const buildPptxParts = (payload: MeetingSlidePayload, created: string, options?: BoardSlideOptions): Array<[string, string]> => [
   ["[Content_Types].xml", CONTENT_TYPES],
   [
     "_rels/.rels",
@@ -346,8 +374,8 @@ const buildPptxParts = (payload: MeetingSlidePayload, created: string): Array<[s
       { id: "rId3", type: `${REL_NS}/extended-properties`, target: "docProps/app.xml" },
     ]),
   ],
-  ["docProps/core.xml", buildCoreXml(payload, created)],
-  ["docProps/app.xml", APP_XML],
+  ["docProps/core.xml", buildCoreXml(payload, created, options)],
+  ["docProps/app.xml", buildAppXml(options)],
   ["ppt/presentation.xml", PRESENTATION_XML],
   [
     "ppt/_rels/presentation.xml.rels",
@@ -370,7 +398,7 @@ const buildPptxParts = (payload: MeetingSlidePayload, created: string): Array<[s
     "ppt/slideLayouts/_rels/slideLayout1.xml.rels",
     relationships([{ id: "rId1", type: `${REL_NS}/slideMaster`, target: "../slideMasters/slideMaster1.xml" }]),
   ],
-  ["ppt/slides/slide1.xml", buildSlideXml(payload)],
+  ["ppt/slides/slide1.xml", buildSlideXml(payload, options)],
   [
     "ppt/slides/_rels/slide1.xml.rels",
     relationships([{ id: "rId1", type: `${REL_NS}/slideLayout`, target: "../slideLayouts/slideLayout1.xml" }]),
@@ -493,9 +521,9 @@ const stampFor = (payload: MeetingSlidePayload) => {
   return iso ? new Date(`${iso}T12:00:00Z`) : new Date(Date.UTC(2020, 0, 1, 12));
 };
 
-export const buildBoardSlidePptx = (payload: MeetingSlidePayload): Uint8Array => {
+export const buildBoardSlidePptx = (payload: MeetingSlidePayload, options?: BoardSlideOptions): Uint8Array => {
   const stamp = stampFor(payload);
-  return writeStoredZip(buildPptxParts(payload, stamp.toISOString().replace(/\.\d{3}Z$/, "Z")), stamp);
+  return writeStoredZip(buildPptxParts(payload, stamp.toISOString().replace(/\.\d{3}Z$/, "Z"), options), stamp);
 };
 
 // ---------------------------------------------------------------------------
@@ -528,11 +556,15 @@ const hex = (value: string) => {
   return { r: ((int >> 16) & 255) / 255, g: ((int >> 8) & 255) / 255, b: (int & 255) / 255 };
 };
 
-export const buildBoardSlidePdf = async (payload: MeetingSlidePayload): Promise<Uint8Array> => {
+export const buildBoardSlidePdf = async (payload: MeetingSlidePayload, options?: BoardSlideOptions): Promise<Uint8Array> => {
   const { PDFDocument, StandardFonts, rgb } = await import("@cantoo/pdf-lib");
   const doc = await PDFDocument.create();
-  doc.setTitle(`Whether weekly operating guidance — ${payload.recordDate}`);
-  doc.setAuthor("Whether");
+  doc.setTitle(
+    options?.whiteLabel
+      ? `Weekly operating guidance — ${payload.recordDate}`
+      : `Whether weekly operating guidance — ${payload.recordDate}`,
+  );
+  doc.setAuthor(options?.whiteLabel ? (options.brandLabel?.trim() || "Operating Brief") : "Whether");
   const regular = await doc.embedFont(StandardFonts.Helvetica);
   const bold = await doc.embedFont(StandardFonts.HelveticaBold);
   const page = doc.addPage([PAGE_WIDTH, PAGE_HEIGHT]);
@@ -592,7 +624,7 @@ export const buildBoardSlidePdf = async (payload: MeetingSlidePayload): Promise<
 
   page.drawRectangle({ x: 0, y: 0, width: PAGE_WIDTH, height: PAGE_HEIGHT, color: color(COLORS.background) });
 
-  drawText(EYEBROW, { x: 80, y: 56, sizePx: 14, font: bold, fill: COLORS.inkSoft, maxWidthPx: 780 });
+  drawText(eyebrowFor(options), { x: 80, y: 56, sizePx: 14, font: bold, fill: COLORS.inkSoft, maxWidthPx: 780 });
   drawText(titleLine(payload), { x: 80, y: 82, sizePx: 34, font: bold, fill: COLORS.ink, maxWidthPx: 860 });
   drawText(subtitleLine(payload), { x: 80, y: 130, sizePx: 16, font: regular, fill: COLORS.inkSoft, maxWidthPx: 860 });
   if (payload.record) {
@@ -639,7 +671,7 @@ export const buildBoardSlidePdf = async (payload: MeetingSlidePayload): Promise<
     });
   }
 
-  const footer = footerLines(payload);
+  const footer = footerLines(payload, options);
   footer.forEach((line, index) => {
     drawText(line, {
       x: 80,
@@ -654,7 +686,7 @@ export const buildBoardSlidePdf = async (payload: MeetingSlidePayload): Promise<
   if (resumeLine) {
     drawText(resumeLine, { x: 80, y: FOOTER_TOP + 2 + footer.length * FOOTER_LINE_HEIGHT, sizePx: 13, font: bold, fill: COLORS.inkMuted, maxWidthPx: 1040 });
   }
-  if (payload.url) {
+  if (payload.url && !options?.whiteLabel) {
     drawText(payload.url, {
       x: 80,
       y: FOOTER_TOP + 2 + footer.length * FOOTER_LINE_HEIGHT + (resumeLine ? FOOTER_LINE_HEIGHT * 2 : 0),
@@ -681,5 +713,5 @@ type BoardSlideFormat = keyof typeof BOARD_SLIDE_FORMATS;
 export const isBoardSlideFormat = (value: string | null | undefined): value is BoardSlideFormat =>
   value === "pptx" || value === "pdf";
 
-export const boardSlideFileName = (payload: MeetingSlidePayload, format: BoardSlideFormat) =>
-  `whether-board-slide-${isoRecordDate(payload) ?? "current"}.${BOARD_SLIDE_FORMATS[format].extension}`;
+export const boardSlideFileName = (payload: MeetingSlidePayload, format: BoardSlideFormat, options?: BoardSlideOptions) =>
+  `${options?.whiteLabel ? "operating-guidance" : "whether"}-board-slide-${isoRecordDate(payload) ?? "current"}.${BOARD_SLIDE_FORMATS[format].extension}`;

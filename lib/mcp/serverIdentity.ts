@@ -57,5 +57,9 @@ export const MCP_SERVER_INSTRUCTIONS =
   "get_context and get_projection place today's conditions in history and estimate how soon they change; both default to today's reading. " +
   "get_record is the month-end record as tables: each change in conditions with the months either side of it, and each score split by input. " +
   "get_recent_history gives one signal's trailing window, get_comps the SaaS valuation multiples, " +
-  "check_decision_staleness checks whether a recorded decision's macro and company assumptions still hold, and " +
+  "check_decision_staleness checks whether a recorded decision's macro and company assumptions still hold, " +
+  "audit_decision_trail audits a list of recorded decisions and follow-ups with a SHA-256 digest, " +
+  "get_company_filings reads tracked public-company SEC filings and Item 2.05 restructurings, " +
+  "get_sector_overlay returns sector efficiency benchmarks (B2B SaaS, Consumer, DeepTech/AI), " +
+  "evaluate_portfolio grades a multi-company portfolio health matrix, and " +
   "stress_test_plan, lint_commitment, lint_sprint_goal and audit_sprint_retro check a plan or sprint against today's conditions.";

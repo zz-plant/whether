@@ -40,6 +40,9 @@ export type MonthlyStructured = {
   }>;
   reversalConditions: string[];
   executionConstraints: string[];
+  /** Parity with WeeklyStructured: watchouts & governance parameters for monthly planning. */
+  watchouts?: string[];
+  governanceParameters?: WeeklyStructured["governanceParameters"];
   provenance: {
     source: string;
     timestamp: string;

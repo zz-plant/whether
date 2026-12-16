@@ -136,6 +136,8 @@ export const buildMonthlyStructured = ({
   provenance,
   operatingRules = [],
   restartWhen = RESTART_LINE_WITHOUT_SCORES,
+  watchouts,
+  governanceParameters,
 }: {
   regimeLabel: string;
   guidance: string;
@@ -146,6 +148,8 @@ export const buildMonthlyStructured = ({
   operatingRules?: MonthlyStructured["operatingRules"];
   /** The restart lines that re-open paused work (`getMonthlyRestartLine`). */
   restartWhen?: string;
+  watchouts?: string[];
+  governanceParameters?: MonthlyStructured["governanceParameters"];
 }): MonthlyStructured => {
   // The guidance sentence is stated once, in the planning language, which is the
   // line meant to be pasted. It used to be repeated verbatim in the posture
@@ -184,6 +188,8 @@ export const buildMonthlyStructured = ({
     operatingRules,
     reversalConditions,
     executionConstraints: constraints,
+    ...(watchouts && watchouts.length > 0 ? { watchouts } : {}),
+    ...(governanceParameters ? { governanceParameters } : {}),
     provenance: {
       source,
       timestamp: provenance.timestampLabel,
@@ -225,6 +231,12 @@ export const buildMonthlySummary = ({
   const title = recordDateLabel
     ? `Monthly action summary — ${recordDateLabel}`
     : "Monthly action summary";
+  const watchouts = [
+    formatConditionsChangeLine(assessment),
+    ...(transitionCue ? [transitionCue] : []),
+    ...(shockCue ? [shockCue] : []),
+  ].filter(Boolean);
+  const { governanceParameters } = assessment.policyAssessment;
   const structured = buildMonthlyStructured({
     regimeLabel,
     guidance,
@@ -234,6 +246,15 @@ export const buildMonthlySummary = ({
     provenance,
     operatingRules,
     restartWhen: getMonthlyRestartLine(assessment),
+    watchouts,
+    governanceParameters: {
+      hiringThreshold: governanceParameters.hiringThreshold,
+      paybackWindowTolerance: governanceParameters.paybackWindowTolerance,
+      rollbackRequirement: governanceParameters.rollbackRequirement,
+      approvalVelocity: governanceParameters.approvalVelocity,
+      expansionScope: governanceParameters.expansionScope,
+      experimentationTolerance: governanceParameters.experimentationTolerance,
+    },
   });
   const copy = renderMonthlySummaryCopy({
     title,
