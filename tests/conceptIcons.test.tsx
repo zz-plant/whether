@@ -348,7 +348,7 @@ describe("no page builds its own glyph for these concepts", () => {
       if (statSync(path).isDirectory()) return sourceFiles(path);
       return /\.(ts|tsx)$/.test(name) ? [path] : [];
     });
-  const files = [...sourceFiles("app"), ...sourceFiles("lib")];
+  const files = [...sourceFiles("app"), ...sourceFiles("lib"), ...sourceFiles("packages/ui")];
   /* Code only: a comment may name a mapping to say where a glyph comes from. */
   const code = (file: string) =>
     readFileSync(file, "utf8")

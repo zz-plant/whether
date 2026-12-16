@@ -8,7 +8,7 @@ import { buildSupportedImageBriefSearchParams } from "../../lib/report/imageBrie
 import { useOperatorStage } from "../components/useOperatorStage";
 import { locationSearchSource, useBrowserSource } from "../components/browserSource";
 import { ActionLink } from "../components/ui/actionLink";
-import { SegmentedControl, type SegmentedOption } from "../components/ui/segmentedControl";
+import { LabeledSegmentedControl, type SegmentedOption } from "../components/ui/segmentedControl";
 import { CopyMeetingSlideButton } from "../components/CopyMeetingSlideButton";
 import { CopyImageCardButton } from "../components/CopyImageCardButton";
 import { SharePortraitCardButton } from "./sharePortraitCardButton";
@@ -243,14 +243,11 @@ export function ShareImageArtifacts() {
             {artifact.pickers?.length ? (
               <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
                 {artifact.pickers.map((picker) => (
-                  <div key={picker.param} className="flex flex-wrap items-center gap-1.5">
-                    <span className="type-eyebrow mr-1">{picker.label}</span>
-                    {picker.param === "layout" ? (
-                      <SegmentedControl ariaLabel={picker.label} options={BRIEF_SHAPE_OPTIONS} value={layout} onSelect={setLayout} />
-                    ) : (
-                      <SegmentedControl ariaLabel={picker.label} options={BRIEF_THEME_OPTIONS} value={theme} onSelect={setTheme} />
-                    )}
-                  </div>
+                  picker.param === "layout" ? (
+                    <LabeledSegmentedControl key={picker.param} label={picker.label} ariaLabel={picker.label} options={BRIEF_SHAPE_OPTIONS} value={layout} onSelect={setLayout} />
+                  ) : (
+                    <LabeledSegmentedControl key={picker.param} label={picker.label} ariaLabel={picker.label} options={BRIEF_THEME_OPTIONS} value={theme} onSelect={setTheme} />
+                  )
                 ))}
               </div>
             ) : null}

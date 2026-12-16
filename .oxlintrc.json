@@ -9,6 +9,9 @@
     "import",
     "jsx-a11y"
   ],
+  "jsPlugins": [
+    "./scripts/lint/sharedPiecesPlugin.mjs"
+  ],
   "categories": {
     "correctness": "error"
   },
@@ -37,7 +40,8 @@
     "jsx-a11y/no-autofocus": "error",
     "jsx-a11y/click-events-have-key-events": "error",
     "max-lines": "off",
-    "no-restricted-imports": "off"
+    "no-restricted-imports": "off",
+    "shared-pieces/use-shared-piece": "off"
   },
   "overrides": [
     {
@@ -107,6 +111,28 @@
       ],
       "rules": {
         "nextjs/no-html-link-for-pages": "off"
+      }
+    },
+    {
+      "files": [
+        "app/**/*.ts",
+        "app/**/*.tsx",
+        "lib/**/*.ts",
+        "lib/**/*.tsx",
+        "worker/**/*.ts",
+        "worker/**/*.tsx"
+      ],
+      "rules": {
+        "shared-pieces/use-shared-piece": [
+          "error",
+          {
+            "allow": {
+              "app/components/home/CompanyCalibration.tsx": [
+                "details"
+              ]
+            }
+          }
+        ]
       }
     }
   ],

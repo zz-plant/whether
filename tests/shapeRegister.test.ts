@@ -62,7 +62,7 @@ const CONTROL_CLASS = /\bweather-(?:button-primary|button|pill|tab|cta|input|con
 const CONTAINER_CLASS = /\bweather-(?:card|surface|lever-card|hub-hero|hub-section|hub-card|hub-link-card)(?![\w-])/;
 const RADIUS_UTILITY = /\brounded(?:-[a-z0-9]+)?\b/;
 
-const appFiles = collectSourceFiles(join(repoRoot, "app"));
+const appFiles = [...collectSourceFiles(join(repoRoot, "app")), ...collectSourceFiles(join(repoRoot, "packages/ui"))];
 
 const violations = (predicate: (literal: string) => boolean): string[] => {
   const found: string[] = [];

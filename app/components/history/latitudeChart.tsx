@@ -1,6 +1,8 @@
 import type { LatitudeChart as LatitudeChartModel } from "../../../lib/report/latitudeChart";
 import { OPERATING_LATITUDE_LABEL } from "../../../lib/report/reportCopy";
 import { buildSparklinePath } from "../ui/sparkline";
+import { HRule } from "../charts/rules";
+import { PlotScaleLabels } from "../charts/plotScaleLabels";
 import { ScreenshotCaption } from "../screenshotCaption";
 import { LatitudeChartReadout } from "./latitudeChartReadout";
 import { MonthAxis } from "./monthAxis";
@@ -59,13 +61,7 @@ export function LatitudeChart({ chart }: { chart: LatitudeChartModel }) {
       <div className="pl-8">
         <div className="relative h-36 @[40rem]:h-44">
           {/* The scale's ends and the paragraph's line, beside the plot and on its height. */}
-          <div aria-hidden="true" className="absolute inset-y-0 right-full mr-1.5 w-7 text-right text-fluid-nano tabular-nums leading-none text-slate-400">
-            {[100, chart.line, 0].map((value) => (
-              <span key={value} className="absolute right-0 -translate-y-1/2" style={{ top: `${topShare(value)}%` }}>
-                {value}
-              </span>
-            ))}
-          </div>
+          <PlotScaleLabels values={[100, chart.line, 0]} top={topShare} />
           {/* A picture until the readout makes it a slider; its words are the caption's. */}
           <div
             data-latitude-plot
@@ -73,9 +69,9 @@ export function LatitudeChart({ chart }: { chart: LatitudeChartModel }) {
             className="absolute inset-0 cursor-crosshair touch-pan-y outline-offset-2 focus-visible:outline-2 focus-visible:outline-[color:var(--accent-action)]"
           >
             <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true" className="absolute inset-0 block h-full w-full overflow-visible text-[color:var(--app-text)]">
-              <line x1="0" x2={W} y1={yAt(100)} y2={yAt(100)} stroke="currentColor" strokeOpacity="0.14" vectorEffect="non-scaling-stroke" />
-              <line x1="0" x2={W} y1={yAt(0)} y2={yAt(0)} stroke="currentColor" strokeOpacity="0.3" vectorEffect="non-scaling-stroke" />
-              <line x1="0" x2={W} y1={yAt(chart.line)} y2={yAt(chart.line)} stroke="currentColor" strokeOpacity="0.6" strokeDasharray="4 3" vectorEffect="non-scaling-stroke" data-latitude-line={chart.line} />
+              <HRule y={yAt(100)} x2={W} stroke="currentColor" strokeOpacity="0.14" vectorEffect="non-scaling-stroke" />
+              <HRule y={yAt(0)} x2={W} stroke="currentColor" strokeOpacity="0.3" vectorEffect="non-scaling-stroke" />
+              <HRule y={yAt(chart.line)} x2={W} stroke="currentColor" strokeOpacity="0.6" strokeDasharray="4 3" vectorEffect="non-scaling-stroke" data-latitude-line={chart.line} />
               <path
                 d={path}
                 transform={`translate(${slot / 2} 0)`}

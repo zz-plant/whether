@@ -36,7 +36,7 @@ describe("whether custom event targets", () => {
     const listeners = new Map<string, Site[]>();
 
     const sources = new Map(
-      sourceFiles(APP_DIR).map((file) => [file, readFileSync(file, "utf8")] as const),
+      [...sourceFiles(APP_DIR), ...sourceFiles(new URL("../packages/ui/", import.meta.url).pathname)].map((file) => [file, readFileSync(file, "utf8")] as const),
     );
     const eventNameConstants = collectEventNameConstants(sources);
 

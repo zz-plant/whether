@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useState } from "react";
 import type { PlaybookEntry } from "../../../lib/playbook";
+import { Fold } from "../../components/ui/fold";
 
 /**
  * The do, don't and limit lists for new commitments, with the week's rule
@@ -115,10 +116,7 @@ export function RulesBeforeCommit({
         </p>
       </div>
       {playbook ? (
-        <details className="weather-auto-chevron">
-          <summary className="text-xs font-semibold text-slate-300">
-            What to say this week, and what to stop saying
-          </summary>
+        <Fold tone="label" summaryClassName="text-slate-300" summary="What to say this week, and what to stop saying">
           <div className="mt-4 weather-switch gap-4 [--col-min:14rem]">
             <div>
               <p className="text-xs font-semibold text-semantic-easing-fg">Say more</p>
@@ -141,7 +139,7 @@ export function RulesBeforeCommit({
               </ul>
             </div>
           </div>
-        </details>
+        </Fold>
       ) : null}
     </div>
   );

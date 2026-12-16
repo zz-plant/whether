@@ -1,6 +1,8 @@
 import { ScreenshotCaption } from "../screenshotCaption";
-import { scaleLinear } from "d3-scale";
-import { ActionLink } from "../ui/actionLink";
+import { AxisTicks } from "../charts/axisTicks";
+import { linePath } from "../charts/linePath";
+import { PlaneChangeLines, planeQuadrants, scorePlane } from "../charts/scorePlane";
+import { TabRow } from "../ui/tabRow";
 import { UrlDetails } from "../ui/urlDetails";
 import { Fact, FactList } from "../ui/factList";
 import {
@@ -16,6 +18,16 @@ import type { RegimeKey } from "../../../lib/types";
 import Link from "next/link";
 import { regimeDataAttribute } from "../../../lib/regimeAccent";
 import { ConditionWord } from "../ui/conceptIcons";
+import {
+  DataTable,
+  DataTableBody,
+  DataTableCell,
+  DataTableColumnHeader,
+  DataTableHead,
+  DataTableRow,
+  DataTableRowHeader,
+} from "../ui/dataTable";
+import { Fold } from "../ui/fold";
 
 /**
  * The regime plane. Both scores on one pair of axes, with the classifier's two
@@ -53,18 +65,21 @@ const PLOT_BOTTOM = PLOT_Y + PLOT_SIZE;
 
 const TICKS = [0, 25, 50, 75, 100] as const;
 
-const xScale = scaleLinear().domain([0, 100]).range([PLOT_X, PLOT_RIGHT]).clamp(true);
 /* Funding pressure rises downward, as on the brief's map (2026-11-03): up and right
    are both the easier side, so Sunny is top right. */
-const yScale = scaleLinear().domain([0, 100]).range([PLOT_Y, PLOT_BOTTOM]).clamp(true);
+const PLANE = scorePlane({ left: PLOT_X, top: PLOT_Y, size: PLOT_SIZE });
+const { xFor, yFor } = PLANE;
 
-const xFor = (riskAppetite: number) => xScale(riskAppetite);
-const yFor = (tightness: number) => yScale(tightness);
+const toPath = (points: PhasePoint[]) => linePath(points.map((point) => [xFor(point.riskAppetite), yFor(point.tightness)] as const), { digits: 1 });
 
-const toPath = (points: PhasePoint[]) =>
-  points
-    .map((point, index) => `${index === 0 ? "M" : "L"}${xFor(point.riskAppetite).toFixed(1)} ${yFor(point.tightness).toFixed(1)}`)
-    .join(" ");
+/* Corner-anchored so the four names stay clear of the crosshair the boundaries
+   make in the middle, which is exactly where the interesting readings sit. */
+const QUADRANT_LABELS = {
+  SCARCITY: { tx: PLOT_X + 8, ty: PLOT_BOTTOM - 9, anchor: "start" },
+  DEFENSIVE: { tx: PLOT_RIGHT - 8, ty: PLOT_BOTTOM - 9, anchor: "end" },
+  VOLATILE: { tx: PLOT_X + 8, ty: PLOT_Y + 17, anchor: "start" },
+  EXPANSION: { tx: PLOT_RIGHT - 8, ty: PLOT_Y + 17, anchor: "end" },
+} as const;
 
 /**
  * Consecutive months sharing a regime, as one path each, so the trace carries the
@@ -113,14 +128,7 @@ export function RegimePhaseMap({ series, activeSpan, spanHref, totalMonths, open
   const currentX = xFor(current.riskAppetite);
   const currentY = yFor(current.tightness);
 
-  /* Corner-anchored so the four names stay clear of the crosshair the boundaries
-     make in the middle, which is exactly where the interesting readings sit. */
-  const quadrants = [
-    { regime: "SCARCITY" as const, x: PLOT_X, y: boundaryY, w: boundaryX - PLOT_X, h: PLOT_BOTTOM - boundaryY, tx: PLOT_X + 8, ty: PLOT_BOTTOM - 9, anchor: "start" as const, fill: "var(--phase-scarcity)" },
-    { regime: "DEFENSIVE" as const, x: boundaryX, y: boundaryY, w: PLOT_RIGHT - boundaryX, h: PLOT_BOTTOM - boundaryY, tx: PLOT_RIGHT - 8, ty: PLOT_BOTTOM - 9, anchor: "end" as const, fill: "var(--phase-defensive)" },
-    { regime: "VOLATILE" as const, x: PLOT_X, y: PLOT_Y, w: boundaryX - PLOT_X, h: boundaryY - PLOT_Y, tx: PLOT_X + 8, ty: PLOT_Y + 17, anchor: "start" as const, fill: "var(--phase-volatile)" },
-    { regime: "EXPANSION" as const, x: boundaryX, y: PLOT_Y, w: PLOT_RIGHT - boundaryX, h: boundaryY - PLOT_Y, tx: PLOT_RIGHT - 8, ty: PLOT_Y + 17, anchor: "end" as const, fill: "var(--phase-expansion)" },
-  ];
+  const quadrants = planeQuadrants(PLANE, boundaryX, boundaryY).map((quadrant) => ({ ...quadrant, ...QUADRANT_LABELS[quadrant.regime] }));
 
   const runs = buildRuns(model.points);
   const oldest = model.points[0]!;
@@ -173,27 +181,22 @@ export function RegimePhaseMap({ series, activeSpan, spanHref, totalMonths, open
 
           {/* A control, not navigation, but it changes the URL rather than client
               state so a shared link opens on the window the sharer was reading. */}
-          <nav aria-label="Window shown on the phase map" className="flex shrink-0 flex-wrap gap-1.5">
-            {PHASE_SPANS.map((span) => {
-              const active = span.key === activeSpan;
-              return (
-                <ActionLink
-                  key={span.key}
-                  href={spanHref(span.key)}
-                  scroll={false}
-                  variant="pill"
-                  /* "page", which `.weather-pill[aria-current="page"]` draws as selected. It
-                     was "true" with sky border and fill utilities, which the pill's unlayered
-                     paint beats, so the window on show looked like the others (2026-11-06). */
-                  aria-current={active ? "page" : undefined}
-                  aria-label={`Show ${span.description}`}
-                  className={active ? undefined : "text-slate-300"}
-                >
-                  {span.label}
-                </ActionLink>
-              );
-            })}
-          </nav>
+          {/* `aria-current="page"`, which `.weather-pill[aria-current="page"]` draws as
+              selected. It was "true" with sky border and fill utilities, which the pill's
+              unlayered paint beats, so the window on show looked like the others (2026-11-06). */}
+          <TabRow
+            variant="pill"
+            aria-label="Window shown on the phase map"
+            className="shrink-0"
+            items={PHASE_SPANS.map((span) => ({
+              key: span.key,
+              href: spanHref(span.key),
+              scroll: false,
+              current: span.key === activeSpan,
+              "aria-label": `Show ${span.description}`,
+              label: span.label,
+            }))}
+          />
         </div>
 
         <div className="weather-sidebar gap-5 [--aside:15rem] [--main-min:28rem]">
@@ -214,7 +217,7 @@ export function RegimePhaseMap({ series, activeSpan, spanHref, totalMonths, open
               <title>{chartTitle}</title>
 
               {quadrants.map((quadrant) => (
-                <rect key={quadrant.regime} x={quadrant.x} y={quadrant.y} width={quadrant.w} height={quadrant.h} fill={quadrant.fill} />
+                <rect key={quadrant.regime} x={quadrant.x} y={quadrant.y} width={quadrant.width} height={quadrant.height} fill={quadrant.fill} />
               ))}
 
               {TICKS.filter((tick) => tick > 0 && tick < 100).map((tick) => (
@@ -265,8 +268,7 @@ export function RegimePhaseMap({ series, activeSpan, spanHref, totalMonths, open
 
               {/* The rule itself. Heavier than the grid because these two lines are
                   the only ones that decide anything. */}
-              <line x1={boundaryX} y1={PLOT_Y} x2={boundaryX} y2={PLOT_BOTTOM} stroke="var(--phase-boundary)" strokeWidth="1.5" />
-              <line x1={PLOT_X} y1={boundaryY} x2={PLOT_RIGHT} y2={boundaryY} stroke="var(--phase-boundary)" strokeWidth="1.5" />
+              <PlaneChangeLines box={PLANE} boundaryX={boundaryX} boundaryY={boundaryY} />
 
               {runs.map((run, index) => (
                 <path
@@ -386,16 +388,8 @@ export function RegimePhaseMap({ series, activeSpan, spanHref, totalMonths, open
                 strokeWidth="1.5"
               />
 
-              {TICKS.map((tick) => (
-                <text key={`x-tick-${tick}`} x={xFor(tick)} y={PLOT_BOTTOM + 15} textAnchor="middle" fontSize="12" fill="var(--app-text-muted)">
-                  {tick}
-                </text>
-              ))}
-              {TICKS.map((tick) => (
-                <text key={`y-tick-${tick}`} x={PLOT_X - 8} y={yFor(tick) + 3.4} textAnchor="end" fontSize="12" fill="var(--app-text-muted)">
-                  {tick}
-                </text>
-              ))}
+              <AxisTicks axis="x" values={TICKS} at={xFor} labelAt={PLOT_BOTTOM + 15} fontSize="12" />
+              <AxisTicks axis="y" values={TICKS} at={yFor} labelAt={PLOT_X - 8} labelOffset={3.4} fontSize="12" />
 
               <text x={PLOT_X + PLOT_SIZE / 2} y={VIEW_H - 8} textAnchor="middle" fontSize="13" fontWeight="600" fill="var(--app-text-secondary)">
                 Risk appetite →
@@ -541,43 +535,37 @@ export function RegimePhaseMap({ series, activeSpan, spanHref, totalMonths, open
         {/* The chart's data, not a summary of it. A `<desc>` tells a screen reader
             what the picture shows; this is what a sighted reader can get by
             looking at a point, and there is no other route to it. */}
-        <details className="weather-auto-chevron">
-          <summary className="text-fluid-nano text-slate-400">
-            Plotted months, as a table
-          </summary>
-          <div className="mt-2 max-h-64 overflow-auto overscroll-contain rounded-md border border-[color:var(--border-faint)]">
-            <table className="w-full text-left text-fluid-nano tabular-nums">
-              <caption className="sr-only">
-                Every month drawn on the phase map, newest first, with its coordinates and the conditions it
-                produced.
-              </caption>
-              <thead className="sticky top-0 bg-slate-950/90 text-slate-400">
-                <tr>
-                  <th scope="col" className="px-2.5 py-1.5 font-medium">Month</th>
-                  <th scope="col" className="px-2.5 py-1.5 font-medium">Conditions</th>
-                  <th scope="col" className="px-2.5 py-1.5 text-right font-medium">Funding pressure (0–100)</th>
-                  <th scope="col" className="px-2.5 py-1.5 text-right font-medium">Risk appetite (0–100)</th>
-                </tr>
-              </thead>
-              <tbody className="text-slate-300">
-                {[...model.points].reverse().map((point) => (
-                  <tr key={point.recordDate} className="border-t border-[color:var(--border-faint)]">
-                    <th scope="row" className="px-2.5 py-1 font-normal text-slate-400">{point.monthLabel}</th>
-                    <td className="px-2.5 py-1">
-                      <ConditionWord regime={point.regime}>{point.regimeLabel}</ConditionWord>
-                      {point.changed ? <span className="ml-1.5 text-slate-100">changed</span> : null}
-                    </td>
-                    <td className="px-2.5 py-1 text-right">
-                      {point.tightness}
-                      {point.saturated ? <span className="text-slate-500" title="Clipped at the score ceiling">*</span> : null}
-                    </td>
-                    <td className="px-2.5 py-1 text-right">{point.riskAppetite}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </details>
+        <Fold summaryClassName="text-fluid-nano text-slate-400" summary="Plotted months, as a table">
+          <DataTable
+            scroll="both"
+            wrapperClassName="mt-2 max-h-64 rounded-md border border-[color:var(--border-faint)]"
+            className="w-full text-left text-fluid-nano tabular-nums"
+            caption="Every month drawn on the phase map, newest first, with its coordinates and the conditions it produced."
+          >
+            <DataTableHead className="sticky top-0 bg-slate-950/90 text-slate-400">
+              <DataTableColumnHeader className="px-2.5 py-1.5 font-medium">Month</DataTableColumnHeader>
+              <DataTableColumnHeader className="px-2.5 py-1.5 font-medium">Conditions</DataTableColumnHeader>
+              <DataTableColumnHeader align="end" className="px-2.5 py-1.5 font-medium">Funding pressure (0–100)</DataTableColumnHeader>
+              <DataTableColumnHeader align="end" className="px-2.5 py-1.5 font-medium">Risk appetite (0–100)</DataTableColumnHeader>
+            </DataTableHead>
+            <DataTableBody className="text-slate-300">
+              {[...model.points].reverse().map((point) => (
+                <DataTableRow key={point.recordDate} rule="faint-above">
+                  <DataTableRowHeader className="px-2.5 py-1 font-normal text-slate-400">{point.monthLabel}</DataTableRowHeader>
+                  <DataTableCell className="px-2.5 py-1">
+                    <ConditionWord regime={point.regime}>{point.regimeLabel}</ConditionWord>
+                    {point.changed ? <span className="ml-1.5 text-slate-100">changed</span> : null}
+                  </DataTableCell>
+                  <DataTableCell align="end" className="px-2.5 py-1">
+                    {point.tightness}
+                    {point.saturated ? <span className="text-slate-500" title="Clipped at the score ceiling">*</span> : null}
+                  </DataTableCell>
+                  <DataTableCell align="end" className="px-2.5 py-1">{point.riskAppetite}</DataTableCell>
+                </DataTableRow>
+              ))}
+            </DataTableBody>
+          </DataTable>
+        </Fold>
       </div>
     </UrlDetails>
   );

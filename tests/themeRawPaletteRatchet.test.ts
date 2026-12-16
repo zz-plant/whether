@@ -37,7 +37,7 @@ const sourceFiles = (dir: string, found: string[] = []): string[] => {
 };
 
 describe("raw palette classes the light theme must rescue (DD-043 ratchet)", () => {
-  const files = sourceFiles("app");
+  const files = [...sourceFiles("app"), ...sourceFiles("packages/ui")];
 
   it("counts every family and lets the counts only fall", () => {
     const counts = FAMILIES.map((family) => {

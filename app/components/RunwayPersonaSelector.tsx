@@ -9,7 +9,7 @@ import { choiceSublabel } from "../../lib/report/operatorStage";
 import { resolveProfileRunway } from "../../lib/operatorProfile";
 import { useOperatorProfile } from "./useOperatorProfile";
 import { persistOperatorRunway } from "./useOperatorRunway";
-import { SegmentedControl, type SegmentedOption } from "./ui/segmentedControl";
+import { LabeledSegmentedControl, type SegmentedOption } from "./ui/segmentedControl";
 
 interface RunwayPersonaSelectorProps {
   activeRunway?: RunwayBand;
@@ -55,21 +55,21 @@ export function RunwayPersonaSelector({
   };
 
   return (
-    <div className={`flex flex-wrap items-center gap-1.5 ${className}`}>
-      <span className="type-eyebrow mr-1">Cash runway</span>
-      <SegmentedControl
-        options={options}
-        value={selected}
-        onSelect={handleSelectRunway}
-        ariaLabel="Cash runway band"
-        ordinal
-        stackSublabel
-      />
+    <LabeledSegmentedControl
+      label="Cash runway"
+      rowClassName={className}
+      options={options}
+      value={selected}
+      onSelect={handleSelectRunway}
+      ariaLabel="Cash runway band"
+      ordinal
+      stackSublabel
+    >
       {covered ? (
         <p className="w-full text-fluid-nano text-slate-400">
           Revenue covers your spending, so no runway is counting down. This is the closest setting.
         </p>
       ) : null}
-    </div>
+    </LabeledSegmentedControl>
   );
 }

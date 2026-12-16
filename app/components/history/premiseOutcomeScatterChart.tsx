@@ -1,5 +1,6 @@
 import type { PremiseTestBacktestModel } from "../../../lib/research/premiseBacktestModel";
 import { ScreenshotCaption } from "../../components/screenshotCaption";
+import { AxisTicks } from "../charts/axisTicks";
 
 /**
  * Premise Outcome Comparison Chart (ui-ux-standards §XV, §XVI).
@@ -53,14 +54,16 @@ export function PremiseOutcomeScatterChart({
           </text>
 
           {/* Grid lines */}
-          {[-0.4, 0.4].map((v) => (
-            <g key={v}>
-              <line x1={pad.l} x2={W - pad.r} y1={yOf(v)} y2={yOf(v)} stroke="var(--border-subtle)" strokeDasharray="2 3" />
-              <text x={pad.l - 6} y={yOf(v) + 3.5} textAnchor="end" fontSize="10" fill="var(--app-text-muted)">
-                {percent(v)}
-              </text>
-            </g>
-          ))}
+          <AxisTicks
+            axis="y"
+            values={[-0.4, 0.4]}
+            at={yOf}
+            label={percent}
+            labelAt={pad.l - 6}
+            labelOffset={3.5}
+            fontSize="10"
+            line={{ from: pad.l, to: W - pad.r, stroke: "var(--border-subtle)", dash: "2 3" }}
+          />
 
           {/* Column Dividers & Labels */}
           <text x={xColTight} y={H - 12} textAnchor="middle" fontSize="11" fill="var(--app-text)">

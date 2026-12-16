@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Fragment, useCallback, useMemo, useState, useId } from "react";
+import { Fragment, useCallback, useMemo, useState, useId, type ReactNode } from "react";
 import { useClipboardCopy } from "./useClipboardCopy";
 import { useSlackPreviewOverlay } from "./useSlackPreviewOverlay";
 import { useBriefArtifact } from "./useBriefArtifact";
@@ -16,12 +16,10 @@ import {
 } from "../../lib/report/briefArtifact";
 import { siteUrl } from "../../lib/siteUrl";
 import { buildAssistantLinks } from "../../lib/export/askAssistant";
-import { Dialog } from "@base-ui/react/dialog";
 import { Switch } from "@base-ui/react/switch";
-import { CloseIcon } from "./uiIcons";
 import { CalendarButton, buildMondayAgendaDescription } from "./calendarButton";
-import { CLOSE_CONTROL_CLASS } from "./ui/closeControl";
 import { SegmentedControl } from "./ui/segmentedControl";
+import { SlidePanel } from "./ui/slidePanel";
 import { shareablePageLink } from "../../lib/navigation/shareableLink";
 
 type SharePreset = "ceo" | "finance" | "team" | "custom";
@@ -72,6 +70,40 @@ const GenericSharePresets = ({
 </div>
 );
 
+/** The rail's two settings: the row is the target, 44px, not the 20px switch alone (§II). */
+const SwitchRow = ({
+  checked,
+  onCheckedChange,
+  children,
+}: {
+  checked: boolean;
+  onCheckedChange: (checked: boolean) => void;
+  children: ReactNode;
+}) => {
+  const labelId = useId();
+  return (
+    <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm text-slate-300" htmlFor={`${labelId}-control`}>
+      <Switch.Root
+        id={`${labelId}-control`}
+        checked={checked}
+        onCheckedChange={onCheckedChange}
+        aria-labelledby={labelId}
+        className="relative inline-flex h-5 w-9 items-center rounded-full transition-colors data-[checked]:bg-sky-500 bg-slate-700"
+      >
+        <Switch.Thumb className="inline-block h-4 w-4 translate-x-0.5 rounded-full bg-white transition-transform data-[checked]:translate-x-[18px] data-[checked]:bg-[var(--bg-body)]" />
+      </Switch.Root>
+      <span id={labelId}>{children}</span>
+    </label>
+  );
+};
+
+/** The next Monday as a calendar date, for the weekly hold: never today, even on a Monday. */
+const nextMondayDate = () => {
+  const d = new Date();
+  d.setDate(d.getDate() + ((1 + 7 - d.getDay()) % 7 || 7));
+  return d.toISOString().slice(0, 10);
+};
+
 /* Slack is its own destination in the funnel; the plain text, the brief and the
    link are all a copy of this week's guidance (the reason `/share` gives for not
    widening the commitment union). */
@@ -83,8 +115,6 @@ export function ShareRail({ onClose }: { onClose: () => void }) {
   const [format, setFormat] = useState<BriefFormatId>("slack");
   const artifact = useBriefArtifact();
   const { active: slackOverlayActive, toggle: handleToggleSlackOverlay } = useSlackPreviewOverlay();
-  const includeContextLabelId = useId();
-  const slackOverlayLabelId = useId();
   const { copyToClipboard, copiedTarget } = useClipboardCopy({ commitment: shareRailCommitment });
 
   const buildShareText = useCallback(() => {
@@ -148,17 +178,7 @@ export function ShareRail({ onClose }: { onClose: () => void }) {
       : COPY_STATUS_MESSAGE[copiedTarget ?? ""] ?? "";
 
   return (
-    <Dialog.Root open onOpenChange={(nextOpen) => { if (!nextOpen) onClose(); }}>
-      <Dialog.Portal>
-        <Dialog.Backdrop className="fixed inset-0 z-[var(--z-overlay)] bg-black/40" />
-        <Dialog.Popup className="weather-slide-panel fixed z-[var(--z-modal)] bottom-0 right-0 w-full max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain rounded-t-2xl border border-[color:var(--border-strong)] bg-[color:var(--bg-panel)] p-4 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-xl sm:top-0 sm:bottom-auto sm:mt-14 sm:mr-4 sm:w-[22rem] sm:rounded-lg" aria-label="Share this page">
-        <div className="flex items-center justify-between gap-3">
-          <h2 className="type-eyebrow text-slate-300">Share</h2>
-          <Dialog.Close className={CLOSE_CONTROL_CLASS} aria-label="Close share panel">
-            <CloseIcon />
-          </Dialog.Close>
-        </div>
-
+    <SlidePanel title="Share" ariaLabel="Share this page" closeLabel="Close share panel" placement="sheet" onClose={onClose}>
         <div className="mt-4 space-y-3">
           {/* A preset writes a sentence about the product and links to it. Beside
               a picker that copies the actual call, it is a second, weaker copy
@@ -181,34 +201,15 @@ export function ShareRail({ onClose }: { onClose: () => void }) {
                 />
               </div>
 
-            {/* The row is the target: 44px, not the 20px switch alone (§II). */}
-            <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm text-slate-300" htmlFor={`${includeContextLabelId}-control`}>
-              <Switch.Root
-                id={`${includeContextLabelId}-control`}
-                checked={includeContext}
-                onCheckedChange={setIncludeContext}
-                aria-labelledby={includeContextLabelId}
-                className="relative inline-flex h-5 w-9 items-center rounded-full transition-colors data-[checked]:bg-sky-500 bg-slate-700"
-              >
-                <Switch.Thumb className="inline-block h-4 w-4 translate-x-0.5 rounded-full bg-white transition-transform data-[checked]:translate-x-[18px] data-[checked]:bg-[var(--bg-body)]" />
-              </Switch.Root>
-              <span id={includeContextLabelId}>Add a one-line explanation of the site</span>
-            </label>
+            <SwitchRow checked={includeContext} onCheckedChange={setIncludeContext}>
+              Add a one-line explanation of the site
+            </SwitchRow>
             </>
           )}
 
-          <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm text-slate-300" htmlFor={`${slackOverlayLabelId}-control`}>
-            <Switch.Root
-              id={`${slackOverlayLabelId}-control`}
-              checked={slackOverlayActive}
-              onCheckedChange={handleToggleSlackOverlay}
-              aria-labelledby={slackOverlayLabelId}
-              className="relative inline-flex h-5 w-9 items-center rounded-full transition-colors data-[checked]:bg-sky-500 bg-slate-700"
-            >
-              <Switch.Thumb className="inline-block h-4 w-4 translate-x-0.5 rounded-full bg-white transition-transform data-[checked]:translate-x-[18px] data-[checked]:bg-[var(--bg-body)]" />
-            </Switch.Root>
-            <span id={slackOverlayLabelId}>Preview in Slack</span>
-          </label>
+          <SwitchRow checked={slackOverlayActive} onCheckedChange={handleToggleSlackOverlay}>
+            Preview in Slack
+          </SwitchRow>
 
           <div className="border-t border-[color:var(--border-subtle)] pt-3">
             {/* The one place the product says what the Monday ritual is. The Agenda
@@ -217,38 +218,24 @@ export function ShareRail({ onClose }: { onClose: () => void }) {
                 three minutes: a reader met "Agenda" as one of four formats and a
                 calendar button with no reason to press it. Only where there is a
                 brief to paste — a route with no artifact has no Agenda format. */}
-            {artifact ? (
-              <div className="mb-3 space-y-1.5">
-                <p className="type-eyebrow">
-                  {MONDAY_AGENDA_TITLE} · {MONDAY_AGENDA_MINUTES} min
-                </p>
-                <p className="text-xs leading-relaxed text-[var(--app-text-muted)]">
-                  {MONDAY_AGENDA_STEPS.map((step) => step.label).join(" · ")}. The Agenda
-                  format below is the item to paste; the hold brings it back every Monday.
-                </p>
-                <CalendarButton
-                  title="Whether Weekly Brief"
-                  description={buildMondayAgendaDescription()}
-                  date={(() => {
-                    const d = new Date();
-                    d.setDate(d.getDate() + ((1 + 7 - d.getDay()) % 7 || 7));
-                    return d.toISOString().split("T")[0];
-                  })()}
-                />
-              </div>
-            ) : (
-              <div className="mb-3">
-                <CalendarButton
-                  title="Whether Weekly Brief"
-                  description={buildMondayAgendaDescription()}
-                  date={(() => {
-                    const d = new Date();
-                    d.setDate(d.getDate() + ((1 + 7 - d.getDay()) % 7 || 7));
-                    return d.toISOString().split("T")[0];
-                  })()}
-                />
-              </div>
-            )}
+            <div className={artifact ? "mb-3 space-y-1.5" : "mb-3"}>
+              {artifact ? (
+                <>
+                  <p className="type-eyebrow">
+                    {MONDAY_AGENDA_TITLE} · {MONDAY_AGENDA_MINUTES} min
+                  </p>
+                  <p className="text-xs leading-relaxed text-[var(--app-text-muted)]">
+                    {MONDAY_AGENDA_STEPS.map((step) => step.label).join(" · ")}. The Agenda
+                    format below is the item to paste; the hold brings it back every Monday.
+                  </p>
+                </>
+              ) : null}
+              <CalendarButton
+                title="Whether Weekly Brief"
+                description={buildMondayAgendaDescription()}
+                date={nextMondayDate()}
+              />
+            </div>
             <p className="type-eyebrow">Copy as</p>
             <output aria-live="polite" className="sr-only">
               {copyStatusMessage}
@@ -316,8 +303,6 @@ export function ShareRail({ onClose }: { onClose: () => void }) {
             </div>
           </div>
         </div>
-      </Dialog.Popup>
-      </Dialog.Portal>
-    </Dialog.Root>
+    </SlidePanel>
   );
 }

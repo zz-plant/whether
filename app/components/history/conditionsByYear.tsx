@@ -5,6 +5,15 @@ import { ConditionIcon, ConditionWord } from "../ui/conceptIcons";
 import { HistoryReadout } from "./historyReadout";
 import { ScreenshotCaption } from "../screenshotCaption";
 import { toMonthKey } from "../../../lib/monthCursor";
+import {
+  DataTable,
+  DataTableBody,
+  DataTableCell,
+  DataTableColumnHeader,
+  DataTableHead,
+  DataTableRow,
+  DataTableRowHeader,
+} from "../ui/dataTable";
 
 const MONTHS = Array.from({ length: 12 }, (_unused, index) => index + 1);
 const MONTH_LONG = new Intl.DateTimeFormat("en-US", { month: "long", timeZone: "UTC" });
@@ -58,41 +67,43 @@ export function ConditionsByYear({
         <span data-readout-rest>{calendar.rangeLabel} · one cell per month-end</span>
         <span data-readout-live hidden />
       </p>
-      <table className="w-full table-fixed border-collapse">
-        <caption className="sr-only">
-          Conditions at each month-end, {calendar.rangeLabel}, a row per year and a column per month. Each month opens the
-          brief as it read then.
-        </caption>
+      <DataTable
+        className="w-full table-fixed border-collapse"
+        caption={
+          <>
+            Conditions at each month-end, {calendar.rangeLabel}, a row per year and a column per month. Each month opens the
+            brief as it read then.
+          </>
+        }
+      >
         <colgroup>
           <col className="w-[2.75rem] @[36rem]:w-[3.5rem]" />
           {MONTHS.map((month) => (
             <col key={month} />
           ))}
         </colgroup>
-        <thead>
-          <tr>
-            <th scope="col" className="p-0">
-              <span className="sr-only">Year</span>
-            </th>
-            {MONTHS.map((month) => {
-              const short = formatMonthShortUtc(month);
-              return (
-                <th key={month} scope="col" className="px-0 pb-1 text-center text-fluid-nano font-normal text-slate-400">
-                  <span className="sr-only">{MONTH_LONG.format(new Date(Date.UTC(2020, month - 1, 1)))}</span>
-                  {/* An initial where twelve months share a phone's width, the short name from 36rem. */}
-                  <span aria-hidden="true" className="@[36rem]:hidden">{short.slice(0, 1)}</span>
-                  <span aria-hidden="true" className="hidden @[36rem]:inline">{short}</span>
-                </th>
-              );
-            })}
-          </tr>
-        </thead>
-        <tbody>
+        <DataTableHead>
+          <DataTableColumnHeader className="p-0">
+            <span className="sr-only">Year</span>
+          </DataTableColumnHeader>
+          {MONTHS.map((month) => {
+            const short = formatMonthShortUtc(month);
+            return (
+              <DataTableColumnHeader key={month} align="center" className="px-0 pb-1 text-fluid-nano font-normal text-slate-400">
+                <span className="sr-only">{MONTH_LONG.format(new Date(Date.UTC(2020, month - 1, 1)))}</span>
+                {/* An initial where twelve months share a phone's width, the short name from 36rem. */}
+                <span aria-hidden="true" className="@[36rem]:hidden">{short.slice(0, 1)}</span>
+                <span aria-hidden="true" className="hidden @[36rem]:inline">{short}</span>
+              </DataTableColumnHeader>
+            );
+          })}
+        </DataTableHead>
+        <DataTableBody>
           {calendar.years.map((row) => {
             const href = yearHref(row.year);
             return (
-              <tr key={row.year}>
-                <th scope="row" className="py-0 pr-2 text-left text-fluid-sm font-normal tabular-nums">
+              <DataTableRow key={row.year}>
+                <DataTableRowHeader className="py-0 pr-2 text-left text-fluid-sm font-normal tabular-nums">
                   {href ? (
                     <a href={href} className="weather-hit text-slate-100 underline decoration-slate-600 underline-offset-4 [--weather-hit-up:0px]">
                       {row.year}
@@ -100,9 +111,9 @@ export function ConditionsByYear({
                   ) : (
                     <span className="text-slate-300">{row.year}</span>
                   )}
-                </th>
+                </DataTableRowHeader>
                 {row.months.map((cell, index) => (
-                  <td key={index} className="p-0">
+                  <DataTableCell key={index} className="p-0">
                     {cell ? (
                       <a
                         href={cell.href}
@@ -127,13 +138,13 @@ export function ConditionsByYear({
                         <span className="block h-[1.875rem] border border-dashed border-[color:var(--border-strong)] pointer-coarse:h-9" />
                       </span>
                     )}
-                  </td>
+                  </DataTableCell>
                 ))}
-              </tr>
+              </DataTableRow>
             );
           })}
-        </tbody>
-      </table>
+        </DataTableBody>
+      </DataTable>
       <ul className="flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-slate-300" aria-label="Months under each condition">
         {calendar.totals.map(({ regime, months }) => (
           <li key={regime} className="flex items-center gap-1.5">

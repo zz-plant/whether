@@ -5,6 +5,7 @@ import { DatedText } from "../ui/datedText";
 import type { SpellLengthPlot as SpellLengthPlotModel } from "../../../lib/report/lastTimeCallChanged";
 import { buildTimeMachineHref } from "../../../lib/timeMachine/timeMachineSelection";
 import { shiftMonthKey, toMonthKey } from "../../../lib/monthCursor";
+import { Fold } from "../ui/fold";
 
 /**
  * How long each stretch of conditions lasted, drawn (2026-11-18): one row per
@@ -202,10 +203,9 @@ export function SpellLengthPlot({ plot }: { plot: SpellLengthPlotModel }) {
           Closest earlier stretch: <DatedText text={closest} />.
         </p>
       ) : null}
-      <details className="weather-auto-chevron text-fluid-sm">
-        <summary className="cursor-pointer select-none font-medium text-slate-300 hover:text-slate-100">See every stretch</summary>
+      <Fold className="text-fluid-sm" tone="inline" summary="See every stretch">
         <div className="pt-2">{figure}</div>
-      </details>
+      </Fold>
     </div>
   );
 }

@@ -1,5 +1,16 @@
 import { ScreenshotCaption } from "../../components/screenshotCaption";
+import { AxisTicks } from "../../components/charts/axisTicks";
+import { linePath } from "../../components/charts/linePath";
 import { FindingCard } from "../../components/ui/findingCard";
+import {
+  DataTable,
+  DataTableBody,
+  DataTableCell,
+  DataTableColumnHeader,
+  DataTableHead,
+  DataTableRow,
+  DataTableRowHeader,
+} from "../../components/ui/dataTable";
 import monthly from "../../../data/advice-corpus/monthly.json";
 import { ADVICE_STANCE_DEFINITIONS } from "../../../lib/adviceStance";
 import { getRegimePublicLabel } from "../../../lib/regimePresentation";
@@ -107,19 +118,8 @@ const monthLabel = new Intl.DateTimeFormat("en-US", { month: "short", year: "num
 const formatMonth = (month: string) => monthLabel.format(new Date(`${month}-15T00:00:00Z`));
 
 /** One path per unbroken run of points; a quarter with no share breaks the line. */
-function linePath(values: readonly (number | null)[], x: (index: number) => number, y: (value: number) => number) {
-  let path = "";
-  let drawing = false;
-  values.forEach((value, index) => {
-    if (value === null) {
-      drawing = false;
-      return;
-    }
-    path += `${drawing ? "L" : "M"}${x(index).toFixed(1)} ${y(value).toFixed(1)}`;
-    drawing = true;
-  });
-  return path;
-}
+const quarterPath = (values: readonly (number | null)[], x: (index: number) => number, y: (value: number) => number) =>
+  linePath(values.map((value, index) => (value === null ? null : ([x(index), y(value)] as const))), { digits: 1, join: "" });
 
 /** Agreement of the local model's stance labels with the reviewer's, from the results document §3. */
 const STANCE_KAPPA = "0.52";
@@ -180,7 +180,7 @@ function CorpusChart({
   const pressure = quarters.map((quarter) => quarter.fundingPressure);
   /* 12 units under the wide drawing's 10-unit note, as it always was; the same leading at 15. */
   const noteLineStep = Math.round(layout.tick * 1.2);
-  const pressureArea = `${linePath(pressure, xOf, pressureY)}L${xOf(quarters.length - 1)} ${TOP_Y + TOP_H}L${layout.plotLeft} ${TOP_Y + TOP_H}Z`;
+  const pressureArea = `${quarterPath(pressure, xOf, pressureY)}L${xOf(quarters.length - 1)} ${TOP_Y + TOP_H}L${layout.plotLeft} ${TOP_Y + TOP_H}Z`;
   const years = quarters.flatMap((quarter, index) => (quarter.period.endsWith("Q1") && Number(quarter.period.slice(0, 4)) % layout.yearEvery === 0 ? [{ year: quarter.period.slice(0, 4), x: xOf(index) }] : []));
   const lastExpand = [...quarters].reverse().find((quarter) => quarter.expand !== null);
   const lastIndex = lastExpand ? quarters.indexOf(lastExpand) : -1;
@@ -193,7 +193,7 @@ function CorpusChart({
         Funding pressure (0–100), quarter average
       </text>
       <path d={pressureArea} fill="var(--phase-trace)" opacity="0.28" />
-      <path d={linePath(pressure, xOf, pressureY)} fill="none" stroke="var(--phase-trace)" strokeWidth="1.5" />
+      <path d={quarterPath(pressure, xOf, pressureY)} fill="none" stroke="var(--phase-trace)" strokeWidth="1.5" />
       <line x1={layout.plotLeft} x2={layout.plotRight} y1={pressureY(FUNDING_LINE)} y2={pressureY(FUNDING_LINE)} stroke="var(--phase-boundary)" strokeDasharray="3 3" />
       <text x={layout.plotRight + 4} y={pressureY(FUNDING_LINE) + 4} fontSize={layout.tick} fill="var(--app-text-muted)">
         {FUNDING_LINE}
@@ -202,14 +202,16 @@ function CorpusChart({
       <text x={layout.plotLeft} y={BOTTOM_Y - 8} fontSize={layout.label} fill="var(--app-text-muted)">
         Share of posts, firms weighted equally
       </text>
-      {[0, 0.25, 0.5, 0.75, 1].map((tick) => (
-        <g key={tick}>
-          <line x1={layout.plotLeft} x2={layout.plotRight} y1={shareY(tick)} y2={shareY(tick)} stroke="var(--phase-grid)" />
-          <text x={layout.plotLeft - 6} y={shareY(tick) + 3.5} textAnchor="end" fontSize={layout.tick} fill="var(--app-text-muted)">
-            {`${tick * 100}%`}
-          </text>
-        </g>
-      ))}
+      <AxisTicks
+        axis="y"
+        values={[0, 0.25, 0.5, 0.75, 1]}
+        at={shareY}
+        label={(tick) => `${tick * 100}%`}
+        labelAt={layout.plotLeft - 6}
+        labelOffset={3.5}
+        fontSize={layout.tick}
+        line={{ from: layout.plotLeft, to: layout.plotRight, stroke: "var(--phase-grid)" }}
+      />
       {changes.map((change) => (
         <line
           key={change.month}
@@ -224,9 +226,9 @@ function CorpusChart({
       ))}
       {/* Ink and dash, not hue: every hue on this site already names a set of conditions or a
           line state, and the two series are neither. */}
-      <path d={linePath(quarters.map((quarter) => quarter.expand), xOf, shareY)} fill="none" stroke="var(--app-text)" strokeWidth="2" strokeLinejoin="round" />
+      <path d={quarterPath(quarters.map((quarter) => quarter.expand), xOf, shareY)} fill="none" stroke="var(--app-text)" strokeWidth="2" strokeLinejoin="round" />
       <path
-        d={linePath(quarters.map((quarter) => quarter.conserve), xOf, shareY)}
+        d={quarterPath(quarters.map((quarter) => quarter.conserve), xOf, shareY)}
         fill="none"
         stroke="var(--app-text-secondary)"
         strokeWidth="2"
@@ -237,7 +239,7 @@ function CorpusChart({
           line. It drew nothing before 2026-10-31, so the sentence "the advice kept pointing
           the same way" had no picture. */}
       <path
-        d={linePath(quarters.map((quarter) => quarter.craft), xOf, shareY)}
+        d={quarterPath(quarters.map((quarter) => quarter.craft), xOf, shareY)}
         fill="none"
         stroke="var(--app-text-muted)"
         strokeWidth="1.5"
@@ -383,33 +385,31 @@ export function AdviceCorpusSection() {
         {/* The wrapper hides it, not the table: a table cannot shrink below its content,
             so a 1px sr-only table laid out at 636px and pushed a 390px phone page to
             651px (2026-10-27), the trap advicePlane.tsx already notes. */}
-        <div className="sr-only">
-          <table>
-            <caption>Share of posts prescribing expansion and conservation each quarter, with funding pressure</caption>
-            <thead>
-              <tr>
-                <th scope="col">Quarter</th>
-                <th scope="col">Expand</th>
-                <th scope="col">Conserve</th>
-                <th scope="col">Craft</th>
-                <th scope="col">Posts</th>
-                <th scope="col">Funding pressure</th>
-              </tr>
-            </thead>
-            <tbody>
-              {quarters.map((quarter) => (
-                <tr key={quarter.period}>
-                  <th scope="row">{quarterLabel(quarter.period)}</th>
-                  <td>{percent(quarter.expand)}</td>
-                  <td>{percent(quarter.conserve)}</td>
-                  <td>{percent(quarter.craft)}</td>
-                  <td>{quarter.posts}</td>
-                  <td>{quarter.fundingPressure ?? "–"}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <DataTable
+          screenReaderOnly
+          caption="Share of posts prescribing expansion and conservation each quarter, with funding pressure"
+        >
+          <DataTableHead>
+            <DataTableColumnHeader>Quarter</DataTableColumnHeader>
+            <DataTableColumnHeader>Expand</DataTableColumnHeader>
+            <DataTableColumnHeader>Conserve</DataTableColumnHeader>
+            <DataTableColumnHeader>Craft</DataTableColumnHeader>
+            <DataTableColumnHeader>Posts</DataTableColumnHeader>
+            <DataTableColumnHeader>Funding pressure</DataTableColumnHeader>
+          </DataTableHead>
+          <DataTableBody>
+            {quarters.map((quarter) => (
+              <DataTableRow key={quarter.period}>
+                <DataTableRowHeader>{quarterLabel(quarter.period)}</DataTableRowHeader>
+                <DataTableCell>{percent(quarter.expand)}</DataTableCell>
+                <DataTableCell>{percent(quarter.conserve)}</DataTableCell>
+                <DataTableCell>{percent(quarter.craft)}</DataTableCell>
+                <DataTableCell>{quarter.posts}</DataTableCell>
+                <DataTableCell>{quarter.fundingPressure ?? "–"}</DataTableCell>
+              </DataTableRow>
+            ))}
+          </DataTableBody>
+        </DataTable>
       </figure>
       <div className="@container mt-5 max-w-prose" data-advice-corpus-sample>
         <p className="text-fluid-nano text-slate-400">

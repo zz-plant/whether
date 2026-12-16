@@ -1,5 +1,6 @@
 import { scaleLinear } from "d3-scale";
 import { DECISION_CONTRACT_LABELS } from "../../../lib/report/reportCopy";
+import { ChartFrame } from "../charts/chartFrame";
 type ThresholdLadderProps = {
   idPrefix: string;
   /** Rail domain. */
@@ -221,19 +222,19 @@ export function ThresholdLadder({
 
   return (
     <>
-    <svg
+    <ChartFrame
       viewBox={`0 0 ${viewBoxWidth} ${(scaleDirection ? 86 : 74) + stackedCaptionRise}`}
       width="100%"
       style={{ height: "auto", maxWidth: viewBoxWidth * 1.4 }}
-      aria-labelledby={`${idPrefix}-title ${idPrefix}-desc`}
+      labelId={idPrefix}
+      title={`${signalLabel}: ${readout}`}
+      desc={desc}
       /* A 300-unit ladder is drawn 288px wide on a 320px phone, which put its 12-unit
          labels at 11.5px; 12.5 units there draw them at 12px (typography.css). The
          caption layout above estimates 12-unit text at 0.52em a character, and the
          labels measure 78-88% of that, so at 12.5 they still fit the estimate. */
       className={`weather-phone-labels [--phone-label:12.5px] ${className ?? ""}`.trim()}
     >
-      <title id={`${idPrefix}-title`}>{`${signalLabel}: ${readout}`}</title>
-      <desc id={`${idPrefix}-desc`}>{desc}</desc>
 
       {directionHalves ? (
         <>
@@ -412,7 +413,7 @@ export function ThresholdLadder({
         {formatNumber(invert ? min : max)}
       </text>
       </g>
-    </svg>
+    </ChartFrame>
     {scaleDirection && !directionHalves ? (
       <p className="mt-1 text-xs text-slate-400" style={{ maxWidth: viewBoxWidth * 1.4 }}>{scaleDirection}</p>
     ) : null}

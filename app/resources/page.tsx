@@ -27,6 +27,7 @@ import {
 } from "./components/guidedTranslationPanels";
 import { ToolkitLibraryPanels } from "./components/toolkitLibraryPanels";
 import { OperatorWorkflowRouteTracker } from "../components/operatorWorkflowRouteTracker";
+import { Fold } from "../components/ui/fold";
 
 /* Sentence case and inside a result line with the suffix (2026-11-26); it read "Startup
    Decision Guides: Hiring, Fundraising, Runway and Spending". */
@@ -284,10 +285,7 @@ export default async function ResourcesHubPage({
           {/* No side inset (2026-11-10): the panel's default 24px put this row's title
               right of every heading on the page. Roles is a tab of this page, so the
               disclosure no longer sends a reader there twice (2026-11-11). */}
-          <details className="weather-auto-chevron weather-panel px-0 py-4" open={hasSelection}>
-            <summary className="select-none text-base font-semibold text-slate-100">
-              Browse by team, company stage or situation
-            </summary>
+          <Fold className="weather-panel px-0 py-4" open={hasSelection} summaryClassName="select-none text-base font-semibold text-slate-100" summary="Browse by team, company stage or situation">
             <div className="mt-4">
               <section className="weather-switch gap-4 [--col-min:20rem]">
                 <nav id="guided-translation" aria-labelledby="guided-translation-title" className="space-y-3">
@@ -331,7 +329,7 @@ export default async function ResourcesHubPage({
                 </div>
               </section>
             </div>
-          </details>
+          </Fold>
         </section>
       </article>
     </PageShell>

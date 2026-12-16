@@ -1,5 +1,7 @@
 import { MonthAxis } from "../components/history/monthAxis";
 import { ScreenshotCaption } from "../components/screenshotCaption";
+import { HRule } from "../components/charts/rules";
+import { PlotScaleLabels } from "../components/charts/plotScaleLabels";
 import {
   placeCompositionMonth,
   type CompositionHistoryScore,
@@ -41,19 +43,13 @@ function ScoreStrip({ history, score }: { history: ScoreCompositionHistory; scor
       </p>
       <div className="pl-8">
         <div className="relative h-28">
-          <div aria-hidden="true" className="absolute inset-y-0 right-full mr-1.5 w-7 text-right text-fluid-nano tabular-nums leading-none text-slate-400">
-            {[100, score.line, 0].map((value) => (
-              <span key={value} className="absolute right-0 -translate-y-1/2" style={{ top: `${top(value)}%` }}>
-                {value}
-              </span>
-            ))}
-          </div>
+          <PlotScaleLabels values={[100, score.line, 0]} top={top} />
           <svg viewBox={`0 0 ${n} 100`} preserveAspectRatio="none" aria-hidden="true" className="absolute inset-0 block h-full w-full text-[color:var(--app-text)]">
             {adds.map((entry) => (
               <path key={entry.source} d={pathOf(entry.source)} style={{ fill: shadeOf.get(entry.source) }} shapeRendering="crispEdges" data-composition-history-part={entry.source} />
             ))}
-            <line x1="0" x2={n} y1={top(100)} y2={top(100)} stroke="currentColor" strokeOpacity="0.14" vectorEffect="non-scaling-stroke" />
-            <line x1="0" x2={n} y1={top(0)} y2={top(0)} stroke="currentColor" strokeOpacity="0.3" vectorEffect="non-scaling-stroke" />
+            <HRule y={top(100)} x2={n} stroke="currentColor" strokeOpacity="0.14" vectorEffect="non-scaling-stroke" />
+            <HRule y={top(0)} x2={n} stroke="currentColor" strokeOpacity="0.3" vectorEffect="non-scaling-stroke" />
           </svg>
           {removed.map(({ index, part }) => (
             <span
@@ -90,12 +86,10 @@ function ScoreStrip({ history, score }: { history: ScoreCompositionHistory; scor
               </clipPath>
             </defs>
             {["var(--app-text)", "var(--bg-body)"].map((stroke, over) => (
-              <line
+              <HRule
                 key={stroke}
-                x1="0"
+                y={top(score.line)}
                 x2={n}
-                y1={top(score.line)}
-                y2={top(score.line)}
                 style={{ stroke }}
                 strokeOpacity={over ? 1 : 0.6}
                 strokeDasharray="4 3"

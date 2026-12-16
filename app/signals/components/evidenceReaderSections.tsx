@@ -4,7 +4,17 @@ import { ReportSection } from "../../components/reportSection";
 import { ScoreCell, formatPoints } from "../../components/ui/scoreCell";
 import { GovernedAreas } from "../../components/ui/governedAreas";
 import { ActionLink } from "../../components/ui/actionLink";
+import { TabRow } from "../../components/ui/tabRow";
 import { OrdinalMarker } from "../../components/ui/ordinalMarker";
+import {
+  DataTable,
+  DataTableBody,
+  DataTableCell,
+  DataTableColumnHeader,
+  DataTableHead,
+  DataTableRow,
+  DataTableRowHeader,
+} from "../../components/ui/dataTable";
 import { toRoute } from "../../../lib/navigation/routeType";
 import { DECISION_CONTRACT_LABELS } from "../../../lib/report/reportCopy";
 import type { SignalReferenceRow } from "../../../lib/report/evidenceReaderModel";
@@ -135,117 +145,110 @@ export const SignalsWhatChangedSection = ({
           table drew about an eighth of the predicted taps on the page
           (2026-09-30 attention pass). A phone that arrives on a filtered link
           still sees them, so it can get back to every row. */}
-      <nav
+      <TabRow
+        variant="pill"
         aria-label="Filter the signals"
-        className={`flex flex-wrap gap-2 ${activeFocus === "all" ? "max-sm:hidden" : ""}`}
-      >
-        {focusTabs.map((focus) => {
-          const isActive = focus === activeFocus;
-          return (
-            <ActionLink
-              key={focus}
-              variant="pill"
-              href={toRoute(buildSignalsFocusHref(searchParams, focus))}
-              aria-current={isActive ? "page" : undefined}
-              className={isActive ? undefined : "text-slate-300"}
-            >
-              {focusLabelByTab[focus]}
-            </ActionLink>
-          );
-        })}
-      </nav>
+        className={`gap-2 ${activeFocus === "all" ? "max-sm:hidden" : ""}`}
+        items={focusTabs.map((focus) => ({
+          key: focus,
+          href: toRoute(buildSignalsFocusHref(searchParams, focus)),
+          current: focus === activeFocus,
+          label: focusLabelByTab[focus],
+        }))}
+      />
       {/* A table from md up; below it the signal, movement and reading each
           use the full column width. Long movement notes must not squeeze the
           signal label into a narrow strip. */}
-      <div className="md:overflow-x-auto overscroll-x-contain">
-        <table className="w-full border-collapse text-left text-sm max-md:block md:min-w-[36rem]">
-          {/* The movement note needs the second column's width more than the signal
-              name needs the first's: left to the browser, "+3 from the yield curve…"
-              wrapped to four lines beside a one-line "Why it matters". */}
-          <colgroup className="max-md:hidden">
-            <col />
-            <col className="w-[18rem]" />
-            {showNotes ? <col className="w-[18rem]" /> : null}
-          </colgroup>
-          <caption className="sr-only">{`Every signal this week, against its line and ${basis.reference}`}</caption>
-          <thead className="max-md:hidden">
-            <tr className="border-b border-slate-800/80 text-xs text-slate-400">
-              <th scope="col" className="py-2 pr-3 font-medium">
-                Signal and move <span className="font-normal text-slate-500">· since {basis.reference}</span>
-              </th>
-              <th scope="col" className="py-2 pr-3 font-medium">Against its line</th>
-              {showNotes ? <th scope="col" className="py-2 pr-3 font-medium">Why it matters</th> : null}
-            </tr>
-          </thead>
-          <tbody className="max-md:block">
-            {rows.map((row, idx) => (
-              <tr
-                key={row.key}
-                id={row.key}
-                className="border-b border-slate-800/50 align-top max-md:grid max-md:grid-cols-1 max-md:gap-y-4 max-md:py-4"
-                data-signal={row.key}
-                /* On a phone each row is a card of its own, and the unit a screenshot holds. */
-                data-frame-block=""
-              >
-                <th scope="row" className="py-2.5 pr-3 font-semibold text-slate-100 max-md:p-0">
-                  <div className="flex items-center gap-1.5">
-                    <OrdinalMarker>{idx + 1}</OrdinalMarker>
-                    {row.watchHref ? (
-                      <Link href={toRoute(row.watchHref)} className="weather-hit text-base underline decoration-slate-600 underline-offset-4 hover:text-white">
-                        {row.label}
-                      </Link>
-                    ) : (
-                      <span className="text-base">{row.label}</span>
-                    )}
-                  </div>
-                  {/* No "Moves first" / "Confirms later" under the name (2026-11-03): the
-                      premise test found both scores track deal count in the same quarter and the
-                      next, with the same decay (docs/research/premise-test-results.md, "Lead and
-                      lag"), so neither label held. */}
-                  <RowRelations row={row} drawn={Boolean(flow)} />
-                  {/* The move sits under the signal it belongs to, so the table
-                      spends its width on the line and the consequence instead of
-                      a separate "since" column whose cells mostly said "No change". */}
-                  <span className="mt-1 block text-fluid-nano font-normal text-slate-400 md:hidden">{`Since ${basis.reference}`}</span>
-                  <DeltaChip row={row} />
-                  {/* What the score's move is made of. The chip says how far it
-                      went; this says which inputs took it there, and that the
-                      earlier score was built from rates alone. */}
-                  {row.movement ? (
-                    <p className="mt-1.5 max-w-[26rem] text-pretty text-xs font-normal leading-5 text-slate-400" data-movement={row.key}>
-                      {row.movement}
-                    </p>
-                  ) : null}
-                </th>
-                <td className="py-2.5 pr-3 max-md:p-0">
-                  {row.value === null ? (
-                    <span className="text-slate-500">—</span>
+      <DataTable
+        scroll="x-from-md"
+        variant="ledger"
+        stack
+        className="text-sm md:min-w-[36rem]"
+        caption={`Every signal this week, against its line and ${basis.reference}`}
+      >
+        {/* The movement note needs the second column's width more than the signal
+            name needs the first's: left to the browser, "+3 from the yield curve…"
+            wrapped to four lines beside a one-line "Why it matters". */}
+        <colgroup className="max-md:hidden">
+          <col />
+          <col className="w-[18rem]" />
+          {showNotes ? <col className="w-[18rem]" /> : null}
+        </colgroup>
+        <DataTableHead stack rule="hairline" rowClassName="text-xs">
+          <DataTableColumnHeader className="py-2 pr-3 font-medium">
+            Signal and move <span className="font-normal text-slate-500">· since {basis.reference}</span>
+          </DataTableColumnHeader>
+          <DataTableColumnHeader className="py-2 pr-3 font-medium">Against its line</DataTableColumnHeader>
+          {showNotes ? <DataTableColumnHeader className="py-2 pr-3 font-medium">Why it matters</DataTableColumnHeader> : null}
+        </DataTableHead>
+        <DataTableBody stack>
+          {rows.map((row, idx) => (
+            <DataTableRow
+              key={row.key}
+              id={row.key}
+              className="border-b border-slate-800/50 align-top max-md:grid max-md:grid-cols-1 max-md:gap-y-4 max-md:py-4"
+              data-signal={row.key}
+              /* On a phone each row is a card of its own, and the unit a screenshot holds. */
+              data-frame-block=""
+            >
+              <DataTableRowHeader className="py-2.5 pr-3 font-semibold text-slate-100 max-md:p-0">
+                <div className="flex items-center gap-1.5">
+                  <OrdinalMarker>{idx + 1}</OrdinalMarker>
+                  {row.watchHref ? (
+                    <Link href={toRoute(row.watchHref)} className="weather-hit text-base underline decoration-slate-600 underline-offset-4 hover:text-white">
+                      {row.label}
+                    </Link>
                   ) : (
-                    /* "This week", not the signal's name: the row header one
-                       column over already says it, so every row printed
-                       "Funding pressure" twice and on a phone the two sat
-                       two lines apart. No earlier reading under it (2026-10-09):
-                       the chip one column over prints "56 → 49" in the same row. */
-                    <SignalRail row={row} value={row.value}>
-                      <ScoreCell
-                        label="This week"
-                        value={row.value}
-                        line={row.line}
-                        units={row.units}
-                      />
-                    </SignalRail>
+                    <span className="text-base">{row.label}</span>
                   )}
-                </td>
-                {showNotes ? (
-                  <td className={`py-2.5 pr-3 text-slate-300 max-md:p-0 max-md:text-xs ${row.note ? "" : "max-md:hidden"}`.trim()}>
-                    {row.note ?? <span className="text-slate-500">—</span>}
-                  </td>
+                </div>
+                {/* No "Moves first" / "Confirms later" under the name (2026-11-03): the
+                    premise test found both scores track deal count in the same quarter and the
+                    next, with the same decay (docs/research/premise-test-results.md, "Lead and
+                    lag"), so neither label held. */}
+                <RowRelations row={row} drawn={Boolean(flow)} />
+                {/* The move sits under the signal it belongs to, so the table
+                    spends its width on the line and the consequence instead of
+                    a separate "since" column whose cells mostly said "No change". */}
+                <span className="mt-1 block text-fluid-nano font-normal text-slate-400 md:hidden">{`Since ${basis.reference}`}</span>
+                <DeltaChip row={row} />
+                {/* What the score's move is made of. The chip says how far it
+                    went; this says which inputs took it there, and that the
+                    earlier score was built from rates alone. */}
+                {row.movement ? (
+                  <p className="mt-1.5 max-w-[26rem] text-pretty text-xs font-normal leading-5 text-slate-400" data-movement={row.key}>
+                    {row.movement}
+                  </p>
                 ) : null}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+              </DataTableRowHeader>
+              <DataTableCell className="py-2.5 pr-3 max-md:p-0">
+                {row.value === null ? (
+                  <span className="text-slate-500">—</span>
+                ) : (
+                  /* "This week", not the signal's name: the row header one
+                     column over already says it, so every row printed
+                     "Funding pressure" twice and on a phone the two sat
+                     two lines apart. No earlier reading under it (2026-10-09):
+                     the chip one column over prints "56 → 49" in the same row. */
+                  <SignalRail row={row} value={row.value}>
+                    <ScoreCell
+                      label="This week"
+                      value={row.value}
+                      line={row.line}
+                      units={row.units}
+                    />
+                  </SignalRail>
+                )}
+              </DataTableCell>
+              {showNotes ? (
+                <DataTableCell className={`py-2.5 pr-3 text-slate-300 max-md:p-0 max-md:text-xs ${row.note ? "" : "max-md:hidden"}`.trim()}>
+                  {row.note ?? <span className="text-slate-500">—</span>}
+                </DataTableCell>
+              ) : null}
+            </DataTableRow>
+          ))}
+        </DataTableBody>
+      </DataTable>
       {flow ? (
         <SignalFlowDiagram flow={flow} />
       ) : null}

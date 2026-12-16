@@ -6,6 +6,7 @@ import { Popover } from "@base-ui/react/popover";
 import { ChevronDownIcon } from "./uiIcons";
 import { ActionLink } from "./ui/actionLink";
 import { DatedText } from "./ui/datedText";
+import { MonthGrid } from "./history/monthGrid";
 import { getRegimePublicLabel } from "../../lib/regimePresentation";
 
 /**
@@ -69,13 +70,12 @@ export function TimeMachineCalendarPicker({
 
   const sortedYears = Object.keys(entriesByYear).sort((a, b) => Number(b) - Number(a));
 
-  const handleSelect = (entryDate: string) => {
-    const d = new Date(entryDate);
-    const m = d.getUTCMonth() + 1;
-    const y = d.getUTCFullYear();
+  const handleSelect = (year: number, month: number) => {
     setOpen(false);
-    router.push(`/?month=${m}&year=${y}`);
+    router.push(`/?month=${month}&year=${year}`);
   };
+  const selectedMonthNumber = selectedMonth ? Number(selectedMonth) : undefined;
+  const selectedYearNumber = selectedYear ? Number(selectedYear) : undefined;
 
   return (
     <Popover.Root open={open} onOpenChange={(next) => setOpen(next)}>
@@ -112,37 +112,33 @@ export function TimeMachineCalendarPicker({
               )}
             </div>
 
+            {/* The months are MonthGrid's `key` paint (2026-12-16): this was the third hand-drawn
+                copy of the month buttons. Each grid is a fieldset named by its heading, which is
+                hidden from a screen reader so it is not read twice. */}
             <div className="mb-2 space-y-1.5 border-b border-[color:var(--border-subtle)] pb-2.5">
-              <span className="type-eyebrow block px-1">Replay a known period</span>
-              <div className="grid grid-cols-2 gap-1.5">
-                {KNOWN_PERIODS.map((period) => {
-                  const isSelected =
-                    selectedMonth === String(period.month) && selectedYear === String(period.year);
+              <span className="type-eyebrow block px-1" aria-hidden="true">Replay a known period</span>
+              <MonthGrid
+                label="Replay a known period"
+                paint="key"
+                columns={2}
+                months={KNOWN_PERIODS.map((period) => {
                   const entry = history.find((candidate) => {
                     const d = new Date(candidate.record_date);
                     return d.getUTCFullYear() === period.year && d.getUTCMonth() + 1 === period.month;
                   });
-                  const periodDate = new Date(Date.UTC(period.year, period.month - 1, 1));
-                  return (
-                    <button
-                      key={`${period.year}-${period.month}`}
-                      type="button"
-                      aria-pressed={isSelected}
-                      onClick={() => handleSelect(periodDate.toISOString())}
-                      className="weather-key flex min-h-[44px] flex-col items-start px-2.5 py-1.5 text-left text-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400"
-                    >
-                      <span className="flex w-full items-center justify-between gap-1">
-                        <span className="font-semibold tabular-nums">{MONTH_YEAR_LABEL.format(periodDate)}</span>
-                        <span className="weather-segment-lamp" aria-hidden="true" />
-                      </span>
-                      <span className="w-full truncate text-fluid-nano text-slate-400">
-                        {period.label}
-                        {entry ? ` · ${getRegimePublicLabel(entry.regime)}` : ""}
-                      </span>
-                    </button>
-                  );
+                  return {
+                    month: period.month,
+                    year: period.year,
+                    label: MONTH_YEAR_LABEL.format(new Date(Date.UTC(period.year, period.month - 1, 1))),
+                    sublabel: `${period.label}${entry ? ` · ${getRegimePublicLabel(entry.regime)}` : ""}`,
+                  };
                 })}
-              </div>
+                selectedMonth={selectedMonthNumber}
+                selectedYear={selectedYearNumber ?? -1}
+                onSelect={(month, year) => {
+                  if (year) handleSelect(year, month);
+                }}
+              />
             </div>
 
             <div className="space-y-3">
@@ -150,34 +146,24 @@ export function TimeMachineCalendarPicker({
                 const yearEntries = entriesByYear[year] ?? [];
                 return (
                   <div key={year} className="space-y-1">
-                    <span className="type-eyebrow px-1">{year}</span>
-                    <div className="grid grid-cols-3 gap-1.5">
-                      {yearEntries.map((entry) => {
+                    <span className="type-eyebrow px-1" aria-hidden="true">{year}</span>
+                    <MonthGrid
+                      label={year}
+                      paint="key"
+                      columns={3}
+                      months={yearEntries.map((entry) => {
                         const d = new Date(entry.record_date);
-                        const monthNum = d.getUTCMonth() + 1;
-                        const monthName = d.toLocaleString("en-US", { month: "short", timeZone: "UTC" });
-                        const isSelected = selectedMonth === monthNum.toString() && selectedYear === year;
-                        const publicLabel = getRegimePublicLabel(entry.regime);
-
-                        return (
-                          <button
-                            key={entry.record_date}
-                            type="button"
-                            aria-pressed={isSelected}
-                            onClick={() => handleSelect(entry.record_date)}
-                            className="weather-key flex min-h-[44px] flex-col items-start p-2 text-left text-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400"
-                          >
-                            <span className="flex w-full items-center justify-between">
-                              <span className="font-semibold">{monthName}</span>
-                              <span className="weather-segment-lamp" aria-hidden="true" />
-                            </span>
-                            <span className="w-full truncate text-fluid-nano text-slate-400">
-                              {publicLabel}
-                            </span>
-                          </button>
-                        );
+                        return {
+                          id: entry.record_date,
+                          month: d.getUTCMonth() + 1,
+                          year: d.getUTCFullYear(),
+                          sublabel: getRegimePublicLabel(entry.regime),
+                        };
                       })}
-                    </div>
+                      selectedMonth={selectedMonthNumber}
+                      selectedYear={selectedYearNumber ?? -1}
+                      onSelect={(month) => handleSelect(Number(year), month)}
+                    />
                   </div>
                 );
               })}

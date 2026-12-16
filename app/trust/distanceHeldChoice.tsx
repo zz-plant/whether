@@ -1,4 +1,4 @@
-import { ActionLink } from "../components/ui/actionLink";
+import { TabRow } from "../components/ui/tabRow";
 import { BaseRateMarks, type BaseRateMark } from "../components/trustStrip";
 import type { CalibrationChoiceGroup } from "../../lib/report/confidenceCalibration";
 
@@ -57,22 +57,23 @@ export function DistanceHeldChoice({
       </figure>
       {/* Links, not radios: each is the URL of a group, and the current one says so
           (`.weather-pill[aria-current="page"]` draws it as chosen). */}
-      <nav aria-labelledby="distance-held-heading" className="flex flex-wrap gap-1.5">
-        {groups.map((group) => (
-          <ActionLink
-            key={group.from}
-            href={hrefFor(group)}
-            scroll={false}
-            variant="pill"
-            aria-current={group.selected ? "page" : undefined}
-            className={group.selected ? undefined : "text-slate-300"}
-            data-distance-option={group.from}
-          >
-            {group.label}
-            {group.thisWeek ? <span className="ml-1 font-normal text-slate-400">· this week</span> : null}
-          </ActionLink>
-        ))}
-      </nav>
+      <TabRow
+        variant="pill"
+        aria-labelledby="distance-held-heading"
+        items={groups.map((group) => ({
+          key: String(group.from),
+          href: hrefFor(group),
+          scroll: false,
+          current: group.selected,
+          "data-distance-option": group.from,
+          label: (
+            <>
+              {group.label}
+              {group.thisWeek ? <span className="ml-1 font-normal text-slate-400">· this week</span> : null}
+            </>
+          ),
+        }))}
+      />
     </div>
   );
 }

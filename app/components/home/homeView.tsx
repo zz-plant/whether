@@ -5,7 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { decisionAreaLabel, isDecisionArea, type DecisionArea } from "../../../lib/report/boundedDecisionRules";
 import { HOME_DECISION_PARAM } from "../../../lib/report/home/homeSectionModel";
 import { AreaIcon } from "../ui/conceptIcons";
-import { ActionLink } from "../ui/actionLink";
+import { TabRow } from "../ui/tabRow";
 
 /*
  * The views of `/` a reader switches in place (2026-11-18): the area open (`?decision=`),
@@ -100,7 +100,7 @@ const isPlainClick = (event: MouseEvent<HTMLAnchorElement>) =>
 
 /**
  * A pick-one row of links to views of one key, as the conditions chart's chooser draws
- * them: each a pill, the one shown marked current. Without script each is a link to its
+ * them: `TabRow`'s pill row, the one shown marked current. Without script each is a link to its
  * view; with it, a plain click shows the view in place.
  */
 export function ViewChoices({
@@ -121,29 +121,25 @@ export function ViewChoices({
   className?: string;
 }) {
   return (
-    <nav aria-label={label} aria-labelledby={labelledBy} className={`flex flex-wrap gap-1.5 ${className}`.trim()}>
-      {choices.map((choice) => {
-        const active = choice.value === current;
-        return (
-          <ActionLink
-            key={choice.value ?? "default"}
-            href={choice.href}
-            variant="pill"
-            aria-current={active ? "page" : undefined}
-            aria-label={choice.name}
-            className={active ? undefined : "text-slate-300"}
-            data-view-choice={choice.value ?? ""}
-            onClick={(event) => {
-              if (!isPlainClick(event)) return;
-              event.preventDefault();
-              showHomeView(param, choice.value);
-            }}
-          >
-            {choice.label}
-          </ActionLink>
-        );
-      })}
-    </nav>
+    <TabRow
+      variant="pill"
+      aria-label={label}
+      aria-labelledby={labelledBy}
+      className={className}
+      items={choices.map((choice) => ({
+        key: choice.value ?? "default",
+        href: choice.href,
+        label: choice.label,
+        current: choice.value === current,
+        "aria-label": choice.name,
+        "data-view-choice": choice.value ?? "",
+        onClick: (event) => {
+          if (!isPlainClick(event)) return;
+          event.preventDefault();
+          showHomeView(param, choice.value);
+        },
+      }))}
+    />
   );
 }
 

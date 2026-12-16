@@ -15,6 +15,7 @@ import { SPENDING_PAYBACK_BAR_MONTHS } from "../../../lib/report/boundedDecision
 import { describePaybackBar, describeWhatMovesPaybackBar, paybackChartMonths, type PaybackBar, type ProjectPayback } from "../../../lib/report/projectPayback";
 import type { RegimeKey } from "../../../lib/regimeEngine";
 import { ProjectPaybackChart } from "./projectPaybackChart";
+import { Fold } from "../../components/ui/fold";
 
 const grouped = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
 
@@ -281,13 +282,12 @@ export function ProjectPaybackSection({
           </li>
         ))}
       </ul>
-      <details className="weather-auto-chevron">
-        <summary className="text-xs font-semibold text-slate-400">Assumptions</summary>
+      <Fold tone="label" summaryClassName="text-slate-400" summary="Assumptions">
         <p className="mt-1 text-fluid-sm text-slate-400">
           Payback counts engineer time; runway does not (salaries are already paid). Savings start when work ships,
           assuming flat revenue. Contractor spend uses the Spending rule&apos;s {SPENDING_PAYBACK_BAR_MONTHS}-month bar.
         </p>
-      </details>
+      </Fold>
     </section>
   );
 }

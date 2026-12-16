@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import type { ReactNode } from "react";
 import { isRoute } from "../../lib/navigation/routeType";
 import { trackContentCtaConversion } from "../../lib/contentMeasurement";
-import { useClipboardCopy } from "./useClipboardCopy";
+import { isClipboardAvailable, useClipboardCopy } from "./useClipboardCopy";
 import type { ReportCtaProps as SharedReportCtaProps } from "./report-shell/types";
 
 type ReportCtaProps = SharedReportCtaProps & {
@@ -54,7 +54,8 @@ export function ReportCta({
       return;
     }
 
-    if (!navigator.clipboard?.writeText) {
+    /* No clipboard at all: straight to the link, without a failed copy shown or counted. */
+    if (!isClipboardAvailable()) {
       followHref();
       return;
     }

@@ -9,7 +9,6 @@ import {
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from "react";
-import { scaleLinear } from "d3-scale";
 import { CONDITION_SIDE_MEANINGS, getRegimePublicLabel } from "../../../lib/regimePresentation";
 import { formatThresholdNumber } from "../../../lib/formatters";
 import { RadarScrubOverlay } from "./RadarScrubOverlay";
@@ -19,9 +18,20 @@ import { classifyRegime } from "../../../lib/regimeEngineCore";
 import { UrlDetails } from "../ui/urlDetails";
 import { ConditionIcon } from "../ui/conceptIcons";
 import { RuleRegionShapes } from "../ui/ruleRegionShapes";
+import { planeQuadrants, scorePlane } from "../charts/scorePlane";
 import type { AreaRuleRegions } from "../../../lib/report/ruleRegions";
 import type { RegimeKey } from "../../../lib/types";
 import { DatedText } from "../ui/datedText";
+import {
+  DataTable,
+  DataTableBody,
+  DataTableCell,
+  DataTableColumnHeader,
+  DataTableHead,
+  DataTableRow,
+  DataTableRowHeader,
+} from "../ui/dataTable";
+import { Fold } from "../ui/fold";
 
 export type RegimeRadarProps = {
   compact?: boolean;
@@ -124,16 +134,13 @@ const DRAG_ACTIVATION_PX = 4;
 /* The room the rate column takes right of the plot (`RateTickColumn`). */
 const RATE_TICK_ROOM = 44;
 
-const xScale = scaleLinear().domain([0, 100]).range([PLOT_X, PLOT_RIGHT]).clamp(true);
 /* Funding pressure rises downward (2026-11-03), so up and right are both the easier
    side and Sunny is the top-right corner. The two scores read in opposite directions
    (high pressure is bad, high appetite is good), and an up-and-right map whose best
    corner was bottom right asked the reader to hold that in mind on every look. The
    number and its name do not change: the published record prints them. */
-const yScale = scaleLinear().domain([0, 100]).range([PLOT_Y, PLOT_BOTTOM]).clamp(true);
-
-const xFor = (riskAppetite: number) => xScale(riskAppetite);
-const yFor = (tightness: number) => yScale(tightness);
+const PLANE = scorePlane({ left: PLOT_X, top: PLOT_Y, size: PLOT_SIZE });
+const { xFor, yFor } = PLANE;
 
 const clampScore = (value: number) => Math.min(100, Math.max(0, value));
 
@@ -444,24 +451,22 @@ export function RegimeRadar({
     { key: "current", label: primaryLabel ?? "Current reading", tightness, riskAppetite },
   ];
   const readingsTable = (
-    <table className="w-full border-collapse text-left tabular-nums">
-      <thead>
-        <tr className="text-slate-400">
-          <th scope="col" className="py-0.5 pr-3 font-medium">Reading</th>
-          <th scope="col" className="py-0.5 pr-3 font-medium">Funding pressure</th>
-          <th scope="col" className="py-0.5 font-medium">Risk appetite</th>
-        </tr>
-      </thead>
-      <tbody>
+    <DataTable variant="ledger" className="tabular-nums">
+      <DataTableHead rowClassName="text-slate-400">
+        <DataTableColumnHeader className="py-0.5 pr-3 font-medium">Reading</DataTableColumnHeader>
+        <DataTableColumnHeader className="py-0.5 pr-3 font-medium">Funding pressure</DataTableColumnHeader>
+        <DataTableColumnHeader className="py-0.5 font-medium">Risk appetite</DataTableColumnHeader>
+      </DataTableHead>
+      <DataTableBody>
         {readableReadings.map((reading) => (
-          <tr key={reading.key}>
-            <th scope="row" className="whitespace-nowrap py-0.5 pr-3 font-normal"><DatedText text={reading.label} /></th>
-            <td className="py-0.5 pr-3">{reading.tightness}</td>
-            <td className="py-0.5">{reading.riskAppetite}</td>
-          </tr>
+          <DataTableRow key={reading.key}>
+            <DataTableRowHeader className="whitespace-nowrap py-0.5 pr-3 font-normal"><DatedText text={reading.label} /></DataTableRowHeader>
+            <DataTableCell className="py-0.5 pr-3">{reading.tightness}</DataTableCell>
+            <DataTableCell className="py-0.5">{reading.riskAppetite}</DataTableCell>
+          </DataTableRow>
         ))}
-      </tbody>
-    </table>
+      </DataTableBody>
+    </DataTable>
   );
 
   // Which change line is nearer (horizontal vs vertical), for the projection guide.
@@ -479,14 +484,9 @@ export function RegimeRadar({
      strength each, the four washes read as a legend and the map said nothing
      before the eye found the dot; now the week's weather is the one colour
      field on the plot. An unmodelled regime lights nothing and dims nothing. */
-  const quadrants = [
-    { key: "SCARCITY", x: PLOT_X, y: boundaryY, width: boundaryX - PLOT_X, height: PLOT_BOTTOM - boundaryY, fill: "var(--phase-scarcity)" },
-    { key: "DEFENSIVE", x: boundaryX, y: boundaryY, width: PLOT_RIGHT - boundaryX, height: PLOT_BOTTOM - boundaryY, fill: "var(--phase-defensive)" },
-    { key: "VOLATILE", x: PLOT_X, y: PLOT_Y, width: boundaryX - PLOT_X, height: boundaryY - PLOT_Y, fill: "var(--phase-volatile)" },
-    { key: "EXPANSION", x: boundaryX, y: PLOT_Y, width: PLOT_RIGHT - boundaryX, height: boundaryY - PLOT_Y, fill: "var(--phase-expansion)" },
-  ];
+  const quadrants = planeQuadrants(PLANE, boundaryX, boundaryY);
   const activeKey = (scrubbedRegime ?? currentRegime).toUpperCase();
-  const hasActive = quadrants.some((quadrant) => quadrant.key === activeKey);
+  const hasActive = quadrants.some((quadrant) => quadrant.regime === activeKey);
   /* A tap on the map opens the readings it plots (2026-11-03). Out of the tab order and
      hidden like the picture: the fold's own summary is the keyboard's way in. */
   const readingsFold = compact ? readableReadings.length > 1 || Boolean(caveat) : readableReadings.length > 1;
@@ -577,10 +577,10 @@ export function RegimeRadar({
         {/* The four conditions: Stormy top left, Sunny top right, Freezing
             bottom left, Cloudy bottom right. The week's is drawn twice over. */}
         {quadrants.map((quadrant) => {
-          const active = quadrant.key === activeKey;
+          const active = quadrant.regime === activeKey;
           return (
             <rect
-              key={quadrant.key}
+              key={quadrant.regime}
               x={quadrant.x}
               y={quadrant.y}
               width={quadrant.width}
@@ -590,15 +590,15 @@ export function RegimeRadar({
               strokeWidth={active ? "1" : "0"}
               strokeOpacity={active ? "0.4" : "0"}
               opacity={hasActive && !active ? 0.45 : 1}
-              data-quadrant={quadrant.key}
+              data-quadrant={quadrant.regime}
               data-active={active ? "" : undefined}
             />
           );
         })}
         {quadrants
-          .filter((quadrant) => quadrant.key === activeKey)
+          .filter((quadrant) => quadrant.regime === activeKey)
           .map((quadrant) => (
-            <rect key={`${quadrant.key}-lit`} x={quadrant.x} y={quadrant.y} width={quadrant.width} height={quadrant.height} fill={quadrant.fill} />
+            <rect key={`${quadrant.regime}-lit`} x={quadrant.x} y={quadrant.y} width={quadrant.width} height={quadrant.height} fill={quadrant.fill} />
           ))}
 
         {/* The chosen area's rule over the quadrants and under every word and mark, so the
@@ -946,11 +946,12 @@ export function RegimeRadar({
               {readingsTable}
             </UrlDetails>
           ) : readableReadings.length > 1 ? (
-            <details id={readingsId} className={`${captionAside ? "" : "mx-auto "}max-w-md text-left`}>
-              {/* `weather-hit`: a 17px line is a 45px target with it, as the other summaries are. */}
-              <summary className="weather-hit w-fit cursor-pointer">Scores on this chart</summary>
+            <Fold id={readingsId} className={`${captionAside ? "" : "mx-auto "}max-w-md text-left`} chevron="none"
+              /* `weather-hit`: a 17px line is a 45px target with it, as the other summaries are. No
+                 contract class: this caption fold draws no chevron, as the URL-kept one above. */
+              summaryClassName="weather-hit w-fit cursor-pointer" summary="Scores on this chart">
               {readingsTable}
-            </details>
+            </Fold>
           ) : null}
           {footer ? <span className="block pt-1">{footer}</span> : null}
       </figcaption>

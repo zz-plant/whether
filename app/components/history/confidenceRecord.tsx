@@ -12,6 +12,15 @@ import { getTimeMachineRegimeSeries } from "../../../lib/timeMachine/timeMachine
 import { buildAdvanceWarningMarks } from "../../../lib/report/advanceWarning";
 import { formatMonthYearShortFromValue } from "../../../lib/formatters";
 import { HistoryReadout } from "./historyReadout";
+import {
+  DataTable,
+  DataTableBody,
+  DataTableCell,
+  DataTableColumnHeader,
+  DataTableHead,
+  DataTableRow,
+  DataTableRowHeader,
+} from "../ui/dataTable";
 
 /**
  * What the confidence percent has been worth, against the record.
@@ -258,29 +267,27 @@ function ConfidenceRecordBody() {
       <div className="weather-switch items-start gap-8 [--col-min:20rem]">
         <MarginReliabilityChart rows={rows} />
 
-        <table className="w-full text-sm text-slate-200">
-          <caption className="sr-only">
-            How often conditions held, by distance from the nearest change line
-          </caption>
-          <thead>
-            <tr className="type-eyebrow text-slate-400">
-              <th scope="col" className="py-1 text-left font-normal">Points from the line</th>
-              <th scope="col" className="py-1 pl-3 text-right font-normal">Published %</th>
-              <th scope="col" className="py-1 pl-3 text-right font-normal">Held</th>
-              <th scope="col" className="py-1 pl-3 text-right font-normal">Months</th>
-            </tr>
-          </thead>
-          <tbody>
+        <DataTable
+          className="w-full text-sm text-slate-200"
+          caption="How often conditions held, by distance from the nearest change line"
+        >
+          <DataTableHead rowClassName="type-eyebrow text-slate-400">
+            <DataTableColumnHeader className="py-1 text-left font-normal">Points from the line</DataTableColumnHeader>
+            <DataTableColumnHeader align="end" className="py-1 pl-3 font-normal">Published %</DataTableColumnHeader>
+            <DataTableColumnHeader align="end" className="py-1 pl-3 font-normal">Held</DataTableColumnHeader>
+            <DataTableColumnHeader align="end" className="py-1 pl-3 font-normal">Months</DataTableColumnHeader>
+          </DataTableHead>
+          <DataTableBody>
             {rows.map((row) => (
-              <tr key={row.from} className="border-t border-slate-800/80">
-                <th scope="row" className="py-1.5 text-left font-normal">{row.label}</th>
-                <td className="py-1.5 pl-3 text-right tabular-nums text-slate-400">{percentFormat(row.published)}</td>
-                <td className="py-1.5 pl-3 text-right tabular-nums">{percentFormat(row.held)}</td>
-                <td className="py-1.5 pl-3 text-right tabular-nums text-slate-400">{row.months}</td>
-              </tr>
+              <DataTableRow key={row.from} className="border-t border-slate-800/80">
+                <DataTableRowHeader className="py-1.5 text-left font-normal">{row.label}</DataTableRowHeader>
+                <DataTableCell align="end" figures="tabular" className="py-1.5 pl-3 text-slate-400">{percentFormat(row.published)}</DataTableCell>
+                <DataTableCell align="end" figures="tabular" className="py-1.5 pl-3">{percentFormat(row.held)}</DataTableCell>
+                <DataTableCell align="end" figures="tabular" className="py-1.5 pl-3 text-slate-400">{row.months}</DataTableCell>
+              </DataTableRow>
             ))}
-          </tbody>
-        </table>
+          </DataTableBody>
+        </DataTable>
       </div>
 
       <RecentYearParagraph />

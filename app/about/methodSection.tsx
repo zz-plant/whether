@@ -3,6 +3,7 @@ import { sharedDecisionLines } from "../../lib/report/boundedDecisionRules";
 import { RISK_APPETITE_REGIME_THRESHOLD, TIGHTNESS_REGIME_THRESHOLD } from "../../lib/regimeEngine";
 import { CorridorStrip } from "./corridorStrip";
 import { TemplateActions } from "./templateActions";
+import { Fold } from "../components/ui/fold";
 import { DEFINED_TERM_SET_ANCHOR, SITE_VOCABULARY, definedTermAnchor } from "../../lib/seo/definedTerms";
 
 /* The worked example quotes the published lines, so a reader who checks it
@@ -91,10 +92,7 @@ export function MethodSection() {
           The three definition cards that opened it went on 2026-11-11: they
           defined the action and the two lines a second time, after the intro
           and the worked example above. */}
-      <details className="weather-auto-chevron group">
-        <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 text-sm font-semibold text-sky-200 hover:text-slate-100">
-          Agree on them in advance
-        </summary>
+      <Fold tone="section" className="group" summary="Agree on them in advance">
         <div className="mt-4 space-y-4">
           <p className="text-base text-slate-300 leading-relaxed">
             Write down when you would pause and when you would restart before committing cash. When either
@@ -105,15 +103,12 @@ export function MethodSection() {
             check your cash position and the costs of stopping or restarting.
           </p>
         </div>
-      </details>
+      </Fold>
 
       {/* The anchor /template redirects to, on the disclosure itself, so an external
           link to the form lands on it and opens it. Folded because a blank form open
           on the page read as an unfinished one; incidental state, so no query key (§XII). */}
-      <details id="template" className="weather-auto-chevron group">
-        <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 text-sm font-semibold text-sky-200 hover:text-slate-100">
-          Decision template to print or copy
-        </summary>
+      <Fold id="template" tone="section" className="group" summary="Decision template to print or copy">
         <div className="mt-4 space-y-4">
           <p className="text-base text-slate-300 leading-relaxed">
             Complete this before committing cash.
@@ -159,7 +154,7 @@ export function MethodSection() {
             Free to copy and share. No signup or data collection.
           </p>
         </div>
-      </details>
+      </Fold>
     </section>
   );
 }

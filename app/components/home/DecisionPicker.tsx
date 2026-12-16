@@ -34,6 +34,7 @@ import { RunwayAreaNote } from "../RunwayConditionedNotes";
 import type { RegimeKey } from "../../../lib/regimeEngine";
 import { useClipboardCopy } from "../useClipboardCopy";
 import { CheckIcon, ShareIcon } from "../uiIcons";
+import { Fold } from "../ui/fold";
 
 /**
  * "What’s on hold?" (2026-11-18; "Your decisions this week" until then): the five areas' rules, third on the page, after the verdict
@@ -215,14 +216,11 @@ export function DecisionPicker({
             </p>
           </div>
         ) : null}
-        <details className="weather-auto-chevron" data-commitment-disclosure>
-          <summary className="cursor-pointer select-none text-fluid-sm font-medium text-slate-300 hover:text-slate-100">
-            Test against your cash and runway (optional)
-          </summary>
+        <Fold data-commitment-disclosure tone="inline" summaryClassName="text-fluid-sm" summary="Test against your cash and runway (optional)">
           <div className="pt-2">
             <CommitmentTest regime={regime} area={area} showTitle={false} />
           </div>
-        </details>
+        </Fold>
         {/* The lines in the group are the published ones. A plan that needs its own —
             a hiring plan released at 60 rather than 66 — sets them once on the
             planning page and hears the day one is crossed. */}
@@ -302,17 +300,15 @@ export function DecisionPicker({
             row's "View lines" opens it on the area the reader meant (`AnchorFeedback`
             opens a disclosure around a hash target). Placed in the body column so
             opening it uses the full sheet width instead of squeezing into the 16.5rem rail. */}
-        <details
+        <Fold
           ref={exploreRef}
-          className="weather-auto-chevron"
           data-decision-explore
           /* A saved copy or an archived month has no area strip above, so the groups
              stay open: they are the five answers there, not optional exploration. */
           open={initialSelected || !rulesAbove ? true : undefined}
+          tone="section"
+          summary={rulesAbove ? "Each area’s rule, decision test and links" : "Every area’s rule, decision test and links"}
         >
-          <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 text-sm font-semibold text-sky-200 hover:text-slate-100">
-            {rulesAbove ? "Each area’s rule, decision test and links" : "Every area’s rule, decision test and links"}
-          </summary>
           <div className="pt-3">
             <AreaGroups
               groups={groups}
@@ -325,7 +321,7 @@ export function DecisionPicker({
               alerts={!isHistorical}
             />
           </div>
-        </details>
+        </Fold>
         {children}
       </div>
     </section>

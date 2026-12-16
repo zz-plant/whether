@@ -1,0 +1,77 @@
+/*
+ * @whether/ui's token contract: every color, radius, layer and type size the
+ * shared pieces read. A piece reads these and nothing else, so a host changes
+ * its look here, not in the components.
+ *
+ * whether.work does NOT import this file. It declares every one of these
+ * itself (app/styles/tokens.css), bound to its own theme roles, light and
+ * dark. tests/uiPackageTokens.test.ts keeps the two lists in step: a variable
+ * a piece reads must be declared here and in whether's tokens.
+ *
+ * Another site using the package (Tailwind v4):
+ *
+ *   @import "tailwindcss";
+ *   @import "@whether/ui/tokens.css";
+ *   @source "../node_modules/@whether/ui/src";
+ *   @theme { ...its own values for any of the names below... }
+ *
+ * The @theme block gives Tailwind the colors behind the pieces' utility
+ * classes (bg-popover, text-slate-400, ...); a later @theme in the host
+ * replaces any of them. The plain variables sit in @layer base on
+ * :where(:root), so a host's own :root wins without a fight. Defaults are
+ * whether.work's dark theme.
+ *
+ * The pieces also lean on a few host classes (weather-focus-ring,
+ * weather-auto-chevron, weather-segment-*, weather-slide-panel,
+ * type-eyebrow). packages/ui/README.md lists what each must do.
+ */
+
+@theme {
+  /* Spacing is Tailwind's own --spacing scale; the pieces use no other. */
+
+  /* Type */
+  --text-fluid-nano: clamp(0.75rem, 0.66rem + 0.15vw, 0.8125rem);
+
+  /* Ink and surfaces (Tailwind's slate and sky names, as whether binds them) */
+  --color-slate-100: #e8ecf4; /* primary text */
+  --color-slate-200: #b8c2d4; /* secondary text */
+  --color-slate-300: #b8c2d4; /* secondary text */
+  --color-slate-400: #9aa8c0; /* muted text */
+  --color-slate-800: #1f2738; /* raised surface */
+  --color-sky-200: #e8ecf4; /* action ink */
+  --color-sky-400: #e8ecf4; /* action ink, focus outline */
+
+  /* Semantic roles (button, dialog, tooltip) */
+  --color-background: oklch(0.145 0 0);
+  --color-foreground: oklch(0.985 0 0);
+  --color-popover: oklch(0.205 0 0);
+  --color-popover-foreground: oklch(0.985 0 0);
+  --color-primary: oklch(0.922 0 0);
+  --color-primary-foreground: oklch(0.205 0 0);
+  --color-secondary: oklch(0.269 0 0);
+  --color-secondary-foreground: oklch(0.985 0 0);
+  --color-muted: oklch(0.269 0 0);
+  --color-muted-foreground: oklch(0.708 0 0);
+  --color-destructive: oklch(0.704 0.191 22.216);
+  --color-border: oklch(1 0 0 / 10%);
+  --color-input: oklch(1 0 0 / 15%);
+  --color-ring: oklch(0.556 0 0);
+}
+
+@layer base {
+  :where(:root) {
+    /* Shape */
+    --radius-md: 3px;
+
+    /* Panels and hairlines */
+    --bg-panel: #161b26;
+    --border-faint: rgba(232, 236, 244, 0.08);
+    --border-subtle: rgba(232, 236, 244, 0.14);
+    --border-strong: rgba(232, 236, 244, 0.42);
+
+    /* Stacking: a backdrop, the panel it dims, then menus and tooltips over both */
+    --z-overlay: 40;
+    --z-modal: 50;
+    --z-menu: 60;
+  }
+}

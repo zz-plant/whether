@@ -1,6 +1,9 @@
 import { scaleLinear } from "d3-scale";
 import { CURVE_SPREAD_LABELS, CurveTermsKey, formatSpread } from "./curveTermsKey";
-import { buildSegmentedLineSeries } from "./segmentedLineSeries";
+import { SPREAD_AXIS, buildSegmentedLineSeries } from "./segmentedLineSeries";
+import { ChartFrame } from "../../components/charts/chartFrame";
+import { paddedExtent } from "../../components/charts/extent";
+import { GapColumns, SeriesPaths } from "../../components/charts/series";
 import { InstrumentQuestion } from "./instrumentQuestion";
 import { InversionCell, InversionCells } from "./instrumentPreviews";
 import { MonthReadoutStrip } from "./monthReadoutStrip";
@@ -53,10 +56,7 @@ export function SignalInversionPreview({
   }
 
   const latest = monthlyPoints[monthlyPoints.length - 1] ?? null;
-  const spreadValues = monthlyPoints.flatMap((point) => [point.spread10Y2Y, point.spread2Y3M]);
-  const numericSpreads = spreadValues.filter((value): value is number => typeof value === "number");
-  const spreadMin = numericSpreads.length ? Math.min(...numericSpreads, 0) - 0.1 : -0.5;
-  const spreadMax = numericSpreads.length ? Math.max(...numericSpreads, 0) + 0.1 : 0.5;
+  const [spreadMin, spreadMax] = paddedExtent(monthlyPoints.flatMap((point) => [point.spread10Y2Y, point.spread2Y3M]), SPREAD_AXIS);
   const yScale = scaleLinear().domain([spreadMin, spreadMax]).range([CHART_HEIGHT, 0]);
   const zeroLineY = Number(yScale(0).toFixed(2));
   const spread10Y2YSeries = buildSegmentedLineSeries({
@@ -112,32 +112,19 @@ export function SignalInversionPreview({
           Long-term minus short-term U.S. Treasury rates over the last 12 month-ends. Below zero means short-term borrowing costs more than long-term. That has come before most U.S. recessions.
         </p>
         <div className="rounded-lg border border-slate-800/80 bg-slate-950/45 p-4">
-          <svg viewBox={`-2 -2 ${CHART_WIDTH + 4} ${CHART_HEIGHT + 4}`} className="weather-data-plot mx-auto h-auto w-full max-w-[40rem]" aria-label="Inversion timeline: ten-year minus two-year spread and two-year minus three-month spread">
+          <ChartFrame viewBox={`-2 -2 ${CHART_WIDTH + 4} ${CHART_HEIGHT + 4}`} className="weather-data-plot mx-auto h-auto w-full max-w-[40rem]" label="Inversion timeline: ten-year minus two-year spread and two-year minus three-month spread">
             {/* Zone fills and strokes were hardcoded rgba() tuned to the dark
                 ground; on the light theme they rendered as dark-toned washes. */}
             <rect x="0" y={zeroLineY} width={CHART_WIDTH} height={CHART_HEIGHT - zeroLineY} fill="var(--color-semantic-tightening-border)" fillOpacity="0.12" />
             <rect x="0" y="0" width={CHART_WIDTH} height={zeroLineY} fill="var(--color-semantic-easing-border)" fillOpacity="0.08" />
-            {[...spread10Y2YSeries.missingColumns, ...spread2Y3MSeries.missingColumns].map((column, index) => (
-              <rect
-                key={`missing-${index}`}
-                x={column.x}
-                y="0"
-                width={column.width}
-                height={CHART_HEIGHT}
-                fill="var(--border-subtle)"
-              />
-            ))}
+            <GapColumns columns={[...spread10Y2YSeries.missingColumns, ...spread2Y3MSeries.missingColumns]} height={CHART_HEIGHT} />
             <line x1="0" y1={zeroLineY} x2={CHART_WIDTH} y2={zeroLineY} stroke="var(--border-strong)" strokeDasharray="2 2" />
             {spread10Y2YSeries.areaPaths.map((areaPath, index) => (
               <path key={`10-2-area-${index}`} d={areaPath} fill="var(--color-semantic-easing-border)" fillOpacity="0.08" />
             ))}
 
-            {spread10Y2YSeries.paths.map((path, index) => (
-              <path key={`10-2-${index}`} d={path} fill="none" stroke="var(--color-semantic-easing-border)" strokeWidth="2" />
-            ))}
-            {spread2Y3MSeries.paths.map((path, index) => (
-              <path key={`2-3-${index}`} d={path} fill="none" stroke="var(--app-text-muted)" strokeDasharray="4 3" strokeWidth="2" />
-            ))}
+            <SeriesPaths paths={spread10Y2YSeries.paths} stroke="var(--color-semantic-easing-border)" />
+            <SeriesPaths paths={spread2Y3MSeries.paths} stroke="var(--app-text-muted)" dash="4 3" />
             {/* Endpoint dots, no in-plot text. The series labels that sat here were
                 anchored to each line's last point at the right edge — exactly where
                 the lines terminate — so they printed on top of the data, and when the
@@ -151,7 +138,7 @@ export function SignalInversionPreview({
             {spread2Y3MSeries.lastPoint ? (
               <circle cx={spread2Y3MSeries.lastPoint.x} cy={spread2Y3MSeries.lastPoint.y} r="1.8" fill="var(--app-text-muted)" />
             ) : null}
-          </svg>
+          </ChartFrame>
           {/* One caption carries the legend. It was four uppercase chips under
               the values row — two restating the series names the row above had
               just printed with their colours, one restating this sentence, and

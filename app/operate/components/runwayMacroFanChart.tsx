@@ -1,5 +1,10 @@
 import type { MacroSpellBenchmark, RunwayMacroFanModel } from "../../../lib/report/runwayMacroFan";
 import { ScreenshotCaption } from "../../components/screenshotCaption";
+import { AxisTicks } from "../../components/charts/axisTicks";
+import { linePath } from "../../components/charts/linePath";
+
+/** The month axis both runway drawings share: "now", then "6 mo", "12 mo"… */
+const monthTickLabel = (month: number) => (month === 0 ? "now" : `${month} mo`);
 
 /**
  * Empty-state preview of the Runway Macro Fan Chart: plots the real historical
@@ -86,21 +91,19 @@ export function RunwayMacroFanGhost({
           Past median ({benchmark.medianPastSpellMonths} mo)
         </text>
 
-        {monthTicks.map((m) => {
-          const x = xOf(m);
-          return (
-            <g key={m}>
-              <line x1={x} x2={x} y1={pad.t + plotH} y2={pad.t + plotH + 4} stroke="var(--border-default)" />
-              <text x={x} y={H - 10} textAnchor="middle" fontSize="10" fill="var(--app-text-muted)">
-                {m === 0 ? "now" : `${m} mo`}
-              </text>
-            </g>
-          );
-        })}
+        <AxisTicks
+          axis="x"
+          values={monthTicks}
+          at={xOf}
+          label={monthTickLabel}
+          labelAt={H - 10}
+          fontSize="10"
+          line={{ from: pad.t + plotH, to: pad.t + plotH + 4, stroke: "var(--border-default)" }}
+        />
 
         {/* Clearly dashed placeholder depletion path — no company dollars plotted yet. */}
         <path
-          d={`M${xOf(0).toFixed(1)} ${(pad.t + 8).toFixed(1)} L${xOf(ghostEndMonth).toFixed(1)} ${(pad.t + plotH).toFixed(1)}`}
+          d={linePath([[xOf(0), pad.t + 8], [xOf(ghostEndMonth), pad.t + plotH]], { digits: 1 })}
           fill="none"
           stroke="var(--app-text-muted)"
           strokeWidth="2"
@@ -155,15 +158,11 @@ export function RunwayMacroFanChart({
     return `$${Math.round(val / 1_000)}k`;
   };
 
-  const baselinePath = points
-    .map((p, idx) => `${idx === 0 ? "M" : "L"}${xOf(p.monthOffset).toFixed(1)} ${yOf(p.baselineCashUsd).toFixed(1)}`)
-    .join(" ");
+  const baselinePath = linePath(points.map((p) => [xOf(p.monthOffset), yOf(p.baselineCashUsd)] as const), { digits: 1 });
 
   const hasCommitted = points.some((p) => p.committedCashUsd !== null);
   const committedPath = hasCommitted
-    ? points
-        .map((p, idx) => `${idx === 0 ? "M" : "L"}${xOf(p.monthOffset).toFixed(1)} ${yOf(p.committedCashUsd ?? 0).toFixed(1)}`)
-        .join(" ")
+    ? linePath(points.map((p) => [xOf(p.monthOffset), yOf(p.committedCashUsd ?? 0)] as const), { digits: 1 })
     : null;
 
   // Month tick markers every 6 months
@@ -201,18 +200,16 @@ export function RunwayMacroFanChart({
       <div className="relative">
         <svg viewBox={`0 0 ${W} ${H}`} className="weather-data-plot block h-auto w-full text-slate-300" aria-hidden="true">
           {/* Y Axis grid & ticks */}
-          {[0, 0.5, 1].map((pct) => {
-            const cash = initialCashUsd * pct;
-            const y = yOf(cash);
-            return (
-              <g key={pct}>
-                <line x1={pad.l} x2={W - pad.r} y1={y} y2={y} stroke="var(--border-subtle)" strokeDasharray={pct === 0 ? "none" : "2 3"} />
-                <text x={pad.l - 8} y={y + 3.5} textAnchor="end" fontSize="10" fill="var(--app-text-muted)">
-                  {formatCash(cash)}
-                </text>
-              </g>
-            );
-          })}
+          <AxisTicks
+            axis="y"
+            values={[0, 0.5, 1]}
+            at={(pct) => yOf(initialCashUsd * pct)}
+            label={(pct) => formatCash(initialCashUsd * pct)}
+            labelAt={pad.l - 8}
+            labelOffset={3.5}
+            fontSize="10"
+            line={{ from: pad.l, to: W - pad.r, stroke: "var(--border-subtle)", dash: (pct) => (pct === 0 ? "none" : "2 3") }}
+          />
 
           {/* Historical Macro Duration Band (Median to Longest Spell) */}
           {benchmark ? (
@@ -254,17 +251,15 @@ export function RunwayMacroFanChart({
           ) : null}
 
           {/* X Axis ticks */}
-          {monthTicks.map((m) => {
-            const x = xOf(m);
-            return (
-              <g key={m}>
-                <line x1={x} x2={x} y1={pad.t + plotH} y2={pad.t + plotH + 4} stroke="var(--border-default)" />
-                <text x={x} y={H - 12} textAnchor="middle" fontSize="10" fill="var(--app-text-muted)">
-                  {m === 0 ? "now" : `${m} mo`}
-                </text>
-              </g>
-            );
-          })}
+          <AxisTicks
+            axis="x"
+            values={monthTicks}
+            at={xOf}
+            label={monthTickLabel}
+            labelAt={H - 12}
+            fontSize="10"
+            line={{ from: pad.t + plotH, to: pad.t + plotH + 4, stroke: "var(--border-default)" }}
+          />
 
           {/* Baseline Curve */}
           <path d={baselinePath} fill="none" stroke="var(--app-text)" strokeWidth="2.5" strokeLinecap="round" />

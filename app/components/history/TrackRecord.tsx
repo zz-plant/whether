@@ -10,6 +10,14 @@ import { OPERATING_LATITUDE_RISK_WEIGHT } from "../../../lib/report/weeklyLeader
 import { CALL_CHANGE_RULE, describeLatitudeAgainstConditions } from "../../../lib/report/trackRecordCopy";
 import { Fact, FactList } from "../ui/factList";
 import { UrlDetails } from "../ui/urlDetails";
+import {
+  DataTable,
+  DataTableBody,
+  DataTableCell,
+  DataTableColumnHeader,
+  DataTableHead,
+  DataTableRow,
+} from "../ui/dataTable";
 import { ConditionWord } from "../ui/conceptIcons";
 import { buildLatitudeChart } from "../../../lib/report/latitudeChart";
 import { LatitudeChart } from "./latitudeChart";
@@ -54,44 +62,42 @@ const renderDelta = (delta: number | null) => {
  * never drift into two different tables of the same thing.
  */
 const RecordTable = ({ rows, caption }: { rows: TrackRecordRow[]; caption: string }) => (
-  <table className="w-full max-w-3xl table-fixed border-collapse text-left text-fluid-sm">
+  <DataTable variant="ledger" className="max-w-3xl table-fixed text-fluid-sm" caption={caption}>
     <colgroup>
       <col className="w-[26%]" />
       <col className="w-[32%]" />
       <col className="w-[21%]" />
       <col className="w-[21%]" />
     </colgroup>
-    <caption className="sr-only">{caption}</caption>
-    <thead>
-      <tr className="border-b border-slate-800/80 text-slate-400">
-        <th scope="col" className="py-2 pr-3 font-medium">Month</th>
-        <th scope="col" className="py-2 pr-3 font-medium">Conditions</th>
-        {/* The label alone (2026-11-10): the section's intro, directly above the
-            disclosure, defines the score, and this header printed the gloss a
-            second and third time, once per table. */}
-        <th scope="col" className="py-2 pr-3 text-right font-medium">
-          {OPERATING_LATITUDE_LABEL} (0–100)
-        </th>
-        <th scope="col" className="hidden py-2 text-right font-medium sm:table-cell">Change</th>
-      </tr>
-    </thead>
-    <tbody>
+    <DataTableHead rule="hairline">
+      <DataTableColumnHeader className="py-2 pr-3 font-medium">Month</DataTableColumnHeader>
+      <DataTableColumnHeader className="py-2 pr-3 font-medium">Conditions</DataTableColumnHeader>
+      {/* The label alone (2026-11-10): the section's intro, directly above the
+          disclosure, defines the score, and this header printed the gloss a
+          second and third time, once per table. */}
+      <DataTableColumnHeader align="end" className="py-2 pr-3 font-medium">
+        {OPERATING_LATITUDE_LABEL} (0–100)
+      </DataTableColumnHeader>
+      <DataTableColumnHeader align="end" className="hidden py-2 font-medium sm:table-cell">Change</DataTableColumnHeader>
+    </DataTableHead>
+    <DataTableBody>
       {/* A changed row is the only event in a run of held ones, so it is
           marked as one. Twelve rows reading "Sunny" with a grey badge on
           the seventh made the transition the least visible thing in a
           table whose subject is transitions. */}
       {rows.map((row) => (
-        <tr
+        <DataTableRow
           key={row.recordDate}
-          className={`border-b border-slate-800/40 last:border-0 ${row.changed ? "bg-slate-900/40" : ""}`}
+          rule="hairline"
+          className={row.changed ? "bg-slate-900/40" : undefined}
         >
           {/* "Jul 31, 2026" wraps onto two lines in a 26% column at phone
               width; the month alone is the fact the row is keyed on. */}
-          <td className="py-2 pr-3 font-mono text-slate-400">
+          <DataTableCell figures="mono" className="py-2 pr-3 text-slate-400">
             <time dateTime={row.recordDate.slice(0, 10)} className="sm:hidden">{formatMonthYearShortFromValue(row.recordDate)}</time>
             <time dateTime={row.recordDate.slice(0, 10)} className="hidden sm:inline">{formatDateUTC(row.recordDate)}</time>
-          </td>
-          <td className="py-2 pr-3 text-slate-200">
+          </DataTableCell>
+          <DataTableCell className="py-2 pr-3 text-slate-200">
             {/* A flex row, not inline text: with no break opportunity the
                 "changed" badge ran past the conditions cell and into the
                 latitude column at 320px. */}
@@ -105,18 +111,18 @@ const RecordTable = ({ rows, caption }: { rows: TrackRecordRow[]; caption: strin
                 </span>
               ) : null}
             </span>
-          </td>
-          <td className="py-2 pr-3 text-right font-mono text-slate-200">
+          </DataTableCell>
+          <DataTableCell align="end" figures="mono" className="py-2 pr-3 text-slate-200">
             {row.boldness.toLocaleString("en-US")}
             <span className="ml-2 sm:hidden">{renderDelta(row.boldnessDelta)}</span>
-          </td>
-          <td className="hidden py-2 text-right font-mono sm:table-cell">
+          </DataTableCell>
+          <DataTableCell align="end" figures="mono" className="hidden py-2 sm:table-cell">
             {renderDelta(row.boldnessDelta)}
-          </td>
-        </tr>
+          </DataTableCell>
+        </DataTableRow>
       ))}
-    </tbody>
-  </table>
+    </DataTableBody>
+  </DataTable>
 );
 
 /**

@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
 import { Copy, Check } from "lucide-react";
+import { useClipboardCopy } from "../useClipboardCopy";
 
 /**
  * What the reader is likely to hear in the room — pushback, a take or a
@@ -28,22 +28,17 @@ export function HearingBubbles({
   entries: readonly HearingBubble[];
   className?: string;
 }) {
-  const [copiedAnswer, setCopiedAnswer] = useState<string | null>(null);
-
-  const copyScript = async (answer: string) => {
-    try {
-      await navigator.clipboard.writeText(answer);
-      setCopiedAnswer(answer);
-      setTimeout(() => setCopiedAnswer(null), 2000);
-    } catch {
-      // Ignore clipboard write issues
-    }
-  };
+  /* A reply to rehearse, not this week's guidance, so no commitment. Each bubble
+     is its own target, so "Copied" and "Copy failed" show on the one pressed. A
+     refused write used to change nothing on screen (2026-12-16): the button now
+     says so for a moment, as every other copy control does. */
+  const { copiedTarget, failedTarget, copyToClipboard } = useClipboardCopy({ commitment: null, errorResetDelay: 2500 });
 
   return (
     <ul className={`space-y-6 ${className}`.trim()}>
       {entries.map((entry) => {
-        const isCopied = copiedAnswer === entry.answer;
+        const isCopied = copiedTarget === entry.answer;
+        const didFail = !isCopied && failedTarget === entry.answer;
         return (
           <li key={`${entry.from}-${entry.question}`} className="space-y-2.5">
             {/* Stakeholder Pushback Bubble */}
@@ -67,7 +62,7 @@ export function HearingBubbles({
                   </div>
                   <button
                     type="button"
-                    onClick={() => void copyScript(entry.answer)}
+                    onClick={() => void copyToClipboard(entry.answer, entry.answer)}
                     /* The visible label is "Copy script", so the accessible name
                        has to contain those words (WCAG 2.5.3): "Copy reply to
                        Hiring manager" left a speech-input user with nothing to
@@ -81,6 +76,11 @@ export function HearingBubbles({
                       <>
                         <Check className="size-3 text-emerald-400" aria-hidden="true" />
                         <span className="text-emerald-400 font-medium">Copied</span>
+                      </>
+                    ) : didFail ? (
+                      <>
+                        <Copy className="size-3" aria-hidden="true" />
+                        <span className="text-amber-300">Copy failed</span>
                       </>
                     ) : (
                       <>

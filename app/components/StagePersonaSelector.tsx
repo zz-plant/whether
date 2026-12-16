@@ -10,7 +10,7 @@ import {
   type OperatorStage,
 } from "../../lib/report/operatorStage";
 import { persistOperatorStage } from "./useOperatorStage";
-import { SegmentedControl, type SegmentedOption } from "./ui/segmentedControl";
+import { LabeledSegmentedControl, type SegmentedOption } from "./ui/segmentedControl";
 
 /** The four stages, from the one module every stage control reads. */
 export const STAGE_PERSONA_OPTIONS = OPERATOR_STAGE_OPTIONS;
@@ -71,18 +71,15 @@ export function StagePersonaSelector({
   };
 
   return (
-    <div className={`flex flex-wrap items-center gap-1.5 ${className}`}>
-      <span className="type-eyebrow mr-1">
-        Stage
-      </span>
-      <SegmentedControl
-        options={options}
-        value={selected}
-        onSelect={handleSelectStage}
-        ariaLabel="Company stage"
-        ordinal
-        stackSublabel
-      />
-    </div>
+    <LabeledSegmentedControl
+      label="Stage"
+      rowClassName={className}
+      options={options}
+      value={selected}
+      onSelect={handleSelectStage}
+      ariaLabel="Company stage"
+      ordinal
+      stackSublabel
+    />
   );
 }

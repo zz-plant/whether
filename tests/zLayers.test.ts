@@ -42,6 +42,7 @@ const collect = (dir: string, out: string[] = []): string[] => {
 const sourceFiles = () => [
   ...collect(join(repoRoot, "app")),
   ...collect(join(repoRoot, "lib")),
+  ...collect(join(repoRoot, "packages/ui")),
 ];
 
 /** The tiers that can meet a global layer: 40 and 50 were the whole app's stack. */

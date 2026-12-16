@@ -1,22 +1,24 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback } from "react";
 import { trackActivationEvent, type ActivationCommitment } from "../../lib/activationFunnel";
+import { useClipboard, type ClipboardCopyState, type UseClipboardOptions } from "../../packages/ui/src/clipboard";
 
-type ClipboardCopyStatus = "idle" | "copying" | "copied" | "error";
-type ClipboardCopyErrorReason = "unavailable" | "write-failed";
-type ClipboardUiStateTarget = Pick<
-  ClipboardCopyState,
-  "status" | "error" | "activeTarget" | "copiedTarget"
->;
+/**
+ * Whether's copy hook: the shared clipboard hook (`@whether/ui` clipboard) with
+ * the activation funnel attached. Every clipboard write in the app goes through
+ * `writeClipboard`, so "Copied" means the same thing on every control: a write
+ * resolved (docs/decisions/feature-log/01-product-surfaces.md 1.1.10).
+ */
+export {
+  getClipboardUiState,
+  isClipboardAvailable,
+  isClipboardTargetDisabled,
+  writeClipboard,
+} from "../../packages/ui/src/clipboard";
+export type { ClipboardCopyState, ClipboardPayload } from "../../packages/ui/src/clipboard";
 
-type ClipboardUiStateOptions = {
-  includeError?: boolean;
-  requireCopiedStatus?: boolean;
-};
-
-type UseClipboardCopyOptions = {
-  resetDelay?: number;
+type UseClipboardCopyOptions = Omit<UseClipboardOptions, "onCopied"> & {
   /**
    * The activation funnel's `committed` step, for a copy of the guidance itself.
    * Reported once per confirmed write, never on a failed one. A function picks
@@ -33,119 +35,17 @@ type UseClipboardCopyOptions = {
   commitment?: ActivationCommitment | null | ((target: string | null) => ActivationCommitment | null);
 };
 
-export type ClipboardCopyState = {
-  status: ClipboardCopyStatus;
-  error: boolean;
-  errorReason: ClipboardCopyErrorReason | null;
-  activeTarget: string | null;
-  copiedTarget: string | null;
-  copyToClipboard: (text: string, target?: string) => Promise<boolean>;
-};
-
-export const getClipboardUiState = (
-  target: string,
-  state: ClipboardUiStateTarget,
-  options: ClipboardUiStateOptions = {}
-): ClipboardCopyStatus => {
-  const { includeError = true, requireCopiedStatus = false } = options;
-
-  if (state.status === "copying" && state.activeTarget === target) {
-    return "copying";
-  }
-
-  if (state.copiedTarget === target && (!requireCopiedStatus || state.status === "copied")) {
-    return "copied";
-  }
-
-  if (includeError && state.error) {
-    return "error";
-  }
-
-  return "idle";
-};
-
-export const isClipboardTargetDisabled = (
-  target: string,
-  state: Pick<ClipboardCopyState, "status" | "activeTarget">
-) => state.status === "copying" && state.activeTarget !== target;
-
-export const useClipboardCopy = (
-  options: UseClipboardCopyOptions = {}
-): ClipboardCopyState => {
-  const { resetDelay = 2000, commitment } = options;
-  const [status, setStatus] = useState<ClipboardCopyStatus>("idle");
-  const [error, setError] = useState(false);
-  const [errorReason, setErrorReason] = useState<ClipboardCopyErrorReason | null>(null);
-  const [activeTarget, setActiveTarget] = useState<string | null>(null);
-  const [copiedTarget, setCopiedTarget] = useState<string | null>(null);
-  const timeoutRef = useRef<number | null>(null);
-  const statusRef = useRef<ClipboardCopyStatus>("idle");
-
-  const clearResetTimer = useCallback(() => {
-    if (timeoutRef.current !== null) {
-      window.clearTimeout(timeoutRef.current);
-      timeoutRef.current = null;
-    }
-  }, []);
-
-  useEffect(() => {
-    return () => {
-      clearResetTimer();
-    };
-  }, [clearResetTimer]);
-
-  const copyToClipboard = useCallback(
-    async (text: string, target?: string) => {
-      if (statusRef.current === "copying") {
-        return false;
-      }
-      if (!navigator.clipboard?.writeText) {
-        setError(true);
-        setErrorReason("unavailable");
-        setStatus("error");
-        statusRef.current = "error";
-        return false;
-      }
-      setStatus("copying");
-      statusRef.current = "copying";
-      setActiveTarget(target ?? null);
-      try {
-        await navigator.clipboard.writeText(text);
-        setError(false);
-        setErrorReason(null);
-        setStatus("copied");
-        statusRef.current = "copied";
-        setCopiedTarget(target ?? null);
-        const committed = typeof commitment === "function" ? commitment(target ?? null) : commitment;
-        if (committed) {
-          trackActivationEvent({ step: "committed", path: window.location.pathname, commitment: committed });
-        }
-        clearResetTimer();
-        timeoutRef.current = window.setTimeout(() => {
-          setStatus("idle");
-          statusRef.current = "idle";
-          setCopiedTarget(null);
-        }, resetDelay);
-        return true;
-      } catch {
-        setError(true);
-        setErrorReason("write-failed");
-        setStatus("error");
-        statusRef.current = "error";
-        return false;
-      } finally {
-        setActiveTarget(null);
+export const useClipboardCopy = (options: UseClipboardCopyOptions = {}): ClipboardCopyState => {
+  const { commitment, ...clipboardOptions } = options;
+  // The shared hook calls this only after a write resolved, so a failed copy is never reported.
+  const onCopied = useCallback(
+    (target: string | null) => {
+      const committed = typeof commitment === "function" ? commitment(target) : commitment;
+      if (committed) {
+        trackActivationEvent({ step: "committed", path: window.location.pathname, commitment: committed });
       }
     },
-    [clearResetTimer, commitment, resetDelay]
+    [commitment]
   );
-
-  return {
-    status,
-    error,
-    errorReason,
-    activeTarget,
-    copiedTarget,
-    copyToClipboard,
-  };
+  return useClipboard({ ...clipboardOptions, onCopied });
 };

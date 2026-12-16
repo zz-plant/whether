@@ -1,5 +1,6 @@
 import { scaleLinear } from "d3-scale";
 import { line as d3Line, area as d3Area, curveMonotoneX } from "d3-shape";
+import { linePath } from "../../components/charts/linePath";
 
 /**
  * Line geometry for series that can have holes in them.
@@ -55,7 +56,6 @@ export const buildSegmentedLineSeries = ({
   const areaPaths: string[] = [];
   const points: Array<{ x: number; y: number; value: number; index: number }> = [];
   const missingColumns: Array<{ x: number; width: number }> = [];
-  let currentPath: string[] = [];
   let currentPoints: Array<{ x: number; y: number; value: number; index: number }> = [];
 
   const monotoneGen = d3Line<{ x: number; y: number }>()
@@ -74,19 +74,22 @@ export const buildSegmentedLineSeries = ({
         })()
       : null;
 
+  /* A run of one reading is a dot nobody can join to anything: it draws nothing. */
+  const flushRun = () => {
+    if (currentPoints.length < 2) return;
+    paths.push(linePath(currentPoints.map((point) => [point.x, point.y] as const)));
+    const smooth = monotoneGen(currentPoints);
+    if (smooth) smoothPaths.push(smooth);
+    if (areaGen) {
+      const area = areaGen(currentPoints);
+      if (area) areaPaths.push(area);
+    }
+    points.push(...currentPoints);
+  };
+
   values.forEach((value, index) => {
     if (typeof value !== "number") {
-      if (currentPath.length >= 2) {
-        paths.push(currentPath.join(" "));
-        const smooth = monotoneGen(currentPoints);
-        if (smooth) smoothPaths.push(smooth);
-        if (areaGen) {
-          const area = areaGen(currentPoints);
-          if (area) areaPaths.push(area);
-        }
-        points.push(...currentPoints);
-      }
-      currentPath = [];
+      flushRun();
       currentPoints = [];
       missingColumns.push({
         x: Math.max(0, index * step - step / 2),
@@ -95,22 +98,9 @@ export const buildSegmentedLineSeries = ({
       return;
     }
 
-    const x = xScale(index);
-    const y = yScale(value);
-    currentPath.push(`${currentPath.length === 0 ? "M" : "L"}${x.toFixed(2)} ${y.toFixed(2)}`);
-    currentPoints.push({ x, y, value, index });
+    currentPoints.push({ x: xScale(index), y: yScale(value), value, index });
   });
-
-  if (currentPath.length >= 2) {
-    paths.push(currentPath.join(" "));
-    const smooth = monotoneGen(currentPoints);
-    if (smooth) smoothPaths.push(smooth);
-    if (areaGen) {
-      const area = areaGen(currentPoints);
-      if (area) areaPaths.push(area);
-    }
-    points.push(...currentPoints);
-  }
+  flushRun();
 
   return {
     paths: curve === "monotone" ? smoothPaths : paths,
@@ -120,3 +110,10 @@ export const buildSegmentedLineSeries = ({
     areaPaths,
   };
 };
+
+/**
+ * A yield spread's autoscaled axis (`paddedExtent`): a tenth of a point either side, with
+ * zero always in view, since below zero is the inversion the spread charts exist to show.
+ * The /signals suite and the inversion panel draw one axis from it, so the two agree.
+ */
+export const SPREAD_AXIS = { pad: 0.1, includeZero: true, fallback: [-0.5, 0.5] } as const;

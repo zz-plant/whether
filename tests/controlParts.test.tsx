@@ -67,16 +67,22 @@ describe("one close key", () => {
      was shadcn's 28px icon button. */
   const closers = [
     "app/components/toastProviderRoot.tsx",
-    "app/components/shareRail.tsx",
-    "app/components/timeMachineDatePicker.tsx",
+    /* The share rail and the time machine draw theirs through the slide panel (2026-12-16). */
+    "packages/ui/src/slidePanel.tsx",
     "app/components/globalHeaderNavClient.tsx",
     "app/components/commandPalette.tsx",
     "app/components/presentationFrames.tsx",
     "app/components/ui/definedTerm.tsx",
-    "app/components/ui/dialog.tsx",
+    "packages/ui/src/dialog.tsx",
     "app/components/home/SinceLastVisit.tsx",
     "app/components/home/ConditionsLegend.tsx",
   ];
+
+  it("closes both slide panels with the panel's own close key", () => {
+    for (const path of ["app/components/shareRail.tsx", "app/components/timeMachineDatePicker.tsx"]) {
+      assert.match(source(path), /<SlidePanel\b/, `${path} builds its own panel again`);
+    }
+  });
 
   it("gives every close button the shared class", () => {
     for (const path of closers) {
@@ -85,7 +91,7 @@ describe("one close key", () => {
   });
 
   it("is a 44px key on the control radius", () => {
-    const shared = source("app/components/ui/closeControl.ts");
+    const shared = source("packages/ui/src/closeControl.ts");
     assert.match(shared, /min-h-11 min-w-11/);
     assert.match(shared, /rounded-lg/);
     assert.doesNotMatch(shared, /rounded-md/);
@@ -95,7 +101,11 @@ describe("one close key", () => {
 describe("buttons the size of a finger", () => {
   it("makes the share panel's switch rows the target, not the 20px switch", () => {
     const rail = source("app/components/shareRail.tsx");
-    assert.equal(rail.match(/<label className="flex min-h-11 cursor-pointer/g)?.length, 2);
+    /* One row component since 2026-12-16, drawn for both settings. */
+    assert.equal(rail.match(/<label className="flex min-h-11 cursor-pointer/g)?.length, 1);
+    assert.match(rail, /const SwitchRow = [\s\S]*?<label className="flex min-h-11 cursor-pointer[\s\S]*?<Switch\.Root/);
+    assert.equal(rail.match(/<SwitchRow\b/g)?.length, 2);
+    assert.doesNotMatch(rail, /<Switch\.Root[\s\S]*<Switch\.Root/, "a second switch drawn outside the row");
   });
 });
 

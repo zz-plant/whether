@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync, statSync } from "node:fs";
 import { describe, it } from "bun:test";
 
 /**
@@ -30,6 +30,10 @@ const COPY_SURFACES = [
   "app/components/shareBriefButton.tsx",
   "app/share/sharePageFormats.tsx",
   "app/components/history/ExportBoardAnnexButton.tsx",
+  // Moved onto the hook on 2026-12-16; the slide button gained its failure state then.
+  "app/components/CopyMeetingSlideButton.tsx",
+  "app/components/home/TrackedDecisionsQueue.tsx",
+  "app/components/ui/hearingBubbles.tsx",
 ];
 
 describe("copy controls report what actually happened", () => {
@@ -49,20 +53,49 @@ describe("copy controls report what actually happened", () => {
   }
 });
 
-describe("clipboard access is centralised", () => {
-  it("leaves only the deliberate exceptions hand-rolling navigator.clipboard", () => {
-    // `useClipboardCopy` owns the real implementation. `CopyMeetingSlideButton`
-    // writes rich HTML through `ClipboardItem`, which the hook does not cover;
-    // `/embed` predates it and handles its own failure path.
-    const allowed = new Set([
-      "app/components/useClipboardCopy.ts",
-      "app/components/CopyMeetingSlideButton.tsx",
-      "app/components/reportCta.tsx",
-      "app/embed/page.tsx",
-    ]);
+/** Every `.ts`/`.tsx` file under a directory, as repo-relative paths. */
+const sourceFiles = (dir: string): string[] =>
+  readdirSync(new URL(`../${dir}`, import.meta.url).pathname).flatMap((entry) => {
+    const path = `${dir}/${entry}`;
+    if (statSync(new URL(`../${path}`, import.meta.url).pathname).isDirectory()) return sourceFiles(path);
+    return /\.tsx?$/.test(entry) ? [path] : [];
+  });
 
+describe("clipboard and share access is centralised", () => {
+  /*
+   * `useClipboardCopy.ts` owns the one clipboard write (`writeClipboard`: plain
+   * text, text with HTML, or any `ClipboardItem` data such as an image's
+   * `Promise<Blob>`), and `nativeShare.ts` the one share sheet (`shareNatively`,
+   * which tells a dismissed sheet from a refusal). Until 2026-12-16 the slide
+   * button, the image card, the tracked-decisions summary, the hearing bubbles,
+   * the portrait card and Copy Brief's share each hand-rolled their own, and the
+   * old allow-list here only checked the surfaces above, so it could not catch a
+   * new one. The two helpers now live in `@whether/ui` (packages/ui/src/clipboard.ts
+   * and nativeShare.ts). This reads all of `app/`, `lib/` and `packages/ui/`.
+   */
+  const OWNERS: Record<string, RegExp> = {
+    "packages/ui/src/clipboard.ts": /navigator\.clipboard|\bClipboardItem\b/,
+    "packages/ui/src/nativeShare.ts": /navigator\.(share|canShare)\b/,
+  };
+  const DIRECT_ACCESS = /navigator\.clipboard|\bClipboardItem\b|navigator\.(share|canShare)\b|execCommand\(\s*["']copy/;
+
+  it("leaves no file outside the two helpers touching the clipboard or the share sheet", () => {
+    const offenders = [...sourceFiles("app"), ...sourceFiles("lib"), ...sourceFiles("packages/ui")].filter(
+      (path) => !(path in OWNERS) && DIRECT_ACCESS.test(code(path)),
+    );
+    assert.deepEqual(offenders, [], "route the write through writeClipboard/useClipboardCopy and the share through shareNatively");
+  });
+
+  it("keeps each helper to its own API", () => {
+    for (const [path, owns] of Object.entries(OWNERS)) {
+      assert.match(code(path), owns, `${path} should still own its API`);
+    }
+    assert.ok(!/navigator\.(share|canShare)\b/.test(code("packages/ui/src/clipboard.ts")));
+    assert.ok(!/navigator\.clipboard/.test(code("packages/ui/src/nativeShare.ts")));
+  });
+
+  it("keeps the fixed surfaces off a direct clipboard call", () => {
     const offenders = COPY_SURFACES.filter((path) => /navigator\.clipboard/.test(code(path)));
     assert.deepEqual(offenders, [], "fixed surfaces must not reintroduce a direct clipboard call");
-    assert.ok(allowed.size > 0);
   });
 });

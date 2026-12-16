@@ -40,9 +40,13 @@ describe("type register", () => {
     /* Anything clickable reads as a sentence; a capitalised link is a label
        pretending to be one. */
     const offenders: string[] = [];
-    const files = readdirSync("app", { recursive: true, encoding: "utf8" }).filter((file) => file.endsWith(".tsx"));
+    const files = ["app", "packages/ui/src"].flatMap((root) =>
+      readdirSync(root, { recursive: true, encoding: "utf8" })
+        .filter((file) => file.endsWith(".tsx"))
+        .map((file) => `${root}/${file}`),
+    );
     for (const file of files) {
-      const source = readFileSync(`app/${file}`, "utf8");
+      const source = readFileSync(file, "utf8");
       for (const tag of source.matchAll(/<(?:Link|a)\b[^>]*className="([^"]*)"/g)) {
         if (/\buppercase\b|tracking-\[0\.(?:0[6-9]|1\d|2\d)em\]|tracking-wider|tracking-widest/.test(tag[1])) {
           offenders.push(`${file}: ${tag[1]}`);
@@ -59,12 +63,17 @@ describe("type register", () => {
        email templates are other media and are not read here. */
     const tracked = /\btracking-\[0\.(?:0[6-9]|[1-9]\d?)em\]|\btracking-wider\b|\btracking-widest\b/;
     const offenders: string[] = [];
-    const files = readdirSync("app", { recursive: true, encoding: "utf8" }).filter(
-      (file) => /\.tsx?$/.test(file) && !file.startsWith("api/og/") && file !== "layout.tsx",
-    );
+    const files = [
+      ...readdirSync("app", { recursive: true, encoding: "utf8" })
+        .filter((file) => /\.tsx?$/.test(file) && !file.startsWith("api/og/") && file !== "layout.tsx")
+        .map((file) => `app/${file}`),
+      ...readdirSync("packages/ui/src", { recursive: true, encoding: "utf8" })
+        .filter((file) => /\.tsx?$/.test(file))
+        .map((file) => `packages/ui/src/${file}`),
+    ];
     for (const file of files) {
-      readFileSync(`app/${file}`, "utf8").split("\n").forEach((line, index) => {
-        if (tracked.test(line) && !/\buppercase\b/.test(line)) offenders.push(`app/${file}:${index + 1}`);
+      readFileSync(file, "utf8").split("\n").forEach((line, index) => {
+        if (tracked.test(line) && !/\buppercase\b/.test(line)) offenders.push(`${file}:${index + 1}`);
       });
     }
     assert.deepEqual(offenders, []);
