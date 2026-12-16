@@ -30,7 +30,7 @@ const withoutComments = (source: string) => source.replace(/\/\*[\s\S]*?\*\//g, 
 /* The one hand-written fold left, and why: its summary carries a `title` and
    `data-reading-location`, and it chooses between two summaries, which a fold that
    draws one summary from props cannot carry without changing its markup. */
-const HAND_WRITTEN_ALLOWED = new Set(["app/components/ui/fold.tsx", "app/components/home/CompanyCalibration.tsx"]);
+const HAND_WRITTEN_ALLOWED = new Set(["packages/ui/src/fold.tsx", "app/components/home/CompanyCalibration.tsx"]);
 
 describe("Fold", () => {
   it("renders a native details whose summary and body are in the server HTML", () => {
@@ -109,12 +109,12 @@ describe("Fold", () => {
   });
 
   it("is a server component: no client directive", () => {
-    const source = readFileSync(new URL("../app/components/ui/fold.tsx", import.meta.url), "utf8");
+    const source = readFileSync(new URL("../packages/ui/src/fold.tsx", import.meta.url), "utf8");
     assert.doesNotMatch(source, /^\s*["']use client["']/m);
   });
 
   it("is the only details under app/, bar the one fold it cannot carry", () => {
-    const handWritten = components(join(repoRoot, "app"))
+    const handWritten = [...components(join(repoRoot, "app")), ...components(join(repoRoot, "packages/ui"))]
       .filter((path) => /<details[\s>]/.test(withoutComments(readFileSync(path, "utf8"))))
       .map((path) => relative(repoRoot, path))
       .filter((path) => !HAND_WRITTEN_ALLOWED.has(path));

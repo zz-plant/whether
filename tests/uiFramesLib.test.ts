@@ -69,7 +69,7 @@ describe("screen-reader tables", () => {
     });
 
   it("hide behind a wrapper, never with sr-only on the table", () => {
-    const offenders = files("app").filter((file) => /<table\b[^>]*className=["{`][^>]*\bsr-only\b/.test(readFileSync(file, "utf8")));
+    const offenders = [...files("app"), ...files("packages/ui")].filter((file) => /<table\b[^>]*className=["{`][^>]*\bsr-only\b/.test(readFileSync(file, "utf8")));
     assert.deepEqual(offenders, []);
   });
 });

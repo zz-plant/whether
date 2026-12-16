@@ -25,7 +25,7 @@ const sourceFiles = (dir: string, found: string[] = []): string[] => {
 describe("hand-typed touch-target chains (DD-042 ratchet)", () => {
   it("min-h-[44px] in app/ may only fall as controls move to the primitives", () => {
     let count = 0;
-    for (const file of sourceFiles("app")) {
+    for (const file of [...sourceFiles("app"), ...sourceFiles("packages/ui")]) {
       count += (readFileSync(file, "utf8").match(/min-h-\[44px\]/g) ?? []).length;
     }
     // Baseline at the ratchet's introduction (2026-10-22). RATCHET_REPORT=1 prints

@@ -14,7 +14,7 @@ import {
 } from "../app/components/ui/dataTable";
 
 /*
- * The shared table parts (app/components/ui/dataTable.tsx). Sixteen tables
+ * The shared table parts (packages/ui/src/dataTable.tsx, imported through app/components/ui/dataTable.tsx). Sixteen tables
  * hand-built their markup until 2026-12-16; these pin what the parts guarantee
  * every one of them: the caption first, a scope on every head cell, the
  * screen-reader table hidden by its wrapper, and no class a caller did not ask for.
@@ -120,10 +120,11 @@ describe("tables in the app", () => {
     }
   };
   walk(root);
+  walk("packages/ui");
 
   it("draw no <table> outside the shared parts", () => {
     const handBuilt = files
-      .filter((path) => !path.endsWith(join("ui", "dataTable.tsx")))
+      .filter((path) => path !== join("packages", "ui", "src", "dataTable.tsx"))
       .filter((path) => /<table\b/.test(readFileSync(path, "utf8")));
     assert.deepEqual(handBuilt, []);
   });

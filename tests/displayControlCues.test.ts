@@ -118,7 +118,7 @@ const scanSource = (raw: string, file: string) => {
   return { file, findings, balanced: stack.length === 0 };
 };
 
-const results = collectComponents(join(repoRoot, "app")).map((path) =>
+const results = [...collectComponents(join(repoRoot, "app")), ...collectComponents(join(repoRoot, "packages/ui"))].map((path) =>
   scanSource(readFileSync(path, "utf8"), relative(repoRoot, path)),
 );
 

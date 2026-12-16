@@ -70,16 +70,17 @@ describe("clipboard and share access is centralised", () => {
    * button, the image card, the tracked-decisions summary, the hearing bubbles,
    * the portrait card and Copy Brief's share each hand-rolled their own, and the
    * old allow-list here only checked the surfaces above, so it could not catch a
-   * new one. This reads all of `app/` and `lib/`.
+   * new one. The two helpers now live in `@whether/ui` (packages/ui/src/clipboard.ts
+   * and nativeShare.ts). This reads all of `app/`, `lib/` and `packages/ui/`.
    */
   const OWNERS: Record<string, RegExp> = {
-    "app/components/useClipboardCopy.ts": /navigator\.clipboard|\bClipboardItem\b/,
-    "app/components/nativeShare.ts": /navigator\.(share|canShare)\b/,
+    "packages/ui/src/clipboard.ts": /navigator\.clipboard|\bClipboardItem\b/,
+    "packages/ui/src/nativeShare.ts": /navigator\.(share|canShare)\b/,
   };
   const DIRECT_ACCESS = /navigator\.clipboard|\bClipboardItem\b|navigator\.(share|canShare)\b|execCommand\(\s*["']copy/;
 
   it("leaves no file outside the two helpers touching the clipboard or the share sheet", () => {
-    const offenders = [...sourceFiles("app"), ...sourceFiles("lib")].filter(
+    const offenders = [...sourceFiles("app"), ...sourceFiles("lib"), ...sourceFiles("packages/ui")].filter(
       (path) => !(path in OWNERS) && DIRECT_ACCESS.test(code(path)),
     );
     assert.deepEqual(offenders, [], "route the write through writeClipboard/useClipboardCopy and the share through shareNatively");
@@ -89,8 +90,8 @@ describe("clipboard and share access is centralised", () => {
     for (const [path, owns] of Object.entries(OWNERS)) {
       assert.match(code(path), owns, `${path} should still own its API`);
     }
-    assert.ok(!/navigator\.(share|canShare)\b/.test(code("app/components/useClipboardCopy.ts")));
-    assert.ok(!/navigator\.clipboard/.test(code("app/components/nativeShare.ts")));
+    assert.ok(!/navigator\.(share|canShare)\b/.test(code("packages/ui/src/clipboard.ts")));
+    assert.ok(!/navigator\.clipboard/.test(code("packages/ui/src/nativeShare.ts")));
   });
 
   it("keeps the fixed surfaces off a direct clipboard call", () => {

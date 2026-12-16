@@ -28,7 +28,7 @@ const collectSourceFiles = (roots: readonly string[]): string[] =>
  *   vocabulary tests cannot see (e.g. "needs attention", "review now", "track staleness").
  */
 describe("agent hygiene contracts", () => {
-  const sourceFiles = collectSourceFiles(["app", "lib", "worker"]);
+  const sourceFiles = collectSourceFiles(["app", "lib", "worker", "packages/ui"]);
 
   it("contains no unresolved git conflict markers", () => {
     const marker = /^(<{7} |={7}$|>{7} )/;

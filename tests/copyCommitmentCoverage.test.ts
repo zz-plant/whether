@@ -48,14 +48,21 @@ describe("copy commitment coverage", () => {
     assert.match(button, /useClipboardCopy\(\{[^)]*commitment:\s*"copied_meeting"/);
     assert.ok(!/trackActivationEvent/.test(button), "the button must not report a copy beside the hook");
 
-    const hook = readFileSync(join(repoRoot, "app/components/useClipboardCopy.ts"), "utf8");
-    const body = hook.slice(hook.indexOf("export const useClipboardCopy = ("));
+    // The write lives in @whether/ui's useClipboard, which calls `onCopied` only
+    // after the write's success check; the app's wrapper reports from onCopied.
+    const shared = readFileSync(join(repoRoot, "packages/ui/src/clipboard.ts"), "utf8");
+    const body = shared.slice(shared.indexOf("export const useClipboard = ("));
     const write = body.indexOf("await writeClipboard(payload)");
     const guard = body.indexOf("if (!result.ok) {");
     const guardReturn = body.indexOf("return false;", guard);
-    const report = body.indexOf("trackActivationEvent(");
+    const copied = body.indexOf("onCopiedRef.current?.(");
     assert.ok(write > 0 && guard > write, "the hook must check the write's result");
-    assert.ok(guardReturn > guard && report > guardReturn, "the report must follow the write's success check");
+    assert.ok(guardReturn > guard && copied > guardReturn, "onCopied must follow the write's success check");
+
+    const wrapper = readFileSync(join(repoRoot, "app/components/useClipboardCopy.ts"), "utf8");
+    const onCopied = wrapper.slice(wrapper.indexOf("const onCopied = useCallback("));
+    assert.ok(onCopied.indexOf("trackActivationEvent(") > 0, "the app reports the commitment from onCopied");
+    assert.match(wrapper, /useClipboard\(\{\s*\.\.\.clipboardOptions,\s*onCopied\s*\}\)/);
   });
 
   it("reports the image card only once a copy, share or download happened", () => {

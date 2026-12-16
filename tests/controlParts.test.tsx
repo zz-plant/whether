@@ -68,12 +68,12 @@ describe("one close key", () => {
   const closers = [
     "app/components/toastProviderRoot.tsx",
     /* The share rail and the time machine draw theirs through the slide panel (2026-12-16). */
-    "app/components/ui/slidePanel.tsx",
+    "packages/ui/src/slidePanel.tsx",
     "app/components/globalHeaderNavClient.tsx",
     "app/components/commandPalette.tsx",
     "app/components/presentationFrames.tsx",
     "app/components/ui/definedTerm.tsx",
-    "app/components/ui/dialog.tsx",
+    "packages/ui/src/dialog.tsx",
     "app/components/home/SinceLastVisit.tsx",
     "app/components/home/ConditionsLegend.tsx",
   ];
@@ -91,7 +91,7 @@ describe("one close key", () => {
   });
 
   it("is a 44px key on the control radius", () => {
-    const shared = source("app/components/ui/closeControl.ts");
+    const shared = source("packages/ui/src/closeControl.ts");
     assert.match(shared, /min-h-11 min-w-11/);
     assert.match(shared, /rounded-lg/);
     assert.doesNotMatch(shared, /rounded-md/);

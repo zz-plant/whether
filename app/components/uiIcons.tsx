@@ -12,14 +12,14 @@ import {
   Sun,
   TriangleAlert,
   Loader2,
-  X,
 } from 'lucide-react';
+import { ICON_STROKE_WIDTH } from "../../packages/ui/src/icons";
 
 
 type IconProps = LucideProps & { title?: string };
 
-/** The one stroke weight, shared with the concept icons (`ui/conceptIcons.tsx`). */
-export const ICON_STROKE_WIDTH = 1.8;
+/** The one stroke weight, shared with the concept icons (`ui/conceptIcons.tsx`) and @whether/ui. */
+export { ICON_STROKE_WIDTH };
 
 const baseProps: LucideProps = {
   strokeWidth: ICON_STROKE_WIDTH,
@@ -49,9 +49,7 @@ export const AlertTriangleIcon = ({ className = "h-3.5 w-3.5", title: _title, ..
   <TriangleAlert className={className} {...baseProps} {...props} />
 );
 
-export const CloseIcon = ({ className = "h-4 w-4", title: _title, ...props }: IconProps) => (
-  <X className={className} {...baseProps} {...props} />
-);
+export { CloseIcon } from "../../packages/ui/src/icons";
 
 export const ChevronLeftIcon = ({ className = "h-4 w-4", title: _title, ...props }: IconProps) => (
   <ChevronLeft className={className} {...baseProps} {...props} />

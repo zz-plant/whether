@@ -33,8 +33,8 @@ const SCREEN_KEYED: Record<string, string> = {
   "app/components/DecisionHero.tsx": "The call card swaps its phone figure for the conditions map at md; the map's column goes with it.",
   "app/components/home/RegimeRadar.tsx": "The conditions map puts its key and notes beside the plot at md; the plot and its caption swap there.",
   "app/components/trustStrip.tsx": "On a phone the strip is one run of text, the phone's own layout.",
-  "app/components/ui/dialog.tsx": "A dialog is sized to the screen, so its footer answers to the screen.",
-  "app/components/ui/segmentedControl.tsx": "The choices fit by auto-fit from sm; below it, a phone pair with an odd last key spanning the row.",
+  "packages/ui/src/dialog.tsx": "A dialog is sized to the screen, so its footer answers to the screen.",
+  "packages/ui/src/segmentedControl.tsx": "The choices fit by auto-fit from sm; below it, a phone pair with an odd last key spanning the row.",
   "app/components/ui/areaTable.tsx": "A row becomes a card where the table's column heads hide, which is by the screen.",
   "app/components/home/WhatChangedSection.tsx": "A row becomes a card where the table's column heads hide, which is by the screen.",
   "app/signals/components/evidenceReaderSections.tsx": "A row becomes a card where the table's column heads hide, which is by the screen.",
@@ -56,7 +56,7 @@ const sourceFiles = (dir: string): string[] =>
     return /\.(tsx|ts)$/.test(name) ? [path] : [];
   });
 
-const files = sourceFiles(appDir).map((path) => ({
+const files = [...sourceFiles(appDir), ...sourceFiles(join(repoRoot, "packages/ui"))].map((path) => ({
   file: relative(repoRoot, path).split("\\").join("/"),
   source: readFileSync(path, "utf8"),
 }));

@@ -177,7 +177,7 @@ describe("SlidePanel", () => {
   });
 
   it("closes through the site's close key, and both panels go through it", () => {
-    const panel = source("app/components/ui/slidePanel.tsx");
+    const panel = source("packages/ui/src/slidePanel.tsx");
     assert.match(panel, /<Dialog\.Close className=\{CLOSE_CONTROL_CLASS\} aria-label=\{closeLabel\}>\s*<CloseIcon \/>/);
     assert.match(panel, /onOpenChange=\{\(nextOpen\) => \{\s*if \(!nextOpen\) onClose\(\);/);
     for (const path of ["app/components/shareRail.tsx", "app/components/timeMachineDatePicker.tsx"]) {

@@ -145,7 +145,7 @@ const stringLiterals = (source: string) =>
 const conflicts = (): string[] => {
   const paintsByClass = classPaints();
   const found: string[] = [];
-  for (const file of collectSourceFiles(join(repoRoot, "app"))) {
+  for (const file of [...collectSourceFiles(join(repoRoot, "app")), ...collectSourceFiles(join(repoRoot, "packages/ui"))]) {
     const source = readFileSync(file, "utf8");
     for (const literal of stringLiterals(source)) {
       const tokens = literal.text.split(/[\s"`'{}$()?:]+/).filter(Boolean);

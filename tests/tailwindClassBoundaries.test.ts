@@ -39,7 +39,7 @@ const classTemplates = (source: string) => {
 
 describe("Tailwind class boundaries", () => {
   it("never glues a class to an interpolation in a className template", () => {
-    const templates = walkFiles(APP_DIR)
+    const templates = [...walkFiles(APP_DIR), ...walkFiles(new URL("../packages/ui/", import.meta.url).pathname)]
       .filter((file) => file.endsWith(".tsx"))
       .flatMap((file) => classTemplates(readFileSync(file, "utf8")).map((template) => ({ file, template })));
     /* A walk that found nothing would pass this vacuously. */
