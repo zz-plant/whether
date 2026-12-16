@@ -118,6 +118,10 @@ type WeekInputMovesModel = {
   windowStart: string;
   /** "This week" or, when nothing has posted yet this week, "Last week". */
   windowName: string;
+  /** True when no input has posted a figure in the window at all. */
+  quiet: boolean;
+  /** Tracked inputs with no daily readings held, so they have no row. */
+  missing: string[];
   windowLabel: string;
   /** The last reading before the window opened, the week's starting point. */
   baselineDate: string | null;
@@ -350,6 +354,9 @@ export const buildWeekInputMoves = ({
       startReading.conditions === nowReading.conditions
         ? `both still read ${nowReading.conditions}`
         : `the reading has moved from ${startReading.conditions} to ${nowReading.conditions}`;
+    if (windowDates.length === 0) {
+      return `No input has posted a new figure since ${latestDate ? dayLabel(latestDate) : "the last reading"}: funding pressure is ${nowReading.fundingPressure} and risk appetite ${nowReading.riskAppetite}, which reads ${nowReading.conditions}.`;
+    }
     if (fp === 0 && ra === 0) {
       return `${windowName}'s moves have not changed either score: funding pressure ${nowReading.fundingPressure}, risk appetite ${nowReading.riskAppetite}, and ${conditions}.`;
     }
@@ -359,6 +366,8 @@ export const buildWeekInputMoves = ({
   return {
     windowStart,
     windowName,
+    quiet: windowDates.length === 0,
+    missing: TRACKED_SERIES.filter((spec) => (byKey.get(spec.key)?.points.length ?? 0) === 0).map((spec) => spec.name),
     windowLabel: `${windowName}, from ${dayLabel(windowStart)}`,
     baselineDate,
     baselineLabel: baselineDate ? dayLabel(baselineDate) : null,

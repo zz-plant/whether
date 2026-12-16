@@ -55,16 +55,16 @@ function FreshnessRow({ row }: { row: InputFreshnessRow }) {
           {row.observedLabel ? <> · newest figure {row.observedLabel}</> : null}
         </span>
         <span className="block">
-          {row.originLabel}
+          {/* A bundled row already says so in its status. */}
+          {row.originLabel === row.statusLabel ? null : <>{row.originLabel} · </>}
           {row.sourceUrl ? (
             <>
-              {" · "}
               <a href={row.sourceUrl} target="_blank" rel="noreferrer" className={linkClass}>
                 {row.seriesId ? `${row.sourceLabel} ${row.seriesId}` : row.sourceLabel}
               </a>
             </>
           ) : (
-            <> · {row.sourceLabel}</>
+            row.sourceLabel
           )}
           {row.readAtLabel ? <> · read {row.readAtLabel}</> : null}
         </span>
@@ -80,9 +80,7 @@ function FreshnessRow({ row }: { row: InputFreshnessRow }) {
 const scoreLine = (name: string, start: number | null, now: number, line: number) => (
   <li className="flex flex-wrap items-baseline gap-x-2">
     <span className="font-medium text-slate-100">{name}</span>
-    <span className="tabular-nums text-slate-200">
-      {start === null ? now : `${start} → ${now}`}
-    </span>
+    <span className="tabular-nums text-slate-200">{start === null ? now : `${start} → ${now}`}</span>
     <span className="text-xs text-slate-400">change line {line}</span>
   </li>
 );
@@ -92,8 +90,8 @@ function MoveItem({ move }: { move: InputMove }) {
     <li data-move-row={move.key} className="py-2 text-sm">
       <span className="font-medium text-slate-100">{move.name}</span>
       <span className="block tabular-nums text-slate-200">
-        {move.fromLabel && move.toLabel ? `${move.fromLabel} → ${move.toLabel}` : (move.toLabel ?? "No reading")}
-        {" "}({move.changeLabel})
+        {move.fromLabel && move.toLabel ? `${move.fromLabel} → ${move.toLabel}` : (move.toLabel ?? "No reading")} (
+        {move.changeLabel})
       </span>
       <span className={`block text-xs ${move.counts && move.moved ? "text-slate-200" : "text-slate-400"}`}>
         {move.effectLabel}
@@ -122,14 +120,13 @@ function DayItem({ day }: { day: DayMove }) {
           </li>
         ))}
       </ul>
-      {day.after ? (
-        <p className="text-xs text-slate-400">
-          After this day: {readingWords(day.after)}.
-        </p>
-      ) : null}
+      {day.after ? <p className="text-xs text-slate-400">After this day: {readingWords(day.after)}.</p> : null}
     </li>
   );
 }
+
+const joinNames = (names: string[]) =>
+  names.length <= 2 ? names.join(" and ") : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
 
 export default async function InputsPage() {
   const { freshness, moves, publishedRegime, readsModel, reportShellModel } = await buildInputsPageModel();
@@ -139,11 +136,7 @@ export default async function InputsPage() {
 
   return (
     <ReportShell model={reportShellModel}>
-      <ReportSection
-        id="input-freshness"
-        title="Is every input current?"
-        description={freshness.summary}
-      >
+      <ReportSection id="input-freshness" title="Is every input current?" description={freshness.summary}>
         <p className="text-sm leading-6 text-slate-300">
           Rates, market and economic series are read live from Federal Reserve Economic Data (FRED), the St. Louis
           Fed&rsquo;s service, every hour or two. When a read fails the brief uses the copy shipped with the site, and
@@ -159,7 +152,9 @@ export default async function InputsPage() {
             className="mt-4 border-l-2 border-[color:var(--color-caveat-fg)] pl-3 text-sm text-slate-200"
           >
             <p className="font-semibold text-caveat-fg">
-              {freshness.flagged.length === 1 ? "1 input is out of date" : `${freshness.flagged.length} inputs are out of date`}
+              {freshness.flagged.length === 1
+                ? "1 input is out of date"
+                : `${freshness.flagged.length} inputs are out of date`}
             </p>
             <ul className="mt-1 space-y-1">
               {freshness.flagged.map((row) => (
@@ -186,53 +181,76 @@ export default async function InputsPage() {
       </ReportSection>
 
       <ReportSection id="week-moves" title="What moved this week?" description={moves.headline}>
-        <div className="space-y-6 text-sm text-slate-300">
-          <p>
-            Each day&rsquo;s readings scored the way the brief scores them, from {moves.baselineLabel ?? "the first reading"}{" "}
-            to {moves.latestLabel ?? "the newest reading"}. A move is credited with what it did on its own, with every
-            other input held where it was. The published conditions are {getRegimePublicLabel(publishedRegime)}; they
-            change only once a reading has held past a change line.
-            {moves.fundingPressureAtCeiling
-              ? " Funding pressure is at its ceiling, so a rise in rates cannot push it higher."
-              : null}
-          </p>
-          {moves.now ? (
-            <ul aria-label="The two scores this week" className="space-y-1">
-              {scoreLine("Funding pressure", moves.start?.fundingPressure ?? null, moves.now.fundingPressure, moves.changeLines.fundingPressure)}
-              {scoreLine("Risk appetite", moves.start?.riskAppetite ?? null, moves.now.riskAppetite, moves.changeLines.riskAppetite)}
-            </ul>
-          ) : null}
-          <div>
-            <h3 className="text-sm font-semibold text-slate-100">By input, {moves.windowName.toLowerCase()}</h3>
-            <ul className="divide-y divide-[color:var(--border-default)]">
-              {counted.map((move) => (
-                <MoveItem key={move.key} move={move} />
-              ))}
-            </ul>
-            {notCounted.length > 0 ? (
-              <>
-                <h4 className="mt-4 text-xs font-semibold uppercase tracking-wide text-slate-400">Shown, not counted</h4>
-                <ul className="divide-y divide-[color:var(--border-default)]">
-                  {notCounted.map((move) => (
-                    <MoveItem key={move.key} move={move} />
-                  ))}
-                </ul>
-              </>
+        {moves.quiet ? (
+          <p className="text-sm text-slate-300">Moves show here, day by day, as each input posts a new figure.</p>
+        ) : (
+          <div className="space-y-6 text-sm text-slate-300">
+            <p>
+              Each day&rsquo;s readings scored the way the brief scores them, from{" "}
+              {moves.baselineLabel ?? "the first reading"} to {moves.latestLabel ?? "the newest reading"}. A move is
+              credited with what it did on its own, with every other input held where it was. The published conditions
+              are {getRegimePublicLabel(publishedRegime)}; they change only once a reading has held past a change line.
+              {moves.fundingPressureAtCeiling
+                ? " Funding pressure is at its ceiling, so a rise in rates cannot push it higher."
+                : null}
+            </p>
+            {moves.now ? (
+              <ul aria-label="The two scores this week" className="space-y-1">
+                {scoreLine(
+                  "Funding pressure",
+                  moves.start?.fundingPressure ?? null,
+                  moves.now.fundingPressure,
+                  moves.changeLines.fundingPressure,
+                )}
+                {scoreLine(
+                  "Risk appetite",
+                  moves.start?.riskAppetite ?? null,
+                  moves.now.riskAppetite,
+                  moves.changeLines.riskAppetite,
+                )}
+              </ul>
             ) : null}
-          </div>
-          <div>
-            <h3 className="text-sm font-semibold text-slate-100">Day by day, newest first</h3>
-            {moves.days.length === 0 ? (
-              <p className="mt-1">No input has posted a new figure since {moves.baselineLabel ?? "the week opened"}.</p>
-            ) : (
-              <ol className="divide-y divide-[color:var(--border-default)]">
-                {moves.days.map((day) => (
-                  <DayItem key={day.date} day={day} />
+            <div>
+              <h3 className="text-sm font-semibold text-slate-100">By input, {moves.windowName.toLowerCase()}</h3>
+              <ul className="divide-y divide-[color:var(--border-default)]">
+                {counted.map((move) => (
+                  <MoveItem key={move.key} move={move} />
                 ))}
-              </ol>
-            )}
+              </ul>
+              {notCounted.length > 0 ? (
+                <>
+                  <h4 className="mt-4 text-xs font-semibold uppercase tracking-wide text-slate-400">
+                    Shown, not counted
+                  </h4>
+                  <ul className="divide-y divide-[color:var(--border-default)]">
+                    {notCounted.map((move) => (
+                      <MoveItem key={move.key} move={move} />
+                    ))}
+                  </ul>
+                </>
+              ) : null}
+              {moves.missing.length > 0 ? (
+                <p className="mt-3 text-xs text-slate-400">
+                  No daily readings are held for {joinNames(moves.missing)}, so they are left out.
+                </p>
+              ) : null}
+            </div>
+            <div>
+              <h3 className="text-sm font-semibold text-slate-100">Day by day, newest first</h3>
+              {moves.days.length === 0 ? (
+                <p className="mt-1">
+                  No input has posted a new figure since {moves.baselineLabel ?? "the week opened"}.
+                </p>
+              ) : (
+                <ol className="divide-y divide-[color:var(--border-default)]">
+                  {moves.days.map((day) => (
+                    <DayItem key={day.date} day={day} />
+                  ))}
+                </ol>
+              )}
+            </div>
           </div>
-        </div>
+        )}
       </ReportSection>
 
       <p className="text-sm text-slate-300">

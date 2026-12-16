@@ -129,6 +129,13 @@ describe("what moved this week", () => {
     assert.equal(model.windowStart, "2026-12-14");
   });
 
+  it("says plainly when nothing has posted this week or last", () => {
+    const model = build(new Date("2027-01-06T17:00:00Z"));
+    assert.equal(model.quiet, true);
+    assert.equal(model.days.length, 0);
+    assert.match(model.headline, /^No input has posted a new figure since Tue, Dec 15:/);
+  });
+
   it("shows the moves without score effects when the replay does not end on the live scores", () => {
     const model = buildWeekInputMoves({
       treasury: { ...treasury, yields: { ...treasury.yields, oneMonth: 5.5 } },

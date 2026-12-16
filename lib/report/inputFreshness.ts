@@ -478,7 +478,7 @@ export const buildInputFreshness = ({ treasury, macroSeries, materializedSignals
           observedDate: treasury.record_date ?? null,
           readAt: treasury.fetched_at ?? null,
           isLive: Boolean(treasury.isLive),
-          sourceLabel: treasury.source || "Treasury rates",
+          sourceLabel: !treasury.source || /^https?:|^FRED$/i.test(treasury.source) ? "FRED" : treasury.source,
           sourceUrl: seriesId ? `https://fred.stlouisfed.org/series/${seriesId}` : null,
         },
         now,
