@@ -105,7 +105,9 @@ describe("Fold", () => {
     const element = Fold({ ref, summary: "s" });
     assert.ok(isValidElement(element));
     assert.equal(element.type, "details");
-    assert.equal((element.props as { ref?: unknown }).ref, ref);
+    const props: unknown = element.props;
+    assert.ok(typeof props === "object" && props !== null && "ref" in props);
+    assert.equal(props.ref, ref);
   });
 
   it("is a server component: no client directive", () => {

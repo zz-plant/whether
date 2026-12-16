@@ -65,12 +65,18 @@ describe("@whether/ui tokens", () => {
   });
 
   it("points every export at a file that exists", () => {
-    const manifest = JSON.parse(read(join(pkg, "package.json"))) as { exports: Record<string, string> };
-    for (const [subpath, target] of Object.entries(manifest.exports)) {
+    const manifest: unknown = JSON.parse(read(join(pkg, "package.json")));
+    assert.ok(typeof manifest === "object" && manifest !== null && "exports" in manifest);
+    const exports: Record<string, string> = {};
+    for (const [subpath, target] of Object.entries(manifest.exports ?? {})) {
+      assert.equal(typeof target, "string", `${subpath} should point at one file`);
+      exports[subpath] = String(target);
+    }
+    for (const [subpath, target] of Object.entries(exports)) {
       assert.ok(existsSync(join(pkg, target)), `${subpath} -> ${target} is missing`);
     }
     const files = readdirSync(join(pkg, "src")).filter((name) => /\.(tsx?|css)$/.test(name));
-    const exported = new Set(Object.values(manifest.exports).map((target) => target.replace("./src/", "")));
+    const exported = new Set(Object.values(exports).map((target) => target.replace("./src/", "")));
     assert.deepEqual(files.filter((name) => !exported.has(name)), [], "export every source file");
   });
 });

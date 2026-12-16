@@ -88,19 +88,22 @@ describe("shared-pieces/use-shared-piece", () => {
   });
 
   it("is on for app/, lib/ and worker/ in the repo's config, with one fold allowed", () => {
-    const config = JSON.parse(readFileSync(repoConfigPath, "utf8")) as {
-      jsPlugins: string[];
-      rules: Record<string, unknown>;
-      overrides: { files: string[]; rules: Record<string, RuleSetting | string> }[];
-    };
+    const config: unknown = JSON.parse(readFileSync(repoConfigPath, "utf8"));
+    assert.ok(typeof config === "object" && config !== null && "jsPlugins" in config && "overrides" in config);
+    assert.ok(Array.isArray(config.jsPlugins) && Array.isArray(config.overrides));
+    const overrides = config.overrides.map((override: unknown) => {
+      assert.ok(typeof override === "object" && override !== null && "files" in override && "rules" in override);
+      assert.ok(Array.isArray(override.files) && typeof override.rules === "object" && override.rules !== null);
+      return { files: override.files.map(String), rules: new Map(Object.entries(override.rules)) };
+    });
     assert.ok(config.jsPlugins.includes("./scripts/lint/sharedPiecesPlugin.mjs"));
-    const enforcing = config.overrides.filter((override) => "shared-pieces/use-shared-piece" in override.rules);
+    const enforcing = overrides.filter((override) => override.rules.has("shared-pieces/use-shared-piece"));
     assert.equal(enforcing.length, 1);
     const [only] = enforcing;
     for (const root of ["app", "lib", "worker"]) {
       assert.ok(only?.files.includes(`${root}/**/*.tsx`), `the rule should cover ${root}/`);
     }
-    assert.deepEqual(only?.rules["shared-pieces/use-shared-piece"], [
+    assert.deepEqual(only?.rules.get("shared-pieces/use-shared-piece"), [
       "error",
       { allow: { "app/components/home/CompanyCalibration.tsx": ["details"] } },
     ]);

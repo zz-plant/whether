@@ -17,27 +17,33 @@ class FakeClipboardItem {
 type Calls = { write: FakeClipboardItem[][]; writeText: string[] };
 
 /** The first item of the first `write`, failing the test where there was none. */
+const blobText = async (value: unknown) => {
+  const blob = await value;
+  assert.ok(blob instanceof Blob, "expected a Blob");
+  return blob.text();
+};
+
 const firstItem = (calls: Calls): FakeClipboardItem => {
   const item = calls.write.at(0)?.at(0);
   assert.ok(item, "expected a ClipboardItem write");
   return item;
 };
 
-const g = globalThis as unknown as { navigator: Navigator; ClipboardItem?: unknown };
+const nav: object = globalThis.navigator;
 const original = {
-  clipboard: Object.getOwnPropertyDescriptor(g.navigator, "clipboard"),
-  share: Object.getOwnPropertyDescriptor(g.navigator, "share"),
-  canShare: Object.getOwnPropertyDescriptor(g.navigator, "canShare"),
+  clipboard: Object.getOwnPropertyDescriptor(nav, "clipboard"),
+  share: Object.getOwnPropertyDescriptor(nav, "share"),
+  canShare: Object.getOwnPropertyDescriptor(nav, "canShare"),
   ClipboardItem: Object.getOwnPropertyDescriptor(globalThis, "ClipboardItem"),
 };
 
 const setNavigator = (key: "clipboard" | "share" | "canShare", value: unknown) => {
-  Object.defineProperty(g.navigator, key, { value, configurable: true, writable: true });
+  Object.defineProperty(nav, key, { value, configurable: true, writable: true });
 };
 
 const restore = (target: object, key: string, descriptor: PropertyDescriptor | undefined) => {
   if (descriptor) Object.defineProperty(target, key, descriptor);
-  else delete (target as Record<string, unknown>)[key];
+  else Reflect.deleteProperty(target, key);
 };
 
 const mockClipboard = (options: { write?: "ok" | "reject" | "missing"; writeText?: "ok" | "reject" | "missing"; item?: boolean } = {}) => {
@@ -60,7 +66,7 @@ const mockClipboard = (options: { write?: "ok" | "reject" | "missing"; writeText
   }
   setNavigator("clipboard", clipboard);
   if (item) Object.defineProperty(globalThis, "ClipboardItem", { value: FakeClipboardItem, configurable: true, writable: true });
-  else delete (globalThis as Record<string, unknown>).ClipboardItem;
+  else Reflect.deleteProperty(globalThis, "ClipboardItem");
   return calls;
 };
 
@@ -71,9 +77,9 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  restore(g.navigator, "clipboard", original.clipboard);
-  restore(g.navigator, "share", original.share);
-  restore(g.navigator, "canShare", original.canShare);
+  restore(nav, "clipboard", original.clipboard);
+  restore(nav, "share", original.share);
+  restore(nav, "canShare", original.canShare);
   restore(globalThis, "ClipboardItem", original.ClipboardItem);
 });
 
@@ -103,8 +109,8 @@ describe("writeClipboard: text with HTML", () => {
     assert.equal(calls.write.length, 1);
     const item = firstItem(calls);
     assert.deepEqual(Object.keys(item.data).sort(), ["text/html", "text/plain"]);
-    assert.equal(await (item.data["text/html"] as Blob).text(), "<h1>Slide</h1>");
-    assert.equal(await (item.data["text/plain"] as Blob).text(), "# Slide");
+    assert.equal(await blobText(item.data["text/html"]), "<h1>Slide</h1>");
+    assert.equal(await blobText(item.data["text/plain"]), "# Slide");
     assert.deepEqual(calls.writeText, [], "no plain-text write after a rich one resolved");
   });
 
