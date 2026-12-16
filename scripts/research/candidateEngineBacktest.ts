@@ -123,9 +123,12 @@ const pick = (row: Row, engine: Engine) => row[engine];
 const changes = (rows: readonly Row[], engine: Engine) => {
   const out: { date: string; from: string; to: string }[] = [];
   for (let index = 1; index < rows.length; index += 1) {
-    const before = pick(rows[index - 1], engine);
-    const after = pick(rows[index], engine);
-    if (before && after && before.regime !== after.regime) out.push({ date: rows[index].date, from: LABEL[before.regime], to: LABEL[after.regime] });
+    const previousRow = rows[index - 1];
+    const row = rows[index];
+    if (!previousRow || !row) continue;
+    const before = pick(previousRow, engine);
+    const after = pick(row, engine);
+    if (before && after && before.regime !== after.regime) out.push({ date: row.date, from: LABEL[before.regime], to: LABEL[after.regime] });
   }
   return out;
 };
@@ -136,7 +139,8 @@ const shareByLabel = (rows: readonly Row[], engine: Engine) => {
   for (const row of rows) {
     const reading = pick(row, engine);
     if (!reading) continue;
-    counts[LABEL[reading.regime]] += 1;
+    const label = LABEL[reading.regime];
+    counts[label] = (counts[label] ?? 0) + 1;
     total += 1;
   }
   return Object.fromEntries(Object.entries(counts).map(([label, count]) => [label, Math.round((count / total) * 100)]));
@@ -243,7 +247,7 @@ const turnCalls = (rows: readonly Row[], engine: Engine) =>
     const cold = span.filter((row) => COLD.has(pick(row, engine)!.regime));
     return {
       turn: turn.name,
-      labelSixMonthsBefore: LABEL[pick(span[0], engine)!.regime],
+      labelSixMonthsBefore: span[0] ? LABEL[pick(span[0], engine)!.regime] : null,
       firstColdLabel: cold[0]?.date ?? null,
       monthsFromOnset: cold[0] ? monthsBetween(turn.onset, cold[0].date.slice(0, 7)) : null,
       coldMonths: `${cold.length}/${span.length}`,
@@ -284,7 +288,7 @@ const main = () => {
     ENGINES.map((engine) => [
       engine,
       Object.fromEntries(
-        [["2012-2019", "2012", "2020"], ["2020-2026", "2020", "2027"], ["2012-2026", "2012", "2027"]].map(([id, from, to]) => {
+        ([["2012-2019", "2012", "2020"], ["2020-2026", "2020", "2027"], ["2012-2026", "2012", "2027"]] as const).map(([id, from, to]) => {
           const signals = signalRows(rows, engine, from, to);
           const indices = blockBootstrapIndices(signals.length, BOOTSTRAP);
           const value = bootstrapEstimate(signals, indices, (sample) => meanDifference(sample, "forwardValue"));
