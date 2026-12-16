@@ -4,6 +4,7 @@ import Link from "next/link";
 import { buildPageMetadata } from "../../lib/seo";
 import { UrlDetails } from "../components/ui/urlDetails";
 import { isDisclosureOpenInParams } from "../components/ui/disclosureUrlState";
+import { latestPublishedBrief } from "../../lib/report/publishedBriefs";
 import { ReportShell } from "../components/reportShell";
 import { PRIMARY_AUDIENCE_SUMMARY } from "../../lib/report/reportCopy";
 import { ReportSection } from "../components/reportSection";
@@ -177,6 +178,52 @@ export default async function MethodPage({
         treasurySourceUrl={reportData.treasuryProvenance.sourceUrl}
         macroSourceUrl={reportData.macroProvenance.sourceUrl}
       />
+
+      {(() => {
+        const packet = latestPublishedBrief?.counterevidence;
+        if (!latestPublishedBrief || !packet?.ran) return null;
+        return (
+          <section
+            id="counterevidence"
+            data-page-section="trust-counterevidence"
+            aria-labelledby="trust-counterevidence-heading"
+            className="border-t border-[var(--border-subtle)] py-6"
+          >
+            <h2 id="trust-counterevidence-heading" className="text-base font-semibold text-slate-100">
+              What could weaken this call
+            </h2>
+            {packet.challenges.length === 0 ? (
+              <p className="mt-2 text-sm text-slate-300">
+                Counterevidence review ran for {latestPublishedBrief.slug} and found no source-supported challenges that overturn the standing call.
+              </p>
+            ) : (
+              <ul className="mt-3 space-y-3 text-sm text-slate-200">
+                {packet.challenges.map((challenge) => (
+                  <li key={challenge.id} className="rounded-md border border-[var(--border-subtle)] p-3">
+                    <p className="font-medium text-slate-100">{challenge.claim}</p>
+                    <p className="mt-1 text-xs text-slate-400">
+                      Source ({challenge.observedAt}):{" "}
+                      <a
+                        href={challenge.sourceUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="underline hover:text-slate-100"
+                      >
+                        {challenge.sourceUrl}
+                      </a>
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {packet.reconsideration ? (
+              <p className="mt-3 text-xs text-slate-400">
+                Reconsideration line: {packet.reconsideration}
+              </p>
+            ) : null}
+          </section>
+        );
+      })()}
 
       <FormulaReference
         question={questions.scores}

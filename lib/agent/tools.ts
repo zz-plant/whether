@@ -13,6 +13,7 @@ import { EMPTY_OPERATOR_PROFILE } from "../operatorProfile";
 import { getRegimeContext, projectRegimeFromPace } from "../report/regimeContext";
 import { buildUseConstraint } from "../report/useConstraint";
 import { fetchSaaSValuations, SAAS_BASKET } from "../saasMultiples";
+import { EXTENDED_AGENT_TOOLS } from "./extendedTools";
 import { getTimeMachineMonthsByYear, getTimeMachineRegimeSeries } from "../timeMachine/timeMachineCache";
 import { buildStandupLine } from "../report/decisionMovement";
 import { assessDecisionStaleness } from "../report/decisionStaleness";
@@ -714,6 +715,7 @@ const AGENT_TOOLS = [
       };
     },
   }),
+  ...EXTENDED_AGENT_TOOLS,
   defineTool({
     name: "get_analog_playbook",
     title: "Get the historical analog playbook",

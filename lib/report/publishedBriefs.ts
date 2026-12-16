@@ -151,6 +151,33 @@ export const PublishedBriefSchema = z.object({
   freshnessLabel: z.string(),
   /** Set when a published record was later corrected, per the stated corrections policy. */
   correction: z.string().nullable().default(null),
+  /** Optional counterevidence review packet attached at weekly freeze (`lib/jev/counterevidence.ts`). */
+  counterevidence: z
+    .object({
+      ran: z.boolean(),
+      reviewedAt: z.string().optional(),
+      reconsideration: z.string().nullable().optional(),
+      challenges: z.array(
+        z.object({
+          id: z.string(),
+          claim: z.string(),
+          excerpt: z.string(),
+          sourceUrl: z.string(),
+          observedAt: z.string(),
+        }),
+      ),
+      supporting: z
+        .array(
+          z.object({
+            id: z.string(),
+            claim: z.string(),
+            sourceUrl: z.string(),
+            observedAt: z.string(),
+          }),
+        )
+        .optional(),
+    })
+    .optional(),
 });
 
 export const PublishedBriefIndexSchema = z.array(PublishedBriefSchema);

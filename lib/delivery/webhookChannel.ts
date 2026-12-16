@@ -14,6 +14,7 @@ import { readSetting } from "../runtime/settings";
 import { withDeadline } from "../withDeadline";
 import { fanOut, type DeliveryOutcome, type SentMarkers } from "./fanOut";
 import type { WebhookStore } from "./webhookStore";
+import { alertMatchesRolePreset, type RolePreset } from "../alert/alertEvaluator";
 
 /**
  * How long one webhook post may take. Slack and Teams answer in well under a
@@ -43,14 +44,22 @@ type WebhookChannelSpec = {
 
 export const createWebhookChannel = <Message>(spec: WebhookChannelSpec) => {
   /** Every webhook a post goes to: the operator's own, plus every channel that subscribed through the form. */
-  const listTargets = async (): Promise<string[]> => {
+  const listTargets = async (options?: { rolePreset?: RolePreset }): Promise<string[]> => {
     const urls = new Set<string>();
     /* The Worker binding first, then the environment, like every other setting. */
     const envUrl = spec.envUrlVar ? readSetting(spec.envUrlVar) : null;
     if (envUrl && spec.isWebhookUrl(envUrl)) urls.add(envUrl);
     try {
-      for (const url of await spec.getStore().listActiveWebhooks()) {
-        if (spec.isWebhookUrl(url)) urls.add(url);
+      if (options?.rolePreset) {
+        for (const sub of await spec.getStore().listActiveSubscriptions()) {
+          if (spec.isWebhookUrl(sub.webhookUrl) && alertMatchesRolePreset({ rolePreset: options.rolePreset }, sub.alertRoles)) {
+            urls.add(sub.webhookUrl);
+          }
+        }
+      } else {
+        for (const url of await spec.getStore().listActiveWebhooks()) {
+          if (spec.isWebhookUrl(url)) urls.add(url);
+        }
       }
     } catch (error) {
       console.warn(`[${spec.name}] failed to load stored webhooks`, error);
@@ -104,8 +113,8 @@ export const createWebhookChannel = <Message>(spec: WebhookChannelSpec) => {
    * have no target list of their own. How many posts landed; 0 with no targets.
    * Throws as `listTargets` and `deliver` do, so each caller keeps its own guard.
    */
-  const broadcast = async (message: Message): Promise<number> => {
-    const targets = await listTargets();
+  const broadcast = async (message: Message, options?: { rolePreset?: RolePreset }): Promise<number> => {
+    const targets = await listTargets(options);
     if (targets.length === 0) return 0;
     const tally = await deliver(targets, message);
     return tally.sent;

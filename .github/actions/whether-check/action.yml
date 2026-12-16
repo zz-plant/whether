@@ -1,0 +1,55 @@
+name: "Whether Operating Policy Check"
+description: "Lints a PR, RFC, or fixed capital commitment against Whether's live operating regime and bounded rules."
+inputs:
+  proposal:
+    description: "Plain-English description of the commitment, hiring plan, or architecture spend to check."
+    required: true
+  api_url:
+    description: "Base URL of the Whether instance."
+    required: false
+    default: "https://whether.work"
+  fail_on_dangerous:
+    description: "Fail the workflow step if the verdict is DANGEROUS."
+    required: false
+    default: "false"
+outputs:
+  verdict:
+    description: "The returned verdict (SAFE, RISKY, DANGEROUS, or not_graded)."
+    value: ${{ steps.check.outputs.verdict }}
+  headline:
+    description: "The one-line guidance headline."
+    value: ${{ steps.check.outputs.headline }}
+runs:
+  using: "composite"
+  steps:
+    - id: check
+      shell: bash
+      env:
+        WHETHER_API_URL: ${{ inputs.api_url }}
+        WHETHER_PROPOSAL: ${{ inputs.proposal }}
+        WHETHER_FAIL_ON_DANGEROUS: ${{ inputs.fail_on_dangerous }}
+      run: |
+        set -euo pipefail
+        ENCODED=$(node -e 'process.stdout.write(encodeURIComponent(process.env.WHETHER_PROPOSAL || ""))')
+        URL="${WHETHER_API_URL%/}/api/mcp?tool=lint_commitment&specText=${ENCODED}"
+        RESPONSE=$(curl -fsSL -H "Accept: application/json" "$URL")
+        VERDICT=$(node -e 'const d = JSON.parse(process.argv[1]); console.log(d.verdict ?? "not_graded");' "$RESPONSE")
+        HEADLINE=$(node -e 'const d = JSON.parse(process.argv[1]); console.log(d.headline ?? d.summary ?? "");' "$RESPONSE")
+        GUARDRAIL=$(node -e 'const d = JSON.parse(process.argv[1]); console.log(d.boundedGuardrail ?? "");' "$RESPONSE")
+        REVERSAL=$(node -e 'const d = JSON.parse(process.argv[1]); console.log(d.reversalTrigger ?? "");' "$RESPONSE")
+
+        echo "verdict=${VERDICT}" >> "$GITHUB_OUTPUT"
+        echo "headline=${HEADLINE}" >> "$GITHUB_OUTPUT"
+
+        {
+          echo "### Whether Policy Check"
+          echo "- **Verdict:** \`${VERDICT}\`"
+          if [ -n "$HEADLINE" ]; then echo "- **Guidance:** ${HEADLINE}"; fi
+          if [ -n "$GUARDRAIL" ]; then echo "- **Pause if:** ${GUARDRAIL}"; fi
+          if [ -n "$REVERSAL" ]; then echo "- **Resume when:** ${REVERSAL}"; fi
+        } >> "$GITHUB_STEP_SUMMARY"
+
+        if [ "$WHETHER_FAIL_ON_DANGEROUS" = "true" ] && [ "$VERDICT" = "DANGEROUS" ]; then
+          echo "::error::Whether policy check returned DANGEROUS for this proposal."
+          exit 1
+        fi

@@ -6,7 +6,30 @@ import type { FlashMove } from "./flashMoves";
 import { regimeSignalLabel } from "../report/signalTranslations";
 import { formatScoreValue } from "../formatters";
 
-type RolePreset = "CFO" | "COO" | "CTO" | "CPO";
+const ROLE_PRESETS = ["CFO", "COO", "CTO", "CPO"] as const;
+export type RolePreset = (typeof ROLE_PRESETS)[number];
+
+const isRolePreset = (value: unknown): value is RolePreset =>
+  typeof value === "string" && ROLE_PRESETS.some((preset) => preset === value);
+
+export const parseRolePresets = (value: unknown): RolePreset[] | undefined => {
+  if (!Array.isArray(value)) return undefined;
+  const unique = [...new Set(value.filter(isRolePreset))];
+  return unique.length > 0 ? unique : undefined;
+};
+
+/**
+ * Whether an alert should be delivered to a subscriber or channel configured with `rolePresets`.
+ * Absent or empty `rolePresets` means "receive all alerts" (backwards-compatible default).
+ */
+export const alertMatchesRolePreset = (
+  alert: Pick<AlertDecision, "rolePreset">,
+  rolePresets?: readonly RolePreset[],
+): boolean => {
+  if (!rolePresets || rolePresets.length === 0) return true;
+  if (!alert.rolePreset) return true;
+  return rolePresets.includes(alert.rolePreset);
+};
 
 export type AlertConditions = {
   regime: string;

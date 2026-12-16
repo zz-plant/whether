@@ -1,6 +1,7 @@
 import { getWhetherKv, parseStoredJson, readKvValues, type KvNamespace } from "../runtime/kv";
 import { selectStoreByBinding } from "../runtime/storeSelection";
 import { sha256Hex } from "../crypto";
+import { parseRolePresets, type RolePreset } from "../alert/alertEvaluator";
 
 /**
  * The registry of channel webhooks a chat channel posts to: Slack's incoming
@@ -22,6 +23,8 @@ type WebhookSubscription = {
   webhookUrl: string;
   channelName?: string;
   teamName?: string;
+  /** Optional role presets filtering mid-week alerts for this channel; absent/empty receives all. */
+  alertRoles?: RolePreset[];
   active: boolean;
   subscribedAt: string;
 };
@@ -29,6 +32,7 @@ type WebhookSubscription = {
 type WebhookSubscribeOptions = {
   channelName?: string;
   teamName?: string;
+  alertRoles?: RolePreset[];
 };
 
 export interface WebhookStore {
@@ -64,10 +68,12 @@ const hydrateWith = (spec: WebhookStoreSpec) => (raw: unknown): WebhookSubscript
   const webhookUrl = readStoredString(raw, "webhookUrl");
   if (!webhookUrl || !spec.isWebhookUrl(webhookUrl)) return null;
 
+  const alertRoles = parseRolePresets(Reflect.get(raw, "alertRoles"));
   return {
     webhookUrl,
     channelName: readStoredString(raw, "channelName"),
     teamName: readStoredString(raw, "teamName"),
+    ...(alertRoles ? { alertRoles } : {}),
     active: readStoredFlag(raw, "active"),
     subscribedAt: readStoredString(raw, "subscribedAt") ?? new Date().toISOString(),
   };
@@ -108,6 +114,7 @@ class InMemoryWebhookStore implements WebhookStore {
       existing.active = true;
       existing.channelName = options?.channelName ?? existing.channelName;
       existing.teamName = options?.teamName ?? existing.teamName;
+      if (options?.alertRoles !== undefined) existing.alertRoles = options.alertRoles;
       return existing;
     }
 
@@ -115,6 +122,7 @@ class InMemoryWebhookStore implements WebhookStore {
       webhookUrl: trimmed,
       channelName: options?.channelName?.trim() || undefined,
       teamName: options?.teamName?.trim() || undefined,
+      ...(options?.alertRoles && options.alertRoles.length > 0 ? { alertRoles: options.alertRoles } : {}),
       active: true,
       subscribedAt: new Date().toISOString(),
     };
@@ -168,6 +176,7 @@ class KvWebhookStore implements WebhookStore {
         active: true,
         channelName: options?.channelName ?? existing.channelName,
         teamName: options?.teamName ?? existing.teamName,
+        ...(options?.alertRoles !== undefined ? { alertRoles: options.alertRoles } : {}),
         subscribedAt: existing.subscribedAt || new Date().toISOString(),
       };
       await this.kv.put(this.subPrefix + key, JSON.stringify(updated)).catch(() => undefined);
@@ -180,6 +189,7 @@ class KvWebhookStore implements WebhookStore {
       webhookUrl: trimmed,
       channelName: options?.channelName?.trim() || undefined,
       teamName: options?.teamName?.trim() || undefined,
+      ...(options?.alertRoles && options.alertRoles.length > 0 ? { alertRoles: options.alertRoles } : {}),
       active: true,
       subscribedAt: new Date().toISOString(),
     };

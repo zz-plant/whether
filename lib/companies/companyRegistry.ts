@@ -69,3 +69,13 @@ export const COMPANIES: readonly CompanyEntry[] = [
 ];
 
 export const findCompany = (slug: string) => COMPANIES.find((company) => company.slug === slug);
+
+export const findCompanyBySlugOrTicker = (query: string) => {
+  const normalized = query.trim().toLowerCase();
+  return COMPANIES.find(
+    (company) =>
+      company.slug === normalized ||
+      company.ticker.toLowerCase() === normalized ||
+      company.name.toLowerCase() === normalized,
+  );
+};

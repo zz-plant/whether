@@ -4,6 +4,7 @@ import { RateLimitedError, rateLimitedResponse } from "../../../../lib/runtime/r
 import { readJsonObject } from "../../../../lib/api/jsonBody";
 import { InvalidEmailError } from "../../../../lib/email/subscriberStore";
 import { parsePlanLines } from "../../../../lib/alert/planLines";
+import { parseRolePresets } from "../../../../lib/alert/alertEvaluator";
 import { isRunwayBand } from "../../../../lib/report/operatorRunway";
 import { isOperatorStage } from "../../../../lib/report/operatorStage";
 
@@ -41,8 +42,9 @@ export async function POST(request: Request) {
     // The company stage the reader set on the site, so the Monday brief prints the
     // rules scaled to it. A band, never a figure.
     const stage = isOperatorStage(body.stage) ? body.stage : undefined;
+    const alertRoles = parseRolePresets(body.alertRoles);
 
-    await subscribeAndSendVerification({ email, alerts, weekly, planLines, runwayBand, runwayBandFixed, stage, request });
+    await subscribeAndSendVerification({ email, alerts, alertRoles, weekly, planLines, runwayBand, runwayBandFixed, stage, request });
 
     return NextResponse.json({ ok: true, message: "Check your email to confirm." });
   } catch (error) {

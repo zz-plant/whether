@@ -1,6 +1,7 @@
 import { getJson, getWhetherKv, parseStoredJson, readKvValues, type KvNamespace } from "../runtime/kv";
 import { selectStoreByBinding } from "../runtime/storeSelection";
 import { parsePlanLines, parsePlanRunway, type PlanLines, type PlanRunway } from "../alert/planLines";
+import { parseRolePresets, type RolePreset } from "../alert/alertEvaluator";
 import { isRunwayBand, type RunwayBand } from "../report/operatorRunway";
 import { isOperatorStage, type OperatorStage } from "../report/operatorStage";
 /**
@@ -30,6 +31,13 @@ export type Subscriber = {
    * false, so nobody is enrolled by the migration.
    */
   alerts: boolean;
+  /**
+   * Optional role presets (`CFO` | `COO` | `CTO` | `CPO`) filtering which alerts reach this inbox.
+   * Absent or empty means all alerts (default).
+   */
+  alertRoles?: RolePreset[];
+  /** Pending role-preset update awaiting inbox confirmation. */
+  pendingAlertRoles?: RolePreset[];
   /**
    * Receives the Monday brief. False only for someone who asked for alert mail and
    * nothing else — the "tell me when this changes" signup, for a reader who wants
@@ -118,6 +126,8 @@ type PendingFlags = { alerts?: boolean; weekly?: boolean; reactivate?: boolean }
 type SubscribeOptions = {
   /** Omitted leaves an existing subscriber's choice alone; a new record defaults to false. */
   alerts?: boolean;
+  /** Optional role presets filtering alert mail (`CFO`, `COO`, `CTO`, `CPO`). */
+  alertRoles?: RolePreset[];
   /**
    * Omitted leaves an existing subscriber's choice alone; a new record defaults to true,
    * except one created only to watch plan lines, which asked for those emails and no Monday one.
@@ -252,6 +262,7 @@ const withoutPending = (sub: Subscriber): Subscriber => {
     pendingFlags: _flags,
     pendingPlanLines: _lines,
     pendingPlanRunway: _runway,
+    pendingAlertRoles: _roles,
     confirmToken: _token,
     confirmRequestedAt: _at,
     ...rest
@@ -278,11 +289,15 @@ const applySubscribeRequest = (existing: Subscriber, options: SubscribeOptions |
     if (requested !== undefined && requested !== existing[key]) pendingFlags[key] = requested;
   }
   if (!existing.active) pendingFlags.reactivate = true;
-  const change: Pick<Subscriber, "pendingFlags" | "pendingPlanLines" | "pendingPlanRunway"> = {
+  const alertRolesChanged =
+    options?.alertRoles !== undefined &&
+    JSON.stringify(options.alertRoles) !== JSON.stringify(existing.alertRoles ?? []);
+  const change: Pick<Subscriber, "pendingFlags" | "pendingPlanLines" | "pendingPlanRunway" | "pendingAlertRoles"> = {
     ...(Object.keys(pendingFlags).length > 0 ? { pendingFlags } : {}),
     ...(options?.planLines && planLinesRequestChanges(existing, options.planLines, options.runwayBand)
       ? { pendingPlanLines: options.planLines, ...pendingRunwayFor(options, now) }
       : {}),
+    ...(alertRolesChanged && options?.alertRoles ? { pendingAlertRoles: options.alertRoles } : {}),
   };
   /* A confirmed address asking for what it already has gets no link: there is
      nothing for one to confirm. */
@@ -338,13 +353,19 @@ const withDeliveryRefusal = (sub: Subscriber, at: Date): Subscriber => {
 
 /** The record as it will read once the address confirms: what a confirmation email promises. */
 export const withPendingApplied = (sub: Subscriber): Subscriber => {
-  const { pendingFlags, ...rest } = promotePendingPlanLines(sub);
-  if (!pendingFlags) return { ...rest };
+  const { pendingFlags, pendingAlertRoles, ...rest } = promotePendingPlanLines(sub);
+  const withRoles: Subscriber = pendingAlertRoles !== undefined
+    ? { ...rest, ...(pendingAlertRoles.length > 0 ? { alertRoles: pendingAlertRoles } : {}) }
+    : { ...rest };
+  if (pendingAlertRoles && pendingAlertRoles.length === 0) {
+    delete withRoles.alertRoles;
+  }
+  if (!pendingFlags) return withRoles;
   return {
-    ...rest,
-    alerts: pendingFlags.alerts ?? rest.alerts,
-    weekly: pendingFlags.weekly ?? rest.weekly,
-    active: pendingFlags.reactivate ? true : rest.active,
+    ...withRoles,
+    alerts: pendingFlags.alerts ?? withRoles.alerts,
+    weekly: pendingFlags.weekly ?? withRoles.weekly,
+    active: pendingFlags.reactivate ? true : withRoles.active,
   };
 };
 
@@ -411,6 +432,10 @@ const hydrateSubscriber = (raw: unknown): Subscriber | null => {
     active: readStoredFlag(raw, "active"),
     subscribedAt: readStoredString(raw, "subscribedAt") ?? new Date().toISOString(),
     alerts: readStoredFlag(raw, "alerts"),
+    ...(parseRolePresets(Reflect.get(raw, "alertRoles")) ? { alertRoles: parseRolePresets(Reflect.get(raw, "alertRoles")) } : {}),
+    ...(parseRolePresets(Reflect.get(raw, "pendingAlertRoles"))
+      ? { pendingAlertRoles: parseRolePresets(Reflect.get(raw, "pendingAlertRoles")) }
+      : {}),
     weekly: readStoredFlagDefaultOn(raw, "weekly"),
     planLines: parsePlanLines(Reflect.get(raw, "planLines")) ?? [],
     ...(isOperatorStage(Reflect.get(raw, "stage")) ? { stage: Reflect.get(raw, "stage") as OperatorStage } : {}),
@@ -434,6 +459,7 @@ const newSubscriber = (email: string, options: SubscribeOptions | undefined, now
   token: generateToken(),
   active: true,
   alerts: options?.alerts === true,
+  ...(options?.alertRoles && options.alertRoles.length > 0 ? { alertRoles: options.alertRoles } : {}),
   weekly: options?.weekly ?? !options?.planLines,
   planLines: [],
   ...(options?.stage ? { stage: options.stage } : {}),

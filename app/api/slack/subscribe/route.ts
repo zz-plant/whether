@@ -4,6 +4,7 @@ import { isSlackWebhookUrl } from "../../../../lib/slack/deliverSlackBrief";
 import { getSlackWebhookStore } from "../../../../lib/slack/slackWebhookStore";
 import { RateLimitedError, rateLimitedResponse } from "../../../../lib/runtime/rateLimit";
 import { fetchWithTimeout } from "../../../../lib/fetchWithTimeout";
+import { parseRolePresets } from "../../../../lib/alert/alertEvaluator";
 
 const SLACK_PING_TIMEOUT_MS = 5_000;
 
@@ -12,6 +13,7 @@ export async function POST(request: Request) {
     const body = await readJsonObject(request);
     const webhookUrl = typeof body.webhookUrl === "string" ? body.webhookUrl.trim() : "";
     const channelName = typeof body.channelName === "string" ? body.channelName.trim() : undefined;
+    const alertRoles = parseRolePresets(body.alertRoles);
 
     if (!webhookUrl || !isSlackWebhookUrl(webhookUrl)) {
       return NextResponse.json(
@@ -63,7 +65,7 @@ export async function POST(request: Request) {
     }
 
     const store = getSlackWebhookStore();
-    const subscription = await store.subscribe(webhookUrl, { channelName });
+    const subscription = await store.subscribe(webhookUrl, { channelName, alertRoles });
 
     return NextResponse.json({
       ok: true,

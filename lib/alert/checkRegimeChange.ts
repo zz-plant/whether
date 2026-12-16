@@ -9,6 +9,7 @@ import { slackAlertBlocks, slackChannel } from "../delivery/slack";
 import { teamsChannel } from "../delivery/teams";
 import { teamsAlertMessage } from "../teams/teamsCard";
 import { evaluateFlashMoves, FLASH_EXPEDITE_LINE, FLASH_GUIDANCE, flashInputsFrom, type FlashMove } from "./flashMoves";
+import type { RolePreset } from "./alertEvaluator";
 import { formatExportConfidenceWord } from "../export/exportTerms";
 import { resolvePublishedConfidence } from "../report/confidence";
 
@@ -42,9 +43,9 @@ type CheckRegimeChangeResult = {
  * (404/410) is retired by the shared channel, so the weekly step stops counting
  * it as a target.
  */
-const postSlackAlerts = async (header: string, body: string) => {
+const postSlackAlerts = async (header: string, body: string, rolePreset?: RolePreset) => {
   try {
-    await slackChannel.broadcast({ blocks: slackAlertBlocks(header, body) });
+    await slackChannel.broadcast({ blocks: slackAlertBlocks(header, body) }, rolePreset ? { rolePreset } : undefined);
   } catch (error) {
     console.warn("[slack-alert] delivery failed", error);
   }
@@ -55,18 +56,18 @@ const postSlackAlerts = async (header: string, body: string) => {
  * never throwing for the same reason. Separate from the Slack post so one
  * failing edge cannot keep the alert from the other.
  */
-const postTeamsAlerts = async (header: string, body: string) => {
+const postTeamsAlerts = async (header: string, body: string, rolePreset?: RolePreset) => {
   try {
-    await teamsChannel.broadcast(teamsAlertMessage(header, body));
+    await teamsChannel.broadcast(teamsAlertMessage(header, body), rolePreset ? { rolePreset } : undefined);
   } catch (error) {
     console.warn("[teams-alert] delivery failed", error);
   }
 };
 
 /** Every chat channel the alert goes to: Slack, then Teams. */
-const postChatAlerts = async (header: string, body: string) => {
-  await postSlackAlerts(header, body);
-  await postTeamsAlerts(header, body);
+const postChatAlerts = async (header: string, body: string, rolePreset?: RolePreset) => {
+  await postSlackAlerts(header, body, rolePreset);
+  await postTeamsAlerts(header, body, rolePreset);
 };
 
 /**
@@ -128,6 +129,7 @@ export const checkRegimeChange = async (options?: {
     await postChatAlerts(
       "Conditions changed",
       `*${getRegimePublicLabel(previousRegime)}* → *${getRegimePublicLabel(currentRegime)}*\n${recordBasisCause ? `${recordBasisCause}\n` : ""}Read this week's guidance before acting on last week's plan.`,
+      "CFO",
     );
   }
 
@@ -144,6 +146,7 @@ export const checkRegimeChange = async (options?: {
     await postChatAlerts(
       "Flash — an unusually large move since the last reading",
       `${move.headline}\n${FLASH_GUIDANCE}\n${FLASH_EXPEDITE_LINE}`,
+      "CFO",
     );
   }
 

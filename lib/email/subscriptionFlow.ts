@@ -2,6 +2,7 @@ import { createCloudflareEmailAdapter, type EmailDeliveryAdapter } from "./email
 import { confirmationMailCapped, getSubscriberStore, withPendingApplied, type Subscriber } from "./subscriberStore";
 import { checkRateLimit, clientKeyFor, RateLimitedError } from "../runtime/rateLimit";
 import { describePlanLines, type PlanLines, type PlanRunway } from "../alert/planLines";
+import type { RolePreset } from "../alert/alertEvaluator";
 import { runwayBandPhrase, type RunwayBand } from "../report/operatorRunway";
 import type { OperatorStage } from "../report/operatorStage";
 import { escapeHtml } from "./emailShell";
@@ -58,6 +59,13 @@ const describeChanges = (sub: Subscriber): string[] => {
       sub.pendingPlanLines.length === 0
         ? "clear the plan lines this address watches"
         : `email this address the day one of these lines is crossed${atRunwayClause(sub.pendingPlanRunway)}, replacing any it watched before: ${describePlanLines(sub.pendingPlanLines)}`,
+    );
+  }
+  if (sub.pendingAlertRoles) {
+    changes.push(
+      sub.pendingAlertRoles.length === 0
+        ? "receive alerts for all roles"
+        : `filter alert emails to ${sub.pendingAlertRoles.join(", ")}`,
     );
   }
   return changes;
@@ -120,6 +128,7 @@ const confirmationEmail = (sub: Subscriber, verifyUrl: string | null) => {
 export const subscribeAndSendVerification = async ({
   email,
   alerts,
+  alertRoles,
   weekly,
   planLines,
   runwayBand,
@@ -131,6 +140,8 @@ export const subscribeAndSendVerification = async ({
   email: string;
   /** Opt-in to regime-change alert mail. Omitted leaves an existing choice alone. */
   alerts?: boolean;
+  /** Optional role presets filtering alert mail (`CFO`, `COO`, `CTO`, `CPO`). */
+  alertRoles?: RolePreset[];
   /** The Monday brief. Omitted leaves an existing choice alone; a new record gets it. */
   weekly?: boolean;
   /** Lines for the reader's own plan; they take effect when the address confirms. */
@@ -163,7 +174,7 @@ export const subscribeAndSendVerification = async ({
     return { subscriber: existing, verifyUrl: null };
   }
 
-  const subscriber = await store.subscribe(email, { alerts, weekly, planLines, runwayBand, runwayBandFixed, stage });
+  const subscriber = await store.subscribe(email, { alerts, alertRoles, weekly, planLines, runwayBand, runwayBandFixed, stage });
   /* The request's own link, never the permanent token: that one is in the footer
      of every email this address has been sent. The caller's response is the same
      whichever email goes out, so it says nothing about whether the address is
