@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ReportSection } from "../components/reportSection";
 import type { SourceBoardRow } from "../../lib/report/sourceHealth";
 
@@ -124,6 +125,14 @@ export function SourceBoard({
           ) : null}
         </p>
       ) : null}
+      {/* Each group above is dated by its newest series, so one live series can cover for a
+          stopped one beside it; the inputs page lists them one row each (2026-12-16). */}
+      <p className="text-xs leading-5 text-slate-400">
+        <Link href="/trust/inputs" className={sourceLinkClass}>
+          Every input, one row each
+        </Link>
+        , with its newest figure and what moved this week.
+      </p>
     </ReportSection>
   );
 }

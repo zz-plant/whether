@@ -212,6 +212,8 @@ export default async function sitemap(options?: {
     // deep link, and compare is a disclosure under history. Both stay indexable;
     // neither is ranked like a hub.
     { path: "/trust", lastModified: staticContentLastModified, changeFrequency: "monthly", priority: 0.5 },
+    // Every input's newest figure and this week's moves; it changes whenever a series is read.
+    { path: "/trust/inputs", lastModified: reportLastModified, changeFrequency: "daily", priority: 0.4 },
     { path: "/operate", lastModified: reportLastModified, changeFrequency: "weekly", priority: 0.84 },
     // The two workstreams are indexable pages with their own metadata; they
     // were submitted nowhere because the page file kept its route map private.
