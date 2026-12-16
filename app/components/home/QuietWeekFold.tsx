@@ -3,6 +3,7 @@ import { HOME_MONDAY_EMAIL_HASH } from "../../../lib/report/home/homeSectionMode
 import type { AreaRuleRegions } from "../../../lib/report/ruleRegions";
 import { ActionLink } from "../ui/actionLink";
 import { RuleRegionShapes } from "../ui/ruleRegionShapes";
+import { Fold } from "../ui/fold";
 
 type QuietWeekRadarPreview = {
   area: string;
@@ -113,19 +114,23 @@ export function QuietWeekFold({
           , and skip the Mondays when nothing moves.
         </p>
       ) : null}
-      <details className="weather-auto-chevron group" data-quiet-week-fold>
-        <summary className="flex min-h-11 cursor-pointer list-none items-center gap-3 text-sm font-semibold text-sky-200 hover:text-slate-100">
-          {preview ? (
+      <Fold
+        className="group"
+        data-quiet-week-fold
+        summaryClassName="flex min-h-11 cursor-pointer list-none items-center gap-3 text-sm font-semibold text-sky-200 hover:text-slate-100"
+        summary={
+          preview ? (
             <span className="flex min-w-0 items-center gap-3">
               <QuietWeekMiniRadar preview={preview} />
               <span>{label}</span>
             </span>
           ) : (
             label
-          )}
-        </summary>
+          )
+        }
+      >
         <div className="mt-4 space-y-4 sm:space-y-8">{children}</div>
-      </details>
+      </Fold>
     </section>
   );
 }

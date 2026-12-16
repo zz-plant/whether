@@ -13,9 +13,11 @@ import { locationHashSource, useBrowserSource } from "../components/browserSourc
 import { ClipboardActionRow } from "../components/clipboardActionRow";
 import { ActionLink } from "../components/ui/actionLink";
 import { OrdinalMarker } from "../components/ui/ordinalMarker";
+import { LabeledSegmentedControl } from "../components/ui/segmentedControl";
 import { getClipboardUiState, useClipboardCopy } from "../components/useClipboardCopy";
 import { useOperatorRunway } from "../components/useOperatorRunway";
 import { CalendarReviewActions } from "../components/CalendarReviewActions";
+import { Fold } from "../components/ui/fold";
 
 /**
  * Every format on `/share`, behind one picker: pick a format, read exactly what
@@ -230,31 +232,22 @@ export function SharePageFormats({
           </div>
           <p className="text-xs leading-relaxed text-slate-400">{hint}</p>
           {selected.kind === "investor" ? (
-            <fieldset
-              aria-label="Runway band for investor update"
-              data-share-runway-picker=""
-              className="m-0 flex flex-wrap items-center gap-1.5 border-0 p-0"
-            >
-              <span className="type-eyebrow mr-1 text-slate-400">Runway</span>
-              {RUNWAY_BAND_OPTIONS.map((option) => {
-                const active = runwayBand === option.key;
-                return (
-                  <button
-                    key={option.key}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => setRunwayBand(active ? null : option.key)}
-                    className={`weather-focus-ring min-h-8 rounded-lg border px-3 text-xs tabular-nums transition-colors ${
-                      active
-                        ? "border-[color:var(--border-strong)] bg-[var(--bg-raised)] font-semibold text-slate-100"
-                        : "border-[color:var(--border-subtle)] text-slate-300 hover:border-[color:var(--border-strong)] hover:text-slate-100"
-                    }`}
-                  >
-                    {option.label}
-                  </button>
-                );
-              })}
-            </fieldset>
+            /* The site's segmented control, on the runway scale (§XXVI), with nothing chosen
+               until the reader picks: the update leaves out what a band means for their cash
+               until then. These were `aria-pressed` toggles, so a screen reader heard four
+               buttons rather than one choice; a press on the chosen band still clears it. */
+            <div data-share-runway-picker="">
+              <LabeledSegmentedControl
+                label="Runway"
+                labelClassName="text-slate-400"
+                ariaLabel="Runway band for investor update"
+                options={RUNWAY_BAND_OPTIONS.map((option) => ({ key: option.key, label: option.label }))}
+                value={runwayBand ?? undefined}
+                onSelect={setRunwayBand}
+                onClear={() => setRunwayBand(null)}
+                ordinal
+              />
+            </div>
           ) : null}
           {error ? (
             <p className="text-xs text-amber-200">Clipboard access failed. Select the preview text and copy it manually.</p>
@@ -283,14 +276,11 @@ export function SharePageFormats({
             </div>
           ) : null}
           {scoreReferences.length > 0 ? (
-            <details className="weather-auto-chevron">
-              <summary className="w-fit text-fluid-sm font-medium text-slate-300">
-                This week&apos;s scores
-              </summary>
+            <Fold summaryClassName="w-fit text-fluid-sm font-medium text-slate-300" summary="This week's scores">
               <ul className="max-w-3xl space-y-1.5 border-l-2 border-[color:var(--border-subtle)] pl-3 text-fluid-sm leading-5 tabular-nums text-slate-300">
                 {scoreReferences.map((line) => <li key={line}>{line}</li>)}
               </ul>
-            </details>
+            </Fold>
           ) : null}
         </div>
       </div>

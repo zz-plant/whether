@@ -8,6 +8,7 @@ import { ClipboardActionRow } from "../components/clipboardActionRow";
 import { useHydrated } from "../components/browserSource";
 import { CheckIcon, ShareIcon, SpinnerIcon } from "../components/uiIcons";
 import { useBriefArtifact } from "../components/useBriefArtifact";
+import { canShareImageFiles, shareNatively } from "../components/nativeShare";
 
 /**
  * The portrait card (`/api/image/brief?layout=portrait`) handed to the system
@@ -23,21 +24,12 @@ import { useBriefArtifact } from "../components/useBriefArtifact";
  * Shown only where the browser can share files; elsewhere the copy button and
  * the "Open portrait card" link beside it do the job.
  */
-const canShareFiles = () => {
-  if (typeof navigator === "undefined" || typeof navigator.canShare !== "function") return false;
-  try {
-    return navigator.canShare({ files: [new File([""], "probe.png", { type: "image/png" })] });
-  } catch {
-    return false;
-  }
-};
-
 export function SharePortraitCardButton() {
   const hydrated = useHydrated();
   const artifact = useBriefArtifact();
   const [file, setFile] = useState<File | null>(null);
   const [state, setState] = useState<"idle" | "copying" | "copied" | "error">("idle");
-  const supported = hydrated && canShareFiles();
+  const supported = hydrated && canShareImageFiles();
 
   useEffect(() => {
     if (!supported) return;
@@ -64,14 +56,17 @@ export function SharePortraitCardButton() {
     const text = artifact
       ? `${artifact.regimeLabel}: ${artifact.call}\n${resolveSharedBriefUrl(artifact, window.location.origin)}`
       : window.location.origin;
-    navigator
-      .share({ files: [file], title: "Whether: this week's guidance", text })
-      .then(() => {
+    void shareNatively({ files: [file], title: "Whether: this week's guidance", text }).then((outcome) => {
+      if (outcome === "shared") {
         trackActivationEvent({ step: "committed", path: window.location.pathname, commitment: "copied_social" });
         setState("copied");
-      })
-      /* A dismissed sheet rejects too; that is the reader changing their mind, not a failure. */
-      .catch(() => setState("idle"));
+        return;
+      }
+      /* A dismissed sheet is the reader changing their mind, not a failure; a refused
+         share leaves the button to try again, and the copy button and the "Open
+         portrait card" link beside it do the job meanwhile. */
+      setState("idle");
+    });
   }, [artifact, file]);
 
   if (!supported) return null;

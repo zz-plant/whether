@@ -25,6 +25,7 @@ import { ActionLink } from "../../components/ui/actionLink";
 import { SpinnerIcon } from "../../components/uiIcons";
 import { createBrowserSource, useBrowserSource } from "../../components/browserSource";
 import { ThresholdNumberField } from "./ThresholdNumberField";
+import { Fold } from "../../components/ui/fold";
 
 type ThresholdDraft = {
   baseRateTightness: string;
@@ -131,8 +132,7 @@ const storedAuditSource = createBrowserSource<ThresholdAuditEntry[]>({
 
 /* The panel's disclosure look, once. The summary is a control, so it takes the
    control radius (ui-ux-standards §XIV); the chevron, target and focus ring
-   come from `weather-auto-chevron`. */
-const DISCLOSURE_CLASS = "weather-auto-chevron";
+   come from `Fold`'s `weather-auto-chevron`. */
 const DISCLOSURE_SUMMARY_CLASS =
   "rounded-lg border border-slate-800/60 bg-slate-950/30 px-3 py-2 text-fluid-sm font-semibold text-slate-300";
 
@@ -469,11 +469,10 @@ export const ThresholdsPanel = ({
           </div>
 
           {/* Three disclosures on this panel, one contract: native `<details>`
-              under `weather-auto-chevron`. They were three Base UI collapsibles
+              through `Fold`, under `weather-auto-chevron`. They were three Base UI collapsibles
               styled three different ways, two with a focus ring in a colour
               nothing else on the page uses. */}
-          <details className={DISCLOSURE_CLASS}>
-            <summary className={DISCLOSURE_SUMMARY_CLASS}>Edit exact numbers</summary>
+          <Fold summaryClassName={DISCLOSURE_SUMMARY_CLASS} summary="Edit exact numbers">
             <div className="pt-4">
               <Form onFormSubmit={handleSubmit} className="@container grid gap-4">
                 <Fieldset.Root className="grid min-w-0 gap-4 border-0 p-0 @3xl:grid-cols-[1fr,1fr,1fr,auto]">
@@ -547,7 +546,7 @@ export const ThresholdsPanel = ({
                 </Fieldset.Root>
               </Form>
             </div>
-          </details>
+          </Fold>
 
           {inputChoice ? <InputChoiceFieldset model={inputChoice} /> : null}
         </div>
@@ -575,8 +574,7 @@ export const ThresholdsPanel = ({
                 "How this works" whose body was a popover trigger, "How the
                 watch lines work", whose popup held two bullet points. The two
                 lines print here. */}
-            <details className={DISCLOSURE_CLASS}>
-              <summary className={DISCLOSURE_SUMMARY_CLASS}>How this works</summary>
+            <Fold summaryClassName={DISCLOSURE_SUMMARY_CLASS} summary="How this works">
               <div className="mt-3 space-y-3 text-xs text-slate-300">
                 <p className="text-slate-400">
                   Move the lines to match your own risk tolerance, then share this link.
@@ -589,11 +587,10 @@ export const ThresholdsPanel = ({
                   <li>Moving either one the other way means it takes a bigger move to change conditions.</li>
                 </ul>
               </div>
-            </details>
+            </Fold>
           </div>
           <div className="weather-surface p-4">
-            <details open className={DISCLOSURE_CLASS}>
-              <summary className={DISCLOSURE_SUMMARY_CLASS}>Recent changes</summary>
+            <Fold open summaryClassName={DISCLOSURE_SUMMARY_CLASS} summary="Recent changes">
               <div className="mt-3">
                 {auditLog.length ? (
                   <ul className="space-y-3 text-xs text-slate-400">
@@ -620,7 +617,7 @@ export const ThresholdsPanel = ({
                   </p>
                 )}
               </div>
-            </details>
+            </Fold>
           </div>
         </div>
       </div>

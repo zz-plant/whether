@@ -4,6 +4,9 @@ import {
   describeChangeApproach,
   type ChangeApproach,
 } from "../../../lib/report/advanceWarning";
+import { ChartFrame } from "../charts/chartFrame";
+import { linePath } from "../charts/linePath";
+import { HRule, ThresholdBand } from "../charts/rules";
 
 const W = 128;
 const H = 52;
@@ -33,15 +36,15 @@ const y = (distance: number) => H / 2 - (distance / CHANGE_APPROACH_SCALE_PTS) *
 export function ChangeApproachDrawing({ approach, id }: { approach: ChangeApproach; id: string }) {
   const last = approach.points.length - 1;
   const x = (index: number) => W - PAD - (last - index) * STEP;
-  const path = approach.points.map((point, index) => `${index === 0 ? "M" : "L"}${x(index).toFixed(1)} ${y(point.distance).toFixed(1)}`).join(" ");
+  const path = linePath(approach.points.map((point, index) => [x(index), y(point.distance)] as const), { digits: 1 });
   const clipId = `change-approach-${id}`;
   const band = approach.nearBandPts;
   return (
-    <svg
+    <ChartFrame
       viewBox={`0 0 ${W} ${H}`}
       width={W}
       height={H}
-      aria-label={describeChangeApproach(approach)}
+      label={describeChangeApproach(approach)}
       className="block shrink-0 overflow-hidden text-[color:var(--app-text)]"
       data-change-approach
     >
@@ -51,8 +54,8 @@ export function ChangeApproachDrawing({ approach, id }: { approach: ChangeApproa
         </clipPath>
       </defs>
       <rect x="0" y="0" width={W} height={H} fill="none" stroke="currentColor" strokeOpacity="0.14" />
-      <rect x="0" y={y(band)} width={W} height={y(-band) - y(band)} fill="var(--line-crossed)" fillOpacity="0.2" data-warning-band />
-      <line x1="0" x2={W} y1={y(0)} y2={y(0)} stroke="currentColor" strokeOpacity="0.55" strokeDasharray="2 2" />
+      <ThresholdBand from={y(band)} to={y(-band)} width={W} data-warning-band />
+      <HRule y={y(0)} x2={W} stroke="currentColor" strokeOpacity="0.55" strokeDasharray="2 2" />
       <g clipPath={`url(#${clipId})`}>
         <path d={path} fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinejoin="round" strokeLinecap="round" />
         {approach.points.map((point, index) => (
@@ -66,6 +69,6 @@ export function ChangeApproachDrawing({ approach, id }: { approach: ChangeApproa
           />
         ))}
       </g>
-    </svg>
+    </ChartFrame>
   );
 }

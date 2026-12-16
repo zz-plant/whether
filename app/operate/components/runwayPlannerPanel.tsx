@@ -43,6 +43,7 @@ import { ProjectPaybackSection } from "./projectPaybackSection";
 import { RunwayMacroFanChart, RunwayMacroFanGhost } from "./runwayMacroFanChart";
 import { buildRunwayMacroFanModel, computeMacroSpellBenchmark } from "../../../lib/report/runwayMacroFan";
 import { getTimeMachineRegimeSeries } from "../../../lib/timeMachine/timeMachineCache";
+import { Fold } from "../../components/ui/fold";
 
 const sectorOptions: Array<{ value: PlannerSector; label: string }> = [
   { value: "b2b-saas", label: "B2B SaaS" },
@@ -366,14 +367,11 @@ export function RunwayPlannerPanel({
             intro's sentence again directly under it (2026-10-09). */}
         {/* Native disclosure: the method is evidence for the figures below,
             and its open state is nobody else's business, so no query key. */}
-        <details className="weather-auto-chevron">
-          <summary className="text-xs font-semibold text-slate-200">
-            How is this calculated?
-          </summary>
+        <Fold tone="label" summaryClassName="text-slate-200" summary="How is this calculated?">
           <p className="rounded-md border border-slate-700/70 bg-slate-950/70 p-3 text-xs text-slate-300">
             Scores your runway against the safe band, monthly burn-to-revenue (capped at 4x, including at zero revenue), compounding monthly growth, and this week&apos;s conditions.
           </p>
-        </details>
+        </Fold>
       </div>
 
       {/* Cash first: it is the figure a founder can read off a bank app, and
@@ -734,10 +732,7 @@ export function RunwayPlannerPanel({
             ) : null}
           </div>
 
-          <details id="ops-board-memo" className="weather-surface weather-auto-chevron p-5">
-            <summary className="text-xs font-semibold text-slate-200">
-              Budget memo
-            </summary>
+          <Fold id="ops-board-memo" className="weather-surface p-5" tone="label" summaryClassName="text-slate-200" summary="Budget memo">
             <div className="space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
                 <p className="text-fluid-sm text-slate-400">Built from the figures above. Check them before you send it.</p>
@@ -754,7 +749,7 @@ export function RunwayPlannerPanel({
                 {memoMarkdown}
               </pre>
             </div>
-          </details>
+          </Fold>
 
           <div className="flex items-center justify-between gap-3">
             <p className="text-xs text-slate-400">A short version of this plan, for Slack or a note.</p>

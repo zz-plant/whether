@@ -18,6 +18,7 @@ import type { RuleChartModel } from "../../../lib/report/ruleRegions";
 import type { RuleChartReadingKey } from "../../../lib/report/ruleChartParams";
 import { regimeAtCoordinates } from "../../../lib/regimePhaseSpace";
 import { DEFAULT_THRESHOLDS } from "../../../lib/regimeEngineCore";
+import { Fold } from "../ui/fold";
 
 type HomeScoreLadder = {
   metric: "tightness" | "riskAppetite";
@@ -219,10 +220,9 @@ export function WhatWouldChangeSection({
     </ul>
   ) : null;
   const rateTerms = rateList ? (
-    <details className="weather-auto-chevron text-fluid-sm">
-      <summary className="cursor-pointer select-none font-medium text-slate-300">In interest-rate terms</summary>
+    <Fold className="text-fluid-sm" summaryClassName="cursor-pointer select-none font-medium text-slate-300" summary="In interest-rate terms">
       {rateList}
-    </details>
+    </Fold>
   ) : null;
 
   const rules = (
@@ -324,8 +324,7 @@ export function WhatWouldChangeSection({
               {rules}
               {proof}
             </div>
-            <details className="weather-auto-chevron text-fluid-sm" data-rule-chart-explore open={chart.initialReading !== null || undefined}>
-              <summary className="cursor-pointer select-none font-medium text-slate-300 hover:text-slate-100">Explore the chart</summary>
+            <Fold className="text-fluid-sm" data-rule-chart-explore open={chart.initialReading !== null || undefined} tone="inline" summary="Explore the chart">
               <div className="space-y-4 pt-3">
                 <div className="space-y-2">
                   <RuleChartChooser areas={chart.areas.map((entry) => entry.area)} />
@@ -339,7 +338,7 @@ export function WhatWouldChangeSection({
                   </div>
                 ) : null}
               </div>
-            </details>
+            </Fold>
           </div>
         </RuleChartProvider>
       ) : (

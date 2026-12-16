@@ -11,6 +11,15 @@ import { DECISION_CONTRACT_LABELS } from "../../../lib/report/reportCopy";
 import { AreaIcon, AreaLabel, LineStateBadge } from "./conceptIcons";
 import { OrdinalMarker } from "./ordinalMarker";
 import { CellLabel } from "./cellLabel";
+import {
+  DataTable,
+  DataTableBody,
+  DataTableCell,
+  DataTableColumnHeader,
+  DataTableHead,
+  DataTableRow,
+  DataTableRowHeader,
+} from "./dataTable";
 
 /**
  * The decision area as a stable row.
@@ -179,10 +188,10 @@ const LineCell = ({
 const SideCell = ({ row, labelFromMd, beside }: { row: AreaRowData; labelFromMd: boolean; beside: boolean }) => {
   const side = decidingSide(row);
   return (
-    <td className={`py-2.5 pr-3 tabular-nums text-slate-300 max-md:p-0 ${beside ? "max-md:col-span-1" : "max-md:col-span-2"}`} data-rule-side={side}>
+    <DataTableCell className={`py-2.5 pr-3 tabular-nums text-slate-300 max-md:p-0 ${beside ? "max-md:col-span-1" : "max-md:col-span-2"}`} data-rule-side={side}>
       <CellLabel className={SIDE_INK[side]} fromMd={labelFromMd}>{SIDE_LABEL[side]}</CellLabel>
       <LineCell value={side === "resume" ? row.resume : row.pause} kind={side} rail={!row.map} />
-    </td>
+    </DataTableCell>
   );
 };
 
@@ -208,129 +217,131 @@ export function AreaTable({ rows, caption, className = "", bothSides = false }: 
   const [firstSide, ...otherSides] = ordered.map(decidingSide);
   const sharedSide = firstSide && otherSides.every((side) => side === firstSide) ? firstSide : null;
   return (
-    <div className={`md:overflow-x-auto overscroll-x-contain ${className}`.trim()}>
-      <table className="w-full border-collapse text-left text-sm max-md:block md:min-w-[36rem]">
-        <caption className="sr-only">{caption}</caption>
-        <thead className="max-md:hidden">
-          <tr className="border-b border-[color:var(--border-subtle)] text-xs text-slate-400">
-            <th scope="col" className="py-2 pr-3 font-medium">Area</th>
-            <th scope="col" className="py-2 pr-3 font-medium">This week</th>
+    <DataTable
+      scroll="x-from-md"
+      wrapperClassName={className}
+      variant="ledger"
+      stack
+      className="text-sm md:min-w-[36rem]"
+      caption={caption}
+    >
+      <DataTableHead stack rowClassName="border-b border-[color:var(--border-subtle)] text-xs text-slate-400">
+        <DataTableColumnHeader className="py-2 pr-3 font-medium">Area</DataTableColumnHeader>
+        <DataTableColumnHeader className="py-2 pr-3 font-medium">This week</DataTableColumnHeader>
+        {bothSides ? (
+          <>
+            <DataTableColumnHeader className={`py-2 pr-3 font-medium ${SIDE_INK.pause}`}>{SIDE_LABEL.pause}</DataTableColumnHeader>
+            <DataTableColumnHeader className={`py-2 pr-3 font-medium ${SIDE_INK.resume}`}>{SIDE_LABEL.resume}</DataTableColumnHeader>
+          </>
+        ) : (
+          <DataTableColumnHeader className={`py-2 pr-3 font-medium ${sharedSide ? SIDE_INK[sharedSide] : ""}`.trim()}>
+            {sharedSide ? SIDE_LABEL[sharedSide] : MIXED_SIDES_HEADER}
+          </DataTableColumnHeader>
+        )}
+        {showMap ? <DataTableColumnHeader className="py-2 pr-3 font-medium">{MAP_HEADER}</DataTableColumnHeader> : null}
+        {showChanged ? <DataTableColumnHeader className="py-2 pr-3 font-medium">Changed</DataTableColumnHeader> : null}
+        {showAction ? (
+          <DataTableColumnHeader className="py-2 font-medium">
+            <span className="sr-only">Copy</span>
+          </DataTableColumnHeader>
+        ) : null}
+      </DataTableHead>
+      <DataTableBody stack>
+        {ordered.map((row) => (
+          <DataTableRow
+            key={row.area}
+            /* One area per frame unit: on a phone the row is a card with its own line labels. */
+            data-frame-block=""
+            id={`area-${row.area}`}
+            /* The space before each `${` is load-bearing: Tailwind reads a class
+               glued to an interpolation ("max-md:py-3${") as one token it cannot
+               parse and never generates it (tests/tailwindClassBoundaries).
+               On a phone the moved row's tint is inset from its text. */
+            className={`border-b border-[color:var(--border-faint)] align-top max-md:grid max-md:gap-x-4 max-md:gap-y-2 max-md:py-3 ${
+              showMap ? "max-md:grid-cols-[minmax(0,1fr)_auto]" : "max-md:grid-cols-2"
+            } ${
+              row.moved ? "bg-amber-500/[0.06] max-md:-mx-2 max-md:rounded-md max-md:px-2" : ""
+            }`}
+            data-area={row.area}
+            data-moved={row.moved ? "true" : undefined}
+          >
+            <DataTableRowHeader className="py-2.5 pr-3 font-semibold text-slate-100 max-md:col-span-2 max-md:p-0">
+              <span className="inline-flex items-center gap-1.5 align-middle">
+                <OrdinalMarker>{orderIndex(row.area) + 1}</OrdinalMarker>
+                {row.href ? (
+                  <Link
+                    href={row.href}
+                    className="weather-hit inline-flex items-center gap-1.5 underline decoration-slate-600 underline-offset-4 hover:text-slate-50"
+                  >
+                    <AreaIcon area={row.area} />
+                    {row.hrefLabel ?? decisionAreaLabel(row.area)}
+                  </Link>
+                ) : (
+                  <AreaLabel area={row.area} />
+                )}
+              </span>
+              {/* No "Lines set by Funding pressure & Risk appetite" under the area
+                  (2026-10-27): the pause and restart lines beside it name their
+                  scores, so every row said them twice. */}
+            </DataTableRowHeader>
+            <DataTableCell className="py-2.5 pr-3 text-slate-200 max-md:col-span-2 max-md:p-0">
+              {row.rule}
+              {row.note}
+            </DataTableCell>
             {bothSides ? (
               <>
-                <th scope="col" className={`py-2 pr-3 font-medium ${SIDE_INK.pause}`}>{SIDE_LABEL.pause}</th>
-                <th scope="col" className={`py-2 pr-3 font-medium ${SIDE_INK.resume}`}>{SIDE_LABEL.resume}</th>
+                <DataTableCell className={`py-2.5 pr-3 tabular-nums text-slate-300 max-md:p-0 ${lineSpan}`}>
+                  <CellLabel className={SIDE_INK.pause}>{SIDE_LABEL.pause}</CellLabel>
+                  <LineCell value={row.pause} kind="pause" rail={!row.map} />
+                </DataTableCell>
+                <DataTableCell className={`py-2.5 pr-3 tabular-nums text-slate-300 max-md:p-0 ${lineSpan}`}>
+                  <CellLabel className={SIDE_INK.resume}>{SIDE_LABEL.resume}</CellLabel>
+                  {/* A met restart line on an area that is not on hold stamped "already
+                      met" beside "14 pts away" from its pause line, which read as a
+                      restart (2026-10-14). With the pause line not crossed there is
+                      nothing to resume, and the cell says that instead — short of the
+                      restart line too, where it printed "2 pts away" (2026-11-02). */}
+                  <LineCell
+                    value={
+                      row.pause && row.pause.state !== "crossed" && row.resume
+                        ? { line: row.resume.line, distance: NOTHING_TO_RESUME }
+                        : row.resume
+                    }
+                    kind="resume"
+                    rail={!row.map}
+                  />
+                </DataTableCell>
               </>
             ) : (
-              <th scope="col" className={`py-2 pr-3 font-medium ${sharedSide ? SIDE_INK[sharedSide] : ""}`.trim()}>
-                {sharedSide ? SIDE_LABEL[sharedSide] : MIXED_SIDES_HEADER}
-              </th>
+              <SideCell row={row} labelFromMd={sharedSide === null} beside={showMap} />
             )}
-            {showMap ? <th scope="col" className="py-2 pr-3 font-medium">{MAP_HEADER}</th> : null}
-            {showChanged ? <th scope="col" className="py-2 pr-3 font-medium">Changed</th> : null}
-            {showAction ? (
-              <th scope="col" className="py-2 font-medium">
-                <span className="sr-only">Copy</span>
-              </th>
+            {showMap ? (
+              /* Beside the lines it draws: on a phone in the second column, across the
+                 rows the line cells take. */
+              <DataTableCell
+                className={`py-2.5 pr-3 max-md:col-start-2 max-md:row-start-3 max-md:p-0 ${
+                  bothSides ? "max-md:row-span-2" : "max-md:row-span-1"
+                }`}
+              >
+                {row.map ?? <span className="text-slate-500">—</span>}
+              </DataTableCell>
             ) : null}
-          </tr>
-        </thead>
-        <tbody className="max-md:block">
-          {ordered.map((row) => (
-            <tr
-              key={row.area}
-              /* One area per frame unit: on a phone the row is a card with its own line labels. */
-              data-frame-block=""
-              id={`area-${row.area}`}
-              /* The space before each `${` is load-bearing: Tailwind reads a class
-                 glued to an interpolation ("max-md:py-3${") as one token it cannot
-                 parse and never generates it (tests/tailwindClassBoundaries).
-                 On a phone the moved row's tint is inset from its text. */
-              className={`border-b border-[color:var(--border-faint)] align-top max-md:grid max-md:gap-x-4 max-md:gap-y-2 max-md:py-3 ${
-                showMap ? "max-md:grid-cols-[minmax(0,1fr)_auto]" : "max-md:grid-cols-2"
-              } ${
-                row.moved ? "bg-amber-500/[0.06] max-md:-mx-2 max-md:rounded-md max-md:px-2" : ""
-              }`}
-              data-area={row.area}
-              data-moved={row.moved ? "true" : undefined}
-            >
-              <th scope="row" className="py-2.5 pr-3 font-semibold text-slate-100 max-md:col-span-2 max-md:p-0">
-                <span className="inline-flex items-center gap-1.5 align-middle">
-                  <OrdinalMarker>{orderIndex(row.area) + 1}</OrdinalMarker>
-                  {row.href ? (
-                    <Link
-                      href={row.href}
-                      className="weather-hit inline-flex items-center gap-1.5 underline decoration-slate-600 underline-offset-4 hover:text-slate-50"
-                    >
-                      <AreaIcon area={row.area} />
-                      {row.hrefLabel ?? decisionAreaLabel(row.area)}
-                    </Link>
-                  ) : (
-                    <AreaLabel area={row.area} />
-                  )}
-                </span>
-                {/* No "Lines set by Funding pressure & Risk appetite" under the area
-                    (2026-10-27): the pause and restart lines beside it name their
-                    scores, so every row said them twice. */}
-              </th>
-              <td className="py-2.5 pr-3 text-slate-200 max-md:col-span-2 max-md:p-0">
-                {row.rule}
-                {row.note}
-              </td>
-              {bothSides ? (
-                <>
-                  <td className={`py-2.5 pr-3 tabular-nums text-slate-300 max-md:p-0 ${lineSpan}`}>
-                    <CellLabel className={SIDE_INK.pause}>{SIDE_LABEL.pause}</CellLabel>
-                    <LineCell value={row.pause} kind="pause" rail={!row.map} />
-                  </td>
-                  <td className={`py-2.5 pr-3 tabular-nums text-slate-300 max-md:p-0 ${lineSpan}`}>
-                    <CellLabel className={SIDE_INK.resume}>{SIDE_LABEL.resume}</CellLabel>
-                    {/* A met restart line on an area that is not on hold stamped "already
-                        met" beside "14 pts away" from its pause line, which read as a
-                        restart (2026-10-14). With the pause line not crossed there is
-                        nothing to resume, and the cell says that instead — short of the
-                        restart line too, where it printed "2 pts away" (2026-11-02). */}
-                    <LineCell
-                      value={
-                        row.pause && row.pause.state !== "crossed" && row.resume
-                          ? { line: row.resume.line, distance: NOTHING_TO_RESUME }
-                          : row.resume
-                      }
-                      kind="resume"
-                      rail={!row.map}
-                    />
-                  </td>
-                </>
-              ) : (
-                <SideCell row={row} labelFromMd={sharedSide === null} beside={showMap} />
-              )}
-              {showMap ? (
-                /* Beside the lines it draws: on a phone in the second column, across the
-                   rows the line cells take. */
-                <td
-                  className={`py-2.5 pr-3 max-md:col-start-2 max-md:row-start-3 max-md:p-0 ${
-                    bothSides ? "max-md:row-span-2" : "max-md:row-span-1"
-                  }`}
-                >
-                  {row.map ?? <span className="text-slate-500">—</span>}
-                </td>
-              ) : null}
-              {showChanged ? (
-                <td
-                  className={`py-2.5 pr-3 max-md:col-span-2 max-md:p-0 ${row.moved ? "font-medium text-amber-200/90" : "text-slate-400"} ${
-                    row.changed ? "" : "max-md:hidden"
-                  }`.trim()}
-                >
-                  <CellLabel className="text-slate-400">Changed</CellLabel>
-                  {row.changed ?? <span className="text-slate-500">—</span>}
-                </td>
-              ) : null}
-              {showAction ? (
-                <td className="whitespace-nowrap py-2.5 text-right max-md:col-span-2 max-md:p-0 max-md:text-left">{row.action}</td>
-              ) : null}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+            {showChanged ? (
+              <DataTableCell
+                className={`py-2.5 pr-3 max-md:col-span-2 max-md:p-0 ${row.moved ? "font-medium text-amber-200/90" : "text-slate-400"} ${
+                  row.changed ? "" : "max-md:hidden"
+                }`.trim()}
+              >
+                <CellLabel className="text-slate-400">Changed</CellLabel>
+                {row.changed ?? <span className="text-slate-500">—</span>}
+              </DataTableCell>
+            ) : null}
+            {showAction ? (
+              <DataTableCell align="end" className="whitespace-nowrap py-2.5 max-md:col-span-2 max-md:p-0 max-md:text-left">{row.action}</DataTableCell>
+            ) : null}
+          </DataTableRow>
+        ))}
+      </DataTableBody>
+    </DataTable>
   );
 }

@@ -1,5 +1,13 @@
 import { insightDatabase } from "../../../data/recommendations";
 import { UrlDetails } from "../../components/ui/urlDetails";
+import {
+  DataTable,
+  DataTableBody,
+  DataTableCell,
+  DataTableColumnHeader,
+  DataTableHead,
+  DataTableRow,
+} from "../../components/ui/dataTable";
 import { describeFossilSummary } from "../../../lib/report/evidenceInstrumentSummaries";
 import { InstrumentQuestion } from "./instrumentQuestion";
 import type { SignalsQuestion } from "../signalsQuestions";
@@ -55,59 +63,52 @@ export function FossilRecordSection({
             : "Check how your company is set up against habits from low-rate and high-rate years."}
         </p>
       </div>
-      <div className="mt-3 overflow-x-auto">
-        <table className="w-full min-w-[640px] table-fixed border-collapse text-left text-fluid-sm">
-          <colgroup>
-            <col className="w-1/6" />
-            <col className="w-1/4" />
-            <col className="w-1/4" />
-            <col className="w-1/3" />
-          </colgroup>
-          <thead>
-            <tr className="border-b border-slate-800 text-slate-400">
-              <th scope="col" className="py-2.5 pr-3 font-medium">
-                {fossilRecord.columns.domain}
-              </th>
-              <th scope="col" className="py-2.5 pr-3 font-medium">
-                <span className="inline-flex items-center gap-1.5 text-slate-400">
-                  <span className="h-1.5 w-1.5 rounded-full bg-slate-500" aria-hidden="true" />
-                  {fossilRecord.columns.lowRateArtifact}
-                </span>
-              </th>
-              <th scope="col" className="py-2.5 pr-3 font-medium">
-                <span className="inline-flex items-center gap-1.5 text-slate-100">
-                  <span className="h-1.5 w-1.5 rounded-full bg-slate-200" aria-hidden="true" />
-                  {fossilRecord.columns.highRateArtifact}
-                </span>
-              </th>
-              <th scope="col" className="py-2.5 font-medium text-slate-300">
-                {fossilRecord.columns.insight}
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {fossilRecord.rows.map((row) => (
-              <tr
-                key={row.domain}
-                className="border-b border-slate-800/40 last:border-0"
-              >
-                <td className="py-3 pr-3 font-semibold text-slate-200 align-top">
-                  {row.domain}
-                </td>
-                <td className="py-3 pr-3 text-slate-400 align-top leading-relaxed">
-                  {row.lowRateArtifact}
-                </td>
-                <td className="py-3 pr-3 text-slate-100 font-medium align-top leading-relaxed">
-                  {row.highRateArtifact}
-                </td>
-                <td className="py-3 text-slate-300 align-top leading-relaxed text-fluid-nano">
-                  &ldquo;{row.insight}&rdquo;
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <DataTable scroll="x" wrapperClassName="mt-3" variant="ledger" className="min-w-[640px] table-fixed text-fluid-sm">
+        <colgroup>
+          <col className="w-1/6" />
+          <col className="w-1/4" />
+          <col className="w-1/4" />
+          <col className="w-1/3" />
+        </colgroup>
+        <DataTableHead rowClassName="border-b border-slate-800 text-slate-400">
+          <DataTableColumnHeader className="py-2.5 pr-3 font-medium">
+            {fossilRecord.columns.domain}
+          </DataTableColumnHeader>
+          <DataTableColumnHeader className="py-2.5 pr-3 font-medium">
+            <span className="inline-flex items-center gap-1.5 text-slate-400">
+              <span className="h-1.5 w-1.5 rounded-full bg-slate-500" aria-hidden="true" />
+              {fossilRecord.columns.lowRateArtifact}
+            </span>
+          </DataTableColumnHeader>
+          <DataTableColumnHeader className="py-2.5 pr-3 font-medium">
+            <span className="inline-flex items-center gap-1.5 text-slate-100">
+              <span className="h-1.5 w-1.5 rounded-full bg-slate-200" aria-hidden="true" />
+              {fossilRecord.columns.highRateArtifact}
+            </span>
+          </DataTableColumnHeader>
+          <DataTableColumnHeader className="py-2.5 font-medium text-slate-300">
+            {fossilRecord.columns.insight}
+          </DataTableColumnHeader>
+        </DataTableHead>
+        <DataTableBody>
+          {fossilRecord.rows.map((row) => (
+            <DataTableRow key={row.domain} rule="hairline">
+              <DataTableCell className="py-3 pr-3 font-semibold text-slate-200 align-top">
+                {row.domain}
+              </DataTableCell>
+              <DataTableCell className="py-3 pr-3 text-slate-400 align-top leading-relaxed">
+                {row.lowRateArtifact}
+              </DataTableCell>
+              <DataTableCell className="py-3 pr-3 text-slate-100 font-medium align-top leading-relaxed">
+                {row.highRateArtifact}
+              </DataTableCell>
+              <DataTableCell className="py-3 text-slate-300 align-top leading-relaxed text-fluid-nano">
+                &ldquo;{row.insight}&rdquo;
+              </DataTableCell>
+            </DataTableRow>
+          ))}
+        </DataTableBody>
+      </DataTable>
     </UrlDetails>
   );
 }

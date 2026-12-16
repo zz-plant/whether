@@ -4,6 +4,14 @@ import type { TreasuryData } from "../../../lib/types";
 import type { TimeMachineRegimeEntry } from "../../../lib/timeMachine/timeMachineCache";
 import { getHistoricalAnalogPlaybook } from "../../../lib/analogPlaybook";
 import { UrlDetails } from "../../components/ui/urlDetails";
+import {
+  DataTable,
+  DataTableBody,
+  DataTableCell,
+  DataTableColumnHeader,
+  DataTableHead,
+  DataTableRow,
+} from "../../components/ui/dataTable";
 import { isDisclosureOpenInParams } from "../../components/ui/disclosureUrlState";
 import { SignalVisualizationSuite } from "./signalVisualizationSuite";
 import { SignalInversionPreview } from "./signalInversionPreview";
@@ -104,30 +112,31 @@ const AnalogPatternDisclosure = ({
             of slack, so on a wide panel the two numeric columns end up jammed
             against the right edge. 50/25/25 keeps the pairs readable across
             the row. */}
-        <table className="w-full max-w-2xl table-fixed border-collapse text-left text-fluid-sm">
-          <caption className="sr-only">Match coordinates, reference cycle against this week</caption>
+        <DataTable
+          variant="ledger"
+          className="max-w-2xl table-fixed text-fluid-sm"
+          caption="Match coordinates, reference cycle against this week"
+        >
           <colgroup>
             <col className="w-1/2" />
             <col className="w-1/4" />
             <col className="w-1/4" />
           </colgroup>
-          <thead>
-            <tr className="border-b border-slate-800/80 text-slate-400">
-              <th scope="col" className="py-1.5 pr-3 font-medium">Reading</th>
-              <th scope="col" className="py-1.5 pr-3 text-right font-medium">{analog.analogPeriod}</th>
-              <th scope="col" className="py-1.5 text-right font-medium">This week</th>
-            </tr>
-          </thead>
-          <tbody>
+          <DataTableHead rule="hairline">
+            <DataTableColumnHeader className="py-1.5 pr-3 font-medium">Reading</DataTableColumnHeader>
+            <DataTableColumnHeader align="end" className="py-1.5 pr-3 font-medium">{analog.analogPeriod}</DataTableColumnHeader>
+            <DataTableColumnHeader align="end" className="py-1.5 font-medium">This week</DataTableColumnHeader>
+          </DataTableHead>
+          <DataTableBody>
             {analog.matchBasis.map((item) => (
-              <tr key={item.key} className="border-b border-slate-800/40 last:border-0">
-                <td className="py-1.5 pr-3 text-slate-300">{item.label}</td>
-                <td className="py-1.5 pr-3 text-right font-mono text-slate-400">{formatCoordinate(item.historical, item.unit)}</td>
-                <td className="py-1.5 text-right font-mono text-slate-100">{formatCoordinate(item.live, item.unit)}</td>
-              </tr>
+              <DataTableRow key={item.key} rule="hairline">
+                <DataTableCell className="py-1.5 pr-3 text-slate-300">{item.label}</DataTableCell>
+                <DataTableCell align="end" figures="mono" className="py-1.5 pr-3 text-slate-400">{formatCoordinate(item.historical, item.unit)}</DataTableCell>
+                <DataTableCell align="end" figures="mono" className="py-1.5 text-slate-100">{formatCoordinate(item.live, item.unit)}</DataTableCell>
+              </DataTableRow>
             ))}
-          </tbody>
-        </table>
+          </DataTableBody>
+        </DataTable>
         <dl className="weather-switch gap-3 border-t border-slate-800 pt-4 [--col-min:12rem]">
           {[
             { label: "Common mistake then", value: analog.consensusTrap },

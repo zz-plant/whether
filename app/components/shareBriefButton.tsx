@@ -7,6 +7,7 @@ import { useHydrated } from "./browserSource";
 import { ClipboardActionRow } from "./clipboardActionRow";
 import { CheckIcon, ShareIcon, SpinnerIcon } from "./uiIcons";
 import { useClipboardCopy } from "./useClipboardCopy";
+import { canShareNatively, shareNatively } from "./nativeShare";
 
 type Props = {
   title?: string;
@@ -74,11 +75,7 @@ export function ShareBriefButton({
    * server cannot know, so it renders the copy button.
    */
   const hydrated = useHydrated();
-  const offersShare =
-    hydrated &&
-    typeof navigator.canShare === "function" &&
-    window.matchMedia("(pointer: coarse)").matches &&
-    navigator.canShare(payload);
+  const offersShare = hydrated && window.matchMedia("(pointer: coarse)").matches && canShareNatively(payload);
   const actionLabel = offersShare ? "Share brief" : label;
 
   const handleClick = () => {
@@ -95,9 +92,8 @@ export function ShareBriefButton({
          gesture left, a share target that errored) falls back to the copy, which
          reports its own outcome. */
       const sharePayload = carried ? { ...payload, text: carrySharedView(payload.text, url, buildSharedBriefQuery(areaOpen)).text, url: carried.url } : payload;
-      navigator.share(sharePayload).catch((error: unknown) => {
-        if (error instanceof DOMException && error.name === "AbortError") return;
-        void copyToClipboard(copied, "share-brief");
+      void shareNatively(sharePayload).then((outcome) => {
+        if (outcome === "failed" || outcome === "unsupported") void copyToClipboard(copied, "share-brief");
       });
       return;
     }

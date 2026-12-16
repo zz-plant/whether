@@ -1,5 +1,8 @@
 import { spreadLabelPositions, type ChangeAlignment, type ChangeAlignmentTrace } from "../../../lib/report/advanceWarning";
 import { ScreenshotCaption } from "../screenshotCaption";
+import { linePath } from "../charts/linePath";
+import { PlotScaleLabels } from "../charts/plotScaleLabels";
+import { HRule, ThresholdBand } from "../charts/rules";
 import { WarningDiamond } from "./confidenceRecord";
 
 /* Labels at a trace's end are set at the nano size; this is the least room, as a share
@@ -31,8 +34,7 @@ export function ChangeAlignmentFigure({ alignment }: { alignment: ChangeAlignmen
   const { monthsEachSide, scalePts, nearBandPts } = alignment;
   const xShare = (offset: number) => ((offset + monthsEachSide) / (2 * monthsEachSide)) * 100;
   const yShare = (distance: number) => ((scalePts - distance) / (2 * scalePts)) * 100;
-  const pathOf = (trace: ChangeAlignmentTrace) =>
-    trace.points.map((point, index) => `${index === 0 ? "M" : "L"}${xShare(point.offset).toFixed(2)} ${yShare(point.distance).toFixed(2)}`).join(" ");
+  const pathOf = (trace: ChangeAlignmentTrace) => linePath(trace.points.map((point) => [xShare(point.offset), yShare(point.distance)] as const));
 
   return (
     <figure className="@container m-0 space-y-3" data-change-alignment>
@@ -54,25 +56,11 @@ export function ChangeAlignmentFigure({ alignment }: { alignment: ChangeAlignmen
               </h4>
               <div className="pr-[4.75rem] pl-9">
                 <div className="relative h-44">
-                  <div aria-hidden="true" className="absolute inset-y-0 right-full mr-1.5 w-8 text-right text-fluid-nano tabular-nums leading-none text-slate-400">
-                    {[scalePts, 0, -scalePts].map((value) => (
-                      <span key={value} className="absolute right-0 -translate-y-1/2" style={{ top: `${yShare(value)}%` }}>
-                        {signed(value)}
-                      </span>
-                    ))}
-                  </div>
+                  <PlotScaleLabels values={[scalePts, 0, -scalePts]} top={yShare} label={signed} width="w-8" />
                   <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" className="absolute inset-0 block h-full w-full overflow-visible text-[color:var(--app-text)]">
                     <rect x="0" y="0" width="100" height="100" fill="none" stroke="currentColor" strokeOpacity="0.14" vectorEffect="non-scaling-stroke" />
-                    <rect
-                      x="0"
-                      y={yShare(nearBandPts)}
-                      width="100"
-                      height={yShare(-nearBandPts) - yShare(nearBandPts)}
-                      fill="var(--line-crossed)"
-                      fillOpacity="0.2"
-                      data-warning-band
-                    />
-                    <line x1="0" x2="100" y1={yShare(0)} y2={yShare(0)} stroke="currentColor" strokeOpacity="0.55" strokeDasharray="3 3" vectorEffect="non-scaling-stroke" />
+                    <ThresholdBand from={yShare(nearBandPts)} to={yShare(-nearBandPts)} width="100" data-warning-band />
+                    <HRule y={yShare(0)} x2="100" stroke="currentColor" strokeOpacity="0.55" strokeDasharray="3 3" vectorEffect="non-scaling-stroke" />
                     <line x1={xShare(0)} x2={xShare(0)} y1="0" y2="100" stroke="currentColor" strokeOpacity="0.3" vectorEffect="non-scaling-stroke" data-change-month-rule />
                     {panel.traces.map((trace) => (
                       <path

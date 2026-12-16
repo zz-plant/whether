@@ -40,9 +40,29 @@ describe("copy commitment coverage", () => {
   });
 
   it("reports the slide copy only after a confirmed write", () => {
-    const source = readFileSync(join(repoRoot, "app/components/CopyMeetingSlideButton.tsx"), "utf8");
-    const guard = source.indexOf("if (!(await writeSlide())) return;");
-    const report = source.indexOf('commitment: "copied_meeting"');
-    assert.ok(guard > 0 && report > guard, "the report must follow the write's success check");
+    /* Since 2026-12-16 the slide copy goes through the hook (a rich
+       `{ text, html }` payload), so the guarantee is in two parts: the button
+       names its commitment to the hook and reports nothing itself, and the hook
+       reports only on the path where the write resolved. */
+    const button = readFileSync(join(repoRoot, "app/components/CopyMeetingSlideButton.tsx"), "utf8");
+    assert.match(button, /useClipboardCopy\(\{[^)]*commitment:\s*"copied_meeting"/);
+    assert.ok(!/trackActivationEvent/.test(button), "the button must not report a copy beside the hook");
+
+    const hook = readFileSync(join(repoRoot, "app/components/useClipboardCopy.ts"), "utf8");
+    const body = hook.slice(hook.indexOf("export const useClipboardCopy = ("));
+    const write = body.indexOf("await writeClipboard(payload)");
+    const guard = body.indexOf("if (!result.ok) {");
+    const guardReturn = body.indexOf("return false;", guard);
+    const report = body.indexOf("trackActivationEvent(");
+    assert.ok(write > 0 && guard > write, "the hook must check the write's result");
+    assert.ok(guardReturn > guard && report > guardReturn, "the report must follow the write's success check");
+  });
+
+  it("reports the image card only once a copy, share or download happened", () => {
+    const source = readFileSync(join(repoRoot, "app/components/CopyImageCardButton.tsx"), "utf8");
+    const cancel = source.indexOf('if (shared === "cancelled") {');
+    const cancelReturn = source.indexOf("return;", cancel);
+    const report = source.indexOf('commitment: "copied_brief"');
+    assert.ok(cancel > 0 && cancelReturn > cancel && report > cancelReturn, "a dismissed share sheet is not a copy");
   });
 });

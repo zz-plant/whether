@@ -1,6 +1,7 @@
 import { MarkReadout } from "../ui/markReadout";
 import type { ScoreMoveHistogram } from "../../../lib/report/marketMoveScale";
 import { buildMonthBriefHref, formatMonthLabel } from "../../../lib/timeMachine/monthFormatting";
+import { Fold } from "../ui/fold";
 
 /**
  * How big a move is, drawn (2026-11-18): every one-month move the record holds for the
@@ -129,10 +130,9 @@ export function ScoreMoveBars({ move }: { move: ScoreMoveHistogram }) {
   return (
     <div className="space-y-1" data-score-move-summary>
       <p className="max-w-[60ch] text-fluid-sm text-slate-300">{summary}</p>
-      <details className="weather-auto-chevron text-fluid-sm">
-        <summary className="cursor-pointer select-none font-medium text-slate-300 hover:text-slate-100">See every month</summary>
+      <Fold className="text-fluid-sm" tone="inline" summary="See every month">
         {figure}
-      </details>
+      </Fold>
     </div>
   );
 }

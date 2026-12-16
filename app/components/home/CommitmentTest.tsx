@@ -11,6 +11,7 @@ import { OperatorProfileNumberField } from "../operatorProfileFields";
 import { useOperatorProfile } from "../useOperatorProfile";
 import { useOperatorStage } from "../useOperatorStage";
 import { saveTrackedLocalDecision } from "../../../lib/report/localTrackedDecisions";
+import { Fold } from "../ui/fold";
 
 /**
  * "Test it against your runway": the step from this week's guidance to the
@@ -353,8 +354,7 @@ export function CommitmentTestDisclosure({
   const areaId = useId();
   const [area, setArea] = useState<DecisionArea>("hiring");
   return (
-    <details data-testid="commitment-test-disclosure" className="weather-auto-chevron" open={defaultOpen || undefined}>
-      <summary className="text-fluid-sm font-semibold text-slate-200">Test a decision against your runway</summary>
+    <Fold data-testid="commitment-test-disclosure" open={defaultOpen || undefined} summaryClassName="text-fluid-sm font-semibold text-slate-200" summary="Test a decision against your runway">
       <div className="mt-2 space-y-2">
         <CommitmentTest
           regime={regime}
@@ -384,6 +384,6 @@ export function CommitmentTestDisclosure({
           }
         />
       </div>
-    </details>
+    </Fold>
   );
 }

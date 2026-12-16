@@ -7,8 +7,12 @@ import type { TreasuryData } from "../../../lib/types";
 import { SegmentedControl } from "../../components/ui/segmentedControl";
 import { formatMonthLabel, toMonthInput } from "../../../lib/timeMachine/monthFormatting";
 import { formatDateUTC } from "../../../lib/formatters";
-import { buildSegmentedLineSeries } from "./segmentedLineSeries";
+import { SPREAD_AXIS, buildSegmentedLineSeries } from "./segmentedLineSeries";
 import { CURVE_SPREAD_LABELS, CurveTermsKey, formatSpread } from "./curveTermsKey";
+import { ChartFrame } from "../../components/charts/chartFrame";
+import { paddedExtent } from "../../components/charts/extent";
+import { linePath as pointsPath } from "../../components/charts/linePath";
+import { GapColumns, SeriesPaths } from "../../components/charts/series";
 
 /* No "Weekly". The series is the month-end archive, one reading a month, so the
    weekly option drew the same month-end points under day labels and called
@@ -139,6 +143,9 @@ const RATE_SERIES = {
   tenYear: { stroke: "var(--app-text)", dash: undefined },
 } as const;
 
+/* A rate axis's padding: a fifth of a point either side. */
+const RATE_EXTENT = { pad: 0.2, fallback: [0, 1] } as const;
+
 /** Vertical extent as text. A chart with no stated scale cannot be read off. */
 const formatRange = (min: number, max: number, unit: string) =>
   `${min.toFixed(2)} to ${max.toFixed(2)}${unit}`;
@@ -179,15 +186,14 @@ export const SignalVisualizationSuite = ({ treasury, yieldCurveSeries }: SignalV
   const panelSource = latest ? `Month-end readings to ${latest.label}` : undefined;
   const midPoint = points[Math.floor((points.length - 1) / 2)] ?? latest;
 
-  const rateValues = points.flatMap((point) => [point.oneMonth, point.threeMonth, point.twoYear, point.tenYear]);
-  const numericRates = rateValues.filter((value): value is number => typeof value === "number");
-  const rateMin = numericRates.length ? Math.min(...numericRates) - 0.2 : 0;
-  const rateMax = numericRates.length ? Math.max(...numericRates) + 0.2 : 1;
-
-  const spreadValues = points.flatMap((point) => [point.spread10Y2Y, point.spread2Y3M]);
-  const numericSpreads = spreadValues.filter((value): value is number => typeof value === "number");
-  const spreadMin = numericSpreads.length ? Math.min(...numericSpreads, 0) - 0.1 : -0.5;
-  const spreadMax = numericSpreads.length ? Math.max(...numericSpreads, 0) + 0.1 : 0.5;
+  const [rateMin, rateMax] = paddedExtent(
+    points.flatMap((point) => [point.oneMonth, point.threeMonth, point.twoYear, point.tenYear]),
+    RATE_EXTENT,
+  );
+  const [spreadMin, spreadMax] = paddedExtent(
+    points.flatMap((point) => [point.spread10Y2Y, point.spread2Y3M]),
+    SPREAD_AXIS,
+  );
 
   const monthlyScatter = byCadence(yieldCurveSeries, "monthly")
     .map((point) => ({ x: point.twoYear, y: point.spread10Y2Y, key: point.label }))
@@ -197,21 +203,13 @@ export const SignalVisualizationSuite = ({ treasury, yieldCurveSeries }: SignalV
   // switching the rates chart to weekly or yearly silently rescaled this chart
   // from a different aggregation, sliding every dot and pushing some outside the
   // viewBox entirely. Its domain now comes from its own data.
-  const scatterXs = monthlyScatter.map((point) => point.x);
-  const scatterYs = monthlyScatter.map((point) => point.y);
-  const scatterXMin = scatterXs.length ? Math.min(...scatterXs) - 0.2 : 0;
-  const scatterXMax = scatterXs.length ? Math.max(...scatterXs) + 0.2 : 1;
-  const scatterYMin = scatterYs.length ? Math.min(...scatterYs, 0) - 0.1 : -0.5;
-  const scatterYMax = scatterYs.length ? Math.max(...scatterYs, 0) + 0.1 : 0.5;
+  const [scatterXMin, scatterXMax] = paddedExtent(monthlyScatter.map((point) => point.x), RATE_EXTENT);
+  const [scatterYMin, scatterYMax] = paddedExtent(monthlyScatter.map((point) => point.y), SPREAD_AXIS);
 
   const scatterPath = monthlyScatter.length >= 2
-    ? monthlyScatter
-      .map((point, index) => {
-        const x = toChartX(point.x, scatterXMin, scatterXMax, 100);
-        const y = toChartY(point.y, scatterYMin, scatterYMax, 72);
-        return `${index === 0 ? "M" : "L"}${x.toFixed(2)} ${y.toFixed(2)}`;
-      })
-      .join(" ")
+    ? pointsPath(
+      monthlyScatter.map((point) => [toChartX(point.x, scatterXMin, scatterXMax, 100), toChartY(point.y, scatterYMin, scatterYMax, 72)] as const),
+    )
     : "";
 
   const oneMonthSeries = linePath(points.map((point) => point.oneMonth), 100, 36, rateMin, rateMax);
@@ -322,23 +320,16 @@ export const SignalVisualizationSuite = ({ treasury, yieldCurveSeries }: SignalV
                 ariaLabel="View by month or year"
               />
             </div>
-            <svg viewBox="-2 -2 104 40" className="weather-data-plot h-auto w-full" aria-label="One-month, three-month, two-year and ten-year Treasury rates">
-              {[...oneMonthSeries.missingColumns, ...threeMonthSeries.missingColumns, ...twoYearSeries.missingColumns, ...tenYearSeries.missingColumns].map((column, index) => (
-                <rect key={`rate-gap-${index}`} x={column.x} y="0" width={column.width} height="36" fill="var(--border-subtle)" />
-              ))}
-              {oneMonthSeries.paths.map((path, index) => (
-                <path key={`1m-${index}`} d={path} fill="none" stroke={RATE_SERIES.oneMonth.stroke} strokeDasharray={RATE_SERIES.oneMonth.dash} strokeWidth="2" />
-              ))}
-              {threeMonthSeries.paths.map((path, index) => (
-                <path key={`3m-${index}`} d={path} fill="none" stroke={RATE_SERIES.threeMonth.stroke} strokeDasharray={RATE_SERIES.threeMonth.dash} strokeWidth="2" />
-              ))}
-              {twoYearSeries.paths.map((path, index) => (
-                <path key={`2y-${index}`} d={path} fill="none" stroke={RATE_SERIES.twoYear.stroke} strokeDasharray={RATE_SERIES.twoYear.dash} strokeWidth="2" />
-              ))}
-              {tenYearSeries.paths.map((path, index) => (
-                <path key={`10y-${index}`} d={path} fill="none" stroke={RATE_SERIES.tenYear.stroke} strokeDasharray={RATE_SERIES.tenYear.dash} strokeWidth="2" />
-              ))}
-            </svg>
+            <ChartFrame viewBox="-2 -2 104 40" className="weather-data-plot h-auto w-full" label="One-month, three-month, two-year and ten-year Treasury rates">
+              <GapColumns
+                columns={[...oneMonthSeries.missingColumns, ...threeMonthSeries.missingColumns, ...twoYearSeries.missingColumns, ...tenYearSeries.missingColumns]}
+                height="36"
+              />
+              <SeriesPaths paths={oneMonthSeries.paths} stroke={RATE_SERIES.oneMonth.stroke} dash={RATE_SERIES.oneMonth.dash} />
+              <SeriesPaths paths={threeMonthSeries.paths} stroke={RATE_SERIES.threeMonth.stroke} dash={RATE_SERIES.threeMonth.dash} />
+              <SeriesPaths paths={twoYearSeries.paths} stroke={RATE_SERIES.twoYear.stroke} dash={RATE_SERIES.twoYear.dash} />
+              <SeriesPaths paths={tenYearSeries.paths} stroke={RATE_SERIES.tenYear.stroke} dash={RATE_SERIES.tenYear.dash} />
+            </ChartFrame>
             <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
               <span>{points[0]?.label ?? "Start"}</span>
               <span>{midPoint?.label ?? "Mid"}</span>
@@ -370,10 +361,10 @@ export const SignalVisualizationSuite = ({ treasury, yieldCurveSeries }: SignalV
                 numbered list of charts reads as a report template, and nothing
                 on the page refers to a chart by its number. */}
             <PanelTitle title="Steepness against level" subtitle="Each dot is one month: across is the two-year rate, up is the gap between the ten-year and two-year rates. The dots stay monthly whichever period you pick above." />
-            <svg
+            <ChartFrame
               viewBox="-3 -3 106 78"
               className="weather-data-plot mx-auto h-auto w-full max-w-[24rem]"
-              aria-label={
+              label={
                 monthlyScatter.length >= 2
                   ? `Monthly steepness vs level, ${monthlyScatter.length} months tracing from ${monthlyScatter[0].key} to ${monthlyScatter[monthlyScatter.length - 1].key}. Arrows follow the direction of travel.`
                   : "Monthly steepness vs level scatter"
@@ -440,7 +431,7 @@ export const SignalVisualizationSuite = ({ treasury, yieldCurveSeries }: SignalV
                   latest
                 </text>
               ) : null}
-            </svg>
+            </ChartFrame>
             {monthlyScatter.length ? (
               <p className="text-fluid-sm tabular-nums text-slate-400">
                 X {formatRange(scatterXMin, scatterXMax, "%")} · Y {formatRange(scatterYMin, scatterYMax, "pp")}
@@ -451,21 +442,15 @@ export const SignalVisualizationSuite = ({ treasury, yieldCurveSeries }: SignalV
 
           <FlatPanel source={panelSource} className="@4xl:col-span-8">
             <PanelTitle title="Inversion timeline" subtitle="How far each spread sits above or below zero. Below zero is an inversion: short-term borrowing costs exceed long-term yields." />
-            <svg viewBox="-2 -2 104 40" className="weather-data-plot h-auto w-full" aria-label="Inversion timeline: ten-year minus two-year spread and two-year minus three-month spread; dashed line marks zero">
-              {[...spread10Y2YSeries.missingColumns, ...spread2Y3MSeries.missingColumns].map((column, index) => (
-                <rect key={`spread-gap-${index}`} x={column.x} y="0" width={column.width} height="36" fill="var(--border-subtle)" />
-              ))}
+            <ChartFrame viewBox="-2 -2 104 40" className="weather-data-plot h-auto w-full" label="Inversion timeline: ten-year minus two-year spread and two-year minus three-month spread; dashed line marks zero">
+              <GapColumns columns={[...spread10Y2YSeries.missingColumns, ...spread2Y3MSeries.missingColumns]} height="36" />
               <line x1="0" y1={zeroLineY} x2="100" y2={zeroLineY} stroke="var(--border-strong)" strokeDasharray="2 2" />
               {spread10Y2YSeries.areaPaths.map((areaPath, index) => (
                 <path key={`spread-10-2-area-${index}`} d={areaPath} fill={SERIES.spread10Y2Y} fillOpacity="0.08" />
               ))}
-              {spread10Y2YSeries.paths.map((path, index) => (
-                <path key={`spread-10-2-${index}`} d={path} fill="none" stroke={SERIES.spread10Y2Y} strokeWidth="2" />
-              ))}
-              {spread2Y3MSeries.paths.map((path, index) => (
-                <path key={`spread-2-3-${index}`} d={path} fill="none" stroke={SERIES.spread2Y3M} strokeDasharray="4 3" strokeWidth="2" />
-              ))}
-            </svg>
+              <SeriesPaths paths={spread10Y2YSeries.paths} stroke={SERIES.spread10Y2Y} />
+              <SeriesPaths paths={spread2Y3MSeries.paths} stroke={SERIES.spread2Y3M} dash="4 3" />
+            </ChartFrame>
             <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
               <span>{points[0]?.label ?? "Start"}</span>
               <span>{midPoint?.label ?? "Mid"}</span>

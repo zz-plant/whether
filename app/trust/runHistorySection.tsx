@@ -1,5 +1,14 @@
 import { ReportSection } from "../components/reportSection";
 import type { CronRunHistory } from "../../lib/telemetry/runHistory";
+import {
+  DataTable,
+  DataTableBody,
+  DataTableCell,
+  DataTableColumnHeader,
+  DataTableHead,
+  DataTableRow,
+  DataTableRowHeader,
+} from "../components/ui/dataTable";
 
 /**
  * Whether the jobs that keep this brief current have been running.
@@ -123,46 +132,46 @@ export function RunHistorySection({ runHistory }: { runHistory: CronRunHistory }
           <p className="text-sm text-slate-300 tabular-nums">
             {countFormat.format(runHistory.totalRuns)} runs · {countFormat.format(runHistory.totalFailures)} failed
           </p>
-          <div className="mt-3 overflow-x-auto rounded-xl border border-[color:var(--border-subtle)]">
-            <table className="w-full min-w-[36rem] text-sm">
-              <thead className="type-eyebrow text-fluid-nano text-slate-400">
-                <tr>
-                  <th scope="col" className="px-3 py-2 text-left font-medium">Step</th>
-                  <th scope="col" className="px-3 py-2 text-right font-medium">Runs</th>
-                  <th scope="col" className="px-3 py-2 text-right font-medium">Failed</th>
-                  <th scope="col" className="px-3 py-2 text-left font-medium">{drawsDays ? `Last ${windowDays} days` : "Last success"}</th>
-                  <th scope="col" className="px-3 py-2 text-left font-medium">Last failure</th>
-                </tr>
-              </thead>
-              <tbody>
-                {runHistory.steps.map((step) => (
-                  <tr key={step.step} className="border-t border-[color:var(--border-subtle)]">
-                    <th scope="row" className="px-3 py-2 text-left font-medium text-slate-100">
-                      <span className="flex items-center gap-1.5">
-                        <span
-                          className={`flex h-2 w-2 shrink-0 rounded-full ${step.failures === 0 ? "bg-emerald-400" : "bg-amber-400"}`}
-                          aria-hidden="true"
-                        />
-                        {step.label}
-                      </span>
-                    </th>
-                    <td className="px-3 py-2 text-right font-mono text-slate-200">{countFormat.format(step.runs)}</td>
-                    <td className={`px-3 py-2 text-right font-mono ${step.failures === 0 ? "text-slate-400" : "text-amber-200"}`}>
-                      {countFormat.format(step.failures)}
-                    </td>
-                    <td className="px-3 py-2 align-middle">
-                      {drawsDays && step.days ? (
-                        <DayStrip days={step.days} />
-                      ) : (
-                        <span className="font-mono text-slate-300">{formatStamp(step.lastOkAt)}</span>
-                      )}
-                    </td>
-                    <td className="px-3 py-2 font-mono text-slate-400">{formatStamp(step.lastFailedAt)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <DataTable
+            scroll="x"
+            wrapperClassName="mt-3 rounded-xl border border-[color:var(--border-subtle)]"
+            className="w-full min-w-[36rem] text-sm"
+          >
+            <DataTableHead className="type-eyebrow text-fluid-nano text-slate-400">
+              <DataTableColumnHeader className="px-3 py-2 text-left font-medium">Step</DataTableColumnHeader>
+              <DataTableColumnHeader align="end" className="px-3 py-2 font-medium">Runs</DataTableColumnHeader>
+              <DataTableColumnHeader align="end" className="px-3 py-2 font-medium">Failed</DataTableColumnHeader>
+              <DataTableColumnHeader className="px-3 py-2 text-left font-medium">{drawsDays ? `Last ${windowDays} days` : "Last success"}</DataTableColumnHeader>
+              <DataTableColumnHeader className="px-3 py-2 text-left font-medium">Last failure</DataTableColumnHeader>
+            </DataTableHead>
+            <DataTableBody>
+              {runHistory.steps.map((step) => (
+                <DataTableRow key={step.step} rule="subtle-above">
+                  <DataTableRowHeader className="px-3 py-2 text-left font-medium text-slate-100">
+                    <span className="flex items-center gap-1.5">
+                      <span
+                        className={`flex h-2 w-2 shrink-0 rounded-full ${step.failures === 0 ? "bg-emerald-400" : "bg-amber-400"}`}
+                        aria-hidden="true"
+                      />
+                      {step.label}
+                    </span>
+                  </DataTableRowHeader>
+                  <DataTableCell align="end" figures="mono" className="px-3 py-2 text-slate-200">{countFormat.format(step.runs)}</DataTableCell>
+                  <DataTableCell align="end" figures="mono" className={`px-3 py-2 ${step.failures === 0 ? "text-slate-400" : "text-amber-200"}`}>
+                    {countFormat.format(step.failures)}
+                  </DataTableCell>
+                  <DataTableCell className="px-3 py-2 align-middle">
+                    {drawsDays && step.days ? (
+                      <DayStrip days={step.days} />
+                    ) : (
+                      <span className="font-mono text-slate-300">{formatStamp(step.lastOkAt)}</span>
+                    )}
+                  </DataTableCell>
+                  <DataTableCell figures="mono" className="px-3 py-2 text-slate-400">{formatStamp(step.lastFailedAt)}</DataTableCell>
+                </DataTableRow>
+              ))}
+            </DataTableBody>
+          </DataTable>
         </>
       )}
     </ReportSection>

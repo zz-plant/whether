@@ -3,6 +3,15 @@ import { findStageGuide, stageGuides } from "../../guides/stageGuides";
 import { findStakeholderGuide, stakeholderGuides } from "../../guides/stakeholderGuides";
 import { HearingBubbles } from "../../components/ui/hearingBubbles";
 import { ActionLink } from "../../components/ui/actionLink";
+import { Fold } from "../../components/ui/fold";
+import {
+  DataTable,
+  DataTableBody,
+  DataTableCell,
+  DataTableColumnHeader,
+  DataTableHead,
+  DataTableRow,
+} from "../../components/ui/dataTable";
 
 export type GuidedTranslationSearchParams = {
   stakeholder?: string;
@@ -254,32 +263,29 @@ export function GuidedTranslationPanels({
         ))}
       </div>
 
-      <details className="weather-panel weather-auto-chevron space-y-3 px-5 py-5">
-        <summary data-chevron className="cursor-pointer list-none text-sm font-semibold text-sky-200">
-          {showStageLibrary ? "Browse the other stages" : `Open the other stages (${stageGuides.length})`}
-        </summary>
+      <Fold className="weather-panel space-y-3 px-5 py-5" summaryClassName="cursor-pointer list-none text-sm font-semibold text-sky-200" summary={showStageLibrary ? "Browse the other stages" : `Open the other stages (${stageGuides.length})`}>
         <div className="mt-4 space-y-4">
           {showStageLibrary ? (
-            <div className="overflow-x-auto weather-hub-card px-4 py-4">
-              <table className="w-full min-w-[420px] text-left text-sm text-slate-200">
-                <thead>
-                  <tr className="border-b border-[color:var(--border-default)] type-eyebrow">
-                    <th className="py-2 pr-4">Stage</th>
-                    <th className="py-2 pr-4">Team size</th>
-                    <th className="py-2">Most useful for</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {stageGuides.map((stage) => (
-                    <tr key={stage.slug} className="border-b border-[color:var(--border-subtle)] align-top">
-                      <td className="py-3 pr-4 font-semibold text-slate-100">{stage.title}</td>
-                      <td className="py-3 pr-4">{stage.teamSize}</td>
-                      <td className="py-3">{stage.primaryValue}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <DataTable
+              scroll="x"
+              wrapperClassName="weather-hub-card px-4 py-4"
+              className="w-full min-w-[420px] text-left text-sm text-slate-200"
+            >
+              <DataTableHead rowClassName="border-b border-[color:var(--border-default)] type-eyebrow">
+                <DataTableColumnHeader className="py-2 pr-4">Stage</DataTableColumnHeader>
+                <DataTableColumnHeader className="py-2 pr-4">Team size</DataTableColumnHeader>
+                <DataTableColumnHeader className="py-2">Most useful for</DataTableColumnHeader>
+              </DataTableHead>
+              <DataTableBody>
+                {stageGuides.map((stage) => (
+                  <DataTableRow key={stage.slug} rule="subtle-below" className="align-top">
+                    <DataTableCell className="py-3 pr-4 font-semibold text-slate-100">{stage.title}</DataTableCell>
+                    <DataTableCell className="py-3 pr-4">{stage.teamSize}</DataTableCell>
+                    <DataTableCell className="py-3">{stage.primaryValue}</DataTableCell>
+                  </DataTableRow>
+                ))}
+              </DataTableBody>
+            </DataTable>
           ) : null}
 
           <div className="weather-grid gap-3 [--col-min:18rem] [--grid-max:2]">
@@ -308,7 +314,7 @@ export function GuidedTranslationPanels({
             </div>
           ) : null}
         </div>
-      </details>
+      </Fold>
     </section>
   );
 }

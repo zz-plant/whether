@@ -1,8 +1,9 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo } from "react";
 import { createBrowserSource, useBrowserSource } from "../browserSource";
 import { useOperatorProfile } from "../useOperatorProfile";
+import { useClipboardCopy } from "../useClipboardCopy";
 import { netMonthlyBurnUsd, resolveProfileRunway } from "../../../lib/operatorProfile";
 import {
   evaluateTrackedDecisions,
@@ -57,7 +58,8 @@ export function TrackedDecisionsQueue({
 }) {
   const decisions = useBrowserSource(trackedDecisionsSource);
   const { profile } = useOperatorProfile();
-  const [copyState, setCopyState] = useState<"idle" | "copied" | "failed">("idle");
+  /* The reader's own tracked decisions, not this week's guidance, so no commitment. */
+  const { status: copyStatus, copyToClipboard } = useClipboardCopy({ commitment: null, errorResetDelay: 2500 });
 
   const runway = useMemo(() => resolveProfileRunway(profile), [profile]);
   const currentRunwayMonths = runway && runway.basis !== "cash-flow-positive" ? runway.months : undefined;
@@ -75,16 +77,8 @@ export function TrackedDecisionsQueue({
   );
 
   const handleCopy = useCallback(async () => {
-    const markdown = formatTrackedDecisionsMarkdown(evaluated, recordDateLabel);
-    try {
-      await navigator.clipboard.writeText(markdown);
-      setCopyState("copied");
-      window.setTimeout(() => setCopyState("idle"), 2000);
-    } catch {
-      setCopyState("failed");
-      window.setTimeout(() => setCopyState("idle"), 2500);
-    }
-  }, [evaluated, recordDateLabel]);
+    await copyToClipboard(formatTrackedDecisionsMarkdown(evaluated, recordDateLabel));
+  }, [copyToClipboard, evaluated, recordDateLabel]);
 
   if (evaluated.length === 0) return null;
 
@@ -106,7 +100,7 @@ export function TrackedDecisionsQueue({
           onClick={handleCopy}
           className="weather-button inline-flex min-h-[34px] items-center px-3 py-1 text-fluid-nano font-medium text-slate-200"
         >
-          {copyState === "copied" ? "Copied" : copyState === "failed" ? "Copy failed" : "Copy summary"}
+          {copyStatus === "copied" ? "Copied" : copyStatus === "error" ? "Copy failed" : "Copy summary"}
         </button>
       </div>
 

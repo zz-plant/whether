@@ -34,6 +34,15 @@ import { ContentPageShell } from "../../components/ui/contentPageShell";
 import { SectionTabs } from "../../components/sectionTabs";
 import { AdvicePlane, type AdvicePlanePoint } from "./advicePlane";
 import { AdviceCorpusSection } from "./adviceCorpusSection";
+import {
+  DataTable,
+  DataTableBody,
+  DataTableCell,
+  DataTableColumnHeader,
+  DataTableHead,
+  DataTableRow,
+  DataTableRowHeader,
+} from "../../components/ui/dataTable";
 
 /**
  * Widely read writing on products and capital, against the month-end record.
@@ -256,44 +265,44 @@ export default function ProductCanonPage() {
           <div className="min-w-0 space-y-6">
             <div className="overflow-x-auto">
               {/* Nowrap and a smaller face below `sm`: at 390px a wrapped cell split each count from its share. */}
-              <table className="w-full whitespace-nowrap text-left text-xs text-slate-300 sm:text-sm">
-                <caption className="sr-only">Texts of each kind published in each set of conditions, against months on record</caption>
-                <thead className="type-eyebrow">
-                  <tr>
-                    <th scope="col" className="py-2 pr-3 font-medium sm:pr-4">Conditions</th>
-                    <th scope="col" className="py-2 pr-3 font-medium sm:pr-4">Months</th>
-                    {ADVICE_STANCES.map((stance) => (
-                      <th key={stance} scope="col" className="py-2 pr-3 font-medium last:pr-0 sm:pr-4">
-                        {ADVICE_STANCE_DEFINITIONS[stance].label}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {baseRate.rows.map((row) => (
-                    <tr key={row.regime} className="border-t border-[color:var(--border-subtle)]">
-                      <th scope="row" className="py-2 pr-3 font-normal text-slate-100 sm:pr-4">{row.conditions}</th>
-                      <td className="py-2 pr-3 tabular-nums sm:pr-4">
-                        {row.months} ({formatCanonShare(row.monthShare)})
-                      </td>
-                      {ADVICE_STANCES.map((stance) => (
-                        <td key={stance} className="py-2 pr-3 tabular-nums last:pr-0 sm:pr-4">
-                          {row.byStance[stance].count} ({formatCanonShare(row.byStance[stance].share)})
-                        </td>
-                      ))}
-                    </tr>
+              <DataTable
+                className="w-full whitespace-nowrap text-left text-xs text-slate-300 sm:text-sm"
+                caption="Texts of each kind published in each set of conditions, against months on record"
+              >
+                <DataTableHead className="type-eyebrow">
+                  <DataTableColumnHeader className="py-2 pr-3 font-medium sm:pr-4">Conditions</DataTableColumnHeader>
+                  <DataTableColumnHeader className="py-2 pr-3 font-medium sm:pr-4">Months</DataTableColumnHeader>
+                  {ADVICE_STANCES.map((stance) => (
+                    <DataTableColumnHeader key={stance} className="py-2 pr-3 font-medium last:pr-0 sm:pr-4">
+                      {ADVICE_STANCE_DEFINITIONS[stance].label}
+                    </DataTableColumnHeader>
                   ))}
-                  <tr className="border-t border-[color:var(--border-subtle)] text-slate-400">
-                    <th scope="row" className="py-2 pr-3 font-normal sm:pr-4">On the record</th>
-                    <td className="py-2 pr-3 tabular-nums sm:pr-4">{baseRate.monthsOnRecord}</td>
+                </DataTableHead>
+                <DataTableBody>
+                  {baseRate.rows.map((row) => (
+                    <DataTableRow key={row.regime} rule="subtle-above">
+                      <DataTableRowHeader className="py-2 pr-3 font-normal text-slate-100 sm:pr-4">{row.conditions}</DataTableRowHeader>
+                      <DataTableCell figures="tabular" className="py-2 pr-3 sm:pr-4">
+                        {row.months} ({formatCanonShare(row.monthShare)})
+                      </DataTableCell>
+                      {ADVICE_STANCES.map((stance) => (
+                        <DataTableCell key={stance} figures="tabular" className="py-2 pr-3 last:pr-0 sm:pr-4">
+                          {row.byStance[stance].count} ({formatCanonShare(row.byStance[stance].share)})
+                        </DataTableCell>
+                      ))}
+                    </DataTableRow>
+                  ))}
+                  <DataTableRow rule="subtle-above" className="text-slate-400">
+                    <DataTableRowHeader className="py-2 pr-3 font-normal sm:pr-4">On the record</DataTableRowHeader>
+                    <DataTableCell figures="tabular" className="py-2 pr-3 sm:pr-4">{baseRate.monthsOnRecord}</DataTableCell>
                     {ADVICE_STANCES.map((stance) => (
-                      <td key={stance} className="py-2 pr-3 tabular-nums last:pr-0 sm:pr-4">
+                      <DataTableCell key={stance} figures="tabular" className="py-2 pr-3 last:pr-0 sm:pr-4">
                         {baseRate.placed[stance]}
-                      </td>
+                      </DataTableCell>
                     ))}
-                  </tr>
-                </tbody>
-              </table>
+                  </DataTableRow>
+                </DataTableBody>
+              </DataTable>
               {baseRate.beforeRecord > 0 ? (
                 <p className="mt-2 text-xs text-slate-400">
                   {baseRate.beforeRecord === 1

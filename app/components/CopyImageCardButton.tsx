@@ -7,6 +7,8 @@ import type { BriefImageLayout, BriefImageTheme } from "../../lib/image/briefIma
 import { buildImageBriefApiPath } from "../../lib/report/imageBriefSearchParams";
 import { CheckIcon, CopyIcon, SpinnerIcon } from "./uiIcons";
 import { useBriefArtifact } from "./useBriefArtifact";
+import { writeClipboard } from "./useClipboardCopy";
+import { shareNatively } from "./nativeShare";
 
 interface CopyImageCardButtonProps {
   className?: string;
@@ -73,18 +75,6 @@ export function CopyImageCardButton({
       return new Blob([await res.arrayBuffer()], { type: "image/png" });
     });
 
-    const writeImage = async () => {
-      if (typeof navigator === "undefined" || !navigator.clipboard || typeof ClipboardItem === "undefined") {
-        return false;
-      }
-      try {
-        await navigator.clipboard.write([new ClipboardItem({ "image/png": render })]);
-        return true;
-      } catch {
-        return false;
-      }
-    };
-
     const saveImage = (blob: Blob) => {
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
@@ -101,28 +91,30 @@ export function CopyImageCardButton({
        supports sharing files (2026-10-22): the same PNG goes to Slack, iMessage
        or the Files app without a clipboard detour. Transient activation can
        expire while the image renders, and a share that is refused falls through
-       to the download, so the click always produces the card. */
-    const shareImage = async (blob: Blob) => {
-      try {
-        if (typeof navigator === "undefined" || !navigator.share || !navigator.canShare) return false;
+       to the download, so the click always produces the card. A dismissed sheet
+       is the reader changing their mind (2026-12-16): the button goes back to
+       rest, with no download and no reported copy. Until then a dismissal saved
+       the file and counted as a commitment. */
+    try {
+      /* The shared clipboard write, given the render as a promise. */
+      if ((await writeClipboard({ items: { "image/png": render } })).ok) {
+        setOutcome("copied");
+      } else {
+        const blob = await render;
         const dateTag = artifact?.recordDate ?? "weekly";
         const file = new File([blob], `whether-brief-${dateTag}.png`, { type: "image/png" });
-        if (!navigator.canShare({ files: [file] })) return false;
-        await navigator.share({ files: [file], title: "This week's guidance" });
-        return true;
-      } catch {
-        return false;
-      }
-    };
-
-    try {
-      if (await writeImage()) {
-        setOutcome("copied");
-      } else if (await shareImage(await render)) {
-        setOutcome("shared");
-      } else {
-        saveImage(await render);
-        setOutcome("saved");
+        const shared = await shareNatively({ files: [file], title: "This week's guidance" });
+        if (shared === "cancelled") {
+          if (timeoutRef.current) clearTimeout(timeoutRef.current);
+          setCopyState("idle");
+          return;
+        }
+        if (shared === "shared") {
+          setOutcome("shared");
+        } else {
+          saveImage(blob);
+          setOutcome("saved");
+        }
       }
     } catch {
       settle("error", 3000);

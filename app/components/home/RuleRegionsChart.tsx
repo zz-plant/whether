@@ -26,7 +26,8 @@ import { formatShortRate } from "../../../lib/report/fedSteps";
 import type { RuleChartArea, RuleChartModel, RuleChartReading } from "../../../lib/report/ruleRegions";
 import { ClipboardActionRow } from "../clipboardActionRow";
 import { getClipboardUiState, useClipboardCopy } from "../useClipboardCopy";
-import { ActionLink, PlainActionLink } from "../ui/actionLink";
+import { ActionLink } from "../ui/actionLink";
+import { TabRow, type TabRowItem } from "../ui/tabRow";
 import { BoundedValue } from "../ui/boundedValue";
 import { AreaIcon, LineStateIcon } from "../ui/conceptIcons";
 import { RegimeRadar, type RegimeRadarProps } from "./RegimeRadar";
@@ -159,17 +160,16 @@ export function RuleChartProvider({
 }
 
 /* A row of choices: its question, then the choices as links, the current one marked. */
-function ChoiceRow({ id, question, children }: { id: string; question: string; children: ReactNode }) {
+function ChoiceRow({ id, question, items }: { id: string; question: string; items: readonly TabRowItem[] }) {
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
       <p className="text-fluid-sm font-semibold text-slate-200" id={id}>
         {question}
       </p>
       {/* A control, not navigation, but it changes the URL, so a shared link opens on the
-          picture the sender was reading (the phase map's window chooser does the same). */}
-      <nav aria-labelledby={id} className="flex flex-wrap gap-1.5">
-        {children}
-      </nav>
+          picture the sender was reading (the phase map's window chooser does the same).
+          Plain anchors: the script reads the URL it lands on. */}
+      <TabRow variant="pill" linkKind="anchor" aria-labelledby={id} items={items} />
     </div>
   );
 }
@@ -187,33 +187,32 @@ export function RuleChartChooser({ areas }: { areas: readonly DecisionArea[] }) 
   const leave = () => state.preview(null);
   return (
     <div data-rule-chooser="">
-      <ChoiceRow id="rule-chart-chooser-label" question="Which area?">
-        {areas.map((area) => {
-          const active = area === state.selected;
-          return (
-            <PlainActionLink
-              key={area}
-              href={state.hrefFor({ area })}
-              variant="pill"
-              aria-current={active ? "page" : undefined}
-              className={`gap-1.5 ${active ? "" : "text-slate-300"}`.trim()}
-              data-rule-area={area}
-              onMouseEnter={() => state.preview(area)}
-              onFocus={() => state.preview(area)}
-              onMouseLeave={leave}
-              onBlur={leave}
-              onClick={(event) => {
-                if (!isPlainClick(event)) return;
-                event.preventDefault();
-                state.select(area);
-              }}
-            >
+      <ChoiceRow
+        id="rule-chart-chooser-label"
+        question="Which area?"
+        items={areas.map((area) => ({
+          key: area,
+          href: state.hrefFor({ area }),
+          current: area === state.selected,
+          className: "gap-1.5",
+          "data-rule-area": area,
+          onMouseEnter: () => state.preview(area),
+          onFocus: () => state.preview(area),
+          onMouseLeave: leave,
+          onBlur: leave,
+          onClick: (event) => {
+            if (!isPlainClick(event)) return;
+            event.preventDefault();
+            state.select(area);
+          },
+          label: (
+            <>
               <AreaIcon area={area} />
               {decisionAreaLabel(area)}
-            </PlainActionLink>
-          );
-        })}
-      </ChoiceRow>
+            </>
+          ),
+        }))}
+      />
     </div>
   );
 }
@@ -231,28 +230,25 @@ export function RuleChartReadings({ readings }: { readings: readonly Pick<RuleCh
   ];
   return (
     <div data-reading-choices="">
-      <ChoiceRow id="rule-chart-reading-label" question="Which reading?">
-        {choices.map((choice) => (
-          <PlainActionLink
-            key={choice.key ?? "this-week"}
-            href={state.hrefFor({ reading: choice.key })}
-            variant="pill"
-            aria-current={choice.key === state.reading ? "page" : undefined}
-            /* "After two" in full for a listener who meets it alone; only where the full name
-               starts with the words shown, so a spoken "After two" still finds it (WCAG 2.5.3). */
-            aria-label={choice.name && choice.name !== choice.label && choice.name.startsWith(choice.label) ? choice.name : undefined}
-            className={choice.key === state.reading ? undefined : "text-slate-300"}
-            data-reading={choice.key ?? "this-week"}
-            onClick={(event) => {
-              if (!isPlainClick(event)) return;
-              event.preventDefault();
-              state.setReading(choice.key);
-            }}
-          >
-            {choice.label}
-          </PlainActionLink>
-        ))}
-      </ChoiceRow>
+      <ChoiceRow
+        id="rule-chart-reading-label"
+        question="Which reading?"
+        items={choices.map((choice) => ({
+          key: choice.key ?? "this-week",
+          href: state.hrefFor({ reading: choice.key }),
+          label: choice.label,
+          current: choice.key === state.reading,
+          /* "After two" in full for a listener who meets it alone; only where the full name
+             starts with the words shown, so a spoken "After two" still finds it (WCAG 2.5.3). */
+          "aria-label": choice.name && choice.name !== choice.label && choice.name.startsWith(choice.label) ? choice.name : undefined,
+          "data-reading": choice.key ?? "this-week",
+          onClick: (event) => {
+            if (!isPlainClick(event)) return;
+            event.preventDefault();
+            state.setReading(choice.key);
+          },
+        }))}
+      />
     </div>
   );
 }

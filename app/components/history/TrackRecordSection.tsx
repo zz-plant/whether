@@ -4,6 +4,14 @@ import { countRecord } from "../../../lib/report/trackRecord";
 import { describeTrackRecordRescore } from "../../../lib/report/trackRecordCopy";
 import { getRegimePublicLabel, isRegimeKey } from "../../../lib/regimePresentation";
 import { ConditionWord } from "../ui/conceptIcons";
+import {
+  DataTable,
+  DataTableBody,
+  DataTableCell,
+  DataTableColumnHeader,
+  DataTableHead,
+  DataTableRow,
+} from "../ui/dataTable";
 import { formatMonthYearShortFromValue } from "../../../lib/formatters";
 import { Fact, FactList } from "../ui/factList";
 import { buildMonthBriefHref } from "../../../lib/timeMachine/monthFormatting";
@@ -113,56 +121,52 @@ export function TrackRecordSection({
       </FactList>
 
       {recentTransitions.length > 0 ? (
-        <div className="overflow-x-auto">
-          <table className="w-full text-xs">
-            <thead>
-              <tr className="border-b border-[color:var(--border-subtle)] text-left type-eyebrow">
-                <th className="pb-2 pr-4">When</th>
-                <th className="pb-2 pr-4">Change</th>
-                <th className="pb-2">Advance warning</th>
-              </tr>
-            </thead>
-            <tbody>
-              {recentTransitions.map((transition) => {
-                const approach = approachOf(transition);
-                return (
-                <tr key={transition.atDate} className="group relative border-b border-[color:var(--border-subtle)]">
-                  <td className="py-2.5 pr-4 whitespace-nowrap text-slate-400">
-                    {/* The row opens the brief as it read that month: a dated change with
-                        an arrow read as a row to open (2026-11-03). The date is the link,
-                        and its ::after spans the row. */}
-                    <a
-                      href={buildMonthBriefHref(transition.atDate)}
-                      data-month={transition.atDate.slice(0, 7)}
-                      /* The date is all the row has room to print; its name says where it goes. */
-                      aria-label={`Open ${formatMonthYearShortFromValue(transition.atDate)}’s guidance`}
-                      className="underline decoration-slate-600 underline-offset-4 after:absolute after:inset-0 group-hover:text-slate-200"
-                    >
-                      <time dateTime={transition.atDate.slice(0, 7)}>{formatMonthYearShortFromValue(transition.atDate)}</time>
-                    </a>
-                  </td>
-                  <td className="py-2.5 pr-4 text-slate-200">
-                    {label(transition.from)} → {label(transition.to)}
-                  </td>
-                  {/* A change with no advance signal is a miss, set in the caveat's ink with its
-                      mark (2026-11-10). It was the crossed red, which means a pause line.
-                      The drawing beside the words (2026-11-18) is how the score that
-                      crossed came to its line; the row's link covers it, so it opens the
-                      change's month too. */}
-                  <td className="py-2.5">
-                    <span className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-                      {approach ? <ChangeApproachDrawing approach={approach} id={transition.atDate} /> : null}
-                      <span className={transition.signaled ? "text-slate-200" : "weather-caveat-mark text-caveat-fg"}>
-                        {describeAdvanceWarning(transition, record.nearBandPts, shockByDate.get(transition.atDate) === true)}
-                      </span>
+        <DataTable scroll="x" className="w-full text-xs">
+          <DataTableHead rowClassName="border-b border-[color:var(--border-subtle)] text-left type-eyebrow">
+            <DataTableColumnHeader className="pb-2 pr-4">When</DataTableColumnHeader>
+            <DataTableColumnHeader className="pb-2 pr-4">Change</DataTableColumnHeader>
+            <DataTableColumnHeader className="pb-2">Advance warning</DataTableColumnHeader>
+          </DataTableHead>
+          <DataTableBody>
+            {recentTransitions.map((transition) => {
+              const approach = approachOf(transition);
+              return (
+              <DataTableRow key={transition.atDate} rule="subtle-below" className="group relative">
+                <DataTableCell className="py-2.5 pr-4 whitespace-nowrap text-slate-400">
+                  {/* The row opens the brief as it read that month: a dated change with
+                      an arrow read as a row to open (2026-11-03). The date is the link,
+                      and its ::after spans the row. */}
+                  <a
+                    href={buildMonthBriefHref(transition.atDate)}
+                    data-month={transition.atDate.slice(0, 7)}
+                    /* The date is all the row has room to print; its name says where it goes. */
+                    aria-label={`Open ${formatMonthYearShortFromValue(transition.atDate)}’s guidance`}
+                    className="underline decoration-slate-600 underline-offset-4 after:absolute after:inset-0 group-hover:text-slate-200"
+                  >
+                    <time dateTime={transition.atDate.slice(0, 7)}>{formatMonthYearShortFromValue(transition.atDate)}</time>
+                  </a>
+                </DataTableCell>
+                <DataTableCell className="py-2.5 pr-4 text-slate-200">
+                  {label(transition.from)} → {label(transition.to)}
+                </DataTableCell>
+                {/* A change with no advance signal is a miss, set in the caveat's ink with its
+                    mark (2026-11-10). It was the crossed red, which means a pause line.
+                    The drawing beside the words (2026-11-18) is how the score that
+                    crossed came to its line; the row's link covers it, so it opens the
+                    change's month too. */}
+                <DataTableCell className="py-2.5">
+                  <span className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+                    {approach ? <ChangeApproachDrawing approach={approach} id={transition.atDate} /> : null}
+                    <span className={transition.signaled ? "text-slate-200" : "weather-caveat-mark text-caveat-fg"}>
+                      {describeAdvanceWarning(transition, record.nearBandPts, shockByDate.get(transition.atDate) === true)}
                     </span>
-                  </td>
-                </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+                  </span>
+                </DataTableCell>
+              </DataTableRow>
+              );
+            })}
+          </DataTableBody>
+        </DataTable>
       ) : currentSpell ? (
         <p className="text-fluid-sm text-slate-300">
           No changes in conditions in this window. {label(currentSpell.regime)} has held all{" "}

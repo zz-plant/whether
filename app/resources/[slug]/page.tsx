@@ -47,6 +47,7 @@ import { Breadcrumbs } from "../../components/ui/breadcrumbs";
 import { buildGroupBreadcrumbs, toVisibleBreadcrumbs } from "../../../lib/navigation/breadcrumbs";
 import { ActionLink } from "../../components/ui/actionLink";
 import { JsonLdScript } from "../../components/jsonLdScript";
+import { Fold } from "../../components/ui/fold";
 
 type Params = { slug: string };
 
@@ -301,8 +302,7 @@ export default async function ResourcePillarPage({ params }: { params: Promise<P
           <h2 id="reference-heading" className="text-xl font-semibold text-slate-100">Reference</h2>
           <div className="divide-y divide-[var(--border-subtle)] border-y border-[var(--border-subtle)]">
             {referenceSections.map((section) => (
-              <details id={(section.anchor ?? buildSectionAnchor(section.heading))} key={section.heading} className="weather-auto-chevron py-3">
-                <summary className="cursor-pointer select-none text-base font-semibold text-slate-100">{section.heading}</summary>
+              <Fold id={(section.anchor ?? buildSectionAnchor(section.heading))} key={section.heading} className="py-3" summaryClassName="cursor-pointer select-none text-base font-semibold text-slate-100" summary={section.heading}>
                 <div className="space-y-4">
                   {section.paragraphs.map((paragraph) => (
                     <p key={paragraph} className="text-sm leading-7 text-slate-200">
@@ -310,7 +310,7 @@ export default async function ResourcePillarPage({ params }: { params: Promise<P
                     </p>
                   ))}
                 </div>
-              </details>
+              </Fold>
             ))}
           </div>
           {isParentGuide ? null : (

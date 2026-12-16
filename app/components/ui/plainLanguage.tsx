@@ -7,6 +7,7 @@ import {
   signalPlainEnglish,
   type CompositeSignalKey,
 } from "../../../lib/report/signalTranslations";
+import { Fold } from "./fold";
 
 /**
  * The plain-English layer, rendered on screen.
@@ -110,13 +111,12 @@ export function SignalContextDetails({
   if (!info) return null;
 
   return (
-    <details
-      className={clsx("weather-auto-chevron text-fluid-nano font-normal text-slate-400", className)}
+    <Fold
+      className={clsx("text-fluid-nano font-normal text-slate-400", className)}
       data-signal-context={signalKey}
+      summaryClassName="cursor-pointer select-none hover:text-slate-200 transition-colors"
+      summary={isComposite ? "What the score means" : "What this signal means"}
     >
-      <summary className="cursor-pointer select-none hover:text-slate-200 transition-colors">
-        {isComposite ? "What the score means" : "What this signal means"}
-      </summary>
       <div className="weather-inset mt-1 space-y-1.5 text-fluid-nano">
         <p className="text-slate-300">
           <span className="font-semibold text-slate-200">What it captures: </span>
@@ -141,6 +141,6 @@ export function SignalContextDetails({
           />
         ) : null}
       </div>
-    </details>
+    </Fold>
   );
 }

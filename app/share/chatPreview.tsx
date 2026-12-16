@@ -5,6 +5,7 @@ import {
   type SlackBlock,
   type SlackInline,
 } from "../../lib/export/slackMrkdwn";
+import { Fold } from "../components/ui/fold";
 
 /*
  * A chat format drawn the way the channel will draw it: bold where the text has
@@ -72,15 +73,14 @@ export function ChatPreview({ label, text }: { label: string; text: string }) {
         ))}
       </div>
       {slackMrkdwnHasFormatting(blocks) ? (
-        <details className="weather-auto-chevron border-t border-slate-800/60">
-          <summary className="px-3 text-xs text-slate-400 hover:text-slate-200">Show the text that copies</summary>
+        <Fold className="border-t border-slate-800/60" summaryClassName="px-3 text-xs text-slate-400 hover:text-slate-200" summary="Show the text that copies">
           <pre
             aria-label={`Text of ${label}`}
             className="whitespace-pre-wrap break-words px-3 pb-3 text-fluid-sm leading-5 text-slate-300"
           >
             {text}
           </pre>
-        </details>
+        </Fold>
       ) : null}
     </figure>
   );

@@ -134,6 +134,15 @@ import { SubscribeForm } from "../../components/SubscribeForm";
 import { SharedArrivalNote } from "../../components/sharedArrival";
 import { JsonLdScript } from "../../components/jsonLdScript";
 import { compositeSignalScales, regimeSignalLabel, signalReadingMeaning } from "../../../lib/report/signalTranslations";
+import {
+  DataTable,
+  DataTableBody,
+  DataTableCell,
+  DataTableColumnHeader,
+  DataTableHead,
+  DataTableRow,
+  DataTableRowHeader,
+} from "../../components/ui/dataTable";
 
 export default async function PublishedBriefPage({ params }: { params: Promise<Params> }) {
   const { week } = await params;
@@ -407,30 +416,31 @@ export default async function PublishedBriefPage({ params }: { params: Promise<P
                   table says the same rule four ways across and reads as the
                   ledger the scored branch already was. A row without scores keeps
                   its lines and drops only the distance badge. */}
-              <div className="overflow-x-auto">
-                <table className="weather-stack-table w-full border-collapse text-left text-sm text-slate-300">
-                  <caption className="sr-only">Action, pause line and restart line for each area</caption>
-                  <thead>
-                    <tr className="border-b border-[color:var(--border-default)] text-fluid-nano text-slate-400">
-                      <th scope="col" className="py-1.5 pr-3 font-medium">Area</th>
-                      <th scope="col" className="py-1.5 pr-3 font-medium">{DECISION_CONTRACT_LABELS.action.doNow}</th>
-                      <th scope="col" className="py-1.5 pr-3 font-medium">{DECISION_CONTRACT_LABELS.threshold.pauseIf}</th>
-                      <th scope="col" className="py-1.5 font-medium">{publicDecisionLabels.reversal}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
+                <DataTable
+                  scroll="x"
+                  variant="ledger"
+                  className="weather-stack-table text-sm text-slate-300"
+                  caption="Action, pause line and restart line for each area"
+                >
+                  <DataTableHead rowClassName="border-b border-[color:var(--border-default)] text-fluid-nano text-slate-400">
+                    <DataTableColumnHeader className="py-1.5 pr-3 font-medium">Area</DataTableColumnHeader>
+                    <DataTableColumnHeader className="py-1.5 pr-3 font-medium">{DECISION_CONTRACT_LABELS.action.doNow}</DataTableColumnHeader>
+                    <DataTableColumnHeader className="py-1.5 pr-3 font-medium">{DECISION_CONTRACT_LABELS.threshold.pauseIf}</DataTableColumnHeader>
+                    <DataTableColumnHeader className="py-1.5 font-medium">{publicDecisionLabels.reversal}</DataTableColumnHeader>
+                  </DataTableHead>
+                  <DataTableBody>
                     {brief.decisions.map((decision) => (
-                      <tr
+                      <DataTableRow
                         key={decision.area}
                         id={briefAreaRowId(decision.area)}
                         data-area-row={decision.area}
                         className={`border-b border-[color:var(--border-default)] align-top ${chosenRowInk(decision.area)}`.trim()}
                       >
-                        <th scope="row" className={`py-3 pr-3 font-semibold text-slate-100 ${chosenNameInk(decision.area)}`.trim()}>
+                        <DataTableRowHeader className={`py-3 pr-3 font-semibold text-slate-100 ${chosenNameInk(decision.area)}`.trim()}>
                           <BriefAreaName area={decision.area} />
-                        </th>
-                        <td className="py-3 pr-3" data-label={DECISION_CONTRACT_LABELS.action.doNow}>{display.sentence(decision.doNow || decision.call)}</td>
-                        <td className="py-3 pr-3 text-xs" data-label={DECISION_CONTRACT_LABELS.threshold.pauseIf}>
+                        </DataTableRowHeader>
+                        <DataTableCell className="py-3 pr-3" data-label={DECISION_CONTRACT_LABELS.action.doNow}>{display.sentence(decision.doNow || decision.call)}</DataTableCell>
+                        <DataTableCell className="py-3 pr-3 text-xs" data-label={DECISION_CONTRACT_LABELS.threshold.pauseIf}>
                           <RuleLines
                             conditions={decision.pause ?? []}
                             fallback={display.sentence(decision.pauseTrigger)}
@@ -438,8 +448,8 @@ export default async function PublishedBriefPage({ params }: { params: Promise<P
                             kind="pause"
                             qualifier={decision.pauseQualifier}
                           />
-                        </td>
-                        <td className="py-3 text-xs" data-label={publicDecisionLabels.reversal}>
+                        </DataTableCell>
+                        <DataTableCell className="py-3 text-xs" data-label={publicDecisionLabels.reversal}>
                           <RuleLines
                             conditions={decision.resume ?? []}
                             fallback={display.sentence(decision.resumeTrigger)}
@@ -447,12 +457,11 @@ export default async function PublishedBriefPage({ params }: { params: Promise<P
                             kind="resume"
                             qualifier={decision.resumeQualifier}
                           />
-                        </td>
-                      </tr>
+                        </DataTableCell>
+                      </DataTableRow>
                     ))}
-                  </tbody>
-                </table>
-              </div>
+                  </DataTableBody>
+                </DataTable>
             </BriefAreaScope>
           </section>
         ) : null}

@@ -6,6 +6,17 @@ import { REGIME_LABELS } from "../../../lib/regimePresentation";
 import { CALL_CHANGE_RULE } from "../../../lib/report/trackRecordCopy";
 import type { RegimeKey } from "../../../lib/types";
 import { ConditionIcon } from "../../components/ui/conceptIcons";
+import { AxisTicks } from "../../components/charts/axisTicks";
+import { PlaneChangeLines, planeQuadrants } from "../../components/charts/scorePlane";
+import {
+  DataTable,
+  DataTableBody,
+  DataTableCell,
+  DataTableColumnHeader,
+  DataTableHead,
+  DataTableRow,
+  DataTableRowHeader,
+} from "../../components/ui/dataTable";
 
 /**
  * The texts on the two-score plane: one mark per text, at the month-end it came
@@ -41,12 +52,15 @@ const PLOT_Y = 22;
 const PLOT_SIZE = 266;
 const PLOT_RIGHT = PLOT_X + PLOT_SIZE;
 const PLOT_BOTTOM = PLOT_Y + PLOT_SIZE;
+const PLOT_BOX = { left: PLOT_X, top: PLOT_Y, right: PLOT_RIGHT, bottom: PLOT_BOTTOM };
 const ICON = 13;
 
 /* Capital marks are drawn larger than craft rings: they are the question, and
    craft is the control. */
 const RADIUS: Record<AdviceStance, number> = { expand: 5.5, conserve: 5.5, craft: 3.4 };
 
+/* Arithmetic, not the shared `scorePlane` scale: d3's interpolation rounds differently in
+   the last digit, and every mark's coordinates would change. */
 const xFor = (riskAppetite: number) => PLOT_X + (Math.max(0, Math.min(100, riskAppetite)) / 100) * PLOT_SIZE;
 /* Funding pressure rises downward, as on every conditions map (2026-11-03): up and right are the easier side. */
 const yFor = (fundingPressure: number) => PLOT_Y + (Math.max(0, Math.min(100, fundingPressure)) / 100) * PLOT_SIZE;
@@ -112,12 +126,11 @@ export function AdvicePlane({
   /* Corner-anchored, with each glyph on the outer side of its word. The lower
      two sit just under the funding-pressure line, clear of the marks stacked
      along the bottom edge. */
-  const quadrants: { regime: RegimeKey; x: number; y: number; w: number; h: number; fill: string; left: boolean; labelY: number }[] = [
-    { regime: "SCARCITY", x: PLOT_X, y: boundaryY, w: boundaryX - PLOT_X, h: PLOT_BOTTOM - boundaryY, fill: "var(--phase-scarcity)", left: true, labelY: boundaryY + 8 },
-    { regime: "DEFENSIVE", x: boundaryX, y: boundaryY, w: PLOT_RIGHT - boundaryX, h: PLOT_BOTTOM - boundaryY, fill: "var(--phase-defensive)", left: false, labelY: boundaryY + 8 },
-    { regime: "VOLATILE", x: PLOT_X, y: PLOT_Y, w: boundaryX - PLOT_X, h: boundaryY - PLOT_Y, fill: "var(--phase-volatile)", left: true, labelY: PLOT_Y + 8 },
-    { regime: "EXPANSION", x: boundaryX, y: PLOT_Y, w: PLOT_RIGHT - boundaryX, h: boundaryY - PLOT_Y, fill: "var(--phase-expansion)", left: false, labelY: PLOT_Y + 8 },
-  ];
+  const quadrants = planeQuadrants(PLOT_BOX, boundaryX, boundaryY).map((quadrant) => ({
+    ...quadrant,
+    left: quadrant.regime === "SCARCITY" || quadrant.regime === "VOLATILE",
+    labelY: quadrant.y + 8,
+  }));
 
   return (
     <figure className="m-0 space-y-3" data-advice-plane>
@@ -125,7 +138,7 @@ export function AdvicePlane({
           every label at 12px there (typography.css). */}
       <svg viewBox={`0 0 ${VIEW_W} ${VIEW_H}`} className="weather-phone-labels block h-auto w-full max-w-[26rem] [--phone-label:14.5px]" aria-hidden="true">
         {quadrants.map((quadrant) => (
-          <rect key={quadrant.regime} x={quadrant.x} y={quadrant.y} width={quadrant.w} height={quadrant.h} fill={quadrant.fill} />
+          <rect key={quadrant.regime} x={quadrant.x} y={quadrant.y} width={quadrant.width} height={quadrant.height} fill={quadrant.fill} />
         ))}
         <rect x={PLOT_X} y={PLOT_Y} width={PLOT_SIZE} height={PLOT_SIZE} fill="none" stroke="var(--phase-grid)" strokeWidth="1" />
 
@@ -152,8 +165,7 @@ export function AdvicePlane({
         })}
 
         {/* The two lines that decide anything, heavier than the frame. */}
-        <line x1={boundaryX} y1={PLOT_Y} x2={boundaryX} y2={PLOT_BOTTOM} stroke="var(--phase-boundary)" strokeWidth="1.5" />
-        <line x1={PLOT_X} y1={boundaryY} x2={PLOT_RIGHT} y2={boundaryY} stroke="var(--phase-boundary)" strokeWidth="1.5" />
+        <PlaneChangeLines box={PLOT_BOX} boundaryX={boundaryX} boundaryY={boundaryY} />
 
         {marks.map((mark) => (
           <g key={mark.slug} data-advice={mark.stance}>
@@ -163,16 +175,8 @@ export function AdvicePlane({
         ))}
 
         {/* Ticks at the ends and at each change line, so the lines are numbered on the picture. */}
-        {[0, lines.riskAppetite, 100].map((tick) => (
-          <text key={`x-${tick}`} x={xFor(tick)} y={PLOT_BOTTOM + 16} textAnchor="middle" fontSize="12" fill="var(--app-text-muted)">
-            {tick}
-          </text>
-        ))}
-        {[0, lines.fundingPressure, 100].map((tick) => (
-          <text key={`y-${tick}`} x={PLOT_X - 7} y={yFor(tick) + 4} textAnchor="end" fontSize="12" fill="var(--app-text-muted)">
-            {tick}
-          </text>
-        ))}
+        <AxisTicks axis="x" values={[0, lines.riskAppetite, 100]} at={xFor} labelAt={PLOT_BOTTOM + 16} fontSize="12" />
+        <AxisTicks axis="y" values={[0, lines.fundingPressure, 100]} at={yFor} labelAt={PLOT_X - 7} labelOffset={4} fontSize="12" />
         <text x={PLOT_X + PLOT_SIZE / 2} y={VIEW_H - 6} textAnchor="middle" fontSize="13" fontWeight="600" fill="var(--app-text-secondary)">
           Risk appetite →
         </text>
@@ -203,33 +207,31 @@ export function AdvicePlane({
 
       {/* The wrapper is what hides it: a table sized to 1px still lays out at its
           content's width and pushed a 390px page to 1,050px. */}
-      <div className="sr-only">
-        <table>
-          <caption>Each text on the chart, oldest first, with its month, the advice it gives, the conditions published that month and both scores</caption>
-          <thead>
-            <tr>
-              <th scope="col">Text</th>
-              <th scope="col">Month</th>
-              <th scope="col">Advice</th>
-              <th scope="col">Conditions</th>
-              <th scope="col">Funding pressure</th>
-              <th scope="col">Risk appetite</th>
-            </tr>
-          </thead>
-          <tbody>
-            {points.map((point) => (
-              <tr key={point.slug}>
-                <th scope="row">{point.title}</th>
-                <td>{point.published}</td>
-                <td>{ADVICE_STANCE_DEFINITIONS[point.stance].label}</td>
-                <td>{point.conditions}</td>
-                <td>{point.fundingPressure}</td>
-                <td>{point.riskAppetite}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <DataTable
+        screenReaderOnly
+        caption="Each text on the chart, oldest first, with its month, the advice it gives, the conditions published that month and both scores"
+      >
+        <DataTableHead>
+          <DataTableColumnHeader>Text</DataTableColumnHeader>
+          <DataTableColumnHeader>Month</DataTableColumnHeader>
+          <DataTableColumnHeader>Advice</DataTableColumnHeader>
+          <DataTableColumnHeader>Conditions</DataTableColumnHeader>
+          <DataTableColumnHeader>Funding pressure</DataTableColumnHeader>
+          <DataTableColumnHeader>Risk appetite</DataTableColumnHeader>
+        </DataTableHead>
+        <DataTableBody>
+          {points.map((point) => (
+            <DataTableRow key={point.slug}>
+              <DataTableRowHeader>{point.title}</DataTableRowHeader>
+              <DataTableCell>{point.published}</DataTableCell>
+              <DataTableCell>{ADVICE_STANCE_DEFINITIONS[point.stance].label}</DataTableCell>
+              <DataTableCell>{point.conditions}</DataTableCell>
+              <DataTableCell>{point.fundingPressure}</DataTableCell>
+              <DataTableCell>{point.riskAppetite}</DataTableCell>
+            </DataTableRow>
+          ))}
+        </DataTableBody>
+      </DataTable>
 
       <figcaption className="max-w-prose text-fluid-nano text-slate-400">
         {`Each mark is one text, plotted at the scores for the month it came out. Marks at the same reading are stacked upward so each one shows.`}

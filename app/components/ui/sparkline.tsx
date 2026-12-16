@@ -1,4 +1,6 @@
 import { scaleLinear } from "d3-scale";
+import { ChartFrame } from "../charts/chartFrame";
+import { linePath } from "../charts/linePath";
 
 /**
  * Word-sized inline trend graphic.
@@ -72,13 +74,10 @@ export function buildSparklinePath(
     .domain([min, max])
     .range([height - padY, padY]);
 
-  return values
-    .map((value, i) => {
-      const x = xScale(i);
-      const y = yScale(value);
-      return `${i === 0 ? "M" : "L"}${x.toFixed(2)},${y.toFixed(2)}`;
-    })
-    .join(" ");
+  return linePath(
+    values.map((value, i) => [xScale(i), yScale(value)] as const),
+    { pair: "," },
+  );
 }
 
 /** Observed range, padded so the extremes don't sit on the stroke edge. */
@@ -188,14 +187,13 @@ export function Sparkline({
   const active = activeIndex !== null && activeIndex >= 0 && activeIndex < points.length ? points[activeIndex] : null;
 
   return (
-    <svg
+    <ChartFrame
       viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
       // em sizing keeps it word-sized against whatever type it sits in, and the
       // aspect matches the viewBox (5:1) so the stroke never distorts.
       style={{ width: `${widthEm}em`, height: `${widthEm / 5}em` }}
       className={`inline-block shrink-0 align-[-0.15em] overflow-visible ${className ?? ""}`}
-      aria-label={decorative ? undefined : accessibleLabel}
-      aria-hidden={decorative ? true : undefined}
+      label={decorative ? undefined : accessibleLabel}
     >
       {groundLabels.length > 0
         ? points.map((point, i) =>
@@ -275,6 +273,6 @@ export function Sparkline({
       {active && activeIndex !== points.length - 1 ? (
         <circle cx={xAt(activeIndex ?? 0)} cy={toY(active.value)} r="2" fill="var(--app-text)" />
       ) : null}
-    </svg>
+    </ChartFrame>
   );
 }

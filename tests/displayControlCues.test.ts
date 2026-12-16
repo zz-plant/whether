@@ -16,7 +16,9 @@
  *      `rounded-sm` frame): the filters on /decisions wore the verdict stamps' colours and frame.
  *
  * "Inside a control" is lexical: an element nested in a link, button, label, summary or a picker
- * part in the same file. TypeScript 7 ships no JS API, so the JSX is walked by a tokenizer that
+ * part in the same file. A `<Fold>` (app/components/ui/fold.tsx) renders its `summary` and
+ * `summaryClassName` as the summary, so its own attributes are a control's; its children are the
+ * fold's body, not the summary, and are judged as if under a plain `<details>`. TypeScript 7 ships no JS API, so the JSX is walked by a tokenizer that
  * skips comments, generics and void elements; `parses every component` keeps it honest by
  * requiring each file's tags to balance.
  *
@@ -55,6 +57,8 @@ const CONTROL_TAG =
   /^(a|Link|button|summary|label|select|textarea|input|option|UrlDetails|(?:[A-Z]\w*)?(Button|Link|Trigger|Toggle|Input|Select|Field)|[A-Z]\w*\.(Trigger|Item|Input|Close|Tab|Radio|Action|Thumb|Option|Indicator|ItemIndicator))$/;
 const CONTROL_ATTR =
   /\b(role=["'](button|tab|link|radio|switch|menuitem|menuitemradio|option|slider|checkbox)["']|onClick=|href=|htmlFor=|aria-disabled=)/;
+/* The summary is the control; the body it folds is not. */
+const FOLD_TAG = /^Fold$/;
 const VOID = new Set(["br", "hr", "img", "input", "meta", "link", "source", "wbr", "col"]);
 
 /* State variants are the control speaking (`hover:text-sky-200` on a link); strip them before
@@ -89,7 +93,8 @@ const scanSource = (raw: string, file: string) => {
       continue;
     }
     if (!tag) continue;
-    const isControl = CONTROL_TAG.test(tag) || CONTROL_ATTR.test(attrs);
+    const isFold = FOLD_TAG.test(tag);
+    const isControl = isFold || CONTROL_TAG.test(tag) || CONTROL_ATTR.test(attrs);
     const insideControl = stack.some(Boolean);
     const line = lineOf(match.index ?? 0);
     if (isControl) {
@@ -108,7 +113,7 @@ const scanSource = (raw: string, file: string) => {
       const control = attrs.match(CONTROL_CLASS);
       if (control) findings.push({ file, line, tag, cue: `control class on a display: ${control[0]}` });
     }
-    if (!selfClosing && !VOID.has(tag)) stack.push(isControl || insideControl);
+    if (!selfClosing && !VOID.has(tag)) stack.push((isControl && !isFold) || insideControl);
   }
   return { file, findings, balanced: stack.length === 0 };
 };

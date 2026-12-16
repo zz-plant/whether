@@ -140,7 +140,11 @@ section that matches the change, not the file.
 - A link that goes somewhere is a link (`ActionLink`, or `Link` with the register's class), not a button that calls `router.push`: it opens in a new tab and says where it goes. The time machine's "Back to this week" and month steps were buttons until 2026-11-06.
 - Copy buttons are `ClipboardActionRow`, at `text-fluid-sm` like `ActionLink`, and say "Copied" when done ("Copied!" and "Link copied!" went 2026-11-06).
 - Every × that closes a dialog, sheet, popover, toast or notice takes `CLOSE_CONTROL_CLASS` (`app/components/ui/closeControl.ts`) and `<CloseIcon />` at its default size; the call site adds only its position. Ten were hand-written on three radii until 2026-11-06.
-- Pick-one choices are `SegmentedControl` (`app/components/ui/segmentedControl.tsx`): `segmented` for a short strip, `choices` for a longer list. The share presets, the share format and the time machine's years were hand-drawn sky-tinted buttons until 2026-11-06, and the presets and years had no pressed state. A choice that navigates on every arrow key (a month grid in a dialog) stays a set of buttons.
+- Pick-one choices are `SegmentedControl` (`app/components/ui/segmentedControl.tsx`): `segmented` for a short strip, `choices` for a longer list. The share presets, the share format and the time machine's years were hand-drawn sky-tinted buttons until 2026-11-06, and the presets and years had no pressed state. A choice that navigates on every arrow key (a month grid in a dialog) stays a set of buttons. A segmented control with its visible name before it is `LabeledSegmentedControl`; a choice that may be left empty passes `onClear` (a press on the chosen option clears it), not `aria-pressed` toggles.
+- A row of links that switches between pages, sections or views is `TabRow` (`app/components/ui/tabRow.tsx`), the one shown `aria-current="page"`: `underline` for a group's pages (`SectionTabs`), `pill` for a block's views that are still URLs (the phase map's window, the signal filters, the conditions chart's area and reading, /trust's distances, the brief's view choices). Six pill rows drew their own until 2026-12-16; `tests/tabRow.test.tsx` fails on a pill with `aria-current` outside it. A pick-one with no URL of its own is `SegmentedControl`.
+- Months to pick are `MonthGrid` (`app/components/history/monthGrid.tsx`), with the surface's paint (`tint`, `key`, `panel`); four copies were drawn by hand until 2026-12-16.
+- The panel at the right under the header (the share rail, the time machine) is `SlidePanel` (`app/components/ui/slidePanel.tsx`), `corner` or `sheet`; it owns the backdrop, the entrance, the eyebrow title and the close key.
+- A table of data is `DataTable` and its parts (`app/components/ui/dataTable.tsx`): it sets the caption first and screen-reader only, gives every head cell its `scope`, owns the scroll container (`scroll`: `x`, `x-from-md`, `both`), the `stack` layout (a table from `md`, blocks below) and a chart's data table (`screenReaderOnly`, hidden by its wrapper, §XXVIII). Each table's own padding and ink stay at the call site. Sixteen tables hand-built their markup until 2026-12-16, three with the caption after the column group and two without `scope`; `tests/dataTable.test.tsx` fails on a `<table>` drawn outside it. `AreaTable` draws its frame with it.
 
 ## XI. Report Shell Hierarchy
 - Scope: shared report-shell routes such as `/signals`, `/operate`, `/resolve`, and `/trust`.
@@ -218,6 +222,12 @@ Scope: every `<details>`, `Collapsible`, and `Accordion` in `app/`.
   implementations of one affordance.
 - SHOULD: prefer a native `<details>` over a JS collapsible. It works before hydration, costs no
   client bundle, and keeps its content server-rendered.
+- MUST: write that `<details>` as `Fold` (`app/components/ui/fold.tsx`, server-safe), not by hand.
+  It opts into the contract (`chevron`: `weather-auto-chevron` on the details by default, or
+  `data-chevron` on the summary, or neither) and names the repeated summary styles as `tone`
+  (`section`, `inline`, `label`). `UrlDetails` is `Fold` with its state in the URL.
+  `tests/foldComponent.test.tsx` fails on a new hand-written `<details>`; the one left is
+  `CompanyCalibration`, whose summary carries attributes a prop-drawn summary cannot.
 
 ### State
 

@@ -1,4 +1,5 @@
 import { scaleLinear } from "d3-scale";
+import { ChartFrame } from "./charts/chartFrame";
 import { buildSparklinePath, rangeLabel, sparklineDomain } from "./ui/sparkline";
 import { TrendGlyph, describeTrend, trendDirectionFromDelta, trendToneClass } from "./illustrations/TrendGlyph";
 
@@ -97,7 +98,7 @@ export function HistoricalTrendChart({
           </span>
         </span>
       </div>
-      <svg
+      <ChartFrame
         viewBox={`0 0 ${W} ${H}`}
         // The box is w-full but the viewBox is 100x32, so the default
         // xMidYMid meet scaled to the height and drew the line at its intrinsic
@@ -109,7 +110,7 @@ export function HistoricalTrendChart({
         className={`w-full ${typeof changeLine === "number" ? "h-20" : "h-8"} overflow-visible`}
         // The chart is autoscaled, so the range has to be stated or the shape
         // can't be decoded.
-        aria-label={
+        label={
           typeof changeLine === "number"
             ? `${label} over ${moveSpan}, on its 0–100 scale with the change line at ${changeLine}. Latest ${asOf ? `${asOf} ` : ""}read ${currentVal}.`
             : `${label} over ${moveSpan}, ranging ${rangeLabel(domain)}. Latest ${asOf ? `${asOf} ` : ""}read ${currentVal}.`
@@ -145,7 +146,7 @@ export function HistoricalTrendChart({
           strokeLinecap="round"
           vectorEffect="non-scaling-stroke"
         />
-      </svg>
+      </ChartFrame>
       <p className="text-fluid-nano text-slate-400">
         {periodSummary}
         {typeof changeLine === "number" ? ` · change line ${changeLine}, dashed` : ""}

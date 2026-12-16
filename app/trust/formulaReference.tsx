@@ -3,6 +3,7 @@ import { MARGIN_LABEL } from "../../lib/report/reportFormatting";
 import { ReportSection } from "../components/reportSection";
 import { SCORES_QUESTION } from "./trustQuestions";
 import { UrlDetails } from "../components/ui/urlDetails";
+import { Fold } from "../components/ui/fold";
 import { compositeSignalScales, signalPlainEnglish } from "../../lib/report/signalTranslations";
 import {
   BASE_RATE_TIGHTNESS_MULTIPLIER,
@@ -388,10 +389,7 @@ export function FormulaReference({
           status strip a reader comes here to check. The ladders and the plain
           steps above stay open; the arithmetic is one tap away and still
           server-rendered, so a search engine and a find-in-page both reach it. */}
-      <details className="weather-auto-chevron group mb-3">
-        <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 text-sm font-semibold text-sky-200 hover:text-slate-100">
-          Show the exact arithmetic
-        </summary>
+      <Fold tone="section" className="group mb-3" summary="Show the exact arithmetic">
       <div className="mt-4 weather-grid gap-x-10 gap-y-8 [--col-min:22rem] [--grid-max:2]">
         <FormulaCard title="Inputs — all public">
           <ul className="space-y-1.5 text-sm text-slate-200">
@@ -526,7 +524,7 @@ export function FormulaReference({
           </ul>
         </FormulaCard>
       </div>
-      </details>
+      </Fold>
 
       {/* No closing line about the engine (2026-10-27). "Every constant above is read
           from the scoring engine, so a change there changes this page" described how

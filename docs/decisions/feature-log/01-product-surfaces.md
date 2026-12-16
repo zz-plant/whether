@@ -910,9 +910,39 @@ and two of those five asserted success they had not checked:
 
 Both now go through the hook and show a failure state; `tests/clipboardFailureReporting.test.tsx`
 pins the call shape, because the defect is the shape rather than the rendered output. The remaining
-three hand-rollers are deliberate and listed in that test: `CopyMeetingSlideButton` writes rich HTML
-via `ClipboardItem`, which the hook does not cover, and `/share` and `/embed` predate the hook and
-handle their own failure paths.
+three hand-rollers were deliberate at the time: `CopyMeetingSlideButton` wrote rich HTML via
+`ClipboardItem`, which the hook did not cover, and `/share` and `/embed` predated the hook and
+handled their own failure paths.
+
+**No hand-rollers left (2026-12-16).** `useClipboardCopy.ts` now owns the one clipboard write,
+`writeClipboard(payload)`, which the hook's `copyToClipboard(payload, target)` calls: plain text (the
+string every caller already passed), `{ text, html }` (one `ClipboardItem` with both, plain text
+where that is missing or refused), or `{ items, fallbackText? }` (any `ClipboardItem` data, the
+image card's `Promise<Blob>` included). It resolves ok only after a write resolved and never throws;
+`isClipboardAvailable()` is the up-front check. The hook also takes `errorResetDelay` (a failure
+returns to the resting label) and reports `failedTarget` (a list of buttons each showing its own
+failure). `nativeShare.ts` owns the share sheet: `shareNatively(data)` calls `navigator.share`
+before its first await, so it stays inside the tap, and answers `shared`, `cancelled` (a dismissed
+sheet, `AbortError`), `failed` or `unsupported`; `canShareNatively` and `canShareImageFiles` are the
+checks. Moved onto them, with what changed:
+
+- `CopyMeetingSlideButton` — through the hook with `commitment: "copied_meeting"`, so the slide is
+  still reported only after a write resolved. A refused write used to leave the button at rest with
+  nothing said; it now says "Copy failed", as Copy Brief beside it does.
+- `CopyImageCardButton` — the clipboard write and the share sheet through the helpers; the
+  copy → share → download order, the "Image copied / shared / saved" labels and "Image did not
+  render" are unchanged. A dismissed share sheet used to fall through to the download and count as
+  a `copied_brief` commitment; it now returns the button to rest, with no file and no report.
+- `TrackedDecisionsQueue` (the summary copy) and `HearingBubbles` (Copy script) — through the hook
+  with `commitment: null`, as neither copies the week's guidance. The bubbles used to ignore a
+  refused write; the pressed one now says "Copy failed" for 2.5s, like the summary button.
+- `ShareBriefButton` and `SharePortraitCardButton` — their share sheet through `shareNatively`, with
+  the same outcomes as before. `ReportCta` checks `isClipboardAvailable()` instead of reading
+  `navigator.clipboard` itself. `/embed` is gone.
+
+`tests/clipboardFailureReporting.test.tsx` now reads every file in `app/` and `lib/` and fails on a
+`navigator.clipboard`, `ClipboardItem`, `navigator.share` or `navigator.canShare` outside the two
+helpers; `tests/clipboardPayload.test.ts` exercises both helpers against a mocked `navigator`.
 
 ### 1.1.11 The share panel copied a blurb about the product, not the brief (2026-09-07)
 `ShareRail` is the format picker DD-005 names, mounted once from `app/layout.tsx` so a panel opened

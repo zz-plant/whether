@@ -132,6 +132,7 @@ describe("unified sticky masthead and Forecast visual register", () => {
       "components/MobileTabBar.tsx",
       "components/AppSidebar.tsx",
       "components/sectionTabs.tsx",
+      "components/ui/tabRow.tsx",
       "components/PresentModeButton.tsx",
     ]) {
       const source = readAppFile(file);

@@ -1,12 +1,12 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback } from "react";
 import { ClipboardActionRow } from "./clipboardActionRow";
-import { trackActivationEvent } from "../../lib/activationFunnel";
 import { CopyIcon, CheckIcon } from "./uiIcons";
 import { formatMeetingSlideHtml, formatMeetingSlideMarkdown } from "../../lib/export/meetingSlideExport";
 import { briefArtifactToSlidePayload } from "../../lib/report/briefArtifact";
 import { useBriefArtifact } from "./useBriefArtifact";
+import { useClipboardCopy } from "./useClipboardCopy";
 
 interface CopyMeetingSlideButtonProps {
   className?: string;
@@ -25,49 +25,19 @@ export function CopyMeetingSlideButton({
   className = "",
 }: CopyMeetingSlideButtonProps) {
   const artifact = useBriefArtifact();
-  const [didCopy, setDidCopy] = useState(false);
-  const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  /* The rich copy first, then plain text, through the shared hook since
+     2026-12-16: it writes one `ClipboardItem` with the HTML and the markdown and
+     falls back to the markdown alone. "Slide copied" shows, and "copied_meeting"
+     is reported, only after a write resolved (the hook reports a commitment on
+     its success path alone). A refused write used to leave the button at rest
+     with nothing said; it now says "Copy failed", as Copy Brief beside it does. */
+  const { status, copyToClipboard } = useClipboardCopy({ commitment: "copied_meeting", resetDelay: 2500 });
 
   const handleCopy = useCallback(async () => {
     if (!artifact) return;
     const payload = briefArtifactToSlidePayload(artifact, window.location.origin);
-    const markdown = formatMeetingSlideMarkdown(payload);
-    const html = formatMeetingSlideHtml(payload);
-
-    /* The rich copy first, then plain text. "Copied" shows only after a write
-       resolved: the fallback used to be fired without waiting and the button
-       said "Copied the slide" whether or not anything reached the clipboard,
-       the defect `docs/decisions/feature-log/01-product-surfaces.md` 1.1.10 records for the other
-       copy controls. */
-    const writeSlide = async () => {
-      if (typeof navigator === "undefined" || !navigator.clipboard) return false;
-      if (typeof ClipboardItem !== "undefined") {
-        try {
-          await navigator.clipboard.write([
-            new ClipboardItem({
-              "text/plain": new Blob([markdown], { type: "text/plain" }),
-              "text/html": new Blob([html], { type: "text/html" }),
-            }),
-          ]);
-          return true;
-        } catch {
-          // Fall through to plain text.
-        }
-      }
-      try {
-        await navigator.clipboard.writeText(markdown);
-        return true;
-      } catch {
-        return false;
-      }
-    };
-
-    if (!(await writeSlide())) return;
-    trackActivationEvent({ step: "committed", path: window.location.pathname, commitment: "copied_meeting" });
-    if (timeoutRef.current) clearTimeout(timeoutRef.current);
-    setDidCopy(true);
-    timeoutRef.current = setTimeout(() => setDidCopy(false), 2500);
-  }, [artifact]);
+    await copyToClipboard({ text: formatMeetingSlideMarkdown(payload), html: formatMeetingSlideHtml(payload) }, "slide");
+  }, [artifact, copyToClipboard]);
 
   /* The shared row, so this and "Copy Brief" beside it are one control drawn
      twice. It used to carry its own slate-and-shadow class chain, the second
@@ -77,11 +47,16 @@ export function CopyMeetingSlideButton({
       compact
       className={className}
       label="Copy as a slide"
-      state={didCopy ? "copied" : "idle"}
+      state={status}
       onClick={() => void handleCopy()}
       leadingIcon={<CopyIcon className="size-4 text-slate-400" />}
       stateIcons={{ copied: <CheckIcon className="size-4 text-emerald-400" /> }}
-      buttonLabels={{ copied: <span className="text-emerald-300">Slide copied</span> }}
+      buttonLabels={{
+        /* The write resolves in a frame; the label holds still through it, as before. */
+        copying: "Copy as a slide",
+        copied: <span className="text-emerald-300">Slide copied</span>,
+        error: <span className="text-amber-300">Copy failed</span>,
+      }}
       buttonProps={{
         title: "Copy this week's guidance as one slide, formatted for Notion, Keynote or Google Slides",
       }}

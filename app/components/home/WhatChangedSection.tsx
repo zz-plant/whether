@@ -21,6 +21,15 @@ import { DatedText, type KnownDate } from "../ui/datedText";
 import { ChosenAreaScope, MovesChosenArea } from "./homeView";
 import { quietUnlessMoves } from "./chosenAreaInk";
 import { DefinedTerm, type DefinedTermKey } from "../ui/definedTerm";
+import {
+  DataTable,
+  DataTableBody,
+  DataTableCell,
+  DataTableColumnHeader,
+  DataTableHead,
+  DataTableRow,
+  DataTableRowHeader,
+} from "../ui/dataTable";
 
 /* The table inside the scope that carries the open area, where the rows follow one. */
 const TableScope = ({ follows, initial, children }: { follows: boolean; initial: DecisionArea | null; children: ReactNode }) =>
@@ -250,10 +259,13 @@ export function WhatChangedSection({
           leads the row at every width: as a middle column it printed after the
           score's fold on a phone. */}
       <TableScope follows={followsArea} initial={chosenArea ?? null}>
-      <div className="md:overflow-x-auto overscroll-x-contain">
-        <table
-          className="weather-signal-table w-full border-collapse text-left text-sm max-md:block md:min-w-[42rem] md:table-fixed"
+        <DataTable
+          scroll="x-from-md"
+          variant="ledger"
+          stack
+          className="weather-signal-table text-sm md:min-w-[42rem] md:table-fixed"
           data-testid="what-changed-table"
+          caption={`How each signal compares with ${basis.reference}, and where it stands now`}
         >
           {/* The signal column carries the meaning, the scale note and what the
               score means at its level, so it needs room: left to itself the
@@ -267,16 +279,11 @@ export function WhatChangedSection({
                 empty cell beside the scores, which the call already draws. */}
             {hasReadingColumn ? <col className="w-[18rem]" /> : null}
           </colgroup>
-          <caption className="sr-only">
-            {`How each signal compares with ${basis.reference}, and where it stands now`}
-          </caption>
-          <thead className="max-md:hidden">
-            <tr className="border-b-2 border-[color:var(--border-default)] text-xs text-[var(--app-text-muted)]">
-              <th scope="col" className="py-2 pr-3 font-medium">Signal</th>
-              {hasReadingColumn ? <th scope="col" className="py-2 font-medium">Where it stands</th> : null}
-            </tr>
-          </thead>
-          <tbody className="max-md:block">
+          <DataTableHead stack rowClassName="border-b-2 border-[color:var(--border-default)] text-xs text-[var(--app-text-muted)]">
+            <DataTableColumnHeader className="py-2 pr-3 font-medium">Signal</DataTableColumnHeader>
+            {hasReadingColumn ? <DataTableColumnHeader className="py-2 font-medium">Where it stands</DataTableColumnHeader> : null}
+          </DataTableHead>
+          <DataTableBody stack>
             {displayRows.map((row) => {
               const moves = movedBy(row);
               const isScore = row.key === "tightness" || row.key === "riskAppetite";
@@ -307,7 +314,7 @@ export function WhatChangedSection({
                 </p>
               ) : null;
               return (
-              <tr
+              <DataTableRow
                 key={row.key}
                 id={SIGNAL_ROW_IDS[row.key]}
                 className="border-b border-[color:var(--border-faint)] align-top last:border-b-0 max-md:grid max-md:grid-cols-1 max-md:gap-y-3 max-md:py-4"
@@ -315,7 +322,7 @@ export function WhatChangedSection({
                 data-input={compact && !isScore ? "" : undefined}
                 data-moves={followsArea ? moves.join(" ") : undefined}
               >
-                <th scope="row" colSpan={merged && hasReadingColumn ? 2 : undefined} className={`py-2.5 pr-4 align-top font-semibold text-slate-100 max-md:p-0 ${quiet}`.trim()}>
+                <DataTableRowHeader colSpan={merged && hasReadingColumn ? 2 : undefined} className={`py-2.5 pr-4 align-top font-semibold text-slate-100 max-md:p-0 ${quiet}`.trim()}>
                   {/* A reading measure, so a row that spans the table keeps its fold key
                       beside the text it opens instead of at the far edge of the sheet. */}
                   <div className="max-w-[64ch] space-y-1">
@@ -412,8 +419,8 @@ export function WhatChangedSection({
                     /> : null}
                     {merged ? saturationNote : null}
                   </div>
-                </th>
-                <td className={`py-2.5 max-md:p-0 md:min-w-[14rem] ${merged ? "md:hidden" : ""}`.trim()}>
+                </DataTableRowHeader>
+                <DataTableCell className={`py-2.5 max-md:p-0 md:min-w-[14rem] ${merged ? "md:hidden" : ""}`.trim()}>
                   {row.lines && typeof row.value === "number" ? (
                     <div className="space-y-2">
                       {/* The ladder opens what the name beside it opens (2026-11-03): a
@@ -484,13 +491,12 @@ export function WhatChangedSection({
                     </div>
                   )}
                   {!compact ? <MonthEndHistory points={history?.[row.key]} label={row.label} /> : null}
-                </td>
-              </tr>
+                </DataTableCell>
+              </DataTableRow>
               );
             })}
-          </tbody>
-        </table>
-      </div>
+          </DataTableBody>
+        </DataTable>
       </TableScope>
       {compact && hasHistory ? (
         <UrlDetails queryKey="inputs" initialOpen={historyOpen}

@@ -1,6 +1,7 @@
 import { RunwayConditionedNotes } from "../RunwayConditionedNotes";
 import { CommitmentTest, type CommitmentTrackingContext } from "./CommitmentTest";
 import type { RegimeKey } from "../../../lib/regimeEngine";
+import { Fold } from "../ui/fold";
 
 /**
  * What the week's rules mean for the reader's own cash, promoted ahead of the
@@ -19,10 +20,7 @@ export function RunwayFold({
   trackingContext?: CommitmentTrackingContext;
 }) {
   return (
-    <details className="weather-auto-chevron group" data-runway-fold open={!isHistorical || undefined}>
-      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 text-sm font-semibold text-sky-200 hover:text-slate-100">
-        Test a decision against your runway
-      </summary>
+    <Fold className="group" data-runway-fold open={!isHistorical || undefined} tone="section" summary="Test a decision against your runway">
       <div className="mt-4 space-y-4">
         {/* Under a summary that asks the question, the notes open on the answer and drop
             the label that restated it (2026-11-18, ui-ux-standards §XI). */}
@@ -37,6 +35,6 @@ export function RunwayFold({
           />
         )}
       </div>
-    </details>
+    </Fold>
   );
 }

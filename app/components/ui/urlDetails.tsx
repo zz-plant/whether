@@ -5,6 +5,7 @@ import {
   buildDisclosureHref,
   resolveDisclosureInitialOpen,
 } from "./disclosureUrlState";
+import { Fold } from "./fold";
 
 /**
  * A native `<details>` whose open state lives in the URL.
@@ -25,6 +26,10 @@ import {
  *   React state afterwards. The element owns its own open/closed state; React
  *   re-asserting it on every toggle would mean fighting the browser for control
  *   of a control that already works.
+ *
+ * It renders through `Fold` with `chevron="none"`: the caller's `className`
+ * already names the contract it uses (most pass `weather-auto-chevron`), so the
+ * markup is exactly what it passes.
  *
  * The read direction (a link with the query key renders the panel open) is
  * server-side and covered by tests. The write direction needs a live browser and
@@ -97,9 +102,16 @@ export function UrlDetails({
   }, [queryKey, queryValue]);
 
   return (
-    <details ref={detailsRef} id={id} className={className} open={initialOpen}>
-      <summary className={summaryClassName}>{summary}</summary>
+    <Fold
+      ref={detailsRef}
+      id={id}
+      className={className}
+      open={initialOpen}
+      chevron="none"
+      summary={summary}
+      summaryClassName={summaryClassName}
+    >
       {children}
-    </details>
+    </Fold>
   );
 }

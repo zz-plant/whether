@@ -94,6 +94,13 @@ type SegmentedControlProps<Key extends string> = {
    * on a navigation.
    */
   busy?: boolean;
+  /**
+   * The group may be left with nothing chosen: pressing the chosen option again (a click, or
+   * Space on it) clears it, and the legend says so. For a choice that is optional, like the
+   * runway band an investor update may carry. Arrows still move and select as in any radio
+   * group, so only a press on the option already chosen clears.
+   */
+  onClear?: () => void;
   className?: string;
 };
 
@@ -135,6 +142,7 @@ export function SegmentedControl<Key extends string>({
   ordinal = false,
   stackSublabel = false,
   busy = false,
+  onClear,
   className,
 }: SegmentedControlProps<Key>) {
   /* One name per rendered group. The home brief mounts three of these, and a
@@ -148,7 +156,10 @@ export function SegmentedControl<Key extends string>({
       data-ordinal={ordinal ? "" : undefined}
       aria-busy={busy || undefined}
     >
-      <legend className="sr-only">{ariaLabel}</legend>
+      <legend className="sr-only">
+        {ariaLabel}
+        {onClear ? <span>. Press the chosen option again to clear it.</span> : null}
+      </legend>
       {options.map((option) => (
         <label
           key={option.key}
@@ -161,6 +172,10 @@ export function SegmentedControl<Key extends string>({
             value={option.key}
             checked={option.key === value}
             onChange={() => onSelect(option.key)}
+            /* A press on a radio that is already checked fires click and no change. An arrow
+               key checks the next radio before its click, so `value` still names the old one
+               and nothing clears. */
+            onClick={onClear && option.key === value ? onClear : undefined}
             onFocus={onPrefetch ? () => onPrefetch(option.key) : undefined}
             /* The input is stretched over the whole option, so hover and focus
                both land on it and the prefetch hooks stay on the interactive
@@ -198,5 +213,35 @@ export function SegmentedControl<Key extends string>({
         </label>
       ))}
     </fieldset>
+  );
+}
+
+/**
+ * A segmented control with its visible name before it, on one wrapping row. The stage and
+ * runway selectors, the share page's runway band and the image pickers each wrote this row
+ * by hand: an eyebrow with a gap, then the control. The legend still names the group for a
+ * screen reader (`ariaLabel`), so the visible name may be shorter ("Stage" over "Company
+ * stage"). Anything after the control (a note under it) is `children`, on the same row
+ * container so it can take the full width.
+ */
+export function LabeledSegmentedControl<Key extends string>({
+  label,
+  labelClassName,
+  rowClassName,
+  children,
+  ...control
+}: SegmentedControlProps<Key> & {
+  label: ReactNode;
+  labelClassName?: string;
+  /** Classes for the row; `className` goes to the control, as on `SegmentedControl`. */
+  rowClassName?: string;
+  children?: ReactNode;
+}) {
+  return (
+    <div className={cn("flex flex-wrap items-center gap-1.5", rowClassName)}>
+      <span className={cn("type-eyebrow mr-1", labelClassName)}>{label}</span>
+      <SegmentedControl {...control} />
+      {children}
+    </div>
   );
 }

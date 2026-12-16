@@ -8,6 +8,7 @@ import { getPublishedBriefs } from "../../lib/report/publishedBriefs";
 import { getTimeMachineRegimeSeries } from "../../lib/timeMachine/timeMachineCache";
 import { RecordBandReadout } from "./recordBandReadout";
 import { categorySentence } from "../../lib/seo";
+import { Fold } from "./ui/fold";
 
 const CONDITIONS: readonly RegimeKey[] = ["EXPANSION", "DEFENSIVE", "VOLATILE", "SCARCITY"];
 
@@ -80,26 +81,36 @@ export function RecordBand() {
           see the coloured history waiting behind one click. */}
       {/* Open in the server's HTML (2026-11-26): the band is drawn on History only, where it is
           the lead figure, and opening it from script after the first paint shifted the page. */}
-      <details className="record-band-details weather-auto-chevron" data-record-band-disclosure open>
-        <summary className="record-band-summary">
-          <span className="record-band-what" data-category-line>
-            {categorySentence}
-          </span>
-          <span className="record-band-summary-meta">
-            The record since {firstYear}
-            <span className="record-band-summary-cue"> &middot; Open to explore it</span>
-          </span>
-          <span className="record-band-horizon" aria-hidden="true" data-record-band-horizon>
-            {model.runs.map((run) => (
-              <span
-                key={run.start}
-                className="record-band-horizon-segment"
-                data-regime={run.regime}
-                style={{ flexGrow: run.length }}
-              />
-            ))}
-          </span>
-        </summary>
+      <Fold
+        /* The class keeps its hand-written order, contract last (tests/recordBand.test.ts
+           pins the tag), so it names `weather-auto-chevron` itself. */
+        className="record-band-details weather-auto-chevron"
+        chevron="none"
+        data-record-band-disclosure
+        open
+        summaryClassName="record-band-summary"
+        summary={
+          <>
+            <span className="record-band-what" data-category-line>
+              {categorySentence}
+            </span>
+            <span className="record-band-summary-meta">
+              The record since {firstYear}
+              <span className="record-band-summary-cue"> &middot; Open to explore it</span>
+            </span>
+            <span className="record-band-horizon" aria-hidden="true" data-record-band-horizon>
+              {model.runs.map((run) => (
+                <span
+                  key={run.start}
+                  className="record-band-horizon-segment"
+                  data-regime={run.regime}
+                  style={{ flexGrow: run.length }}
+                />
+              ))}
+            </span>
+          </>
+        }
+      >
         <p className="sr-only">
           Conditions by month, {firstLabel} to {lastLabel}: they changed {model.changes} {model.changes === 1 ? "time" : "times"}.
           {published ? ` ${published}.` : null}
@@ -273,7 +284,7 @@ export function RecordBand() {
         </p>
       </div>
       <RecordBandReadout />
-      </details>
+      </Fold>
     </aside>
   );
 }
