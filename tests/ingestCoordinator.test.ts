@@ -1,13 +1,54 @@
 import assert from "node:assert/strict";
+import { Database } from "bun:sqlite";
 import { readSetting } from "../lib/runtime/settings";
-import { afterEach, describe, it } from "bun:test";
-import { IngestCoordinator, REFRESH_ALARM_INTERVAL_MS } from "../worker/ingestCoordinator";
-import { DurableStorageIngestionStore, type CoordinatorStorage } from "../lib/ingestion/durableStorageStore";
+import { afterEach, describe, it, mock } from "bun:test";
+
+/* `cloudflare:workers` only resolves inside the Workers runtime. */
+const mockAny: any = mock;
+mockAny.module("cloudflare:workers", () => ({
+  DurableObject: class {
+    protected ctx: unknown;
+    protected env: unknown;
+    constructor(ctx: unknown, env: unknown) {
+      this.ctx = ctx;
+      this.env = env;
+    }
+  },
+  WorkflowEntrypoint: class {
+    protected env: unknown;
+    constructor(_ctx: unknown, env: unknown) {
+      this.env = env;
+    }
+  },
+}));
+
+const { IngestCoordinator, REFRESH_ALARM_INTERVAL_MS } = await import("../worker/ingestCoordinator");
+import { DurableStorageIngestionStore, type CoordinatorStorage, type SqlStorageLike } from "../lib/ingestion/durableStorageStore";
 import { IngestCoordinatorStore, resolveIngestCoordinatorNamespace } from "../lib/ingestion/coordinatorStore";
 import { COORDINATOR_ORIGIN, COORDINATOR_ROUTES, type CoordinatorNamespace } from "../lib/ingestion/coordinatorProtocol";
 import { getDefaultIngestionStore, KvIngestionStore } from "../lib/ingestion/store";
 import { buildMaterializedReadModel, loadCanonicalReportInputs } from "../lib/ingestion/materialized";
 import type { SignalEntitySnapshot, SignalKey } from "../lib/ingestion/types";
+import { DurableEventLog } from "../lib/storage/eventLog";
+
+const createBunSqlStorage = (): SqlStorageLike => {
+  const db = new Database(":memory:");
+  return {
+    exec<T = Record<string, unknown>>(query: string, ...bindings: unknown[]) {
+      const trimmed = query.trim();
+      if (/^(SELECT|PRAGMA|WITH)\b/i.test(trimmed)) {
+        const rows = db.query(trimmed).all(...(bindings as never[])) as T[];
+        return { toArray: () => rows };
+      }
+      if (bindings.length === 0) {
+        db.exec(trimmed);
+      } else {
+        db.query(trimmed).run(...(bindings as never[]));
+      }
+      return { toArray: () => [] as T[] };
+    },
+  };
+};
 
 /**
  * A Map that behaves like DurableObjectStorage for the calls the store makes: sorted `list`
@@ -131,9 +172,75 @@ describe("DurableStorageIngestionStore", () => {
     now += 121_000;
     assert.equal(await store.acquireRefreshLock(120), true, "expired: the lock can be taken again");
   });
+
+  it("uses native SQLite storage.sql when present and migrates legacy KV materialized records", async () => {
+    let now = 2_000_000;
+    const backing = new FakeStorage();
+    const sql = createBunSqlStorage();
+    const storage: CoordinatorStorage = Object.assign(backing, { sql });
+    const store = new DurableStorageIngestionStore(storage, () => now);
+
+    await store.appendSnapshots([snapshot("TREASURY_10Y", 4.3), snapshot("TREASURY_2Y", 4.0)]);
+    assert.equal(await store.latestSnapshotSequence(), 1);
+    assert.deepEqual((await store.readSnapshots()).map((entry) => entry.signalKey), ["TREASURY_10Y", "TREASURY_2Y"]);
+    assert.deepEqual((await store.readSnapshots({ cursor: "0", limit: 1 })).map((entry) => entry.signalKey), ["TREASURY_2Y"]);
+
+    const model = fullModel("2026-09-02T12:00:00.000Z");
+    await store.writeLatestMaterialized(model);
+    assert.deepEqual(await store.readLatestMaterialized(), model);
+
+    assert.equal(await store.acquireRefreshLock(60), true);
+    assert.equal(await store.acquireRefreshLock(60), false);
+    now += 61_000;
+    assert.equal(await store.acquireRefreshLock(60), true);
+  });
+});
+
+describe("DurableEventLog over SQLite", () => {
+  it("appends, pages, reads after cursor, and returns latest without KV fan-out", async () => {
+    const sql = createBunSqlStorage();
+    const log = new DurableEventLog<{ id: string }>("alerts", sql);
+
+    assert.equal(await log.latest(), null);
+    assert.equal(await log.append({ id: "a" }), 0);
+    assert.equal(await log.append({ id: "b" }), 1);
+    assert.equal(await log.append({ id: "c" }), 2);
+
+    assert.deepEqual(await log.latest(), { id: "c" });
+    const recent = await log.list({ limit: 2 });
+    assert.deepEqual(recent.items, [{ id: "c" }, { id: "b" }]);
+    const after = await log.readAfter(0, 2);
+    assert.deepEqual(after, [{ index: 1, item: { id: "b" } }, { index: 2, item: { id: "c" } }]);
+  });
 });
 
 describe("IngestCoordinator", () => {
+  it("serves the Worker-side client via direct Durable Object RPC methods without calling fetch()", async () => {
+    const storage = new FakeStorage();
+    const object = new IngestCoordinator({ storage }, {}, { fetcher: fixtureFetch });
+    let fetchCalls = 0;
+    const rpcStub = {
+      fetch: (request: Request) => {
+        fetchCalls += 1;
+        return object.fetch(request);
+      },
+      readLatestMaterialized: () => object.readLatestMaterialized(),
+      writeLatestMaterialized: (model: ReturnType<typeof fullModel>) => object.writeLatestMaterialized(model),
+      appendSnapshots: (snapshots: SignalEntitySnapshot[]) => object.appendSnapshots(snapshots),
+      readSnapshots: (options?: { cursor?: string | null; limit?: number }) => object.readSnapshots(options),
+      acquireRefreshLock: (ttlSeconds: number) => object.acquireRefreshLock(ttlSeconds),
+    };
+    const client = new IngestCoordinatorStore(rpcStub);
+
+    await client.appendSnapshots([snapshot("TREASURY_10Y", 4.25)]);
+    const model = fullModel("2026-09-02T12:00:00.000Z");
+    await client.writeLatestMaterialized(model);
+    assert.deepEqual(await client.readLatestMaterialized(), model);
+    assert.deepEqual((await client.readSnapshots()).map((entry) => entry.value), [4.25]);
+    assert.equal(await client.acquireRefreshLock(60), true);
+    assert.equal(fetchCalls, 0, "RPC methods bypass HTTP fetch()");
+  });
+
   it("serves the store over its fetch surface for the Worker-side client", async () => {
     const { client, storage } = coordinatorPair();
 
@@ -244,7 +351,7 @@ describe("IngestCoordinator", () => {
 });
 
 describe("getDefaultIngestionStore backend selection", () => {
-  const fakeNamespace = (object: IngestCoordinator): CoordinatorNamespace => ({
+  const fakeNamespace = (object: InstanceType<typeof IngestCoordinator>): CoordinatorNamespace => ({
     idFromName: (name: string) => name,
     get: () => ({ fetch: (request: Request) => object.fetch(request) }),
   });

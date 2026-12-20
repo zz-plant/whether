@@ -1,4 +1,5 @@
 import { parseStoredJson, readKvValues, type KvNamespace } from "../runtime/kv";
+import type { SqlStorageLike } from "../ingestion/durableStorageStore";
 
 type Cursor = string | null;
 
@@ -25,7 +26,7 @@ const DEFAULT_LIST_LIMIT = 64;
 const MAX_SCAN_ENTRIES = 1000;
 
 /**
- * What the log accepts back from KV. The log wrote every entry itself, so the default trusts
+ * What the log accepts back from storage. The log wrote every entry itself, so the default trusts
  * the stored shape; a repository with a validator passes it here so reads narrow at runtime
  * instead of asserting, and a record an older deploy wrote in another shape is skipped.
  */
@@ -33,19 +34,40 @@ type StoredEntryGuard<T> = (value: unknown) => value is T;
 
 const trustStoredEntry = <T>(value: unknown): value is T => value !== undefined;
 
+const isSqlStorage = (value: KvNamespaceLike | SqlStorageLike | null): value is SqlStorageLike =>
+  value !== null && typeof Reflect.get(value, "exec") === "function";
+
 export class DurableEventLog<T> {
   private readonly prefix: string;
   private readonly indexKey: string;
   private readonly inMemoryEntries: Array<{ index: number; item: T }> = [];
+  private readonly kv: KvNamespaceLike | null;
+  private readonly sql: SqlStorageLike | null;
+  private sqlInitialized = false;
   private persistQueue: Promise<void> = Promise.resolve();
 
   constructor(
     private readonly topic: string,
-    private readonly kv: KvNamespaceLike | null,
+    backend: KvNamespaceLike | SqlStorageLike | null,
     private readonly isEntry: StoredEntryGuard<T> = trustStoredEntry,
   ) {
+    this.kv = isSqlStorage(backend) ? null : backend;
+    this.sql = isSqlStorage(backend) ? backend : null;
     this.prefix = `${topic}:`;
     this.indexKey = `meta:${topic}:index`;
+  }
+
+  private ensureSqlSchema(sql: SqlStorageLike) {
+    if (this.sqlInitialized) return;
+    sql.exec(`
+      CREATE TABLE IF NOT EXISTS durable_event_log (
+        topic TEXT NOT NULL,
+        seq INTEGER NOT NULL,
+        payload TEXT NOT NULL,
+        PRIMARY KEY (topic, seq)
+      );
+    `);
+    this.sqlInitialized = true;
   }
 
   private toKey(index: number): string {
@@ -61,6 +83,22 @@ export class DurableEventLog<T> {
   async append(item: T): Promise<number> {
     const cloned = clone(item);
     let assignedIndex = this.inMemoryEntries.length;
+
+    if (this.sql) {
+      this.ensureSqlSchema(this.sql);
+      const rows = this.sql
+        .exec<{ max_seq: number | null }>("SELECT MAX(seq) AS max_seq FROM durable_event_log WHERE topic = ?", this.topic)
+        .toArray();
+      const current = rows[0]?.max_seq;
+      const nextIndex = typeof current === "number" && Number.isFinite(current) ? current + 1 : 0;
+      this.sql.exec(
+        "INSERT INTO durable_event_log (topic, seq, payload) VALUES (?, ?, ?)",
+        this.topic,
+        nextIndex,
+        JSON.stringify(cloned),
+      );
+      return nextIndex;
+    }
 
     if (!this.kv) {
       if (this.inMemoryEntries.length > 0) {
@@ -95,6 +133,42 @@ export class DurableEventLog<T> {
     const cursor = options?.cursor ?? null;
     const limit = options?.limit ?? DEFAULT_LIST_LIMIT;
     const threshold = parseCursor(cursor);
+
+    if (this.sql) {
+      this.ensureSqlSchema(this.sql);
+      const rows = cursor
+        ? this.sql
+            .exec<{ seq: number; payload: string }>(
+              "SELECT seq, payload FROM durable_event_log WHERE topic = ? AND seq > ? ORDER BY seq ASC LIMIT ?",
+              this.topic,
+              threshold,
+              MAX_SCAN_ENTRIES,
+            )
+            .toArray()
+        : this.sql
+            .exec<{ seq: number; payload: string }>(
+              "SELECT seq, payload FROM (SELECT seq, payload FROM durable_event_log WHERE topic = ? AND seq > ? ORDER BY seq DESC LIMIT ?) ORDER BY seq ASC",
+              this.topic,
+              threshold,
+              MAX_SCAN_ENTRIES,
+            )
+            .toArray();
+      const collected: Array<{ index: number; item: T }> = [];
+      for (const row of rows) {
+        try {
+          const parsed: unknown = JSON.parse(row.payload);
+          if (!this.isEntry(parsed)) continue;
+          if (options?.filter && !options.filter(parsed)) continue;
+          collected.push({ index: row.seq, item: parsed });
+        } catch {
+          /* Skip invalid JSON */
+        }
+      }
+      const limited = cursor ? collected.slice(0, limit) : collected.slice(-limit);
+      const items = limited.map((entry) => clone(entry.item)).reverse();
+      const nextCursor = limited.length > 0 ? `${limited[limited.length - 1].index}` : cursor;
+      return { items, nextCursor };
+    }
 
     if (!this.kv) {
       const matching = this.inMemoryEntries.filter(
@@ -173,6 +247,27 @@ export class DurableEventLog<T> {
     options?: { cached?: boolean },
   ): Promise<Array<{ index: number; item: T }>> {
     await this.persistQueue;
+    if (this.sql) {
+      this.ensureSqlSchema(this.sql);
+      const rows = this.sql
+        .exec<{ seq: number; payload: string }>(
+          "SELECT seq, payload FROM durable_event_log WHERE topic = ? AND seq > ? ORDER BY seq ASC LIMIT ?",
+          this.topic,
+          afterIndex,
+          max,
+        )
+        .toArray();
+      const collected: Array<{ index: number; item: T }> = [];
+      for (const row of rows) {
+        try {
+          const parsed: unknown = JSON.parse(row.payload);
+          if (this.isEntry(parsed)) collected.push({ index: row.seq, item: parsed });
+        } catch {
+          /* Skip invalid JSON */
+        }
+      }
+      return collected;
+    }
     if (!this.kv) {
       return this.inMemoryEntries
         .filter((entry) => entry.index > afterIndex)
@@ -219,6 +314,19 @@ export class DurableEventLog<T> {
 
   async latest(): Promise<T | null> {
     await this.persistQueue;
+    if (this.sql) {
+      this.ensureSqlSchema(this.sql);
+      const rows = this.sql
+        .exec<{ payload: string }>(
+          "SELECT payload FROM durable_event_log WHERE topic = ? ORDER BY seq DESC LIMIT 1",
+          this.topic,
+        )
+        .toArray();
+      const raw = rows[0]?.payload;
+      if (!raw) return null;
+      const entry = parseStoredJson(raw, (value) => (this.isEntry(value) ? value : null));
+      return entry ? clone(entry) : null;
+    }
     if (!this.kv) {
       const last = this.inMemoryEntries[this.inMemoryEntries.length - 1];
       return last ? clone(last.item) : null;

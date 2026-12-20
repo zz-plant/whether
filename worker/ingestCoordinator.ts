@@ -1,17 +1,12 @@
 /**
- * IngestCoordinator — the Durable Object that owns the materialized signal model for one
- * deployment: its snapshots, its refresh lock, and its refresh schedule.
+ * IngestCoordinator — the SQLite-backed Durable Object that owns the materialized signal
+ * model for one deployment: its snapshots, its refresh lock, and its refresh schedule.
  *
- * Production since 2026-10-09 (docs/agents/data-and-platform.md, "Ingest coordinator"):
- * declared in every environment, switched on where WHETHER_INGEST_COORDINATOR=1. Five
- * stable weeks on the preview lane preceded the promotion. Everything
- * the object does goes through `DurableStorageIngestionStore`, so the store's tests are the
- * object's tests; this class is the fetch router plus the alarm.
- *
- * Written as a classic fetch-handler class rather than `extends DurableObject` from
- * `cloudflare:workers`, so the file has no Workers-only import and a bun test can build one
- * with a Map-backed storage.
+ * Extends `DurableObject` from `cloudflare:workers` so Worker callers invoke typed RPC
+ * methods directly without HTTP/JSON serialization overhead, while retaining `fetch()` as
+ * a compatibility route surface for diagnostics and plain HTTP stubs.
  */
+import { DurableObject } from "cloudflare:workers";
 import { COORDINATOR_ROUTES, type CoordinatorStatus, type RefreshResponse } from "../lib/ingestion/coordinatorProtocol";
 import { DurableStorageIngestionStore, type CoordinatorStorage } from "../lib/ingestion/durableStorageStore";
 import { ingestCanonicalSignals, resolveSignalFamiliesToRefresh } from "../lib/ingestion/materialized";
@@ -54,93 +49,129 @@ type CoordinatorOptions = {
   now?: () => number;
 };
 
-export class IngestCoordinator {
+export class IngestCoordinator extends DurableObject {
   private readonly store: DurableStorageIngestionStore;
   private readonly fetcher: typeof fetch;
-  private readonly env: object | null;
+  private readonly coordinatorState: CoordinatorState;
+  private readonly coordinatorEnv: object | null;
 
   constructor(
-    private readonly state: CoordinatorState,
+    state: CoordinatorState,
     env?: unknown,
     options: CoordinatorOptions = {},
   ) {
-    this.env = typeof env === "object" && env !== null ? env : null;
+    super(state, env);
+    this.coordinatorState = state;
+    this.coordinatorEnv = typeof env === "object" && env !== null ? env : null;
     this.fetcher = options.fetcher ?? fetch;
     this.store = new DurableStorageIngestionStore(state.storage, options.now);
   }
 
   private withEnv<T>(fn: () => T): T {
-    return this.env ? runWithRequestContext({ env: this.env }, fn) : fn();
+    return this.coordinatorEnv ? runWithRequestContext({ env: this.coordinatorEnv }, fn) : fn();
   }
 
+  /** Typed Durable Object RPC methods. */
+  async readLatestMaterialized(): Promise<MaterializedSignalReadModel | null> {
+    return this.withEnv(() => this.store.readLatestMaterialized());
+  }
+
+  async writeLatestMaterialized(model: MaterializedSignalReadModel): Promise<void> {
+    return this.withEnv(async () => {
+      await this.store.writeLatestMaterialized(model);
+      await this.ensureAlarm();
+    });
+  }
+
+  async appendSnapshots(snapshots: SignalEntitySnapshot[]): Promise<void> {
+    return this.withEnv(() => this.store.appendSnapshots(snapshots));
+  }
+
+  async readSnapshots(options?: { cursor?: string | null; limit?: number }): Promise<SignalEntitySnapshot[]> {
+    return this.withEnv(() => this.store.readSnapshots(options));
+  }
+
+  async acquireRefreshLock(ttlSeconds = 120): Promise<boolean> {
+    return this.withEnv(() => this.store.acquireRefreshLock(ttlSeconds));
+  }
+
+  async refresh(): Promise<RefreshResponse> {
+    return this.withEnv(async () => {
+      const refreshed = await this.refreshDueFamilies();
+      await this.ensureAlarm();
+      return refreshed;
+    });
+  }
+
+  async status(): Promise<CoordinatorStatus> {
+    return this.withEnv(async () => {
+      const nextAlarm = await this.coordinatorState.storage.getAlarm();
+      return {
+        backend: "durable-object",
+        hasModel: (await this.store.readLatestMaterialized()) !== null,
+        latestSnapshotSequence: await this.store.latestSnapshotSequence(),
+        nextAlarmAt: nextAlarm === null ? null : new Date(nextAlarm).toISOString(),
+      };
+    });
+  }
+
+  /** Compatibility HTTP router over the same RPC surface. */
   async fetch(request: Request): Promise<Response> {
     return this.withEnv(async () => {
-    const url = new URL(request.url);
-    const route = `${request.method} ${url.pathname}`;
+      const url = new URL(request.url);
+      const route = `${request.method} ${url.pathname}`;
 
-    try {
-      switch (route) {
-        case `GET ${COORDINATOR_ROUTES.materialized}`:
-          return json({ model: await this.store.readLatestMaterialized() });
+      try {
+        switch (route) {
+          case `GET ${COORDINATOR_ROUTES.materialized}`:
+            return json({ model: await this.readLatestMaterialized() });
 
-        case `PUT ${COORDINATOR_ROUTES.materialized}`: {
-          const body: unknown = await request.json();
-          if (!isRecord(body) || !isMaterializedModel(body.model)) {
-            return json({ error: "expected { model }" }, 400);
+          case `PUT ${COORDINATOR_ROUTES.materialized}`: {
+            const body: unknown = await request.json();
+            if (!isRecord(body) || !isMaterializedModel(body.model)) {
+              return json({ error: "expected { model }" }, 400);
+            }
+            await this.writeLatestMaterialized(body.model);
+            return new Response(null, { status: 204 });
           }
-          await this.store.writeLatestMaterialized(body.model);
-          await this.ensureAlarm();
-          return new Response(null, { status: 204 });
-        }
 
-        case `POST ${COORDINATOR_ROUTES.snapshots}`: {
-          const body: unknown = await request.json();
-          if (!isRecord(body) || !isSnapshotList(body.snapshots)) {
-            return json({ error: "expected { snapshots: [] }" }, 400);
+          case `POST ${COORDINATOR_ROUTES.snapshots}`: {
+            const body: unknown = await request.json();
+            if (!isRecord(body) || !isSnapshotList(body.snapshots)) {
+              return json({ error: "expected { snapshots: [] }" }, 400);
+            }
+            await this.appendSnapshots(body.snapshots);
+            return new Response(null, { status: 204 });
           }
-          await this.store.appendSnapshots(body.snapshots);
-          return new Response(null, { status: 204 });
-        }
 
-        case `GET ${COORDINATOR_ROUTES.snapshots}`: {
-          const limitParam = url.searchParams.get("limit");
-          const limit = limitParam === null ? undefined : Number.parseInt(limitParam, 10);
-          const snapshots = await this.store.readSnapshots({
-            cursor: url.searchParams.get("cursor"),
-            limit: limit !== undefined && Number.isFinite(limit) ? limit : undefined,
-          });
-          return json({ snapshots });
-        }
+          case `GET ${COORDINATOR_ROUTES.snapshots}`: {
+            const limitParam = url.searchParams.get("limit");
+            const limit = limitParam === null ? undefined : Number.parseInt(limitParam, 10);
+            const snapshots = await this.readSnapshots({
+              cursor: url.searchParams.get("cursor"),
+              limit: limit !== undefined && Number.isFinite(limit) ? limit : undefined,
+            });
+            return json({ snapshots });
+          }
 
-        case `POST ${COORDINATOR_ROUTES.refreshLock}`: {
-          const body: unknown = await request.json();
-          const ttlSeconds = isRecord(body) && typeof body.ttlSeconds === "number" ? body.ttlSeconds : 120;
-          return json({ acquired: await this.store.acquireRefreshLock(ttlSeconds) });
-        }
+          case `POST ${COORDINATOR_ROUTES.refreshLock}`: {
+            const body: unknown = await request.json();
+            const ttlSeconds = isRecord(body) && typeof body.ttlSeconds === "number" ? body.ttlSeconds : 120;
+            return json({ acquired: await this.acquireRefreshLock(ttlSeconds) });
+          }
 
-        case `POST ${COORDINATOR_ROUTES.refresh}`: {
-          const refreshed = await this.refreshDueFamilies();
-          await this.ensureAlarm();
-          return json(refreshed);
-        }
+          case `POST ${COORDINATOR_ROUTES.refresh}`:
+            return json(await this.refresh());
 
-        case `GET ${COORDINATOR_ROUTES.status}`: {
-          const nextAlarm = await this.state.storage.getAlarm();
-          const status: CoordinatorStatus = {
-            backend: "durable-object",
-            hasModel: (await this.store.readLatestMaterialized()) !== null,
-            latestSnapshotSequence: await this.store.latestSnapshotSequence(),
-            nextAlarmAt: nextAlarm === null ? null : new Date(nextAlarm).toISOString(),
-          };
-          return json(status);
-        }
+          case `GET ${COORDINATOR_ROUTES.status}`:
+            return json(await this.status());
 
-        default:
-          return json({ error: `no route for ${route}` }, 404);
+          default:
+            return json({ error: `no route for ${route}` }, 404);
+        }
+      } catch (error) {
+        return json({ error: error instanceof Error ? error.message : String(error) }, 500);
       }
-    } catch (error) {
-      return json({ error: error instanceof Error ? error.message : String(error) }, 500);
-    }
     });
   }
 
@@ -150,14 +181,14 @@ export class IngestCoordinator {
       try {
         await this.refreshDueFamilies();
       } finally {
-        await this.state.storage.setAlarm(Date.now() + REFRESH_ALARM_INTERVAL_MS);
+        await this.coordinatorState.storage.setAlarm(Date.now() + REFRESH_ALARM_INTERVAL_MS);
       }
     });
   }
 
   private async ensureAlarm() {
-    if ((await this.state.storage.getAlarm()) === null) {
-      await this.state.storage.setAlarm(Date.now() + REFRESH_ALARM_INTERVAL_MS);
+    if ((await this.coordinatorState.storage.getAlarm()) === null) {
+      await this.coordinatorState.storage.setAlarm(Date.now() + REFRESH_ALARM_INTERVAL_MS);
     }
   }
 

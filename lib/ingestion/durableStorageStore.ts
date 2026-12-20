@@ -1,18 +1,22 @@
 /**
- * An `IngestionStore` over a Durable Object's storage. This is what the `IngestCoordinator`
- * object runs against; nothing here imports Workers types, so a Map-backed fake can stand in
- * for `ctx.storage` under bun tests.
+ * An `IngestionStore` over a Durable Object's storage.
  *
- * Why an object instead of KV: KV is eventually consistent, so `KvIngestionStore`'s refresh
- * lock is documented as best-effort ("two isolates racing the same expired lock can both
- * win"). A Durable Object executes one request at a time against strongly consistent storage,
- * so check-and-set here is exactly that, and an alarm on the object can refresh due families
- * on its own schedule instead of on whichever request happened to notice they were due.
+ * When the Durable Object runs on SQLite-backed storage (`storage.sql`, as declared in
+ * `cloudflare.config.ts`), snapshots, the materialized model, and the refresh lock are
+ * stored in native indexed SQLite tables with atomic transactions and single-query range
+ * scans. On first access, any legacy KV-API materialized model is migrated seamlessly.
+ * When `storage.sql` is absent (e.g., Map-backed test doubles), the KV-style storage
+ * methods are used instead.
  */
 import type { IngestionStore, StoredMaterializedRecord, StoredSnapshotRecord } from "./store";
 import type { MaterializedSignalReadModel, SignalEntitySnapshot } from "./types";
 import { buildLineage } from "../storage/lineage";
 import { isStoredMaterializedRecord, isStoredSnapshotRecord } from "./storedRecords";
+
+/** Minimal structural subset of Cloudflare's Durable Object `SqlStorage`. */
+export interface SqlStorageLike {
+  exec<T = Record<string, unknown>>(query: string, ...bindings: unknown[]): { toArray(): T[] };
+}
 
 /**
  * The subset of DurableObjectStorage this store uses, typed against `unknown` so reads are
@@ -23,6 +27,7 @@ export interface CoordinatorStorage {
   put(key: string, value: unknown): Promise<void>;
   list(options?: { prefix?: string; start?: string; limit?: number }): Promise<Map<string, unknown>>;
   transaction?<T>(closure: (txn: CoordinatorStorage) => Promise<T>): Promise<T>;
+  sql?: SqlStorageLike;
 }
 
 const SNAPSHOT_PREFIX = "snapshot:";
@@ -47,14 +52,64 @@ const readIndex = async (storage: CoordinatorStorage) => {
   return typeof value === "number" && Number.isFinite(value) ? value : -1;
 };
 
+const parseJson = (raw: string): unknown => {
+  try {
+    return JSON.parse(raw);
+  } catch {
+    return null;
+  }
+};
+
 export class DurableStorageIngestionStore implements IngestionStore {
+  private sqlInitialized = false;
+
   constructor(
     private readonly storage: CoordinatorStorage,
     private readonly now: () => number = () => Date.now(),
   ) {}
 
+  private ensureSqlSchema(sql: SqlStorageLike) {
+    if (this.sqlInitialized) return;
+    sql.exec(`
+      CREATE TABLE IF NOT EXISTS ingest_snapshots (
+        sequence INTEGER PRIMARY KEY,
+        signal_key TEXT NOT NULL,
+        payload TEXT NOT NULL
+      );
+      CREATE TABLE IF NOT EXISTS ingest_kv (
+        key TEXT PRIMARY KEY,
+        value TEXT NOT NULL
+      );
+    `);
+    this.sqlInitialized = true;
+  }
+
+  private sqlLatestSequence(sql: SqlStorageLike): number {
+    this.ensureSqlSchema(sql);
+    const rows = sql.exec<{ max_seq: number | null }>("SELECT MAX(sequence) AS max_seq FROM ingest_snapshots").toArray();
+    const maxSeq = rows[0]?.max_seq;
+    return typeof maxSeq === "number" && Number.isFinite(maxSeq) ? maxSeq : -1;
+  }
+
   async appendSnapshots(snapshots: SignalEntitySnapshot[]) {
     if (snapshots.length === 0) {
+      return;
+    }
+
+    const sql = this.storage.sql;
+    if (sql) {
+      this.ensureSqlSchema(sql);
+      let sequence = this.sqlLatestSequence(sql);
+      for (const snapshot of snapshots) {
+        sequence += 1;
+        const record: StoredSnapshotRecord = { ...buildLineage("source-ingested-at"), sequence, snapshot };
+        sql.exec(
+          "INSERT INTO ingest_snapshots (sequence, signal_key, payload) VALUES (?, ?, ?)",
+          sequence,
+          snapshot.signalKey,
+          JSON.stringify(record),
+        );
+      }
       return;
     }
 
@@ -77,13 +132,37 @@ export class DurableStorageIngestionStore implements IngestionStore {
   }
 
   async readSnapshots(options?: { cursor?: string | null; limit?: number }) {
+    const threshold = options?.cursor ? Number.parseInt(options.cursor, 10) : -1;
+    const after = Number.isNaN(threshold) ? -1 : threshold;
+
+    const sql = this.storage.sql;
+    if (sql) {
+      this.ensureSqlSchema(sql);
+      const rows = options?.limit === undefined
+        ? sql
+            .exec<{ payload: string }>(
+              "SELECT payload FROM (SELECT sequence, payload FROM ingest_snapshots WHERE sequence > ? ORDER BY sequence DESC LIMIT ?) ORDER BY sequence ASC",
+              after,
+              DEFAULT_SNAPSHOT_READ_LIMIT,
+            )
+            .toArray()
+        : sql
+            .exec<{ payload: string }>(
+              "SELECT payload FROM ingest_snapshots WHERE sequence > ? ORDER BY sequence ASC LIMIT ?",
+              after,
+              Math.max(0, options.limit),
+            )
+            .toArray();
+      return rows
+        .map((row) => parseJson(row.payload))
+        .filter(isStoredSnapshotRecord)
+        .map((record) => record.snapshot);
+    }
+
     const latest = await readIndex(this.storage);
     if (latest < 0) {
       return [];
     }
-
-    const threshold = options?.cursor ? Number.parseInt(options.cursor, 10) : -1;
-    const after = Number.isNaN(threshold) ? -1 : threshold;
 
     // An explicit limit is a forward page from the cursor; without one, read the newest
     // window so the cost stays flat as the object fills.
@@ -103,12 +182,36 @@ export class DurableStorageIngestionStore implements IngestionStore {
   }
 
   async readLatestMaterialized(): Promise<MaterializedSignalReadModel | null> {
+    const sql = this.storage.sql;
+    if (sql) {
+      this.ensureSqlSchema(sql);
+      const rows = sql.exec<{ value: string }>("SELECT value FROM ingest_kv WHERE key = ?", MATERIALIZED_KEY).toArray();
+      const raw = rows[0]?.value;
+      if (raw !== undefined) {
+        const parsed = parseJson(raw);
+        return isStoredMaterializedRecord(parsed) ? parsed.model : null;
+      }
+      // Seamless one-time read fallback if a pre-SQLite DO key still exists.
+      const legacy = await this.storage.get(MATERIALIZED_KEY);
+      if (isStoredMaterializedRecord(legacy)) {
+        sql.exec("INSERT OR REPLACE INTO ingest_kv (key, value) VALUES (?, ?)", MATERIALIZED_KEY, JSON.stringify(legacy));
+        return legacy.model;
+      }
+      return null;
+    }
+
     const stored = await this.storage.get(MATERIALIZED_KEY);
     return isStoredMaterializedRecord(stored) ? stored.model : null;
   }
 
   async writeLatestMaterialized(model: MaterializedSignalReadModel) {
     const stored: StoredMaterializedRecord = { ...buildLineage("request-received-at"), model };
+    const sql = this.storage.sql;
+    if (sql) {
+      this.ensureSqlSchema(sql);
+      sql.exec("INSERT OR REPLACE INTO ingest_kv (key, value) VALUES (?, ?)", MATERIALIZED_KEY, JSON.stringify(stored));
+      return;
+    }
     await this.storage.put(MATERIALIZED_KEY, stored);
   }
 
@@ -122,6 +225,19 @@ export class DurableStorageIngestionStore implements IngestionStore {
    */
   async acquireRefreshLock(ttlSeconds: number) {
     const now = this.now();
+    const sql = this.storage.sql;
+    if (sql) {
+      this.ensureSqlSchema(sql);
+      const rows = sql.exec<{ value: string }>("SELECT value FROM ingest_kv WHERE key = ?", REFRESH_LOCK_KEY).toArray();
+      const held = rows[0]?.value !== undefined ? parseJson(rows[0].value) : null;
+      if (isRefreshLock(held) && held.expiresAt > now) {
+        return false;
+      }
+      const lock: RefreshLock = { expiresAt: now + Math.max(1, ttlSeconds) * 1000 };
+      sql.exec("INSERT OR REPLACE INTO ingest_kv (key, value) VALUES (?, ?)", REFRESH_LOCK_KEY, JSON.stringify(lock));
+      return true;
+    }
+
     const held = await this.storage.get(REFRESH_LOCK_KEY);
     if (isRefreshLock(held) && held.expiresAt > now) {
       return false;
@@ -132,6 +248,10 @@ export class DurableStorageIngestionStore implements IngestionStore {
   }
 
   async latestSnapshotSequence() {
+    const sql = this.storage.sql;
+    if (sql) {
+      return this.sqlLatestSequence(sql);
+    }
     return readIndex(this.storage);
   }
 }
