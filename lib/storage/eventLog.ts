@@ -166,7 +166,8 @@ export class DurableEventLog<T> {
       }
       const limited = cursor ? collected.slice(0, limit) : collected.slice(-limit);
       const items = limited.map((entry) => clone(entry.item)).reverse();
-      const nextCursor = limited.length > 0 ? `${limited[limited.length - 1].index}` : cursor;
+      const last = limited.at(-1);
+      const nextCursor = last ? `${last.index}` : cursor;
       return { items, nextCursor };
     }
 

@@ -13,7 +13,7 @@ import { evaluatePortfolioHealth } from "../lib/report/portfolioMatrix";
 import { evaluateRegime } from "../lib/regimeEngine";
 import { buildMonthlySummary } from "../lib/summary/monthlySummary";
 import { runAgentTool } from "../lib/agent/tools";
-import { createWhetherClient } from "../packages/sdk/src/index";
+import { createWhetherClient } from "@whether/sdk";
 
 const sampleSlidePayload: MeetingSlidePayload = {
   recordDate: "2026-12-14",
