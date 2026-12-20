@@ -62,6 +62,7 @@ const parseJson = (raw: string): unknown => {
 
 export class DurableStorageIngestionStore implements IngestionStore {
   private sqlInitialized = false;
+  private migratedLegacyMaterialized = false;
 
   constructor(
     private readonly storage: CoordinatorStorage,
@@ -195,6 +196,7 @@ export class DurableStorageIngestionStore implements IngestionStore {
       const legacy = await this.storage.get(MATERIALIZED_KEY);
       if (isStoredMaterializedRecord(legacy)) {
         sql.exec("INSERT OR REPLACE INTO ingest_kv (key, value) VALUES (?, ?)", MATERIALIZED_KEY, JSON.stringify(legacy));
+        this.migratedLegacyMaterialized = true;
         return legacy.model;
       }
       return null;
@@ -217,6 +219,14 @@ export class DurableStorageIngestionStore implements IngestionStore {
 
   backendStatus() {
     return "durable" as const;
+  }
+
+  storageMode(): "sqlite" | "kv" {
+    return this.storage.sql ? "sqlite" : "kv";
+  }
+
+  wasLegacyMaterializedMigrated(): boolean {
+    return this.migratedLegacyMaterialized;
   }
 
   /**

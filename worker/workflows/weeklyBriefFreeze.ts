@@ -70,17 +70,18 @@ export class WeeklyBriefFreezeWorkflow extends WorkflowEntrypoint<WeeklyBriefFre
        * step that reports success for work it did not observe is worse than one
        * that reports nothing, because it is read as evidence.
        */
+      const durationMs = Date.now() - startedAt;
       writeAnalytics(
         "cron-step",
         {
           step: "brief-freeze",
           ok: true,
           detail: result.merged ? "pull request merged" : result.opened ? "pull request opened" : result.reason,
-          durationMs: Date.now() - startedAt,
+          durationMs,
         },
-        { doubles: [1, Date.now() - startedAt] },
+        { doubles: [1, durationMs] },
       );
-      await recordRunOutcome("brief-freeze", []);
+      await recordRunOutcome("brief-freeze", [], { durationMs });
       return result;
     } catch (error) {
       const durationMs = Date.now() - startedAt;
@@ -89,7 +90,7 @@ export class WeeklyBriefFreezeWorkflow extends WorkflowEntrypoint<WeeklyBriefFre
         { step: "brief-freeze", ok: false, error: error instanceof Error ? error.message : "Unknown error", durationMs },
         { doubles: [0, durationMs] },
       );
-      await recordRunOutcome("brief-freeze", [{ step: "brief-freeze" }]);
+      await recordRunOutcome("brief-freeze", [{ step: "brief-freeze" }], { durationMs });
       /* The freeze fails hours after the cron that started it, so the cron's own notice has
          already gone out green; this is the only message that says the week was not frozen. */
       await sendOpsFailureNotice({

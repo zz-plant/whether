@@ -115,7 +115,7 @@ const renderWeek = async (treasury: TreasuryData, readings: MacroSeriesReading[]
   globalThis.fetch = async () => {
     throw new Error("every surface reads the stored operating snapshot; nothing here reads the network");
   };
-  const home = await assembleHomePage({}, { loadHomePageReportData: createHomePageReportDataLoader({ unstableCache: uncached }) });
+  const home = await assembleHomePage({}, { loadHomePageReportData: createHomePageReportDataLoader({ testCache: uncached }) });
   assert.ok(home.reportResult.ok, "the stored snapshot is a live reading");
   const reportData = home.reportResult.data;
   const share = propsHandedTo(await SharePage(), SharePageFormats)[0];

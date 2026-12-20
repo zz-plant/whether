@@ -41,7 +41,7 @@ mockAny.module("../lib/report/homePageAssemblyLoader", () => ({
     const operatorContext = parseOperatorContextFromCookies("");
     const homepage = await assembleHomePage(
       { searchParams, operatorContext },
-      { loadHomePageReportData: createHomePageReportDataLoader({ unstableCache: uncached }) },
+      { loadHomePageReportData: createHomePageReportDataLoader({ testCache: uncached }) },
     );
     return { homepage, reportData: homepage.reportResult.ok ? homepage.reportResult.data : homepage.reportResult.fallback, operatorContext };
   },

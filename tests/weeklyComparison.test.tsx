@@ -423,7 +423,7 @@ describe("the assembled homepage on Oct 5, 2026", () => {
     );
     globalThis.fetch = noFetch;
 
-    const home = await assembleHomePage({}, { loadHomePageReportData: createHomePageReportDataLoader({ unstableCache: uncached }) });
+    const home = await assembleHomePage({}, { loadHomePageReportData: createHomePageReportDataLoader({ testCache: uncached }) });
     assert.ok(home.reportResult.ok, "the stored snapshot is a live reading");
     const reportData = home.reportResult.data;
     const dynamics = home.weeklyDecisionCardModel.decision.reportDynamics;

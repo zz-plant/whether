@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "bun:test";
 
-import { readFailingRuns, recordRunOutcome } from "../lib/delivery/runOutcomes";
+import { readFailingRuns, readRunOutcomes, recordRunOutcome } from "../lib/delivery/runOutcomes";
 import { FakeKv } from "./fixtures/fakeKv";
 
 const now = new Date("2026-11-25T02:00:00Z");
@@ -53,5 +53,26 @@ describe("run outcomes", () => {
     const kv = new FakeKv();
     kv.entries.set("ops:last-run:daily", JSON.stringify({ failed: true }));
     assert.deepEqual(await readFailingRuns({ kv }), []);
+  });
+
+  it("reports every scheduled run with status, duration, and an overdue flag", async () => {
+    const kv = new FakeKv();
+    const now = new Date("2026-11-25T02:00:00Z");
+    await recordRunOutcome("daily", [], { kv, now: new Date("2026-11-25T01:00:00Z"), durationMs: 1234 });
+    await recordRunOutcome("weekly", [{ step: "email/send-weekly" }], { kv, now: new Date("2026-11-24T14:00:00Z"), durationMs: 500 });
+    await recordRunOutcome("regime-history", [], { kv, now: new Date("2026-11-20T02:00:00Z") });
+
+    const outcomes = await readRunOutcomes({ kv, now });
+    assert.deepEqual(
+      outcomes.map(({ run, label, status, durationMs, overdue }) => ({ run, label, status, durationMs, overdue })),
+      [
+        { run: "daily", label: "Daily refresh", status: "ok", durationMs: 1234, overdue: false },
+        { run: "weekly", label: "Weekly brief", status: "failing", durationMs: 500, overdue: false },
+        { run: "regime-history", label: "Regime history", status: "overdue", durationMs: null, overdue: true },
+        { run: "brief-freeze", label: "Brief archive", status: "never", durationMs: null, overdue: false },
+      ],
+    );
+    assert.equal(outcomes.find((outcome) => outcome.run === "daily")?.ageMs, 60 * 60 * 1000);
+    assert.equal(outcomes.find((outcome) => outcome.run === "brief-freeze")?.at, null);
   });
 });

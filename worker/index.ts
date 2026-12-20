@@ -132,6 +132,7 @@ export default {
   async scheduled(event: ScheduledEvent, env: Env, ctx: ExecutionContext): Promise<void> {
     return runWithRequestContext({ env, waitUntil: ctx.waitUntil.bind(ctx) }, async () => {
 
+    const runStartedAt = Date.now();
     const isDailyIngestion = event.cron === "0 2 * * *";
 
     /* Every failed step on this run, for the one notice the owner gets at the end of it. */
@@ -276,8 +277,10 @@ export default {
       });
     }
 
-    /* What /api/health reads back: this run's failed steps, or none. */
-    await recordRunOutcome(isDailyIngestion ? "daily" : "weekly", failures);
+    /* What /api/health reads back: this run's failed steps, or none, and how long it took. */
+    await recordRunOutcome(isDailyIngestion ? "daily" : "weekly", failures, {
+      durationMs: Date.now() - runStartedAt,
+    });
 
     /* Last, so it covers every step above. Recorded like a step but never added to the list
        it reports on: a notice that failed is on /trust, and there is nobody else to tell. */

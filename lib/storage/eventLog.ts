@@ -316,6 +316,25 @@ export class DurableEventLog<T> {
     return collected;
   }
 
+  async latestIndex(): Promise<number | null> {
+    await this.persistQueue;
+    if (this.sql) {
+      this.ensureSqlSchema(this.sql);
+      const rows = this.sql
+        .exec<{ max_seq: number | null }>("SELECT MAX(seq) AS max_seq FROM durable_event_log WHERE topic = ?", this.topic)
+        .toArray();
+      const maxSeq = rows[0]?.max_seq;
+      return typeof maxSeq === "number" && Number.isFinite(maxSeq) ? maxSeq : null;
+    }
+    if (!this.kv) {
+      return this.inMemoryEntries.at(-1)?.index ?? null;
+    }
+    const currentRaw = await this.kv.get(this.indexKey);
+    if (currentRaw === null) return null;
+    const parsed = Number.parseInt(currentRaw, 10);
+    return Number.isNaN(parsed) ? null : parsed;
+  }
+
   async latest(): Promise<T | null> {
     await this.persistQueue;
     if (this.sql) {

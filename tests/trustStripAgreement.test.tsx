@@ -240,7 +240,7 @@ describe("one reading's margin across routes and exports", () => {
     const surfaces = await withReading(async () => {
       const { reportData, snapshot } = await loadWeeklyBriefSnapshot(undefined, { route: "test" });
       const home = await assembleHomePage({}, {
-        loadHomePageReportData: createHomePageReportDataLoader({ unstableCache: uncached }),
+        loadHomePageReportData: createHomePageReportDataLoader({ testCache: uncached }),
       });
       const operate = await buildPlanningPageModel();
       const share = await SharePage();

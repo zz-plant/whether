@@ -3,6 +3,7 @@ import { describe, it } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
 import { RunHistorySection } from "../app/trust/runHistorySection";
 import type { CronRunHistory } from "../lib/telemetry/runHistory";
+import type { ScheduledRunOutcome } from "../lib/delivery/runOutcomes";
 
 /*
  * /trust is the page the navigation points a reader to "when you want to
@@ -16,8 +17,8 @@ import type { CronRunHistory } from "../lib/telemetry/runHistory";
  * claim is about what the markup says.
  */
 
-const render = (runHistory: CronRunHistory) =>
-  renderToStaticMarkup(<RunHistorySection runHistory={runHistory} />);
+const render = (runHistory: CronRunHistory, runOutcomes?: ScheduledRunOutcome[]) =>
+  renderToStaticMarkup(<RunHistorySection runHistory={runHistory} runOutcomes={runOutcomes} />);
 
 /** Words that belong to the implementation, not to the person reading the page. */
 const MAINTAINER_VOCABULARY = /\b(worker|cron|crons|telemetry|binding|dataset|analytics engine|isolate)\b/i;
@@ -76,6 +77,21 @@ describe("run history panel copy", () => {
 
   it("renders nothing at all when the read is not configured", () => {
     assert.equal(render({ status: "unconfigured" }), "");
+  });
+
+  it("shows the latest recorded outcomes when the detailed run log is unavailable", () => {
+    const runOutcomes: ScheduledRunOutcome[] = [
+      { run: "daily", label: "Daily refresh", status: "ok", at: "2026-11-25T02:00:00.000Z", failedSteps: [], durationMs: 1234, ageMs: 60_000, overdue: false },
+      { run: "brief-freeze", label: "Brief archive", status: "failing", at: "2026-11-23T14:01:00.000Z", failedSteps: ["brief-freeze"], durationMs: 500, ageMs: 120_000, overdue: false },
+    ];
+    const markup = render({ status: "unavailable", reason: "analytics_query_failed: 403" }, runOutcomes);
+
+    assert.match(markup, /Daily refresh/);
+    assert.match(markup, /Brief archive/);
+    assert.match(markup, /Failed/);
+    assert.match(markup, /1\.2 s/);
+    assert.match(markup, /detailed run log could not be loaded/i);
+    assert.equal(MAINTAINER_VOCABULARY.exec(markup), null, `panel said "${MAINTAINER_VOCABULARY.exec(markup)?.[0]}" to a reader: ${markup}`);
   });
 });
 

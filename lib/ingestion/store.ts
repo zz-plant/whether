@@ -15,12 +15,22 @@ export type StoredMaterializedRecord = DurableLineage & {
   model: MaterializedSignalReadModel;
 };
 
+export type IngestionStoreStatus = {
+  backend: "durable-object" | "kv" | "local-file";
+  storage?: "sqlite" | "kv";
+  hasModel?: boolean;
+  latestSnapshotSequence?: number;
+  nextAlarmAt?: string | null;
+  legacyMaterializedMigrated?: boolean;
+};
+
 export interface IngestionStore {
   appendSnapshots(snapshots: SignalEntitySnapshot[]): Promise<void>;
   readSnapshots(options?: { cursor?: string | null; limit?: number }): Promise<SignalEntitySnapshot[]>;
   readLatestMaterialized(): Promise<MaterializedSignalReadModel | null>;
   writeLatestMaterialized(model: MaterializedSignalReadModel): Promise<void>;
   backendStatus?(): "durable" | "local-fallback";
+  status?(): Promise<IngestionStoreStatus>;
   /**
    * Best-effort cross-isolate dedup for background refreshes. Returns false when another
    * isolate holds a live lock. KV is not transactional, so two isolates racing the same
@@ -101,6 +111,10 @@ class FileIngestionStore implements IngestionStore {
 
   backendStatus() {
     return "local-fallback" as const;
+  }
+
+  async status(): Promise<IngestionStoreStatus> {
+    return { backend: "local-file" };
   }
 
   async acquireRefreshLock() {
@@ -275,6 +289,10 @@ export class KvIngestionStore implements IngestionStore {
 
   backendStatus() {
     return "durable" as const;
+  }
+
+  async status(): Promise<IngestionStoreStatus> {
+    return { backend: "kv" };
   }
 
   async acquireRefreshLock(ttlSeconds: number) {

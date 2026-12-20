@@ -1,16 +1,28 @@
-import { cacheLife, cacheTag, type unstable_cache } from "next/cache";
+import { cacheLife, cacheTag } from "next/cache";
 import { ENGINE_VERSION } from "../regimeEngineCore";
 import { getBuildCommit, getDeployedVersion } from "../runtime/versionMetadata";
 import { REPORT_DATA_CACHE_TAG } from "./cacheTags";
 import { loadReportDataSafe } from "./reportData";
 import type { HomePageSearchParams } from "./homeMetadata";
+import { recordHomePageCacheObservation } from "./homePageCacheDiagnostics";
 
 type HomePageReportResult = Awaited<ReturnType<typeof loadReportDataSafe>>;
 type CachedHomePageReportResult = Extract<HomePageReportResult, { ok: true }>;
 
+type HomePageCacheLoader = (
+  loader: (cacheKey: string, deployVersion: string) => Promise<CachedHomePageReportResult>,
+  keyParts: string[],
+  options: { revalidate: number; tags: string[] },
+) => (cacheKey: string, deployVersion: string) => Promise<CachedHomePageReportResult>;
+
 type HomePageDataDependencies = {
   loadReportDataSafe: typeof loadReportDataSafe;
-  unstableCache?: typeof unstable_cache;
+  /**
+   * Test seam only: production uses the module-level `"use cache"` loader below. Tests inject
+   * a cache to observe retries, stale revalidation, and deploy-version keys without a cache
+   * runtime. Keeping it named for what it is stops a second production cache path growing here.
+   */
+  testCache?: HomePageCacheLoader;
   resolveDeployVersion: () => string;
 };
 
@@ -158,8 +170,8 @@ export const createHomePageReportDataLoader = (
     return reportResult;
   };
 
-  const loadCachedHomePageReportResult = resolvedDependencies.unstableCache
-    ? resolvedDependencies.unstableCache(
+  const loadCachedHomePageReportResult = resolvedDependencies.testCache
+    ? resolvedDependencies.testCache(
         // `_deployVersion` is unused by the loader: it is an argument only so it lands in the key,
         // since keyParts are fixed when this function is created.
         loadCanonicalReport,
@@ -167,9 +179,12 @@ export const createHomePageReportDataLoader = (
         { revalidate: HOMEPAGE_REPORT_REVALIDATE_SECONDS, tags: [REPORT_DATA_CACHE_TAG] },
       )
     : loadHomePageReportDataUseCache;
+  const cacheStrategy = resolvedDependencies.testCache ? "test-cache" : "use-cache";
 
   return async (searchParams?: HomePageSearchParams): Promise<HomePageReportResult> => {
     const cacheKey = buildHomePageCacheKey(searchParams);
+    const observe = (outcome: "live" | "fallback" | "error") =>
+      recordHomePageCacheObservation({ strategy: cacheStrategy, outcome, cacheKey });
 
     try {
       const cachedResult = await loadCachedHomePageReportResult(
@@ -182,13 +197,16 @@ export const createHomePageReportDataLoader = (
         if (Date.now() - fallbackEntry.timestamp > 30000) {
           fallbackStateByCacheKey.delete(cacheKey);
         } else {
+          observe("fallback");
           return fallbackEntry.state;
         }
       }
 
+      observe("live");
       return cachedResult;
     } catch (error) {
       if (error instanceof HomePageFallbackResultError) {
+        observe("fallback");
         return {
           ok: false,
           fallback: error.fallback,
@@ -196,6 +214,7 @@ export const createHomePageReportDataLoader = (
         };
       }
 
+      observe("error");
       throw error;
     }
   };

@@ -3,11 +3,13 @@ import { loadReportDataSafe } from "../../../lib/report/reportData";
 import { withDeadline } from "../../../lib/withDeadline";
 import { getBuildCommit, getDeployedVersion } from "../../../lib/runtime/versionMetadata";
 import { judgeDataFreshness, listDegradedLiveSources } from "../../../lib/report/sourceHealth";
-import { getDefaultIngestionStore } from "../../../lib/ingestion/store";
+import { getDefaultIngestionStore, type IngestionStoreStatus } from "../../../lib/ingestion/store";
 import { classifyIngestModelFreshness, type IngestModelFreshness } from "../../../lib/ingestion/cadence";
 import { missingRequiredSecrets } from "../../../lib/runtime/deploymentSecrets";
 import { readSetting } from "../../../lib/runtime/settings";
-import { readFailingRuns } from "../../../lib/delivery/runOutcomes";
+import { readRunOutcomes } from "../../../lib/delivery/runOutcomes";
+import { readHomePageCacheObservation } from "../../../lib/report/homePageCacheDiagnostics";
+import { getDecisionEventStore } from "../../../lib/events/decisionEventStore";
 
 export const revalidate = 0;
 export const dynamic = "force-dynamic";
@@ -63,10 +65,41 @@ const probeIngestModel = async (now: Date): Promise<ModelProbe> => {
 
 type AutomationState = "ok" | "unconfigured" | "failing" | "unknown";
 
+type ScheduledRunOutcome = Awaited<ReturnType<typeof readRunOutcomes>>[number];
+
 type AutomationProbe = {
   automation: AutomationState;
   missingSecrets: string[];
-  failingRuns: Awaited<ReturnType<typeof readFailingRuns>>;
+  failingRuns: Array<{ run: ScheduledRunOutcome["run"]; at: string; failedSteps: string[] }>;
+  runOutcomes: ScheduledRunOutcome[];
+};
+
+type IngestionProbe = { ingestionStore: IngestionStoreStatus | { backend: "unknown" } };
+
+type EventLogProbe = {
+  decisionEventLog: { backend: "durable" | "local-fallback" | "unknown"; latestEventIndex: number | null };
+};
+
+/** The decision event log's backend and latest index, bounded like the other probes. */
+const probeDecisionEventLog = async (): Promise<EventLogProbe> => {
+  try {
+    const status = await withDeadline(getDecisionEventStore().status(), DEPENDENCY_PROBE_TIMEOUT_MS, "health-decision-event-log");
+    return { decisionEventLog: status };
+  } catch {
+    return { decisionEventLog: { backend: "unknown", latestEventIndex: null } };
+  }
+};
+
+/** The active ingestion backend and its coordinator state, bounded like the other probes. */
+const probeIngestionStore = async (): Promise<IngestionProbe> => {
+  try {
+    const store = getDefaultIngestionStore();
+    if (!store.status) return { ingestionStore: { backend: "unknown" } };
+    const status = await withDeadline(store.status(), DEPENDENCY_PROBE_TIMEOUT_MS, "health-ingestion-store");
+    return { ingestionStore: status };
+  } catch {
+    return { ingestionStore: { backend: "unknown" } };
+  }
 };
 
 /**
@@ -89,18 +122,38 @@ const probeAutomation = async (): Promise<AutomationProbe> => {
     (name) => readSetting(name) !== null,
   );
   try {
-    const failingRuns = await withDeadline(readFailingRuns(), DEPENDENCY_PROBE_TIMEOUT_MS, "health-run-outcomes");
-    const automation = missingSecrets.length > 0 ? "unconfigured" : failingRuns.length > 0 ? "failing" : "ok";
-    return { automation, missingSecrets, failingRuns };
+    const runOutcomes = await withDeadline(readRunOutcomes(), DEPENDENCY_PROBE_TIMEOUT_MS, "health-run-outcomes");
+    const failingRuns = runOutcomes
+      .filter((outcome) => outcome.status === "failing" && outcome.at !== null)
+      .map((outcome) => ({ run: outcome.run, at: outcome.at ?? "", failedSteps: outcome.failedSteps }));
+    const hasOverdueRun = runOutcomes.some((outcome) => outcome.overdue);
+    const automation = missingSecrets.length > 0 ? "unconfigured" : failingRuns.length > 0 || hasOverdueRun ? "failing" : "ok";
+    return { automation, missingSecrets, failingRuns, runOutcomes };
   } catch {
-    return { automation: missingSecrets.length > 0 ? "unconfigured" : "unknown", missingSecrets, failingRuns: [] };
+    return {
+      automation: missingSecrets.length > 0 ? "unconfigured" : "unknown",
+      missingSecrets,
+      failingRuns: [],
+      runOutcomes: [],
+    };
   }
 };
 
 export async function GET() {
   const now = new Date();
-  const [{ reportData, degradedSources }, { ingestModel, ingestModelAsOf }, { automation, missingSecrets, failingRuns }] =
-    await Promise.all([probeReportData(), probeIngestModel(now), probeAutomation()]);
+  const [
+    { reportData, degradedSources },
+    { ingestModel, ingestModelAsOf },
+    { automation, missingSecrets, failingRuns, runOutcomes },
+    { ingestionStore },
+    { decisionEventLog },
+  ] = await Promise.all([
+    probeReportData(),
+    probeIngestModel(now),
+    probeAutomation(),
+    probeIngestionStore(),
+    probeDecisionEventLog(),
+  ]);
   /* The past-their-window subset, under the name monitors have read it by since it shipped. */
   const staleSources = degradedSources.filter((source) => source.state === "stale");
   /* A degraded live input is "degraded", not "down": the page still serves a reading, but
@@ -137,6 +190,10 @@ export async function GET() {
       ingestModelAsOf,
       missingSecrets,
       failingRuns,
+      runOutcomes,
+      ingestionStore,
+      decisionEventLog,
+      homePageCache: readHomePageCacheObservation(),
     },
     { status: reportData === "ok" ? 200 : 503 },
   );
