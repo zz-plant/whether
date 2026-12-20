@@ -193,7 +193,11 @@ export function SubscribeForm({
 
   if (status === "success") {
     return (
-      <div className="weather-section-border flex flex-col items-center justify-center py-6 text-center space-y-2">
+      <output
+        aria-live="polite"
+        data-subscribe-status="success"
+        className="weather-section-border flex flex-col items-center justify-center py-6 text-center space-y-2"
+      >
         <span className="inline-flex items-center justify-center rounded-full bg-emerald-500/10 p-2 text-emerald-400">
           <Check className="size-5" aria-hidden="true" />
         </span>
@@ -220,7 +224,7 @@ export function SubscribeForm({
         >
           {channel === "email" ? "Use a different address" : "Connect another channel"}
         </button>
-      </div>
+      </output>
     );
   }
 
@@ -278,7 +282,7 @@ export function SubscribeForm({
           `handleSubmit` ran, so a reader got a bubble that vanished on the next tap, with no
           `aria-invalid` and nothing in the message line below. The request helpers check
           both fields and say what is wrong where every other failure here is said. */}
-      <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-2">
+      <form onSubmit={handleSubmit} noValidate aria-busy={status === "loading"} className="flex flex-col gap-2">
         {channel === "email" ? (
           <div className="flex flex-wrap gap-2">
             <label htmlFor="subscribe-email" className="sr-only">Email address</label>

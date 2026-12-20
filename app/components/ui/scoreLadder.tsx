@@ -620,7 +620,13 @@ export function ScoreLadder({
       </span>
     );
     return (
-      <figure className={`@container ${className}`.trim()} data-score-ladder data-ladder-display="figure">
+      <figure
+        className={`@container ${className}`.trim()}
+        data-score-ladder
+        data-ladder-display="figure"
+        data-ladder-position={describeLadderPosition(value, lines)}
+        title={describeLadderPosition(value, lines)}
+      >
         {/* Compact, for two side by side on a phone: the number and its name on one row and
             the sentence under both, so the sentence has the cell's whole width. Beside a
             46px numeral it wrapped to four lines in half a phone (2026-11-10). */}

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ReportSection } from "../components/reportSection";
+import { CopyTextButton } from "../components/copyTextButton";
 import type { SourceBoardRow } from "../../lib/report/sourceHealth";
 
 const stateTone = (row: SourceBoardRow) =>
@@ -73,6 +74,13 @@ export function SourceBoard({
   /** The heading's question and the answer the board's rows give (`describeSourcesAnswer`), the words the page's markup carries. */
   question?: { question: string; answer: string | null };
 }) {
+  /* Degraded rows first: the reader opens this board to find what is not current, and
+     the healthy rows are context. Stable, so the source order stays familiar within each
+     group. */
+  const orderedRows = [...rows].sort((left, right) => Number(left.asIntended) - Number(right.asIntended));
+  const sourceStatusText = orderedRows
+    .map((row) => `${row.sourceName}: ${row.stateLabel}. ${row.updatedLabel}.`)
+    .join("\n");
   return (
     <ReportSection
       id="source-board"
@@ -83,7 +91,7 @@ export function SourceBoard({
       description={question.answer ?? undefined}
     >
       <ul className="@container divide-y divide-[color:var(--border-default)] border-y border-[color:var(--border-default)]">
-        {rows.map((row) => (
+        {orderedRows.map((row) => (
           <li
             key={row.sourceName}
             data-source-row={row.sourceName}
@@ -127,12 +135,21 @@ export function SourceBoard({
       ) : null}
       {/* Each group above is dated by its newest series, so one live series can cover for a
           stopped one beside it; the inputs page lists them one row each (2026-12-16). */}
-      <p className="text-xs leading-5 text-slate-400">
-        <Link href="/trust/inputs" className={sourceLinkClass}>
-          Every input, one row each
-        </Link>
-        , with its newest figure and what moved this week.
-      </p>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-xs leading-5 text-slate-400">
+          <Link href="/trust/inputs" className={sourceLinkClass}>
+            Every input, one row each
+          </Link>
+          , with its newest figure and what moved this week.
+        </p>
+        <CopyTextButton
+          label="Copy source status"
+          text={sourceStatusText}
+          targetId="source-status"
+          compact
+          buttonVariant="pill"
+        />
+      </div>
     </ReportSection>
   );
 }

@@ -23,10 +23,10 @@ export default function Error({
   const minifiedMatch = error.message?.match(MINIFIED_RE);
 
   return (
-    <div className="weather-shell flex min-h-[40vh] items-center justify-center px-4 py-16">
+    <div role="alert" className="weather-shell flex min-h-[40vh] items-center justify-center px-4 py-16">
       <div className="max-w-lg text-center">
         <p className="type-kicker text-rose-200">Error</p>
-        <h1 className="type-section mt-2 text-slate-100">
+        <h1 id="page-error-heading" className="type-section mt-2 text-slate-100">
           This page did not load
         </h1>
         <p className="mt-3 text-sm leading-6 text-slate-300">

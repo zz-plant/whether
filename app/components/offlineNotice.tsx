@@ -22,6 +22,7 @@
  */
 "use client";
 
+import Link from "next/link";
 import { createBrowserSource, useBrowserSource } from "./browserSource";
 
 /* `navigator.onLine` is famously "connected to something", not "can reach us" —
@@ -57,7 +58,10 @@ export const OfflineNotice = ({ recordDateLabel }: { recordDateLabel: string }) 
       <span className="weather-caveat-mark font-medium">You are offline.</span>
       <span>
         This is the reading recorded {recordDateLabel}, saved the last time this browser loaded the page.
-        Reconnect to see whether the guidance has changed.
+        Reconnect to see whether the guidance has changed.{" "}
+        <Link href="/trust#source-board" className="font-semibold underline decoration-slate-600 underline-offset-4">
+          Check sources
+        </Link>
       </span>
     </output>
   );
