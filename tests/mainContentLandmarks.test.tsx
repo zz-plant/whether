@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "bun:test";
 import { readFileSync } from "node:fs";
-import { presetTasks, resolveCheckPlan } from "../scripts/check-tasks.mjs";
+import { presetTasks, resolveCheckPlan } from "../scripts/check-tasks.ts";
 import { renderToStaticMarkup } from "react-dom/server";
 
 import { ContentPageShell } from "../app/components/ui/contentPageShell";
@@ -11,7 +11,7 @@ import {
   collectUnresolvedAnchors,
   inspectInPageAnchors,
   inspectMainContentHtml,
-} from "../scripts/main-content-landmarks.mjs";
+} from "../scripts/main-content-landmarks.ts";
 
 describe("main-content landmark ownership", () => {
   it("gives ContentPageShell routes the skip-link target", () => {

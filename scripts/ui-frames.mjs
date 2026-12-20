@@ -1,6 +1,6 @@
 /*
  * Frame audit: every screen-height frame of each live route, judged as a standalone
- * screenshot (the judgements are scripts/ui-frames.lib.mjs).
+ * screenshot (the judgements are scripts/ui-frames.lib.ts).
  *
  *   bun run ui:frames                          # against UI_CAPTURE_BASE_URL or :3000
  *   bun run ui:frames -- --base-url http://localhost:3163 --only /signals,/history
@@ -27,9 +27,9 @@ import {
   readArgValue,
   waitForCaptureReady,
   waitForLayoutSettled,
-} from "./ui-capture.lib.mjs";
-import { captureStorageSeeds, frameAuditRoutes, frameAuditViewports, frameBlockSelector } from "./ui-capture.config.mjs";
-import { buildFramesGalleryHtml, frameGaps, frameOffsets, hasThumbnailFocal, routeFailures, tallBlocks } from "./ui-frames.lib.mjs";
+} from "./ui-capture.lib.ts";
+import { captureStorageSeeds, frameAuditRoutes, frameAuditViewports, frameBlockSelector } from "./ui-capture.config.ts";
+import { buildFramesGalleryHtml, frameGaps, frameOffsets, hasThumbnailFocal, routeFailures, tallBlocks } from "./ui-frames.lib.ts";
 
 const args = process.argv.slice(2);
 const baseUrl = readArgValue(args, "--base-url", DEFAULT_UI_CAPTURE_BASE_URL);

@@ -24,8 +24,8 @@ import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 
-import { execOutput } from "./exec.mjs";
-import { walkFiles } from "./walk-files.mjs";
+import { execOutput } from "./exec.ts";
+import { walkFiles } from "./walk-files.ts";
 
 const SOURCE_ROOTS = ["app", "lib", "worker", "scripts", "tests"];
 const CODE_EXTENSIONS = [".ts", ".tsx", ".mts", ".cts", ".js", ".jsx", ".mjs", ".cjs"];
@@ -72,9 +72,12 @@ const SURFACE_CONTRACT_TESTS = [
   },
 ];
 
-export function contractTestsForChangedFiles({ repoRoot, changedFiles } = {}) {
-  const attached = new Set();
-  for (const file of changedFiles ?? []) {
+export function contractTestsForChangedFiles({
+  repoRoot = process.cwd(),
+  changedFiles = [],
+}: { repoRoot?: string; changedFiles?: string[] } = {}): string[] {
+  const attached = new Set<string>();
+  for (const file of changedFiles) {
     const posix = toPosix(file).replace(/^\.\//, "");
     for (const rule of SURFACE_CONTRACT_TESTS) {
       if (!rule.match.test(posix)) continue;
@@ -103,10 +106,10 @@ const GLOBAL_FILES = new Set([
   "bunfig.toml",
   "tsconfig.json",
   ".oxlintrc.json",
-  "scripts/run-tests.mjs",
-  "scripts/check-tasks.mjs",
-  "scripts/exec.mjs",
-  "scripts/walk-files.mjs",
+  "scripts/run-tests.ts",
+  "scripts/check-tasks.ts",
+  "scripts/exec.ts",
+  "scripts/walk-files.ts",
 ]);
 
 const SPECIFIER_PATTERNS = [
@@ -117,15 +120,16 @@ const SPECIFIER_PATTERNS = [
 ];
 
 /** One graph per checkout for the life of the process; see buildImportGraph. */
-const importGraphCache = new Map();
+const importGraphCache = new Map<string, Map<string, string[]>>();
 
-const toPosix = (file) => file.split(path.sep).join("/");
-const byCodeUnit = (left, right) => (left < right ? -1 : left > right ? 1 : 0);
-const isTestFile = (file) => TEST_FILE_PATTERN.test(file);
-const isInsideRepo = (relativePath) => relativePath !== "" && !relativePath.startsWith("..") && !path.isAbsolute(relativePath);
+const toPosix = (file: string): string => file.split(path.sep).join("/");
+const byCodeUnit = (left: string, right: string): number => (left < right ? -1 : left > right ? 1 : 0);
+const isTestFile = (file: string): boolean => TEST_FILE_PATTERN.test(file);
+const isInsideRepo = (relativePath: string): boolean =>
+  relativePath !== "" && !relativePath.startsWith("..") && !path.isAbsolute(relativePath);
 
 /** Every source file the graph needs: the roots tests and app code live under. */
-export function listCodeFiles(repoRoot) {
+export function listCodeFiles(repoRoot: string): string[] {
   return SOURCE_ROOTS.flatMap((root) => {
     const directory = path.join(repoRoot, root);
     if (!existsSync(directory)) return [];
@@ -136,9 +140,9 @@ export function listCodeFiles(repoRoot) {
 }
 
 /** The repo file a relative import names, or "" when it is a package, alias or missing file. */
-export function resolveSpecifier(repoRoot, fromFile, specifier) {
+export function resolveSpecifier(repoRoot: string, fromFile: string, specifier: string): string {
   if (!specifier.startsWith(".")) return "";
-  const cleaned = specifier.split(/[?#]/)[0];
+  const cleaned = specifier.split(/[?#]/)[0] ?? "";
   const base = path.resolve(repoRoot, path.dirname(fromFile), cleaned);
 
   for (const suffix of RESOLVE_SUFFIXES) {
@@ -156,8 +160,8 @@ export function resolveSpecifier(repoRoot, fromFile, specifier) {
   return "";
 }
 
-export function extractSpecifiers(text) {
-  const specifiers = new Set();
+export function extractSpecifiers(text: string): string[] {
+  const specifiers = new Set<string>();
   for (const pattern of SPECIFIER_PATTERNS) {
     for (const match of text.matchAll(pattern)) {
       if (match[1]) specifiers.add(match[1]);
@@ -167,26 +171,30 @@ export function extractSpecifiers(text) {
 }
 
 /** file → the repo files it imports. Only edges inside the repo are kept. */
-export function buildImportGraph({ repoRoot, files } = {}) {
+export function buildImportGraph({
+  repoRoot = process.cwd(),
+  files,
+}: { repoRoot?: string; files?: string[] } = {}): Map<string, string[]> {
   // The graph for a checkout is stable for the life of the process (one CLI run, one test
   // file). Cache the default walk so `agent:index` and repeated route calls do not re-read
   // ~1,500 files; an explicit `files` list is never cached, so temp repos stay correct.
   const cacheable = files === undefined;
   const cacheKey = cacheable ? path.resolve(repoRoot) : "";
-  if (cacheable && importGraphCache.has(cacheKey)) return importGraphCache.get(cacheKey);
+  const cached = cacheable ? importGraphCache.get(cacheKey) : undefined;
+  if (cached) return cached;
 
-  const graph = new Map();
+  const graph = new Map<string, string[]>();
   const targets = files ?? listCodeFiles(repoRoot);
 
   for (const file of targets) {
-    let text;
+    let text: string;
     try {
       text = readFileSync(path.join(repoRoot, file), "utf8");
     } catch {
       continue;
     }
 
-    const imports = new Set();
+    const imports = new Set<string>();
     for (const specifier of extractSpecifiers(text)) {
       const resolved = resolveSpecifier(repoRoot, file, specifier);
       if (resolved) imports.add(resolved);
@@ -198,8 +206,8 @@ export function buildImportGraph({ repoRoot, files } = {}) {
   return graph;
 }
 
-function reverseGraph(graph) {
-  const reverse = new Map();
+function reverseGraph(graph: Map<string, string[]>): Map<string, string[]> {
+  const reverse = new Map<string, string[]>();
   for (const [file, imports] of graph) {
     for (const imported of imports) {
       const importers = reverse.get(imported) ?? [];
@@ -211,7 +219,7 @@ function reverseGraph(graph) {
 }
 
 /** `foo.test.ts` → `foo`; used only as a fallback when the import graph has no edge. */
-function testBasename(file) {
+function testBasename(file: string): string {
   const basename = path.posix.basename(file);
   return basename.replace(TEST_FILE_PATTERN, "");
 }
@@ -221,10 +229,13 @@ function testBasename(file) {
  * One pass over the tests, so the index can answer "which tests own this file?" without
  * walking the graph once per source file.
  */
-export function sourceToTestsMap({ graph, allTests } = {}) {
+export function sourceToTestsMap({
+  graph,
+  allTests,
+}: { graph: Map<string, string[]>; allTests?: string[] }): Map<string, string[]> {
   const tests = allTests ?? [...graph.keys()].filter(isTestFile);
-  const owners = new Map();
-  const add = (source, test) => {
+  const owners = new Map<string, string[]>();
+  const add = (source: string, test: string) => {
     const list = owners.get(source) ?? [];
     if (!list.includes(test)) list.push(test);
     owners.set(source, list);
@@ -245,15 +256,27 @@ export function sourceToTestsMap({ graph, allTests } = {}) {
  * The test files that own `changedFiles`: direct importers, one hop through a source
  * module, changed test files themselves, and a filename match as a fallback.
  */
-export function testsForChangedFiles({ repoRoot, changedFiles, graph, allTests, depth = 1 } = {}) {
+export function testsForChangedFiles({
+  repoRoot = process.cwd(),
+  changedFiles = [],
+  graph,
+  allTests,
+  depth = 1,
+}: {
+  repoRoot?: string;
+  changedFiles?: string[];
+  graph?: Map<string, string[]>;
+  allTests?: string[];
+  depth?: number;
+} = {}): string[] {
   const normalized = [...new Set(changedFiles.map((file) => toPosix(file).replace(/^\.\//, "")))];
   const importGraph = graph ?? buildImportGraph({ repoRoot });
   const tests = allTests ?? [...importGraph.keys()].filter(isTestFile);
   const testSet = new Set(tests);
   const reverse = reverseGraph(importGraph);
-  const selected = new Set();
+  const selected = new Set<string>();
 
-  const importersOf = (file) => reverse.get(file) ?? [];
+  const importersOf = (file: string): string[] => reverse.get(file) ?? [];
 
   for (const changed of normalized) {
     if (testSet.has(changed)) selected.add(changed);
@@ -283,8 +306,8 @@ export function testsForChangedFiles({ repoRoot, changedFiles, graph, allTests, 
 }
 
 /** A named directory expands to the files under it; a file stays itself. */
-export function expandChangedPaths(repoRoot, changedFiles) {
-  const expanded = [];
+export function expandChangedPaths(repoRoot: string, changedFiles: string[]): string[] {
+  const expanded: string[] = [];
   for (const file of changedFiles) {
     const absolute = path.resolve(repoRoot, file);
     let stats;
@@ -306,8 +329,11 @@ export function expandChangedPaths(repoRoot, changedFiles) {
 }
 
 /** The changed files, from git: tracked drift against `base` plus untracked files. */
-export function resolveChangedFiles({ repoRoot, base = "HEAD" } = {}) {
-  const split = (output) => output.split("\0").map((entry) => entry.trim()).filter(Boolean);
+export function resolveChangedFiles({
+  repoRoot = process.cwd(),
+  base = "HEAD",
+}: { repoRoot?: string; base?: string } = {}): string[] | null {
+  const split = (output: string): string[] => output.split("\0").map((entry) => entry.trim()).filter(Boolean);
   try {
     const tracked = split(execOutput("git", ["diff", "--name-only", "--diff-filter=ACMR", "-z", base], repoRoot));
     const untracked = split(execOutput("git", ["ls-files", "--others", "--exclude-standard", "-z"], repoRoot));
@@ -317,8 +343,21 @@ export function resolveChangedFiles({ repoRoot, base = "HEAD" } = {}) {
   }
 }
 
+export type TestRunPlan = {
+  changed: string[];
+  tests: string[];
+  contractTests?: string[];
+  full: boolean;
+  reason: string;
+};
+
 /** What to run for a set of changed files: the selected tests, or the whole suite and why. */
-export function planTestRun({ repoRoot, base = "HEAD", changedFiles, depth = 0 } = {}) {
+export function planTestRun({
+  repoRoot = process.cwd(),
+  base = "HEAD",
+  changedFiles,
+  depth = 0,
+}: { repoRoot?: string; base?: string; changedFiles?: string[]; depth?: number } = {}): TestRunPlan {
   const reported = changedFiles ?? resolveChangedFiles({ repoRoot, base });
   if (reported === null) {
     return { changed: [], tests: [], full: true, reason: "git could not report the changed files" };
@@ -354,10 +393,27 @@ export function planTestRun({ repoRoot, base = "HEAD", changedFiles, depth = 0 }
   };
 }
 
-function parseArgs(argv) {
-  const options = { base: "HEAD", list: false, json: false, full: false, deep: false, paths: [], passthrough: [] };
+function parseArgs(argv: string[]): {
+  base: string;
+  list: boolean;
+  json: boolean;
+  full: boolean;
+  deep: boolean;
+  paths: string[];
+  passthrough: string[];
+} {
+  const options: {
+    base: string;
+    list: boolean;
+    json: boolean;
+    full: boolean;
+    deep: boolean;
+    paths: string[];
+    passthrough: string[];
+  } = { base: "HEAD", list: false, json: false, full: false, deep: false, paths: [], passthrough: [] };
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index];
+    if (!arg) continue;
     if (arg === "--") {
       options.passthrough = argv.slice(index + 1);
       break;

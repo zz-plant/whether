@@ -4,7 +4,7 @@ import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node
 import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
 
-import { walkFiles } from "../scripts/walk-files.mjs";
+import { walkFiles } from "../scripts/walk-files.ts";
 
 /*
  * The one walk the census checks, the test runner and the agent index share. Its

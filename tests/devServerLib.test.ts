@@ -7,7 +7,7 @@ import { createServer as createNetServer, type Server } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { type StartedDevServer, withDevServer } from "../scripts/dev-server.lib.mjs";
+import { type StartedDevServer, withDevServer } from "../scripts/dev-server.lib.ts";
 
 /*
  * The dev-server lifecycle the landmark audit and the UI loop share: reuse a server that
@@ -452,7 +452,7 @@ describe("withDevServer", () => {
       timeoutMs: 60000,
       startAttempts: 2,
       probe: patientProbe(2000),
-      onStatus: (message) => statuses.push(message),
+      onStatus: (message: string) => statuses.push(message),
       body: async () => {
         runs += 1;
         return "served";

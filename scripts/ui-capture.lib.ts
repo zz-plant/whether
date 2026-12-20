@@ -9,7 +9,8 @@ import {
   healthPath,
   streamedContentReadySelectors,
   uiCaptureTargets,
-} from "./ui-capture.config.mjs";
+  type UiCaptureTarget,
+} from "./ui-capture.config.ts";
 
 /*
  * The capture mechanism. What it captures in this app — the targets, which routes stream,
@@ -22,22 +23,22 @@ export const DEFAULT_UI_CAPTURE_OUT_DIR = "artifacts/ui";
 const HTML_ASSET_PATTERN = /<(?:link|script)\b[^>]+(?:href|src)="([^"]+)"/gi;
 const STREAMED_CONTENT_READY_TIMEOUT_MS = 15000;
 
-export const readArgValue = (args, flag, fallback) => {
+export const readArgValue = (args: string[], flag: string, fallback: string): string => {
   const index = args.indexOf(flag);
   if (index === -1) return fallback;
   const value = args[index + 1];
   return value && !value.startsWith("--") ? value : fallback;
 };
 
-export const hasFlag = (args, flag) => args.includes(flag);
+export const hasFlag = (args: string[], flag: string): boolean => args.includes(flag);
 
-const parseOnlyIds = (value) =>
+const parseOnlyIds = (value: string): string[] =>
   value
     .split(",")
     .map((item) => item.trim())
     .filter(Boolean);
 
-export const resolveCaptureTargets = (onlyIds = []) => {
+export const resolveCaptureTargets = (onlyIds: string[] = []): UiCaptureTarget[] => {
   if (onlyIds.length === 0) {
     return [...uiCaptureTargets];
   }
@@ -45,10 +46,14 @@ export const resolveCaptureTargets = (onlyIds = []) => {
   return uiCaptureTargets.filter((target) => onlyIds.includes(target.id));
 };
 
-export const listCaptureTargets = () =>
+export const listCaptureTargets = (): string[] =>
   uiCaptureTargets.map((target) => `${target.id}\t${target.label}\t${target.path}`);
 
-const CAPTURE_THEMES = new Set(["dark", "light"]);
+export type CaptureTheme = "dark" | "light";
+export type CaptureVisitor = "first" | "returning";
+
+const isCaptureTheme = (value: string): value is CaptureTheme => value === "dark" || value === "light";
+const isCaptureVisitor = (value: string): value is CaptureVisitor => value === "first" || value === "returning";
 
 /**
  * `--theme light` captures the light theme. The app reads its theme from
@@ -60,15 +65,13 @@ const CAPTURE_THEMES = new Set(["dark", "light"]);
  * compared against. Until 2026-09-15 the harness could not capture light at
  * all, which is how the light theme shipped contrast bugs nobody saw.
  */
-export const parseCaptureTheme = (args) => {
+export const parseCaptureTheme = (args: string[]): CaptureTheme => {
   const theme = readArgValue(args, "--theme", "dark");
-  if (!CAPTURE_THEMES.has(theme)) {
-    throw new Error(`\`--theme\` must be one of ${[...CAPTURE_THEMES].join(", ")}; got "${theme}".`);
+  if (!isCaptureTheme(theme)) {
+    throw new Error(`\`--theme\` must be one of dark, light; got "${theme}".`);
   }
   return theme;
 };
-
-const CAPTURE_VISITORS = new Set(["first", "returning"]);
 
 /**
  * `--visitor returning` captures the page a reader sees on their second
@@ -77,15 +80,23 @@ const CAPTURE_VISITORS = new Set(["first", "returning"]);
  * (`activationLastWeekStorageKey` in lib/activationFunnel.ts). The capture
  * seeds last week's slug, the gap of a weekly returner.
  */
-export const parseCaptureVisitor = (args) => {
+export const parseCaptureVisitor = (args: string[]): CaptureVisitor => {
   const visitor = readArgValue(args, "--visitor", "first");
-  if (!CAPTURE_VISITORS.has(visitor)) {
-    throw new Error(`\`--visitor\` must be one of ${[...CAPTURE_VISITORS].join(", ")}; got "${visitor}".`);
+  if (!isCaptureVisitor(visitor)) {
+    throw new Error(`\`--visitor\` must be one of first, returning; got "${visitor}".`);
   }
   return visitor;
 };
 
-export const parseCaptureOptions = (args) => {
+export const parseCaptureOptions = (args: string[]): {
+  args: string[];
+  baseUrl: string;
+  outDir: string;
+  onlyIds: string[];
+  theme: CaptureTheme;
+  visitor: CaptureVisitor;
+  targets: UiCaptureTarget[];
+} => {
   const onlyIds = parseOnlyIds(readArgValue(args, "--only", ""));
 
   return {
@@ -99,10 +110,10 @@ export const parseCaptureOptions = (args) => {
   };
 };
 
-const isReachableStatus = (status) => status === 200 || status === 503;
+const isReachableStatus = (status: number): boolean => status === 200 || status === 503;
 
-const extractPageAssetUrls = (html, baseUrl) => {
-  const assetUrls = new Set();
+const extractPageAssetUrls = (html: string, baseUrl: string): string[] => {
+  const assetUrls = new Set<string>();
 
   for (const match of html.matchAll(HTML_ASSET_PATTERN)) {
     const rawUrl = match[1];
@@ -121,7 +132,7 @@ const extractPageAssetUrls = (html, baseUrl) => {
   return [...assetUrls];
 };
 
-const probeAssetUrl = async (assetUrl) => {
+const probeAssetUrl = async (assetUrl: string): Promise<{ ok: boolean; status?: number; error?: string }> => {
   const fallbackFetch = async () => fetch(assetUrl, {
     method: "GET",
     signal: AbortSignal.timeout(2500),
@@ -161,7 +172,15 @@ const probeAssetUrl = async (assetUrl) => {
   }
 };
 
-export const probeHtmlAssetIntegrity = async (baseUrl) => {
+export type AssetIntegrityProbe = {
+  ok: boolean;
+  pageUrl: string;
+  assetUrls?: string[];
+  failingAssets?: string[];
+  error?: string;
+};
+
+export const probeHtmlAssetIntegrity = async (baseUrl: string): Promise<AssetIntegrityProbe> => {
   const pageUrl = new URL("/", baseUrl).toString();
 
   try {
@@ -190,7 +209,7 @@ export const probeHtmlAssetIntegrity = async (baseUrl) => {
       };
     }
 
-    const failingAssets = [];
+    const failingAssets: string[] = [];
 
     for (const assetUrl of assetUrls.slice(0, 12)) {
       const assetProbe = await probeAssetUrl(assetUrl);
@@ -226,12 +245,21 @@ export const probeHtmlAssetIntegrity = async (baseUrl) => {
   }
 };
 
-export const probeBaseUrl = async (baseUrl) => {
+export type BaseUrlProbe = {
+  ok: boolean;
+  status?: number;
+  healthUrl: string;
+  assetProbe: AssetIntegrityProbe;
+  error?: string;
+  healthError?: string;
+};
+
+export const probeBaseUrl = async (baseUrl: string): Promise<BaseUrlProbe> => {
   const healthUrl = new URL(healthPath, baseUrl).toString();
   const assetProbe = await probeHtmlAssetIntegrity(baseUrl);
 
-  let healthStatus;
-  let healthError;
+  let healthStatus: number | undefined;
+  let healthError: string | undefined;
 
   try {
     const response = await fetch(healthUrl, {
@@ -255,7 +283,7 @@ export const probeBaseUrl = async (baseUrl) => {
   };
 };
 
-export const ensureBaseUrlReachable = async (baseUrl) => {
+export const ensureBaseUrlReachable = async (baseUrl: string): Promise<BaseUrlProbe> => {
   const probe = await probeBaseUrl(baseUrl);
 
   if (probe.ok) {
@@ -272,7 +300,7 @@ export const ensureBaseUrlReachable = async (baseUrl) => {
 
 // A route whose content streams in after `load` names the element that marks it arrived
 // (`streamedContentReadySelectors` in the config); the capture waits for it.
-const streamedReadySelector = (targetPath) => {
+const streamedReadySelector = (targetPath: string): string | null => {
   try {
     return streamedContentReadySelectors.get(new URL(targetPath, "http://capture.local").pathname) ?? null;
   } catch {
@@ -280,7 +308,10 @@ const streamedReadySelector = (targetPath) => {
   }
 };
 
-export const waitForCaptureReady = async (page, target) => {
+export const waitForCaptureReady = async (
+  page: { waitForSelector(selector: string, options: { timeout: number }): Promise<unknown> },
+  target: { path: string; readySelector?: string; readyTimeoutMs?: number; [key: string]: unknown },
+): Promise<boolean> => {
   const readySelector = target.readySelector ?? streamedReadySelector(target.path);
 
   if (!readySelector) {
@@ -302,7 +333,14 @@ const LAYOUT_SETTLE_POLL_MS = 150;
  * captures ~2.7x taller than the page any user sees. Wait for the document to
  * stop changing height so the screenshot matches the hydrated layout.
  */
-export const waitForLayoutSettled = async (page, timeoutMs = LAYOUT_SETTLE_TIMEOUT_MS) => {
+export const waitForLayoutSettled = async (
+  page: {
+    waitForLoadState(state: "networkidle", options: { timeout: number }): Promise<unknown>;
+    evaluate<T>(fn: () => T): Promise<T>;
+    waitForTimeout(ms: number): Promise<unknown>;
+  },
+  timeoutMs = LAYOUT_SETTLE_TIMEOUT_MS,
+): Promise<number> => {
   const deadline = Date.now() + timeoutMs;
 
   try {
@@ -337,7 +375,7 @@ export const waitForLayoutSettled = async (page, timeoutMs = LAYOUT_SETTLE_TIMEO
  * Fall back to that binary rather than failing the capture. Local runs, where the
  * pinned build is present, keep the default resolution and never see this path.
  */
-const resolveExecutableOverride = () => {
+const resolveExecutableOverride = (): string | undefined => {
   const explicit = process.env.WHETHER_CHROMIUM_PATH;
   if (explicit) return existsSync(explicit) ? explicit : undefined;
   const browsersPath = process.env.PLAYWRIGHT_BROWSERS_PATH;
@@ -346,7 +384,7 @@ const resolveExecutableOverride = () => {
   return existsSync(candidate) ? candidate : undefined;
 };
 
-export const launchChromium = async () => {
+export const launchChromium = async (): Promise<Awaited<ReturnType<typeof chromium.launch>>> => {
   try {
     return await chromium.launch();
   } catch (error) {
@@ -359,21 +397,54 @@ export const launchChromium = async () => {
   }
 };
 
-const captureVariantSuffix = (theme = "dark", visitor = "first") =>
+const captureVariantSuffix = (theme: CaptureTheme = "dark", visitor: CaptureVisitor = "first"): string =>
   `${visitor === "returning" ? "-returning" : ""}${theme === "light" ? "-light" : ""}`;
 
-export const captureFileName = (targetId, theme = "dark", visitor = "first") =>
-  `${targetId}${captureVariantSuffix(theme, visitor)}.png`;
+export const captureFileName = (
+  targetId: string,
+  theme: CaptureTheme = "dark",
+  visitor: CaptureVisitor = "first",
+): string => `${targetId}${captureVariantSuffix(theme, visitor)}.png`;
 
 /** The first screen of a target, as a phone screenshot would frame it. */
-const firstScreenFileName = (targetId, theme = "dark", visitor = "first") =>
-  captureFileName(`${targetId}-screen`, theme, visitor);
+const firstScreenFileName = (
+  targetId: string,
+  theme: CaptureTheme = "dark",
+  visitor: CaptureVisitor = "first",
+): string => captureFileName(`${targetId}-screen`, theme, visitor);
 
-export const captureTargets = async ({ baseUrl, outDir, targets, theme = "dark", visitor = "first" }) => {
+export type CaptureResult = {
+  id: string;
+  label: string;
+  path: string;
+  viewport: { width: number; height: number };
+  fullPage: boolean;
+  theme: CaptureTheme;
+  visitor: CaptureVisitor;
+  outputPath: string;
+  outputFileName: string;
+  screenFileName?: string | null;
+  url: string;
+  consoleErrors?: string[];
+};
+
+export const captureTargets = async ({
+  baseUrl,
+  outDir,
+  targets,
+  theme = "dark",
+  visitor = "first",
+}: {
+  baseUrl: string;
+  outDir: string;
+  targets: UiCaptureTarget[];
+  theme?: CaptureTheme;
+  visitor?: CaptureVisitor;
+}): Promise<CaptureResult[]> => {
   await mkdir(outDir, { recursive: true });
 
   const browser = await launchChromium();
-  const captures = [];
+  const captures: CaptureResult[] = [];
 
   try {
     for (const target of targets) {
@@ -396,11 +467,11 @@ export const captureTargets = async ({ baseUrl, outDir, targets, theme = "dark",
       // run doubles as UI standard VII's "console is clean" check for free —
       // every render defect this session found lived in this layer and none
       // of it showed up in the logic-heavy test suite.
-      const consoleErrors = [];
-      const onConsole = (message) => {
+      const consoleErrors: string[] = [];
+      const onConsole = (message: { type(): string; text(): string }) => {
         if (message.type() === "error") consoleErrors.push(message.text());
       };
-      const onPageError = (error) => consoleErrors.push(`pageerror: ${error.message}`);
+      const onPageError = (error: Error) => consoleErrors.push(`pageerror: ${error.message}`);
       page.on("console", onConsole);
       page.on("pageerror", onPageError);
 
@@ -412,7 +483,7 @@ export const captureTargets = async ({ baseUrl, outDir, targets, theme = "dark",
         path: outputPath,
         fullPage: target.fullPage ?? true,
       });
-      let screenFileName = null;
+      let screenFileName: string | null = null;
       if (target.firstScreen) {
         screenFileName = firstScreenFileName(target.id, theme, visitor);
         await page.evaluate(() => window.scrollTo(0, 0));
@@ -448,14 +519,22 @@ export const captureTargets = async ({ baseUrl, outDir, targets, theme = "dark",
   return captures;
 };
 
-const escapeHtml = (value) =>
+const escapeHtml = (value: string): string =>
   value
     .replaceAll("&", "&amp;")
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;");
 
-export const buildCaptureGalleryHtml = ({ baseUrl, captures, generatedAt }) => {
+export const buildCaptureGalleryHtml = ({
+  baseUrl,
+  captures,
+  generatedAt,
+}: {
+  baseUrl: string;
+  captures: CaptureResult[];
+  generatedAt: string;
+}): string => {
   const cards = captures
     .map((capture) => {
       const viewportLabel = `${capture.viewport.width}x${capture.viewport.height}`;
@@ -625,7 +704,19 @@ export const buildCaptureGalleryHtml = ({ baseUrl, captures, generatedAt }) => {
 </html>`;
 };
 
-export const writeCaptureArtifacts = async ({ baseUrl, outDir, captures, theme = "dark", visitor = "first" }) => {
+export const writeCaptureArtifacts = async ({
+  baseUrl,
+  outDir,
+  captures,
+  theme = "dark",
+  visitor = "first",
+}: {
+  baseUrl: string;
+  outDir: string;
+  captures: CaptureResult[];
+  theme?: CaptureTheme;
+  visitor?: CaptureVisitor;
+}): Promise<{ manifestPath: string; galleryPath: string; generatedAt: string }> => {
   const suffix = captureVariantSuffix(theme, visitor);
   const manifestPath = path.resolve(process.cwd(), outDir, `manifest${suffix}.json`);
   const galleryPath = path.resolve(process.cwd(), outDir, `index${suffix}.html`);

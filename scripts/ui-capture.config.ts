@@ -1,5 +1,5 @@
 /**
- * What `scripts/ui-capture.lib.mjs` captures in this app, and how this app is told which
+ * What `scripts/ui-capture.lib.ts` captures in this app, and how this app is told which
  * variant to render. The library is the capture mechanism — probe, launch, wait, shoot,
  * write the gallery — and names nothing about Whether; everything below does.
  */
@@ -21,11 +21,24 @@ export const streamedContentReadySelectors = new Map([["/", "#share-ready-artifa
 const THEME_STORAGE_KEY = "whether-theme";
 const ACTIVATION_LAST_WEEK_STORAGE_KEY = "whether.activation.lastWeek";
 
+export type UiCaptureTarget = {
+  id: string;
+  label: string;
+  path: string;
+  viewport: { width: number; height: number };
+  fullPage?: boolean;
+  deviceScaleFactor?: number;
+  firstScreen?: boolean;
+  readySelector?: string;
+};
+
+export type FrameFact = "site" | "date" | "conditions";
+
 /**
  * Same ISO-week arithmetic and slug as lib/isoWeek.ts, which a Node script cannot import.
  * tests/uiCaptureLib.test.ts holds the two to the same answer.
  */
-export const isoWeekSlug = (date) => {
+export const isoWeekSlug = (date: Date): string => {
   const target = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
   const day = target.getUTCDay() || 7;
   target.setUTCDate(target.getUTCDate() + 4 - day);
@@ -43,14 +56,25 @@ export const isoWeekSlug = (date) => {
  * last week's slug — the gap of a weekly returner — so `/` renders the returning reader's
  * page, without the conditions legend.
  */
-export const captureStorageSeeds = ({ theme, visitor, now = Date.now() }) => [
-  /* Always seeded (2026-11-10): with no stored choice the page follows the device
-     setting, which is the capture browser's, so a "dark" run must say so. */
-  [THEME_STORAGE_KEY, theme === "light" ? "light" : "dark"],
-  ...(visitor === "returning"
-    ? [[ACTIVATION_LAST_WEEK_STORAGE_KEY, isoWeekSlug(new Date(now - 7 * 86400000))]]
-    : []),
-];
+export const captureStorageSeeds = ({
+  theme,
+  visitor,
+  now = Date.now(),
+}: {
+  theme: "dark" | "light";
+  visitor: "first" | "returning";
+  now?: number;
+}): Array<[string, string]> => {
+  const seeds: Array<[string, string]> = [
+    /* Always seeded (2026-11-10): with no stored choice the page follows the device
+       setting, which is the capture browser's, so a "dark" run must say so. */
+    [THEME_STORAGE_KEY, theme === "light" ? "light" : "dark"],
+  ];
+  if (visitor === "returning") {
+    seeds.push([ACTIVATION_LAST_WEEK_STORAGE_KEY, isoWeekSlug(new Date(now - 7 * 86400000))]);
+  }
+  return seeds;
+};
 
 const MOBILE = { width: 430, height: 932 };
 const DESKTOP = { width: 1600, height: 1400 };
@@ -88,7 +112,7 @@ const liveRoutes = [
   // never captured and never reviewed.
 ];
 
-const liveTargets = liveRoutes.flatMap(({ slug, label, path }) => [
+const liveTargets: UiCaptureTarget[] = liveRoutes.flatMap(({ slug, label, path }) => [
   {
     id: `${slug}-mobile`,
     label: `${label} / mobile`,
@@ -112,7 +136,7 @@ const liveTargets = liveRoutes.flatMap(({ slug, label, path }) => [
   },
 ]);
 
-export const uiCaptureTargets = [
+export const uiCaptureTargets: UiCaptureTarget[] = [
   ...liveTargets,
 ];
 
@@ -122,9 +146,9 @@ export const uiCaptureTargets = [
  * framed at a common laptop screen and a common phone, because those are the two pictures
  * of a page that get pasted.
  */
-const READING = ["site", "date", "conditions"];
-const PAGE = ["site"];
-export const frameAuditRoutes = [
+const READING: FrameFact[] = ["site", "date", "conditions"];
+const PAGE: FrameFact[] = ["site"];
+export const frameAuditRoutes: Array<{ path: string; requires: FrameFact[] }> = [
   ...liveRoutes
     .filter(({ path }) => !path.startsWith("/brief/"))
     // A page that reports this week's reading names it in every frame; a page that is read
@@ -134,7 +158,12 @@ export const frameAuditRoutes = [
   { path: "/about", requires: PAGE },
 ];
 
-export const frameAuditViewports = [
+export const frameAuditViewports: Array<{
+  name: string;
+  viewport: { width: number; height: number };
+  deviceScaleFactor: number;
+  isMobile?: boolean;
+}> = [
   { name: "desktop", viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 },
   { name: "phone", viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true },
 ];

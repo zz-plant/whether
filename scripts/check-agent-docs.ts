@@ -13,7 +13,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 
-import { walkFiles } from "./walk-files.mjs";
+import { walkFiles } from "./walk-files.ts";
 
 const DOC_FILES = ["AGENTS.md", "CLAUDE.md"];
 const DOCS_DIRECTORY = "docs/agents";
@@ -24,9 +24,14 @@ const EXTERNAL_LINK = /^(?:[a-z][a-z0-9+.-]*:|\/|#)/i;
 const MAX_DOC_BYTES = 50 * 1024;
 const INDEX_HEADINGS = ["## Read the section you need", "## Contents", "## How to read"];
 
-const toPosix = (file) => file.split(path.sep).join("/");
+export type AgentDocsCheck = {
+  checked: number;
+  failures: string[];
+};
 
-function docFiles(repoRoot) {
+const toPosix = (file: string): string => file.split(path.sep).join("/");
+
+function docFiles(repoRoot: string): string[] {
   const guides = walkFiles(path.join(repoRoot, DOCS_DIRECTORY), { followSymlinks: false })
     .map((file) => toPosix(path.relative(repoRoot, file)))
     .filter((file) => file.endsWith(".md"));
@@ -34,18 +39,29 @@ function docFiles(repoRoot) {
 }
 
 /** The repo path a link names, or "" when it is external or an in-page anchor. */
-function resolveLink(fromFile, link) {
+function resolveLink(fromFile: string, link: string | undefined): string {
   if (!link || EXTERNAL_LINK.test(link)) return "";
   const withoutAnchor = link.split("#")[0];
   if (!withoutAnchor) return "";
   return path.posix.normalize(path.posix.join(path.posix.dirname(fromFile), withoutAnchor));
 }
 
-export function checkAgentDocs({ repoRoot = process.cwd() } = {}) {
+function readPackageScripts(root: string): Record<string, string> {
+  const raw: unknown = JSON.parse(readFileSync(path.join(root, "package.json"), "utf8"));
+  if (typeof raw !== "object" || raw === null || !("scripts" in raw)) return {};
+  const scriptsValue: unknown = Reflect.get(raw, "scripts");
+  if (typeof scriptsValue !== "object" || scriptsValue === null) return {};
+  const scripts: Record<string, string> = {};
+  for (const [name, value] of Object.entries(scriptsValue)) {
+    if (typeof value === "string") scripts[name] = value;
+  }
+  return scripts;
+}
+
+export function checkAgentDocs({ repoRoot = process.cwd() }: { repoRoot?: string } = {}): AgentDocsCheck {
   const root = path.resolve(repoRoot);
-  const packageJson = JSON.parse(readFileSync(path.join(root, "package.json"), "utf8"));
-  const scripts = new Set(Object.keys(packageJson.scripts ?? {}));
-  const failures = [];
+  const scripts = new Set(Object.keys(readPackageScripts(root)));
+  const failures: string[] = [];
   const files = docFiles(root);
 
   for (const file of files) {
@@ -65,7 +81,7 @@ export function checkAgentDocs({ repoRoot = process.cwd() } = {}) {
 
     for (const match of text.matchAll(SCRIPT_PATTERN)) {
       const script = match[1];
-      if (!scripts.has(script)) failures.push(`${file}: names a missing package script: bun run ${script}`);
+      if (script && !scripts.has(script)) failures.push(`${file}: names a missing package script: bun run ${script}`);
     }
 
     for (const match of text.matchAll(LINK_PATTERN)) {

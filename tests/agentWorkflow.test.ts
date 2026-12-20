@@ -10,7 +10,7 @@ import {
   buildRepoIndex,
   classifyTask,
   writeRepoIndex,
-} from "../scripts/agent-workflow-lib.mjs";
+} from "../scripts/agent-workflow-lib.ts";
 
 const SCRIPT_PATH = path.join(process.cwd(), "scripts", "agent-workflow.mjs");
 const NODE_BIN = process.execPath || "node";

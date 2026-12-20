@@ -8,10 +8,18 @@
  * Why each task is in or out of a gate: docs/agents/lessons/toolchain-and-gates.md and
  * docs/agents/lessons/automation-and-deploy-gate.md.
  */
-import { isDeployGate } from "./deploy-gate.mjs";
+import { isDeployGate } from "./deploy-gate.ts";
+
+export type CheckTask = { name: string; script: string; onDemand?: boolean };
+
+type CheckPreset = {
+  deployGate: boolean;
+  repeatFailures?: boolean;
+  stages: string[][];
+};
 
 /** Declaration order is run order and report order, whatever order a caller names them in. */
-const CHECK_TASKS = [
+const CHECK_TASKS: CheckTask[] = [
   { name: "lint", script: "lint" },
   // Type-aware oxlint: slowest task, has flaked once, so pre-push and `check` but not deploy.
   { name: "lint:types", script: "lint:types" },
@@ -35,11 +43,11 @@ const CHECK_TASKS = [
 
 /**
  * Tasks whose verdict depends on the working tree and nothing the gate would vary, so a
- * pass on a tree stands for that tree for an hour (scripts/check-reuse.mjs). Left out:
+ * pass on a tree stands for that tree for an hour (scripts/check-reuse.ts). Left out:
  * `hotspot-preflight` judges a push range, `audit` asks the network, and `curated-freshness`
  * is a warning about today's date.
  */
-export const REUSABLE_TASKS = [
+export const REUSABLE_TASKS: string[] = [
   "lint",
   "lint:types",
   "typecheck",
@@ -54,7 +62,7 @@ export const REUSABLE_TASKS = [
  * A preset is one or more stages. Tasks in a stage run together; a stage runs only
  * after every task in the one before it passed, the way `a && b` would.
  */
-const CHECK_PRESETS = {
+const CHECK_PRESETS: Record<string, CheckPreset> = {
   // Everything but `audit` (network; a hook that fails offline teaches --no-verify) and
   // `curated-freshness` (warn-only).
   "pre-push": {
@@ -110,13 +118,13 @@ const CHECK_PRESETS = {
   },
 };
 
-const taskNames = () => CHECK_TASKS.map((task) => task.name).join(", ");
+const taskNames = (): string => CHECK_TASKS.map((task) => task.name).join(", ");
 
 /** What a bare `bun run check` runs: every task except the on-demand ones. */
-const defaultTasks = () => CHECK_TASKS.filter((task) => !task.onDemand);
+const defaultTasks = (): CheckTask[] => CHECK_TASKS.filter((task) => !task.onDemand);
 
 /** The tasks named, in declaration order. Throws on a name that is not a task. */
-const selectTasks = (names) => {
+const selectTasks = (names: string[]): CheckTask[] => {
   const unknown = names.filter((name) => !CHECK_TASKS.some((task) => task.name === name));
   if (unknown.length > 0) {
     throw new Error(`Unknown check(s): ${unknown.join(", ")}\nAvailable: ${taskNames()}`);
@@ -124,7 +132,7 @@ const selectTasks = (names) => {
   return CHECK_TASKS.filter((task) => names.includes(task.name));
 };
 
-const presetFor = (name) => {
+const presetFor = (name: string): CheckPreset => {
   const preset = Object.hasOwn(CHECK_PRESETS, name) ? CHECK_PRESETS[name] : undefined;
   if (!preset) {
     throw new Error(`Unknown preset: ${name}\nAvailable: ${Object.keys(CHECK_PRESETS).join(", ")}`);
@@ -133,7 +141,7 @@ const presetFor = (name) => {
 };
 
 /** Every task a preset runs, across its stages, in run order. */
-export function presetTasks(name) {
+export function presetTasks(name: string): string[] {
   return presetFor(name).stages.flatMap((stage) => selectTasks(stage).map((task) => task.name));
 }
 
@@ -150,13 +158,17 @@ export function presetTasks(name) {
  * runs under the signal. `repeatFailures` is whether a failing task's output is printed
  * again at the end of the run. Any other flag is ignored. Throws on an unknown task or preset.
  */
-export function resolveCheckPlan(args, env = process.env) {
+export function resolveCheckPlan(
+  args: string[],
+  env: Record<string, string | undefined> = process.env,
+): { stages: CheckTask[][]; serial: boolean; deployGate: boolean; repeatFailures: boolean } {
   let serial = env.CHECK_SERIAL === "1";
-  let presetName = null;
-  const names = [];
+  let presetName: string | null = null;
+  const names: string[] = [];
 
   for (let index = 0; index < args.length; index += 1) {
     const arg = args[index];
+    if (!arg) continue;
     if (arg === "--serial") serial = true;
     else if (arg === "--preset") {
       presetName = args[index + 1] ?? "";

@@ -4,11 +4,14 @@
  */
 import { execFileSync, spawnSync } from "node:child_process";
 
+/** A tracked path on disk that differs from the commit, with git's status letter. */
+export type WorktreeChange = { code: string; path: string };
+
 /**
  * A command's stdout, exactly as printed. Throws when it cannot run or exits non-zero.
  * Untrimmed on purpose: `git status --porcelain` starts an unstaged change with a space.
  */
-export function execOutput(command, args, cwd) {
+export function execOutput(command: string, args: string[], cwd?: string): string {
   return execFileSync(command, args, {
     cwd,
     encoding: "utf8",
@@ -21,7 +24,7 @@ export function execOutput(command, args, cwd) {
 }
 
 /** A command's stdout, trimmed: for a value (a sha, a branch name), not for columns. */
-export function execText(command, args, cwd) {
+export function execText(command: string, args: string[], cwd?: string): string {
   return execOutput(command, args, cwd).trim();
 }
 
@@ -29,8 +32,8 @@ export function execText(command, args, cwd) {
  * `git status --porcelain` output as `{ code, path }` per entry: `code` is git's two status
  * columns exactly as printed (`" M"`, `"??"`, `"R "`), `path` the rest of the line.
  */
-export function parseGitStatus(output) {
-  const entries = [];
+export function parseGitStatus(output: string | null | undefined): Array<{ code: string; path: string }> {
+  const entries: Array<{ code: string; path: string }> = [];
   for (const line of String(output ?? "").split("\n")) {
     if (line.trim() === "") continue;
     entries.push({ code: line.slice(0, 2), path: line.slice(3) });
@@ -46,8 +49,10 @@ export function parseGitStatus(output) {
  * untracked files come back separately because a build container may legitimately leave
  * an extra file behind, while a modified tracked file means the tree is not the commit.
  */
-export function worktreeDrift(cwd = process.cwd()) {
-  const git = (args) => spawnSync("git", args, { cwd, encoding: "utf8" });
+export function worktreeDrift(
+  cwd = process.cwd(),
+): { commit: string; tracked: WorktreeChange[]; untracked: string[] } | null {
+  const git = (args: string[]) => spawnSync("git", args, { cwd, encoding: "utf8" });
 
   try {
     const head = git(["rev-parse", "HEAD"]);
@@ -57,8 +62,8 @@ export function worktreeDrift(cwd = process.cwd()) {
     const status = git(["status", "--porcelain"]);
     if (status.status !== 0) return null;
 
-    const tracked = [];
-    const untracked = [];
+    const tracked: WorktreeChange[] = [];
+    const untracked: string[] = [];
     for (const { code, path } of parseGitStatus(status.stdout)) {
       if (code === "??") untracked.push(path);
       else tracked.push({ code: code.trim(), path });
@@ -78,7 +83,9 @@ export function worktreeDrift(cwd = process.cwd()) {
  * restore worked, or `null` when git cannot answer. Never call it on a developer's tree:
  * it discards uncommitted edits, which is the point in a container and data loss anywhere else.
  */
-export function restoreTrackedFromHead(cwd = process.cwd()) {
+export function restoreTrackedFromHead(
+  cwd = process.cwd(),
+): { commit: string; tracked: WorktreeChange[]; untracked: string[] } | null {
   spawnSync("git", ["reset", "--hard", "--quiet", "HEAD"], { cwd, encoding: "utf8" });
   return worktreeDrift(cwd);
 }
@@ -90,7 +97,10 @@ export function restoreTrackedFromHead(cwd = process.cwd()) {
  * builds whatever is on disk, and naming HEAD would answer "is my merge live?" about code
  * that is not running. That build, like one with no readable checkout, says "".
  */
-export function buildCommit({ env = process.env, cwd = process.cwd() } = {}) {
+export function buildCommit({
+  env = process.env,
+  cwd = process.cwd(),
+}: { env?: Record<string, string | undefined>; cwd?: string } = {}): string {
   if (env.WORKERS_CI_COMMIT_SHA) return env.WORKERS_CI_COMMIT_SHA;
   const drift = worktreeDrift(cwd);
   if (!drift || drift.tracked.length > 0 || drift.untracked.length > 0) return "";

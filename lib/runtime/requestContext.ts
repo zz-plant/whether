@@ -23,13 +23,20 @@ interface RequestContext {
 const CONTEXT_STORAGE_SYMBOL = Symbol.for("whether.runtime.requestContextStorage");
 const EXCLUDED_ENV_BINDINGS = new Set(["ASSETS", "IMAGES"]);
 
+let localStorage: AsyncLocalStorage<RequestContext> | null = null;
+
 const getStorage = (): AsyncLocalStorage<RequestContext> => {
-  const existing: unknown = Reflect.get(globalThis, CONTEXT_STORAGE_SYMBOL);
+  if (localStorage) return localStorage;
+  const existing = Reflect.get(globalThis, CONTEXT_STORAGE_SYMBOL);
   if (existing instanceof AsyncLocalStorage) {
-    return existing as AsyncLocalStorage<RequestContext>;
+    // The symbol is owned by this module; the instance always carries RequestContext.
+    const storage: AsyncLocalStorage<RequestContext> = existing;
+    localStorage = storage;
+    return storage;
   }
   const storage = new AsyncLocalStorage<RequestContext>();
   Reflect.set(globalThis, CONTEXT_STORAGE_SYMBOL, storage);
+  localStorage = storage;
   return storage;
 };
 

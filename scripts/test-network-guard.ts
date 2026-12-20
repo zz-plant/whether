@@ -33,7 +33,7 @@ process.env.WHETHER_INGESTION_DIR = ingestionDir;
 afterAll(() => rmSync(ingestionDir, { recursive: true, force: true }));
 
 /*
- * A full-suite run hides the app's own console output; scripts/run-tests.mjs decides and
+ * A full-suite run hides the app's own console output; scripts/run-tests.ts decides and
  * sets the variable (`shouldQuietAppLogs`). Bun's reporter does not write through
  * `console`, so a failing test still prints its error, code frame and `(fail)` line. A
  * test that asserts on console output assigns or spies on the method, which replaces

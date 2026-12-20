@@ -13,34 +13,34 @@
  * The merge-base default means a branch is judged on what it changes against main,
  * however many commits that is, and a merge commit does not read the base's own lines
  * as new. On main itself (merge-base is HEAD) the last commit is the base. The pre-push
- * hook passes a base and the local sha from scripts/pre-push-range.mjs, so a push is judged
+ * hook passes a base and the local sha from scripts/pre-push-range.ts, so a push is judged
  * on the commits it sends, less whatever it brings in from main, whichever ref is checked
  * out. Assertions are read from the parsed file, so a comment, a string or JSX text cannot
  * look like one. docs/agents/lessons/tests-and-copy-rules.md.
  *
  * Usage:
- *   node scripts/review-hotspot-preflight.mjs [--base <ref>] [--head <ref>]
+ *   node scripts/review-hotspot-preflight.ts [--base <ref>] [--head <ref>]
  */
 
 import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 
-import { execOutput, execText } from "./exec.mjs";
+import { execOutput, execText } from "./exec.ts";
 
 const args = process.argv.slice(2);
 
-function readArg(name, fallback = "") {
+function readArg(name: string, fallback = ""): string {
   const index = args.indexOf(name);
   if (index === -1) return fallback;
   return args[index + 1] ?? fallback;
 }
 
-function hasFlag(name) {
+function hasFlag(name: string): boolean {
   return args.includes(name);
 }
 
 /** The ref, or "" when git cannot resolve it (an all-zero sha, a sha never fetched). */
-function verifiedRef(ref) {
+function verifiedRef(ref: string): string {
   if (!ref || /^0+$/.test(ref)) return "";
   try {
     return execText("git", ["rev-parse", "--verify", `${ref}^{commit}`]) ? ref : "";
@@ -49,7 +49,7 @@ function verifiedRef(ref) {
   }
 }
 
-function tryGit(gitArgs) {
+function tryGit(gitArgs: string[]): string {
   try {
     return execText("git", gitArgs);
   } catch {
@@ -61,14 +61,24 @@ function tryGit(gitArgs) {
  * The base to diff against. Pure, so the choice is tested without a repository: the
  * caller supplies what git said.
  */
-export function resolveDiffBase({ explicit = "", mergeBase = "", head = "", hasParent = false }) {
+export function resolveDiffBase({
+  explicit = "",
+  mergeBase = "",
+  head = "",
+  hasParent = false,
+}: {
+  explicit?: string;
+  mergeBase?: string;
+  head?: string;
+  hasParent?: boolean;
+}): string {
   if (explicit) return explicit;
   if (mergeBase && mergeBase !== head) return mergeBase;
   if (hasParent) return "HEAD~1";
   return "HEAD";
 }
 
-function resolveBase() {
+function resolveBase(): string {
   const explicit = verifiedRef(readArg("--base", process.env.REVIEW_HOTSPOT_BASE || ""));
   const head = tryGit(["rev-parse", "HEAD"]);
   const mergeBase = tryGit(["merge-base", "HEAD", "origin/main"]) || tryGit(["merge-base", "HEAD", "main"]);
@@ -77,11 +87,11 @@ function resolveBase() {
 }
 
 /** What `git diff` compares `base` with: a named commit, or the working tree when none is. */
-function resolveHead() {
+function resolveHead(): string {
   return verifiedRef(readArg("--head", process.env.REVIEW_HOTSPOT_HEAD || ""));
 }
 
-function changedFiles(base, head) {
+function changedFiles(base: string, head: string): string[] {
   const output = execText("git", ["diff", "--name-only", base, ...(head ? [head] : [])]);
   return output
     .split("\n")
@@ -95,15 +105,15 @@ function changedFiles(base, head) {
  * The file name picks the grammar, since `<T>value` means something else in `.tsx`. The
  * parser loads on first use (about 0.7s), so a run with no TypeScript to read never pays.
  */
-export async function typeAssertionLines(file, source) {
+export async function typeAssertionLines(file: string, source: string): Promise<Set<number> | null> {
   const { parseSync, Visitor } = await import("rolldown/utils");
   const { program, errors } = parseSync(file, source);
   if (errors.length > 0) return null;
 
-  const lines = new Set();
+  const lines = new Set<number>();
   new Visitor({
     TSAsExpression({ typeAnnotation }) {
-      if (typeAnnotation.type === "TSTypeReference" && typeAnnotation.typeName.name === "const") return;
+      if (typeAnnotation.type === "TSTypeReference" && typeAnnotation.typeName.type === "Identifier" && typeAnnotation.typeName.name === "const") return;
       lines.add(source.slice(0, typeAnnotation.start).split("\n").length);
     },
   }).visit(program);
@@ -114,9 +124,9 @@ export async function typeAssertionLines(file, source) {
  * The lines each file gains in a `--unified=0` diff, from the hunk headers alone. The counts
  * say how many lines to skip, so added code that reads like a header (`++ b/x`) stays code.
  */
-export function addedLinesByFile(diff) {
-  const added = new Map();
-  let lines = null;
+export function addedLinesByFile(diff: string): Map<string, Set<number>> {
+  const added = new Map<string, Set<number>>();
+  let lines: Set<number> | null = null;
   let bodyLeft = 0;
 
   for (const line of diff.split("\n")) {
@@ -125,7 +135,7 @@ export function addedLinesByFile(diff) {
       continue;
     }
     if (line.startsWith("+++ b/")) {
-      lines = new Set();
+      lines = new Set<number>();
       added.set(line.slice("+++ b/".length), lines);
       continue;
     }
@@ -141,16 +151,17 @@ export function addedLinesByFile(diff) {
   return added;
 }
 
-async function addedTypeAssertions(base, head) {
+async function addedTypeAssertions(base: string, head: string): Promise<string[]> {
   const diff = execText("git", ["diff", "--unified=0", base, ...(head ? [head] : []), "--", "*.ts", "*.tsx"]);
   if (!diff) return [];
 
   // The file comes from the same tree the diff's new side describes: the named head commit
   // when there is one, the working tree otherwise. `execOutput`, not `execText`: a trimmed
   // leading blank line would shift every line number.
-  const read = (file) => (head ? execOutput("git", ["show", `${head}:${file}`]) : readFileSync(file, "utf8"));
+  const read = (file: string): string =>
+    head ? execOutput("git", ["show", `${head}:${file}`]) : readFileSync(file, "utf8");
 
-  const offenders = [];
+  const offenders: string[] = [];
   for (const [file, added] of addedLinesByFile(diff)) {
     if (added.size === 0) continue;
     const source = read(file);
@@ -161,7 +172,7 @@ async function addedTypeAssertions(base, head) {
     }
     const sourceLines = source.split("\n");
     for (const line of assertions) {
-      if (added.has(line)) offenders.push(`${file}: ${sourceLines[line - 1].trim()}`);
+      if (added.has(line)) offenders.push(`${file}: ${(sourceLines[line - 1] ?? "").trim()}`);
     }
   }
 
@@ -183,11 +194,11 @@ export const DECISION_SURFACES = [
   /^lib\/(playbook|thresholds|regimeEngine|regimeEngineCore|regimeEngineScoring|regimeStateMachine|decisionDomainCatalog)\.ts$/,
 ];
 
-export function requiresTestCoverage(file) {
+export function requiresTestCoverage(file: string): boolean {
   return DECISION_SURFACES.some((pattern) => pattern.test(file));
 }
 
-function isTestFile(file) {
+function isTestFile(file: string): boolean {
   return /^tests\/.+\.test\.tsx?$/.test(file);
 }
 
@@ -197,7 +208,7 @@ async function main() {
       "Review hotspot preflight",
       "",
       "Usage:",
-      "  node scripts/review-hotspot-preflight.mjs [--base <ref>] [--head <ref>]",
+      "  node scripts/review-hotspot-preflight.ts [--base <ref>] [--head <ref>]",
       "",
       "Compares <base> with <head>, or with the working tree when no head is given.",
       "Default base: the merge-base with main, or HEAD~1 on main itself.",

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Runs repo checks concurrently, every task even when one fails, with output in
- * declaration order. Tasks and presets are declared in scripts/check-tasks.mjs; a preset
+ * declaration order. Tasks and presets are declared in scripts/check-tasks.ts; a preset
  * can have stages, and the next stage starts only after the one before it passed.
  *
  * Usage:
@@ -19,10 +19,10 @@ import { spawn } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { availableParallelism } from "node:os";
 
-import { openReuse } from "./check-reuse.mjs";
-import { REUSABLE_TASKS, resolveCheckPlan } from "./check-tasks.mjs";
-import { withDeployGate } from "./deploy-gate.mjs";
-import { restoreTrackedFromHead, worktreeDrift } from "./exec.mjs";
+import { openReuse } from "./check-reuse.ts";
+import { REUSABLE_TASKS, resolveCheckPlan } from "./check-tasks.ts";
+import { withDeployGate } from "./deploy-gate.ts";
+import { restoreTrackedFromHead, worktreeDrift } from "./exec.ts";
 
 let plan;
 try {
@@ -34,7 +34,7 @@ try {
 
 /*
  * `--reuse`, which the pre-push hook passes, skips a task that already passed on this exact
- * tree within the hour; scripts/check-reuse.mjs holds the argument for why that is the same
+ * tree within the hour; scripts/check-reuse.ts holds the argument for why that is the same
  * verdict. CHECK_NO_REUSE=1 runs everything anyway. Every run outside the deploy gate records
  * its passes, with or without the flag, so a `bun run check` is what a later push reuses.
  */

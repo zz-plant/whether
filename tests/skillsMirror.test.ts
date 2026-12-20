@@ -4,7 +4,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, 
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { codexSkillsDrift } from "../scripts/sync-codex-skills.mjs";
+import { codexSkillsDrift } from "../scripts/sync-codex-skills.ts";
 
 /*
  * `.claude/skills/` is canonical and `.codex/skills/` is generated from it plus the

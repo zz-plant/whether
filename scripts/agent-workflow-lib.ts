@@ -2,7 +2,7 @@
  * The engine behind `scripts/agent-workflow.mjs`: keyword routing, the doctor report,
  * handoff packets and the repo index. What it knows about this repository — the task
  * profiles, the tool hints, where the lessons table and the skills live, the core
- * surfaces — is `scripts/agent-workflow.config.mjs`.
+ * surfaces — is `scripts/agent-workflow.config.ts`.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -17,16 +17,126 @@ import {
   SKILLS_DIRECTORY,
   TASK_PROFILES,
   TOOL_HINTS,
-} from "./agent-workflow.config.mjs";
-import { execOutput, execText, parseGitStatus } from "./exec.mjs";
-import { buildImportGraph, sourceToTestsMap, testsForChangedFiles } from "./test-changed.mjs";
-import { walkFiles } from "./walk-files.mjs";
+} from "./agent-workflow.config.ts";
+import { execOutput, execText, parseGitStatus } from "./exec.ts";
+import { buildImportGraph, sourceToTestsMap, testsForChangedFiles } from "./test-changed.ts";
+import { walkFiles } from "./walk-files.ts";
+
+export type TaskProfile = {
+  id: string;
+  label: string;
+  rationale: string;
+  docs: string[];
+  targets: string[];
+  /** Repo-local skill names under `.claude/skills/`. */
+  skills: string[];
+  checks: string[];
+  matchedKeywords?: string[];
+  score?: number;
+  task?: string;
+  source?: string;
+};
+
+type RouteProfile = Pick<TaskProfile, "id" | "label" | "rationale" | "docs" | "targets" | "skills" | "checks">;
+
+/** A command from `TOOL_HINTS` that the task's words matched. */
+export type ToolHint = {
+  id: string;
+  command: string;
+  why: string;
+};
+
+/** A routed task: its profile, plus what the task matched outside it. */
+export type TaskRoute = TaskProfile & {
+  /** Files the lessons table links for the task's topics. */
+  lessons: string[];
+  tools: ToolHint[];
+  /** Tests that import the files the caller named, when it named any. */
+  owningTests: string[];
+  /** Sections of a long doc the task's words point at. */
+  sections: Array<{ doc: string; section: string; title: string }>;
+  /** The root and nested AGENTS.md files that govern the files the caller named. */
+  agentGuides: string[];
+};
+
+export type RepoIndex = {
+  fileMap: {
+    generatedAt: string;
+    repoRoot: string;
+    counts: {
+      totalFiles: number;
+      agentGuides: number;
+      scripts: number;
+      tests: number;
+      skills: number;
+    };
+    categories: {
+      rootAgents: string[];
+      nestedAgents: string[];
+      docsAgents: string[];
+      scripts: string[];
+      coreSurfaces: string[];
+    };
+    taskProfiles: RouteProfile[];
+    toolHints: Array<ToolHint & { keywords: string[] }>;
+  };
+  skillsMap: {
+    generatedAt: string;
+    repoRoot: string;
+    skills: Array<{ name: string; path: string }>;
+  };
+  testMap: {
+    generatedAt: string;
+    repoRoot: string;
+    tests: string[];
+    /** Source file → tests that import it, directly or one hop through another module. */
+    sourceToTests: Record<string, string[]>;
+  };
+};
+
+export type RepoIndexPaths = {
+  fileMap: string;
+  skillsMap: string;
+  testMap: string;
+};
+
+export type DoctorReport = {
+  repoRoot: string;
+  branch: string;
+  clean: boolean;
+  changedFiles: Array<{ status: string; file: string }>;
+  changedFileCount: number;
+  relevantAgentFiles: string[];
+  route: TaskRoute;
+};
+
+export type HandoffResult = {
+  route: TaskRoute;
+  skill: string;
+  packet: {
+    job: string;
+    whyNow: string;
+    doneWhen: string;
+    outOfScope: string[];
+    writeScope: string[];
+    readAnchors: string[];
+    constraints: string[];
+    verification: string[];
+    returnContract: string[];
+  };
+};
+
+export type RepoIndexResult = {
+  outputDirectory: string;
+  paths: RepoIndexPaths;
+  index: RepoIndex;
+};
 
 /** The checkout this library sits in: where the lessons table is read when no root is given. */
 const LIBRARY_REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
 // Explicit so the order is code-unit order on every runtime, not the default's string coercion.
-const byCodeUnit = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
+const byCodeUnit = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
 
 const ROOT_AGENTS = "AGENTS.md";
 const ARTIFACTS_AGENT_DIR = path.join("artifacts", "agent");
@@ -52,11 +162,11 @@ const SKIP_DIRECTORIES = new Set([
 /** `.claude/skills/<name>/SKILL.md`, as a repo-relative path prefix. */
 const SKILLS_PREFIX = `${SKILLS_DIRECTORY}/`;
 
-function normalizeText(value) {
-  return String(value ?? "").trim().toLowerCase();
+function normalizeText(value: string | null | undefined): string {
+  return (value ?? "").trim().toLowerCase();
 }
 
-function countMatches(text, keyword) {
+function countMatches(text: string, keyword: string): number {
   if (!keyword) return 0;
   const normalizedKeyword = normalizeText(keyword);
   if (!normalizedKeyword) return 0;
@@ -68,7 +178,7 @@ function countMatches(text, keyword) {
   return text.includes(normalizedKeyword) ? 1 : 0;
 }
 
-function listTaskProfiles() {
+function listTaskProfiles(): RouteProfile[] {
   return TASK_PROFILES.map((profile) => ({
     id: profile.id,
     label: profile.label,
@@ -84,7 +194,7 @@ function listTaskProfiles() {
 const PHRASE_STOPWORDS = new Set(["a", "an", "the", "any", "anything", "of", "or", "and", "to", "in", "on", "for", "with", "this", "that", "is", "it"]);
 
 /** Drops plural and -ed/-ing endings, so "streams", "stream" and "streaming" compare equal. */
-function stem(word) {
+function stem(word: string): string {
   let stemmed = word;
   if (stemmed.length > 4 && stemmed.endsWith("ies")) stemmed = `${stemmed.slice(0, -3)}y`;
   else if (stemmed.length > 3 && stemmed.endsWith("s") && !stemmed.endsWith("ss")) stemmed = stemmed.slice(0, -1);
@@ -94,14 +204,14 @@ function stem(word) {
   return stemmed;
 }
 
-const splitWords = (text) => normalizeText(text).split(/[^a-z0-9]+/).filter(Boolean);
+const splitWords = (text: string): string[] => normalizeText(text).split(/[^a-z0-9]+/).filter(Boolean);
 
 /**
  * The word sets a phrase matches, one per alternative. A backticked path is named by its
  * last segment (`lib/runtime/` by "runtime"); a slash between words is a choice
  * ("email/Slack send" is "email send" or "slack send").
  */
-function phraseAlternatives(phrase) {
+function phraseAlternatives(phrase: string): string[][] {
   const trimmed = phrase.trim();
   const codePath = /^`([^`]+)`$/.exec(trimmed);
   if (codePath) {
@@ -120,12 +230,12 @@ function phraseAlternatives(phrase) {
     .filter((required) => required.length > 0);
 }
 
-const phraseMatches = (taskWords, phrase) =>
+const phraseMatches = (taskWords: Set<string>, phrase: string): boolean =>
   phraseAlternatives(phrase).some((required) => required.every((word) => taskWords.has(word)));
 
 /** Splits a table cell on commas, keeping a quoted phrase ("green here, red there") whole. */
-function splitTopics(cell) {
-  const topics = [];
+function splitTopics(cell: string): string[] {
+  const topics: string[] = [];
   let current = "";
   let quoted = false;
   for (const character of cell) {
@@ -145,8 +255,8 @@ function splitTopics(cell) {
  * The rows of the lessons table (`docs/agents/lessons/README.md`): each row's topics and the file it
  * links. Empty when the file or the heading is missing; the router then names no lessons.
  */
-function readLessonsTable(repoRoot) {
-  let text;
+function readLessonsTable(repoRoot: string): Array<{ topics: string[]; file: string }> {
+  let text: string;
   try {
     text = fs.readFileSync(path.join(repoRoot, LESSONS_TABLE.file), "utf8");
   } catch {
@@ -157,7 +267,7 @@ function readLessonsTable(repoRoot) {
   const start = lines.findIndex((line) => line.startsWith(LESSONS_TABLE.heading));
   if (start === -1) return [];
 
-  const rows = [];
+  const rows: Array<{ topics: string[]; file: string }> = [];
   for (const line of lines.slice(start + 1)) {
     if (line.startsWith("#")) break;
     if (!line.startsWith("|")) continue;
@@ -175,7 +285,7 @@ function readLessonsTable(repoRoot) {
   return rows;
 }
 
-function matchLessons(task, repoRoot) {
+function matchLessons(task: string, repoRoot: string): string[] {
   const taskWords = new Set(splitWords(task).map(stem));
   return unique(
     readLessonsTable(repoRoot)
@@ -184,7 +294,7 @@ function matchLessons(task, repoRoot) {
   );
 }
 
-function matchTools(task) {
+function matchTools(task: string): ToolHint[] {
   const taskWords = new Set(splitWords(task).map(stem));
   return TOOL_HINTS.filter((hint) => hint.keywords.some((keyword) => phraseMatches(taskWords, keyword))).map(
     ({ id, command, why }) => ({ id, command, why }),
@@ -192,7 +302,7 @@ function matchTools(task) {
 }
 
 /** The sections of a long doc a task's words point at, so it reads 40 lines, not 900. */
-function matchSections(task) {
+function matchSections(task: string): Array<{ doc: string; section: string; title: string }> {
   const taskWords = new Set(splitWords(task).map(stem));
   return DOC_SECTIONS.filter((entry) => entry.keywords.some((keyword) => phraseMatches(taskWords, keyword))).map(
     ({ doc, section, title }) => ({ doc, section, title }),
@@ -200,7 +310,7 @@ function matchSections(task) {
 }
 
 /** Repo-relative, posix-normalized paths, dropping anything outside the repo. */
-function normalizeInputPaths(repoRoot, inputPaths) {
+function normalizeInputPaths(repoRoot: string, inputPaths: string[]): string[] {
   return unique((inputPaths ?? []).map((value) => String(value ?? "").trim()).filter(Boolean))
     .map((value) => {
       const absolute = path.resolve(repoRoot, value);
@@ -210,16 +320,16 @@ function normalizeInputPaths(repoRoot, inputPaths) {
 }
 
 /** The tests that own the given files, for a route that already knows what it will touch. */
-function testsForPaths(repoRoot, paths) {
+function testsForPaths(repoRoot: string, paths: string[]): string[] {
   if (paths.length === 0) return [];
   // Direct importers: the route names what to run first, not every integration test that
   // reaches the file through a route. `test:changed -- --deep` widens it when needed.
-  return testsForChangedFiles({ repoRoot, changedFiles: paths, graph: buildImportGraph({ repoRoot }), depth: 0 });
+  return testsForChangedFiles({ changedFiles: paths, graph: buildImportGraph({ repoRoot }), depth: 0 });
 }
 
 /** The profile whose path prefixes best match the files named; "" when none does. */
-function profileForPaths(paths) {
-  const counts = new Map();
+function profileForPaths(paths: string[]): string {
+  const counts = new Map<string, number>();
   for (const file of paths) {
     const hint = PATH_PROFILE_HINTS.find(({ prefixes }) => prefixes.some((prefix) => file === prefix || file.startsWith(prefix)));
     if (hint) counts.set(hint.profile, (counts.get(hint.profile) ?? 0) + 1);
@@ -238,7 +348,26 @@ function profileForPaths(paths) {
 }
 
 /** A route built from a profile, with the task-specific findings attached. */
-function routeFromProfile(profile, { task, source, lessons, tools, owningTests, sections, agentGuides }) {
+function routeFromProfile(
+  profile: RouteProfile,
+  {
+    task,
+    source,
+    lessons,
+    tools,
+    owningTests,
+    sections,
+    agentGuides,
+  }: {
+    task: string;
+    source: string;
+    lessons: string[];
+    tools: ToolHint[];
+    owningTests: string[];
+    sections: Array<{ doc: string; section: string; title: string }>;
+    agentGuides: string[];
+  },
+): TaskRoute {
   // A route that knows the files can name the one command that checks them.
   const checks = owningTests.length > 0 ? unique(["bun run test:changed", ...profile.checks]) : profile.checks;
   return {
@@ -261,7 +390,10 @@ function routeFromProfile(profile, { task, source, lessons, tools, owningTests, 
   };
 }
 
-export function classifyTask(task, { repoRoot = LIBRARY_REPO_ROOT, inputPaths = [] } = {}) {
+export function classifyTask(
+  task: string,
+  { repoRoot = LIBRARY_REPO_ROOT, inputPaths = [] }: { repoRoot?: string; inputPaths?: string[] } = {},
+): TaskRoute {
   const normalizedTask = normalizeText(task);
   const paths = normalizeInputPaths(repoRoot, inputPaths);
   const owningTests = testsForPaths(repoRoot, paths);
@@ -326,31 +458,31 @@ export function classifyTask(task, { repoRoot = LIBRARY_REPO_ROOT, inputPaths = 
   };
 }
 
-function unique(values) {
-  return [...new Set(values.filter(Boolean))];
+function unique(values: Array<string | null | undefined>): string[] {
+  return [...new Set(values.filter((value): value is string => Boolean(value)))];
 }
 
-function relativeToRepo(repoRoot, candidatePath) {
+function relativeToRepo(repoRoot: string, candidatePath: string): string {
   const relativePath = path.relative(repoRoot, candidatePath);
   if (!relativePath || relativePath === "") return ".";
   return relativePath;
 }
 
-function isInsideRepo(repoRoot, candidatePath) {
+function isInsideRepo(repoRoot: string, candidatePath: string): boolean {
   const relativePath = path.relative(repoRoot, candidatePath);
   return relativePath === "" || (!relativePath.startsWith("..") && !path.isAbsolute(relativePath));
 }
 
-function resolveInputPaths(repoRoot, values) {
+function resolveInputPaths(repoRoot: string, values: string[]): string[] {
   return unique(values.flatMap((value) => String(value ?? "").split(",")).map((value) => value.trim()).filter(Boolean)).map((value) => {
     const resolved = path.resolve(repoRoot, value);
     return isInsideRepo(repoRoot, resolved) ? resolved : null;
-  }).filter(Boolean);
+  }).filter((value): value is string => value !== null);
 }
 
-function findRelevantAgentFiles(repoRoot, inputPaths = []) {
+function findRelevantAgentFiles(repoRoot: string, inputPaths: string[] = []): string[] {
   const resolvedPaths = resolveInputPaths(repoRoot, inputPaths);
-  const discovered = new Set();
+  const discovered = new Set<string>();
 
   const rootAgentsPath = path.join(repoRoot, ROOT_AGENTS);
   if (fs.existsSync(rootAgentsPath)) {
@@ -380,10 +512,10 @@ export function buildDoctorReport({
   repoRoot,
   task = "",
   inputPaths = [],
-} = {}) {
+}: { repoRoot?: string; task?: string; inputPaths?: string[] } = {}): DoctorReport {
   const cwd = repoRoot ? path.resolve(repoRoot) : process.cwd();
   const branch = safeShell(() => execText("git", ["rev-parse", "--abbrev-ref", "HEAD"], cwd), "unknown");
-  // Untrimmed: the first entry's leading space is its status column (see scripts/exec.mjs).
+  // Untrimmed: the first entry's leading space is its status column (see scripts/exec.ts).
   const statusOutput = safeShell(() => execOutput("git", ["status", "--porcelain"], cwd), "");
   const changedFiles = parseGitStatus(statusOutput).map(({ code, path: file }) => ({ status: code, file: file.trim() }));
   const relevantPaths = inputPaths.length > 0 ? inputPaths : changedFiles.map((entry) => entry.file);
@@ -401,7 +533,7 @@ export function buildDoctorReport({
   };
 }
 
-function safeShell(action, fallback) {
+function safeShell<T>(action: () => T, fallback: T): T {
   try {
     return action();
   } catch {
@@ -414,13 +546,13 @@ function safeShell(action, fallback) {
  * 2026-10-06, so the two skills that existed only under `.claude/skills` (whether-ui-loop,
  * whether-ui-standards) could never be resolved for a handoff or appear in the index.
  */
-function resolveSkillPath(repoRoot, skillName) {
+function resolveSkillPath(repoRoot: string, skillName: string): string {
   if (!skillName) return "";
   const candidate = path.join(repoRoot, SKILLS_DIRECTORY, skillName, "SKILL.md");
   return fs.existsSync(candidate) ? relativeToRepo(repoRoot, candidate) : "";
 }
 
-const isSkillFile = (file) => file.startsWith(SKILLS_PREFIX) && file.endsWith("/SKILL.md");
+const isSkillFile = (file: string): boolean => file.startsWith(SKILLS_PREFIX) && file.endsWith("/SKILL.md");
 
 export function buildHandoffPacket({
   repoRoot,
@@ -434,7 +566,19 @@ export function buildHandoffPacket({
   constraints = [],
   verification = [],
   skill = "",
-} = {}) {
+}: {
+  repoRoot?: string;
+  task?: string;
+  job?: string;
+  whyNow?: string;
+  doneWhen?: string;
+  outOfScope?: string[];
+  writeScope?: string[];
+  readAnchors?: string[];
+  constraints?: string[];
+  verification?: string[];
+  skill?: string;
+} = {}): HandoffResult {
   const cwd = repoRoot ? path.resolve(repoRoot) : process.cwd();
   const route = classifyTask(task || job, { repoRoot: cwd });
   const skillPath = resolveSkillPath(cwd, skill);
@@ -477,14 +621,14 @@ export function buildHandoffPacket({
 }
 
 /** Every file in the repo, repo-relative; symlinks are left out, as a `Dirent` walk leaves them. */
-function walkRepoFiles(repoRoot) {
+function walkRepoFiles(repoRoot: string): string[] {
   return walkFiles(repoRoot, {
     followSymlinks: false,
     skip: (name, isDirectory) => name.startsWith(".DS_Store") || (isDirectory && SKIP_DIRECTORIES.has(name)),
   }).map((file) => relativeToRepo(repoRoot, file));
 }
 
-function categorizeFiles(files) {
+function categorizeFiles(files: string[]): RepoIndex["fileMap"]["categories"] {
   return {
     rootAgents: files.filter((file) => file === "AGENTS.md"),
     nestedAgents: files.filter((file) => file.endsWith("/AGENTS.md")),
@@ -494,7 +638,7 @@ function categorizeFiles(files) {
   };
 }
 
-function buildSkillRecords(files) {
+function buildSkillRecords(files: string[]): Array<{ name: string; path: string }> {
   return files
     .filter(isSkillFile)
     .map((file) => ({
@@ -504,13 +648,13 @@ function buildSkillRecords(files) {
     .sort((left, right) => left.name.localeCompare(right.name));
 }
 
-function buildTestRecords(files) {
+function buildTestRecords(files: string[]): string[] {
   return files
     .filter((file) => file.startsWith("tests/") && /\.(test|spec)\.(c|m)?(t|j)sx?$/.test(file))
     .sort();
 }
 
-export function buildRepoIndex({ repoRoot } = {}) {
+export function buildRepoIndex({ repoRoot }: { repoRoot?: string } = {}): RepoIndex {
   const cwd = repoRoot ? path.resolve(repoRoot) : process.cwd();
   const files = walkRepoFiles(cwd).sort(byCodeUnit);
 
@@ -551,7 +695,7 @@ export function buildRepoIndex({ repoRoot } = {}) {
   return { fileMap, skillsMap, testMap };
 }
 
-export function writeRepoIndex({ repoRoot, outDir } = {}) {
+export function writeRepoIndex({ repoRoot, outDir }: { repoRoot?: string; outDir?: string } = {}): RepoIndexResult {
   const cwd = repoRoot ? path.resolve(repoRoot) : process.cwd();
   const outputDirectory = outDir ? path.resolve(cwd, outDir) : path.join(cwd, ARTIFACTS_AGENT_DIR);
   const index = buildRepoIndex({ repoRoot: cwd });
@@ -571,7 +715,7 @@ export function writeRepoIndex({ repoRoot, outDir } = {}) {
   return { outputDirectory, paths, index };
 }
 
-export function formatRouteReport(route, { agentGuides = true } = {}) {
+export function formatRouteReport(route: TaskRoute, { agentGuides = true }: { agentGuides?: boolean } = {}): string {
   const lines = [
     `Task profile: ${route.label} (${route.id})`,
     route.source === "path-router"
@@ -591,14 +735,14 @@ export function formatRouteReport(route, { agentGuides = true } = {}) {
   if (readAnchors.length > 0) {
     lines.push("", "Read Anchors:");
     for (const anchor of readAnchors) {
-      lines.push(`- ${anchor}`);
+      lines.push(`- ${String(anchor)}`);
     }
   }
 
   if (route.lessons?.length > 0) {
     lines.push("", `Read Before You Touch (${LESSONS_TABLE.file}):`);
     for (const lesson of route.lessons) {
-      lines.push(`- ${lesson}`);
+      lines.push(`- ${String(lesson)}`);
     }
   }
 
@@ -658,7 +802,7 @@ export function formatRouteReport(route, { agentGuides = true } = {}) {
   return lines.join("\n");
 }
 
-export function formatDoctorReport(report) {
+export function formatDoctorReport(report: DoctorReport): string {
   const lines = [
     `Repo: ${report.repoRoot}`,
     `Branch: ${report.branch}`,
@@ -684,7 +828,7 @@ export function formatDoctorReport(report) {
   return lines.join("\n");
 }
 
-export function formatHandoffPacket(result) {
+export function formatHandoffPacket(result: HandoffResult): string {
   const { packet, route, skill } = result;
   const lines = [`Task profile: ${route.label} (${route.id})`];
 
@@ -738,7 +882,7 @@ export function formatHandoffPacket(result) {
   return lines.join("\n");
 }
 
-export function formatIndexReport(report) {
+export function formatIndexReport(report: RepoIndexResult): string {
   const lines = [
     `Repo index written to: ${report.outputDirectory}`,
     `- file map: ${report.paths.fileMap}`,

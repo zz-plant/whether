@@ -3,7 +3,7 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 
-import { isWorkerBundleCurrent } from "./worker-bundle.mjs";
+import { isWorkerBundleCurrent } from "./worker-bundle.ts";
 
 /**
  * Builds and deploys the Worker with `cf` (`cloudflare.config.ts`; Wrangler until 2026-11-03).
@@ -17,7 +17,7 @@ async function main() {
   const [action, ...rawArgs] = process.argv.slice(2);
 
   if (!action || !["build", "deploy"].includes(action)) {
-    console.error("Usage: node scripts/cloudflare-run.mjs <build|deploy> [--env preview | --preview] [deploy flags]");
+    console.error("Usage: node scripts/cloudflare-run.ts <build|deploy> [--env preview | --preview] [deploy flags]");
     process.exit(1);
   }
 
@@ -60,7 +60,7 @@ async function main() {
   // One build per Workers Builds push, not two. The landmark audit in the gate
   // (`check-main-content-landmarks.mjs`) builds the worker bundle and serves it, so when
   // that bundle is current for this tree the deploy can upload it directly. The freshness
-  // check is the audit's own (`scripts/worker-bundle.mjs`), and production only — a preview
+  // check is the audit's own (`scripts/worker-bundle.ts`), and production only — a preview
   // is a different build. When the bundle is missing or stale the check says no and this
   // builds, exactly as before.
   const reuseCurrentBundle = shouldReuseCurrentBundle({
@@ -131,9 +131,9 @@ async function main() {
  * The version id the deploy prints once an upload has actually landed. Exported so the
  * rule can be tested without running a deploy.
  */
-export function findPublishedVersionId(output) {
+export function findPublishedVersionId(output: string | undefined | null): string | null {
   const match = /Current Version ID:\s*([0-9a-fA-F-]{36})/.exec(output ?? "");
-  return match ? match[1] : null;
+  return match?.[1] ?? null;
 }
 
 /**
@@ -141,13 +141,17 @@ export function findPublishedVersionId(output) {
  * stdout; an upload that printed no URL is, as with `findPublishedVersionId`, not a deploy.
  * Exported so the rule can be tested without uploading a preview.
  */
-export function findPreviewUrls(stdout) {
-  const start = (stdout ?? "").indexOf("{");
+export function findPreviewUrls(stdout: string | undefined | null): string[] {
+  const text = stdout ?? "";
+  const start = text.indexOf("{");
   if (start === -1) return [];
   try {
-    const result = JSON.parse(stdout.slice(start));
-    const urls = [...(Array.isArray(result?.preview_urls) ? result.preview_urls : []), ...(Array.isArray(result?.deployment_urls) ? result.deployment_urls : [])];
-    return urls.filter((url) => typeof url === "string" && url.startsWith("https://"));
+    const result: { preview_urls?: unknown; deployment_urls?: unknown } | null = JSON.parse(text.slice(start));
+    const urls = [
+      ...(Array.isArray(result?.preview_urls) ? result.preview_urls : []),
+      ...(Array.isArray(result?.deployment_urls) ? result.deployment_urls : []),
+    ];
+    return urls.filter((url): url is string => typeof url === "string" && url.startsWith("https://"));
   } catch {
     return [];
   }
@@ -158,7 +162,10 @@ export function findPreviewUrls(stdout) {
  * the deploy can be checked for evidence that it published. Streaming matters: this is
  * the slowest step, and buffering it would leave a minute of silence.
  */
-function runCloudflareDeployCaptured(args, env) {
+function runCloudflareDeployCaptured(
+  args: string[],
+  env: NodeJS.ProcessEnv,
+): Promise<{ status: number; output: string }> {
   const cliPath = join(process.cwd(), "node_modules", "@vinext", "cloudflare", "dist", "cli.js");
 
   if (!existsSync(cliPath)) {
@@ -173,9 +180,9 @@ function runCloudflareDeployCaptured(args, env) {
     });
 
     let output = "";
-    const tee = (stream, sink) => {
-      stream.on("data", (chunk) => {
-        output += chunk;
+    const tee = (stream: NodeJS.ReadableStream, sink: NodeJS.WriteStream) => {
+      stream.on("data", (chunk: Buffer | string) => {
+        output += String(chunk);
         sink.write(chunk);
       });
     };
@@ -192,8 +199,22 @@ function runCloudflareDeployCaptured(args, env) {
   });
 }
 
-function parseArgs(args) {
-  const result = {
+function parseArgs(args: string[]): {
+  preview: boolean;
+  dryRun: boolean;
+  skipBuild: boolean;
+  skipBuildIfCurrent: boolean;
+  env: string | undefined;
+  passthrough: string[];
+} {
+  const result: {
+    preview: boolean;
+    dryRun: boolean;
+    skipBuild: boolean;
+    skipBuildIfCurrent: boolean;
+    env: string | undefined;
+    passthrough: string[];
+  } = {
     preview: false,
     dryRun: false,
     skipBuild: false,
@@ -204,6 +225,7 @@ function parseArgs(args) {
 
   for (let index = 0; index < args.length; index += 1) {
     const arg = args[index];
+    if (!arg) continue;
 
     if (arg === "--preview") {
       result.preview = true;
@@ -253,12 +275,20 @@ function parseArgs(args) {
  * (`isWorkerBundleCurrent`), so a stale, missing or preview bundle never reuses. Exported so
  * the rule can be tested without running a deploy.
  */
-export function shouldReuseCurrentBundle({ skipBuildIfCurrent = false, targetEnv = "", current = false } = {}) {
+export function shouldReuseCurrentBundle({
+  skipBuildIfCurrent = false,
+  targetEnv = "",
+  current = false,
+}: {
+  skipBuildIfCurrent?: boolean;
+  targetEnv?: string;
+  current?: boolean;
+} = {}): boolean {
   return Boolean(skipBuildIfCurrent && !targetEnv && current);
 }
 
 /** `vinext build` runs Vite in its production mode; `CLOUDFLARE_PREVIEW_BUILD` in `env` makes it a preview build. */
-function runVinextBuild(env) {
+function runVinextBuild(env: NodeJS.ProcessEnv): number {
   // `public/visual-assets/` is generated, not tracked: a build that skips this ships a
   // `/visual-assets/` page with nothing behind it. The gate's `assets` task does it too;
   // this covers a deploy run without the gate, and the generator is idempotent.
@@ -273,7 +303,7 @@ function runVinextBuild(env) {
   return result.status ?? 1;
 }
 
-function runCloudflareDeploy(args, env) {
+function runCloudflareDeploy(args: string[], env: NodeJS.ProcessEnv): number {
   const cliPath = join(process.cwd(), "node_modules", "@vinext", "cloudflare", "dist", "cli.js");
 
   if (!existsSync(cliPath)) {
@@ -289,10 +319,10 @@ function runCloudflareDeploy(args, env) {
   return result.status ?? 1;
 }
 
-const cfBin = () => join(process.cwd(), "node_modules", "cf", "bin", "cf");
+const cfBin = (): string => join(process.cwd(), "node_modules", "cf", "bin", "cf");
 
 /** Vite builds record the mode they ran in, `production` here, and `cf` refuses a deploy that asks for another. */
-function runCfDryRun(env) {
+function runCfDryRun(env: NodeJS.ProcessEnv): number {
   if (!existsSync(cfBin())) {
     console.error(`Unable to locate cf at ${cfBin()}. Run bun install first.`);
     return 1;
@@ -308,7 +338,7 @@ function runCfDryRun(env) {
 }
 
 /** Uploads the preview build, named after the branch `cf` reads from Workers Builds or git, and prints its URL. */
-function runCfPreviewDeploy(env) {
+function runCfPreviewDeploy(env: NodeJS.ProcessEnv): number {
   if (!existsSync(cfBin())) {
     console.error(`Unable to locate cf at ${cfBin()}. Run bun install first.`);
     return 1;
@@ -338,7 +368,7 @@ function runCfPreviewDeploy(env) {
  * Workers Builds supplies CLOUDFLARE_API_TOKEN, and `cf` prefers it over any saved login.
  * Locally, `cf auth whoami` answers for the profile `cf auth login` saved.
  */
-function ensureCfAuth(env) {
+function ensureCfAuth(env: NodeJS.ProcessEnv): void {
   if (env.CLOUDFLARE_API_TOKEN) {
     return;
   }

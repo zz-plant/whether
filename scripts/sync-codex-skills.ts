@@ -20,26 +20,26 @@
  *
  * Usage:
  *   bun run skills:sync                            # rewrite .codex/skills
- *   node scripts/sync-codex-skills.mjs --check     # report drift; exit 1 if any
+ *   node scripts/sync-codex-skills.ts --check     # report drift; exit 1 if any
  */
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-import { walkFiles } from "./walk-files.mjs";
+import { walkFiles } from "./walk-files.ts";
 
 const CANONICAL = path.join(".claude", "skills");
 const OVERLAY = path.join(".codex", "skills-overlay");
 const MIRROR = path.join(".codex", "skills");
 
 /** Every file under `directory`, keyed by its `/`-separated path relative to it. */
-const readTree = (directory) =>
+const readTree = (directory: string): Map<string, Buffer> =>
   new Map(
     walkFiles(directory).map((file) => [path.relative(directory, file).split(path.sep).join("/"), readFileSync(file)]),
   );
 
 /** What `.codex/skills/` should hold: the canonical skills, with the overlay laid over them. */
-const expectedCodexSkills = (repoRoot) => {
+const expectedCodexSkills = (repoRoot: string): Map<string, Buffer> => {
   const tree = readTree(path.join(repoRoot, CANONICAL));
   if (![...tree.keys()].some((file) => file.endsWith("/SKILL.md"))) {
     // An empty canonical tree means a wrong root or a broken checkout, not "no skills":
@@ -51,12 +51,12 @@ const expectedCodexSkills = (repoRoot) => {
 };
 
 /** How `.codex/skills/` differs from what the sync would write. All three empty means in sync. */
-export function codexSkillsDrift(repoRoot) {
+export function codexSkillsDrift(repoRoot: string): { missing: string[]; changed: string[]; extra: string[] } {
   const expected = expectedCodexSkills(repoRoot);
   const actual = readTree(path.join(repoRoot, MIRROR));
 
-  const missing = [];
-  const changed = [];
+  const missing: string[] = [];
+  const changed: string[] = [];
   for (const [file, content] of expected) {
     const current = actual.get(file);
     if (!current) missing.push(file);
@@ -67,7 +67,7 @@ export function codexSkillsDrift(repoRoot) {
   return { missing: missing.sort(), changed: changed.sort(), extra: extra.sort() };
 }
 
-const writeCodexSkills = (repoRoot) => {
+const writeCodexSkills = (repoRoot: string): number => {
   const expected = expectedCodexSkills(repoRoot);
   const mirror = path.join(repoRoot, MIRROR);
   // Rebuilt from nothing, so a skill removed from the canonical tree leaves the mirror too.

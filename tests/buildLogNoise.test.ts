@@ -126,7 +126,7 @@ describe("run-checks output", () => {
 /*
  * `bun run test` with no filter is the same problem without run-checks in front of it. The
  * runner asks the preload to hide the app's console output for that run (`shouldQuietAppLogs`
- * in scripts/run-tests.mjs); this holds the preload to what that promises: the noise goes,
+ * in scripts/run-tests.ts); this holds the preload to what that promises: the noise goes,
  * and the failure, which bun's reporter prints without `console`, stays.
  */
 describe("full-suite test output", () => {

@@ -12,7 +12,7 @@
  */
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
-import { planTestRun } from "./test-changed.mjs";
+import { planTestRun } from "./test-changed.ts";
 
 const args = process.argv.slice(2).filter((arg) => arg !== "--");
 const asJson = args.includes("--json");

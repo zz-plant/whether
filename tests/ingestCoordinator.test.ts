@@ -37,15 +37,15 @@ const createBunSqlStorage = (): SqlStorageLike => {
     exec<T = Record<string, unknown>>(query: string, ...bindings: unknown[]) {
       const trimmed = query.trim();
       if (/^(SELECT|PRAGMA|WITH)\b/i.test(trimmed)) {
-        const rows = db.query(trimmed).all(...(bindings as never[])) as T[];
+        const rows = db.query<T>(trimmed).all(...bindings);
         return { toArray: () => rows };
       }
       if (bindings.length === 0) {
         db.exec(trimmed);
       } else {
-        db.query(trimmed).run(...(bindings as never[]));
+        db.query(trimmed).run(...bindings);
       }
-      return { toArray: () => [] as T[] };
+      return { toArray: (): T[] => [] };
     },
   };
 };

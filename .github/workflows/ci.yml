@@ -26,7 +26,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup-bun
 
-      # The task list is the `ci` preset in scripts/check-tasks.mjs, the same source the
+      # The task list is the `ci` preset in scripts/check-tasks.ts, the same source the
       # local gates name theirs from, so this job cannot drift from what a push checks.
       - run: bun scripts/run-checks.mjs --preset ci
 

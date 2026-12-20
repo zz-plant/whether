@@ -555,7 +555,7 @@ const main = (): number => {
   const scratch = mkdtempSync(join(tmpdir(), "whether-home-load-"));
   const outPath = join(scratch, "measure.json");
   try {
-    const run = spawnSync(process.execPath, ["scripts/run-tests.mjs", TEST_PATH], {
+    const run = spawnSync(process.execPath, ["scripts/run-tests.ts", TEST_PATH], {
       cwd: process.cwd(),
       encoding: "utf8",
       env: { ...process.env, [HOME_LOAD_OUT_ENV]: outPath },

@@ -1,5 +1,5 @@
 /**
- * What `scripts/agent-workflow-lib.mjs` knows about this repository.
+ * What `scripts/agent-workflow-lib.ts` knows about this repository.
  *
  * The library is the engine — keyword routing, the doctor report, handoff packets, the
  * repo index — and names nothing about Whether. This file is the
@@ -8,6 +8,17 @@
  * task can match on its own, where the lessons table lives, the core product surfaces the
  * index calls out, and where the repo-local skills live.
  */
+
+export type TaskProfile = {
+  id: string;
+  label: string;
+  rationale: string;
+  keywords: string[];
+  docs: string[];
+  targets: string[];
+  skills: string[];
+  checks: string[];
+};
 
 /** Where the canonical repo-local skills live. `.codex/skills/` is generated from it (`bun run skills:sync`). */
 export const SKILLS_DIRECTORY = ".claude/skills";
@@ -25,7 +36,12 @@ export const LESSONS_TABLE = { file: "docs/agents/lessons/README.md", heading: "
  * matched against the task's words and printed by `agent:route`; the section title must
  * still exist in the doc (`tests/agentWorkflow.test.ts` checks that).
  */
-export const DOC_SECTIONS = [
+export const DOC_SECTIONS: Array<{
+  doc: string;
+  section: string;
+  title: string;
+  keywords: string[];
+}> = [
   { doc: "docs/agents/ui-ux-standards.md", section: "§I", title: "Interaction physics & latency", keywords: ["latency", "click", "scroll", "focus"] },
   { doc: "docs/agents/ui-ux-standards.md", section: "§II", title: "Strict accessibility", keywords: ["accessibility", "keyboard", "aria", "screen reader", "contrast", "touch target"] },
   { doc: "docs/agents/ui-ux-standards.md", section: "§IV", title: "Semantic rigor", keywords: ["semantics", "semantic", "heading", "landmark"] },
@@ -53,7 +69,12 @@ export const DOC_SECTIONS = [
  * A keyword is a phrase; it matches when every word in it appears in the task, after
  * plural and -ed/-ing endings are dropped ("telemetry stream" matches "telemetry streams").
  */
-export const TOOL_HINTS = [
+export const TOOL_HINTS: Array<{
+  id: string;
+  keywords: string[];
+  command: string;
+  why: string;
+}> = [
   {
     id: "near-duplicates",
     keywords: ["duplicate helper", "duplicate function", "duplicate code", "near duplicate", "same helper", "said twice"],
@@ -165,7 +186,7 @@ export const TOOL_HINTS = [
 ];
 
 /** The canonical product surfaces the repo index lists as their own category. */
-export const CORE_SURFACES = [
+export const CORE_SURFACES: string[] = [
   "app/page.tsx",
   "lib/report/homeBriefModel.ts",
   "lib/report/reportData.ts",
@@ -179,7 +200,7 @@ export const CORE_SURFACES = [
  * broader one it sits under. Used by `agent:route --changed` and `agent:doctor`, where the
  * working tree often says more than a one-line task description.
  */
-export const PATH_PROFILE_HINTS = [
+export const PATH_PROFILE_HINTS: Array<{ profile: string; prefixes: string[] }> = [
   { profile: "skill-mcp", prefixes: ["scripts/agent-workflow", ".claude/skills/", "docs/agents/mcp-and-skills-playbook"] },
   { profile: "visual-iteration", prefixes: ["app/styles/", "public/visual-assets/", "docs/assets/"] },
   { profile: "playbook-decision", prefixes: ["lib/regimeEngine", "lib/playbook", "lib/thresholds", "lib/decisionDomainCatalog"] },
@@ -189,7 +210,7 @@ export const PATH_PROFILE_HINTS = [
   { profile: "bugfix", prefixes: ["tests/"] },
 ];
 
-export const TASK_PROFILES = [
+export const TASK_PROFILES: TaskProfile[] = [
   {
     id: "skill-mcp",
     label: "Skill or MCP workflow",
@@ -441,7 +462,7 @@ export const TASK_PROFILES = [
   },
 ];
 
-export const DEFAULT_PROFILE = {
+export const DEFAULT_PROFILE: Omit<TaskProfile, "keywords"> = {
   id: "generic-engineering",
   label: "General engineering",
   rationale: "The task does not strongly match a narrower repo workflow, so use the generic engineering baseline.",

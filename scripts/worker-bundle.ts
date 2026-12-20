@@ -3,7 +3,7 @@
  *
  * The landmark audit (`check-main-content-landmarks.mjs`) builds the bundle when it is
  * missing or older than its sources, then serves it (`scripts/serve-worker.mjs`). The
- * production deploy (`cloudflare-run.mjs`, `--skip-build-if-current`) reuses that same
+ * production deploy (`cloudflare-run.ts`, `--skip-build-if-current`) reuses that same
  * bundle instead of building a second time, so one Workers Builds push pays one Vite build,
  * not two. Both callers decide with the same check, so the deploy never trusts a bundle the
  * audit would have rebuilt.
@@ -34,10 +34,23 @@ export const WORKER_BUNDLE_SOURCES = [
   "bun.lock",
 ];
 
-const isProductionBuild = (marker) => {
+type BundleMarker = { buildContext?: { mode?: string; isPreview?: boolean } };
+
+function isBundleMarker(value: unknown): value is BundleMarker {
+  if (typeof value !== "object" || value === null) return false;
+  const ctx: unknown = Reflect.get(value, "buildContext");
+  if (ctx === undefined) return true;
+  if (typeof ctx !== "object" || ctx === null) return false;
+  const mode: unknown = Reflect.get(ctx, "mode");
+  const isPreview: unknown = Reflect.get(ctx, "isPreview");
+  return (mode === undefined || typeof mode === "string") && (isPreview === undefined || typeof isPreview === "boolean");
+}
+
+const isProductionBuild = (marker: string): boolean => {
   try {
-    const { buildContext } = JSON.parse(readFileSync(marker, "utf8"));
-    return buildContext?.mode === "production" && buildContext?.isPreview === false;
+    const parsed: unknown = JSON.parse(readFileSync(marker, "utf8"));
+    if (!isBundleMarker(parsed)) return false;
+    return parsed.buildContext?.mode === "production" && parsed.buildContext?.isPreview === false;
   } catch {
     return false;
   }
@@ -50,7 +63,7 @@ const isProductionBuild = (marker) => {
  * Metadata-only walk; no content hashing. A find error means "not provably current", so
  * the caller rebuilds — a wasted build is cheaper than a deploy of stale code.
  */
-export function isWorkerBundleCurrent(cwd = process.cwd()) {
+export function isWorkerBundleCurrent(cwd = process.cwd()): boolean {
   const marker = join(cwd, WORKER_BUNDLE_MARKER);
   if (!existsSync(marker) || !isProductionBuild(marker)) return false;
   const newer = spawnSync(

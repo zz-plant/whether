@@ -10,12 +10,17 @@
  *   are stripped, so a result never depends on what a shell or a build container exports.
  */
 import path from 'node:path';
-import { spawn } from 'node:child_process';
+import { type ChildProcessByStdio, spawn } from 'node:child_process';
 import { availableParallelism } from 'node:os';
 import { statSync } from 'node:fs';
+import type { Readable } from 'node:stream';
 
-import { isDeployGate } from './deploy-gate.mjs';
-import { walkFiles } from './walk-files.mjs';
+import { isDeployGate } from './deploy-gate.ts';
+import { walkFiles } from './walk-files.ts';
+
+type ShardChild = ChildProcessByStdio<null, Readable, Readable>;
+
+export type ShardSummary = { pass: number; fail: number; skip: number; tests: number; files: number };
 
 const TEST_ROOT_ARG = './tests';
 const TEST_ROOT = path.resolve(TEST_ROOT_ARG);
@@ -25,10 +30,10 @@ const inDeployGate = isDeployGate();
 // The build container is smaller than a dev machine; slower to give up is the right trade there.
 const testTimeoutMs = process.env.BUN_TEST_TIMEOUT_MS ?? (inDeployGate ? "120000" : "60000");
 
-const isTestFile = (file) => TEST_FILE_PATTERN.test(path.basename(file));
+const isTestFile = (file: string): boolean => TEST_FILE_PATTERN.test(path.basename(file));
 
 /** Every test file under ./tests, in directory order. Symlinks are left out, as a `Dirent` walk does. */
-const collectTestFiles = () => walkFiles(TEST_ROOT, { followSymlinks: false }).filter(isTestFile);
+const collectTestFiles = (): string[] => walkFiles(TEST_ROOT, { followSymlinks: false }).filter(isTestFile);
 
 if (collectTestFiles().length === 0) {
   console.error('[test-guard] No test files found under ./tests matching Bun test patterns (*.test|*.spec.[jt]s[x]).');
@@ -71,10 +76,10 @@ if (strayTestFiles.length > 0) {
 const VALUE_FLAGS = new Set(['-t', '--test-name-pattern', '--timeout', '--reporter', '--reporter-outfile']);
 
 // Bun treats bare args as path filters; appending ./tests to one would widen the run back out.
-function hasPathFilter(args) {
+function hasPathFilter(args: string[]): boolean {
   for (let i = 0; i < args.length; i += 1) {
     const arg = args[i];
-    if (arg === '--') continue;
+    if (!arg || arg === '--') continue;
     if (arg.startsWith('-')) {
       if (VALUE_FLAGS.has(arg)) i += 1;
       continue;
@@ -90,7 +95,7 @@ function hasPathFilter(args) {
  * turned `bun run test -t "<name>"` into a red run under the default shard count. Keep it
  * one process, like a path filter: the caller already named what they want.
  */
-function hasNameFilter(args) {
+function hasNameFilter(args: string[]): boolean {
   return args.some((arg) => arg === '-t' || arg === '--test-name-pattern' || arg.startsWith('--test-name-pattern='));
 }
 
@@ -98,7 +103,7 @@ function hasNameFilter(args) {
  * The shard count a run should use. A caller who names files or tests gets one process;
  * sharding only makes sense when the run covers the suite.
  */
-export function resolveShardCount(args, requestedShards) {
+export function resolveShardCount(args: string[], requestedShards: number): number {
   return hasPathFilter(args) || hasNameFilter(args) ? 1 : requestedShards;
 }
 
@@ -110,7 +115,11 @@ export function resolveShardCount(args, requestedShards) {
  * or tests keeps the output, since the caller is reading that file. So does the deploy
  * gate, where rerunning one file costs a push, and `WHETHER_TEST_LOGS=1` anywhere.
  */
-export function shouldQuietAppLogs(args, env = process.env, deployGate = isDeployGate(env)) {
+export function shouldQuietAppLogs(
+  args: string[],
+  env: Record<string, string | undefined> = process.env,
+  deployGate: boolean = isDeployGate(env),
+): boolean {
   if (env.WHETHER_TEST_LOGS === '1' || deployGate) return false;
   return !hasPathFilter(args) && !hasNameFilter(args);
 }
@@ -120,14 +129,15 @@ export function shouldQuietAppLogs(args, env = process.env, deployGate = isDeplo
  * tokens that start with `-` dropped `-t`'s pattern, and bun then read the first test file
  * as the pattern.
  */
-export function collectFlagArgs(args) {
-  const kept = [];
+export function collectFlagArgs(args: string[]): string[] {
+  const kept: string[] = [];
   for (let i = 0; i < args.length; i += 1) {
     const arg = args[i];
-    if (!arg.startsWith('-')) continue;
+    if (!arg || !arg.startsWith('-')) continue;
     kept.push(arg);
-    if (VALUE_FLAGS.has(arg) && i + 1 < args.length) {
-      kept.push(args[i + 1]);
+    const next = args[i + 1];
+    if (VALUE_FLAGS.has(arg) && next !== undefined) {
+      kept.push(next);
       i += 1;
     }
   }
@@ -167,7 +177,9 @@ const targetArgs = hasPathFilter(extraArgs) ? extraArgs : [...extraArgs, ...defa
 const concurrency = process.env.BUN_TEST_CONCURRENCY;
 const concurrencyArgs = concurrency ? [`--max-concurrency=${concurrency}`] : [];
 // `bun test` defaults NODE_ENV only when it is unset; a build container often sets production.
-const childEnv = { ...process.env, NODE_ENV: process.env.WHETHER_TEST_NODE_ENV ?? 'test' };
+const testNodeEnv = process.env.WHETHER_TEST_NODE_ENV;
+const nodeEnv = testNodeEnv === 'production' || testNodeEnv === 'development' ? testNodeEnv : 'test';
+const childEnv: NodeJS.ProcessEnv = { ...process.env, NODE_ENV: nodeEnv };
 // Proxied sandboxes set HTTP_PROXY without NO_PROXY, which intercepts 127.0.0.1 fixture servers
 // (testNetworkGuard, devServerLib, nearDuplicates) and returns HTTP 400. Always bypass loopback.
 const loopbackBypass = ['127.0.0.1', 'localhost', '::1'];
@@ -200,40 +212,26 @@ else delete childEnv.WHETHER_TEST_QUIET;
 // shuffles and bun prints the seed, which BUN_TEST_SEED replays (shard i gets base seed + i).
 const randomize = inDeployGate || process.env.BUN_TEST_RANDOMIZE === '1';
 const seed = process.env.BUN_TEST_SEED;
-const buildOrderArgs = (seed) => (seed ? ['--randomize', `--seed=${seed}`] : randomize ? ['--randomize'] : []);
+const buildOrderArgs = (seed: string | undefined): string[] =>
+  seed ? ['--randomize', `--seed=${seed}`] : randomize ? ['--randomize'] : [];
 
 // The gate prints failures only: a line per passing test is ~3,000 lines a build log
 // window drops the failure behind. BUN_TEST_ONLY_FAILURES=1 asks for the same anywhere.
 const quietArgs = inDeployGate || process.env.BUN_TEST_ONLY_FAILURES === '1' ? ['--only-failures'] : [];
 
-/*
- * Shards: bun runs test files sequentially in one process, and the suite is CPU-bound
- * (26.9s of testcase time; half of it two infrastructure suites that spawn dev servers
- * and CLI child processes). Sharding the same file list across N bun processes cuts the
- * wall clock roughly by N on a box with the cores to give, with no change to what runs:
- * every file still runs exactly once, shuffled within its shard, under the same preload
- * and timeout. Each shard is one process, so the module-state property above is unchanged
- * per shard; seed replay is shard i = base seed + i.
- *
- * Default: one shard per available core, capped at 3 — fixture suites spawn children
- * (the CLI suite alone spawns 62), and the cap keeps the total bounded. Override with
- * BUN_TEST_SHARDS; a run with a path or name filter stays one process, since the caller
- * named what they want.
- *
- * Each shard prints its own `Ran N tests across M files` summary, and the shards interleave
- * on one terminal — the summary that happens to land last read as the suite total, and it
- * is not (2026-10-29: "1113 across 155" was one shard of a 3,463-test suite). The parent
- * therefore pipes each shard's output through a `[shard i]` prefix and adds the counts up,
- * so the run ends with one total that is the suite's.
- */
-const children = [];
+const children: ShardChild[] = [];
 
 /** A shard's counted summary: the `N pass / M fail / K skip` lines and bun's own total line. */
-export const parseShardSummary = (output) => {
-  const counts = { pass: 0, fail: 0, skip: 0, tests: 0, files: 0 };
+export const parseShardSummary = (output: string): ShardSummary => {
+  const counts: ShardSummary = { pass: 0, fail: 0, skip: 0, tests: 0, files: 0 };
   for (const line of output.split('\n')) {
     const count = /^(\d+) (pass|fail|skip)\s*$/.exec(line.trim());
-    if (count) counts[count[2]] = Number(count[1]);
+    if (count) {
+      const value = Number(count[1]);
+      if (count[2] === 'pass') counts.pass = value;
+      else if (count[2] === 'fail') counts.fail = value;
+      else if (count[2] === 'skip') counts.skip = value;
+    }
     const ran = /^Ran (\d+) tests? across (\d+) files?/.exec(line.trim());
     if (ran) {
       counts.tests = Number(ran[1]);
@@ -244,10 +242,10 @@ export const parseShardSummary = (output) => {
 };
 
 /** Streams a child's stdout/stderr through a `[shard i]` prefix, line-buffered. */
-const prefixShardOutput = (child, label) => {
-  for (const stream of ['stdout', 'stderr']) {
+const prefixShardOutput = (child: ShardChild, label: string): void => {
+  for (const stream of ['stdout', 'stderr'] as const) {
     let buffered = '';
-    child[stream].on('data', (chunk) => {
+    child[stream].on('data', (chunk: Buffer | string) => {
       buffered += chunk.toString();
       const lines = buffered.split('\n');
       buffered = lines.pop() ?? '';
@@ -260,20 +258,19 @@ const prefixShardOutput = (child, label) => {
 };
 
 /** Resolves with the shard's parsed summary once the child closes. */
-const collectShardSummary = (child) =>
+const collectShardSummary = (child: ShardChild): Promise<ShardSummary> =>
   new Promise((resolve) => {
     let output = '';
-    child.stdout.on('data', (chunk) => {
+    child.stdout.on('data', (chunk: Buffer | string) => {
       output += chunk.toString();
     });
-    child.stderr.on('data', (chunk) => {
+    child.stderr.on('data', (chunk: Buffer | string) => {
       output += chunk.toString();
     });
     child.on('close', () => resolve(parseShardSummary(output)));
   });
 
-
-const spawnShard = (shardSeed, files, shardIndex = 0) => {
+const spawnShard = (shardSeed: string | undefined, files: string[], shardIndex = 0): ShardChild => {
   const orderArgs = buildOrderArgs(shardSeed);
   const child = spawn('bun', ['test', `--timeout=${testTimeoutMs}`, ...concurrencyArgs, ...orderArgs, ...quietArgs, ...files], {
     stdio: ['ignore', 'pipe', 'pipe'],
@@ -284,7 +281,7 @@ const spawnShard = (shardSeed, files, shardIndex = 0) => {
   return child;
 };
 
-const runSingleProcess = (shardSeed, args) => {
+const runSingleProcess = (shardSeed: string | undefined, args: string[]): void => {
   const child = spawnShard(shardSeed, args);
   child.on('exit', (code, signal) => {
     if (signal) {
@@ -301,8 +298,7 @@ const defaultShards = Math.min(3, Math.max(1, availableParallelism()));
 const requestedShards = Number.isFinite(shardEnv) && shardEnv > 0 ? shardEnv : defaultShards;
 const shardCount = resolveShardCount(extraArgs, requestedShards);
 
-// Top-level await is available in an .mjs script; the sharded path waits for every shard.
-const runSharded = async () => {
+const runSharded = async (): Promise<void> => {
   const baseSeed = seed !== undefined ? Number.parseInt(seed, 10) : undefined;
   if (seed !== undefined && !Number.isFinite(baseSeed)) {
     console.error(`[test-runner] sharding requires a numeric BUN_TEST_SEED for replay (got "${seed}"); running one process.`);
@@ -324,39 +320,37 @@ const runSharded = async () => {
   const flagArgs = collectFlagArgs(targetArgs);
   console.log(`[test-runner] sharding ${files.length} file(s) across ${effectiveShards} processes (seed base ${seedBase}; override with BUN_TEST_SHARDS).`);
 
-  /* Size-balanced assignment, not sequential chunks (2026-10-22). The CLI test
-     alone is 68KB and takes 12s — four times the next file — because it spawns
-     62 Node child processes. Sequential chunks put it in one shard with its
-     neighbours, making that shard the wall-clock bottleneck while the others
-     finish early. Sorting by file size descending and assigning each file to
-     the currently-lightest shard distributes the heavy files across shards, so
-     the slowest shard approaches the average rather than the maximum. */
   const filesWithSize = files.map((file) => {
     let size = 0;
     try { size = statSync(path.resolve(file)).size; } catch { size = 0; }
     return { file, size };
   });
   filesWithSize.sort((a, b) => b.size - a.size);
-  const shardFiles = [];
+  const shardFiles: string[][] = [];
   for (let i = 0; i < effectiveShards; i++) shardFiles.push([]);
-  const shardLoad = [];
+  const shardLoad: number[] = [];
   for (let i = 0; i < effectiveShards; i++) shardLoad.push(0);
   for (const { file, size } of filesWithSize) {
     const lightest = shardLoad.indexOf(Math.min(...shardLoad));
-    shardFiles[lightest].push(file);
-    shardLoad[lightest] += size;
+    shardFiles[lightest]?.push(file);
+    shardLoad[lightest] = (shardLoad[lightest] ?? 0) + size;
   }
 
-  const shards = [];
-  const shardOutputs = [];
+  const shards: ShardChild[] = [];
+  const shardOutputs: Array<Promise<ShardSummary>> = [];
   for (let index = 0; index < effectiveShards; index += 1) {
-    const child = spawnShard(String(seedBase + index), [...flagArgs, ...shardFiles[index]], index);
+    const child = spawnShard(String(seedBase + index), [...flagArgs, ...(shardFiles[index] ?? [])], index);
     shardOutputs.push(collectShardSummary(child));
     shards.push(child);
   }
 
   const results = await Promise.all(
-    shards.map((child) => new Promise((resolve) => child.on('exit', (code, signal) => resolve({ code, signal })))),
+    shards.map(
+      (child) =>
+        new Promise<{ code: number | null; signal: NodeJS.Signals | null }>((resolve) =>
+          child.on('exit', (code, signal) => resolve({ code, signal })),
+        ),
+    ),
   );
   const summaries = await Promise.all(shardOutputs);
 
@@ -378,7 +372,7 @@ const runSharded = async () => {
   );
 
   const signaled = results.find((result) => result.signal);
-  if (signaled) {
+  if (signaled?.signal) {
     for (const child of children) child.kill(signaled.signal);
     process.kill(process.pid, signaled.signal);
     return;

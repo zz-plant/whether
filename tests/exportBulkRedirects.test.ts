@@ -30,7 +30,20 @@ describe("Cloudflare Bulk Redirects CSV exporter", () => {
   });
 
   it("exports the majority of next.config.js redirectEntries cleanly", () => {
-    const { redirectEntries } = require("../next.config.js") as { redirectEntries: NextRedirectEntry[] };
+    const isNextRedirectEntry = (entry: unknown): entry is NextRedirectEntry =>
+      typeof entry === "object" &&
+      entry !== null &&
+      typeof Reflect.get(entry, "source") === "string" &&
+      typeof Reflect.get(entry, "destination") === "string";
+
+    const nextConfigModule: unknown = require("../next.config.js");
+    let redirectEntries: NextRedirectEntry[] = [];
+    if (typeof nextConfigModule === "object" && nextConfigModule !== null) {
+      const value: unknown = Reflect.get(nextConfigModule, "redirectEntries");
+      if (Array.isArray(value)) {
+        redirectEntries = value.filter(isNextRedirectEntry);
+      }
+    }
     const result = buildBulkRedirectsCsv(redirectEntries);
     assert.ok(result.exportedCount >= 60, `expected >= 60 static bulk redirects, got ${result.exportedCount}`);
     assert.equal(result.exportedCount + result.skipped.length, redirectEntries.length);

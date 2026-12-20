@@ -114,8 +114,14 @@ if (import.meta.main) {
   }
 
   const require = createRequire(import.meta.url);
-  const nextConfigModule = require("../next.config.js") as { redirectEntries?: NextRedirectEntry[] };
-  const entries = nextConfigModule.redirectEntries ?? [];
+  const nextConfigModule: unknown = require("../next.config.js");
+  let entries: NextRedirectEntry[] = [];
+  if (typeof nextConfigModule === "object" && nextConfigModule !== null && "redirectEntries" in nextConfigModule) {
+    const value: unknown = Reflect.get(nextConfigModule, "redirectEntries");
+    if (Array.isArray(value)) {
+      entries = value.filter((entry): entry is NextRedirectEntry => typeof entry === "object" && entry !== null && typeof Reflect.get(entry, "source") === "string" && typeof Reflect.get(entry, "destination") === "string");
+    }
+  }
   const result = buildBulkRedirectsCsv(entries, { origin });
 
   if (outPath) {

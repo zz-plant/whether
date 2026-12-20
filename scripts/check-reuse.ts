@@ -14,7 +14,7 @@
  *   bytes is not a change;
  * - a pass is recorded only if the fingerprint is the same after the run as before it;
  * - only tasks whose verdict is a function of the tree are reused (`REUSABLE_TASKS` in
- *   scripts/check-tasks.mjs). `hotspot-preflight` judges a push range and always runs;
+ *   scripts/check-tasks.ts). `hotspot-preflight` judges a push range and always runs;
  * - a pass stands for an hour. A few tests read the calendar, so a pass is not kept
  *   across a day;
  * - the deploy gate neither records nor reuses. Workers Builds runs every task on every push.
@@ -27,6 +27,9 @@ import { randomUUID } from "node:crypto";
 import { copyFileSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
+
+/** A worktree's recorded passes: which tree they are for, and when each task passed on it. */
+export type PassRecord = { version: number; fingerprint: string; passes: Record<string, number> };
 
 /** How long a recorded pass stands. */
 export const REUSE_WINDOW_MS = 60 * 60 * 1000;
@@ -46,14 +49,14 @@ const VERDICT_CHANGING_ENV = [
 ];
 
 /** The variable that rules reuse out for this run, or `null`. Such a run neither records nor reuses. */
-export function reuseBlockedBy(env = process.env) {
+export function reuseBlockedBy(env: Record<string, string | undefined> = process.env): string | null {
   return VERDICT_CHANGING_ENV.find((name) => (env[name] ?? "") !== "") ?? null;
 }
 
-const git = (cwd, args, env = process.env) =>
+const git = (cwd: string, args: string[], env: NodeJS.ProcessEnv = process.env) =>
   spawnSync("git", args, { cwd, env, stdio: ["ignore", "pipe", "ignore"], maxBuffer: 256 * 1024 * 1024 });
 
-const gitPath = (cwd, name) => {
+const gitPath = (cwd: string, name: string): string | null => {
   const result = git(cwd, ["rev-parse", "--git-path", name]);
   const relative = result.status === 0 ? result.stdout.toString("utf8").trim() : "";
   return relative ? path.resolve(cwd, relative) : null;
@@ -69,7 +72,14 @@ const gitPath = (cwd, name) => {
  * for the push after it. `null` when git cannot answer, which a caller treats as
  * "nothing to reuse".
  */
-function treeFingerprint(cwd = process.cwd(), bunVersion = globalThis.Bun?.version ?? "") {
+function detectBunVersion(): string {
+  const bun: unknown = Reflect.get(globalThis, "Bun");
+  if (typeof bun !== "object" || bun === null) return "";
+  const version: unknown = Reflect.get(bun, "version");
+  return typeof version === "string" ? version : "";
+}
+
+function treeFingerprint(cwd = process.cwd(), bunVersion = detectBunVersion()): string | null {
   const scratch = path.join(tmpdir(), `whether-check-index-${process.pid}-${randomUUID()}`);
   try {
     const index = gitPath(cwd, "index");
@@ -94,19 +104,27 @@ function treeFingerprint(cwd = process.cwd(), bunVersion = globalThis.Bun?.versi
 }
 
 /** Where this worktree's record lives: inside its git directory. `null` outside a checkout. */
-function passRecordPath(cwd = process.cwd()) {
+function passRecordPath(cwd = process.cwd()): string | null {
   return gitPath(cwd, RECORD_NAME);
 }
 
-const emptyRecord = (fingerprint) => ({ version: RECORD_VERSION, fingerprint, passes: {} });
+const emptyRecord = (fingerprint: string): PassRecord => ({ version: RECORD_VERSION, fingerprint, passes: {} });
 
 /** The record on disk, or `null` when there is none or it cannot be read as one. */
-function readPassRecord(file) {
+function isPassRecord(value: unknown): value is PassRecord {
+  if (typeof value !== "object" || value === null) return false;
+  const version: unknown = Reflect.get(value, "version");
+  const fingerprint: unknown = Reflect.get(value, "fingerprint");
+  const passes: unknown = Reflect.get(value, "passes");
+  if (version !== RECORD_VERSION || typeof fingerprint !== "string") return false;
+  if (typeof passes !== "object" || passes === null) return false;
+  return true;
+}
+
+function readPassRecord(file: string): PassRecord | null {
   try {
-    const parsed = JSON.parse(readFileSync(file, "utf8"));
-    if (parsed?.version !== RECORD_VERSION || typeof parsed.fingerprint !== "string") return null;
-    if (typeof parsed.passes !== "object" || parsed.passes === null) return null;
-    return parsed;
+    const parsed: unknown = JSON.parse(readFileSync(file, "utf8"));
+    return isPassRecord(parsed) ? parsed : null;
   } catch {
     return null;
   }
@@ -117,7 +135,12 @@ function readPassRecord(file) {
  * when the record is for another tree, has no pass for the task, or the pass is older than
  * the window. A pass dated in the future is a clock that moved, and counts as none.
  */
-export function passAge(record, fingerprint, task, now = Date.now()) {
+export function passAge(
+  record: PassRecord | null,
+  fingerprint: string | null,
+  task: string,
+  now = Date.now(),
+): number | null {
   if (!record || !fingerprint || record.fingerprint !== fingerprint) return null;
   const passedAt = Object.hasOwn(record.passes, task) ? record.passes[task] : undefined;
   if (typeof passedAt !== "number" || !Number.isFinite(passedAt)) return null;
@@ -126,9 +149,14 @@ export function passAge(record, fingerprint, task, now = Date.now()) {
 }
 
 /** `record` with `tasks` passing at `now` on `fingerprint`. A record for another tree is dropped, not merged. */
-export function withPasses(record, fingerprint, tasks, now = Date.now()) {
+export function withPasses(
+  record: PassRecord | null,
+  fingerprint: string,
+  tasks: string[],
+  now = Date.now(),
+): PassRecord {
   const base = record && record.fingerprint === fingerprint ? record : emptyRecord(fingerprint);
-  const passes = { ...base.passes };
+  const passes: Record<string, number> = { ...base.passes };
   for (const task of tasks) passes[task] = now;
   return { ...base, passes };
 }
@@ -140,7 +168,15 @@ export function withPasses(record, fingerprint, tasks, now = Date.now()) {
  * `ageOf(task)` answers from the tree as it was when the run started. `record(tasks)` writes
  * the passes only if the tree is still that tree, and returns whether it wrote.
  */
-export function openReuse({ cwd = process.cwd(), env = process.env, now = () => Date.now() } = {}) {
+export function openReuse({
+  cwd = process.cwd(),
+  env = process.env,
+  now = () => Date.now(),
+}: {
+  cwd?: string;
+  env?: Record<string, string | undefined>;
+  now?: () => number;
+} = {}): { ageOf: (task: string) => number | null; record: (tasks: string[]) => boolean } | null {
   if (reuseBlockedBy(env)) return null;
   const file = passRecordPath(cwd);
   const fingerprint = file ? treeFingerprint(cwd) : null;
@@ -148,8 +184,8 @@ export function openReuse({ cwd = process.cwd(), env = process.env, now = () => 
 
   const atStart = readPassRecord(file);
   return {
-    ageOf: (task) => passAge(atStart, fingerprint, task, now()),
-    record: (tasks) => {
+    ageOf: (task: string) => passAge(atStart, fingerprint, task, now()),
+    record: (tasks: string[]) => {
       if (tasks.length === 0) return true;
       if (treeFingerprint(cwd) !== fingerprint) return false;
       try {

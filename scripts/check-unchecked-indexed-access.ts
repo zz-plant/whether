@@ -24,7 +24,7 @@
  *
  * The gate is `tests/checkUncheckedAccess.test.ts`, which runs this count in
  * every suite run, so pre-push, `bun run check` and the deploy gate all hold it.
- * A second task in `scripts/check-tasks.mjs` would pay the same tsc pass twice.
+ * A second task in `scripts/check-tasks.ts` would pay the same tsc pass twice.
  * Run this script for the per-file breakdown when that test fails.
  *
  * Usage:

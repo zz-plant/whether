@@ -9,8 +9,8 @@ import {
   formatIndexReport,
   formatRouteReport,
   writeRepoIndex,
-} from "./agent-workflow-lib.mjs";
-import { resolveChangedFiles } from "./test-changed.mjs";
+} from "./agent-workflow-lib.ts";
+import { resolveChangedFiles } from "./test-changed.ts";
 
 const BOOLEAN_FLAGS = new Set(["--help", "-h", "--json", "--changed"]);
 

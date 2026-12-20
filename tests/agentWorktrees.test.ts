@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "bun:test";
-import { isPrunable, parseWorktreeList } from "../scripts/agent-worktrees.mjs";
+import { isPrunable, parseWorktreeList } from "../scripts/agent-worktrees.ts";
 
 const MAIN = "/repo";
 

@@ -19,12 +19,28 @@
  */
 import { execFileSync, spawnSync } from "node:child_process";
 
-import { execOutput } from "./exec.mjs";
+import { execOutput, execText } from "./exec.ts";
+
+export type WorktreeEntry = {
+  path: string;
+  head: string;
+  branch: string;
+  detached: boolean;
+  locked: boolean;
+  prunable: string;
+};
+
+type InspectedWorktree = WorktreeEntry & {
+  dirty: number;
+  last: string;
+  merged: boolean;
+  ahead: number;
+};
 
 /** `git worktree list --porcelain` → one record per worktree. */
-export function parseWorktreeList(output) {
-  const entries = [];
-  let current = null;
+export function parseWorktreeList(output: string): WorktreeEntry[] {
+  const entries: WorktreeEntry[] = [];
+  let current: WorktreeEntry | null = null;
 
   for (const line of output.split("\n")) {
     if (!line.trim()) {
@@ -59,14 +75,29 @@ export function parseWorktreeList(output) {
  * A branch worktree is safe to remove because the branch ref keeps its commits; a detached
  * HEAD is only safe when it is already merged into main. Anything else needs a human.
  */
-export function isPrunable(entry, { mainPath, merged, branchExists, ageDays = 0, minAgeDays = 0 }) {
+export function isPrunable(
+  entry: WorktreeEntry & { dirty: number },
+  {
+    mainPath,
+    merged,
+    branchExists,
+    ageDays = 0,
+    minAgeDays = 0,
+  }: {
+    mainPath: string;
+    merged: boolean;
+    branchExists: boolean;
+    ageDays?: number;
+    minAgeDays?: number;
+  },
+): boolean {
   if (entry.path === mainPath || entry.locked || entry.prunable || entry.dirty !== 0) return false;
   if (ageDays < minAgeDays) return false;
   if (entry.branch) return branchExists;
   return merged;
 }
 
-function git(path, args) {
+function git(path: string, args: string[]) {
   // A worktree can live under a protected folder (macOS Documents) or on a slow volume.
   // Bound every call so one unreachable checkout cannot hang the report.
   return spawnSync("git", ["-C", path, ...args], {
@@ -76,7 +107,7 @@ function git(path, args) {
   });
 }
 
-function inspect(entry) {
+function inspect(entry: WorktreeEntry): InspectedWorktree {
   const dirtyOutput = git(entry.path, ["status", "--porcelain"]);
   const dirty = dirtyOutput.status === 0 ? dirtyOutput.stdout.split("\n").filter((line) => line.trim()).length : -1;
   const last = git(entry.path, ["log", "-1", "--format=%cs"]);
@@ -92,9 +123,9 @@ function inspect(entry) {
   };
 }
 
-function sizeOf(path) {
+function sizeOf(path: string): string {
   try {
-    return execFileSync("du", ["-sh", path], { encoding: "utf8", timeout: 5000 }).split("\t")[0];
+    return execFileSync("du", ["-sh", path], { encoding: "utf8", timeout: 5000 }).split("\t")[0] ?? "?";
   } catch {
     return "?";
   }
@@ -111,8 +142,10 @@ function main() {
 
   const entries = parseWorktreeList(execOutput("git", ["worktree", "list", "--porcelain"], root));
   const mainPath = entries[0]?.path ?? execText("git", ["rev-parse", "--show-toplevel"], root);
-  const rows = entries.map((entry) => (entry.path === mainPath ? { ...entry, dirty: 0, last: "main", merged: true, ahead: 0 } : inspect(entry)));
-  const branchExists = (branch) =>
+  const rows: InspectedWorktree[] = entries.map((entry) =>
+    entry.path === mainPath ? { ...entry, dirty: 0, last: "main", merged: true, ahead: 0 } : inspect(entry),
+  );
+  const branchExists = (branch: string): boolean =>
     branch !== "" && spawnSync("git", ["show-ref", "--verify", "--quiet", `refs/heads/${branch}`], { cwd: root }).status === 0;
 
   const header = ["LAST", "DIRTY", "AHEAD", "MERGED", "BRANCH", "PATH"];
@@ -120,12 +153,20 @@ function main() {
   console.log(header.join("\t"));
 
   for (const row of rows) {
-    const cells = [row.last, row.dirty, row.ahead, row.merged ? "yes" : "no", row.branch || (row.detached ? "(detached)" : ""), row.path];
+    const cells: Array<string | number> = [
+      row.last,
+      row.dirty,
+      row.ahead,
+      row.merged ? "yes" : "no",
+      row.branch || (row.detached ? "(detached)" : ""),
+      row.path,
+    ];
     if (withSize) cells.splice(1, 0, sizeOf(row.path));
     console.log(cells.join("\t"));
   }
 
-  const ageDays = (row) => (row.last === "main" || row.last === "?" ? 0 : (Date.now() - Date.parse(row.last)) / 86_400_000);
+  const ageDays = (row: InspectedWorktree): number =>
+    row.last === "main" || row.last === "?" ? 0 : (Date.now() - Date.parse(row.last)) / 86_400_000;
   const prunable = rows.filter((row) =>
     isPrunable(row, { mainPath, merged: row.merged, branchExists: branchExists(row.branch), ageDays: ageDays(row), minAgeDays }),
   );

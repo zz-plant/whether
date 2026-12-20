@@ -4,7 +4,7 @@ import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { walkFiles } from "../scripts/walk-files.mjs";
+import { walkFiles } from "../scripts/walk-files.ts";
 
 const repoRoot = fileURLToPath(new URL("..", import.meta.url));
 

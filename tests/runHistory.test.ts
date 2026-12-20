@@ -24,7 +24,7 @@ const SETTINGS = ["CLOUDFLARE_ACCOUNT_ID", "CLOUDFLARE_ANALYTICS_READ_TOKEN", "W
  * CLOUDFLARE_API_TOKEN so the deploy can authenticate, and the resolver accepts that second token
  * name. "Unconfigured" was true on every developer machine and false in the build
  * container, and the build that caught it was the one whose log could not be read.
- * `scripts/run-tests.mjs` strips all four from the suite; this file does not rely on that.
+ * `scripts/run-tests.ts` strips all four from the suite; this file does not rely on that.
  */
 const ENV_SETTINGS = [...SETTINGS, "CLOUDFLARE_API_TOKEN"] as const;
 const originalEnv: Partial<Record<string, string | undefined>> = {};

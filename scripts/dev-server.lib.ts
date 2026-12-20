@@ -20,21 +20,27 @@
  */
 import { createWriteStream, readFileSync } from "node:fs";
 import { mkdir } from "node:fs/promises";
-import { spawn } from "node:child_process";
+import { type ChildProcess, spawn } from "node:child_process";
 import { createServer } from "node:net";
 import path from "node:path";
 import process from "node:process";
 
+/** What a readiness probe reports about `baseUrl`. */
+export type DevServerProbe = { ok: boolean; status?: number; error?: string };
+
+/** The server `withDevServer` started, handed to the work as its second argument. */
+export type StartedDevServer = { child: ChildProcess; logPath: string };
+
 const LOCAL_HOSTNAMES = new Set(["127.0.0.1", "localhost", "::1"]);
 
-const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const wait = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
 
-const normalizeHostname = (hostname) =>
+const normalizeHostname = (hostname: string): string =>
   hostname.startsWith("[") && hostname.endsWith("]") ? hostname.slice(1, -1) : hostname;
 
-export const isLocalHostname = (hostname) => LOCAL_HOSTNAMES.has(normalizeHostname(hostname));
+export const isLocalHostname = (hostname: string): boolean => LOCAL_HOSTNAMES.has(normalizeHostname(hostname));
 
-const canBindPort = async ({ host, port }) =>
+const canBindPort = async ({ host, port }: { host: string; port: number }): Promise<boolean> =>
   new Promise((resolve) => {
     const server = createServer();
     server.unref();
@@ -50,7 +56,13 @@ const canBindPort = async ({ host, port }) =>
  * walks up to five ports forward, so a dev server someone left running does not
  * fail the run.
  */
-const resolveAutoStartBaseUrl = async ({ baseUrl, initialProbe }) => {
+const resolveAutoStartBaseUrl = async ({
+  baseUrl,
+  initialProbe,
+}: {
+  baseUrl: string;
+  initialProbe: DevServerProbe;
+}): Promise<{ baseUrl: string; reusedRequestedPort: boolean; reason: string | null }> => {
   const parsedBaseUrl = new URL(baseUrl);
   const hostname = normalizeHostname(parsedBaseUrl.hostname);
 
@@ -93,11 +105,23 @@ const resolveAutoStartBaseUrl = async ({ baseUrl, initialProbe }) => {
  * SIGKILL a group that was already gone, and let a server killed during startup (OOM, a
  * stray signal) burn the whole readiness timeout. tests/devServerLib.test.ts pins both.
  */
-const hasExited = (child) => child.exitCode != null || child.signalCode != null;
+const hasExited = (child: ChildProcess): boolean => child.exitCode != null || child.signalCode != null;
 
-const waitForBaseUrl = async ({ baseUrl, timeoutMs, child, logPath, probe }) => {
+const waitForBaseUrl = async ({
+  baseUrl,
+  timeoutMs,
+  child,
+  logPath,
+  probe,
+}: {
+  baseUrl: string;
+  timeoutMs: number;
+  child: ChildProcess | undefined;
+  logPath: string;
+  probe: (baseUrl: string) => Promise<DevServerProbe>;
+}): Promise<DevServerProbe> => {
   const startedAt = Date.now();
-  let lastProbe = null;
+  let lastProbe: DevServerProbe | null = null;
 
   while (Date.now() - startedAt < timeoutMs) {
     lastProbe = await probe(baseUrl);
@@ -131,9 +155,10 @@ const waitForBaseUrl = async ({ baseUrl, timeoutMs, child, logPath, probe }) => 
  * The negative pid is the group. Without it only the `bun run` wrapper is
  * signalled and the dev server it spawned survives.
  */
-const signalGroup = (child, signal) => {
+const signalGroup = (child: ChildProcess, signal: NodeJS.Signals): void => {
   try {
-    process.kill(-child.pid, signal);
+    if (child.pid !== undefined) process.kill(-child.pid, signal);
+    else child.kill(signal);
   } catch {
     try {
       child.kill(signal);
@@ -144,7 +169,8 @@ const signalGroup = (child, signal) => {
 };
 
 /** Whether any process in the child's group is alive: signal 0 asks without signalling. */
-const groupAlive = (child) => {
+const groupAlive = (child: ChildProcess): boolean => {
+  if (child.pid === undefined) return false;
   try {
     process.kill(-child.pid, 0);
     return true;
@@ -153,7 +179,7 @@ const groupAlive = (child) => {
   }
 };
 
-const stopDevServer = async (child) => {
+const stopDevServer = async (child: ChildProcess | undefined): Promise<void> => {
   if (!child) {
     return;
   }
@@ -191,7 +217,17 @@ const stopDevServer = async (child) => {
  * under `outDir` rather than the console, so the caller's own report stays
  * readable and a failure still has the server's side of the story.
  */
-const startDevServer = async ({ baseUrl, outDir, devScript, logName }) => {
+const startDevServer = async ({
+  baseUrl,
+  outDir,
+  devScript,
+  logName,
+}: {
+  baseUrl: string;
+  outDir: string;
+  devScript: string;
+  logName: string;
+}): Promise<StartedDevServer> => {
   const parsedBaseUrl = new URL(baseUrl);
   const host = parsedBaseUrl.hostname;
   const port = parsedBaseUrl.port || (parsedBaseUrl.protocol === "https:" ? "443" : "80");
@@ -233,10 +269,12 @@ const startDevServer = async ({ baseUrl, outDir, devScript, logName }) => {
  */
 export const readCheckoutDevServer = (
   lockfilePath = path.join(process.cwd(), ".vinext", "dev", "lock.json"),
-) => {
+): string | null => {
   try {
-    const lock = JSON.parse(readFileSync(lockfilePath, "utf8"));
-    if (!Number.isInteger(lock.pid) || lock.pid <= 0 || typeof lock.appUrl !== "string") return null;
+    const lock: { pid?: unknown; appUrl?: unknown } = JSON.parse(readFileSync(lockfilePath, "utf8"));
+    if (typeof lock.pid !== "number" || !Number.isInteger(lock.pid) || lock.pid <= 0 || typeof lock.appUrl !== "string") {
+      return null;
+    }
     process.kill(lock.pid, 0);
     return lock.appUrl;
   } catch {
@@ -259,7 +297,7 @@ export const readCheckoutDevServer = (
  * Only a server this call started is stopped afterwards — a dev server the user
  * is running survives the check.
  */
-export const withDevServer = async ({
+export const withDevServer = async <T>({
   baseUrl,
   outDir,
   devScript = "dev",
@@ -273,7 +311,19 @@ export const withDevServer = async ({
   lockfilePath = path.join(process.cwd(), ".vinext", "dev", "lock.json"),
   /** The caller named this base URL on the command line, so it is audited as given. */
   explicitBaseUrl = false,
-}) => {
+}: {
+  baseUrl: string;
+  outDir: string;
+  devScript?: string;
+  logName?: string;
+  timeoutMs?: number;
+  probe: (baseUrl: string) => Promise<DevServerProbe>;
+  onStatus?: (message: string) => void;
+  body: (baseUrl: string, started?: StartedDevServer) => Promise<T> | T;
+  startAttempts?: number;
+  lockfilePath?: string;
+  explicitBaseUrl?: boolean;
+}): Promise<T> => {
   const initialProbe = await probe(baseUrl);
 
   /* A remote target (a preview or staging deployment) is the thing under test. Swapping in
@@ -359,7 +409,7 @@ export const withDevServer = async ({
 };
 
 /** The last lines of a dev-server log, for an error that would otherwise only name the file. */
-const formatLogTail = (logPath, lines = 30) => {
+const formatLogTail = (logPath: string, lines = 30): string => {
   try {
     const tail = readFileSync(logPath, "utf8").trimEnd().split("\n").slice(-lines).join("\n");
     return tail ? `\n--- last ${lines} lines of ${logPath} ---\n${tail}` : `\n(${logPath} is empty)`;

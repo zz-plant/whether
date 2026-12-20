@@ -18,10 +18,10 @@ const ZEROS = /^0+$/;
 const MAIN_REF = "refs/heads/main";
 
 /** The `{ base, head, remoteRef }` of the first ref update in a pre-push stdin plan, or null. */
-export function parsePrePushRange(text) {
+export function parsePrePushRange(text: string): { base: string; head: string; remoteRef: string } | null {
   for (const line of text.split("\n")) {
     const [localRef, localSha, remoteRef, remoteSha] = line.trim().split(/\s+/);
-    if (!localRef || !localSha) continue;
+    if (!localRef || !localSha || !remoteRef) continue;
     if (ZEROS.test(localSha)) continue; // a deletion sends nothing
     if (!remoteSha || ZEROS.test(remoteSha)) continue; // a new branch has no prior remote state
     return { base: remoteSha, head: localSha, remoteRef };
@@ -40,12 +40,22 @@ export function parsePrePushRange(text) {
  * touched. A remote sha git has never fetched lands here too, since nothing shows it holds
  * the merge-base. A push to main itself is always the commits it sends.
  */
-export function resolvePushBase({ remoteSha, remoteRef, mergeBase, remoteHasMergeBase }) {
+export function resolvePushBase({
+  remoteSha,
+  remoteRef,
+  mergeBase,
+  remoteHasMergeBase,
+}: {
+  remoteSha: string;
+  remoteRef: string;
+  mergeBase: string;
+  remoteHasMergeBase: boolean;
+}): string {
   if (remoteRef === MAIN_REF || !mergeBase || remoteHasMergeBase) return remoteSha;
   return mergeBase;
 }
 
-function mergeBaseWithMain(head) {
+function mergeBaseWithMain(head: string): string {
   for (const main of ["origin/main", "main"]) {
     const run = spawnSync("git", ["merge-base", head, main], { encoding: "utf8" });
     const sha = (run.stdout ?? "").trim();
@@ -56,10 +66,10 @@ function mergeBaseWithMain(head) {
 
 // Run only when invoked as the command, so importing the parser does not wait on stdin.
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const text = await new Promise((resolve, reject) => {
+  const text = await new Promise<string>((resolve, reject) => {
     let data = "";
     process.stdin.setEncoding("utf8");
-    process.stdin.on("data", (chunk) => {
+    process.stdin.on("data", (chunk: string) => {
       data += chunk;
     });
     process.stdin.on("end", () => resolve(data));

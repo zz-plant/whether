@@ -8,8 +8,8 @@ import {
   readArgValue,
   probeBaseUrl,
   writeCaptureArtifacts,
-} from "./ui-capture.lib.mjs";
-import { withDevServer } from "./dev-server.lib.mjs";
+} from "./ui-capture.lib.ts";
+import { withDevServer } from "./dev-server.lib.ts";
 
 const args = process.argv.slice(2);
 const options = parseCaptureOptions(args);

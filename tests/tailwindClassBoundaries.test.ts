@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { relative } from "node:path";
 import { describe, it } from "bun:test";
-import { walkFiles } from "../scripts/walk-files.mjs";
+import { walkFiles } from "../scripts/walk-files.ts";
 
 /*
  * Tailwind finds classes by scanning source text, and it splits candidates on

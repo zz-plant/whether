@@ -3,7 +3,7 @@
  * Runs the Vinext CLI from node_modules with the Node version it needs.
  *
  * No check gate here. The deploy gate is `bun run check:vinext` (the `deploy` preset of
- * scripts/check-tasks.mjs), which Workers Builds runs as the build command before the
+ * scripts/check-tasks.ts), which Workers Builds runs as the build command before the
  * deploy command reaches this script. docs/agents/lessons/automation-and-deploy-gate.md
  * records the inner gate this file used to carry and why it is gone.
  */

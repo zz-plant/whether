@@ -9,9 +9,35 @@
  * conditions, and no block a reader would share is too tall to fit in one.
  */
 
+import type { FrameFact } from "./ui-capture.config.ts";
+
+export type MeasuredFrame = {
+  index: number;
+  y: number;
+  site: boolean;
+  dated: boolean;
+  condition: boolean;
+};
+
+export type FrameBlock = { label: string; height: number };
+
+type GalleryFrame = MeasuredFrame & {
+  file: string;
+  cut: Array<{ label: string }>;
+  orphans: string[];
+};
+
+type GalleryRoute = {
+  path: string;
+  viewport: string;
+  requires?: FrameFact[];
+  frames: GalleryFrame[];
+  tall: FrameBlock[];
+};
+
 /** Scroll offsets that tile the page in frames, the last one ending at the page's foot. */
-export const frameOffsets = (pageHeight, frameHeight, maxFrames = 8) => {
-  const offsets = [];
+export const frameOffsets = (pageHeight: number, frameHeight: number, maxFrames = 8): number[] => {
+  const offsets: number[] = [];
   const last = Math.max(0, pageHeight - frameHeight);
   for (let top = 0; top < last && offsets.length < maxFrames - 1; top += frameHeight) offsets.push(top);
   if (offsets.length < maxFrames) offsets.push(last);
@@ -23,17 +49,23 @@ export const frameOffsets = (pageHeight, frameHeight, maxFrames = 8) => {
  * A block marked `data-frame-exempt` (a long archive table a reader opens on purpose) is
  * left out by the collector, not here.
  */
-export const tallBlocks = (blocks, usableHeight) =>
+export const tallBlocks = <T extends FrameBlock>(blocks: T[], usableHeight: number): T[] =>
   blocks.filter((block) => block.height > usableHeight).sort((left, right) => right.height - left.height);
 
 /**
  * What a frame lacks as a standalone screenshot. The first frame is the page's own top,
  * whose intro names everything; from the second on, the running head has to.
  */
-const FACT_PRESENT = { site: (frame) => frame.site, date: (frame) => frame.dated, conditions: (frame) => frame.condition };
+const FACT_PRESENT: Record<FrameFact, (frame: Pick<MeasuredFrame, "site" | "dated" | "condition">) => boolean> = {
+  site: (frame) => frame.site,
+  date: (frame) => frame.dated,
+  conditions: (frame) => frame.condition,
+};
 
-export const frameGaps = (frame, requires = ["site", "date", "conditions"]) =>
-  requires.filter((fact) => !FACT_PRESENT[fact](frame));
+export const frameGaps = (
+  frame: Pick<MeasuredFrame, "site" | "dated" | "condition">,
+  requires: FrameFact[] = ["site", "date", "conditions"],
+): FrameFact[] => requires.filter((fact) => !FACT_PRESENT[fact](frame));
 
 /**
  * What a frame keeps at the size a channel first shows it. Slack previews an image at
@@ -43,20 +75,31 @@ export const frameGaps = (frame, requires = ["site", "date", "conditions"]) =>
  * Reported, not failed: not every frame of a page can lead with large type.
  */
 export const PREVIEW_HEIGHT_PX = 360;
-export const hasThumbnailFocal = (frame, viewportHeight) => {
+export const hasThumbnailFocal = (
+  frame: { largestTextPx?: number; largestGraphicPx?: number },
+  viewportHeight: number,
+): boolean => {
   const scale = PREVIEW_HEIGHT_PX / viewportHeight;
   return (frame.largestTextPx ?? 0) * scale >= 9 || (frame.largestGraphicPx ?? 0) * scale >= 100;
 };
 
 /** The checks a route fails, empty when every frame stands alone and every block fits one. */
-export const routeFailures = ({ frames, tall, requires }) => [
+export const routeFailures = ({
+  frames,
+  tall,
+  requires,
+}: {
+  frames: MeasuredFrame[];
+  tall: Array<FrameBlock & { usableHeight: number }>;
+  requires?: FrameFact[];
+}): string[] => [
   ...frames
     .filter((frame) => frameGaps(frame, requires).length > 0)
     .map((frame) => `frame ${frame.index} (y=${frame.y}) names no ${frameGaps(frame, requires).join(", no ")}`),
   ...tall.map((block) => `"${block.label}" is ${block.height}px, taller than a ${block.usableHeight}px frame`),
 ];
 
-const escapeHtml = (value) =>
+const escapeHtml = (value: unknown): string =>
   String(value)
     .replaceAll("&", "&amp;")
     .replaceAll("<", "&lt;")
@@ -64,8 +107,22 @@ const escapeHtml = (value) =>
     .replaceAll('"', "&quot;");
 
 /** One row of frames per route and viewport, each frame captioned with what it lacks. */
-export const buildFramesGalleryHtml = ({ baseUrl, routes, generatedAt }) => {
-  const rows = routes
+function isGalleryRoute(value: unknown): value is GalleryRoute {
+  if (typeof value !== "object" || value === null) return false;
+  return typeof Reflect.get(value, "path") === "string" && typeof Reflect.get(value, "viewport") === "string" && Array.isArray(Reflect.get(value, "frames")) && Array.isArray(Reflect.get(value, "tall"));
+}
+
+export const buildFramesGalleryHtml = ({
+  baseUrl,
+  routes,
+  generatedAt,
+}: {
+  baseUrl: string;
+  routes: unknown[];
+  generatedAt: string;
+}): string => {
+  const typedRoutes: GalleryRoute[] = routes.filter(isGalleryRoute);
+  const rows = typedRoutes
     .map((route) => {
       const frames = route.frames
         .map((frame) => {

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { describe, it } from "bun:test";
-import { collectFlagArgs, resolveShardCount, shouldQuietAppLogs } from "../scripts/run-tests.mjs";
+import { collectFlagArgs, resolveShardCount, shouldQuietAppLogs } from "../scripts/run-tests.ts";
 
 /**
  * The runner's argument handling. A name filter is not a file filter: every shard still
@@ -55,7 +55,7 @@ describe("test runner arguments", () => {
   });
 
   it("labels a single-process run instead of printing NaN", () => {
-    const result = spawnSync("bun", ["scripts/run-tests.mjs", "tests/homeBriefModel.test.ts"], {
+    const result = spawnSync("bun", ["scripts/run-tests.ts", "tests/homeBriefModel.test.ts"], {
       encoding: "utf8",
     });
 

@@ -19,7 +19,7 @@
 import { extname, join, relative } from "node:path";
 
 import { deadExportsConfig } from "./census.config";
-import { walkFiles } from "./walk-files.mjs";
+import { walkFiles } from "./walk-files.ts";
 
 const REPO_ROOT = join(import.meta.dirname ?? __dirname, "..");
 
