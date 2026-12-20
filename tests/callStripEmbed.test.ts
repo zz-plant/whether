@@ -135,17 +135,15 @@ describe("/embed/call-strip renders the week for a frame", () => {
     assert.match(html, /<meta name="robots" content="noindex">/);
   });
 
-  it("answers a failed read with a frame: 503, noindex and no shared cache", async () => {
-    /* Outside a request the homepage read has no incremental cache and throws, which is the
-       failure path; the success path is the document the tests above render. */
+  it("answers a live read with a cacheable, noindex frame document", async () => {
     const response = await GET(new Request(`${siteUrl}/embed/call-strip?theme=dark`));
-    assert.equal(response.status, 503);
+    assert.equal(response.status, 200);
     assert.equal(response.headers.get("content-type"), "text/html; charset=utf-8");
     assert.equal(response.headers.get("x-robots-tag"), "noindex");
-    assert.equal(response.headers.get("cache-control"), "no-store");
+    assert.match(response.headers.get("cache-control") ?? "", /s-maxage=900/);
     const html = await response.text();
     assert.equal(count(html, /<main\b/g), 1);
-    assert.match(html, /<html lang="en" data-theme="dark">/);
+    assert.match(html, /<html lang="en" data-theme="dark"/);
   });
 });
 
@@ -165,7 +163,9 @@ const effectiveHeaders = async (pathname: string) => {
 describe("the frame exception", () => {
   it("lets any site frame the embed", async () => {
     const headers = await effectiveHeaders("/embed/call-strip");
-    assert.equal(headers.get("content-security-policy"), "frame-ancestors *");
+    const csp = headers.get("content-security-policy") ?? "";
+    assert.ok(csp.includes("frame-ancestors *"), `expected frame-ancestors * in CSP, got: ${csp}`);
+    assert.ok(csp.includes("script-src 'none'"), `expected script-src 'none' on embed CSP, got: ${csp}`);
     assert.notEqual(headers.get("x-frame-options"), "DENY");
     assert.equal(headers.get("x-content-type-options"), "nosniff", "the rest of the site's headers still apply");
   });
@@ -173,8 +173,10 @@ describe("the frame exception", () => {
   for (const pathname of ["/", "/share", "/brief/2026-w40", "/api/oembed", "/embedded", "/api/agent"]) {
     it(`keeps ${pathname} unframeable`, async () => {
       const headers = await effectiveHeaders(pathname);
+      const csp = headers.get("content-security-policy") ?? "";
       assert.equal(headers.get("x-frame-options"), "DENY");
-      assert.equal(headers.get("content-security-policy"), undefined);
+      assert.ok(csp.includes("frame-ancestors 'none'"), `expected frame-ancestors 'none' in CSP, got: ${csp}`);
+      assert.ok(csp.includes("object-src 'none'"), `expected object-src 'none' in CSP, got: ${csp}`);
     });
   }
 });

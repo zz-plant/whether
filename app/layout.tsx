@@ -84,13 +84,6 @@ const buildOrientationBootstrapScript = () => `
     // home-flow.css hides the legend on it, and the legend sits above the
     // verdict, so changing it after paint would move the verdict.
     root.dataset.homeReturning = seenBefore ? "true" : "false";
-
-    if (!document.head.querySelector('style[data-weather-ui-bootstrap="orientation"]')) {
-      const style = document.createElement("style");
-      style.setAttribute("data-weather-ui-bootstrap", "orientation");
-      style.textContent = 'html[data-home-orientation-dismissed="true"] [data-weather-first-run-orientation="true"]{display:none !important;}';
-      document.head.appendChild(style);
-    }
   } catch {
     // Ignore bootstrap errors; the orientation card falls back to rendering.
   }

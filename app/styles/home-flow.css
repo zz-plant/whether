@@ -11,6 +11,7 @@
    above the verdict. It hid the longer explainer it replaced for the same
    reason; the explainer's "How to read this page" row was the most likely click
    on the desktop homepage for a returning reader (attention pass, 2026-09-30). */
-html[data-home-returning="true"] [data-weather-first-run-orientation="true"] {
+html[data-home-returning="true"] [data-weather-first-run-orientation="true"],
+html[data-home-orientation-dismissed="true"] [data-weather-first-run-orientation="true"] {
   display: none !important;
 }

@@ -239,11 +239,38 @@ export const redirectEntries = [
   ...buildPermanentRedirects(iaConsolidationRedirectPairs),
 ];
 
+const buildCsp = ({ frameAncestors, scriptSrc }) =>
+  [
+    "default-src 'self'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    `frame-ancestors ${frameAncestors}`,
+    "object-src 'none'",
+    "img-src 'self' data: https:",
+    "font-src 'self' data:",
+    "style-src 'self' 'unsafe-inline'",
+    `script-src ${scriptSrc}`,
+    "connect-src 'self' https:",
+    "worker-src 'self'",
+    "upgrade-insecure-requests",
+  ].join("; ");
+
+export const defaultContentSecurityPolicy = buildCsp({
+  frameAncestors: "'none'",
+  scriptSrc: "'self' 'unsafe-inline'",
+});
+
+export const embedContentSecurityPolicy = buildCsp({
+  frameAncestors: "*",
+  scriptSrc: "'none'",
+});
+
 const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "X-Frame-Options", value: "DENY" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   { key: "X-DNS-Prefetch-Control", value: "on" },
+  { key: "Content-Security-Policy", value: defaultContentSecurityPolicy },
 ];
 
 /*
@@ -316,7 +343,7 @@ const nextConfig = {
         source: "/embed/:path*",
         headers: [
           { key: "X-Frame-Options", value: "ALLOWALL" },
-          { key: "Content-Security-Policy", value: "frame-ancestors *" },
+          { key: "Content-Security-Policy", value: embedContentSecurityPolicy },
         ],
       },
     ];
