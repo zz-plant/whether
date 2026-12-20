@@ -231,6 +231,8 @@ export default async function MethodPage({
         scoringBasis={reportData.scoringBasis}
         composition={scoreComposition}
         rateDial={rateDial ? { ...rateDial, initialRate: parseRateParam(resolvedSearchParams?.[RATE_PARAM]) } : null}
+        compositionFolded={!isFallback && warnings.length === 0}
+        compositionOpen={isDisclosureOpenInParams(resolvedSearchParams, "composition")}
         plainLanguageFolded={!isFallback && warnings.length === 0}
         plainLanguageOpen={isDisclosureOpenInParams(resolvedSearchParams, "derivation")}
         compositionHistory={buildScoreCompositionHistory()}

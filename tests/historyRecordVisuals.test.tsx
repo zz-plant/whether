@@ -89,6 +89,16 @@ describe("the month grid reads the record by calendar", () => {
     ]);
   });
 
+  it("folds older years behind one disclosure while keeping every month server-rendered", () => {
+    const calendar = buildRecordCalendar(record);
+    assert.ok(calendar);
+    const html = renderToStaticMarkup(
+      <ConditionsByYear calendar={calendar} yearHref={(year) => `/history/${year}`} visibleYears={10} />,
+    );
+    assert.match(html, new RegExp(`Show all ${calendar.years.length} years`));
+    assert.equal((html.match(/data-date=/g) ?? []).length, record.length);
+  });
+
   it("draws every month on the record as a link, with one stop in the tab order", () => {
     const calendar = buildRecordCalendar(record);
     assert.ok(calendar);

@@ -3,6 +3,7 @@ import { isLightField } from "../../../lib/report/recordBandCodec";
 import { formatMonthShortUtc } from "../../../lib/formatters";
 import { ConditionIcon, ConditionWord } from "../ui/conceptIcons";
 import { HistoryReadout } from "./historyReadout";
+import { UrlDetails } from "../ui/urlDetails";
 import { ScreenshotCaption } from "../screenshotCaption";
 import { toMonthKey } from "../../../lib/monthCursor";
 import {
@@ -50,14 +51,92 @@ const glyphInk = (regime: Parameters<typeof isLightField>[0]) =>
 export function ConditionsByYear({
   calendar,
   yearHref,
+  visibleYears,
+  olderYearsOpen = false,
 }: {
   calendar: RecordCalendar;
   /** The year's archive page, where there is one (a year still running has none). */
   yearHref: (year: number) => string | null;
+  /** How many recent years to show open; the rest wait behind one disclosure. */
+  visibleYears?: number;
+  olderYearsOpen?: boolean;
 }) {
   const newest = calendar.years
     .flatMap((row) => row.months)
     .reduce<string | null>((latest, cell) => (cell && (!latest || cell.recordDate > latest) ? cell.recordDate : latest), null);
+  const visibleRows = visibleYears && visibleYears > 0 ? calendar.years.slice(0, visibleYears) : calendar.years;
+  const olderRows = visibleYears && visibleYears > 0 ? calendar.years.slice(visibleYears) : [];
+  const renderRows = (rows: typeof calendar.years) =>
+    rows.map((row) => {
+      const href = yearHref(row.year);
+      return (
+        <DataTableRow key={row.year}>
+          <DataTableRowHeader className="py-0 pr-2 text-left text-fluid-sm font-normal tabular-nums">
+            {href ? (
+              <a href={href} className="weather-hit text-slate-100 underline decoration-slate-600 underline-offset-4 [--weather-hit-up:0px]">
+                {row.year}
+              </a>
+            ) : (
+              <span className="text-slate-300">{row.year}</span>
+            )}
+          </DataTableRowHeader>
+          {row.months.map((cell, index) => (
+            <DataTableCell key={index} className="p-0">
+              {cell ? (
+                <a
+                  href={cell.href}
+                  aria-label={cell.label}
+                  data-readout-text={cell.label}
+                  data-date={cell.recordDate}
+                  data-month={toMonthKey(cell.year, cell.month)}
+                  tabIndex={cell.recordDate === newest ? 0 : -1}
+                  className="group block touch-manipulation px-[1.5px] py-[3px] pointer-coarse:py-1"
+                >
+                  <span
+                    data-regime={cell.regime}
+                    className="record-week-cell flex h-[1.875rem] items-center justify-center after:hidden group-hover:outline-2 group-hover:outline-offset-1 group-hover:outline-[color:var(--app-text)] pointer-coarse:h-9"
+                  >
+                    {cell.runStart ? <ConditionIcon regime={cell.regime} data-calendar-run-glyph="" className={glyphInk(cell.regime)} /> : null}
+                  </span>
+                </a>
+              ) : (
+                /* A month not on the record yet, or a gap in it: an open cell, as the
+                   published weeks draw a week with no brief. */
+                <span className="block px-[1.5px] py-[3px] pointer-coarse:py-1" aria-hidden="true">
+                  <span className="block h-[1.875rem] border border-dashed border-[color:var(--border-strong)] pointer-coarse:h-9" />
+                </span>
+              )}
+            </DataTableCell>
+          ))}
+        </DataTableRow>
+      );
+    });
+  const tableHead = (
+    <DataTableHead>
+      <DataTableColumnHeader className="p-0">
+        <span className="sr-only">Year</span>
+      </DataTableColumnHeader>
+      {MONTHS.map((month) => {
+        const short = formatMonthShortUtc(month);
+        return (
+          <DataTableColumnHeader key={month} align="center" className="px-0 pb-1 text-fluid-nano font-normal text-slate-400">
+            <span className="sr-only">{MONTH_LONG.format(new Date(Date.UTC(2020, month - 1, 1)))}</span>
+            {/* An initial where twelve months share a phone's width, the short name from 36rem. */}
+            <span aria-hidden="true" className="@[36rem]:hidden">{short.slice(0, 1)}</span>
+            <span aria-hidden="true" className="hidden @[36rem]:inline">{short}</span>
+          </DataTableColumnHeader>
+        );
+      })}
+    </DataTableHead>
+  );
+  const colgroup = (
+    <colgroup>
+      <col className="w-[2.75rem] @[36rem]:w-[3.5rem]" />
+      {MONTHS.map((month) => (
+        <col key={month} />
+      ))}
+    </colgroup>
+  );
 
   return (
     <figure className="@container m-0 max-w-[48rem] space-y-2" data-conditions-by-year data-readout-scope>
@@ -76,75 +155,28 @@ export function ConditionsByYear({
           </>
         }
       >
-        <colgroup>
-          <col className="w-[2.75rem] @[36rem]:w-[3.5rem]" />
-          {MONTHS.map((month) => (
-            <col key={month} />
-          ))}
-        </colgroup>
-        <DataTableHead>
-          <DataTableColumnHeader className="p-0">
-            <span className="sr-only">Year</span>
-          </DataTableColumnHeader>
-          {MONTHS.map((month) => {
-            const short = formatMonthShortUtc(month);
-            return (
-              <DataTableColumnHeader key={month} align="center" className="px-0 pb-1 text-fluid-nano font-normal text-slate-400">
-                <span className="sr-only">{MONTH_LONG.format(new Date(Date.UTC(2020, month - 1, 1)))}</span>
-                {/* An initial where twelve months share a phone's width, the short name from 36rem. */}
-                <span aria-hidden="true" className="@[36rem]:hidden">{short.slice(0, 1)}</span>
-                <span aria-hidden="true" className="hidden @[36rem]:inline">{short}</span>
-              </DataTableColumnHeader>
-            );
-          })}
-        </DataTableHead>
-        <DataTableBody>
-          {calendar.years.map((row) => {
-            const href = yearHref(row.year);
-            return (
-              <DataTableRow key={row.year}>
-                <DataTableRowHeader className="py-0 pr-2 text-left text-fluid-sm font-normal tabular-nums">
-                  {href ? (
-                    <a href={href} className="weather-hit text-slate-100 underline decoration-slate-600 underline-offset-4 [--weather-hit-up:0px]">
-                      {row.year}
-                    </a>
-                  ) : (
-                    <span className="text-slate-300">{row.year}</span>
-                  )}
-                </DataTableRowHeader>
-                {row.months.map((cell, index) => (
-                  <DataTableCell key={index} className="p-0">
-                    {cell ? (
-                      <a
-                        href={cell.href}
-                        aria-label={cell.label}
-                        data-readout-text={cell.label}
-                        data-date={cell.recordDate}
-                        data-month={toMonthKey(cell.year, cell.month)}
-                        tabIndex={cell.recordDate === newest ? 0 : -1}
-                        className="group block touch-manipulation px-[1.5px] py-[3px] pointer-coarse:py-1"
-                      >
-                        <span
-                          data-regime={cell.regime}
-                          className="record-week-cell flex h-[1.875rem] items-center justify-center after:hidden group-hover:outline-2 group-hover:outline-offset-1 group-hover:outline-[color:var(--app-text)] pointer-coarse:h-9"
-                        >
-                          {cell.runStart ? <ConditionIcon regime={cell.regime} data-calendar-run-glyph="" className={glyphInk(cell.regime)} /> : null}
-                        </span>
-                      </a>
-                    ) : (
-                      /* A month not on the record yet, or a gap in it: an open cell, as the
-                         published weeks draw a week with no brief. */
-                      <span className="block px-[1.5px] py-[3px] pointer-coarse:py-1" aria-hidden="true">
-                        <span className="block h-[1.875rem] border border-dashed border-[color:var(--border-strong)] pointer-coarse:h-9" />
-                      </span>
-                    )}
-                  </DataTableCell>
-                ))}
-              </DataTableRow>
-            );
-          })}
-        </DataTableBody>
+        {colgroup}
+        {tableHead}
+        <DataTableBody>{renderRows(visibleRows)}</DataTableBody>
       </DataTable>
+      {olderRows.length > 0 ? (
+        <UrlDetails
+          queryKey="years"
+          initialOpen={olderYearsOpen}
+          className="weather-auto-chevron group"
+          summaryClassName="flex min-h-11 cursor-pointer list-none items-center gap-2 text-fluid-sm font-semibold text-sky-200 hover:text-slate-100"
+          summary={`Show all ${calendar.years.length} years`}
+        >
+          <DataTable
+            className="mt-3 w-full table-fixed border-collapse"
+            caption={`Conditions at each month-end, ${calendar.rangeLabel}, older years.`}
+          >
+            {colgroup}
+            {tableHead}
+            <DataTableBody>{renderRows(olderRows)}</DataTableBody>
+          </DataTable>
+        </UrlDetails>
+      ) : null}
       <ul className="flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-slate-300" aria-label="Months under each condition">
         {calendar.totals.map(({ regime, months }) => (
           <li key={regime} className="flex items-center gap-1.5">

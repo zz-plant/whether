@@ -400,6 +400,7 @@ export default async function SharePage() {
       {/* Text formats first, then the same call as a picture or a file. */}
       <ShareImageArtifacts />
       <ReusableVisuals />
+      <div className="weather-grid gap-6 [--col-min:24rem] [--grid-max:2]">
       {/* The embed (2026-12-04). /embed redirects here and the API page's widget
           note pointed here, but no section answered either, so both landed at the
           top of the page. The snippet is shared with the API page; its options stay there. */}
@@ -450,6 +451,7 @@ export default async function SharePage() {
               subscribe form directly below prints the same pair. */}
         </ul>
       </nav>
+      </div>
 
       <div id="share-subscribe">
         <SubscribeForm />
