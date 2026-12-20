@@ -178,7 +178,10 @@ export function SharePageFormats({
           </select>
         </label>
 
-        <nav aria-label="Formats" className="max-md:hidden">
+        <nav
+          aria-label="Formats"
+          className="max-md:hidden md:sticky md:top-[calc(var(--top-chrome-height,0px)+1rem)] md:max-h-[calc(100vh-2rem-var(--top-chrome-height,0px))] md:self-start md:overflow-y-auto md:overscroll-contain"
+        >
           <div className="space-y-4">
             {grouped.map(({ group, items }, groupIdx) => (
               <div key={group} className="space-y-1.5">

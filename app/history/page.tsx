@@ -256,7 +256,14 @@ export default async function HistoryPage({
               is that strip) and a line of one word per year, which hid every change
               inside a year; its key carries the count under each condition, and each
               row's year still opens that year's page. */}
-          {recordCalendar ? <ConditionsByYear calendar={recordCalendar} yearHref={archiveYearHref} /> : null}
+          {recordCalendar ? (
+            <ConditionsByYear
+              calendar={recordCalendar}
+              yearHref={archiveYearHref}
+              visibleYears={10}
+              olderYearsOpen={isDisclosureOpenInParams(resolvedSearchParams, "years")}
+            />
+          ) : null}
           {/* No pointer to the briefs below and no "Prepare a board decision note" link
               (2026-11-11): the briefs are the next section, and the record's export is the
               Track record's "Copy the record summary". */}

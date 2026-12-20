@@ -227,6 +227,8 @@ export function FormulaReference({
   scoringBasis,
   composition = null,
   rateDial = null,
+  compositionFolded = false,
+  compositionOpen = false,
   plainLanguageFolded = false,
   plainLanguageOpen = false,
   compositionHistory = null,
@@ -245,6 +247,10 @@ export function FormulaReference({
   compositionHistory?: ScoreCompositionHistory | null;
   /** The server-resolved open state for its fold (`?split-record=1`). */
   compositionHistoryOpen?: boolean;
+  /** Fold this week's composition behind `?composition` on a stable week (the page decides). */
+  compositionFolded?: boolean;
+  /** The server-resolved open state for that fold (`?composition=1`). */
+  compositionOpen?: boolean;
   /** Fold the plain-language derivation behind `?derivation` on a stable week (the page decides; see the call site). */
   plainLanguageFolded?: boolean;
   /** The server-resolved open state for that fold (`?derivation=1`). */
@@ -332,10 +338,26 @@ export function FormulaReference({
         , on the brief.
       </p>
 
-      {/* What this week's scores are made of, open (§XII): the claim this section
-          checks, drawn beside the sentence that states it. The method behind
-          each part stays in the folds below. */}
-      {composition ? <ScoreCompositionFigure composition={composition} rateDial={rateDial} /> : null}
+      {/* What this week's scores are made of: open on a degraded week, where the
+          reader is auditing the inputs; folded on a stable one so the source board
+          leads. Server-rendered inside the fold, so search and find-in-page reach it. */}
+      {composition ? (
+        compositionFolded ? (
+          <UrlDetails
+            queryKey="composition"
+            initialOpen={compositionOpen}
+            className="weather-auto-chevron group mb-3"
+            summaryClassName="flex min-h-11 cursor-pointer list-none items-center gap-2 text-sm font-semibold text-sky-200 hover:text-slate-100"
+            summary="How this week's scores are made, input by input"
+          >
+            <div className="mt-4" data-composition-fold>
+              <ScoreCompositionFigure composition={composition} rateDial={rateDial} />
+            </div>
+          </UrlDetails>
+        ) : (
+          <ScoreCompositionFigure composition={composition} rateDial={rateDial} />
+        )
+      ) : null}
 
       {/* Whether this week's split is how the scores are usually made: the same split at
           every month-end. Evidence for the bars above, so it folds (§XII), and its state

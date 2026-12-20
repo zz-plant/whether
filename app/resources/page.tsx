@@ -28,6 +28,8 @@ import {
 import { ToolkitLibraryPanels } from "./components/toolkitLibraryPanels";
 import { OperatorWorkflowRouteTracker } from "../components/operatorWorkflowRouteTracker";
 import { Fold } from "../components/ui/fold";
+import { UrlDetails } from "../components/ui/urlDetails";
+import { isDisclosureOpenInParams } from "../components/ui/disclosureUrlState";
 
 /* Sentence case and inside a result line with the suffix (2026-11-26); it read "Startup
    Decision Guides: Hiring, Fundraising, Runway and Spending". */
@@ -156,6 +158,7 @@ export default async function ResourcesHubPage({
               .map((page) => describeAnswerStanding({ page, areaRows, conditionsLabel }))
               .find((standing) => standing?.kind === "area");
             const spansFull = index === areaGroups.length - 1 && areaGroups.length % 2 === 1;
+            const answerLabel = `${group.answers.length} ${group.answers.length === 1 ? "answer" : "answers"}${group.guides.length > 0 ? ` · ${group.guides.length} ${group.guides.length === 1 ? "guide" : "guides"}` : ""}`;
             return (
               <section key={group.area} id={`area-${group.area}`} aria-labelledby={`area-${group.area}-heading`} className={`weather-surface min-w-0 space-y-2 p-5 ${spansFull ? "@[52rem]:col-span-2" : ""}`.trim()}>
                 <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
@@ -165,7 +168,14 @@ export default async function ResourcesHubPage({
                   </h3>
                   {areaStanding ? <AnswerStandingStamp standing={areaStanding} regime={regime} className="" /> : null}
                 </div>
-                <ul className={spansFull ? "@container weather-grid gap-x-8 [--col-min:22rem] [--grid-max:2] border-t border-[color:var(--border-default)]" : "@container divide-y divide-[color:var(--border-default)] border-y border-[color:var(--border-default)]"}>
+                <UrlDetails
+                  queryKey={`area-${group.area}`}
+                  initialOpen={isDisclosureOpenInParams(resolvedSearchParams, `area-${group.area}`)}
+                  className="weather-auto-chevron group"
+                  summaryClassName="flex min-h-11 cursor-pointer list-none items-center gap-2 text-fluid-sm font-semibold text-sky-200 hover:text-slate-100"
+                  summary={answerLabel}
+                >
+                <ul className={`${spansFull ? "@container weather-grid gap-x-8 [--col-min:22rem] [--grid-max:2] border-t border-[color:var(--border-default)]" : "@container divide-y divide-[color:var(--border-default)] border-y border-[color:var(--border-default)]"} mt-2`}>
                   {group.answers.map((page) => {
                     const answerStanding = describeAnswerStanding({ page, areaRows, conditionsLabel });
                     const standing = answerStanding?.kind === "conditions" ? answerStanding : undefined;
@@ -218,6 +228,7 @@ export default async function ResourcesHubPage({
                     </li>
                   ))}
                 </ul>
+                </UrlDetails>
               </section>
             );
           })}

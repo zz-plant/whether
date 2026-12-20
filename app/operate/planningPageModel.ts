@@ -29,6 +29,8 @@ import { RuleRegionMap } from "../components/ui/ruleRegionMap";
 import { buildAreaStateHistory, buildRuleRegions, describeRegionsAt, ruleFromStripItem } from "../../lib/report/ruleRegions";
 import { getMonthlyRegimeHistory, primeMonthlyRegimeHistoryForRead } from "../../lib/summary/monthlyRegimeHistory";
 import { ReportSection } from "../components/reportSection";
+import { UrlDetails } from "../components/ui/urlDetails";
+import { isDisclosureOpenInParams } from "../components/ui/disclosureUrlState";
 import { isSavedCopy } from "../../lib/report/provenanceStatus";
 
 export type PlanningSearchParams = {
@@ -286,8 +288,19 @@ export async function buildPlanningPageModel(
                     ? "Before adding fixed costs or growing scope, look again at what you approved last week."
                     : `Nothing to revisit: keep the current plan unless funding pressure crosses ${assessment.thresholds.tightnessRegime}.`,
                 ),
-                /* Under the table: how these lines would have held each area, month by month. */
-                areaStateMonths.length > 0 ? h(AreaStateHistory, { months: areaStateMonths }) : null,
+                /* Under the table: how these lines would have held each area, month by month.
+                   Folded on arrival so the page opens on the rules, not a twelve-month
+                   matrix; `?area-history=1` opens it from a shared link. */
+                areaStateMonths.length > 0
+                  ? h(UrlDetails, {
+                      queryKey: "area-history",
+                      initialOpen: isDisclosureOpenInParams(resolvedSearchParams, "area-history"),
+                      className: "weather-auto-chevron group",
+                      summaryClassName: "flex min-h-11 cursor-pointer list-none items-center gap-2 text-fluid-sm font-semibold text-sky-200 hover:text-slate-100",
+                      summary: "How these lines would have held each area, month by month",
+                      children: h(AreaStateHistory, { months: areaStateMonths }),
+                    })
+                  : null,
               ),
               // The monthly call has one owner: the Monthly tab on the brief. A
               // second copy here, with its provenance and raw text, was method
