@@ -3,6 +3,7 @@ import { describe, it } from "bun:test";
 import { GET as getHealthRoute } from "../app/api/health/route";
 import { serveUnreachableUpstreams } from "./fixtures/unreachableUpstreams";
 import { FakeKv } from "./fixtures/fakeKv";
+import { recordHomePageCacheObservation, resetHomePageCacheObservationForTests } from "../lib/report/homePageCacheDiagnostics";
 
 serveUnreachableUpstreams();
 
@@ -16,6 +17,10 @@ describe("/api/health", () => {
     assert.equal(body.service, "whether");
     assert.equal(body.version, "v1");
     assert.ok(typeof body.generatedAt === "string");
+    assert.ok(Array.isArray(body.runOutcomes), "scheduled runs are reported individually");
+    assert.ok(body.ingestionStore && typeof body.ingestionStore === "object", "the active ingestion backend is named");
+    assert.ok(body.decisionEventLog && typeof body.decisionEventLog === "object", "the event log backend is named");
+    assert.ok("homePageCache" in body, "the homepage cache observation has a stable field");
   });
 
   it("names its degraded live sources, and says degraded rather than ok when there are any", async () => {
@@ -89,6 +94,29 @@ describe("/api/health", () => {
     }
   });
 
+  it("reports the last homepage cache observation", async () => {
+    resetHomePageCacheObservationForTests();
+    recordHomePageCacheObservation({ strategy: "use-cache", outcome: "fallback", cacheKey: "null", at: "2026-12-20T00:00:00.000Z" });
+    try {
+      const body: Record<string, unknown> = await (await getHealthRoute()).json();
+      assert.deepEqual(body.homePageCache, {
+        strategy: "use-cache",
+        outcome: "fallback",
+        cacheKey: "null",
+        at: "2026-12-20T00:00:00.000Z",
+      });
+    } finally {
+      resetHomePageCacheObservationForTests();
+    }
+  });
+
+  it("reports the active ingestion backend and its storage mode", async () => {
+    const body: Record<string, unknown> = await (await getHealthRoute()).json();
+    const store = body.ingestionStore;
+    assert.ok(store && typeof store === "object");
+    assert.ok(["durable-object", "kv", "local-file", "unknown"].includes(String(Reflect.get(store, "backend"))));
+  });
+
   it("names a scheduled run whose last outcome failed", async () => {
     const kv = new FakeKv();
     kv.entries.set("ops:last-run:brief-freeze", JSON.stringify({ at: "2026-11-23T14:01:00.000Z", failedSteps: ["brief-freeze"] }));
@@ -97,6 +125,11 @@ describe("/api/health", () => {
       const body: Record<string, unknown> = await (await getHealthRoute()).json();
       assert.equal(Reflect.get(Object(body.dependencies), "automation"), "failing");
       assert.deepEqual(body.failingRuns, [{ run: "brief-freeze", at: "2026-11-23T14:01:00.000Z", failedSteps: ["brief-freeze"] }]);
+      const outcomes = body.runOutcomes;
+      assert.ok(Array.isArray(outcomes));
+      const briefFreeze = outcomes.find((outcome: { run?: string }) => outcome.run === "brief-freeze");
+      assert.equal(briefFreeze?.status, "failing");
+      assert.equal(briefFreeze?.at, "2026-11-23T14:01:00.000Z");
       if (body.status !== "down") assert.equal(body.status, "degraded");
     } finally {
       Reflect.deleteProperty(globalThis, "WHETHER_DURABLE_KV");

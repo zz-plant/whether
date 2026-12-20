@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "bun:test";
 import { buildHomePageCacheKey, createHomePageReportDataLoader } from "../lib/report/homePageData";
+import { readHomePageCacheObservation, resetHomePageCacheObservationForTests } from "../lib/report/homePageCacheDiagnostics";
 import type { LoadReportDataSafeResult } from "../lib/report/reportData";
 import { buildReportDataFixture } from "./fixtures/reportFixtures";
 
@@ -99,7 +100,7 @@ describe("createHomePageReportDataLoader", () => {
 
     let callCount = 0;
     const loader = createHomePageReportDataLoader({
-      unstableCache: createFakeUnstableCache(),
+      testCache: createFakeUnstableCache(),
       loadReportDataSafe: async () => {
         callCount += 1;
         return callCount === 1 ? fallbackResult : liveResult;
@@ -139,7 +140,7 @@ describe("createHomePageReportDataLoader", () => {
 
     let callCount = 0;
     const loader = createHomePageReportDataLoader({
-      unstableCache: fakeCache.unstableCache,
+      testCache: fakeCache.unstableCache,
       loadReportDataSafe: async () => {
         callCount += 1;
 
@@ -184,6 +185,20 @@ describe("createHomePageReportDataLoader", () => {
     assert.equal(callCount, 3);
   });
 
+  it("records the last cache strategy and outcome for health", async () => {
+    resetHomePageCacheObservationForTests();
+    const live = buildReportDataFixture();
+    const loader = createHomePageReportDataLoader({
+      testCache: createFakeUnstableCache(),
+      loadReportDataSafe: async () => ({ ok: true, data: live }),
+    });
+
+    await loader({ month: "3", year: "2026" });
+    assert.equal(readHomePageCacheObservation()?.strategy, "test-cache");
+    assert.equal(readHomePageCacheObservation()?.outcome, "live");
+    assert.equal(readHomePageCacheObservation()?.cacheKey, JSON.stringify({ month: "3", year: "2026" }));
+  });
+
   it("does not return an entry written by an earlier deploy", async () => {
     const store = new Map<string, unknown>();
     const unstableCache = createSharedStoreUnstableCache(store);
@@ -191,13 +206,13 @@ describe("createHomePageReportDataLoader", () => {
     const laterData = buildReportDataFixture();
 
     const earlierDeploy = createHomePageReportDataLoader({
-      unstableCache,
+      testCache: unstableCache,
       resolveDeployVersion: () => "version-a",
       loadReportDataSafe: async () => ({ ok: true, data: earlierData }),
     });
     let laterLoads = 0;
     const laterDeploy = createHomePageReportDataLoader({
-      unstableCache,
+      testCache: unstableCache,
       resolveDeployVersion: () => "version-b",
       loadReportDataSafe: async () => {
         laterLoads += 1;

@@ -11,6 +11,7 @@ import { buildDegradedSourceRows, buildSourceBoardRows } from "../../lib/report/
 import type { TrustStripProps } from "../components/trustStrip";
 import { loadWeeklyBriefSnapshot } from "../../lib/report/weeklyBriefSnapshot";
 import { loadCronRunHistory } from "../../lib/telemetry/runHistory";
+import { readRunOutcomes } from "../../lib/delivery/runOutcomes";
 import { formatActivationFunnelLine, formatLandingPathsLine } from "../../lib/telemetry/activationFunnelReport";
 import { readStoredActivationFunnel } from "../../lib/telemetry/recordActivationFunnel";
 import { evaluateRegime } from "../../lib/regimeEngine";
@@ -23,11 +24,13 @@ export async function buildTrustPageModel() {
      fails soft, so it never lengthens the page past the report path's own bound. The
      funnel is a KV get of a record the Monday cron already wrote, so it costs one read
      and cannot fail into a slow page the way an Analytics Engine query would. */
-  const [{ reportData, snapshot }, runHistory, storedFunnel] = await Promise.all([
+  const [{ reportData, snapshot }, runHistory, runOutcomes, storedFunnel] = await Promise.all([
     loadWeeklyBriefSnapshot(undefined, { route: "/trust" }),
     loadCronRunHistory(),
+    readRunOutcomes().catch(() => []),
     readStoredActivationFunnel(),
   ]);
+  const hasRecordedRunOutcomes = runOutcomes.some((outcome) => outcome.at !== null);
   /* Null in both directions that matter: no run has ever written a record, or the
      record's two weeks both held nothing. The section renders on the line alone, so a
      measured zero and an unmeasured week stay out of the markup rather than becoming
@@ -110,9 +113,9 @@ export async function buildTrustPageModel() {
     { href: "#formula-reference", label: "How are scores worked out?" },
     { href: "#confidence-limits", label: "Distance to a change" },
     { href: "#revisit-call", label: "What would make it wrong" },
-    // Only when the telemetry read is configured: an index entry for a section that
-    // never renders is a broken anchor.
-    ...(runHistory.status === "unconfigured" ? [] : [{ href: "#run-history", label: "Scheduled runs" }]),
+    // Only when the section renders: an index entry for a section that never renders is a
+    // broken anchor. The KV-backed latest outcomes keep it renderable without Analytics Engine.
+    ...(runHistory.status !== "unconfigured" || hasRecordedRunOutcomes ? [{ href: "#run-history", label: "Scheduled runs" }] : []),
     // Same rule: an index entry for a section that never renders is a broken anchor.
     ...(readerReturnsLine ? [{ href: "#reader-returns", label: "Reader returns" }] : []),
     /* Last, with the section itself: the owner's cron-health panel led a page a
@@ -215,6 +218,7 @@ export async function buildTrustPageModel() {
     revisitBullets,
     trustStrip,
     runHistory,
+    runOutcomes,
     readerReturns: storedFunnel && readerReturnsLine
       ? { line: readerReturnsLine, pathsLine: landingPathsLine, generatedAt: storedFunnel.generatedAt }
       : null,

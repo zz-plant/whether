@@ -29,9 +29,11 @@ export type RefreshLockResponse = { acquired: boolean };
 export type RefreshResponse = { refreshed: string[] };
 export type CoordinatorStatus = {
   backend: "durable-object";
+  storage: "sqlite" | "kv";
   hasModel: boolean;
   latestSnapshotSequence: number;
   nextAlarmAt: string | null;
+  legacyMaterializedMigrated: boolean;
 };
 
 /**
@@ -46,6 +48,7 @@ export type CoordinatorStub = {
   appendSnapshots?(snapshots: SignalEntitySnapshot[]): Promise<void>;
   readSnapshots?(options?: { cursor?: string | null; limit?: number }): Promise<SignalEntitySnapshot[]>;
   acquireRefreshLock?(ttlSeconds: number): Promise<boolean>;
+  status?(): Promise<CoordinatorStatus>;
 };
 export type CoordinatorNamespace = {
   idFromName(name: string): unknown;

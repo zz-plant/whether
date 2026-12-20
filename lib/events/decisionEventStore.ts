@@ -98,6 +98,16 @@ export class DecisionEventStore {
     await this.persistQueue;
   }
 
+  async status(): Promise<{ backend: "durable" | "local-fallback"; latestEventIndex: number | null }> {
+    if (!this.log) {
+      return {
+        backend: "local-fallback",
+        latestEventIndex: this.events.length > 0 ? this.events.length - 1 : null,
+      };
+    }
+    return { backend: "durable", latestEventIndex: await this.log.latestIndex() };
+  }
+
   /**
    * `limit` bounds the durable read itself rather than trimming afterwards. Callers page
    * through an append-only log that grows without end, so reading it whole to return a

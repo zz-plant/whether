@@ -33,9 +33,11 @@ export default function Error({
           Something failed while the page was being put together. Try again. If it fails a second time, a
           data source may be late, and the data status page shows which.
         </p>
-        {minifiedMatch ? (
+        {minifiedMatch || error.digest ? (
           <p className="mt-2 text-xs text-slate-500 font-mono">
-            Ref #{minifiedMatch[1]}{error.digest ? ` · ${error.digest}` : ""}
+            {minifiedMatch ? `Ref #${minifiedMatch[1]}` : null}
+            {minifiedMatch && error.digest ? " · " : null}
+            {error.digest ? error.digest : null}
           </p>
         ) : null}
         <div className="mt-6 flex flex-wrap items-center justify-center gap-x-4 gap-y-3">

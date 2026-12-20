@@ -108,6 +108,14 @@ also `"degraded"`. #1587 and #1586 each fixed one of these by breaking the other
 is calendar hours, not business hours: the cron runs every day, and counting business hours let a
 Friday fetch read "fresh" on Monday with three runs missed.
 
+**Operational state is part of the health payload (2026-12-20).** `/api/health` also exposes the
+active `ingestionStore` (backend, `sqlite`/`kv` storage mode, model and snapshot state, next alarm,
+and whether a legacy KV model was migrated), `decisionEventLog` (backend and latest index),
+`runOutcomes` for every scheduled lane (`ok` / `failing` / `overdue` / `never`, with duration and
+age), and the last `homePageCache` observation (strategy, outcome, cache key). `/trust`'s scheduled
+runs section falls back to the KV-backed latest outcomes when the Analytics Engine read is not
+configured or unavailable, so automation stays observable without a telemetry token.
+
 **It installs its env (2026-10-13).** The object is an entry point like the fetch and scheduled
 handlers, and may run in an isolate neither has primed. Its constructor ignored `env` until
 2026-10-13, so the hourly alarm's ingest read no `FRED_API_KEY` through `readSetting`; in

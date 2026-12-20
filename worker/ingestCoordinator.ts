@@ -108,9 +108,11 @@ export class IngestCoordinator extends DurableObject {
       const nextAlarm = await this.coordinatorState.storage.getAlarm();
       return {
         backend: "durable-object",
+        storage: this.store.storageMode(),
         hasModel: (await this.store.readLatestMaterialized()) !== null,
         latestSnapshotSequence: await this.store.latestSnapshotSequence(),
         nextAlarmAt: nextAlarm === null ? null : new Date(nextAlarm).toISOString(),
+        legacyMaterializedMigrated: this.store.wasLegacyMaterializedMigrated(),
       };
     });
   }

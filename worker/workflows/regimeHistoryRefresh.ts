@@ -53,17 +53,18 @@ export class RegimeHistoryRefreshWorkflow extends WorkflowEntrypoint<RegimeHisto
     const startedAt = Date.now();
     try {
       const result = await this.refresh(event, step);
+      const durationMs = Date.now() - startedAt;
       writeAnalytics(
         "cron-step",
         {
           step: "regime-history",
           ok: true,
           detail: result.committed ? `pull request #${result.pullRequest.number}` : result.reason,
-          durationMs: Date.now() - startedAt,
+          durationMs,
         },
-        { doubles: [1, Date.now() - startedAt] },
+        { doubles: [1, durationMs] },
       );
-      await recordRunOutcome("regime-history", []);
+      await recordRunOutcome("regime-history", [], { durationMs });
       return result;
     } catch (error) {
       /* Same two reports as the brief freeze: the cron's `regime-history-workflow` row is green
@@ -71,7 +72,7 @@ export class RegimeHistoryRefreshWorkflow extends WorkflowEntrypoint<RegimeHisto
       const message = error instanceof Error ? error.message : "Unknown error";
       const durationMs = Date.now() - startedAt;
       writeAnalytics("cron-step", { step: "regime-history", ok: false, error: message, durationMs }, { doubles: [0, durationMs] });
-      await recordRunOutcome("regime-history", [{ step: "regime-history" }]);
+      await recordRunOutcome("regime-history", [{ step: "regime-history" }], { durationMs });
       await sendOpsFailureNotice({ run: "Regime archive pull request", failures: [{ step: "regime-history", error: message }] });
       throw error;
     }

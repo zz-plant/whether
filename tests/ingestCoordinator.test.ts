@@ -193,6 +193,21 @@ describe("DurableStorageIngestionStore", () => {
     assert.equal(await store.acquireRefreshLock(60), false);
     now += 61_000;
     assert.equal(await store.acquireRefreshLock(60), true);
+    assert.equal(store.storageMode(), "sqlite");
+    assert.equal(store.wasLegacyMaterializedMigrated(), false);
+  });
+
+  it("reports a legacy KV materialized record when it migrates it into SQLite", async () => {
+    const backing = new FakeStorage();
+    const sql = createBunSqlStorage();
+    const storage: CoordinatorStorage = Object.assign(backing, { sql });
+    const model = fullModel("2026-09-02T12:00:00.000Z");
+    backing.map.set("materialized", { model });
+    const store = new DurableStorageIngestionStore(storage);
+
+    assert.deepEqual(await store.readLatestMaterialized(), model);
+    assert.equal(store.storageMode(), "sqlite");
+    assert.equal(store.wasLegacyMaterializedMigrated(), true);
   });
 });
 
@@ -253,6 +268,13 @@ describe("IngestCoordinator", () => {
     assert.deepEqual((await client.readSnapshots()).map((entry) => entry.value), [4.2]);
     assert.equal(client.backendStatus(), "durable");
     assert.ok(storage.alarm !== null, "writing a model arms the refresh alarm");
+    const status = await client.status();
+    assert.equal(status.backend, "durable-object");
+    assert.equal(status.storage, "kv");
+    assert.equal(status.hasModel, true);
+    assert.equal(status.latestSnapshotSequence, 0);
+    assert.equal(typeof status.nextAlarmAt, "string");
+    assert.equal(status.legacyMaterializedMigrated, false);
   });
 
   it("arbitrates the lock across clients because every call lands on one object", async () => {

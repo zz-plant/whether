@@ -1,5 +1,6 @@
 import { ReportSection } from "../components/reportSection";
 import type { CronRunHistory } from "../../lib/telemetry/runHistory";
+import type { ScheduledRunOutcome } from "../../lib/delivery/runOutcomes";
 import {
   DataTable,
   DataTableBody,
@@ -48,6 +49,26 @@ const formatStamp = (iso: string | null) => {
 };
 
 const countFormat = new Intl.NumberFormat("en-US");
+
+const formatDuration = (durationMs: number | null) => {
+  if (durationMs === null) return "—";
+  if (durationMs < 1000) return `${Math.round(durationMs)} ms`;
+  const seconds = durationMs / 1000;
+  return `${seconds < 60 ? seconds.toFixed(1) : Math.round(seconds)} s`;
+};
+
+const outcomeLabel = (status: ScheduledRunOutcome["status"]) => {
+  switch (status) {
+    case "ok":
+      return "OK";
+    case "failing":
+      return "Failed";
+    case "overdue":
+      return "Overdue";
+    default:
+      return "Not recorded";
+  }
+};
 
 type StepDays = NonNullable<Extract<CronRunHistory, { status: "ok" }>["steps"][number]["days"]>;
 
@@ -101,28 +122,91 @@ function DayStrip({ days }: { days: StepDays }) {
   );
 }
 
-export function RunHistorySection({ runHistory }: { runHistory: CronRunHistory }) {
+export function RunHistorySection({
+  runHistory,
+  runOutcomes = [],
+}: {
+  runHistory: CronRunHistory;
+  runOutcomes?: ScheduledRunOutcome[];
+}) {
+  const recordedOutcomes = runOutcomes.filter((outcome) => outcome.at !== null);
   // Not configured is an internal state, not a claim about the pipeline; render nothing
-  // rather than a panel that looks like an outage.
-  if (runHistory.status === "unconfigured") return null;
+  // rather than a panel that looks like an outage. A recorded latest outcome is still
+  // worth showing when the detailed log is not configured.
+  if (runHistory.status === "unconfigured" && recordedOutcomes.length === 0) return null;
 
   const windowDays = runHistory.status === "ok" ? runHistory.windowDays : 30;
   const drawsDays = runHistory.status === "ok" && runHistory.steps.every((step) => step.days);
+  const detailed = runHistory.status === "ok";
 
   return (
     <ReportSection
       id="run-history"
-      title={`Scheduled runs, last ${windowDays} days`}
+      title={detailed ? `Scheduled runs, last ${windowDays} days` : "Scheduled runs, latest outcome"}
       /* The section states the count, and the count is the claim: a brief that
          shows only its successes is asking to be trusted rather than checked.
          The description said what the log was ("read from the log each run
          writes") and never why a reader is being shown it. */
-      description="Every job that keeps this brief current, and every run that failed. Failures are listed too, so the record can be checked."
+      description={
+        detailed
+          ? "Every job that keeps this brief current, and every run that failed. Failures are listed too, so the record can be checked."
+          : "The latest result recorded for each job that keeps this brief current. Failures are listed too, so the record can be checked."
+      }
     >
-      {runHistory.status === "unavailable" ? (
-        <p className="text-sm text-slate-300">
-          The run log could not be loaded; source dates on this page are unaffected.
-        </p>
+      {!detailed ? (
+        recordedOutcomes.length === 0 ? (
+          <p className="text-sm text-slate-300">
+            The run log could not be loaded; source dates on this page are unaffected.
+          </p>
+        ) : (
+          <>
+            {runHistory.status === "unavailable" ? (
+              <p className="text-sm text-slate-300">
+                The detailed run log could not be loaded; the latest recorded outcomes are below.
+              </p>
+            ) : null}
+            <DataTable
+              scroll="x"
+              wrapperClassName="mt-3 rounded-xl border border-[color:var(--border-subtle)]"
+              className="w-full min-w-[32rem] text-sm"
+            >
+              <DataTableHead className="type-eyebrow text-fluid-nano text-slate-400">
+                <DataTableColumnHeader className="px-3 py-2 text-left font-medium">Job</DataTableColumnHeader>
+                <DataTableColumnHeader className="px-3 py-2 text-left font-medium">Latest run</DataTableColumnHeader>
+                <DataTableColumnHeader className="px-3 py-2 text-left font-medium">Outcome</DataTableColumnHeader>
+                <DataTableColumnHeader align="end" className="px-3 py-2 font-medium">Duration</DataTableColumnHeader>
+              </DataTableHead>
+              <DataTableBody>
+                {recordedOutcomes.map((outcome) => (
+                  <DataTableRow key={outcome.run} rule="subtle-above">
+                    <DataTableRowHeader className="px-3 py-2 text-left font-medium text-slate-100">
+                      <span className="flex items-center gap-1.5">
+                        <span
+                          className={`flex h-2 w-2 shrink-0 rounded-full ${
+                            outcome.status === "ok"
+                              ? "bg-emerald-400"
+                              : outcome.status === "failing"
+                                ? "bg-amber-400"
+                                : "bg-slate-400"
+                          }`}
+                          aria-hidden="true"
+                        />
+                        {outcome.label}
+                      </span>
+                    </DataTableRowHeader>
+                    <DataTableCell figures="mono" className="px-3 py-2 text-slate-300">{formatStamp(outcome.at)}</DataTableCell>
+                    <DataTableCell className={`px-3 py-2 ${outcome.status === "failing" ? "text-amber-200" : "text-slate-300"}`}>
+                      {outcomeLabel(outcome.status)}
+                    </DataTableCell>
+                    <DataTableCell align="end" figures="mono" className="px-3 py-2 text-slate-400">
+                      {formatDuration(outcome.durationMs)}
+                    </DataTableCell>
+                  </DataTableRow>
+                ))}
+              </DataTableBody>
+            </DataTable>
+          </>
+        )
       ) : runHistory.steps.length === 0 ? (
         <p className="text-sm text-slate-300">
           No jobs ran in this window. Use the source dates on this page to check brief freshness.

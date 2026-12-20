@@ -236,4 +236,33 @@ describe("decision event store", () => {
     assert.equal(listed.cursor, "1");
   });
 
+  it("reports its backend and latest durable index for health", async () => {
+    const memory = new DecisionEventStore();
+    assert.deepEqual(await memory.status(), { backend: "local-fallback", latestEventIndex: null });
+
+    const data = new Map<string, string>();
+    const kv = {
+      get: async (key: string) => data.get(key) ?? null,
+      put: async (key: string, value: string) => {
+        data.set(key, value);
+      },
+      list: async () => ({ keys: [], list_complete: true }),
+    };
+    const durable = new DecisionEventStore(kv);
+    assert.deepEqual(await durable.status(), { backend: "durable", latestEventIndex: null });
+    durable.append(
+      buildRegimeDecisionEvent({
+        previousState: "EXPANSION",
+        nextState: "DEFENSIVE",
+        tightness: 76,
+        riskAppetite: 51,
+        thresholds: DEFAULT_THRESHOLDS,
+        diagnostics: { confidence: "MEDIUM", nearestThresholdDelta: 3, transitionWatch: true },
+        pendingCount: 2,
+        transitionReason: "Tightness crossed above 70. Transition committed.",
+      }),
+    );
+    await durable.whenDurableFlushCompletes();
+    assert.deepEqual(await durable.status(), { backend: "durable", latestEventIndex: 0 });
+  });
 });

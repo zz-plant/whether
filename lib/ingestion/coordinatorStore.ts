@@ -9,13 +9,14 @@ import {
   COORDINATOR_ROUTES,
   isCoordinatorNamespace,
   type CoordinatorNamespace,
+  type CoordinatorStatus,
   type CoordinatorStub,
   type MaterializedResponse,
   type RefreshLockRequest,
   type RefreshLockResponse,
   type SnapshotsResponse,
 } from "./coordinatorProtocol";
-import type { IngestionStore } from "./store";
+import type { IngestionStore, IngestionStoreStatus } from "./store";
 import { getRequestBinding } from "../runtime/requestContext";
 import { readSetting } from "../runtime/settings";
 import type { MaterializedSignalReadModel, SignalEntitySnapshot } from "./types";
@@ -58,6 +59,29 @@ const parseSnapshotsResponse = (body: unknown): SnapshotsResponse["snapshots"] =
 const parseRefreshLockResponse = (body: unknown): RefreshLockResponse["acquired"] => {
   if (!isRecord(body) || typeof body.acquired !== "boolean") throw new Error("ingest coordinator returned a malformed lock reply");
   return body.acquired;
+};
+
+const parseCoordinatorStatus = (body: unknown): CoordinatorStatus => {
+  if (!isRecord(body)) throw new Error("ingest coordinator returned a malformed status");
+  const storage = body.storage === "sqlite" || body.storage === "kv" ? body.storage : null;
+  if (
+    body.backend !== "durable-object" ||
+    storage === null ||
+    typeof body.hasModel !== "boolean" ||
+    typeof body.latestSnapshotSequence !== "number" ||
+    (body.nextAlarmAt !== null && typeof body.nextAlarmAt !== "string") ||
+    typeof body.legacyMaterializedMigrated !== "boolean"
+  ) {
+    throw new Error("ingest coordinator returned a malformed status");
+  }
+  return {
+    backend: "durable-object",
+    storage,
+    hasModel: body.hasModel,
+    latestSnapshotSequence: body.latestSnapshotSequence,
+    nextAlarmAt: body.nextAlarmAt,
+    legacyMaterializedMigrated: body.legacyMaterializedMigrated,
+  };
 };
 
 export class IngestCoordinatorStore implements IngestionStore {
@@ -126,6 +150,21 @@ export class IngestCoordinatorStore implements IngestionStore {
 
   backendStatus() {
     return "durable" as const;
+  }
+
+  async status(): Promise<IngestionStoreStatus> {
+    const stub = this.resolveStub();
+    const status = typeof stub.status === "function"
+      ? await stub.status()
+      : await this.read(stub, COORDINATOR_ROUTES.status, parseCoordinatorStatus);
+    return {
+      backend: "durable-object",
+      storage: status.storage,
+      hasModel: status.hasModel,
+      latestSnapshotSequence: status.latestSnapshotSequence,
+      nextAlarmAt: status.nextAlarmAt,
+      legacyMaterializedMigrated: status.legacyMaterializedMigrated,
+    };
   }
 
   async acquireRefreshLock(ttlSeconds: number) {

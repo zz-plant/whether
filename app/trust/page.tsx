@@ -51,6 +51,7 @@ export default async function MethodPage({
     warnings,
     revisitBullets,
     runHistory,
+    runOutcomes,
     readerReturns,
     reportShellModel,
     trustStrip,
@@ -284,7 +285,7 @@ export default async function MethodPage({
           </Link>
           , with a worked example and a blank form.
         </p>
-        <RunHistorySection runHistory={runHistory} />
+        <RunHistorySection runHistory={runHistory} runOutcomes={runOutcomes} />
 
         {readerReturns ? (
           <ReaderReturnsSection
