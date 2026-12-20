@@ -659,7 +659,7 @@ export function TimelineBar({
         >
           <div
             className={`h-8 w-3 rounded-[3px] border-2 bg-slate-950 shadow-[var(--elev-2)] flex items-center justify-center ${
-              isPending ? "border-sky-300 motion-safe:animate-pulse" : "border-white"
+              isPending ? "border-sky-300 motion-safe:animate-pulse" : "border-[color:var(--app-text)]"
             }`}
           >
             <div className="h-3 w-0.5 bg-white/80 rounded-full" />
