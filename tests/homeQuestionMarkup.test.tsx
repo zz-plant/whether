@@ -52,7 +52,7 @@ const renderHome = () =>
     resetOperatingSnapshotStore();
     try {
       const { default: HomePage } = await import("../app/page");
-      const stream = await renderToReadableStream(await HomePage({ searchParams: Promise.resolve({}) }));
+      const stream = await renderToReadableStream(HomePage({ searchParams: Promise.resolve({}) }));
       await stream.allReady;
       const html = await new Response(stream).text();
       /* For reading the page while editing its copy: WHETHER_HOME_HTML_OUT=/path bun run test this file. */

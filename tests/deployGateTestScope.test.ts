@@ -144,7 +144,9 @@ describe("deploy gate test scope", () => {
       .map((line) => line.trim());
     assert.deepEqual(invocations, ["- run: bun scripts/run-checks.mjs --preset ci"]);
 
-    assert.deepEqual(stageNames(["--preset", "ci"]), [["lint", "typecheck", "test", "assets", "audit", "landmarks"]]);
+    assert.deepEqual(stageNames(["--preset", "ci"]), [
+      ["lint", "lint:types", "typecheck", "test", "assets", "audit", "landmarks"],
+    ]);
     assert.equal(resolveCheckPlan(["--preset", "ci"], {}).deployGate, false);
 
     const workflows = ["ci.yml", "monthly-summary-refresh.yml", "review-hotspot-preflight.yml", "weekly-brief-freeze.yml"];

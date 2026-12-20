@@ -21,7 +21,7 @@ describe("AsyncLocalStorage request context isolation", () => {
         const site = readSetting("SITE_URL");
         const excludedAssets = getRequestBinding("ASSETS");
         const assetText = await (await fetchStaticAsset("/fonts/a.ttf", "https://a.example/")).text();
-        runInBackground("task-a", async () => "done-a");
+        void runInBackground("task-a", async () => "done-a");
         return { site, excludedAssets, assetText };
       },
     );
@@ -36,7 +36,7 @@ describe("AsyncLocalStorage request context isolation", () => {
         await new Promise((resolve) => setTimeout(resolve, 5));
         const site = readSetting("SITE_URL");
         const assetText = await (await fetchStaticAsset("/fonts/b.ttf", "https://b.example/")).text();
-        runInBackground("task-b", async () => "done-b");
+        void runInBackground("task-b", async () => "done-b");
         return { site, assetText };
       },
     );

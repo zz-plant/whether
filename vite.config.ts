@@ -35,6 +35,9 @@ export default defineConfig({
   },
   plugins: [
     vinext({
+      react: {
+        compiler: true,
+      },
       cache: {
         /* Every cache read also reads each of the entry's tag markers, which almost never
            exist: 2.2M "not found" KV reads against 369k hits from Oct 26 to Nov 25 2026, about

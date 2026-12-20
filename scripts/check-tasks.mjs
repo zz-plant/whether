@@ -87,14 +87,13 @@ const CHECK_PRESETS = {
   /*
    * What the `check` job of `.github/workflows/ci.yml` runs. Actions has network, so
    * `audit` runs there (it stays off pre-push, where a hook that fails offline teaches
-   * `--no-verify`), and a full-depth checkout is available, but the job keeps today's
-   * list: `lint:types` stays where someone is watching, and the git-history and
-   * warn-only tasks belong to the gates that own them. Single-sourced here so the
-   * workflow cannot drift from the local gate definitions.
+   * `--no-verify`), and `lint:types` now runs in CI too so type-aware lint regressions
+   * cannot land on PRs without local pre-push. Single-sourced here so the workflow
+   * cannot drift from the local gate definitions.
    */
   ci: {
     deployGate: false,
-    stages: [["lint", "typecheck", "test", "assets", "audit", "landmarks"]],
+    stages: [["lint", "lint:types", "typecheck", "test", "assets", "audit", "landmarks"]],
   },
   /*
    * `bun run verify`, the edit loop in one command: lint, typecheck and the tests that
