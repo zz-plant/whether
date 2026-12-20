@@ -130,8 +130,13 @@ describe("navigation groups", () => {
     const labelsByPath = new Map<string, Set<string>>();
     for (const entry of [...navigationGroups, ...navigationPages, ...utilityLinks]) {
       const path = entry.href.split(/[#?]/)[0];
-      if (!labelsByPath.has(path)) labelsByPath.set(path, new Set());
-      labelsByPath.get(path)!.add(entry.label);
+      if (path === undefined) continue;
+      let labels = labelsByPath.get(path);
+      if (!labels) {
+        labels = new Set();
+        labelsByPath.set(path, labels);
+      }
+      labels.add(entry.label);
     }
 
     const conflicts = [...labelsByPath.entries()]

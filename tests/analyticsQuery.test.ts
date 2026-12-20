@@ -143,10 +143,18 @@ describe("splitWindow", () => {
     const slices = splitWindow(window, 4);
 
     assert.equal(slices.length, 4);
-    assert.equal(slices[0].startIso, window.startIso);
-    assert.equal(slices[3].endIso, window.endIso);
+    const first = slices[0];
+    const last = slices[3];
+    assert.ok(first);
+    assert.ok(last);
+    assert.equal(first.startIso, window.startIso);
+    assert.equal(last.endIso, window.endIso);
     for (let index = 1; index < slices.length; index += 1) {
-      assert.equal(slices[index].startIso, slices[index - 1].endIso, "no gap between slices");
+      const current = slices[index];
+      const previous = slices[index - 1];
+      assert.ok(current);
+      assert.ok(previous);
+      assert.equal(current.startIso, previous.endIso, "no gap between slices");
     }
   });
 

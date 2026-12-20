@@ -102,7 +102,9 @@ describe("Shape register (ui-ux-standards §XIV)", () => {
       lines.forEach((line, index) => {
         const match = line.match(/border-radius:\s*([^;]+);/);
         if (!match) return;
-        const values = match[1].trim().split(/\s+/);
+        const raw = match[1];
+        if (raw === undefined) return;
+        const values = raw.trim().split(/\s+/);
         const allowed = values.every((value) => /^(?:var\(--radius-[a-z0-9]+\)|inherit|50%|0)$/.test(value));
         if (!allowed) offenders.push(`app/styles/${name}:${index + 1}: ${match[0]}`);
       });
@@ -115,7 +117,9 @@ describe("Shape register (ui-ux-standards §XIV)", () => {
     const scaleIn = (block: string): Record<string, number> => {
       const scale: Record<string, number> = {};
       for (const match of block.matchAll(/--radius-(sm|md|lg|xl|2xl|3xl|4xl):\s*(\d+)px;/g)) {
-        scale[match[1]] = Number(match[2]);
+        const [, tier, px] = match;
+        if (tier === undefined || px === undefined) continue;
+        scale[tier] = Number(px);
       }
       return scale;
     };
@@ -125,12 +129,18 @@ describe("Shape register (ui-ux-standards §XIV)", () => {
 
     const root = scaleIn(rootBlock);
     const theme = scaleIn(themeBlock);
-    const tiers = ["sm", "md", "lg", "xl", "2xl", "3xl", "4xl"];
+    const tiers = ["sm", "md", "lg", "xl", "2xl", "3xl", "4xl"] as const;
 
     assert.deepEqual(Object.keys(root).sort(), [...tiers].sort(), ":root defines every radius tier");
     assert.deepEqual(theme, root, "the @theme inline scale mirrors :root");
     for (let index = 1; index < tiers.length; index += 1) {
-      assert.ok(root[tiers[index]] > root[tiers[index - 1]], `${tiers[index]} is larger than ${tiers[index - 1]}`);
+      const tier = tiers[index];
+      const previousTier = tiers[index - 1];
+      assert.ok(tier !== undefined && previousTier !== undefined);
+      const size = root[tier];
+      const previousSize = root[previousTier];
+      assert.ok(size !== undefined && previousSize !== undefined, `${tier} and ${previousTier} are defined`);
+      assert.ok(size > previousSize, `${tier} is larger than ${previousTier}`);
     }
     assert.match(rootBlock, /--radius-full:\s*9999px;/, ":root defines --radius-full");
   });

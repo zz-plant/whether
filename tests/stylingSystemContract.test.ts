@@ -21,6 +21,7 @@ describe("styling system contract", () => {
     const tailwindVersion = packageJson.devDependencies.tailwindcss;
     const postcssVersion = packageJson.devDependencies["@tailwindcss/postcss"];
 
+    assert.ok(tailwindVersion, "package.json pins tailwindcss");
     assert.equal(postcssVersion, tailwindVersion);
     assert.match(tailwindVersion, /^4\.\d+\.\d+$/);
     assert.match(postcssConfig, /["']@tailwindcss\/postcss["']\s*:\s*\{\}/);

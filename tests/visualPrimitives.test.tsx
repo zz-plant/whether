@@ -363,18 +363,27 @@ describe("AreaTable moved rows", () => {
     const badge = (state: string) => new RegExp(`<span data-line-state-badge="${state}" class="([^"]*)">([\\s\\S]*?)</span></span>`);
     const crossed = badge("crossed").exec(html);
     assert.ok(crossed, "a crossed pause line is the state badge");
-    assert.match(crossed[1], /rounded-sm border/, "in force, so a stamp");
+    const crossedClass = crossed[1];
+    const crossedBody = crossed[2];
+    assert.ok(crossedClass && crossedBody);
+    assert.match(crossedClass, /rounded-sm border/, "in force, so a stamp");
     /* The line states' own tokens, not a condition's (2026-10-09). */
-    assert.match(crossed[1], /text-line-crossed-fg/);
-    assert.match(crossed[2], /lucide-pause[\s\S]*<span>crossed$/, "the pause glyph beside the word");
+    assert.match(crossedClass, /text-line-crossed-fg/);
+    assert.match(crossedBody, /lucide-pause[\s\S]*<span>crossed$/, "the pause glyph beside the word");
     const near = badge("near").exec(html);
     assert.ok(near, "a pause line close to the reading is the state badge");
-    assert.doesNotMatch(near[1], /border/, "a distance still to go is not framed");
-    assert.match(near[2], /lucide-circle-dashed/);
+    const nearClass = near[1];
+    const nearBody = near[2];
+    assert.ok(nearClass && nearBody);
+    assert.doesNotMatch(nearClass, /border/, "a distance still to go is not framed");
+    assert.match(nearBody, /lucide-circle-dashed/);
     const met = badge("clear").exec(html);
     assert.ok(met, "a restart line met is the state badge");
-    assert.match(met[1], /rounded-sm border[^"]*text-line-clear-fg|text-line-clear-fg[^"]*rounded-sm border/);
-    assert.match(met[2], /lucide-play/);
+    const metClass = met[1];
+    const metBody = met[2];
+    assert.ok(metClass && metBody);
+    assert.match(metClass, /rounded-sm border[^"]*text-line-clear-fg|text-line-clear-fg[^"]*rounded-sm border/);
+    assert.match(metBody, /lucide-play/);
     // An area that is not on hold has no hold to lift: its met restart line is
     // not a restart (2026-10-14).
     assert.match(html, /Risk appetite &gt; 54<span class="block text-xs text-slate-400">nothing to restart<\/span>/);

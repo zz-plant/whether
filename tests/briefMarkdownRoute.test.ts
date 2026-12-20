@@ -26,9 +26,10 @@ describe("/brief.md", () => {
 
     for (const line of markdown.split("\n")) {
       const match = /^##\s+(.*)$/.exec(line);
-      if (match) {
+      const matchedHeading = match?.[1];
+      if (matchedHeading !== undefined) {
         if (heading) sections.push({ heading, body: body.join("\n") });
-        heading = match[1].trim();
+        heading = matchedHeading.trim();
         body = [];
         continue;
       }

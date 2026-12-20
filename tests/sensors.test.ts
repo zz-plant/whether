@@ -22,13 +22,15 @@ describe("sensor readings", () => {
 
     const readings = buildSensorReadings(treasury);
     assert.equal(readings.length, 2);
-    assert.equal(readings[0].label.includes("Base rate"), true);
-    assert.ok(Math.abs((readings[1].value ?? 0) - -0.2) < 1e-9);
-    assert.equal(readings[0].category, "Rates");
-    assert.equal(Array.isArray(readings[0].timeWindows), true);
-    assert.equal(readings[0].group.label, "Rates");
-    assert.equal(readings[0].availableTimeWindows.length > 0, true);
-    assert.equal(typeof readings[0].currentInfluence, "number");
-    assert.equal(typeof readings[1].currentInfluence, "number");
+    const [baseRate, curveSlope] = readings;
+    assert.ok(baseRate && curveSlope);
+    assert.equal(baseRate.label.includes("Base rate"), true);
+    assert.ok(Math.abs((curveSlope.value ?? 0) - -0.2) < 1e-9);
+    assert.equal(baseRate.category, "Rates");
+    assert.equal(Array.isArray(baseRate.timeWindows), true);
+    assert.equal(baseRate.group.label, "Rates");
+    assert.equal(baseRate.availableTimeWindows.length > 0, true);
+    assert.equal(typeof baseRate.currentInfluence, "number");
+    assert.equal(typeof curveSlope.currentInfluence, "number");
   });
 });

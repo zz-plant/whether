@@ -23,9 +23,17 @@ export const classifyConfidenceTrend = (points: WeeklyConfidencePoint[]): Confid
     return "unstable";
   }
 
-  const slope = (values[values.length - 1] - values[0]) / (values.length - 1);
+  const firstValue = values[0];
+  const lastValue = values[values.length - 1];
+  if (firstValue === undefined || lastValue === undefined) {
+    return "unstable";
+  }
+  const slope = (lastValue - firstValue) / (values.length - 1);
   const averageStepChange =
-    values.slice(1).reduce((sum, value, index) => sum + Math.abs(value - values[index]), 0)
+    values.slice(1).reduce((sum, value, index) => {
+      const previous = values[index];
+      return previous === undefined ? sum : sum + Math.abs(value - previous);
+    }, 0)
     / (values.length - 1);
 
   if (averageStepChange >= 7 || Math.abs(slope) < 1.5) {
@@ -108,6 +116,7 @@ export const buildWeeklyConfidenceSeries = ({
   const withMissing: WeeklyConfidencePoint[] = [];
   for (let index = 0; index < actualPoints.length; index += 1) {
     const current = actualPoints[index];
+    if (current === undefined) continue;
     withMissing.push(current);
 
     const next = actualPoints[index + 1];

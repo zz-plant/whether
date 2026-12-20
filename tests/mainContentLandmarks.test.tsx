@@ -91,9 +91,12 @@ describe("fetch-based main-content guard", () => {
     });
 
     assert.deepEqual(fetchCalls, ["http://whether.test/valid", "http://whether.test/missing"]);
-    assert.equal(results[0].ok, true);
-    assert.equal(results[1].ok, false);
-    assert.equal(results[1].route, "/missing");
+    const [valid, missing] = results;
+    assert.ok(valid);
+    assert.ok(missing);
+    assert.equal(valid.ok, true);
+    assert.equal(missing.ok, false);
+    assert.equal(missing.route, "/missing");
   });
 
   it("covers every page file and resolves every dynamic route family", async () => {

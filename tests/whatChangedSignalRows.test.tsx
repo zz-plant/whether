@@ -158,8 +158,10 @@ describe("month-end context beside weekly changes", () => {
   ];
 
   it("keeps score histories on the same stated scale and dates their observations", () => {
+    const baseRow = rows[0];
+    assert.ok(baseRow);
     const html = renderToStaticMarkup(
-      <WhatChangedSection rows={[...rows, { ...rows[0], key: "riskAppetite", label: "Risk appetite", increaseIsPositive: true }]} comparisonUnavailable={false}
+      <WhatChangedSection rows={[...rows, { ...baseRow, key: "riskAppetite", label: "Risk appetite", increaseIsPositive: true }]} comparisonUnavailable={false}
         history={{ tightness: points, riskAppetite: points }} historyCaveat="Earlier scores use fewer inputs." />,
     );
     assert.equal((html.match(/Month-end · 0–100/g) ?? []).length, 2);

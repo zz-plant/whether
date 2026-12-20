@@ -603,7 +603,8 @@ describe("Architecture Invariants", () => {
         // required `(` straight after the method name matched nothing at all — the
         // first version of this test passed against a tree with the producers deleted.
         for (const match of line.matchAll(/querySelector(?:All)?(?:<[^>]*>)?\(\s*["'`]\[(data-[a-z0-9-]+)[\]=]/g)) {
-          if (!queried.has(match[1])) queried.set(match[1], `${rel}:${index + 1}`);
+          const attribute = match[1];
+          if (attribute && !queried.has(attribute)) queried.set(attribute, `${rel}:${index + 1}`);
         }
       });
     }
@@ -680,7 +681,10 @@ describe("Architecture Invariants", () => {
         /\brequire\s*\(\s*["']([^"']+)["']\s*\)/g,
       ];
       for (const pattern of patterns) {
-        for (const match of source.matchAll(pattern)) found.push(match[1]);
+        for (const match of source.matchAll(pattern)) {
+          const specifier = match[1];
+          if (specifier) found.push(specifier);
+        }
       }
       return found;
     };

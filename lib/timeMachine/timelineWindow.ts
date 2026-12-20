@@ -229,18 +229,27 @@ export const buildYearTicks = (
   );
   const labelled = new Set<number>([anchorAt]);
 
-  let lastRight = pxFor(ticks[anchorAt]);
+  const anchorTick = ticks[anchorAt];
+  if (anchorTick === undefined) return ticks;
+
+  let lastRight = pxFor(anchorTick);
   for (let at = anchorAt + 1; at < ticks.length; at += 1) {
-    if (pxFor(ticks[at]) - lastRight < YEAR_LABEL_MIN_GAP_PX) continue;
+    const tick = ticks[at];
+    if (tick === undefined) continue;
+    const right = pxFor(tick);
+    if (right - lastRight < YEAR_LABEL_MIN_GAP_PX) continue;
     labelled.add(at);
-    lastRight = pxFor(ticks[at]);
+    lastRight = right;
   }
 
-  let lastLeft = pxFor(ticks[anchorAt]);
+  let lastLeft = pxFor(anchorTick);
   for (let at = anchorAt - 1; at >= 0; at -= 1) {
-    if (lastLeft - pxFor(ticks[at]) < YEAR_LABEL_MIN_GAP_PX) continue;
+    const tick = ticks[at];
+    if (tick === undefined) continue;
+    const left = pxFor(tick);
+    if (lastLeft - left < YEAR_LABEL_MIN_GAP_PX) continue;
     labelled.add(at);
-    lastLeft = pxFor(ticks[at]);
+    lastLeft = left;
   }
 
   return ticks.map((tick, at) => ({ ...tick, labelled: labelled.has(at) }));

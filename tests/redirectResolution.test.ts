@@ -42,6 +42,8 @@ const splitDestination = (destination: string) => {
     : { path: destination.slice(0, index), suffix: destination.slice(index) };
 };
 
+const pathOf = (url: string) => url.split(/[#?]/)[0] ?? url;
+
 const redirectOnce = (pathname: string): string | null => {
   for (const [source, destination] of PAIRS) {
     const matched = match(source, { decode: decodeURIComponent })(pathname);
@@ -59,7 +61,7 @@ const resolve = (pathname: string) => {
   let hops = 0;
 
   while (hops < 10) {
-    const next = redirectOnce(current.split(/[#?]/)[0]);
+    const next = redirectOnce(pathOf(current));
     if (next === null) return { landing: current, hops };
     assert.ok(!seen.has(next), `redirect loop at ${next}`);
     seen.add(next);
@@ -242,7 +244,7 @@ describe("redirect resolution", () => {
     const dead: string[] = [];
 
     for (const [source, destination] of PAIRS) {
-      const path = destination.split(/[#?]/)[0];
+      const path = pathOf(destination);
       if (path === "") continue;
       // A `:param` carries the visitor's own value through, so only the shape can be tested:
       // a value the route does not generate 404s there, which is the right answer for it.
@@ -285,7 +287,7 @@ describe("redirect resolution", () => {
     const broken = previouslyLinked.flatMap((url) => {
       const next = redirectOnce(url);
       if (next === null) return serves(url) ? [] : [`${url}: no page and no redirect`];
-      const landing = next.split(/[#?]/)[0];
+      const landing = pathOf(next);
       if (redirectOnce(landing) !== null) return [`${url} → ${next} redirects again`];
       return serves(landing) ? [] : [`${url} → ${next}: no page there`];
     });
@@ -295,7 +297,7 @@ describe("redirect resolution", () => {
   it("never lands on a path that is itself a redirect source", () => {
     for (const [source] of PAIRS) {
       if (source.includes(":")) continue;
-      const landing = resolve(source).landing.split(/[#?]/)[0];
+      const landing = pathOf(resolve(source).landing);
       assert.equal(
         redirectOnce(landing),
         null,

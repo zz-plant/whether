@@ -42,6 +42,7 @@ describe("programmatic payload builder", () => {
     const byScenario = new Map<string, typeof records>();
     for (const record of records) {
       const scenario = record.url.split("/")[3];
+      assert.ok(scenario !== undefined, record.url);
       byScenario.set(scenario, [...(byScenario.get(scenario) ?? []), record]);
     }
 

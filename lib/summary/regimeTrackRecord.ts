@@ -69,7 +69,13 @@ const median = (values: number[]): number | null => {
   if (values.length === 0) return null;
   const sorted = [...values].sort((a, b) => a - b);
   const mid = Math.floor(sorted.length / 2);
-  return sorted.length % 2 === 1 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+  if (sorted.length % 2 === 1) {
+    const value = sorted[mid];
+    return value === undefined ? null : value;
+  }
+  const lower = sorted[mid - 1];
+  const upper = sorted[mid];
+  return lower === undefined || upper === undefined ? null : (lower + upper) / 2;
 };
 
 /**
@@ -107,6 +113,7 @@ export const buildRegimeTrackRecord = (
 
   for (let i = 0; i < series.length; i += 1) {
     const obs = series[i];
+    if (obs === undefined) continue;
     const last = spells[spells.length - 1];
     if (last && last.regime === obs.regime) {
       last.endDate = obs.recordDate;
@@ -125,6 +132,7 @@ export const buildRegimeTrackRecord = (
     if (i === 0) continue;
 
     const prev = series[i - 1];
+    if (prev === undefined) continue;
     const flippedAxes: FlippedAxis[] = ALL_AXES.filter(
       (axis) => regimeSide(prev.regime, axis) !== regimeSide(obs.regime, axis),
     );
@@ -141,7 +149,7 @@ export const buildRegimeTrackRecord = (
     let leadMonths = 0;
     for (let j = i - 1; j >= 0; j -= 1) {
       const back = series[j];
-      if (back.regime !== prev.regime) break;
+      if (back === undefined || back.regime !== prev.regime) break;
       const inBand = flippedAxes.some((axis) => {
         const line = axis === "tightness" ? thresholds.tightnessRegime : thresholds.riskAppetiteRegime;
         const value = axis === "tightness" ? back.tightness : back.riskAppetite;

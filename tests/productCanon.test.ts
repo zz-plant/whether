@@ -173,6 +173,8 @@ describe("product canon: lag and which score", () => {
     assert.deepEqual(lag.sinceRiskAppetiteCrossed, { texts: 2, median: 0.5, min: 0, max: 1 });
     assert.equal(lag.sinceFundingPressureCrossed, null);
     const [change, , pressure] = describeCapitalAdviceLag(lag);
+    assert.ok(change);
+    assert.ok(pressure);
     assert.match(change, /across 2 of the 3 capital texts; the other 1 came out before the record's first change\./);
     assert.match(pressure, /none of the 3 capital texts came after its first crossing\./);
   });
@@ -208,7 +210,9 @@ describe("product canon: the list itself", () => {
     for (const entry of canonEssays) {
       assert.ok(ADVICE_STANCES.includes(entry.stance), entry.slug);
       assert.ok(entry.stanceBasis.trim().length > 0, `${entry.slug} has a basis`);
-      for (const [, quoted] of entry.stanceBasis.matchAll(/“([^”]+)”/g)) {
+      for (const match of entry.stanceBasis.matchAll(/“([^”]+)”/g)) {
+        const quoted = match[1];
+        assert.ok(quoted !== undefined, `${entry.slug}: quotation capture`);
         assert.ok(quoted.split(/\s+/).length <= 15, `${entry.slug}: a quotation of ${quoted.split(/\s+/).length} words`);
       }
       /* A memo is described by what it says; its firm's interest is not ours to name. */
@@ -355,7 +359,11 @@ describe("product canon: the list itself", () => {
     const { postureArchiveYears } = await import("../lib/summary/postureArchiveYears");
     const html = await renderPage();
     const years = new Set(postureArchiveYears.map((year) => year.slug));
-    const linked = [...html.matchAll(/href="\/history\/(\d{4})"/g)].map(([, year]) => year);
+    const linked = [...html.matchAll(/href="\/history\/(\d{4})"/g)].map((match) => {
+      const year = match[1];
+      assert.ok(year !== undefined);
+      return year;
+    });
     assert.ok(linked.length > 0, "readings link into the archive");
     for (const year of linked) assert.ok(years.has(year), `/history/${year} is a real archive page`);
   });

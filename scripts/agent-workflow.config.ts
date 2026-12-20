@@ -100,12 +100,6 @@ export const TOOL_HINTS: Array<{
     why: "Rebuilds the static TTFs in public/fonts/og/ that the OG routes load. Needs python3 with fonttools.",
   },
   {
-    id: "unchecked-access",
-    keywords: ["unchecked index", "indexed access", "nouncheckedindexedaccess", "unchecked access"],
-    command: "bun run check:unchecked-access",
-    why: "Per-file count of indexing the flag would reject; the baseline only falls.",
-  },
-  {
     id: "production-edge",
     keywords: ["403", "waf", "production edge", "cloudflare challenge"],
     command: "bun run check:production-edge",

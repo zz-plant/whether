@@ -308,7 +308,9 @@ describe("buildHistoricalAnalogs", () => {
       makeSnapshot("2025-02-28", 4.3, 4.2, 4.4),
       makeSnapshot("2025-03-31", 4.3, 4.2, 4.4),
     ];
-    const current = evaluateRegime(snapshots[2], thresholds);
+    const currentSnapshot = snapshots[2];
+    assert.ok(currentSnapshot);
+    const current = evaluateRegime(currentSnapshot, thresholds);
 
     const analogs = buildHistoricalAnalogs({
       current,
@@ -328,7 +330,9 @@ describe("buildHistoricalAnalogs", () => {
       makeSnapshot("2025-02-28", 4.3, 4.2, 4.4),
       makeSnapshot("2025-03-31", 4.3, 4.2, 4.4),
     ];
-    const current = evaluateRegime(snapshots[2], thresholds);
+    const currentSnapshot = snapshots[2];
+    assert.ok(currentSnapshot);
+    const current = evaluateRegime(currentSnapshot, thresholds);
     // Identical curves tie on a bare re-evaluation. The record says February
     // sat in a different quadrant (a stress veto the curve alone cannot see),
     // so it must lose the posture match and fall behind January.
@@ -361,7 +365,9 @@ describe("buildHistoricalAnalogs", () => {
       makeSnapshot("2025-02-28", 4.3, 4.1, 4.3),
       makeSnapshot("2025-03-31", 4.2, 4.0, 4.2),
     ];
-    const current = evaluateRegime(snapshots[3], thresholds);
+    const currentSnapshot = snapshots[3];
+    assert.ok(currentSnapshot);
+    const current = evaluateRegime(currentSnapshot, thresholds);
 
     const first = buildHistoricalAnalogs({
       current,

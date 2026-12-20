@@ -215,16 +215,18 @@ function phraseAlternatives(phrase: string): string[][] {
   const trimmed = phrase.trim();
   const codePath = /^`([^`]+)`$/.exec(trimmed);
   if (codePath) {
-    const segment = codePath[1].split("/").filter(Boolean).at(-1) ?? "";
+    const pathText = codePath[1] ?? "";
+    const segment = pathText.split("/").filter(Boolean).at(-1) ?? "";
     const name = segment.replace(/\.[a-z]+$/i, "").toLowerCase();
     return name ? [[stem(name)]] : [];
   }
 
   const words = normalizeText(trimmed).split(/\s+/).filter(Boolean);
   const choiceIndex = words.findIndex((word) => word.includes("/"));
-  const variants = choiceIndex === -1
+  const choiceWord = choiceIndex === -1 ? undefined : words[choiceIndex];
+  const variants = choiceWord === undefined
     ? [words]
-    : words[choiceIndex].split("/").filter(Boolean).map((choice) => words.with(choiceIndex, choice));
+    : choiceWord.split("/").filter(Boolean).map((choice) => words.with(choiceIndex, choice));
   return variants
     .map((variant) => splitWords(variant.join(" ")).filter((word) => !PHRASE_STOPWORDS.has(word)).map(stem))
     .filter((required) => required.length > 0);
@@ -642,7 +644,7 @@ function buildSkillRecords(files: string[]): Array<{ name: string; path: string 
   return files
     .filter(isSkillFile)
     .map((file) => ({
-      name: file.slice(SKILLS_PREFIX.length).split("/")[0],
+      name: file.slice(SKILLS_PREFIX.length).split("/")[0] ?? "",
       path: file,
     }))
     .sort((left, right) => left.name.localeCompare(right.name));

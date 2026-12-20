@@ -21,6 +21,7 @@ import { buildTreasuryFixture } from "./fixtures/reportFixtures";
 
 const point = (recordDate: string, twoYear: number, tenYear: number, threeMonth: number) => {
   const [year, month] = recordDate.split("-").map(Number);
+  assert.ok(year !== undefined && month !== undefined, `${recordDate} parses to a year and month`);
   return {
     year,
     month,

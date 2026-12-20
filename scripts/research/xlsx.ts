@@ -87,11 +87,12 @@ const decodeXml = (text: string): string =>
 
 const attribute = (tag: string, name: string): string | null => {
   const match = new RegExp(`\\s${name}="([^"]*)"`).exec(tag);
-  return match ? decodeXml(match[1]) : null;
+  const value = match?.[1];
+  return value === undefined ? null : decodeXml(value);
 };
 
 const textRuns = (xml: string): string =>
-  [...xml.matchAll(/<t(?:\s[^>]*)?>([\s\S]*?)<\/t>/g)].map((match) => decodeXml(match[1])).join("");
+  [...xml.matchAll(/<t(?:\s[^>]*)?>([\s\S]*?)<\/t>/g)].map((match) => decodeXml(match[1] ?? "")).join("");
 
 /** Column letters to a 1-based column number: A is 1, Z is 26, AA is 27. */
 const columnNumber = (letters: string): number => {
@@ -123,7 +124,7 @@ export const readWorkbook = (bytes: Buffer): Workbook => {
   };
 
   const sharedStringsXml = readZipPart(bytes, entries, "xl/sharedStrings.xml") ?? "";
-  const sharedStrings = [...sharedStringsXml.matchAll(/<si>([\s\S]*?)<\/si>/g)].map((match) => textRuns(match[1]));
+  const sharedStrings = [...sharedStringsXml.matchAll(/<si>([\s\S]*?)<\/si>/g)].map((match) => textRuns(match[1] ?? ""));
 
   const relationships = new Map<string, string>();
   for (const match of part("xl/_rels/workbook.xml.rels").matchAll(/<Relationship\b[^>]*>/g)) {
@@ -155,32 +156,41 @@ export const readWorkbook = (bytes: Buffer): Workbook => {
     }
     const grid: SheetGrid = new Map();
     for (const match of part(path).matchAll(/<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g)) {
-      const reference = attribute(match[1], "r");
+      const attrs = match[1];
+      if (attrs === undefined) continue;
+      const reference = attribute(attrs, "r");
       const body = match[2] ?? "";
       const position = reference ? /^([A-Z]+)(\d+)$/.exec(reference) : null;
       if (!position) {
         continue;
       }
-      const type = attribute(match[1], "t");
+      const columnLetters = position[1];
+      const rowNumber = position[2];
+      if (columnLetters === undefined || rowNumber === undefined) {
+        continue;
+      }
+      const type = attribute(attrs, "t");
       const value = /<v>([\s\S]*?)<\/v>/.exec(body);
       let text: string | null = null;
       if (type === "s" && value) {
-        text = sharedStrings[Number(value[1])] ?? null;
+        const index = Number(value[1]);
+        text = Number.isNaN(index) ? null : sharedStrings[index] ?? null;
       } else if (type === "inlineStr") {
         text = textRuns(body);
       } else if (value) {
-        text = decodeXml(value[1]);
+        const rawValue = value[1];
+        if (rawValue !== undefined) text = decodeXml(rawValue);
       }
       if (text === null) {
         continue;
       }
-      const row = Number(position[2]);
+      const row = Number(rowNumber);
       const columns = grid.get(row) ?? new Map<number, string>();
-      columns.set(columnNumber(position[1]), text);
+      columns.set(columnNumber(columnLetters), text);
       grid.set(row, columns);
     }
     return grid;
   };
 
-  return { sheetNames: [...sheets.keys()], readSheet, savedAt: modified ? modified[1] : null };
+  return { sheetNames: [...sheets.keys()], readSheet, savedAt: modified?.[1] ?? null };
 };

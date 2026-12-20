@@ -70,6 +70,7 @@ const buildLiveInputs = ({
 describe("answer launch readiness", () => {
   it("scores pages with the live evidence, provenance, and mapped decision-rule payload", async () => {
     const [page] = answerPages;
+    assert.ok(page);
     const records = await scoreAnswerLaunchReadiness([page], buildLiveInputs());
     const summary = summarizeAnswerLaunchReadiness(records);
 
@@ -81,6 +82,7 @@ describe("answer launch readiness", () => {
 
   it("blocks launch readiness when live provenance is degraded", async () => {
     const [page] = answerPages;
+    assert.ok(page);
     const records = await scoreAnswerLaunchReadiness(
       [page],
       buildLiveInputs({ degraded: true, provenanceStatusLabel: PROVENANCE_STATUS.cached }),
@@ -94,6 +96,7 @@ describe("answer launch readiness", () => {
 
   it("blocks launch readiness when the live report has no evidence items", async () => {
     const [page] = answerPages;
+    assert.ok(page);
     const records = await scoreAnswerLaunchReadiness([page], buildLiveInputs({ reportEvidenceItems: [] }));
 
     assert.equal(records[0]?.eligible, false);

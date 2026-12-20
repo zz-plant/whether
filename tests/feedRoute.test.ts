@@ -13,7 +13,11 @@ import {
 import { siteUrl } from "../lib/siteUrl";
 import { escapeXml } from "../lib/seo";
 
-const items = (xml: string) => [...xml.matchAll(/<item>([\s\S]*?)<\/item>/g)].map((match) => match[1]);
+const items = (xml: string) =>
+  [...xml.matchAll(/<item>([\s\S]*?)<\/item>/g)].flatMap((match) => {
+    const block = match[1];
+    return block === undefined ? [] : [block];
+  });
 const tag = (block: string, name: string) => block.match(new RegExp(`<${name}[^>]*>([\\s\\S]*?)</${name}>`))?.[1] ?? "";
 const itemFor = (xml: string, slug: string) => {
   const link = `${siteUrl}${buildPublishedBriefPath(slug)}`;

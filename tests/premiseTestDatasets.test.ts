@@ -66,14 +66,17 @@ describe("the venture fundraising dataset", () => {
     const broken = clone(ventureDataset);
     const row = broken.quarters.find((entry) => entry.quarter === "2018Q3");
     assert.ok(row?.mature);
+    const [firstRelease] = broken.releases;
+    assert.ok(firstRelease);
     row.mature.release = "2019Q2";
-    row.mature.url = broken.releases[0].url;
+    row.mature.url = firstRelease.url;
     assert.ok(validateVentureDataset(broken).some((problem) => problem.startsWith("2018Q3: mature pair cites 2019Q2")));
   });
 
   it("rejects a year-earlier figure from the wrong quarter", () => {
     const broken = clone(ventureDataset);
     const row = broken.quarters[10];
+    assert.ok(row);
     assert.ok(row.mature);
     row.mature.yearEarlier.quarter = shiftQuarter(row.quarter, -3);
     assert.ok(validateVentureDataset(broken).some((problem) => problem.includes("year-earlier quarter")));
@@ -92,6 +95,7 @@ describe("the venture fundraising dataset", () => {
 
     const negative = clone(ventureDataset);
     const row = negative.quarters[0];
+    assert.ok(row);
     assert.ok(row.mature);
     row.mature.current.dealCount = -1;
     assert.ok(validateVentureDataset(negative).length > 0);
@@ -105,13 +109,17 @@ describe("the premise test rate inputs", () => {
 
   it("reject a month-end pair whose bill differs from the archive", () => {
     const broken = clone(rateInputs);
-    broken.dislocationPairs[0].atDate.oneMonth += 0.01;
+    const [firstPair] = broken.dislocationPairs;
+    assert.ok(firstPair);
+    firstPair.atDate.oneMonth += 0.01;
     assert.ok(validateRateInputs(broken).some((problem) => problem.includes("bills differ from the archive")));
   });
 
   it("reject a reference after the 15th and an episode date outside its window", () => {
     const late = clone(rateInputs);
-    late.dislocationPairs[0].reference = `${late.dislocationPairs[0].date.slice(0, 7)}-20`;
+    const [latePair] = late.dislocationPairs;
+    assert.ok(latePair);
+    latePair.reference = `${latePair.date.slice(0, 7)}-20`;
     assert.ok(validateRateInputs(late).some((problem) => problem.includes("not on or before the 15th")));
 
     const outside = clone(rateInputs);

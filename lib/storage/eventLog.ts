@@ -101,8 +101,9 @@ export class DurableEventLog<T> {
     }
 
     if (!this.kv) {
-      if (this.inMemoryEntries.length > 0) {
-        assignedIndex = this.inMemoryEntries[this.inMemoryEntries.length - 1].index + 1;
+      const last = this.inMemoryEntries.at(-1);
+      if (last) {
+        assignedIndex = last.index + 1;
       }
       this.inMemoryEntries.push({ index: assignedIndex, item: cloned });
       return assignedIndex;
@@ -177,8 +178,8 @@ export class DurableEventLog<T> {
       );
       const limited = cursor ? matching.slice(0, limit) : matching.slice(-limit);
       const items = limited.map((entry) => clone(entry.item)).reverse();
-      const nextCursor =
-        limited.length > 0 ? `${limited[limited.length - 1].index}` : cursor;
+      const last = limited.at(-1);
+      const nextCursor = last ? `${last.index}` : cursor;
       return { items, nextCursor };
     }
 
@@ -196,8 +197,8 @@ export class DurableEventLog<T> {
     collected.sort((a, b) => a.index - b.index);
     const limited = cursor ? collected.slice(0, limit) : collected.slice(-limit);
     const items = limited.map((entry) => clone(entry.item)).reverse();
-    const nextCursor =
-      limited.length > 0 ? `${limited[limited.length - 1].index}` : cursor;
+    const last = limited.at(-1);
+    const nextCursor = last ? `${last.index}` : cursor;
 
     return { items, nextCursor };
   }
@@ -304,7 +305,9 @@ export class DurableEventLog<T> {
         const parsed: unknown = JSON.parse(raw);
         if (!this.isEntry(parsed)) continue;
         if (filter && !filter(parsed)) continue;
-        collected.push({ index: indexes[i], item: parsed });
+        const index = indexes[i];
+        if (index === undefined) continue;
+        collected.push({ index, item: parsed });
       } catch {
         /* Skip invalid JSON */
       }

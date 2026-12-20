@@ -123,7 +123,9 @@ describe("Guides prints each answer's standing", async () => {
     const count = describePauseLineCount(rows);
     assert.ok(count);
     assert.equal(html.split("data-pause-line-count").length - 1, 1);
-    assert.ok(html.indexOf(count) < html.indexOf(`href="/answers/${featuredAnswerPages[0].slug}"`), "the count sits over the list");
+    const [featured] = featuredAnswerPages;
+    assert.ok(featured);
+    assert.ok(html.indexOf(count) < html.indexOf(`href="/answers/${featured.slug}"`), "the count sits over the list");
   });
 
   it("draws the stamps sharp and the More tools disclosure as a row, not a pill-shaped surface", () => {

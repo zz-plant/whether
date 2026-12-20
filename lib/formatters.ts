@@ -171,11 +171,16 @@ const AGE_SPAN_UNIT_MS = new Map<string, number>([
  */
 export const parseAgeSpanHours = (label: string): number | null => {
   const match = /^(\d+)(mo|s|m|h|d)\.?$/.exec(label.trim());
-  const unitMs = match ? AGE_SPAN_UNIT_MS.get(match[2]) : undefined;
-  if (!match || unitMs === undefined) {
+  if (!match) {
     return null;
   }
-  return (Number.parseInt(match[1], 10) * unitMs) / MS_PER_HOUR;
+  const digits = match[1];
+  const unit = match[2];
+  const unitMs = unit !== undefined ? AGE_SPAN_UNIT_MS.get(unit) : undefined;
+  if (digits === undefined || unitMs === undefined) {
+    return null;
+  }
+  return (Number.parseInt(digits, 10) * unitMs) / MS_PER_HOUR;
 };
 
 const formatNumberValue = (value: number | null) => {

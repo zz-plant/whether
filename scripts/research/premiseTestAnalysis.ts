@@ -58,7 +58,12 @@ export const percentileInterval = (values: readonly number[]): { low: number; hi
     const position = (sorted.length - 1) * q;
     const lower = Math.floor(position);
     const upper = Math.ceil(position);
-    return sorted[lower] + (sorted[upper] - sorted[lower]) * (position - lower);
+    const lowerValue = sorted[lower];
+    const upperValue = sorted[upper];
+    if (lowerValue === undefined || upperValue === undefined) {
+      throw new Error("Percentile position is outside the sorted values.");
+    }
+    return lowerValue + (upperValue - lowerValue) * (position - lower);
   };
   return { low: at(0.025), high: at(0.975) };
 };
@@ -76,13 +81,16 @@ const ranks = (values: readonly number[]): number[] => {
   const result: number[] = Array.from({ length: values.length }, () => 0);
   let position = 0;
   while (position < order.length) {
+    const first = order[position];
+    if (first === undefined) break;
     let end = position;
-    while (end + 1 < order.length && order[end + 1].value === order[position].value) {
+    while (order[end + 1]?.value === first.value) {
       end += 1;
     }
     const rank = (position + end) / 2 + 1;
     for (let tie = position; tie <= end; tie += 1) {
-      result[order[tie].index] = rank;
+      const entry = order[tie];
+      if (entry !== undefined) result[entry.index] = rank;
     }
     position = end + 1;
   }
@@ -96,9 +104,12 @@ const pearson = (x: readonly number[], y: readonly number[]): number => {
   let sxx = 0;
   let syy = 0;
   for (let index = 0; index < x.length; index += 1) {
-    sxy += (x[index] - mx) * (y[index] - my);
-    sxx += (x[index] - mx) ** 2;
-    syy += (y[index] - my) ** 2;
+    const xValue = x[index];
+    const yValue = y[index];
+    if (xValue === undefined || yValue === undefined) return Number.NaN;
+    sxy += (xValue - mx) * (yValue - my);
+    sxx += (xValue - mx) ** 2;
+    syy += (yValue - my) ** 2;
   }
   return sxx === 0 || syy === 0 ? Number.NaN : sxy / Math.sqrt(sxx * syy);
 };
@@ -163,7 +174,13 @@ export const bootstrapEstimate = (
   indexSets: readonly number[][],
   statistic: (rows: readonly SignalQuarter[]) => number,
 ): Estimate => {
-  const draws = indexSets.map((indices) => statistic(indices.map((index) => rows[index])));
+  const draws = indexSets.map((indices) => statistic(indices.map((index) => {
+    const row = rows[index];
+    if (row === undefined) {
+      throw new Error(`Bootstrap index ${index} is out of range.`);
+    }
+    return row;
+  })));
   const interval = percentileInterval(draws);
   return {
     value: statistic(rows),

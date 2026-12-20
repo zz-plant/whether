@@ -53,6 +53,8 @@ export const fitLines = (text: string, fontSize: number, width: number, em: numb
   const lines = wrappedLines(text, fontSize, width, em);
   if (lines.length <= maxLines) return text;
   const kept = lines.slice(0, maxLines);
-  kept[maxLines - 1] = `${kept[maxLines - 1].replace(/[\s.,;:\u2014-]+$/, "")}\u2026`;
+  const last = kept[kept.length - 1];
+  if (last === undefined) throw new Error("fitLines requires maxLines >= 1");
+  kept[kept.length - 1] = `${last.replace(/[\s.,;:\u2014-]+$/, "")}\u2026`;
   return kept.join(" ");
 };

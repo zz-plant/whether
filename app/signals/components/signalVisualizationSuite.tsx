@@ -83,15 +83,19 @@ const byCadence = (series: YieldCurvePoint[], cadence: Cadence): ChartPoint[] =>
     grouped.set(key, [...(grouped.get(key) ?? []), point]);
   });
 
-  return Array.from(grouped.entries()).map(([key, points]) => ({
-    label: cadence === "yearly" ? key : getLabel(points[0].recordDate, cadence),
-    oneMonth: mean(points.map((point) => point.oneMonth)),
-    threeMonth: mean(points.map((point) => point.threeMonth)),
-    twoYear: mean(points.map((point) => point.twoYear)),
-    tenYear: mean(points.map((point) => point.tenYear)),
-    spread10Y2Y: mean(points.map((point) => point.spread10Y2Y)),
-    spread2Y3M: mean(points.map((point) => point.spread2Y3M)),
-  }));
+  return Array.from(grouped.entries()).flatMap(([key, points]) => {
+    const firstPoint = points[0];
+    if (firstPoint === undefined) return [];
+    return [{
+      label: cadence === "yearly" ? key : getLabel(firstPoint.recordDate, cadence),
+      oneMonth: mean(points.map((point) => point.oneMonth)),
+      threeMonth: mean(points.map((point) => point.threeMonth)),
+      twoYear: mean(points.map((point) => point.twoYear)),
+      tenYear: mean(points.map((point) => point.tenYear)),
+      spread10Y2Y: mean(points.map((point) => point.spread10Y2Y)),
+      spread2Y3M: mean(points.map((point) => point.spread2Y3M)),
+    }];
+  });
 };
 
 /**
@@ -198,6 +202,8 @@ export const SignalVisualizationSuite = ({ treasury, yieldCurveSeries }: SignalV
   const monthlyScatter = byCadence(yieldCurveSeries, "monthly")
     .map((point) => ({ x: point.twoYear, y: point.spread10Y2Y, key: point.label }))
     .filter((point): point is { x: number; y: number; key: string } => typeof point.x === "number" && typeof point.y === "number");
+  const firstScatter = monthlyScatter[0];
+  const lastScatter = monthlyScatter.at(-1);
   // This panel always plots monthly data, but it used to borrow rateMin/rateMax
   // and spreadMin/spreadMax from `points` — which follow the cadence toggle. So
   // switching the rates chart to weekly or yearly silently rescaled this chart
@@ -243,6 +249,7 @@ export const SignalVisualizationSuite = ({ treasury, yieldCurveSeries }: SignalV
     .map((point, index) => {
       if (index === 0) return null;
       const previous = yieldCurveSeries[index - 1];
+      if (previous === undefined) return null;
       const delta2Y = typeof point.twoYear === "number" && typeof previous.twoYear === "number" ? (point.twoYear - previous.twoYear) * 100 : null;
       const delta10Y = typeof point.tenYear === "number" && typeof previous.tenYear === "number" ? (point.tenYear - previous.tenYear) * 100 : null;
       return {
@@ -365,8 +372,8 @@ export const SignalVisualizationSuite = ({ treasury, yieldCurveSeries }: SignalV
               viewBox="-3 -3 106 78"
               className="weather-data-plot mx-auto h-auto w-full max-w-[24rem]"
               label={
-                monthlyScatter.length >= 2
-                  ? `Monthly steepness vs level, ${monthlyScatter.length} months tracing from ${monthlyScatter[0].key} to ${monthlyScatter[monthlyScatter.length - 1].key}. Arrows follow the direction of travel.`
+                monthlyScatter.length >= 2 && firstScatter !== undefined && lastScatter !== undefined
+                  ? `Monthly steepness vs level, ${monthlyScatter.length} months tracing from ${firstScatter.key} to ${lastScatter.key}. Arrows follow the direction of travel.`
                   : "Monthly steepness vs level scatter"
               }
             >
@@ -418,10 +425,10 @@ export const SignalVisualizationSuite = ({ treasury, yieldCurveSeries }: SignalV
                   />
                 );
               })}
-              {monthlyScatter.length ? (
+              {lastScatter !== undefined ? (
                 <text
-                  x={Math.min(98, toChartX(monthlyScatter[monthlyScatter.length - 1].x, scatterXMin, scatterXMax, 100) + 4)}
-                  y={Math.max(8, toChartY(monthlyScatter[monthlyScatter.length - 1].y, scatterYMin, scatterYMax, 72) - 4)}
+                  x={Math.min(98, toChartX(lastScatter.x, scatterXMin, scatterXMax, 100) + 4)}
+                  y={Math.max(8, toChartY(lastScatter.y, scatterYMin, scatterYMax, 72) - 4)}
                   textAnchor="end"
                   fontSize="5"
                   fontFamily="var(--font-sans)"

@@ -31,7 +31,7 @@ describe("GlobalHeaderActionsClient", () => {
        the display utility and the control shows at every width. The 2026-11-22 phone
        capture found Present and Theme rendering on a 430px screen for exactly that. */
     for (const [, value] of html.matchAll(/class="([^"]*)"/g)) {
-      const tokens = value.split(/\s+/);
+      const tokens = (value ?? "").split(/\s+/);
       if (!tokens.includes("hidden")) continue;
       const conflict = tokens.find((token) => displayUtilities.includes(token));
       assert.equal(
@@ -74,7 +74,7 @@ describe("MobileTabBar", () => {
     const sheet = renderToStaticMarkup(
       <MobileNavContent currentPathname="/operate" onClose={() => {}} />,
     );
-    const eyebrows = [...sheet.matchAll(/type-eyebrow">([^<]*)</g)].map((match) => match[1].trim());
+    const eyebrows = [...sheet.matchAll(/type-eyebrow">([^<]*)</g)].map((match) => (match[1] ?? "").trim());
     assert.deepEqual(
       eyebrows,
       ["More from Whether"],

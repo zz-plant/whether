@@ -639,21 +639,30 @@ export const canonChangeLines = {
 const monthsSinceCrossing = (series: readonly RecordMonth[], index: number, score: (entry: RecordMonth) => number, line: number) => {
   const side = (entry: RecordMonth) => score(entry) > line;
   for (let at = index; at > 0; at -= 1) {
-    if (side(series[at]) !== side(series[at - 1])) return index - at;
+    const current = series[at];
+    const previous = series[at - 1];
+    if (current === undefined || previous === undefined) return null;
+    if (side(current) !== side(previous)) return index - at;
   }
   return null;
 };
 
 export const readingForMonth = (series: readonly RecordMonth[], year: number, month: number): CanonReading => {
-  if (series.length === 0) return { kind: "before-record" };
+  const first = series[0];
+  if (first === undefined) return { kind: "before-record" };
   const target = monthIndex(year, month);
-  if (target < monthIndex(series[0].year, series[0].month)) return { kind: "before-record" };
+  if (target < monthIndex(first.year, first.month)) return { kind: "before-record" };
   const index = series.findIndex((entry) => monthIndex(entry.year, entry.month) === target);
   if (index === -1) return { kind: "after-record" };
 
   const entry = series[index];
+  if (entry === undefined) throw new Error("readingForMonth: matched month index is out of bounds");
   let start = index;
-  while (start > 0 && series[start - 1].regime === entry.regime) start -= 1;
+  while (start > 0) {
+    const previous = series[start - 1];
+    if (previous === undefined || previous.regime !== entry.regime) break;
+    start -= 1;
+  }
   return {
     kind: "reading",
     regime: entry.regime,

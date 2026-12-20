@@ -95,7 +95,7 @@ type CliRegimeContract = {
   degraded: boolean;
 };
 
-const titleCase = (v: string) => (v.length ? `${v[0].toUpperCase()}${v.slice(1)}` : v);
+const titleCase = (v: string) => (v.length ? `${v.charAt(0).toUpperCase()}${v.slice(1)}` : v);
 
 const metricLabel = {
   tightness: "tightness",

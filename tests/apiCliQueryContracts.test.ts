@@ -58,7 +58,11 @@ describe("api cli query contracts", () => {
     const valid: Record<string, string> = { asOf: "2024-06", view: "expanded", weeks: "8", tightness: "70", "risk-appetite": "40" };
     const expectAllowlist = async (endpoint: string, query: Parameters<typeof parseCliQuery>[1], allowlist: string[]) => {
       assert.equal(query.path, `/api/cli/${endpoint}`);
-      const unsupported = await refusal(parseCliQuery(request(`${query.path}?${allowlist[0]}=${valid[allowlist[0]]}&unsupported=nope`), query));
+      const first = allowlist[0];
+      assert.ok(first);
+      const firstValue = valid[first];
+      assert.ok(firstValue);
+      const unsupported = await refusal(parseCliQuery(request(`${query.path}?${first}=${firstValue}&unsupported=nope`), query));
       assert.equal(unsupported.error, "Unsupported query parameters.");
       assert.deepEqual(unsupported.unsupported, ["unsupported"]);
       assert.deepEqual(unsupported.supported, allowlist);

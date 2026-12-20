@@ -205,6 +205,9 @@ const runPremiseTest = () => {
       ramp,
       scores.map((score, index) => {
         const step = replaySteps[index];
+        if (step === undefined) {
+          throw new Error(`The replay has no step for score index ${index}.`);
+        }
         return {
           recordDate: step.treasury.record_date,
           fundingPressure: score.fundingPressure,
@@ -246,6 +249,7 @@ const runPremiseTest = () => {
     bundled.length !== published.length ||
     bundled.some((entry, index) => {
       const walked = published[index];
+      if (walked === undefined) return true;
       return (
         walked.recordDate !== entry.record_date ||
         walked.regime !== entry.regime ||
@@ -376,8 +380,16 @@ const runPremiseTest = () => {
       throw new Error(`${ramp} does not score the same signal quarters as the current ramp.`);
     }
     const draws = indexSets.map((indices) => {
-      const mine = premiseScore(indices.map((index) => rows[index]));
-      const theirs = premiseScore(indices.map((index) => currentRows[index]));
+      const pickRows = (source: SignalQuarter[]): SignalQuarter[] =>
+        indices.map((index) => {
+          const row = source[index];
+          if (row === undefined) {
+            throw new Error(`Bootstrap index ${index} is out of range.`);
+          }
+          return row;
+        });
+      const mine = premiseScore(pickRows(rows));
+      const theirs = premiseScore(pickRows(currentRows));
       return Number.isFinite(mine) && Number.isFinite(theirs) ? (mine > theirs ? 1 : 0) : Number.NaN;
     });
     const usable = draws.filter(Number.isFinite);

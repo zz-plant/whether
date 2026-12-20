@@ -221,8 +221,12 @@ describe("buildYearTicks", () => {
         2024, 2025, 2026,
       ]
     );
-    assert.equal(monthlySeries[ticks[9].index].year, 2021);
-    assert.equal(monthlySeries[ticks[9].index].month, 1);
+    const tick = ticks[9];
+    assert.ok(tick);
+    const entry = monthlySeries[tick.index];
+    assert.ok(entry);
+    assert.equal(entry.year, 2021);
+    assert.equal(entry.month, 1);
   });
 
   it("labels every year when they fit", () => {
@@ -240,10 +244,10 @@ describe("buildYearTicks", () => {
     assert.equal(labelled.length < ticks.length, true);
 
     for (let at = 1; at < labelled.length; at += 1) {
-      const gap =
-        ((labelled[at].positionPercent - labelled[at - 1].positionPercent) /
-          100) *
-        343;
+      const current = labelled[at];
+      const previous = labelled[at - 1];
+      assert.ok(current && previous);
+      const gap = ((current.positionPercent - previous.positionPercent) / 100) * 343;
       assert.equal(gap >= YEAR_LABEL_MIN_GAP_PX, true);
     }
   });
@@ -284,15 +288,19 @@ describe("buildYearTicks", () => {
 describe("findYearEntryIndex", () => {
   it("holds the month of year so stepping years keeps the reader's place", () => {
     const index = findYearEntryIndex(monthlySeries, 2021, 2);
-    assert.equal(monthlySeries[index].year, 2021);
-    assert.equal(monthlySeries[index].month, 2);
+    const entry = monthlySeries[index];
+    assert.ok(entry);
+    assert.equal(entry.year, 2021);
+    assert.equal(entry.month, 2);
   });
 
   it("falls back to the first month a partial year holds", () => {
     // 2026 stops at July, so a December selection cannot carry across.
     const index = findYearEntryIndex(monthlySeries, 2026, 12);
-    assert.equal(monthlySeries[index].year, 2026);
-    assert.equal(monthlySeries[index].month, 1);
+    const entry = monthlySeries[index];
+    assert.ok(entry);
+    assert.equal(entry.year, 2026);
+    assert.equal(entry.month, 1);
   });
 
   it("reports a miss for a year off the record", () => {

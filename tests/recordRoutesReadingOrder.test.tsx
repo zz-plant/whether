@@ -29,7 +29,11 @@ mockAny.module("next/navigation", () => ({
  * snapshot when no upstream answers.
  */
 const headingsInOrder = (html: string) =>
-  [...html.matchAll(/<h[1-3][^>]*>([^<]*)</g)].map(([, text]) => text.replace(/&#x27;/g, "'"));
+  [...html.matchAll(/<h[1-3][^>]*>([^<]*)</g)].map((match) => {
+    const text = match[1];
+    if (text === undefined) throw new Error("heading match is missing its text");
+    return text.replace(/&#x27;/g, "'");
+  });
 
 describe("/history leads with the record's answer", () => {
   /* The order follows the page summary's two questions: what the guidance said

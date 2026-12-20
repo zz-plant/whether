@@ -96,7 +96,10 @@ export function interquartileRange(values: readonly number[]): SparklineDomain |
     const pos = (sorted.length - 1) * q;
     const lo = Math.floor(pos);
     const hi = Math.ceil(pos);
-    return sorted[lo] + (sorted[hi] - sorted[lo]) * (pos - lo);
+    const loValue = sorted[lo];
+    const hiValue = sorted[hi];
+    if (loValue === undefined || hiValue === undefined) return Number.NaN;
+    return loValue + (hiValue - loValue) * (pos - lo);
   };
   return [at(0.25), at(0.75)];
 }
@@ -165,6 +168,7 @@ export function Sparkline({
 
   const last = points[points.length - 1];
   const first = points[0];
+  if (last === undefined || first === undefined) return null;
   const usable = VIEW_H - PAD_Y * 2;
   const toY = (value: number) => VIEW_H - PAD_Y - ((value - min) / span) * usable;
   const lastY = toY(last.value);

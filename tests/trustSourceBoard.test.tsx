@@ -54,9 +54,12 @@ describe("/trust leads with its open source board", () => {
 
     for (const { label, at } of positions) assert.ok(at !== -1, `${label} renders the section it points at`);
     for (let index = 1; index < positions.length; index += 1) {
+      const previous = positions[index - 1];
+      const current = positions[index];
+      assert.ok(previous && current);
       assert.ok(
-        positions[index - 1].at < positions[index].at,
-        `${positions[index - 1].label} comes before ${positions[index].label} on the page, as in the rail`,
+        previous.at < current.at,
+        `${previous.label} comes before ${current.label} on the page, as in the rail`,
       );
     }
   });

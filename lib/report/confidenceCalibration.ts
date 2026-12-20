@@ -142,7 +142,8 @@ const calibrationWeekRows = (): CalibrationMonth[] =>
 
 const bucketFor = (distance: number): number => {
   for (let index = BUCKET_EDGES.length - 1; index >= 0; index -= 1) {
-    if (distance >= BUCKET_EDGES[index]) return index;
+    const edge = BUCKET_EDGES[index];
+    if (edge !== undefined && distance >= edge) return index;
   }
   return 0;
 };
@@ -151,7 +152,7 @@ const bucketFor = (distance: number): number => {
 export const calibrationBuckets = (months: CalibrationMonth[]): ConfidenceCalibrationBucket[] => {
   const buckets: ConfidenceCalibrationBucket[] = BUCKET_EDGES.map((from, index) => ({
     from,
-    to: index + 1 < BUCKET_EDGES.length ? BUCKET_EDGES[index + 1] : null,
+    to: BUCKET_EDGES[index + 1] ?? null,
     months: 0,
     held: 0,
     entries: [],

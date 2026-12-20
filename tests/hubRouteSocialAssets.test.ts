@@ -142,7 +142,8 @@ describe("referenced social assets resolve to files on disk", () => {
   for (const file of pageFiles) {
     const source = readFileSync(file, "utf8");
     for (const match of source.matchAll(/imagePath:\s*["'`]([^"'`]+)["'`]/g)) {
-      referencedPaths.add(match[1]);
+      const imagePath = match[1];
+      if (imagePath) referencedPaths.add(imagePath);
     }
   }
 

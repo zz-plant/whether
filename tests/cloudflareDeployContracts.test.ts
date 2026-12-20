@@ -82,9 +82,11 @@ describe("Cloudflare deploy contracts", () => {
   // The local hook is the only thing running the check list now, so it has to cover at
   // least what the workflow would have. A task dropped here is a task nobody runs.
   it("runs at least the workflow's check tasks in the local gate", () => {
-    /* The workflow names its tasks; the hook names a preset from scripts/check-tasks.mjs. */
+    /* The workflow names its tasks; the hook names a preset from scripts/check-tasks.ts. */
     const taskList = (source: string) => {
-      const args = source.match(/bun scripts\/run-checks\.mjs ([^\n]+)/)?.[1].trim().split(/\s+/) ?? [];
+      const match = /bun scripts\/run-checks\.mjs ([^\n]+)/.exec(source);
+      const rawArgs = match?.[1];
+      const args = rawArgs ? rawArgs.trim().split(/\s+/) : [];
       return args.length > 0 ? resolveCheckPlan(args, {}).stages.flat().map((task) => task.name) : [];
     };
 

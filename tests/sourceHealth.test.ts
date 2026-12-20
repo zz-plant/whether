@@ -240,6 +240,7 @@ describe("degraded sources", () => {
         macroSeries: [],
         now: new Date("2026-09-24T13:07:00Z"),
       })[0];
+      assert.ok(treasury);
       assert.equal(treasury.mode, "live");
       assert.notEqual(treasury.freshnessStatus, "fresh");
       assert.equal(buildDegradedSourceRows([treasury]).length, 1);
@@ -254,6 +255,7 @@ describe("degraded sources", () => {
       macroSeries: [],
       now: new Date("2026-10-12T03:00:00Z"),
     })[0];
+    assert.ok(treasury);
     assert.equal(treasury.freshnessSlaHours, 26);
     assert.equal(treasury.freshnessStatus, "stale");
   });

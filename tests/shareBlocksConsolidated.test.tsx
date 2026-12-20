@@ -29,7 +29,7 @@ mockAny.module("next/navigation", () => ({
  */
 
 const shareLinksIn = (html: string) =>
-  [...html.matchAll(/<a\b[^>]*href="\/share"[^>]*>([\s\S]*?)<\/a>/g)].map((match) => match[1].replace(/<[^>]+>/g, "").trim());
+  [...html.matchAll(/<a\b[^>]*href="\/share"[^>]*>([\s\S]*?)<\/a>/g)].map((match) => (match[1] ?? "").replace(/<[^>]+>/g, "").trim());
 
 describe("no reading page repeats the header's way to /share", () => {
   it("the brief reaches /share through the header and the footer, with no closing line of its own", () => {

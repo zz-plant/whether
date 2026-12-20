@@ -24,6 +24,7 @@ describe("regime track record", () => {
 
     assert.equal(record.transitions.length, 1);
     const [transition] = record.transitions;
+    assert.ok(transition);
     assert.deepEqual(transition.flippedAxes, ["tightness"]);
     assert.equal(transition.leadMonths, 2);
     assert.equal(transition.signaled, true);
@@ -38,8 +39,10 @@ describe("regime track record", () => {
     ]);
 
     assert.equal(record.transitions.length, 1);
-    assert.equal(record.transitions[0].leadMonths, 0);
-    assert.equal(record.transitions[0].signaled, false);
+    const [transition] = record.transitions;
+    assert.ok(transition);
+    assert.equal(transition.leadMonths, 0);
+    assert.equal(transition.signaled, false);
   });
 
   it("detects which axis flipped, including the risk-appetite line", () => {
@@ -48,7 +51,9 @@ describe("regime track record", () => {
       obs("2026-02-28", "VOLATILE", 41, 46), // riskAppetite crosses 50 downward
     ]);
 
-    assert.deepEqual(record.transitions[0].flippedAxes, ["riskAppetite"]);
+    const [transition] = record.transitions;
+    assert.ok(transition);
+    assert.deepEqual(transition.flippedAxes, ["riskAppetite"]);
   });
 
   it("counts one-month spells as whipsaws and keeps the ongoing spell out of stats", () => {
@@ -62,6 +67,7 @@ describe("regime track record", () => {
     assert.equal(record.whipsawCount, 1);
     assert.equal(record.medianHoldMonths, 1.5); // completed spells: 2 and 1
     const ongoing = record.spells[record.spells.length - 1];
+    assert.ok(ongoing);
     assert.equal(ongoing.completed, false);
   });
 
@@ -74,7 +80,9 @@ describe("regime track record", () => {
     assert.equal(record.transitions.length, 0);
     assert.equal(record.medianHoldMonths, null);
     assert.equal(record.spells.length, 1);
-    assert.equal(record.spells[0].months, 2);
+    const [spell] = record.spells;
+    assert.ok(spell);
+    assert.equal(spell.months, 2);
   });
 
   it("lead counting stops at the previous regime boundary", () => {

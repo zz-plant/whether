@@ -54,10 +54,16 @@ describe("segmented line series", () => {
       min: 0,
       max: 10,
     });
-    const ys = series.paths[0].split(/[ML]/).filter(Boolean).map((pair) => Number(pair.trim().split(" ")[1]));
+    const [path] = series.paths;
+    assert.ok(path);
+    const ys = path.split(/[ML]/).filter(Boolean).map((pair) => Number(pair.trim().split(" ")[1]));
+    const [firstY, middleY, lastY] = ys;
+    assert.ok(firstY !== undefined);
+    assert.ok(middleY !== undefined);
+    assert.ok(lastY !== undefined);
 
-    assert.equal(ys[0], ys[2], "first and last share a value, so they share a height");
-    assert.ok(ys[1] > ys[0], "the smaller value sits lower on the canvas");
+    assert.equal(firstY, lastY, "first and last share a value, so they share a height");
+    assert.ok(middleY > firstY, "the smaller value sits lower on the canvas");
   });
 
   it("generates smooth monotonic spline paths with d3-shape", () => {
@@ -164,8 +170,10 @@ describe("HistoricalTrendChart", () => {
   ];
 
   it("renders nothing for a series too short to have shape", () => {
+    const [firstPoint] = points;
+    assert.ok(firstPoint);
     assert.equal(
-      renderToStaticMarkup(<HistoricalTrendChart label="Tightness" color="red" points={[points[0]]} />),
+      renderToStaticMarkup(<HistoricalTrendChart label="Tightness" color="red" points={[firstPoint]} />),
       "",
     );
   });
@@ -214,11 +222,15 @@ describe("HistoricalTrendChart", () => {
 
     const html = renderToStaticMarkup(<HistoricalTrendChart label="Tightness" color="red" points={points} />);
 
-    assert.ok(html.includes(sharedPath.split(" ")[0]), "the chart's path starts where the shared projection does");
+    const [pathStart] = sharedPath.split(" ");
+    assert.ok(pathStart);
+    assert.ok(html.includes(pathStart), "the chart's path starts where the shared projection does");
   });
 
   it("flips favorable/unfavorable tone with increaseIsPositive rather than hardcoding direction", () => {
-    const rising = [points[0], { date: "2026-02-01", value: 80 }];
+    const [firstPoint] = points;
+    assert.ok(firstPoint);
+    const rising = [firstPoint, { date: "2026-02-01", value: 80 }];
 
     const tightnessStyle = renderToStaticMarkup(
       <HistoricalTrendChart label="Tightness" color="red" points={rising} />,

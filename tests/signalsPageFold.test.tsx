@@ -87,7 +87,7 @@ describe("/signals leads with the delta and folds its instruments", () => {
       ["trends", "trends"],
       ["analog", "analog-pattern"],
       ["fossil", "fossil-record"],
-    ]) {
+    ] as const) {
       assert.deepEqual(openIds({ [key]: "1" }), [id], key);
     }
   });
@@ -195,7 +195,9 @@ describe("/signals answers each closed question in its summary", () => {
     const habits = summaryAnswer(withTrends, "Which zero-rate habits should we check for?") ?? "";
     assert.match(habits, /^Habits in \w+ areas: /);
     const fossil = withTrends.slice(withTrends.indexOf('id="fossil-record"'));
-    const domains = [...fossil.matchAll(/<td class="py-3 pr-3 font-semibold[^"]*">([^<]+)<\/td>/g)].map((match) => match[1]);
+    const domains = [...fossil.matchAll(/<td class="py-3 pr-3 font-semibold[^"]*">([^<]+)<\/td>/g)].flatMap((match) =>
+      match[1] === undefined ? [] : [match[1]],
+    );
     assert.ok(domains.length > 0);
     for (const domain of domains) assert.ok(habits.toLowerCase().includes(domain.toLowerCase()), domain);
   });

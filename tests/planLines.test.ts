@@ -69,6 +69,7 @@ describe("judging plan lines", () => {
 
   it("writes the email in the reader's terms: their area, their rule, today's scores", () => {
     const [crossing] = evaluatePlanLineCrossings([HIRING], { tightness: 74, riskAppetite: 50 }, { tightness: 70, riskAppetite: 50 });
+    assert.ok(crossing);
     const { headline, body } = describePlanLineCrossing(crossing, { tightness: 74, riskAppetite: 50 });
     assert.equal(headline, "Hiring: pause now, by your rule");
     assert.match(body, /pause if Funding pressure > 72 or Risk appetite < 40/);
@@ -81,6 +82,7 @@ describe("a crossing at the reader's own runway", () => {
      shared on purpose; what a company does about a crossing is not, so the email
      says what it means at the band the reader set, and dates the band. */
   const [crossing] = evaluatePlanLineCrossings([HIRING], { tightness: 74, riskAppetite: 50 }, { tightness: 70, riskAppetite: 50 });
+  if (!crossing) throw new Error("expected a plan line crossing");
   const today = { tightness: 74, riskAppetite: 50 };
 
   it("adds the note this guidance carries for the area at that band", () => {
@@ -257,7 +259,9 @@ describe("delivering plan-line alerts", () => {
       Reflect.deleteProperty(globalThis, "EMAIL");
     }
     assert.equal(sentBodies.length, 1);
-    assert.match(sentBodies[0], /With less than 6 months of runway, the hiring pause is what protects the runway/);
+    const [firstBody] = sentBodies;
+    assert.ok(firstBody);
+    assert.match(firstBody, /With less than 6 months of runway, the hiring pause is what protects the runway/);
     assert.ok(sentHeaders[0]?.["List-Unsubscribe"]?.includes(`token=${encodeURIComponent(subscriber.token)}`), "the mail client's own unsubscribe button");
     assert.equal(sentHeaders[0]?.["List-Unsubscribe-Post"], "List-Unsubscribe=One-Click");
   });
@@ -281,8 +285,10 @@ describe("published-line alerts", () => {
       { regime: "SCARCITY", tightness: 63, riskAppetite: 56, lastSentAt: "2026-01-01T00:00:00.000Z" },
     ).filter((decision) => decision.type === "threshold");
     assert.equal(decisions.length, 1);
-    assert.equal(decisions[0].line?.kind, "pause");
-    assert.equal(decisions[0].line?.value, 76);
+    const [decision] = decisions;
+    assert.ok(decision);
+    assert.equal(decision.line?.kind, "pause");
+    assert.equal(decision.line?.value, 76);
 
     // 75 is no longer a line: a move from 74 to 75.5 says nothing.
     const quiet = evaluateAlert(

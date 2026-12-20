@@ -113,7 +113,7 @@ export const buildInvestorUpdateSnippetParts = (
     : `Whether's read of the operating environment is ${regimeLabel} as of ${recordDate}.`;
 
   /* The weather word alone means nothing to an investor who has never seen the site. */
-  const meaningSentence = getRegimeWeatherRationale(regime).split(". ")[0].replace(/\.?$/, ".");
+  const meaningSentence = (getRegimeWeatherRationale(regime).split(". ")[0] ?? "").replace(/\.?$/, ".");
 
   const tightnessMove = describeMove(tightness, prior?.tightness);
   const riskMove = describeMove(riskAppetite, prior?.riskAppetite);

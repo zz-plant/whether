@@ -142,9 +142,10 @@ class InMemoryPostureTransitionEventRepository implements PostureTransitionEvent
     }
 
     const page = sorted.slice(startIndex, startIndex + limit);
+    const lastOnPage = page.at(-1);
     const nextCursor =
-      page.length === limit && startIndex + limit < sorted.length
-        ? page[page.length - 1].id
+      page.length === limit && lastOnPage !== undefined && startIndex + limit < sorted.length
+        ? lastOnPage.id
         : null;
 
     return { events: page, nextCursor };
@@ -162,7 +163,8 @@ class InMemoryPostureTransitionEventRepository implements PostureTransitionEvent
       }
     }
     const page = sorted.slice(startIndex, startIndex + limit);
-    const nextCursor = page.length > 0 ? page[page.length - 1].id : cursor ?? null;
+    const lastOnPage = page.at(-1);
+    const nextCursor = lastOnPage ? lastOnPage.id : cursor ?? null;
     return { events: page, cursor: nextCursor };
   }
 
@@ -172,8 +174,8 @@ class InMemoryPostureTransitionEventRepository implements PostureTransitionEvent
   }
 
   async latest(): Promise<PostureTransitionEvent | null> {
-    if (this.events.length === 0) return null;
-    return clone(this.events[this.events.length - 1]);
+    const last = this.events.at(-1);
+    return last ? clone(last) : null;
   }
 
   replay(initialState: RegimeKey, events?: PostureTransitionEvent[]): RegimeKey {

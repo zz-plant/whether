@@ -189,7 +189,7 @@ export const SearchResults = ({
             <section aria-labelledby="search-command-heading" className="space-y-2">
               <h2 id="search-command-heading" className="type-eyebrow">Go straight there</h2>
               <ActionLink href={commandHref} variant="primary">
-                {activeJob ? searchJobLabels[activeJob] : searchJobLabels[results[0].job]}
+                {activeJob ? searchJobLabels[activeJob] : results[0] ? searchJobLabels[results[0].job] : ""}
               </ActionLink>
             </section>
           ) : null}

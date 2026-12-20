@@ -20,6 +20,7 @@ import { buildReportDataFixture, buildTreasuryFixture } from "./fixtures/reportF
 
 const bundled = getPublishedBriefs();
 const newest = bundled[0];
+if (!newest) throw new Error("expected at least one published brief");
 
 /** A week the bundle cannot have yet: the ISO week after its newest entry. */
 const nextWeekRecord = (): PublishedBrief => {
@@ -73,7 +74,7 @@ class FakeGitHub {
       return json({ ref: body?.ref }, 201);
     }
     if (path.startsWith("/contents/")) {
-      const filePath = decodeURIComponent(path.slice("/contents/".length).split("?")[0]);
+      const filePath = decodeURIComponent(path.slice("/contents/".length).split("?")[0] ?? "");
       if (method === "GET") {
         const ref = url.searchParams.get("ref") ?? "main";
         const file = this.files.get(`${ref}:${filePath}`);
@@ -450,6 +451,7 @@ describe("the inputs a record stores", () => {
   it("round-trip through the archive schema as the file is written, and are refused when malformed", () => {
     const written: unknown = JSON.parse(fileBody([record]));
     const [read] = PublishedBriefIndexSchema.parse(written);
+    assert.ok(read);
     assert.ok(read.inputs);
     assert.deepEqual([read], written, "nothing stripped, nothing added");
     assert.deepEqual(read.inputs, record.inputs);

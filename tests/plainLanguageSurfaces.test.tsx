@@ -48,8 +48,11 @@ describe("score scale anchoring", () => {
 
   it("sources band meanings from the plain-English translations", () => {
     const rows = scoreBandReference("riskAppetite");
-    assert.equal(rows[0].meaning, signalPlainEnglish.riskAppetite.lowMeans);
-    assert.equal(rows[2].meaning, signalPlainEnglish.riskAppetite.highMeans);
+    const [low, , high] = rows;
+    assert.ok(low);
+    assert.ok(high);
+    assert.equal(low.meaning, signalPlainEnglish.riskAppetite.lowMeans);
+    assert.equal(high.meaning, signalPlainEnglish.riskAppetite.highMeans);
   });
 
   it("states which end of each composite scale is which", () => {

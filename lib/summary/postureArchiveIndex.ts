@@ -71,7 +71,7 @@ const buildTransitions = (samples: Sample[]) => {
   for (let index = 1; index < samples.length; index += 1) {
     const previous = samples[index - 1];
     const current = samples[index];
-    if (previous.regime === current.regime) continue;
+    if (previous === undefined || current === undefined || previous.regime === current.regime) continue;
 
     transitions.push({
       asOf: current.asOf,

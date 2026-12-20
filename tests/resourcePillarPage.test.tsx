@@ -19,7 +19,11 @@ const render = async (slug: string) => {
 };
 
 const paragraphs = (html: string) =>
-  [...html.matchAll(/<p[^>]*>([^<]*)<\/p>/g)].map(([, text]) => text.replace(/&#x27;/g, "'").trim());
+  [...html.matchAll(/<p[^>]*>([^<]*)<\/p>/g)].map((match) => {
+    const text = match[1];
+    if (text === undefined) throw new Error("paragraph match is missing its text");
+    return text.replace(/&#x27;/g, "'").trim();
+  });
 
 describe("the governance guides", () => {
   it("print each reference section on one guide only", () => {

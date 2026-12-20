@@ -52,7 +52,8 @@ describe("governed historical assessment", () => {
   it("matches the threaded walk entry for the same record date", () => {
     const series = getTimeMachineRegimeSeries(Number.MAX_SAFE_INTEGER);
     assert.ok(series.length > 0);
-    for (const entry of [series[0], series[Math.floor(series.length / 2)], series.at(-1)!]) {
+    for (const entry of [series[0], series[Math.floor(series.length / 2)], series.at(-1)]) {
+      assert.ok(entry);
       const assessment = findTimeMachineGovernedAssessment(entry.recordDate);
       assert.ok(assessment);
       assert.equal(assessment.regime, entry.regime);

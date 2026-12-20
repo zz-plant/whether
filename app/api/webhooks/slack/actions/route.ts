@@ -92,6 +92,9 @@ export async function POST(request: NextRequest) {
     }
 
     const action = payload.actions[0];
+    if (action === undefined) {
+      return NextResponse.json({ ok: false, error: "invalid_payload" }, { status: 400 });
+    }
     const actionId = action.action_id;
     const decisionId = action.value;
 

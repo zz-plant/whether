@@ -23,6 +23,7 @@ describe("cloudflare.config.ts cron triggers", () => {
       const fields = cron.trim().split(/\s+/);
       assert.equal(fields.length, 5, `${cron} should have five fields`);
       const weekday = fields[4];
+      assert.ok(weekday);
       assert.doesNotMatch(weekday, /\d/, `${cron}: write the weekday as a name (MON), not a number`);
     }
   });

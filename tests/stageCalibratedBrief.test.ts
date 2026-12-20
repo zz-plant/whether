@@ -107,8 +107,10 @@ describe("Stage-Calibrated Decision Engine & WeeklyCallContract", () => {
 
     assert.equal(auditResultsWatch.totalAudited, 1);
     assert.equal(auditResultsWatch.watch.length, 1);
-    assert.equal(auditResultsWatch.watch[0].health.verdict, "WATCH");
-    assert.ok(auditResultsWatch.watch[0].health.reason.length > 0);
+    const [watchResult] = auditResultsWatch.watch;
+    assert.ok(watchResult);
+    assert.equal(watchResult.health.verdict, "WATCH");
+    assert.ok(watchResult.health.reason.length > 0);
 
     // Live signal tightness is 75 AND risk appetite fell to 30 (both moved => RECONSIDER)
     const auditResultsReconsider = auditCohortDecisions([entry1], {
@@ -118,6 +120,8 @@ describe("Stage-Calibrated Decision Engine & WeeklyCallContract", () => {
 
     assert.equal(auditResultsReconsider.totalAudited, 1);
     assert.equal(auditResultsReconsider.reconsider.length, 1);
-    assert.equal(auditResultsReconsider.reconsider[0].health.verdict, "RECONSIDER");
+    const [reconsiderResult] = auditResultsReconsider.reconsider;
+    assert.ok(reconsiderResult);
+    assert.equal(reconsiderResult.health.verdict, "RECONSIDER");
   });
 });

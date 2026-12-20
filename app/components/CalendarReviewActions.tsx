@@ -15,7 +15,7 @@ function nextMondayIsoDateString(): string {
   const date = new Date();
   const daysUntilMonday = (1 + 7 - date.getDay()) % 7 || 7;
   date.setDate(date.getDate() + daysUntilMonday);
-  return date.toISOString().split("T")[0];
+  return date.toISOString().slice(0, 10);
 }
 
 function buildOneTimeReviewUrl({

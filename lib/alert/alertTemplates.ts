@@ -34,12 +34,12 @@ const sectionBlock = (label: string, value: string, labelColor = OG_TEXT_MUTED, 
 const alertBanner = (severity: "warning" | "critical" | "info", message: string): string => {
   /* A warning or a critical alert is a line crossed, so the front red; news that
      is neither is the ink in a plain box. */
-  const colors: Record<string, { bg: string; border: string; text: string }> = {
+  const colors: Record<"warning" | "critical" | "info", { bg: string; border: string; text: string }> = {
     critical: { bg: OG_LINE_CROSSED_BG, border: OG_LINE_CROSSED_MARK, text: OG_LINE_CROSSED },
     warning: { bg: OG_LINE_CROSSED_BG, border: OG_RULE, text: OG_LINE_CROSSED },
     info: { bg: OG_PANEL, border: OG_RULE, text: OG_TEXT_SECONDARY },
   };
-  const c = colors[severity] ?? colors.info;
+  const c = colors[severity];
   return [
     `<table role="presentation" style="width:100%;border-collapse:collapse;margin-top:12px;">`,
     `<tr>`,

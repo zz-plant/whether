@@ -145,6 +145,7 @@ describe("the parallel scorer with the current ramp", () => {
     assert.equal(walk.length, replay.length);
     published.forEach((entry, index) => {
       const score = replay[index];
+      assert.ok(score);
       assert.deepEqual(
         { date: entry.recordDate, conditions: score.conditions, fundingPressure: score.fundingPressure, riskAppetite: score.riskAppetite },
         { date: entry.recordDate, conditions: walk[index]?.assessment.regime, fundingPressure: entry.tightness, riskAppetite: entry.riskAppetite },

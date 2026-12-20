@@ -86,7 +86,11 @@ const isStapled = (sentence: string) => {
 
 const repeatedGloss = (sentence: string): string | null => {
   const glosses = [...sentence.matchAll(/\(([^()]+)\)/g)]
-    .map((match) => match[1].replace(/\d+(?:\.\d+)?/g, "#").trim())
+    .map((match) => {
+      const gloss = match[1];
+      if (gloss === undefined) throw new Error("regex match is missing a capture group");
+      return gloss.replace(/\d+(?:\.\d+)?/g, "#").trim();
+    })
     .filter((gloss) => /[a-z]{3}/i.test(gloss) && gloss.split(/\s+/).length >= 2 && !STRUCTURED_TAG.test(gloss));
   return glosses.find((gloss, index) => glosses.indexOf(gloss) !== index) ?? null;
 };

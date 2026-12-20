@@ -42,6 +42,8 @@ describe("STD-07 export of decision memory", () => {
     assert.equal(records.length, 2);
     assert.ok(records.every((record) => record.kind === "belief"));
     const [regime, decision] = records;
+    assert.ok(regime);
+    assert.ok(decision);
     assert.equal(regime.record_id, "whether:belief:dm-2:regime");
     assert.deepEqual(decision.depends_on, [regime.record_id]);
     assert.equal(decision.subject, "HIRING / HIRE (GROWTH)");
@@ -70,6 +72,7 @@ describe("STD-07 export of decision memory", () => {
   it("does not record a human actor the server cannot vouch for", async () => {
     const claimed = { ...decisionEntry, owner: "kj" };
     const [, decision] = await toRevisableDelegationRecords([claimed], { baseUrl: "https://whether.work" });
+    assert.ok(decision);
 
     assert.equal(decision.actor.kind, "service");
     assert.notEqual(decision.actor.id, "kj");
@@ -80,6 +83,7 @@ describe("STD-07 export of decision memory", () => {
        token accompanied the write, so it cannot be reached from a payload. */
     const attested = { ...decisionEntry, owner: "kj", verifiedOwner: "kj" };
     const [, decision] = await toRevisableDelegationRecords([attested], { baseUrl: "https://whether.work" });
+    assert.ok(decision);
 
     assert.equal(decision.actor.kind, "human");
     assert.equal(decision.actor.id, "kj");
@@ -107,21 +111,30 @@ describe("STD-07 export of decision memory", () => {
     const [snapshot] = await toRevisableDelegationRecords([snapshotEntry], {
       baseUrl: "https://whether.work",
     });
+    assert.ok(snapshot);
     assert.equal(snapshot.invalidated_by.length, 1);
+    const [condition] = snapshot.invalidated_by;
+    assert.ok(condition);
     assert.equal(
-      snapshot.invalidated_by[0].condition,
+      condition.condition,
       "the operating regime moves off DEFENSIVE, or the week this guidance covers ends",
     );
-    assert.equal(snapshot.invalidated_by[0].clock, "P7D");
+    assert.equal(condition.clock, "P7D");
   });
 
   it("restates the assumption snapshot and reversal trigger as invalidation conditions", async () => {
     const [regime, decision] = await toRevisableDelegationRecords([decisionEntry], { baseUrl: "https://whether.work" });
+    assert.ok(regime);
+    assert.ok(decision);
     const conditions = decision.invalidated_by.map((entry) => entry.condition);
     assert.equal(conditions.length, 3);
-    assert.match(conditions[0], /funding pressure moves below the 70 line where conditions change \(recorded 72\)/);
-    assert.match(conditions[1], /risk appetite moves below the 50 line where conditions change \(recorded 52\)/);
-    assert.equal(conditions[2], "tightness drops below 70");
+    const [first, second, third] = conditions;
+    assert.ok(first);
+    assert.ok(second);
+    assert.ok(third);
+    assert.match(first, /funding pressure moves below the 70 line where conditions change \(recorded 72\)/);
+    assert.match(second, /risk appetite moves below the 50 line where conditions change \(recorded 52\)/);
+    assert.equal(third, "tightness drops below 70");
     assert.ok(decision.invalidated_by.every((entry) => entry.check === "https://whether.work/api/weekly"));
     assert.equal(regime.invalidated_by.length, 2);
   });
@@ -129,21 +142,28 @@ describe("STD-07 export of decision memory", () => {
   it("chains records oldest first and hashes the canonical serialization", async () => {
     const records = await toRevisableDelegationRecords([decisionEntry, snapshotEntry], { baseUrl: "https://whether.work" });
     assert.equal(records.length, 3);
-    assert.equal(records[0].record_id, "whether:belief:dm-1:call");
-    assert.equal(records[0].integrity.prior_hash, undefined);
-    assert.equal(records[1].integrity.prior_hash, records[0].integrity.hash);
-    assert.equal(records[2].integrity.prior_hash, records[1].integrity.hash);
+    const [first, second, third] = records;
+    assert.ok(first);
+    assert.ok(second);
+    assert.ok(third);
+    assert.equal(first.record_id, "whether:belief:dm-1:call");
+    assert.equal(first.integrity.prior_hash, undefined);
+    assert.equal(second.integrity.prior_hash, first.integrity.hash);
+    assert.equal(third.integrity.prior_hash, second.integrity.hash);
     for (const record of records) {
       assert.equal(record.integrity.hash, await hashRecord(record));
       assert.match(record.integrity.hash, /^[0-9a-f]{64}$/);
     }
 
     const seeded = await toRevisableDelegationRecords([snapshotEntry], { baseUrl: "https://whether.work", priorHash: "ab".repeat(32) });
-    assert.equal(seeded[0].integrity.prior_hash, "ab".repeat(32));
+    const [seededFirst] = seeded;
+    assert.ok(seededFirst);
+    assert.equal(seededFirst.integrity.prior_hash, "ab".repeat(32));
   });
 
   it("canonicalizes independent of key order and excludes the integrity block", async () => {
     const [record] = await toRevisableDelegationRecords([snapshotEntry], { baseUrl: "https://whether.work" });
+    assert.ok(record);
     const reordered = JSON.parse(JSON.stringify({ ...record, time: { recorded_at: record.time.recorded_at, as_of: record.time.as_of, valid_until: record.time.valid_until } }));
     assert.equal(canonicalizeRecord(reordered), canonicalizeRecord(record));
     assert.ok(!canonicalizeRecord(record).includes('"integrity"'));

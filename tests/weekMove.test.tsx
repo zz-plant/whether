@@ -169,7 +169,9 @@ describe("the stylesheet rests in this week's state", () => {
 
   it("animates transform and opacity only", () => {
     const keyframes = css.slice(css.indexOf("@keyframes"));
-    const properties = [...keyframes.matchAll(/^\s+([a-z-]+):/gm)].map((match) => match[1]);
+    const properties = [...keyframes.matchAll(/^\s+([a-z-]+):/gm)]
+      .map((match) => match[1])
+      .filter((property): property is string => property !== undefined);
     assert.deepEqual(
       [...new Set(properties)].sort(),
       ["opacity", "scale", "stroke-dashoffset", "transform", "translate"],

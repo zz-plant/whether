@@ -55,9 +55,10 @@ const collectContainerClasses = () => {
   const found = new Set<string>();
   for (const { source } of readStyles()) {
     for (const match of source.matchAll(/(?:^|\n)\.(weather-[a-z0-9-]+)\s*\{([^}]*)\}/g)) {
-      const name = match[1];
+      const [, name, body] = match;
+      if (name === undefined || body === undefined) continue;
       if (NOT_CONTAINERS.has(name) || isPrefixedNonContainer(name)) continue;
-      if (declaresBox(match[2])) found.add(name);
+      if (declaresBox(body)) found.add(name);
     }
   }
   return found;
@@ -83,9 +84,11 @@ const ladderClasses = () => {
   let ruleCount = 0;
 
   for (const [, selector] of source.matchAll(/([^{}]*)\{[^{}]*\}/g)) {
+    if (selector === undefined) continue;
     if ((selector.match(/:is\(/g) ?? []).length < 2) continue;
     ruleCount += 1;
     for (const [, className] of selector.matchAll(/\.(weather-[a-z0-9-]+)/g)) {
+      if (className === undefined) continue;
       found.add(className);
     }
   }

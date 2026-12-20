@@ -115,6 +115,7 @@ async function readSecCboeBasket(cache: MarketDataCache | null, now: Date): Prom
   return fundamentals.map((filed, index): ValuationRead => {
     const price = prices[index];
     if (filed.status === "unavailable") return filed;
+    if (price === undefined) return { status: "missing", reason: "no Cboe quote returned for company" };
     if (price.status === "unavailable") return price;
     if (filed.status === "missing") return filed;
     if (price.status === "missing") return price;
@@ -267,9 +268,15 @@ const median = (values: number[]) => {
   if (values.length === 0) return null;
   const sorted = [...values].sort((a, b) => a - b);
   const mid = Math.floor(sorted.length / 2);
-  return sorted.length % 2 === 1
-    ? sorted[mid]
-    : Math.round(((sorted[mid - 1] + sorted[mid]) / 2) * 10) / 10;
+  if (sorted.length % 2 === 1) {
+    const value = sorted[mid];
+    return value === undefined ? null : value;
+  }
+  const lower = sorted[mid - 1];
+  const upper = sorted[mid];
+  return lower === undefined || upper === undefined
+    ? null
+    : Math.round(((lower + upper) / 2) * 10) / 10;
 };
 
 const summarize = (provider: MarketDataProvider, results: ValuationRead[], now: Date): SaaSValuationSnapshot => {

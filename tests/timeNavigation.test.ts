@@ -55,6 +55,7 @@ describe("time navigation and historical replay", () => {
     assert.ok(briefs.length > 0, "should have published briefs");
 
     const first = briefs[0];
+    assert.ok(first);
     assert.ok(first.slug);
     assert.ok(first.headline);
     assert.ok(first.recordDateLabel);
@@ -74,6 +75,9 @@ describe("time navigation and historical replay", () => {
 
     const seriesMax = getTimeMachineRegimeSeries(180);
     assert.ok(seriesMax.length > 100, "MAX preset should return full historical dataset");
-    assert.ok(seriesMax[0].recordDate < seriesMax[seriesMax.length - 1].recordDate, "Series should be chronological");
+    const firstEntry = seriesMax[0];
+    const lastEntry = seriesMax[seriesMax.length - 1];
+    assert.ok(firstEntry && lastEntry);
+    assert.ok(firstEntry.recordDate < lastEntry.recordDate, "Series should be chronological");
   });
 });

@@ -12,6 +12,7 @@ describe("posture OG timeline", () => {
     assert.equal(postureTimeline.length, quarters.length);
     postureTimeline.forEach((point, index) => {
       const period = quarters[index];
+      assert.ok(period);
       assert.equal(point.label, period.title);
       assert.equal(point.regime, period.regime);
       assert.equal(point.intensity, Math.max(0.35, (period.regimeMix[0]?.share ?? 50) / 100));

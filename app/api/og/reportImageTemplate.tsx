@@ -105,6 +105,9 @@ export const layoutReportCard = (
         (text) => wrappedLines(text, size, BOX_TEXT_WIDTH, SANS_EM).length <= MAX_BOX_LINES,
       ),
     ) ?? BOX_VALUE_SIZES[BOX_VALUE_SIZES.length - 1];
+  if (boxValueSize === undefined) {
+    throw new Error("BOX_VALUE_SIZES must not be empty.");
+  }
   const changeSummary = fitLines(preview.changeSummary, boxValueSize, BOX_TEXT_WIDTH, SANS_EM, MAX_BOX_LINES);
   const flipCondition = fitLines(preview.flipCondition, boxValueSize, BOX_TEXT_WIDTH, SANS_EM, MAX_BOX_LINES);
   const boxLines = Math.max(
@@ -123,6 +126,9 @@ export const layoutReportCard = (
       const lines = wrappedLines(preview.headline, size, TOP_TEXT_WIDTH, DISPLAY_EM).length;
       return lines <= 3 && 18 + lines * size * 1.06 <= room;
     }) ?? HEADLINE_SIZES[HEADLINE_SIZES.length - 1];
+  if (headlineSize === undefined) {
+    throw new Error("HEADLINE_SIZES must not be empty.");
+  }
 
   return { headlineSize, whyItMatters, boxValueSize, changeSummary, flipCondition };
 };

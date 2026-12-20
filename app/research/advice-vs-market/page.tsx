@@ -123,8 +123,11 @@ type TimelineEssay = ReturnType<typeof buildCanonTimeline>[number];
  */
 function EssayYearStrip({ timeline, recordStart }: { timeline: readonly TimelineEssay[]; recordStart: string | null }) {
   if (timeline.length === 0) return null;
-  const firstYear = timeline[0].published.year;
-  const lastYear = timeline[timeline.length - 1].published.year;
+  const firstEssay = timeline[0];
+  const lastEssay = timeline.at(-1);
+  if (firstEssay === undefined || lastEssay === undefined) return null;
+  const firstYear = firstEssay.published.year;
+  const lastYear = lastEssay.published.year;
   const years = Array.from({ length: lastYear - firstYear + 1 }, (_, index) => firstYear + index);
   const byYear = new Map<number, TimelineEssay[]>();
   for (const essay of timeline) byYear.set(essay.published.year, [...(byYear.get(essay.published.year) ?? []), essay]);
@@ -231,7 +234,8 @@ export default function ProductCanonPage() {
   const lag = buildCapitalAdviceLag(timeline);
   const alignment = buildScoreAlignment(series, timeline);
   const pairs = buildAdvicePairs(timeline);
-  const recordStart = series.length > 0 ? formatDateUTC(series[0].recordDate) : null;
+  const firstSeries = series[0];
+  const recordStart = firstSeries !== undefined ? formatDateUTC(firstSeries.recordDate) : null;
   const planePoints: AdvicePlanePoint[] = timeline.flatMap((essay) =>
     essay.reading.kind === "reading"
       ? [

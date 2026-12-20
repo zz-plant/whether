@@ -36,9 +36,11 @@ const THRESHOLD_FOCUS_LABELS = {
  */
 const joinAreas = (areas: readonly DecisionArea[]): string => {
   const labels = decisionAreaOrder.filter((area) => areas.includes(area)).map((area) => decisionAreaLabel(area).toLowerCase());
-  if (labels.length === 0) return "";
-  if (labels.length === 1) return labels[0];
-  return `${labels.slice(0, -1).join(", ")} and ${labels[labels.length - 1]}`;
+  const first = labels[0];
+  if (first === undefined) return "";
+  if (labels.length === 1) return first;
+  const last = labels[labels.length - 1];
+  return `${labels.slice(0, -1).join(", ")} and ${last ?? ""}`;
 };
 
 export const buildAnswerSectionHeadings = (page: AnswerSectionHeadingInput) => {

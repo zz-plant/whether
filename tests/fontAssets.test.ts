@@ -24,8 +24,10 @@ const FONT_DIR = "public/fonts";
 const readUIntBase128 = (bytes: Uint8Array, start: number) => {
   let value = 0;
   for (let offset = start; offset < start + 5; offset += 1) {
-    value = value * 128 + (bytes[offset] & 0x7f);
-    if ((bytes[offset] & 0x80) === 0) return { value, next: offset + 1 };
+    const byte = bytes[offset];
+    if (byte === undefined) break;
+    value = value * 128 + (byte & 0x7f);
+    if ((byte & 0x80) === 0) return { value, next: offset + 1 };
   }
   throw new Error("UIntBase128 runs past five bytes");
 };
@@ -46,6 +48,7 @@ const cmapOfWoff2 = (file: Buffer): DataView => {
   let streamOffset = 0;
   for (let index = 0; index < tableCount; index += 1) {
     const flags = file[offset];
+    if (flags === undefined) throw new Error("truncated WOFF2 table directory");
     offset += 1;
     const tagIndex = flags & 0x3f;
     const version = flags >> 6;
@@ -118,17 +121,24 @@ const drawsCharacter = (cmap: DataView, character: string): boolean => {
 const css = readFileSync("app/styles/fonts.css", "utf8");
 
 /** Each @font-face's file and the characters its unicode-range sends to it. */
-const fontFaces = [...css.matchAll(/@font-face\s*\{([^}]*)\}/g)].map(([, block]) => ({
-  family: /font-family:\s*"([^"]+)"/.exec(block)?.[1] ?? "",
-  file: /url\("\/fonts\/([^"]+)"\)/.exec(block)?.[1] ?? "",
-  routes: (character: string) => {
-    const codepoint = character.codePointAt(0) ?? 0;
-    return (/unicode-range:\s*([^;]+);/.exec(block)?.[1] ?? "").split(",").some((range) => {
-      const [low, high = low] = range.trim().replace(/^U\+/i, "").split("-");
-      return codepoint >= Number.parseInt(low, 16) && codepoint <= Number.parseInt(high, 16);
-    });
-  },
-}));
+const fontFaces = [...css.matchAll(/@font-face\s*\{([^}]*)\}/g)].flatMap((match) => {
+  const block = match[1];
+  if (block === undefined) return [];
+  return [{
+    family: /font-family:\s*"([^"]+)"/.exec(block)?.[1] ?? "",
+    file: /url\("\/fonts\/([^"]+)"\)/.exec(block)?.[1] ?? "",
+    routes: (character: string) => {
+      const codepoint = character.codePointAt(0) ?? 0;
+      return (/unicode-range:\s*([^;]+);/.exec(block)?.[1] ?? "").split(",").some((range) => {
+        const [rawLow, rawHigh] = range.trim().replace(/^U\+/i, "").split("-");
+        if (rawLow === undefined) return false;
+        const low = Number.parseInt(rawLow, 16);
+        const high = Number.parseInt(rawHigh ?? rawLow, 16);
+        return codepoint >= low && codepoint <= high;
+      });
+    },
+  }];
+});
 
 /** The local, metric-matched faces drawn while Source Sans 3 is in flight. */
 const FALLBACK = "Source Sans 3 Fallback";
@@ -182,7 +192,10 @@ describe("the web fonts", () => {
   it("stand in for Source Sans 3 and Bricolage on a first visit with local faces sized to them", () => {
     const tokens = readFileSync("app/styles/tokens.css", "utf8");
     const fallbacks = [...css.matchAll(/@font-face\s*\{([^}]*)\}/g)]
-      .map(([, block]) => block)
+      .flatMap((match) => {
+        const block = match[1];
+        return block === undefined ? [] : [block];
+      })
       .filter((block) => block.includes(`font-family: "${FALLBACK}"`));
     /* Regular, semibold and bold at normal width. Semibold and bold were synthetic until
        2026-10-07: a faux bold does not widen the glyphs. The semi-condensed display

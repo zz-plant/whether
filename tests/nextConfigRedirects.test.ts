@@ -56,7 +56,10 @@ describe("/resolve with a selection", () => {
     const { default: nextConfig, resolveSelectionRedirects } = loadNextConfig();
     const redirects = (await nextConfig.redirects?.()) ?? [];
     assert.deepEqual(
-      resolveSelectionRedirects.map((entry) => entry.has[0]?.key).sort(),
+      resolveSelectionRedirects
+        .map((entry) => entry.has[0]?.key)
+        .filter((key): key is string => key !== undefined)
+        .sort(),
       ["library", "stage", "stakeholder", "toolkitQuery"],
     );
     for (const entry of resolveSelectionRedirects) {
@@ -83,7 +86,7 @@ describe("redirect destinations resolve", () => {
     return [...solutionRedirectPairs, ...canonicalSurfaceRedirectPairs, ...iaConsolidationRedirectPairs];
   };
 
-  const pathOf = (destination: string) => destination.split(/[#?]/)[0];
+  const pathOf = (destination: string) => destination.split(/[#?]/)[0] ?? "";
 
   it("never points a redirect at a path that is itself redirected", () => {
     const pairs = allPairs();

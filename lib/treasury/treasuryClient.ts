@@ -445,6 +445,14 @@ export const fetchTreasuryData = async (
     const [oneMonthCsv, threeMonthCsv, twoYearCsv, tenYearCsv] = await Promise.all(
       responses.map((response) => response.text())
     );
+    if (
+      oneMonthCsv === undefined ||
+      threeMonthCsv === undefined ||
+      twoYearCsv === undefined ||
+      tenYearCsv === undefined
+    ) {
+      throw new Error("FRED Treasury fetch error: missing response body");
+    }
 
     const oneMonthSeries = parseFredCsvSeries(oneMonthCsv);
     const threeMonthSeries = parseFredCsvSeries(threeMonthCsv);

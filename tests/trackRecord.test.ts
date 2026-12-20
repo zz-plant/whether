@@ -11,6 +11,7 @@ const entry = (
   riskAppetite = 60,
 ): TimeMachineRegimeEntry => {
   const [year, month] = recordDate.split("-").map(Number);
+  assert.ok(year !== undefined && month !== undefined, recordDate);
   return { year, month, recordDate, regime, summary: "", tightness, riskAppetite };
 };
 
@@ -62,14 +63,18 @@ describe("track record", () => {
     ]));
 
     assert.equal(record?.currentHoldMonths, 1);
-    assert.equal(record?.rows[0].changed, true);
+    const firstRow = record?.rows[0];
+    assert.ok(firstRow);
+    assert.equal(firstRow.changed, true);
   });
 
   it("orders rows newest first and leaves the oldest delta unclaimed", () => {
     const record = buildTrackRecord(series(Array(8).fill("EXPANSION")), 8);
 
     assert.equal(record?.rows.length, 8);
-    assert.equal(record?.rows[0].recordDate, "2026-08-28");
+    const firstRow = record?.rows[0];
+    assert.ok(firstRow);
+    assert.equal(firstRow.recordDate, "2026-08-28");
     assert.equal(record?.rows.at(-1)?.boldnessDelta, null);
   });
 
@@ -84,7 +89,9 @@ describe("track record", () => {
     ]);
 
     // Boldness weights risk appetite at 0.7, so +10 of appetite is +7 of boldness.
-    assert.equal(record?.rows[0].boldnessDelta, 7);
+    const firstRow = record?.rows[0];
+    assert.ok(firstRow);
+    assert.equal(firstRow.boldnessDelta, 7);
   });
 
   it("sorts an out-of-order series before reading a streak off it", () => {

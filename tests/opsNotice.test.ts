@@ -52,6 +52,7 @@ describe("sendOpsFailureNotice", () => {
     assert.deepEqual(result, { ok: true, sent: true });
     assert.equal(sent.length, 1);
     const [message] = sent;
+    assert.ok(message);
     assert.equal(message.to.email, "owner@example.com");
     assert.equal(message.subject, "Whether: 2 scheduled steps failed");
     assert.match(message.text, /- Weekly email: refused_unpublishable: <stale>/);
@@ -64,8 +65,10 @@ describe("sendOpsFailureNotice", () => {
     Reflect.set(globalThis, "WHETHER_OPS_EMAIL", "owner@example.com");
     const { sent, adapter } = capture();
     await sendOpsFailureNotice({ run: "Daily run", failures: [{ step: "summary-history", error: "x".repeat(2_000) }] }, adapter);
-    assert.ok(sent[0].text.length < 1_000);
-    assert.match(sent[0].text, /x…/);
+    const [first] = sent;
+    assert.ok(first);
+    assert.ok(first.text.length < 1_000);
+    assert.match(first.text, /x…/);
   });
 
   it("returns the adapter's error rather than throwing", async () => {

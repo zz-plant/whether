@@ -17,8 +17,9 @@ import { TREASURY_ENDPOINTS } from "../lib/treasury/treasuryClient";
  */
 const seriesInLabel = (label: string): string[] => {
   const inParentheses = /\(([^)]*)\)/.exec(label);
-  if (!inParentheses) return [];
-  return inParentheses[1]
+  const body = inParentheses?.[1];
+  if (body === undefined) return [];
+  return body
     .split(",")
     .map((entry) => entry.trim())
     .filter((entry) => /^[A-Z0-9]+$/.test(entry));

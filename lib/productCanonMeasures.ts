@@ -37,7 +37,15 @@ const advicePairDefinitions: readonly AdvicePairDefinition[] = [
 const median = (values: readonly number[]) => {
   const sorted = [...values].sort((left, right) => left - right);
   const middle = Math.floor(sorted.length / 2);
-  return sorted.length % 2 === 1 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
+  if (sorted.length % 2 === 1) {
+    const value = sorted[middle];
+    if (value === undefined) throw new Error("median requires a non-empty list");
+    return value;
+  }
+  const lower = sorted[middle - 1];
+  const upper = sorted[middle];
+  if (lower === undefined || upper === undefined) throw new Error("median requires a non-empty list");
+  return (lower + upper) / 2;
 };
 
 /** Null when no text has the measure: the event had not happened yet on the record. */

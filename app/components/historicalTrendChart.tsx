@@ -55,6 +55,9 @@ export function HistoricalTrendChart({
   changeLine,
 }: HistoricalTrendChartProps) {
   if (points.length < 2) return null;
+  const firstPoint = points[0];
+  const lastPoint = points.at(-1);
+  if (firstPoint === undefined || lastPoint === undefined) return null;
 
   const values = points.map((p) => p.value);
   // Same projection the inline sparkline uses, so the two never drift apart.
@@ -62,17 +65,17 @@ export function HistoricalTrendChart({
   const [min, max] = domain;
   const pathD = buildSparklinePath(values, domain, W, H, PAD_Y);
 
-  const currentVal = points[points.length - 1].value;
+  const currentVal = lastPoint.value;
   const yScale = scaleLinear().domain([min, max]).range([H - PAD_Y, PAD_Y]);
   const yFor = (value: number) => yScale(value);
   const dotY = yFor(currentVal);
-  const asOf = formatAsOf(points[points.length - 1].date);
+  const asOf = formatAsOf(lastPoint.date);
   /* The move is first point to last, so it spans the gaps between points, one
      fewer than the points. This counted the points: twelve month-ends printed
      "Risk appetite fell 6 over 12 months to 56" for an eleven-month move. */
   const moveSpan = `${points.length - 1} ${periodLabel}`;
   const periodSummary = `${moveSpan}${asOf ? ` to ${asOf}` : ""}`;
-  const firstVal = points[0].value;
+  const firstVal = firstPoint.value;
   const delta = currentVal - firstVal;
   const direction = trendDirectionFromDelta(delta);
 

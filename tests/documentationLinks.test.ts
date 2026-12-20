@@ -32,7 +32,9 @@ describe("documentation links", () => {
 
     for (const file of files) {
       const source = readFileSync(file, "utf8");
-      for (const [, url] of source.matchAll(LINK)) {
+      for (const match of source.matchAll(LINK)) {
+        const url = match[1];
+        if (url === undefined) continue;
         if (url.startsWith("/Users/") || url.startsWith("/home/") || /^[A-Za-z]:\\/.test(url)) {
           offenders.push(`${file.replace(`${REPO_ROOT}/`, "")} -> ${url}`);
         }
@@ -48,10 +50,14 @@ describe("documentation links", () => {
 
     for (const file of files) {
       const source = readFileSync(file, "utf8");
-      for (const [, url] of source.matchAll(LINK)) {
+      for (const match of source.matchAll(LINK)) {
+        const url = match[1];
+        if (url === undefined) continue;
         if (isExternal(url)) continue;
         checked += 1;
-        const target = normalize(resolve(dirname(file), url.split("#")[0]));
+        const pathPart = url.split("#")[0];
+        if (pathPart === undefined) continue;
+        const target = normalize(resolve(dirname(file), pathPart));
         if (!existsSync(target)) {
           broken.push(`${file.replace(`${REPO_ROOT}/`, "")} -> ${url}`);
         }

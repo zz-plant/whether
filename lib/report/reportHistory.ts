@@ -114,8 +114,11 @@ export const buildHistoricalAnalogs = ({
   const scored = historicalCandidates
     .map((snapshot, index) => {
       const candidateAssessment = assessments[index];
+      if (candidateAssessment === undefined) {
+        throw new Error("reportHistory: missing assessment for historical candidate");
+      }
       const priorSnapshot = index > 0 ? historicalCandidates[index - 1] ?? null : null;
-      const priorAssessment = priorSnapshot ? assessments[index - 1] : null;
+      const priorAssessment = priorSnapshot ? assessments[index - 1] ?? null : null;
       const candidateDistanceToFlip = resolveDistanceToFlip(candidateAssessment);
       const currentDistanceToFlip = resolveDistanceToFlip(current);
       const maxDistanceDomain = 30;

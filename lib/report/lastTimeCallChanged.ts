@@ -272,7 +272,7 @@ export const findRecentCallChanges = (
   for (let index = ordered.length - 1; index >= 1 && changes.length < count; index -= 1) {
     const entry = ordered[index];
     const before = ordered[index - 1];
-    if (entry.regime === before.regime) continue;
+    if (entry === undefined || before === undefined || entry.regime === before.regime) continue;
     changes.push({
       ...monthRef(entry),
       fromLabel: getRegimePublicLabel(before.regime),
@@ -394,7 +394,8 @@ export const describeScoreDistribution = ({
   const bins = Array.from({ length: 100 / SCORE_BIN_POINTS }, () => 0);
   for (const entry of series) {
     const index = Math.min(bins.length - 1, Math.max(0, Math.floor(entry[metric] / SCORE_BIN_POINTS)));
-    bins[index] += 1;
+    const bin = bins[index];
+    if (bin !== undefined) bins[index] = bin + 1;
   }
   const since = formatMonthLabel(rank.first.year, rank.first.month);
   const of = `of the ${rank.months} month-end readings since ${since}`;

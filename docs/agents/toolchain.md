@@ -14,14 +14,13 @@ rules live in [AGENTS.md](../../AGENTS.md); the task router is
 | `bun run test:changed` | ~1–8s | Runs the tests that import your changed files. `-- --path <file>` names them explicitly; `-- --deep` adds one hop; `-- --list` prints them; `-- --full` runs the suite. |
 | `bun run test -t "<name>"` | ~3s | Filter by test name. Stays one process: under sharding, a file with no matching test exits non-zero and the whole run reads as red. |
 | `bun run test` | ~35s | 3,800+ tests / 495+ files across 3 shards. Before commit, not per-edit. Prints failures and totals only (about 40 lines when one test fails); `WHETHER_TEST_LOGS=1` adds the app's console output. `BUN_TEST_RANDOMIZE=1` shuffles like the gate; `BUN_TEST_SEED=<n>` replays a gate failure. |
-| `bun run typecheck` | ~2s | TypeScript 7 (native). Run after any type-surface change. |
+| `bun run typecheck` | ~2s | TypeScript 7 (native), with `noUncheckedIndexedAccess` on. Run after any type-surface change. |
 | `bun run lint` | ~2s | oxlint, syntactic. The gate. Config in `.oxlintrc.json`. |
 | `bun run lint:types` | ~3s | oxlint type-aware (tsgolint). In `check` and pre-push since 2026-09-16; not in the deploy gate. |
 | `bun run check` | ~35s | lint + typecheck + test + assets + audit + preflight + landmarks, concurrently. Pre-merge only. The landmark audit is the long pole. |
-| `bun run check <task…>` | varies | Only the named tasks, e.g. `bun run check lint typecheck`. Task names are in `scripts/check-tasks.mjs`. |
+| `bun run check <task…>` | varies | Only the named tasks, e.g. `bun run check lint typecheck`. Task names are in `scripts/check-tasks.ts`. |
 | `bun run audit` | <1s | `bun audit --audit-level=critical`. Highs are dev-only transitives; see `run-checks.mjs`. |
 | `bun run check:dead-exports` | ~3s | Exports nothing references, against a baseline of zero. In `check`, pre-push, and the deploy gate. |
-| `bun run check:unchecked-access` | ~6s | Indexing `noUncheckedIndexedAccess` would reject, against a baseline that only falls (855). `tests/checkUncheckedAccess.test.ts` holds it in every gate; when that fails, this lists the worst files. |
 | `bun run check:home-load` | ~1s | The homepage's words, numbers, folds, buttons, fields, score-name mentions, jargon terms, sentences above grade 12 and longest sentence, against a budget that only falls. `tests/homeLoadBudget.test.tsx` holds it in every gate; when that fails, this prints the table and the value to lower the budget to after a cut. |
 | `bun run check:agent-docs` | ~0.3s | Every command and relative link in the agent docs resolves, and every guide is indexed. `tests/agentDocsFreshness.test.ts` holds it. |
 | `bun run secrets:check` | ~5s | Production's secrets against `lib/runtime/deploymentSecrets.ts`: exits 1 when a required one is missing, lists the optional ones unset with what each costs. Needs `npx wrangler login`. `/api/health`'s `missingSecrets` asks the running Worker the same. |
@@ -49,7 +48,7 @@ runs with `--reuse`: a task with a pass recorded for that exact tree in the last
 Any changed byte, yours or another session's, is a different tree and runs everything.
 `hotspot-preflight` always runs, because it judges the push range. `CHECK_NO_REUSE=1 git push`
 runs every task. The deploy gate neither records nor reuses. The argument for why this is the
-same verdict is the header of `scripts/check-reuse.mjs`.
+same verdict is the header of `scripts/check-reuse.ts`.
 
 **The hook clears git's exported environment before running the gate, and must keep doing so.**
 Git hands every hook `GIT_DIR`, `GIT_INDEX_FILE`, and friends, and every `git` the gate shells
@@ -61,7 +60,7 @@ standalone and fail only under the hook, so the symptom reads as flakiness. Repr
 often shared with other sessions, so a pre-push failure may be someone else's in-flight edit
 rather than yours — check `git status` first. The hook runs `run-checks.mjs --preset pre-push`
 (lint, lint:types, typecheck, test, assets, suppressions, dead-exports, hotspot-preflight,
-landmarks); every gate's task list is declared once, in `scripts/check-tasks.mjs`. It
+landmarks); every gate's task list is declared once, in `scripts/check-tasks.ts`. It
 deliberately omits `audit`, which needs the network — run `bun run check` before a merge to
 pick that one up. Cloudflare Workers Builds still builds and deploys every push, which is the
 only remote gate left.
@@ -107,7 +106,7 @@ the task instead of reading them all.
 | Command | What it does |
 | --- | --- |
 | `bun run agent:doctor` | Preflight: branch, dirty-worktree, relevant `AGENTS.md`, task-profile check, owning tests for the changed files. |
-| `bun run agent:route -- "<task>"` | Recommends docs, sections, first files, owning tests, skills, lessons, specialised tools and minimum checks. Lessons come from the table in `docs/agents/lessons/README.md`; sections from `DOC_SECTIONS`; tools from `TOOL_HINTS` in `scripts/agent-workflow.config.mjs`. Add `--path <file>` to name the files the task will touch, or `--changed` to read the working tree; when the task words match no profile, the paths pick one. |
+| `bun run agent:route -- "<task>"` | Recommends docs, sections, first files, owning tests, skills, lessons, specialised tools and minimum checks. Lessons come from the table in `docs/agents/lessons/README.md`; sections from `DOC_SECTIONS`; tools from `TOOL_HINTS` in `scripts/agent-workflow.config.ts`. Add `--path <file>` to name the files the task will touch, or `--changed` to read the working tree; when the task words match no profile, the paths pick one. |
 | `bun run agent:handoff -- --job "<job>"` | Generates a canonical subagent handoff packet with repo defaults. |
 | `bun run agent:index` | Refreshes the repo cache under `artifacts/agent/`, including source→test edges. |
 | `bun run agent:worktrees` | Lists git worktrees with age, dirty count, ahead/merged and size. `-- --prune --yes` removes clean worktrees older than 14 days; a branch keeps its commits. |
@@ -131,7 +130,7 @@ recapture correctly.
 
 | Command | What it does |
 | --- | --- |
-| `bun run review:hotspot-preflight` | Runs as part of `bun run check`; flags decision-logic files changed without tests and added `as` casts, read from the parsed file so prose in a comment, string or JSX text cannot match. One comparison: the working tree against a base, which is the merge-base with `main` (so a branch is judged on everything it changes), `HEAD~1` on `main` itself, or `--base <ref>`. `--head <ref>` names a commit instead of the working tree. On pre-push the hook sets both from git's stdin plan (`scripts/pre-push-range.mjs`), so a push is judged on the commits it sends, whichever ref is checked out; one that brings `main` into a branch is judged against the merge-base instead, so `main`'s own changes are not blamed on the branch. |
+| `bun run review:hotspot-preflight` | Runs as part of `bun run check`; flags decision-logic files changed without tests and added `as` casts, read from the parsed file so prose in a comment, string or JSX text cannot match. One comparison: the working tree against a base, which is the merge-base with `main` (so a branch is judged on everything it changes), `HEAD~1` on `main` itself, or `--base <ref>`. `--head <ref>` names a commit instead of the working tree. On pre-push the hook sets both from git's stdin plan (`scripts/pre-push-range.ts`), so a push is judged on the commits it sends, whichever ref is checked out; one that brings `main` into a branch is judged against the merge-base instead, so `main`'s own changes are not blamed on the branch. |
 | `bun run audit:jev-copy` | Advisory, needs a running server and Workers AI credentials: asks Jev (`typesafe/jev`) the 2026-09-22 copy audit's four questions of every sentence on the reader routes; `-- --mode brief` asks whether the generated brief contradicts the latest published call. `-- --model jev,clef-flash` runs Cloudflare's Jev-compatible Clef models alongside and lists the sentences they disagree on. `-- --mode evidence` ranks source-backed candidates for the call; `-- --mode counterevidence` asks the third question — whether a claim would weaken the call — and builds the review packet; `-- --mode eval` scores labeled cases, including counterevidence cases from `bun run reviewed-cases:add`. Exits non-zero if any model call failed. Not in the gate — the suite is offline and a model's answer is not a check. No decision model is ever used for the call itself. |
 | `bun run evidence:pool` | Advisory, needs a local Ollama with `embeddinggemma-2:740m`: embeds a recurring passage file and the weekly call's canonical document, and writes the exact input `--mode counterevidence` judges — passages retrieved for the call (side `support`) and for the conditions that would change it (side `challenge`). The sides are retrieval hypotheses Clef verifies; embeddings cache by content hash in `.cache/evidence-pool/`. |
 | `bun run audit:near-duplicates` | Advisory, needs a local Ollama with `embeddinggemma-2:740m`: embeds every top-level function under `app/`, `lib/`, `worker/` and lists cross-file pairs at cosine ≥0.93, the helper rewritten under a new name that `rg` and the dead-export census miss. Cached by content hash in `artifacts/near-duplicates/`. A pair is a prompt to read both, not a finding. `-- --copy` (needs a running server too) does the same for reader-route sentences at ≥0.95: the same point said twice in different words, on one page or two. |

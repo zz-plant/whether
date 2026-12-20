@@ -167,6 +167,7 @@ describe("deploy gate test scope", () => {
     assert.equal(packageJson.scripts?.check, "bun scripts/run-checks.mjs");
 
     const [all, ...rest] = stageNames([]);
+    assert.ok(all);
     assert.deepEqual(rest, []);
     for (const task of new Set([...presetTasks("pre-push"), ...presetTasks("deploy"), "audit", "curated-freshness"])) {
       assert.ok(all.includes(task), `bun run check no longer runs ${task}`);

@@ -17,8 +17,14 @@ serveUnreachableUpstreams();
 
 type Node = Record<string, unknown>;
 
+const capture = (match: RegExpMatchArray, index: number) => {
+  const value = match[index];
+  if (value === undefined) throw new Error("regex match is missing a capture group");
+  return value;
+};
+
 const documentsIn = (html: string): Node[] =>
-  [...html.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)].map((match) => JSON.parse(match[1]));
+  [...html.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)].map((match) => JSON.parse(capture(match, 1)));
 
 const nodesOf = (document: Node): Node[] => (Array.isArray(document["@graph"]) ? document["@graph"] : [document]);
 
@@ -30,12 +36,14 @@ const params = <Value>(value: Value) => ({ params: Promise.resolve(value) });
 const assertCarriesTheSite = (page: string, documents: Node[]) => {
   const graphs = documents.filter((document) => Array.isArray(document["@graph"]));
   assert.equal(graphs.length, 1, `${page}: one page graph`);
-  assert.deepEqual(nodesOf(graphs[0])[0]?.["@id"], websiteId, `${page}: the site node comes first`);
+  const [graph] = graphs;
+  assert.ok(graph, `${page}: one page graph`);
+  assert.deepEqual(nodesOf(graph)[0]?.["@id"], websiteId, `${page}: the site node comes first`);
   const websites = documents.flatMap(nodesOf).filter((node) => node["@type"] === "WebSite");
   assert.equal(websites.length, 1, `${page}: one WebSite node`);
   const serialized = JSON.stringify(documents);
   assert.ok(!serialized.includes('"isPartOf":{"@type":"WebSite"'), `${page}: no inline site without an id`);
-  return nodesOf(graphs[0]);
+  return nodesOf(graph);
 };
 
 describe("every hand-built page graph carries the site node", () => {
@@ -86,10 +94,12 @@ describe("every hand-built page graph carries the site node", () => {
 
     const brief = await import("../app/brief/[week]/page");
     const [week] = brief.generateStaticParams();
+    assert.ok(week);
     assertCarriesTheSite(`/brief/${week.week}`, await render(brief.default(params(week))));
 
     const history = await import("../app/history/[period]/page");
     const [period] = history.generateStaticParams();
+    assert.ok(period);
     assertCarriesTheSite(`/history/${period.period}`, await render(history.default(params(period))));
   });
 
@@ -99,7 +109,9 @@ describe("every hand-built page graph carries the site node", () => {
     const websites = home["@graph"].filter((node) => node["@type"] === "WebSite");
 
     assert.equal(websites.length, 1);
-    assert.equal(websites[0]["@id"], websiteId);
-    assert.ok("description" in websites[0], "the full node, not the short one `graph` adds");
+    const [website] = websites;
+    assert.ok(website);
+    assert.equal(website["@id"], websiteId);
+    assert.ok("description" in website, "the full node, not the short one `graph` adds");
   });
 });

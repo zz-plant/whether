@@ -40,10 +40,12 @@ describe("SignalSparklineStrip", () => {
     /* A caller that names the period beside the series can name the wrong one,
        which is the same class of defect as the unlabelled number. Changing the
        last point must change the stamp. */
+    const [first] = series;
+    assert.ok(first);
     const shifted = [
       {
-        ...series[0],
-        points: [...series[0].points.slice(0, -1), { label: "Jul 2026", value: 65 }],
+        ...first,
+        points: [...first.points.slice(0, -1), { label: "Jul 2026", value: 65 }],
       },
     ];
 

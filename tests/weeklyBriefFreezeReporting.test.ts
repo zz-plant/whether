@@ -193,7 +193,9 @@ describe("weekly brief freeze reporting", () => {
     await assert.rejects(() => runFreeze(workflow));
 
     assert.equal(mail.length, 1);
-    assert.equal(mail[0].to, "owner@example.com");
-    assert.match(mail[0].text, /Brief freeze outcome: GITHUB_TOKEN is not configured/);
+    const [message] = mail;
+    assert.ok(message);
+    assert.equal(message.to, "owner@example.com");
+    assert.match(message.text, /Brief freeze outcome: GITHUB_TOKEN is not configured/);
   });
 });

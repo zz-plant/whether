@@ -214,7 +214,10 @@ export function ThresholdLadder({
     // rail end directly beneath it already prints. Anchored to that end the
     // number is redundant, and dropping it is most of what makes the halves fit.
     const stripValue = (part: string) => part.replace(/^-?\d+(?:\.\d+)?\s*=\s*/, "");
-    const [low, high] = [stripValue(parts[0]), stripValue(parts[1])];
+    const lowPart = parts[0];
+    const highPart = parts[1];
+    if (lowPart === undefined || highPart === undefined) return undefined;
+    const [low, high] = [stripValue(lowPart), stripValue(highPart)];
     const fits = captionWidth(low, 12) + captionWidth(high, 12) + 8 <= RAIL_END - RAIL_START;
     if (!fits) return undefined;
     return invert ? ([high, low] as const) : ([low, high] as const);

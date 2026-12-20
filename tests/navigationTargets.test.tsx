@@ -70,25 +70,36 @@ const decideIds = async () => {
   return ids;
 };
 const renderTrust = async () => renderToStaticMarkup(await (await import("../app/trust/page")).default({}));
+const firstAnswerPage = () => {
+  const [first] = answerPages;
+  if (!first) throw new Error("expected at least one answer page");
+  return first;
+};
 const renderAnswer = async () => {
   const { DecisionAnswerPageContent } = await import("../app/answers/decisionAnswerPageContent");
-  const slug = answerPages[0].slug;
+  const slug = firstAnswerPage().slug;
   return renderToStaticMarkup(await DecisionAnswerPageContent({ slug, route: `/answers/${slug}` }));
 };
 const renderResource = async (slug: string) =>
   renderToStaticMarkup(await (await import("../app/resources/[slug]/page")).default({ params: Promise.resolve({ slug }) }));
 
-const idsIn = (html: string) => new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((match) => match[1]));
+const capture = (match: RegExpMatchArray, index: number) => {
+  const value = match[index];
+  if (value === undefined) throw new Error("regex match is missing a capture group");
+  return value;
+};
+
+const idsIn = (html: string) => new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((match) => capture(match, 1)));
 
 /** Every `/resources#…`, `/operate#…` and `/trust#…` href in the markup, query string allowed. */
 const anchoredHrefsIn = (html: string) =>
-  [...html.matchAll(/href="(\/(?:resources|operate|trust)(?:\?[^"#]*)?#[^"]+)"/g)].map((match) => match[1].replace(/&amp;/g, "&"));
+  [...html.matchAll(/href="(\/(?:resources|operate|trust)(?:\?[^"#]*)?#[^"]+)"/g)].map((match) => capture(match, 1).replace(/&amp;/g, "&"));
 
 /** Every link in the markup, as its href and the words it shows. */
 const linksIn = (html: string) =>
   [...html.matchAll(/<a\b[^>]*\bhref="([^"]*)"[^>]*>([\s\S]*?)<\/a>/g)].map((match) => ({
-    href: match[1],
-    text: match[2].replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim(),
+    href: capture(match, 1),
+    text: capture(match, 2).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim(),
   }));
 
 /* /resolve folded into Decide and Guides on 2026-10-08; the anchors it owned are Guides'
@@ -120,9 +131,9 @@ describe("links into Guides, Decide and /trust land on a section the page draws"
 
     assert.ok(links.some((link) => link.from === "redirect /sources"), "the /sources redirect is among those checked");
     const missing = links.filter(({ href }) => {
-      const [path] = href.split(/[?#]/);
+      const path = href.split(/[?#]/)[0];
       const fragment = href.slice(href.indexOf("#") + 1);
-      return !renderedIds[path]?.has(fragment);
+      return path === undefined || !renderedIds[path]?.has(fragment);
     });
     assert.deepEqual(
       missing.map(({ from, href }) => `${from} → ${href}`),
@@ -159,12 +170,15 @@ describe("links into Plan and Resolve use the names the header prints", () => {
     const NotFound = (await import("../app/not-found")).default;
     const DecisionShieldOverview = (await import("../app/resources/decision-shield-overview/page")).default;
     const { SearchResults } = await import("../app/search/searchResults");
+    const firstAnswer = firstAnswerPage();
+    const [firstPillar] = resourcePillarPages;
+    if (!firstPillar) throw new Error("expected at least one resource pillar");
     const surfaces: Array<{ name: string; html: string }> = [
       { name: "/404", html: renderToStaticMarkup(<NotFound />) },
-      { name: `/answers/${answerPages[0].slug}`, html: await renderAnswer() },
+      { name: `/answers/${firstAnswer.slug}`, html: await renderAnswer() },
       { name: "/resources/decision-shield-overview", html: renderToStaticMarkup(await DecisionShieldOverview()) },
       { name: "/resources/capital-posture-template", html: await renderResource("capital-posture-template") },
-      { name: `/resources/${resourcePillarPages[0].slug}`, html: await renderResource(resourcePillarPages[0].slug) },
+      { name: `/resources/${firstPillar.slug}`, html: await renderResource(firstPillar.slug) },
       /* The empty state hand-listed "Why it changed", "Plan", "Toolkit library" and
          "Trust" until 2026-10-23 — the recovery surface is the one place a
          reader cannot afford a name the header no longer prints. */

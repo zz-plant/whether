@@ -78,7 +78,6 @@
     "setup": "mise trust && bun install",
     "assets:check": "bun run scripts/check-assets.ts",
     "assets:gate": "bun run assets:visuals && bun run assets:check",
-    "check:unchecked-access": "bun scripts/check-unchecked-indexed-access.ts",
     "check:home-load": "bun scripts/check-home-load.ts",
     "redirects:export-csv": "bun scripts/export-bulk-redirects.ts",
     "audit": "bun audit --audit-level=critical",
