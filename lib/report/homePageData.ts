@@ -96,6 +96,27 @@ const parseHomePageCacheKey = (cacheKey: string): HomePageSearchParams | undefin
   ) as HomePageSearchParams;
 };
 
+/**
+ * The production cache entry when `unstable_cache` is not supplied. Defined at module scope so
+ * vinext's inline "use cache" transform captures no functions or mutable state.
+ */
+async function loadHomePageReportDataUseCache(
+  cacheKey: string,
+  _deployVersion: string,
+): Promise<CachedHomePageReportResult> {
+  "use cache";
+  applyHomeReportCacheDirectives();
+  const reportResult = await loadReportDataSafe(
+    parseHomePageCacheKey(cacheKey),
+    { route: "/" },
+    { includeHistoricalLiveComparison: false },
+  );
+  if (!reportResult.ok) {
+    throw new HomePageFallbackResultError(reportResult.fallback, reportResult.error);
+  }
+  return reportResult;
+}
+
 export const createHomePageReportDataLoader = (
   dependencies: Partial<HomePageDataDependencies> = {},
 ) => {
@@ -137,15 +158,6 @@ export const createHomePageReportDataLoader = (
     return reportResult;
   };
 
-  const loadUseCacheHomePageReportResult = async (
-    cacheKey: string,
-    deployVersion: string,
-  ): Promise<CachedHomePageReportResult> => {
-    "use cache";
-    applyHomeReportCacheDirectives();
-    return loadCanonicalReport(cacheKey, deployVersion);
-  };
-
   const loadCachedHomePageReportResult = resolvedDependencies.unstableCache
     ? resolvedDependencies.unstableCache(
         // `_deployVersion` is unused by the loader: it is an argument only so it lands in the key,
@@ -154,7 +166,7 @@ export const createHomePageReportDataLoader = (
         ["home-page-report-data"],
         { revalidate: HOMEPAGE_REPORT_REVALIDATE_SECONDS, tags: [REPORT_DATA_CACHE_TAG] },
       )
-    : loadUseCacheHomePageReportResult;
+    : loadHomePageReportDataUseCache;
 
   return async (searchParams?: HomePageSearchParams): Promise<HomePageReportResult> => {
     const cacheKey = buildHomePageCacheKey(searchParams);
