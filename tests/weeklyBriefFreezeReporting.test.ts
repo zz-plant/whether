@@ -7,10 +7,19 @@ import { PublishedBriefSchema, type PublishedBrief } from "../lib/report/publish
 const mockAny: any = mock;
 
 /* `cloudflare:workers` only resolves inside the Workers runtime, so this file
-   supplies the one export it imports. Installed here rather than relied on from
-   another suite, for the reason decisionHeroSignalBreakdown records: a
-   process-wide module mock makes a file pass by ordering luck otherwise. */
+   supplies the exports the Worker entrypoints import. Both DurableObject and
+   WorkflowEntrypoint are included because `mock.module` is process-wide: a
+   suite that runs after this one and imports `worker/ingestCoordinator` must
+   still find `DurableObject`, whichever order the shard happens to use. */
 mockAny.module("cloudflare:workers", () => ({
+  DurableObject: class {
+    protected ctx: unknown;
+    protected env: unknown;
+    constructor(ctx: unknown, env: unknown) {
+      this.ctx = ctx;
+      this.env = env;
+    }
+  },
   WorkflowEntrypoint: class {
     protected env: unknown;
     constructor(_ctx: unknown, env: unknown) {

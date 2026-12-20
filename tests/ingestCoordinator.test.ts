@@ -3,7 +3,9 @@ import { Database } from "bun:sqlite";
 import { readSetting } from "../lib/runtime/settings";
 import { afterEach, describe, it, mock } from "bun:test";
 
-/* `cloudflare:workers` only resolves inside the Workers runtime. */
+/* `cloudflare:workers` only resolves inside the Workers runtime. Both exports are supplied
+   because `mock.module` is process-wide and another suite may have installed only the
+   WorkflowEntrypoint half first, whichever order the shard runs these files in. */
 const mockAny: any = mock;
 mockAny.module("cloudflare:workers", () => ({
   DurableObject: class {
