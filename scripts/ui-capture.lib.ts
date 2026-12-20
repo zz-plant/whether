@@ -15,7 +15,7 @@ import {
 /*
  * The capture mechanism. What it captures in this app — the targets, which routes stream,
  * which localStorage keys pick a theme or a returning visitor, the health route, the
- * gallery's title — is scripts/ui-capture.config.mjs.
+ * gallery's title — is scripts/ui-capture.config.ts.
  */
 export const DEFAULT_UI_CAPTURE_BASE_URL =
   process.env.UI_CAPTURE_BASE_URL ?? "http://127.0.0.1:3000";

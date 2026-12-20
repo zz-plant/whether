@@ -14,7 +14,7 @@ In short: Bun 1.3.14+ and Node.js 22.18+ (`mise install` sets up both), then `bu
 
 Two things to know before your first push:
 
-- Run tests through `bun run test`, not bare `bun test`: the runner in `scripts/run-tests.mjs` pins
+- Run tests through `bun run test`, not bare `bun test`: the runner in `scripts/run-tests.ts` pins
   `NODE_ENV` and strips credentials from the environment, so a result does not depend on your shell.
 - `git push` runs the checks through `.husky/pre-push` and fails if one fails. It is the only gate before
   a merge: the GitHub workflows run only when started by hand. Cloudflare runs its own checks before

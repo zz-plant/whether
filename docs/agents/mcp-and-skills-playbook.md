@@ -139,7 +139,7 @@ Helper commands:
 - `bun run agent:index` to refresh the repo cache under `artifacts/agent/`
 
 The task profiles these route to (docs, first files and checks per profile) live in
-`scripts/agent-workflow.config.mjs`; the routing engine in `scripts/agent-workflow-lib.mjs` names
+`scripts/agent-workflow.config.ts`; the routing engine in `scripts/agent-workflow-lib.ts` names
 nothing about this repo. `--skill <name>` anchors `.claude/skills/<name>/SKILL.md`, the canonical
 skills directory, and the index lists the skills found there.
 

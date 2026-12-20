@@ -232,7 +232,7 @@ Removal checklist, from the dependency sweep:
   - Remove the `utilityLinks` entry, which also removes it from the footer, header, palette and
     route label.
   - Remove the sitemap entry.
-  - Remove the `ui-capture.config.mjs` target.
+  - Remove the `ui-capture.config.ts` target.
 - **llms-full corpus:** keep the definitions for agents, built from the term registry. Drop the
   `/glossary` URL.
 - **Tests:**

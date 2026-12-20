@@ -354,7 +354,7 @@ deploy gate: `WHETHER_DEPLOY_GATE=1 bun scripts/run-checks.mjs lint typecheck te
 included, runs lint, typecheck, the suite, and the asset check, and then the landmark audit,
 before anything is built or deployed. (Since 2026-10-06 the command is
 `bun scripts/run-checks.mjs --preset deploy`: the same two stages and the same signal, declared
-once in `scripts/check-tasks.mjs` beside the pre-push hook's preset. The lists had been written out
+once in `scripts/check-tasks.ts` beside the pre-push hook's preset. The lists had been written out
 in four places and a test compared two of them.) The audit runs second and alone because it spawns a dev
 server and compiles every route against it; on a small box a server competing with lint, tsc,
 and the suite for cores turns a slow route into one that "never answered". **A failing test does
@@ -365,7 +365,7 @@ container in three ways, and the deploy-gate rules this repo already had never r
 suite ran with workstation defaults (8 workers, 60s ceiling) on a box where this repo documents
 those defaults as flaky; `tests/tools/` ran, which shells out to `python3` the build image does not
 guarantee; and `audit` (network) and `hotspot-preflight` (git history) ran where neither has what it
-needs. `WHETHER_DEPLOY_GATE=1` is what switches `scripts/run-tests.mjs` to a 120s
+needs. `WHETHER_DEPLOY_GATE=1` is what switches `scripts/run-tests.ts` to a 120s
 ceiling and no `tests/tools/`, and what gives the landmark audit's readiness and per-route bounds
 room for a cold start (180s / 60s instead of 90s / 30s). (It also used to drop to "2 workers";
 see the toolchain note above for why that never did anything.) The runner also pins `NODE_ENV=test` for the
@@ -418,7 +418,7 @@ readiness bound remain: they are bounds, not targets, and a cold container still
 audit built the worker bundle to serve, then `deploy:cloudflare` rebuilt it from scratch.
 `deploy:cloudflare` now runs with `--skip-build-if-current`, which reuses the audit's bundle
 when it is current for the tree and builds otherwise. The freshness check moved out of the
-audit into `scripts/worker-bundle.mjs`, so both decide the same way; the reuse is production-lane
+audit into `scripts/worker-bundle.ts`, so both decide the same way; the reuse is production-lane
 only, because a named environment builds a different configuration. The audit's own bounds and
 the gate's order are untouched — the gate still runs before anything is built or deployed.
 
@@ -446,7 +446,7 @@ the mechanism: something wrote over `public/` after the clone. Two files from on
 disagree in a checkout, so a split like that is never a test problem, and the repo's answers for a
 flaky suite — run it again, run it alone, replay the seed — cannot find it.
 
-`worktreeDrift()` (`scripts/exec.mjs`) reports the drifted paths, and under `WHETHER_DEPLOY_GATE=1`
+`worktreeDrift()` (`scripts/exec.ts`) reports the drifted paths, and under `WHETHER_DEPLOY_GATE=1`
 `run-checks.mjs` prints `HEAD <sha>` and **refuses before running any task** when a tracked file on
 disk differs from it. It is a refusal, not a note, for `check:dead-exports`'s reason and one worse
 than it: the results would be about something other than the commit, *and* the assets that deploy
@@ -459,7 +459,7 @@ Believing that sentence cost a day and three wrong public hypotheses.)
 Clearing the project's build cache in the Cloudflare dashboard was the remedy until 2026-10-14, by
 hand, every time the cache went stale. That paragraph said no push from here could fix a stale cache,
 which was wrong: the gate runs inside the container, and git there holds the commit. Under
-`WORKERS_CI=1` the gate now runs `restoreTrackedFromHead` (`scripts/exec.mjs`, a `git reset --hard
+`WORKERS_CI=1` the gate now runs `restoreTrackedFromHead` (`scripts/exec.ts`, a `git reset --hard
 HEAD`), names every file it reset, and refuses only if drift survives the reset. Deleting the two
 assertions would still have been wrong: they are what showed that stale static assets were about to
 deploy. The reset is limited to the build container because on a laptop the same drift is
@@ -493,7 +493,7 @@ Vite's chunk tables and Wrangler's 600-row module table. The deploy's own result
 and a working build read as a failed one. Now `run-checks` reduces a passing task to its last four
 lines (`CHECK_VERBOSE=1` restores the rest); a failing task keeps its output, with any line repeated
 more than three times printed once with its count; the gate runs `bun test --only-failures`;
-`cloudflare-run.mjs` sets Vite to `warn` when `WORKERS_CI=1` and printed Wrangler's module table as a
+`cloudflare-run.ts` sets Vite to `warn` when `WORKERS_CI=1` and printed Wrangler's module table as a
 count (`cf` prints none, so the filter went with Wrangler on 2026-11-03). A passing build is now ~45 lines and its deploy ~200. `tests/buildLogNoise.test.ts` holds it.
 
 That block also names **the `bun` it ran on**, and says so when that is older than `engines.bun`.

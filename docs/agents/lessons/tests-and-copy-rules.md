@@ -205,7 +205,7 @@ a failing test or a dead export, and the suite was green through all of them.
   editing at push time, so the gate failed on work the push did not contain — the same failure the
   hook's own caveat warns about, now removed for the check that can be scoped precisely.
   `.husky/pre-push` reads git's stdin plan (`<local ref> <local sha> <remote ref> <remote sha>` per
-  ref) through `scripts/pre-push-range.mjs` and exports the pair as `REVIEW_HOTSPOT_BASE`/`HEAD`.
+  ref) through `scripts/pre-push-range.ts` and exports the pair as `REVIEW_HOTSPOT_BASE`/`HEAD`.
   A new branch, a deletion, and a manual run print nothing and keep the default base; a remote sha
   the local repo has never fetched fails verification and falls back the same way, so every way
   the scoping can fail costs a wider scan rather than a skipped one.
@@ -227,7 +227,7 @@ a failing test or a dead export, and the suite was green through all of them.
   commits it sends" is the wrong question for a merge: merging `main` into `feat/viral-loops` sent
   every commit since the branch left, so `git diff <remote tip> <head>` read 530 files of `main`'s
   work as the branch's, and the push failed on code the branch never touched. It went out with
-  `SKIP_PREPUSH=1`, on the one gate this repo still enforces. `scripts/pre-push-range.mjs` now moves
+  `SKIP_PREPUSH=1`, on the one gate this repo still enforces. `scripts/pre-push-range.ts` now moves
   the base to the merge-base with `main` whenever the remote tip does not already hold it (a merge,
   a rebase, a sha never fetched); a plain push and any push to `main` keep the remote tip. The range
   script owns this rather than the preflight, so `--base` still means exactly what it says. A merge

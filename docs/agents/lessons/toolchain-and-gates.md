@@ -93,7 +93,7 @@ Moved out of the mechanics doc so it is read when a task touches lint, the suite
   **Both census scripts are mechanism only (2026-10-06).** Everything that names this repo — the
   scanned roots, the framework's convention names, the data directories, both baselines and the
   test-file floor — is in `scripts/census.config.ts`. The dead-export scan walks the tree through
-  `scripts/walk-files.mjs`, which is also what `scripts/run-tests.mjs` uses for its discovery
+  `scripts/walk-files.ts`, which is also what `scripts/run-tests.ts` uses for its discovery
   guards; the two census walks had already drifted once (the guarded `statSync` below existed in
   the dead-export scan and not in this one).
 
@@ -172,7 +172,7 @@ Moved out of the mechanics doc so it is read when a task touches lint, the suite
   into a published artifact. A PR must not raise the number above zero. Three consecutive runs in each mode
   gave identical results, but one earlier run in the same session reported findings later runs
   did not and could not be reproduced. Promote it into the gate after a week of identical runs.
-- **The gate shuffles test order.** `scripts/run-tests.mjs` passes `--randomize` under
+- **The gate shuffles test order.** `scripts/run-tests.ts` passes `--randomize` under
   `WHETHER_DEPLOY_GATE=1`; bun prints `--seed=<n>` at the end of every run, and
   `BUN_TEST_SEED=<n> bun run test` replays the container's order locally (with shards, each
   shard's seed is base + its index). The runner also strips
@@ -192,7 +192,7 @@ Moved out of the mechanics doc so it is read when a task touches lint, the suite
   wrangler can deploy. `resolveAnalyticsReadConfig` reads both — it accepts `CLOUDFLARE_API_TOKEN`
   as well as `CLOUDFLARE_ANALYTICS_READ_TOKEN`, because they name the same permission — so a test
   asserting the reader is *unconfigured*, which is the state of every developer machine, was true
-  here and false there. `scripts/run-tests.mjs` now strips all four (both tokens, the account id,
+  here and false there. `scripts/run-tests.ts` now strips all four (both tokens, the account id,
   and `WHETHER_TELEMETRY_DATASET`), and `tests/runHistory.test.ts` clears them itself rather than
   relying on that. This cost five red builds, and it was slow to find for one reason worth
   remembering: **the only environment that disagreed was the one whose log could not be read.**
@@ -290,7 +290,7 @@ Moved out of the mechanics doc so it is read when a task touches lint, the suite
   `fallback` are skipped there. Against 6404891a, the commit before #1518 fixed those pages, the old
   audit passed all 35 routes and the new one fails exactly the five.
 
-- **The test runner's guards (moved here from its header, 2026-10-07).** `scripts/run-tests.mjs`
+- **The test runner's guards (moved here from its header, 2026-10-07).** `scripts/run-tests.ts`
   only ever looks under `./tests`, so a test file written anywhere else is silently never run, and
   reads as coverage in review because it is a real suite that passes when invoked directly.
   `lib/report/forecastModel.test.ts` sat outside for long enough to accumulate 14 cases against a
@@ -340,17 +340,17 @@ Each of these was findable only by reading the file that reads it. Leave them un
 
 | Flag | Read by | Effect |
 | --- | --- | --- |
-| `CHECK_SERIAL=1` | `scripts/check-tasks.mjs` | Same as `--serial`: a `bun run check` stage runs fail-fast, one task at a time. |
+| `CHECK_SERIAL=1` | `scripts/check-tasks.ts` | Same as `--serial`: a `bun run check` stage runs fail-fast, one task at a time. |
 | `CHECK_NO_REUSE=1` | `scripts/run-checks.mjs` | The pre-push hook runs every task, including one that passed on this exact tree within the hour. |
-| `BUN_TEST_ONLY_FAILURES=1` | `scripts/run-tests.mjs` | Prints failing tests only, as the deploy gate always does. |
-| `WHETHER_TEST_LOGS=1` | `scripts/run-tests.mjs` | Keeps the app's console output on a full-suite run, which hides it by default. A run that names files or tests always keeps it. |
-| `BUN_TEST_TIMEOUT_MS=<ms>` | `scripts/run-tests.mjs` | Per-test ceiling; defaults to 60000, or 120000 in the deploy gate. |
+| `BUN_TEST_ONLY_FAILURES=1` | `scripts/run-tests.ts` | Prints failing tests only, as the deploy gate always does. |
+| `WHETHER_TEST_LOGS=1` | `scripts/run-tests.ts` | Keeps the app's console output on a full-suite run, which hides it by default. A run that names files or tests always keeps it. |
+| `BUN_TEST_TIMEOUT_MS=<ms>` | `scripts/run-tests.ts` | Per-test ceiling; defaults to 60000, or 120000 in the deploy gate. |
 | `RATCHET_REPORT=1` | `tests/uiPrimitiveRatchet.test.ts`, `tests/themeRawPaletteRatchet.test.ts` | Prints the current counts, so a migration that lowers one knows the baseline to write. |
 | `WHETHER_VOCABULARY_REPORT=1` | `tests/readerVocabulary.test.tsx` | Prints each ratcheted word's count per surface. |
 | `LANDMARKS_BASE_URL=<url>` | `scripts/check-main-content-landmarks.mjs` | Audits that server instead of `http://127.0.0.1:3000`; `--base-url` overrides it. |
-| `UI_CAPTURE_BASE_URL=<url>` | `scripts/ui-capture.lib.mjs` | Default server for `ui:shots`, `ui:iterate`, `ui:frames` and `ci:screenshot-smoke`; `--base-url` overrides it. |
+| `UI_CAPTURE_BASE_URL=<url>` | `scripts/ui-capture.lib.ts` | Default server for `ui:shots`, `ui:iterate`, `ui:frames` and `ci:screenshot-smoke`; `--base-url` overrides it. |
 | `UI_CAPTURE_OUT_DIR=<dir>` | `scripts/ci-screenshot-smoke.mjs` | Where the smoke check writes its PNGs (default `artifacts/ui`). The other capture scripts take `--out-dir`. |
-| `WHETHER_CHROMIUM_PATH=<path>` | `scripts/ui-capture.lib.mjs` | A Chromium to launch when Playwright's pinned build is missing; tried only after the default launch fails. |
+| `WHETHER_CHROMIUM_PATH=<path>` | `scripts/ui-capture.lib.ts` | A Chromium to launch when Playwright's pinned build is missing; tried only after the default launch fails. |
 | `WHETHER_SMOKE_STRICT_HTML=1` | `scripts/prod-synthetic-smoke.mjs` | `smoke:prod` fails a page answering 403 instead of skipping its HTML checks. |
 
 ## Shared checkout guard (2026-11-12)
