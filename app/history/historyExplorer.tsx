@@ -103,7 +103,7 @@ export function HistoryExplorer({
           place — it only offers the large targets the 6px-per-month track
           cannot, and the link out to that month's brief. */}
       <div className="space-y-3 pt-2" aria-busy={isPending}>
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="type-eyebrow">Jump to specific month</p>
           {selectedMonth > 0 ? (
             <button
@@ -111,10 +111,15 @@ export function HistoryExplorer({
               onClick={clearSelection}
               className="inline-flex min-h-[44px] items-center text-fluid-nano text-sky-200 hover:text-sky-100 underline decoration-sky-600"
             >
-              Clear month
+              Back to latest month
             </button>
           ) : null}
         </div>
+        {hasSelection ? (
+          <p className="text-fluid-sm text-slate-300" data-viewing-month>
+            Viewing <span className="font-semibold text-slate-100">{formatMonthLongYearUtc(selectedYear, selectedMonth)}</span>
+          </p>
+        ) : null}
         <div className="flex flex-wrap items-center gap-2">
           <select
             value={selectedYear}

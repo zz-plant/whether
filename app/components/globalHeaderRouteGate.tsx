@@ -14,6 +14,7 @@ import { GlobalHeaderActionsClient } from "./globalHeaderActionsClient";
 import { GlobalHeaderNavClient } from "./globalHeaderNavClient";
 import { GlobalHeaderScrollWrapper } from "./globalHeaderScrollWrapper";
 import { openShareRail } from "./globalShareRail";
+import { PhoneCallCopyButton } from "./phoneCallCopyButton";
 import { RunwayServerSync } from "./RunwayServerSync";
 import {
   MASTHEAD_DATE_IN_WORDS,
@@ -247,6 +248,7 @@ export function GlobalHeaderRouteGate() {
                   {facts.jump.label}
                 </a>
               ) : null}
+              <PhoneCallCopyButton call={facts.call} />
             </div>
           ) : null}
         </div>

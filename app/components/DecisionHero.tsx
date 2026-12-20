@@ -342,7 +342,7 @@ export function DecisionHero({
         </span>
 
         {since || direction || earlier ? (
-          <span className="text-fluid-sm font-medium leading-snug text-[var(--app-text-secondary)]">
+          <span data-hero-delta className="text-fluid-sm font-semibold leading-snug text-[var(--app-text)]">
             {since && !earlier ? (
               <span data-conditions-since>
                 <DatedText text={since} dates={dates} />

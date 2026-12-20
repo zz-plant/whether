@@ -240,7 +240,11 @@ export function ShareRail({ onClose }: { onClose: () => void }) {
               />
             </div>
             <p className="type-eyebrow">Copy as</p>
-            <output aria-live="polite" className="sr-only">
+            <output
+              aria-live="polite"
+              data-share-copy-status
+              className="block min-h-5 text-xs text-slate-300"
+            >
               {copyStatusMessage}
             </output>
             {artifact ? (

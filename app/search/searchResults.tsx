@@ -134,6 +134,13 @@ export const SearchResults = ({
     const matched = settledQuery ? searchIndex(settledQuery) : [];
     return activeJob ? matched.filter((entry) => entry.job === activeJob) : matched;
   }, [settledQuery, activeJob]);
+  const filterHref = (job?: SearchEntityJob) => {
+    const params = new URLSearchParams();
+    if (trimmed) params.set("q", trimmed);
+    if (job) params.set("job", job);
+    const queryString = params.toString();
+    return queryString ? `/search?${queryString}` : "/search";
+  };
 
   return (
     <>
@@ -194,6 +201,36 @@ export const SearchResults = ({
             </section>
           ) : null}
 
+          <div className="space-y-2" data-search-filters>
+            <output aria-live="polite" className="block text-fluid-sm text-slate-400 tabular-nums">
+              {results.length} {results.length === 1 ? "result" : "results"}
+              {activeJob ? ` for ${searchJobLabels[activeJob]}` : ""}
+            </output>
+            <nav aria-label="Filter results by decision job" className="flex flex-wrap gap-2">
+              <Link
+                href={filterHref()}
+                aria-current={!activeJob ? "page" : undefined}
+                className={`weather-focus-ring inline-flex min-h-10 items-center rounded-lg px-3 text-fluid-sm font-semibold ${
+                  !activeJob ? "bg-[var(--app-text)] text-[var(--bg-body)]" : "border border-[color:var(--border-default)] text-slate-200 hover:border-sky-400/70"
+                }`}
+              >
+                All
+              </Link>
+              {SEARCH_JOB_ORDER.map((jobKey) => (
+                <Link
+                  key={jobKey}
+                  href={filterHref(jobKey)}
+                  aria-current={activeJob === jobKey ? "page" : undefined}
+                  className={`weather-focus-ring inline-flex min-h-10 items-center rounded-lg px-3 text-fluid-sm font-semibold ${
+                    activeJob === jobKey ? "bg-[var(--app-text)] text-[var(--bg-body)]" : "border border-[color:var(--border-default)] text-slate-200 hover:border-sky-400/70"
+                  }`}
+                >
+                  {searchJobLabels[jobKey]}
+                </Link>
+              ))}
+            </nav>
+          </div>
+
           {SEARCH_JOB_ORDER.filter((jobKey) => grouped[jobKey].length > 0).map((jobKey) => (
             <section key={jobKey} aria-labelledby={`search-job-${jobKey}`} className="space-y-3">
               <h2 id={`search-job-${jobKey}`} className="type-eyebrow">{searchJobLabels[jobKey]}</h2>
@@ -204,6 +241,9 @@ export const SearchResults = ({
                       href={entity.href}
                       className="weather-surface block space-y-1 px-4 py-4 text-sm text-slate-100 hover:border-sky-500/50"
                     >
+                      <span className="block text-fluid-nano font-medium uppercase tracking-[0.08em] text-slate-400">
+                        {entity.intentLabel}
+                      </span>
                       <span className="block font-semibold">{entity.title}</span>
                       <span className="block text-fluid-sm text-slate-400">{entity.summary}</span>
                     </Link>

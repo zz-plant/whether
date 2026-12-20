@@ -121,8 +121,9 @@ export function ShareBriefButton({
         error: showLabel ? <span className="text-amber-300">Copy failed</span> : <span className="sr-only">Copy failed</span>,
       }}
       buttonProps={{
-        title: offersShare ? "Share brief — opens your device's share sheet" : `${label} — copies the brief for Slack`,
+        title: offersShare ? "Share brief — opens your device's share sheet" : `${label} — copies the brief for Slack (C)`,
         "aria-label": actionLabel,
+        "aria-keyshortcuts": "c",
         // The `C` shortcut and the command palette target this id. It moved here
         // when the separate Slack copy button was retired; this button produces
         // the same Slack block.

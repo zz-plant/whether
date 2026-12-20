@@ -4,6 +4,7 @@
  * ALWAYS read `app/components/home/AGENTS.md` and run `bun run agent:brief -- app/page.tsx` before editing.
  */
 import { Suspense } from "react";
+import Link from "next/link";
 import type { Metadata } from "next";
 import { RouteLoadingShell } from "./components/routeLoadingShell";
 import { buildHomeMetadata, type HomePageSearchParams } from "../lib/report/homeMetadata";
@@ -664,7 +665,10 @@ async function PageContent({
               })
             : resolveDataStatusGuidance({
                 degradedSourceCount: homepage.reportShell.degradedSourceRows?.length ?? 1,
-              })}
+              })}{" "}
+          <Link href="/trust#source-board" className="weather-hit font-semibold underline decoration-slate-600 underline-offset-4">
+            Check sources
+          </Link>
         </p>
       ) : null}
       <div className="mx-auto weather-brief-measure space-y-4 sm:space-y-8">
