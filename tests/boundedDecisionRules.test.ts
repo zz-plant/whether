@@ -21,8 +21,10 @@ describe("bounded decision rule formatting", () => {
       scores: { tightness: 0.9, riskAppetite: 56 },
     });
 
-    assert.match(rules[0].scope, /current funding pressure 0\.9 and risk appetite 56\.?0?/i);
-    assert.match(rules[0].pauseTrigger, /funding pressure rises above 6\.4/i);
+    const [rule] = rules;
+    assert.ok(rule);
+    assert.match(rule.scope, /current funding pressure 0\.9 and risk appetite 56\.?0?/i);
+    assert.match(rule.pauseTrigger, /funding pressure rises above 6\.4/i);
   });
 
   it("keeps decimal thresholds intact when compacting reversal copy", () => {

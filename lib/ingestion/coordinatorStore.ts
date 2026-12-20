@@ -1,8 +1,7 @@
 /**
  * Worker-side `IngestionStore` that delegates to the `IngestCoordinator` Durable Object over
- * its stub. Selected by `getDefaultIngestionStore()` only when the deployment opts in
- * (`WHETHER_INGEST_COORDINATOR=1`) and the binding is present, so the KV store stays the
- * default everywhere the trial has not been switched on.
+ * its stub. Prefers direct Durable Object RPC methods when present on the stub and falls back
+ * to HTTP `fetch()` for legacy or mock stubs.
  */
 import {
   COORDINATOR_OBJECT_NAME,
@@ -17,6 +16,7 @@ import {
   type SnapshotsResponse,
 } from "./coordinatorProtocol";
 import type { IngestionStore } from "./store";
+import { getRequestBinding } from "../runtime/requestContext";
 import { readSetting } from "../runtime/settings";
 import type { MaterializedSignalReadModel, SignalEntitySnapshot } from "./types";
 
@@ -28,7 +28,7 @@ const readFlag = (): boolean => readSetting(INGEST_COORDINATOR_FLAG, { trim: fal
 /** The namespace, when this deployment has opted in and the binding is installed; otherwise null. */
 export const resolveIngestCoordinatorNamespace = (): CoordinatorNamespace | null => {
   if (!readFlag()) return null;
-  const binding: unknown = Reflect.get(globalThis, INGEST_COORDINATOR_BINDING);
+  const binding: unknown = getRequestBinding(INGEST_COORDINATOR_BINDING);
   return isCoordinatorNamespace(binding) ? binding : null;
 };
 
@@ -67,8 +67,8 @@ export class IngestCoordinatorStore implements IngestionStore {
     return typeof this.stub === "function" ? this.stub() : this.stub;
   }
 
-  private async send(path: string, init?: RequestInit): Promise<Response> {
-    const response = await this.resolveStub().fetch(new Request(`${COORDINATOR_ORIGIN}${path}`, init));
+  private async send(stub: CoordinatorStub, path: string, init?: RequestInit): Promise<Response> {
+    const response = await stub.fetch(new Request(`${COORDINATOR_ORIGIN}${path}`, init));
     if (!response.ok) {
       throw new Error(`ingest coordinator ${init?.method ?? "GET"} ${path} failed (HTTP ${response.status})`);
     }
@@ -76,8 +76,8 @@ export class IngestCoordinatorStore implements IngestionStore {
   }
 
   /** Every body is parsed by a narrowing function rather than asserted; a malformed reply is an error, not a lie. */
-  private async read<T>(path: string, parse: (body: unknown) => T, init?: RequestInit): Promise<T> {
-    const response = await this.send(path, init);
+  private async read<T>(stub: CoordinatorStub, path: string, parse: (body: unknown) => T, init?: RequestInit): Promise<T> {
+    const response = await this.send(stub, path, init);
     return parse(await response.json());
   }
 
@@ -87,23 +87,41 @@ export class IngestCoordinatorStore implements IngestionStore {
 
   async appendSnapshots(snapshots: SignalEntitySnapshot[]) {
     if (snapshots.length === 0) return;
-    await this.send(COORDINATOR_ROUTES.snapshots, this.json({ snapshots }, "POST"));
+    const stub = this.resolveStub();
+    if (typeof stub.appendSnapshots === "function") {
+      await stub.appendSnapshots(snapshots);
+      return;
+    }
+    await this.send(stub, COORDINATOR_ROUTES.snapshots, this.json({ snapshots }, "POST"));
   }
 
   async readSnapshots(options?: { cursor?: string | null; limit?: number }) {
+    const stub = this.resolveStub();
+    if (typeof stub.readSnapshots === "function") {
+      return stub.readSnapshots(options);
+    }
     const query = new URLSearchParams();
     if (options?.cursor) query.set("cursor", options.cursor);
     if (options?.limit !== undefined) query.set("limit", String(options.limit));
     const suffix = query.size > 0 ? `?${query.toString()}` : "";
-    return this.read(`${COORDINATOR_ROUTES.snapshots}${suffix}`, parseSnapshotsResponse);
+    return this.read(stub, `${COORDINATOR_ROUTES.snapshots}${suffix}`, parseSnapshotsResponse);
   }
 
   async readLatestMaterialized() {
-    return this.read(COORDINATOR_ROUTES.materialized, parseMaterializedResponse);
+    const stub = this.resolveStub();
+    if (typeof stub.readLatestMaterialized === "function") {
+      return stub.readLatestMaterialized();
+    }
+    return this.read(stub, COORDINATOR_ROUTES.materialized, parseMaterializedResponse);
   }
 
   async writeLatestMaterialized(model: MaterializedSignalReadModel) {
-    await this.send(COORDINATOR_ROUTES.materialized, this.json({ model }, "PUT"));
+    const stub = this.resolveStub();
+    if (typeof stub.writeLatestMaterialized === "function") {
+      await stub.writeLatestMaterialized(model);
+      return;
+    }
+    await this.send(stub, COORDINATOR_ROUTES.materialized, this.json({ model }, "PUT"));
   }
 
   backendStatus() {
@@ -111,7 +129,11 @@ export class IngestCoordinatorStore implements IngestionStore {
   }
 
   async acquireRefreshLock(ttlSeconds: number) {
+    const stub = this.resolveStub();
+    if (typeof stub.acquireRefreshLock === "function") {
+      return stub.acquireRefreshLock(ttlSeconds);
+    }
     const body: RefreshLockRequest = { ttlSeconds };
-    return this.read(COORDINATOR_ROUTES.refreshLock, parseRefreshLockResponse, this.json(body, "POST"));
+    return this.read(stub, COORDINATOR_ROUTES.refreshLock, parseRefreshLockResponse, this.json(body, "POST"));
   }
 }

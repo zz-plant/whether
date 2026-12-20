@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { walkFiles } from "../scripts/walk-files.mjs";
+import { walkFiles } from "../scripts/walk-files.ts";
 
 /*
  * No page asks the browser to prefetch another page.

@@ -27,11 +27,17 @@ describe("confidence calibration", () => {
 
   it("covers the distance range in ascending, touching bands", () => {
     assert.ok(buckets.length >= 3);
-    assert.equal(buckets[0].from, 0);
+    const [firstBucket] = buckets;
+    assert.ok(firstBucket);
+    assert.equal(firstBucket.from, 0);
     assert.equal(buckets.at(-1)?.to, null, "the top band is open");
 
     for (let index = 0; index + 1 < buckets.length; index += 1) {
-      assert.equal(buckets[index].to, buckets[index + 1].from, "no gap between bands");
+      const current = buckets[index];
+      const next = buckets[index + 1];
+      assert.ok(current);
+      assert.ok(next);
+      assert.equal(current.to, next.from, "no gap between bands");
     }
   });
 
@@ -80,7 +86,11 @@ describe("confidence calibration", () => {
    */
   it("shows distance failing to order the outcome", () => {
     const rates = populated.map((bucket) => bucket.held / bucket.months);
-    const monotone = rates.every((rate, index) => index === 0 || rate >= rates[index - 1]);
+    const monotone = rates.every((rate, index) => {
+      if (index === 0) return true;
+      const previous = rates[index - 1];
+      return previous !== undefined && rate >= previous;
+    });
     assert.ok(!monotone, "hold rate now rises with distance; the /trust copy needs revisiting");
   });
 });

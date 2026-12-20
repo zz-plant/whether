@@ -5,12 +5,14 @@
  * secret passes `{ trim: false }` because it is used byte for byte.
  * docs/agents/lessons/runtime-helpers.md.
  */
+import { getRequestBinding } from "./requestContext";
+
 export const readSetting = (name: string, { trim = true }: { trim?: boolean } = {}): string | null => {
   const usable = (value: unknown): string | null => {
     if (typeof value !== "string") return null;
     const candidate = trim ? value.trim() : value;
     return candidate === "" ? null : candidate;
   };
-  return usable(Reflect.get(globalThis, name))
+  return usable(getRequestBinding(name))
     ?? usable(typeof process !== "undefined" ? process.env?.[name] : undefined);
 };

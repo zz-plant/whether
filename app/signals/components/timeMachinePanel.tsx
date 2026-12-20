@@ -131,10 +131,10 @@ export const TimeMachinePanel = ({
   const selectedSnapshotIndex = orderedSnapshots.findIndex(
     (entry) => entry.year === year && entry.month === month
   );
-  const previousSnapshot = selectedSnapshotIndex > 0 ? orderedSnapshots[selectedSnapshotIndex - 1] : null;
+  const previousSnapshot = selectedSnapshotIndex > 0 ? orderedSnapshots[selectedSnapshotIndex - 1] ?? null : null;
   const nextSnapshot =
     selectedSnapshotIndex >= 0 && selectedSnapshotIndex < orderedSnapshots.length - 1
-      ? orderedSnapshots[selectedSnapshotIndex + 1]
+      ? orderedSnapshots[selectedSnapshotIndex + 1] ?? null
       : null;
   /* Which year the calendar is browsing, which starts at the selected year and
      follows it whenever the selection moves. Stamped with the year it was picked

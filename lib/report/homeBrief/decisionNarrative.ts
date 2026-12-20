@@ -233,7 +233,7 @@ export const buildOperatingStanceLine = ({
   return "Put more into what's already working, and grow where demand is proven.";
 };
 
-const trendMemoLines: Record<string, string> = {
+const trendMemoLines = {
   Stable: "No material signal shift this week.",
   Improving: "Conditions loosened this week.",
   Deteriorating: "Conditions tightened this week.",
@@ -252,7 +252,9 @@ export const describeWeeklyMemoLead = (trendLabel: string, weeklyTone: WeeklyTon
   if (weeklyTone === "tightening") return trendMemoLines.Deteriorating;
   if (weeklyTone === "easing") return trendMemoLines.Improving;
   if (trendLabel === "Improving") return "The readings improved this week, but a pause still applies, so the guidance holds.";
-  return trendMemoLines[trendLabel] ?? trendMemoLines.Stable;
+  if (trendLabel === "Deteriorating") return trendMemoLines.Deteriorating;
+  if (trendLabel === "Mixed") return trendMemoLines.Mixed;
+  return trendMemoLines.Stable;
 };
 
 /**

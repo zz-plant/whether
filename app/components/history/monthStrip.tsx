@@ -65,10 +65,17 @@ export const describeCurrentRun = (entries: readonly MonthStripEntry[]) => {
   if (entries.length === 0) return null;
   const sorted = [...entries].sort((a, b) => a.recordDate.localeCompare(b.recordDate));
   const latest = sorted[sorted.length - 1];
+  if (latest === undefined) return null;
   let held = 0;
-  for (let i = sorted.length - 1; i >= 0 && sorted[i].regime === latest.regime; i -= 1) held += 1;
+  for (let i = sorted.length - 1; i >= 0; i -= 1) {
+    const entry = sorted[i];
+    if (entry === undefined || entry.regime !== latest.regime) break;
+    held += 1;
+  }
+  const sinceEntry = sorted[sorted.length - held];
+  if (sinceEntry === undefined) return null;
   const label = isRegimeKey(latest.regime) ? REGIME_LABELS[latest.regime] : latest.regime;
-  return { label, held, since: sorted[sorted.length - held].recordDate, latest: latest.recordDate };
+  return { label, held, since: sinceEntry.recordDate, latest: latest.recordDate };
 };
 
 /* A run's glyph needs room for 16px and some air: 8% of the band is 28px in a
@@ -91,6 +98,8 @@ export function MonthStrip({ entries, markers, markersLegend, band = true, class
   const sorted = [...entries].sort((a, b) => a.recordDate.localeCompare(b.recordDate));
   const run = describeCurrentRun(sorted);
   if (!run) return null;
+  const first = sorted[0];
+  if (first === undefined) return null;
   /* The one count every page prints (`countRecord`), so this strip, the track
      record and /calibration cannot disagree about how often conditions changed. */
   const changes = countRecord(sorted)?.changes ?? 0;
@@ -114,7 +123,9 @@ export function MonthStrip({ entries, markers, markersLegend, band = true, class
   const slotFor = (recordDate: string): number => {
     let slot = sorted.findIndex((entry) => entry.recordDate.localeCompare(recordDate) >= 0);
     if (slot === -1) slot = sorted.length - 1;
-    if (sorted[slot].recordDate.localeCompare(recordDate) > 0 && slot > 0) slot -= 1;
+    const slotEntry = sorted[slot];
+    if (slotEntry === undefined) return 0;
+    if (slotEntry.recordDate.localeCompare(recordDate) > 0 && slot > 0) slot -= 1;
     return slot;
   };
   const placedMarkers = (markers ?? []).map((marker, index, all) => {
@@ -129,7 +140,7 @@ export function MonthStrip({ entries, markers, markersLegend, band = true, class
   return (
     <figure className={`space-y-2 ${markers?.length ? "mt-7 " : ""}${className}`.trim()} data-month-strip>
       <p className="sr-only">
-        Conditions by month, {monthLabel(sorted[0].recordDate)} to {monthLabel(run.latest)}: they changed {changes}{" "}
+        Conditions by month, {monthLabel(first.recordDate)} to {monthLabel(run.latest)}: they changed {changes}{" "}
         {changes === 1 ? "time" : "times"}, and it&rsquo;s been {run.label} for {run.held} {run.held === 1 ? "month" : "months"}.
         {placedMarkers.length > 0
           ? ` ${placedMarkers.length} ${placedMarkers.length === 1 ? "event is" : "events are"} marked against the months they were recorded in.`
@@ -150,7 +161,8 @@ export function MonthStrip({ entries, markers, markersLegend, band = true, class
         ))}
         <div className="flex h-6 w-full overflow-hidden rounded-md">
           {sorted.map((entry, index) => {
-            const changed = index > 0 && entry.regime !== sorted[index - 1].regime;
+            const previous = index > 0 ? sorted[index - 1] : undefined;
+            const changed = previous !== undefined && entry.regime !== previous.regime;
             return (
               <a
                 key={entry.recordDate}
@@ -204,7 +216,7 @@ export function MonthStrip({ entries, markers, markersLegend, band = true, class
           the intro's stamp; the sentence above the band keeps both for a screen
           reader, which has no other text for the picture. */}
       <figcaption className="text-xs text-slate-400">
-        {monthLabel(sorted[0].recordDate)} &ndash; {monthLabel(run.latest)}
+        {monthLabel(first.recordDate)} &ndash; {monthLabel(run.latest)}
         {markersLegend && placedMarkers.length > 0 ? (
           <span className="block" data-month-strip-marker-legend>
             {markersLegend}

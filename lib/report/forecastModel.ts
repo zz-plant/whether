@@ -311,7 +311,7 @@ const normalizeProbabilities = (
     const dominantLabel = labels.sort(
       (a, b) => normalized[b] - normalized[a],
     )[0];
-    normalized[dominantLabel] += diff;
+    if (dominantLabel !== undefined) normalized[dominantLabel] += diff;
   }
 
   return normalized;
@@ -513,9 +513,12 @@ const buildScenarioWeights = ({
   let crossingProbability = 0;
 
   SCENARIO_SHOCKS.forEach((tightnessShock, tightnessIndex) => {
+    const tightnessWeight = SCENARIO_WEIGHTS[tightnessIndex];
+    if (tightnessWeight === undefined) return;
     SCENARIO_SHOCKS.forEach((riskShock, riskIndex) => {
-      const scenarioWeight =
-        SCENARIO_WEIGHTS[tightnessIndex] * SCENARIO_WEIGHTS[riskIndex];
+      const riskWeight = SCENARIO_WEIGHTS[riskIndex];
+      if (riskWeight === undefined) return;
+      const scenarioWeight = tightnessWeight * riskWeight;
       const scenarioTightness = clamp(
         assessment.scores.tightness +
           projectedTightnessDrift +

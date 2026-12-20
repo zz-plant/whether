@@ -26,7 +26,9 @@ describe("decision staleness", () => {
     const result = assessDecisionStaleness(baseSnapshot, { tightness: 60, riskAppetite: 42 });
     assert.equal(result.verdict, "WATCH");
     assert.equal(result.moved.length, 1);
-    assert.equal(result.moved[0].dimension, "risk");
+    const [firstMove] = result.moved;
+    assert.ok(firstMove);
+    assert.equal(firstMove.dimension, "risk");
     assert.match(result.why, /Demand expectations/);
     assert.equal(stalenessVerdictLabel(result.verdict), "WATCH");
   });
@@ -42,7 +44,9 @@ describe("decision staleness", () => {
   it("counts tightening capital as a moved assumption when it crosses the watch line", () => {
     const result = assessDecisionStaleness(baseSnapshot, { tightness: 74, riskAppetite: 55 });
     assert.equal(result.verdict, "WATCH");
-    assert.equal(result.moved[0].dimension, "capital");
+    const [firstMove] = result.moved;
+    assert.ok(firstMove);
+    assert.equal(firstMove.dimension, "capital");
   });
 
   it("does not treat improving conditions as moved", () => {

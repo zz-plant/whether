@@ -315,7 +315,9 @@ describe("/answers/[slug]", () => {
     assert.equal((faq.author as Node)["@type"], "Person");
     const questions = faq.mainEntity as Array<{ name: string }>;
     assert.equal(questions.length, 2);
-    assert.equal(questions[1].name, "What would change this answer?");
+    const secondQuestion = questions[1];
+    assert.ok(secondQuestion);
+    assert.equal(secondQuestion.name, "What would change this answer?");
   });
 });
 

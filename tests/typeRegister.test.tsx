@@ -11,7 +11,9 @@ const typography = readFileSync("app/styles/typography.css", "utf8");
 const ruleBody = (selector: string) => {
   const match = new RegExp(`\\n${selector.replace(".", "\\.")}\\s*\\{([^}]*)\\}`).exec(typography);
   assert.ok(match, `${selector} is defined`);
-  return match[1];
+  const body = match[1];
+  assert.ok(body !== undefined, `${selector} has a body`);
+  return body;
 };
 
 describe("type register", () => {
@@ -48,8 +50,10 @@ describe("type register", () => {
     for (const file of files) {
       const source = readFileSync(file, "utf8");
       for (const tag of source.matchAll(/<(?:Link|a)\b[^>]*className="([^"]*)"/g)) {
-        if (/\buppercase\b|tracking-\[0\.(?:0[6-9]|1\d|2\d)em\]|tracking-wider|tracking-widest/.test(tag[1])) {
-          offenders.push(`${file}: ${tag[1]}`);
+        const className = tag[1];
+        if (className === undefined) continue;
+        if (/\buppercase\b|tracking-\[0\.(?:0[6-9]|1\d|2\d)em\]|tracking-wider|tracking-widest/.test(className)) {
+          offenders.push(`${file}: ${className}`);
         }
       }
     }
@@ -82,9 +86,12 @@ describe("type register", () => {
     const cssOffenders: string[] = [];
     for (const file of stylesheets) {
       for (const rule of readFileSync(`app/styles/${file}`, "utf8").matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
-        const spacing = /letter-spacing:\s*0?\.(\d+)em/.exec(rule[2]);
-        if (spacing && Number(`0.${spacing[1]}`) >= 0.06 && !/uppercase/.test(rule[2]) && !/type-badge|kbd/.test(rule[1])) {
-          cssOffenders.push(`${file}: ${rule[1].trim().split("\n").pop()}`);
+        const selector = rule[1];
+        const body = rule[2];
+        if (selector === undefined || body === undefined) continue;
+        const spacing = /letter-spacing:\s*0?\.(\d+)em/.exec(body);
+        if (spacing && Number(`0.${spacing[1]}`) >= 0.06 && !/uppercase/.test(body) && !/type-badge|kbd/.test(selector)) {
+          cssOffenders.push(`${file}: ${selector.trim().split("\n").pop()}`);
         }
       }
     }

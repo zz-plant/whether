@@ -10,7 +10,7 @@
  * - prints a ready-to-paste PR summary template
  */
 import { spawnSync } from "node:child_process";
-import { execOutput } from "./exec.mjs";
+import { execOutput } from "./exec.ts";
 
 const skipVerify = process.argv.includes("--skip-verify");
 const repoRoot = process.cwd();

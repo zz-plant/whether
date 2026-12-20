@@ -136,7 +136,11 @@ export const buildTrackRecord = (
   }
 
   const ordered = [...series].sort((a, b) => a.recordDate.localeCompare(b.recordDate));
+  const first = ordered[0];
   const latest = ordered[ordered.length - 1];
+  if (first === undefined || latest === undefined) {
+    return null;
+  }
 
   const counts = countRecord(ordered);
   let lineCrossingMonths = 0;
@@ -144,14 +148,19 @@ export const buildTrackRecord = (
   let currentHoldStartIndex = ordered.length - 1;
 
   for (let i = 1; i < ordered.length; i += 1) {
-    const before = conditionsHeld(ordered[i - 1]);
-    if (conditionsHeld(ordered[i]).some((held, index) => held !== before[index])) {
+    const previousEntry = ordered[i - 1];
+    const currentEntry = ordered[i];
+    if (previousEntry === undefined || currentEntry === undefined) continue;
+    const before = conditionsHeld(previousEntry);
+    if (conditionsHeld(currentEntry).some((held, index) => held !== before[index])) {
       lineCrossingMonths += 1;
     }
   }
 
   for (let i = ordered.length - 1; i > 0; i -= 1) {
-    if (ordered[i].regime !== ordered[i - 1].regime) {
+    const currentEntry = ordered[i];
+    const previousEntry = ordered[i - 1];
+    if (currentEntry === undefined || previousEntry === undefined || currentEntry.regime !== previousEntry.regime) {
       break;
     }
     currentHoldMonths += 1;
@@ -174,12 +183,17 @@ export const buildTrackRecord = (
     };
   });
 
+  const holdStart = ordered[currentHoldStartIndex];
+  if (holdStart === undefined) {
+    return null;
+  }
+
   return {
     monthsCovered: counts?.readings ?? ordered.length,
-    firstRecordDate: ordered[0].recordDate,
+    firstRecordDate: first.recordDate,
     latestRecordDate: latest.recordDate,
     currentHoldMonths,
-    currentHoldStartDate: ordered[currentHoldStartIndex].recordDate,
+    currentHoldStartDate: holdStart.recordDate,
     regimeChanges: counts?.changes ?? 0,
     lineCrossingMonths,
     currentRegime: latest.regime,

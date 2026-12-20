@@ -3,7 +3,7 @@ import { describe, it } from "bun:test";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { checkAgentDocs } from "../scripts/check-agent-docs.mjs";
+import { checkAgentDocs } from "../scripts/check-agent-docs.ts";
 
 const write = (root: string, file: string, content: string) => {
   fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });

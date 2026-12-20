@@ -16,6 +16,7 @@ afterEach(() => {
 describe("news-sitemap.xml", () => {
   it("lists a week inside the two-day window with the page's own title", async () => {
     const [latest] = getPublishedBriefs();
+    assert.ok(latest);
     setSystemTime(new Date(new Date(latest.publishedAt).getTime() + 60 * 60 * 1000));
     const xml = await (await GET()).text();
     assert.match(xml, new RegExp(`<loc>${siteUrl}${buildPublishedBriefPath(latest.slug)}</loc>`));
@@ -26,6 +27,7 @@ describe("news-sitemap.xml", () => {
 
   it("is a valid empty urlset once the window has passed", async () => {
     const [latest] = getPublishedBriefs();
+    assert.ok(latest);
     setSystemTime(new Date(new Date(latest.publishedAt).getTime() + 3 * 24 * 60 * 60 * 1000));
     const xml = await (await GET()).text();
     assert.ok(!xml.includes("<url>"));

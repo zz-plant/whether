@@ -35,8 +35,10 @@ const isAnalyticsEngineBinding = (value: unknown): value is AnalyticsEngineBindi
   && value !== null
   && typeof Reflect.get(value, "writeDataPoint") === "function";
 
+import { getRequestBinding } from "../runtime/requestContext";
+
 const getBinding = (): AnalyticsEngineBinding | null => {
-  const candidate: unknown = Reflect.get(globalThis, "ANALYTICS");
+  const candidate: unknown = getRequestBinding("ANALYTICS");
   return isAnalyticsEngineBinding(candidate) ? candidate : null;
 };
 

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "bun:test";
 import { readFileSync } from "node:fs";
-import { presetTasks, resolveCheckPlan } from "../scripts/check-tasks.mjs";
+import { presetTasks, resolveCheckPlan } from "../scripts/check-tasks.ts";
 import { renderToStaticMarkup } from "react-dom/server";
 
 import { ContentPageShell } from "../app/components/ui/contentPageShell";
@@ -11,7 +11,7 @@ import {
   collectUnresolvedAnchors,
   inspectInPageAnchors,
   inspectMainContentHtml,
-} from "../scripts/main-content-landmarks.mjs";
+} from "../scripts/main-content-landmarks.ts";
 
 describe("main-content landmark ownership", () => {
   it("gives ContentPageShell routes the skip-link target", () => {
@@ -91,9 +91,12 @@ describe("fetch-based main-content guard", () => {
     });
 
     assert.deepEqual(fetchCalls, ["http://whether.test/valid", "http://whether.test/missing"]);
-    assert.equal(results[0].ok, true);
-    assert.equal(results[1].ok, false);
-    assert.equal(results[1].route, "/missing");
+    const [valid, missing] = results;
+    assert.ok(valid);
+    assert.ok(missing);
+    assert.equal(valid.ok, true);
+    assert.equal(missing.ok, false);
+    assert.equal(missing.route, "/missing");
   });
 
   it("covers every page file and resolves every dynamic route family", async () => {

@@ -191,13 +191,12 @@ const weeklyOutputTemplatesSaturatedFinancing: Record<RegimeAssessment["regime"]
   EXPANSION: {
     ...weeklyOutputTemplates.EXPANSION,
     climateSummary: [
-      weeklyOutputTemplates.EXPANSION.climateSummary[0],
+      ...weeklyOutputTemplates.EXPANSION.climateSummary.slice(0, 1),
       "Conditions are late-cycle, so approvals stay fast only where demand is proven.",
     ],
     productMeaning: [
       "Scale where demand is proven before widening coverage",
-      weeklyOutputTemplates.EXPANSION.productMeaning[1],
-      weeklyOutputTemplates.EXPANSION.productMeaning[2],
+      ...weeklyOutputTemplates.EXPANSION.productMeaning.slice(1, 3),
     ],
   },
 };

@@ -62,7 +62,7 @@ export const formatDocumentMargin = (document: {
  */
 export const describeConditions = (regime: string, label = getRegimePublicLabel(regime)): string => {
   if (!isRegimeKey(regime)) return label;
-  const meaning = REGIME_WEATHER_RATIONALES[regime].split(". ")[0].replace(/\.$/, "");
+  const meaning = (REGIME_WEATHER_RATIONALES[regime].split(". ")[0] ?? "").replace(/\.$/, "");
   return `${label} (${meaning.charAt(0).toLowerCase()}${meaning.slice(1)})`;
 };
 

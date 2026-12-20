@@ -38,6 +38,7 @@ const resolvePageFile = (path: string): { file: string; params: Record<string, s
       return existsSync(file) ? { file, params } : null;
     }
     const segment = segments[index];
+    if (segment === undefined) return null;
     const exact = join(dir, segment);
     if (existsSync(exact)) {
       const found = walk(exact, index + 1, params);
@@ -46,7 +47,9 @@ const resolvePageFile = (path: string): { file: string; params: Record<string, s
     for (const entry of readdirSync(dir, { withFileTypes: true })) {
       const match = entry.isDirectory() ? /^\[([^\].]+)\]$/.exec(entry.name) : null;
       if (!match) continue;
-      const found = walk(join(dir, entry.name), index + 1, { ...params, [match[1]]: segment });
+      const paramName = match[1];
+      if (paramName === undefined) continue;
+      const found = walk(join(dir, entry.name), index + 1, { ...params, [paramName]: segment });
       if (found) return found;
     }
     return null;

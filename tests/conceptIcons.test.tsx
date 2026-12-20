@@ -140,11 +140,17 @@ describe("where a line stands", () => {
 
 /* Every concept glyph in `html`, with the text that follows it up to the next glyph. */
 const glyphsWithText = (html: string) =>
-  [...html.matchAll(/<svg([^>]*data-concept-icon="([a-z-]+)"[^>]*)>[\s\S]*?<\/svg>([\s\S]*?)(?=<svg|$)/g)].map((match) => ({
-    attributes: match[1],
-    concept: match[2],
-    following: match[3].replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim(),
-  }));
+  [...html.matchAll(/<svg([^>]*data-concept-icon="([a-z-]+)"[^>]*)>[\s\S]*?<\/svg>([\s\S]*?)(?=<svg|$)/g)].flatMap((match) => {
+    const attributes = match[1];
+    const concept = match[2];
+    const following = match[3];
+    if (attributes === undefined || concept === undefined || following === undefined) return [];
+    return [{
+      attributes,
+      concept,
+      following: following.replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim(),
+    }];
+  });
 
 const areaByGlyphClass = Object.fromEntries(
   decisionAreaOrder.map((area) => [
@@ -281,6 +287,7 @@ describe("a glyph sits beside its words and is hidden from assistive tech", () =
     const history = await import("../app/history/page");
     const { DecisionAnswerPageContent } = await import("../app/answers/decisionAnswerPageContent");
     const [week] = brief.generateStaticParams();
+    assert.ok(week);
     const pages = {
       "/resources": renderToStaticMarkup(await GuidesPage({})),
       [`/brief/${week.week}`]: renderToStaticMarkup(await brief.default({ params: Promise.resolve(week) })),
@@ -360,7 +367,9 @@ describe("no page builds its own glyph for these concepts", () => {
     for (const file of files) {
       const source = code(file);
       for (const match of source.matchAll(/import\s*(?:type\s*)?\{([^}]*)\}\s*from\s*["']lucide-react["']/g)) {
-        const names = match[1]
+        const importList = match[1];
+        if (importList === undefined) continue;
+        const names = importList
           .split(",")
           .map((entry) => entry.trim().split(/\s+as\s+/)[0]?.replace(/^type\s+/, ""))
           .filter((name): name is string => Boolean(name));

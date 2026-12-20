@@ -16,13 +16,15 @@ describe("weekly email readings", () => {
     const readings = buildWeeklyEmailReadings(buildBriefDocument(briefSourceFromSnapshot(snapshot), snapshot.weeklyCall));
 
     assert.deepEqual(readings.map((reading) => reading.label), ["Funding pressure", "Risk appetite", "Room before a change"]);
-    assert.match(readings[0].value, /^\d+\/100$/);
-    assert.match(readings[1].value, /^\d+\/100$/);
+    const [funding, risk, room] = readings;
+    assert.ok(funding && risk && room);
+    assert.match(funding.value, /^\d+\/100$/);
+    assert.match(risk.value, /^\d+\/100$/);
     // The margin in words and points, under its own label; the engine's code is not for an inbox.
-    assert.equal(readings[2].label, "Room before a change");
-    assert.match(readings[2].value, /^(plenty|some|little) \((funding pressure|risk appetite) is (\d+ points? away|on the edge)\)$/);
-    assert.match(readings[0].meaning ?? "", /^money is /);
-    assert.match(readings[1].meaning ?? "", /^investors are /);
+    assert.equal(room.label, "Room before a change");
+    assert.match(room.value, /^(plenty|some|little) \((funding pressure|risk appetite) is (\d+ points? away|on the edge)\)$/);
+    assert.match(funding.meaning ?? "", /^money is /);
+    assert.match(risk.meaning ?? "", /^investors are /);
   });
 
   it("counts one point as a point", () => {
@@ -35,8 +37,10 @@ describe("weekly email readings", () => {
       confidence: "MED",
     });
 
-    assert.equal(readings[0].distance?.label, "1 point above where conditions change");
-    assert.equal(readings[1].distance?.label, "2 points below where conditions change");
+    const [funding, risk] = readings;
+    assert.ok(funding && risk);
+    assert.equal(funding.distance?.label, "1 point above where conditions change");
+    assert.equal(risk.distance?.label, "2 points below where conditions change");
   });
 
   it("sends nothing numeric without a snapshot rather than inventing a reading", () => {

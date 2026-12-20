@@ -36,11 +36,11 @@
  * guide: a short sentence of long words ("Weekly operating guidance for startup leaders.")
  * grades high, and the budget holds it where it stands.
  *
- * Like `scripts/check-unchecked-indexed-access.ts`, the baseline below only falls: lowering
- * it is an edit to this file that lands with the cut that earned it, and raising it is a
- * policy change that belongs in its own PR. Unlike it, the count needs the page rendered,
- * which only a test process can do (it stubs the request, the router and the network), so
- * the gate is `tests/homeLoadBudget.test.tsx`, which runs in every suite run. Run this
+ * The baseline below only falls: lowering it is an edit to this file that lands with the
+ * cut that earned it, and raising it is a policy change that belongs in its own PR. The
+ * count needs the page rendered, which only a test process can do (it stubs the request,
+ * the router and the network), so the gate is `tests/homeLoadBudget.test.tsx`, which runs
+ * in every suite run. Run this
  * script for the table when that test fails, or after a cut to read the new numbers.
  *
  * Usage:
@@ -555,7 +555,7 @@ const main = (): number => {
   const scratch = mkdtempSync(join(tmpdir(), "whether-home-load-"));
   const outPath = join(scratch, "measure.json");
   try {
-    const run = spawnSync(process.execPath, ["scripts/run-tests.mjs", TEST_PATH], {
+    const run = spawnSync(process.execPath, ["scripts/run-tests.ts", TEST_PATH], {
       cwd: process.cwd(),
       encoding: "utf8",
       env: { ...process.env, [HOME_LOAD_OUT_ENV]: outPath },

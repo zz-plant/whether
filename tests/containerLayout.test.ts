@@ -89,7 +89,10 @@ describe("container layout (§XXIX)", () => {
   it("sets a primitive's measures only beside the primitive", () => {
     const loose = files.flatMap(({ file, source }) =>
       [...source.matchAll(/(["'`])([^"'`\n]*\[--[a-z-]+:[^"'`\n]*)\1/g)]
-        .map((match) => match[2])
+        .flatMap((match) => {
+          const classes = match[2];
+          return classes === undefined ? [] : [classes];
+        })
         .filter((classes) => PRIMITIVE_SETTING.test(classes) && !PRIMITIVE_CLASS.test(classes))
         .map((classes) => `${file}: ${classes}`),
     );

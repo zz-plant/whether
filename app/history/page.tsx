@@ -150,16 +150,19 @@ export default async function HistoryPage({
    * ItemList naming the 82 archive periods and every published week that hang
    * off it. Until now the largest cluster in the sitemap had no declared parent.
    */
+  const firstSeries = fullSeries[0];
+  const lastSeries = fullSeries.at(-1);
+  const coverage =
+    firstSeries !== undefined && lastSeries !== undefined
+      ? { from: firstSeries.recordDate, to: lastSeries.recordDate }
+      : null;
   const structuredData = buildHistoryStructuredData({
     /* The year strip below is what this page links; the quarters are reachable
        from their parent year. Declaring them here would name URLs the rendered
        page does not contain. */
     periods: postureArchiveYears.map((year) => ({ slug: year.slug, title: year.title, kind: "year" as const })),
     publishedBriefs,
-    coverage:
-      fullSeries.length > 0
-        ? { from: fullSeries[0].recordDate, to: fullSeries[fullSeries.length - 1].recordDate }
-        : null,
+    coverage,
     questions: [recordQuestion, recentQuestion].filter((entry) => entry !== null),
   });
 

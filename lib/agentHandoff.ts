@@ -49,7 +49,7 @@ type AgentDecisionSupport = {
   postureState: Pick<PostureStateContract, "currentState" | "lastCommittedChangeEvent" | "whatFlipsNext">;
 };
 
-const titleCase = (value: string) => (value.length ? `${value[0].toUpperCase()}${value.slice(1)}` : value);
+const titleCase = (value: string) => (value.length ? `${value.charAt(0).toUpperCase()}${value.slice(1)}` : value);
 
 const scoreForSignalKey = (
   assessment: RegimeAssessment,

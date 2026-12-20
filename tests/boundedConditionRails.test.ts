@@ -58,6 +58,7 @@ describe("buildBoundedConditionRails", () => {
       thresholds: { tightnessRegime: 70, riskAppetiteRegime: 50 },
       scores,
     });
+    assert.ok(hiring);
     const rails = buildBoundedConditionRails({
       pause: hiring.pause.conditions,
       resume: hiring.resume.conditions,
@@ -91,7 +92,9 @@ describe("buildBoundedConditionRails", () => {
     });
 
     assert.equal(rails.length, 1);
-    assert.equal(rails[0].guardrail, 70, "the binding line is stated first");
+    const [rail] = rails;
+    assert.ok(rail);
+    assert.equal(rail.guardrail, 70, "the binding line is stated first");
   });
 
   it("renders no rail when there is no line or no reading to place on it", () => {
@@ -115,7 +118,9 @@ describe("buildBoundedConditionRails", () => {
     });
 
     assert.equal(rails.length, 1);
-    assert.equal(rails[0].clearsAt, undefined, "the clears-when line is for a different signal");
+    const [rail] = rails;
+    assert.ok(rail);
+    assert.equal(rail.clearsAt, undefined, "the clears-when line is for a different signal");
   });
 });
 
@@ -135,8 +140,10 @@ describe("buildSharedCorridorRails", () => {
       [["tightness", 76, 66], ["riskAppetite", 44, 54]],
       "five levers, one corridor",
     );
-    assert.equal(formatPointsToLine(rails[0].pointsToGuardrail, "pause", rails[0].guardrailTripped), "44 pts away");
-    assert.equal(formatPointsToLine(rails[0].pointsToClear, "resume", rails[0].clearHolds), "already met");
+    const [firstRail] = rails;
+    assert.ok(firstRail);
+    assert.equal(formatPointsToLine(firstRail.pointsToGuardrail, "pause", firstRail.guardrailTripped), "44 pts away");
+    assert.equal(formatPointsToLine(firstRail.pointsToClear, "resume", firstRail.clearHolds), "already met");
     assert.equal(formatPointsToLine(0, "pause", true), "in effect");
     assert.equal(formatPointsToLine(2.5, "resume", false), "2.5 pts away");
   });
@@ -150,10 +157,12 @@ describe("buildSharedCorridorRails", () => {
       resume: [buildRuleCondition("tightness", "<", 76)],
       scores: onTheLine,
     });
-    assert.equal(rails[0].pointsToGuardrail, 0);
-    assert.equal(rails[0].guardrailTripped, false);
-    assert.equal(rails[0].clearHolds, false);
-    assert.equal(formatPointsToLine(rails[0].pointsToGuardrail, "pause", rails[0].guardrailTripped), "at the line");
+    const [rail] = rails;
+    assert.ok(rail);
+    assert.equal(rail.pointsToGuardrail, 0);
+    assert.equal(rail.guardrailTripped, false);
+    assert.equal(rail.clearHolds, false);
+    assert.equal(formatPointsToLine(rail.pointsToGuardrail, "pause", rail.guardrailTripped), "at the line");
 
     const distance = toThresholdDistance(buildRuleCondition("tightness", ">=", 76), onTheLine);
     assert.equal(distance.satisfied, true, "an inclusive line is met at equality");
@@ -188,6 +197,7 @@ describe("buildSharedCorridorRails", () => {
       scores,
     });
     const hiring = rules[0];
+    assert.ok(hiring);
     assert.equal(guardrailMatchesRule(hiring.pauseTrigger, hiring), true);
     assert.equal(guardrailMatchesRule(formatBoundedDecisionThreshold(hiring), hiring), true);
     assert.equal(guardrailMatchesRule("Funding pressure crosses 76", hiring, 76), true);
@@ -206,6 +216,7 @@ describe("a rule line the reading already meets", () => {
       thresholds: { tightnessRegime: 70, riskAppetiteRegime: 50 },
       scores: { tightness: 90, riskAppetite: 48 },
     });
+    assert.ok(hiring);
     assert.equal(
       hiring.pauseTrigger,
       "Pause net-new hiring if funding pressure is above 76 or risk appetite falls below 44. Funding pressure is 90 now.",

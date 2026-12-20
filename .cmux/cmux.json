@@ -42,7 +42,7 @@
               "pane": {
                 "size": 0.35,
                 "surfaces": [
-                  { "type": "terminal", "name": "Deploy", "command": "bun scripts/cloudflare-run.mjs deploy" }
+                  { "type": "terminal", "name": "Deploy", "command": "bun scripts/cloudflare-run.ts deploy" }
                 ]
               }
             },

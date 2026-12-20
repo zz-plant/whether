@@ -170,7 +170,7 @@ export const suppressionCensusConfig: CensusConfig = {
      * a lint failure directly, so what remains here is the count of live suppressions.
      */
     lintSuppressions: 4,
-    // 3 -> 2 on 2026-10-06: tests/uiCaptureLib.test.ts imported ui-capture.lib.mjs under a
+    // 3 -> 2 on 2026-10-06: tests/uiCaptureLib.test.ts imported ui-capture.lib.ts under a
     // type-checker suppression its own .d.mts had made unnecessary; the declaration now
     // matches the module. (Spelling the directive out here would count it: this file is scanned.)
     typeSuppressions: 2,

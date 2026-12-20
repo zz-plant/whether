@@ -148,7 +148,7 @@ export const buildPublishedBriefRecord = ({
        when nothing was compared. */
     whatChanged: homeBriefModel.weeklyMovement.summary,
     actionNow: reportData.actionNowShort,
-    guardrailThreshold: reportData.guardrailThreshold,
+    guardrailThreshold: reportData.guardrailThreshold ?? homeBriefModel.guardrailThreshold ?? homeBriefModel.guardrail,
     flipThreshold: reportData.flipThreshold,
     decisions: homeBriefModel.decisionRules.map((rule) => ({
       area: rule.area,

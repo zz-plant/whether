@@ -57,7 +57,9 @@ describe("forecast model probabilities and risk bounds", () => {
       macroSeries: [],
     });
 
-    const [label, percent] = topProbability(model);
+    const top = topProbability(model);
+    assert.ok(top);
+    const [label, percent] = top;
     assert.equal(label, "Expansion");
     assert.ok(percent >= model.next90DayProbabilities.Mixed);
     assert.ok(percent >= model.next90DayProbabilities.Defensive);

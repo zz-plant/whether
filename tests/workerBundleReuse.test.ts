@@ -3,8 +3,8 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, utimesSync, writeFileSync
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, it } from "bun:test";
-import { shouldReuseCurrentBundle } from "../scripts/cloudflare-run.mjs";
-import { isWorkerBundleCurrent } from "../scripts/worker-bundle.mjs";
+import { shouldReuseCurrentBundle } from "../scripts/cloudflare-run.ts";
+import { isWorkerBundleCurrent } from "../scripts/worker-bundle.ts";
 
 /*
  * One Workers Builds push used to pay two Vite builds: the landmark audit in the gate
@@ -91,7 +91,7 @@ describe("deploy bundle reuse (shouldReuseCurrentBundle)", () => {
 });
 
 describe("deploy reuse wiring", () => {
-  const source = readFileSync(new URL("../scripts/cloudflare-run.mjs", import.meta.url), "utf8");
+  const source = readFileSync(new URL("../scripts/cloudflare-run.ts", import.meta.url), "utf8");
   const packageJson = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
 
   it("asks the production deploy to reuse a current bundle", () => {

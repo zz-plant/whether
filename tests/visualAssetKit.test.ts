@@ -67,10 +67,24 @@ describe("downloadable visual asset kit", () => {
   it("matches the light and dark surface and condition inks to the site's actual tokens", () => {
     const tokens = readFileSync(new URL("../app/styles/tokens.css", import.meta.url), "utf8");
     const light = tokens.match(/html\[data-theme="light"\]\s*\{([\s\S]*?)\n\}/)?.[1] ?? "";
+    const root = tokens.slice(0, tokens.indexOf('html[data-theme="light"]'));
+    const declaration = (source: string, token: string): string | undefined => {
+      const match = new RegExp(`--${token}:\\s*([^;]+);`).exec(source);
+      return match?.[1]?.trim();
+    };
+    const valueFor = (name: string, token: string): string | undefined => {
+      const rootValue = declaration(root, token);
+      const lightValue = declaration(light, token);
+      if (name === "light" && lightValue !== undefined) return lightValue;
+      if (rootValue === undefined) return undefined;
+      const pair = /^light-dark\(\s*([^,]+),\s*([^)]+)\)$/.exec(rootValue);
+      if (pair === null) return rootValue;
+      return name === "light" ? pair[1]?.trim() : pair[2]?.trim();
+    };
     for (const [name, theme] of Object.entries(VISUAL_ASSET_THEMES)) {
-      const source = name === "light" ? light : tokens.slice(0, tokens.indexOf('html[data-theme="light"]'));
+      const source = name === "light" ? light : root;
       for (const [role, token] of [["bg", "bg-body"], ["panel", "bg-panel"], ["ink", "app-text"], ["muted", "app-text-muted"], ["line", "line-crossed-ink"]] as const) {
-        assert.ok(source.includes(`--${token}: ${theme[role]}`), `${name} ${token}`);
+        assert.equal(valueFor(name, token), theme[role], `${name} ${token}`);
       }
       for (const color of Object.values(theme.conditionInk)) assert.ok(source.includes(color));
     }

@@ -116,11 +116,15 @@ describe("deliverAlerts", () => {
 
     assert.equal(result.sent, 1);
     assert.equal(deliveries.length, 1, "one row per send, none for a subscriber who was not mailed");
-    assert.equal(deliveries[0].channel, "email");
-    assert.equal(deliveries[0].status, "sent");
-    assert.equal(deliveries[0].alertId, "regime_change");
-    assert.equal(deliveries[0].summary, result.alerts[0].headline);
-    assert.equal(deliveries[0].clientId, await sha256Hex("reader@example.com"));
+    const [delivery] = deliveries;
+    const [alert] = result.alerts;
+    assert.ok(delivery);
+    assert.ok(alert);
+    assert.equal(delivery.channel, "email");
+    assert.equal(delivery.status, "sent");
+    assert.equal(delivery.alertId, "regime_change");
+    assert.equal(delivery.summary, alert.headline);
+    assert.equal(delivery.clientId, await sha256Hex("reader@example.com"));
     assert.ok(!JSON.stringify(deliveries).includes("reader@example.com"), "the log does not carry the address");
 
     await deliverAlerts({ ...CONDITIONS, regime: "SCARCITY" });
@@ -178,10 +182,12 @@ describe("alert mail", () => {
 
     assert.equal(ok, "sent");
     assert.equal(sends.length, 1, "the adapter was called");
-    assert.match(sends[0].html, /\/api\/email\/unsubscribe\?token=token-123/);
-    assert.match(sends[0].text, /\/api\/email\/unsubscribe\?token=token-123/);
-    assert.match(sends[0].headers?.["List-Unsubscribe"] ?? "", /^<https:\/\/[^>]+\/api\/email\/unsubscribe\?token=token-123>$/, "the mail client's own button");
-    assert.equal(sends[0].headers?.["List-Unsubscribe-Post"], "List-Unsubscribe=One-Click");
+    const [send] = sends;
+    assert.ok(send);
+    assert.match(send.html, /\/api\/email\/unsubscribe\?token=token-123/);
+    assert.match(send.text, /\/api\/email\/unsubscribe\?token=token-123/);
+    assert.match(send.headers?.["List-Unsubscribe"] ?? "", /^<https:\/\/[^>]+\/api\/email\/unsubscribe\?token=token-123>$/, "the mail client's own button");
+    assert.equal(send.headers?.["List-Unsubscribe-Post"], "List-Unsubscribe=One-Click");
   });
 
   /*
@@ -196,10 +202,12 @@ describe("alert mail", () => {
 
     await deliverAlertToSubscriber("operator@example.com", REGIME_CHANGE, CONDITIONS, adapter, null);
 
-    assert.match(sends[0].text, new RegExp(`^Action now: ${escapeRegExp(CONDITIONS.actionNow)}$`, "m"));
-    assert.match(sends[0].text, new RegExp(`^Conditions change if: ${escapeRegExp(CONDITIONS.callChangesIf)}$`, "m"));
-    assert.ok(sends[0].html.includes(CONDITIONS.callChangesIf));
-    assert.doesNotMatch(sends[0].text + sends[0].html, /return to the previous conditions/);
+    const [send] = sends;
+    assert.ok(send);
+    assert.match(send.text, new RegExp(`^Action now: ${escapeRegExp(CONDITIONS.actionNow)}$`, "m"));
+    assert.match(send.text, new RegExp(`^Conditions change if: ${escapeRegExp(CONDITIONS.callChangesIf)}$`, "m"));
+    assert.ok(send.html.includes(CONDITIONS.callChangesIf));
+    assert.doesNotMatch(send.text + send.html, /return to the previous conditions/);
   });
 
   it("omits the link rather than sending a broken one when there is no token", async () => {
@@ -214,9 +222,11 @@ describe("alert mail", () => {
     );
 
     assert.equal(sends.length, 1);
-    assert.doesNotMatch(sends[0].html, /unsubscribe/i);
-    assert.doesNotMatch(sends[0].text, /unsubscribe/i);
-    assert.deepEqual(sends[0].headers ?? {}, {});
+    const [send] = sends;
+    assert.ok(send);
+    assert.doesNotMatch(send.html, /unsubscribe/i);
+    assert.doesNotMatch(send.text, /unsubscribe/i);
+    assert.deepEqual(send.headers ?? {}, {});
   });
 });
 
@@ -233,9 +243,11 @@ describe("the scheduled alert run", () => {
       Reflect.deleteProperty(globalThis, "EMAIL");
     }
 
-    assert.match(texts[0], new RegExp(`^Action now: ${escapeRegExp(snapshot.weeklyCall.actionNow)}$`, "m"));
-    assert.match(texts[0], new RegExp(`^Conditions change if: ${escapeRegExp(snapshot.weeklyCall.callChangesIf)}$`, "m"));
+    const [text] = texts;
+    assert.ok(text);
+    assert.match(text, new RegExp(`^Action now: ${escapeRegExp(snapshot.weeklyCall.actionNow)}$`, "m"));
+    assert.match(text, new RegExp(`^Conditions change if: ${escapeRegExp(snapshot.weeklyCall.callChangesIf)}$`, "m"));
     assert.ok(snapshot.assessment.description.length > 0);
-    assert.ok(!texts[0].includes(snapshot.assessment.description), "the description is not an action");
+    assert.ok(!text.includes(snapshot.assessment.description), "the description is not an action");
   });
 });

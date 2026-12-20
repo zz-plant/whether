@@ -71,7 +71,9 @@ const countChanges = (count: number) =>
 const mixOf = (period: PostureArchivePeriod) => [...period.regimeMix].sort((left, right) => right.periods - left.periods);
 const isTied = (period: PostureArchivePeriod) => {
   const mix = mixOf(period);
-  return mix.length > 1 && mix[0].periods === mix[1].periods;
+  const first = mix[0];
+  const second = mix[1];
+  return first !== undefined && second !== undefined && first.periods === second.periods;
 };
 const headlineConditions = (period: PostureArchivePeriod) => {
   const label = toWeatherLabel(period.operatorLabel);

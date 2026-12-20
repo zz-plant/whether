@@ -48,6 +48,7 @@ describe("parseSummaryArchive", () => {
     assert.equal(parsed.length, 2);
     const weekly = parsed[0];
     const monthly = parsed[1];
+    assert.ok(weekly && monthly);
 
     assert.equal(weekly.cadence, "weekly");
     assert.deepEqual(weekly.summary.structured.executionConstraints, weekly.summary.constraints);
@@ -107,11 +108,14 @@ describe("parseSummaryArchive", () => {
     assert.equal(parsed.length, 1);
 
     const weekly = parsed[0];
+    assert.ok(weekly);
     assert.equal(weekly.cadence, "weekly");
     assert.equal(weekly.asOf, "2026-03-13");
     assert.equal(weekly.record_date, "2026-03-12");
     assert.equal(weekly.summary.recordDateLabel, "Mar 13, 2026");
     assert.match(weekly.summary.title, /Mar 13, 2026/);
-    assert.equal(weekly.summary.inputs[0].recordDate, "2026-03-12");
+    const firstInput = weekly.summary.inputs[0];
+    assert.ok(firstInput);
+    assert.equal(firstInput.recordDate, "2026-03-12");
   });
 });

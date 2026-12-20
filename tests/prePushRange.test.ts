@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { describe, it } from "bun:test";
 
-import { parsePrePushRange, resolvePushBase } from "../scripts/pre-push-range.mjs";
+import { parsePrePushRange, resolvePushBase } from "../scripts/pre-push-range.ts";
 
 /*
  * The pre-push hook judges the review preflight on what the push actually sends: the
@@ -48,7 +48,7 @@ describe("parsePrePushRange", () => {
   });
 
   it("reads stdin and prints the pair for the hook to export", () => {
-    const run = spawnSync(process.execPath, [new URL("../scripts/pre-push-range.mjs", import.meta.url).pathname], {
+    const run = spawnSync(process.execPath, [new URL("../scripts/pre-push-range.ts", import.meta.url).pathname], {
       input: MAIN_UPDATE,
       encoding: "utf8",
     });
@@ -58,7 +58,7 @@ describe("parsePrePushRange", () => {
   });
 
   it("prints nothing for a push it cannot scope", () => {
-    const run = spawnSync(process.execPath, [new URL("../scripts/pre-push-range.mjs", import.meta.url).pathname], {
+    const run = spawnSync(process.execPath, [new URL("../scripts/pre-push-range.ts", import.meta.url).pathname], {
       input: "refs/heads/new 1111111111111111111111111111111111111111 refs/heads/new 0000000000000000000000000000000000000000\n",
       encoding: "utf8",
     });
@@ -111,8 +111,8 @@ describe("resolvePushBase", () => {
  */
 describe("a push judged end to end", () => {
   const ROOT = process.cwd();
-  const RANGE_SCRIPT = join(ROOT, "scripts", "pre-push-range.mjs");
-  const PREFLIGHT = join(ROOT, "scripts", "review-hotspot-preflight.mjs");
+  const RANGE_SCRIPT = join(ROOT, "scripts", "pre-push-range.ts");
+  const PREFLIGHT = join(ROOT, "scripts", "review-hotspot-preflight.ts");
   const FEATURE = "refs/heads/feature";
 
   /* Git hands a hook GIT_DIR and friends, and every git below would run against the
@@ -307,7 +307,7 @@ describe("a push judged end to end", () => {
       git("merge", "--quiet", "--no-edit", "main");
       const head = git("rev-parse", "HEAD");
       write(".husky/pre-push", readFileSync(join(ROOT, ".husky", "pre-push"), "utf8"));
-      write("scripts/pre-push-range.mjs", readFileSync(RANGE_SCRIPT, "utf8"));
+      write("scripts/pre-push-range.ts", readFileSync(RANGE_SCRIPT, "utf8"));
       write(
         "scripts/run-checks.mjs",
         'import { writeFileSync } from "node:fs";\n' +

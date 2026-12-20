@@ -6,7 +6,7 @@ import {
   listCaptureTargets,
   parseCaptureOptions,
   writeCaptureArtifacts,
-} from "./ui-capture.lib.mjs";
+} from "./ui-capture.lib.ts";
 
 const args = process.argv.slice(2);
 const options = parseCaptureOptions(args);

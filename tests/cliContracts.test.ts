@@ -33,12 +33,16 @@ describe("cli contracts", () => {
     assert.match(call.freshness.line, /Updated/);
 
     const changes = buildCliChangesContract({ reportData, postureState, degraded: false });
-    assert.equal(changes.changed[0].from, 68);
-    assert.equal(changes.changed[0].to, 62);
-    assert.equal(changes.changed[1].metric, "base_rate");
-    assert.equal(changes.changed[1].to, 5.25);
-    assert.equal(changes.changed[2].metric, "curve_slope");
-    assert.equal(changes.changed[2].to, -0.4);
+    const [fundingChange, baseRateChange, curveSlopeChange] = changes.changed;
+    assert.ok(fundingChange);
+    assert.ok(baseRateChange);
+    assert.ok(curveSlopeChange);
+    assert.equal(fundingChange.from, 68);
+    assert.equal(fundingChange.to, 62);
+    assert.equal(baseRateChange.metric, "base_rate");
+    assert.equal(baseRateChange.to, 5.25);
+    assert.equal(curveSlopeChange.metric, "curve_slope");
+    assert.equal(curveSlopeChange.to, -0.4);
 
     assert.equal(status.cyclePhase, "Late");
 
@@ -76,12 +80,16 @@ describe("cli contracts", () => {
     assert.equal(changes.basis, "since Feb 28");
     assert.deepEqual(changes.comparedWith, { recordDate: "2026-02-28", label: "Feb 28" });
     assert.deepEqual(changes.changed.map((item) => item.label), ["Funding pressure", "Risk appetite", "Base rate"]);
-    assert.deepEqual(changes.changed[1].moved, [
+    const [fundingChange, riskChange, baseRateChange] = changes.changed;
+    assert.ok(fundingChange);
+    assert.ok(riskChange);
+    assert.ok(baseRateChange);
+    assert.deepEqual(riskChange.moved, [
       { source: "curve", label: "the yield curve", points: -2 },
       { source: "startupMarket", label: "startup-market inputs", points: -11 },
     ]);
-    assert.deepEqual(changes.changed[0].moved, [], "a score whose split is not available says nothing rather than inventing one");
-    assert.deepEqual(changes.changed[2].moved, [], "and a signal that is not a score has none");
+    assert.deepEqual(fundingChange.moved, [], "a score whose split is not available says nothing rather than inventing one");
+    assert.deepEqual(baseRateChange.moved, [], "and a signal that is not a score has none");
 
     // A source that names no date keeps the old wording rather than inventing one.
     const undated = buildCliChangesContract({ reportData, postureState, degraded: false });

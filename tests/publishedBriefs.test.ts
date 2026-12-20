@@ -78,12 +78,17 @@ describe("published briefs", () => {
       briefs.map((brief) => brief.slug),
       sorted.map((brief) => brief.slug),
     );
-    assert.equal(latestPublishedBrief.slug, briefs[0].slug);
+    const [first] = briefs;
+    assert.ok(first);
+    assert.ok(latestPublishedBrief);
+    assert.equal(latestPublishedBrief.slug, first.slug);
   });
 
   it("resolves known slugs and rejects unknown ones", () => {
-    assert.ok(isPublishedBriefSlug(briefs[0].slug));
-    assert.equal(findPublishedBrief(briefs[0].slug)?.slug, briefs[0].slug);
+    const [first] = briefs;
+    assert.ok(first);
+    assert.ok(isPublishedBriefSlug(first.slug));
+    assert.equal(findPublishedBrief(first.slug)?.slug, first.slug);
     assert.equal(isPublishedBriefSlug("1999-w01"), false);
     assert.equal(findPublishedBrief("1999-w01"), undefined);
   });
@@ -103,6 +108,8 @@ describe("published briefs", () => {
 
     const oldest = chronological[0];
     const newest = chronological[chronological.length - 1];
+    assert.ok(oldest);
+    assert.ok(newest);
     assert.equal(findAdjacentPublishedBriefs(oldest.slug).previous, undefined);
     assert.equal(findAdjacentPublishedBriefs(newest.slug).next, undefined);
   });
@@ -114,6 +121,7 @@ describe("published briefs", () => {
 
 describe("citable permalink recency gate", () => {
   const latest = latestPublishedBrief;
+  if (!latest) throw new Error("expected a latest published brief");
 
   const shiftDays = (isoDate: string, days: number) =>
     new Date(Date.parse(isoDate) + days * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
@@ -171,9 +179,11 @@ describe("published brief runs", () => {
   it("keeps every week, in order, and joins only the same guidance", () => {
     assert.deepEqual(runs.flat().map((brief) => brief.slug), briefs.map((brief) => brief.slug));
     for (const run of runs) {
+      const [first] = run;
+      assert.ok(first);
       for (const brief of run) {
-        assert.equal(brief.regime, run[0].regime);
-        assert.equal(brief.summary, run[0].summary);
+        assert.equal(brief.regime, first.regime);
+        assert.equal(brief.summary, first.summary);
       }
     }
     for (const [index, run] of runs.entries()) {

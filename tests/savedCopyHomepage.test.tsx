@@ -73,7 +73,7 @@ const renderSavedCopy = () =>
     });
     try {
       const { default: HomePage } = await import("../app/page");
-      const stream = await renderToReadableStream(await HomePage({ searchParams: Promise.resolve({}) }));
+      const stream = await renderToReadableStream(HomePage({ searchParams: Promise.resolve({}) }));
       await stream.allReady;
       return await new Response(stream).text();
     } finally {

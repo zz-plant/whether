@@ -229,7 +229,8 @@ const frameStyle: CSSProperties = {
 const layoutCall = (decision: string): { size: number; text: string } => {
   const size =
     CALL_SIZES.find((candidate) => wrappedLines(decision, candidate, CONTENT_WIDTH, DISPLAY_EM).length <= MAX_CALL_LINES) ??
-    CALL_SIZES[CALL_SIZES.length - 1];
+    CALL_SIZES.at(-1);
+  if (size === undefined) throw new Error("CALL_SIZES must not be empty");
   return { size, text: fitLines(decision, size, CONTENT_WIDTH, DISPLAY_EM, MAX_CALL_LINES) };
 };
 

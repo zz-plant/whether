@@ -9,7 +9,7 @@ import {
   planTestRun,
   resolveSpecifier,
   testsForChangedFiles,
-} from "../scripts/test-changed.mjs";
+} from "../scripts/test-changed.ts";
 
 const write = (root: string, file: string, content: string) => {
   fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
@@ -121,7 +121,7 @@ describe("changed-test selection", () => {
   it("prints the selected files for paths named on the command line", () => {
     const result = spawnSync(
       "bun",
-      ["scripts/test-changed.mjs", "--path", "lib/report/homeBriefModel.ts", "--list"],
+      ["scripts/test-changed.ts", "--path", "lib/report/homeBriefModel.ts", "--list"],
       { encoding: "utf8" },
     );
 

@@ -9,8 +9,8 @@ import {
   requiresTestCoverage,
   resolveDiffBase,
   typeAssertionLines,
-} from "../scripts/review-hotspot-preflight.mjs";
-import { CORE_SURFACES } from "../scripts/agent-workflow.config.mjs";
+} from "../scripts/review-hotspot-preflight.ts";
+import { CORE_SURFACES } from "../scripts/agent-workflow.config.ts";
 
 /*
  * One comparison: the working tree against a base. The base is the merge-base with main
@@ -228,7 +228,7 @@ describe("addedLinesByFile", () => {
  * `git show <head>:<file>`.
  */
 describe("comment context with a named head", () => {
-  const SCRIPT = join(process.cwd(), "scripts", "review-hotspot-preflight.mjs");
+  const SCRIPT = join(process.cwd(), "scripts", "review-hotspot-preflight.ts");
 
   /* Git hands a hook GIT_DIR and friends, and every git below would run against the
      pushing repository instead of this scaffold (docs/agents/toolchain.md, the pre-push hook). */

@@ -172,6 +172,8 @@ describe("alert email copy", () => {
 
   it("names the metrics the way every other surface does", () => {
     const [tightnessPause, , , , riskChange] = publishedScoreLines();
+    assert.ok(tightnessPause);
+    assert.ok(riskChange);
     const credit = thresholdCrossingEmail(tightnessPause, 78, null);
     assert.match(credit.subject, /Funding pressure rose above 76$/);
     assert.ok(!/tightness/i.test(credit.text), "alert text still says tightness");
@@ -186,6 +188,7 @@ describe("alert email copy", () => {
      other surface prints a score in whole points. */
   it("prints the score in whole points, as the brief does", () => {
     const [tightnessPause] = publishedScoreLines();
+    assert.ok(tightnessPause);
     const mail = thresholdCrossingEmail(tightnessPause, 90, null);
     assert.match(mail.text, /^Funding pressure is 90, above 76 \(where areas pause\) since the last alert\.$/m);
     assert.match(mail.html, />90 \/ 76</);

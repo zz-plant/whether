@@ -555,7 +555,8 @@ export const buildHomeBriefModelInternal = (
       || flipThreshold?.trim()
       || buildFlipThreshold(assessment)
       || reversalTrigger
-      || compactFlipConditionLabels[0];
+      || compactFlipConditionLabels[0]
+      || NO_LIVE_READING_CALL.callChangesIf;
   const decisionMatrix = buildDecisionMatrixPayload({
     regime: assessment.regime,
     thresholds: assessment.thresholds,

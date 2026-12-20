@@ -18,7 +18,7 @@ export const pathMatchesLink = (linkHref: string, currentPath: string) => {
     return currentPath === "/";
   }
 
-  const normalizedCurrent = currentPath.split("?")[0].split("#")[0];
+  const normalizedCurrent = (currentPath.split("?")[0] ?? "").split("#")[0] ?? "";
 
   if (normalizedCurrent === linkHref || normalizedCurrent.startsWith(`${linkHref}/`)) {
     return true;

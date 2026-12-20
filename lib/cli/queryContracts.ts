@@ -30,7 +30,7 @@ const asOfInput = z.preprocess(
     .string()
     .regex(/^\d{4}-(0[1-9]|1[0-2])$/)
     .transform((value) => value.split("-").map(Number))
-    .refine(([year]) => year >= 2000, "Year out of range")
+    .refine(([year]) => year !== undefined && year >= 2000, "Year out of range")
     .transform(([year, month]) => ({ month: String(month), year: String(year) }))
     .optional(),
 );

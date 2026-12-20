@@ -69,7 +69,9 @@ describe("buildCadenceCallModel", () => {
   it("states the guidance as a sentence rather than a mid-clause fragment", () => {
     const { headline } = build("monthly");
 
-    assert.equal(headline[0], headline[0].toUpperCase());
+    const firstCharacter = headline[0];
+    assert.ok(firstCharacter);
+    assert.equal(firstCharacter, firstCharacter.toUpperCase());
     assert.ok(headline.endsWith("."));
   });
 
@@ -91,6 +93,8 @@ describe("buildCadenceCallModel", () => {
 
     assert.equal(boundedBands.length, 2);
     const [funding, risk] = boundedBands;
+    assert.ok(funding);
+    assert.ok(risk);
 
     assert.equal(funding.key, "tightness");
     assert.equal(risk.key, "riskAppetite");
@@ -103,6 +107,8 @@ describe("buildCadenceCallModel", () => {
 
   it("points each band at the edge its own signal trips", () => {
     const [funding, risk] = build("monthly").boundedBands;
+    assert.ok(funding);
+    assert.ok(risk);
 
     // Funding pressure rises into trouble; risk appetite falls into it.
     assert.equal(funding.pauseWhen, "above");
@@ -140,8 +146,11 @@ describe("buildCadenceCallModel", () => {
     });
 
     assert.ok(withoutPrevious.boundedBands.every((band) => band.previous === null));
-    assert.equal(withPrevious.boundedBands[0].previous, 40);
-    assert.equal(withPrevious.boundedBands[1].previous, 70);
+    const [firstBand, secondBand] = withPrevious.boundedBands;
+    assert.ok(firstBand);
+    assert.ok(secondBand);
+    assert.equal(firstBand.previous, 40);
+    assert.equal(secondBand.previous, 70);
   });
 
   it("drops the bands under a refusal, where the triad is suppressed too", () => {
@@ -168,7 +177,9 @@ describe("buildCadenceCallModel", () => {
       ["Q1 2026", "Q2 2026", "Q3 2026"],
     );
     // Q2 covers Apr–Jun and ends on VOLATILE, not the DEFENSIVE month it opened with.
-    assert.equal(quarterly.history[1].regime, "VOLATILE");
+    const secondQuarter = quarterly.history[1];
+    assert.ok(secondQuarter);
+    assert.equal(secondQuarter.regime, "VOLATILE");
   });
 
   it("keeps every month in the monthly series", () => {

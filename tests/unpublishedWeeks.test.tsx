@@ -111,7 +111,9 @@ describe("the weeks with no brief", () => {
       /* The last of each label is the list's row: the week grid above it names the same weeks. */
       assert.ok(section.lastIndexOf(before) < at && at < section.lastIndexOf(after), `${line} is not between ${before} and ${after}`);
     }
-    const named = new Set([...html.matchAll(/data-unpublished-weeks="([^"]+)"/g)].flatMap(([, weeks]) => weeks.split(" ")));
+    const named = new Set(
+      [...html.matchAll(/data-unpublished-weeks="([^"]+)"/g)].flatMap(([, weeks]) => (weeks === undefined ? [] : weeks.split(" "))),
+    );
     for (const week of Object.keys(UNPUBLISHED_WEEKS)) assert.ok(named.has(week), `/history does not name ${week}`);
     for (const row of html.match(/<li[^>]*data-unpublished-weeks[\s\S]*?<\/li>/g) ?? []) {
       assert.doesNotMatch(row, /<a[\s>]|data-regime/, "a week with no brief carries no link and no conditions");

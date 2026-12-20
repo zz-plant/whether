@@ -34,7 +34,7 @@ import path from "node:path";
 import { z } from "zod";
 import { deadExportsConfig } from "./census.config";
 import { DEFAULT_ROUTES as READER_ROUTES, extractSentences } from "./jev-copy-audit";
-import { walkFiles } from "./walk-files.mjs";
+import { walkFiles } from "./walk-files.ts";
 import { embedTexts } from "./local-embeddings";
 
 const DEFAULT_MODEL = "embeddinggemma-2:740m";

@@ -22,7 +22,9 @@ describe("runway-conditioned notes", () => {
       notes.map((note) => note.area),
       ["burn-discipline", "capital-raising", "hiring"],
     );
-    assert.match(notes[0].note, /With 5 months of runway/);
+    const [firstNote] = notes;
+    assert.ok(firstNote);
+    assert.match(firstNote.note, /With 5 months of runway/);
   });
 
   const raiseNote = (input: Parameters<typeof buildRunwayConditionedNotes>[0]) =>
@@ -46,7 +48,9 @@ describe("runway-conditioned notes", () => {
   it("reads no long runway as room when filed debt is over the cash", () => {
     const owing = buildRunwayConditionedNotes({ regime: "SCARCITY", runwayMonths: 30, debtLimitsRunway: true });
     for (const { note } of owing) assert.doesNotMatch(note, /not what limits you|Long runway lets you choose/);
-    assert.match(owing[0].note, /30 months of runway before the debt on file, you can act on the printed guidance/);
+    const [firstOwing] = owing;
+    assert.ok(firstOwing);
+    assert.match(firstOwing.note, /30 months of runway before the debt on file, you can act on the printed guidance/);
     assert.ok(!buildRunwayConditionedNotes({ regime: "EXPANSION", runwayMonths: 30, debtLimitsRunway: true }).some((note) => note.area === "expansion-bets"));
     // Debt changes nothing about a short runway's notes.
     assert.deepEqual(
@@ -109,13 +113,17 @@ describe("runway-conditioned notes", () => {
   it("keeps adequate runway canonical: act on the printed guidance", () => {
     const notes = buildRunwayConditionedNotes({ regime: "VOLATILE", runwayMonths: 14 });
     assert.equal(notes.length, 1);
-    assert.match(notes[0].note, /act on the printed guidance/);
-    assert.doesNotMatch(notes[0].note, /pause is what protects|raise planning belongs|binding constraint/);
+    const [only] = notes;
+    assert.ok(only);
+    assert.match(only.note, /act on the printed guidance/);
+    assert.doesNotMatch(only.note, /pause is what protects|raise planning belongs|binding constraint/);
   });
 
   it("marks long runway as non-binding and preserves raise discipline in tightening regimes", () => {
     const defensive = buildRunwayConditionedNotes({ regime: "SCARCITY", runwayMonths: 24 });
-    assert.match(defensive[0].note, /not what limits you this week/);
+    const [firstDefensive] = defensive;
+    assert.ok(firstDefensive);
+    assert.match(firstDefensive.note, /not what limits you this week/);
     assert.ok(defensive.some((note) => note.area === "capital-raising"));
 
     const expansion = buildRunwayConditionedNotes({ regime: "EXPANSION", runwayMonths: 24 });

@@ -65,8 +65,12 @@ describe("/trust's section rail names the sections it points at", () => {
      answering a different question from the one in its name. */
   it("gives no two rail entries the same opening word", () => {
     const model = repoFile("app/trust/trustPageModel.ts");
-    const labels = [...model.matchAll(/\{ href: "#[a-z-]+", label: "([^"]+)" \}/g)].map(([, label]) => label);
-    const firstWords = labels.map((label) => label.split(" ")[0].toLowerCase());
+    const labels = [...model.matchAll(/\{ href: "#[a-z-]+", label: "([^"]+)" \}/g)].map((match) => {
+      const label = match[1];
+      assert.ok(label !== undefined);
+      return label;
+    });
+    const firstWords = labels.map((label) => (label.split(" ")[0] ?? "").toLowerCase());
 
     assert.equal(
       new Set(firstWords).size,
@@ -251,7 +255,9 @@ describe("the site gives one account of what is new and what the scores read", (
     const origins = html.split("<p").filter((paragraph) => /comes from[^<]*healthcare|built this structure into/.test(paragraph.replace(/<!-- -->/g, "")));
 
     assert.equal(origins.length, 1, "the structure's origin is stated once on /about");
-    assert.match(origins[0], /href="https:\/\/[^"]+"/, "an origin claim needs someone a reader can look up behind it");
+    const [origin] = origins;
+    assert.ok(origin);
+    assert.match(origin, /href="https:\/\/[^"]+"/, "an origin claim needs someone a reader can look up behind it");
     const method = renderToStaticMarkup(<MethodSection />);
     assert.match(method, /check your cash position/);
     assert.doesNotMatch(method, /clinical workflows|healthcare products|href="\/about"/, "the method needs no second origin claim or clinical analogy");

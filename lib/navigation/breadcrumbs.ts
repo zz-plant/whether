@@ -34,7 +34,8 @@ export const buildGroupBreadcrumbs = (
   const head: BreadcrumbItem[] = group ? [{ name: group.label, path: group.href }] : [home];
   if (page && page.href !== group?.href) head.push({ name: page.label, path: page.href });
   const items = [...head, ...trailing];
-  return items.length === 1 && items[0].path !== "/" ? [home, ...items] : items;
+  const first = items[0];
+  return items.length === 1 && first !== undefined && first.path !== "/" ? [home, ...items] : items;
 };
 
 /** The same trail for `<Breadcrumbs>`: the current page last, unlinked. */
@@ -57,7 +58,8 @@ export const getBreadcrumbLabel = (path: string, fallbackLabel?: string) => {
   const label = navigationLabelByPath[normalizedPath];
   if (label) return label;
   const segments = normalizedPath.split("/").filter(Boolean);
-  return segments.length ? toTitleCase(segments[segments.length - 1]) : "Home";
+  const last = segments[segments.length - 1];
+  return last !== undefined ? toTitleCase(last) : "Home";
 };
 
 /**

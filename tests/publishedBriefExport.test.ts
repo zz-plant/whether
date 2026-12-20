@@ -20,6 +20,8 @@ describe("published brief readings block", () => {
     const { buildRuleCondition } = await import("../lib/report/boundedDecisionRules");
     const base = findPublishedBrief("2026-w31");
     assert.ok(base);
+    const [baseDecision] = base.decisions;
+    assert.ok(baseDecision);
     const brief: PublishedBrief = {
       ...base,
       scores: {
@@ -31,7 +33,7 @@ describe("published brief readings block", () => {
       },
       decisions: [
         {
-          ...base.decisions[0],
+          ...baseDecision,
           pause: [buildRuleCondition("tightness", ">", 76), buildRuleCondition("riskAppetite", "<", 44)],
           resume: [buildRuleCondition("tightness", "<", 66), buildRuleCondition("riskAppetite", ">", 54)],
         },

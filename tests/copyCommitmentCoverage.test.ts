@@ -33,7 +33,9 @@ describe("copy commitment coverage", () => {
     for (const file of sourceFiles(join(repoRoot, "app"))) {
       const source = readFileSync(file, "utf8");
       for (const match of source.matchAll(/useClipboardCopy\(([^)]*)\)/g)) {
-        if (!/commitment\s*:/.test(match[1])) missing.push(relative(repoRoot, file));
+        const args = match[1];
+        if (args === undefined) continue;
+        if (!/commitment\s*:/.test(args)) missing.push(relative(repoRoot, file));
       }
     }
     assert.deepEqual(missing, []);

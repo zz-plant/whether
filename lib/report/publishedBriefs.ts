@@ -328,15 +328,18 @@ const translateRetiredFlipLine = (text: string): string | null => {
     const match = RETIRED_FLIP_CONDITION.exec(rest);
     if (!match) return null;
     const [, label, verb, line, now, trippedAt, boundary, trippedLine] = match;
+    if (label === undefined) return null;
     const name = translateStoredSentence(label);
-    conditions.push(
-      trippedAt !== undefined
-        ? { text: `${name} ${boundary} ${points(trippedLine)} (already true at ${points(trippedAt)})`, tripped: true }
-        : {
-            text: `${name} ${verb === "climbs above" ? "above" : "at or below"} ${points(line)}${now === undefined ? "" : ` (${points(now)} today)`}`,
-            tripped: false,
-          },
-    );
+    if (trippedAt !== undefined) {
+      if (boundary === undefined || trippedLine === undefined) return null;
+      conditions.push({ text: `${name} ${boundary} ${points(trippedLine)} (already true at ${points(trippedAt)})`, tripped: true });
+    } else {
+      if (verb === undefined || line === undefined) return null;
+      conditions.push({
+        text: `${name} ${verb === "climbs above" ? "above" : "at or below"} ${points(line)}${now === undefined ? "" : ` (${points(now)} today)`}`,
+        tripped: false,
+      });
+    }
   }
   if (conditions.length === 0) return null;
   const ordered = [...conditions].sort((left, right) => Number(right.tripped) - Number(left.tripped));

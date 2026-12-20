@@ -288,7 +288,9 @@ describe("fetchFredRows — API path", () => {
     });
 
     assert.equal(calls.length, 1);
-    assert.ok(calls[0].startsWith(FRED_BASE_URL), "no key means the CSV export");
+    const [call] = calls;
+    assert.ok(call);
+    assert.ok(call.startsWith(FRED_BASE_URL), "no key means the CSV export");
     assert.equal(rows.length, 2);
   });
 
@@ -300,7 +302,9 @@ describe("fetchFredRows — API path", () => {
       backoffMs: 0,
     });
 
-    const url = new URL(calls[0]);
+    const [call] = calls;
+    assert.ok(call);
+    const url = new URL(call);
     assert.equal(`${url.origin}${url.pathname}`, FRED_API_BASE_URL);
     assert.equal(url.searchParams.get("series_id"), "DGS10");
     assert.equal(url.searchParams.get("api_key"), "abc123");
@@ -322,7 +326,9 @@ describe("fetchFredRows — API path", () => {
       backoffMs: 0,
     });
 
-    const url = new URL(calls[0]);
+    const [call] = calls;
+    assert.ok(call);
+    const url = new URL(call);
     assert.equal(url.searchParams.get("realtime_start"), "2024-03-31");
     assert.equal(url.searchParams.get("realtime_end"), "2024-03-31");
   });
@@ -361,7 +367,9 @@ describe("fetchFredRows — API path", () => {
       assert.ok(calls.some((url) => url.startsWith(FRED_API_BASE_URL)), "the API was tried first");
       assert.ok(calls.some((url) => url.startsWith(FRED_BASE_URL)), "then the CSV export");
       assert.equal(warnings.length, 1, "one warning names the fallback");
-      assert.ok(!warnings[0].includes("secret-key-123"), "the key does not appear in the warning");
+      const [warning] = warnings;
+      assert.ok(warning);
+      assert.ok(!warning.includes("secret-key-123"), "the key does not appear in the warning");
     } finally {
       console.warn = originalWarn;
     }
@@ -411,7 +419,9 @@ describe("fetchFredRows — API path", () => {
       backoffMs: 0,
     });
 
-    const url = new URL(calls[0]);
+    const [call] = calls;
+    assert.ok(call);
+    const url = new URL(call);
     assert.equal(url.searchParams.get("observation_start"), "2024-01-01", "ninety days before the vintage date");
     assert.equal(url.searchParams.get("realtime_start"), "2024-03-31");
   });

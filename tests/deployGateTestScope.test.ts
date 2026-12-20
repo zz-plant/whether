@@ -5,9 +5,9 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { presetTasks, resolveCheckPlan } from "../scripts/check-tasks.mjs";
-import { isDeployGate, withDeployGate } from "../scripts/deploy-gate.mjs";
-import { parseShardSummary } from "../scripts/run-tests.mjs";
+import { presetTasks, resolveCheckPlan } from "../scripts/check-tasks.ts";
+import { isDeployGate, withDeployGate } from "../scripts/deploy-gate.ts";
+import { parseShardSummary } from "../scripts/run-tests.ts";
 
 const stageNames = (args: string[], env: Record<string, string | undefined> = {}) =>
   resolveCheckPlan(args, env).stages.map((stage) => stage.map((task) => task.name));
@@ -25,7 +25,7 @@ describe("deploy gate test scope", () => {
   it("excludes tests/tools from the gate run and says so", () => {
     // Deliberately a different file: pointing the spawned runner at this one
     // makes it re-run this test, which recurses until the timeout.
-    const result = spawnSync("bun", ["scripts/run-tests.mjs", "tests/trackRecord.test.ts"], {
+    const result = spawnSync("bun", ["scripts/run-tests.ts", "tests/trackRecord.test.ts"], {
       encoding: "utf8",
       env: { ...process.env, WHETHER_DEPLOY_GATE: "1" },
     });
@@ -36,7 +36,7 @@ describe("deploy gate test scope", () => {
   });
 
   it("keeps the exclusion tied to the tests/tools directory, not a filename", async () => {
-    const runner = await readFile("scripts/run-tests.mjs", "utf8");
+    const runner = await readFile("scripts/run-tests.ts", "utf8");
     assert.ok(runner.includes("TOOL_TEST_DIRECTORY"), "runner no longer scopes by directory");
     assert.ok(runner.includes("isDeployGate()"), "runner no longer honours the deploy-gate signal");
   });
@@ -116,7 +116,7 @@ describe("deploy gate test scope", () => {
 
   /*
    * The lists used to be written out in four places and only two were compared. Every
-   * consumer now names a preset from scripts/check-tasks.mjs, so the test holds each one
+   * consumer now names a preset from scripts/check-tasks.ts, so the test holds each one
    * to naming it rather than spelling the list out again.
    */
   it("runs the pre-push preset from the hook, and lists no task inline", async () => {
@@ -144,7 +144,9 @@ describe("deploy gate test scope", () => {
       .map((line) => line.trim());
     assert.deepEqual(invocations, ["- run: bun scripts/run-checks.mjs --preset ci"]);
 
-    assert.deepEqual(stageNames(["--preset", "ci"]), [["lint", "typecheck", "test", "assets", "audit", "landmarks"]]);
+    assert.deepEqual(stageNames(["--preset", "ci"]), [
+      ["lint", "lint:types", "typecheck", "test", "assets", "audit", "landmarks"],
+    ]);
     assert.equal(resolveCheckPlan(["--preset", "ci"], {}).deployGate, false);
 
     const workflows = ["ci.yml", "monthly-summary-refresh.yml", "review-hotspot-preflight.yml", "weekly-brief-freeze.yml"];
@@ -165,6 +167,7 @@ describe("deploy gate test scope", () => {
     assert.equal(packageJson.scripts?.check, "bun scripts/run-checks.mjs");
 
     const [all, ...rest] = stageNames([]);
+    assert.ok(all);
     assert.deepEqual(rest, []);
     for (const task of new Set([...presetTasks("pre-push"), ...presetTasks("deploy"), "audit", "curated-freshness"])) {
       assert.ok(all.includes(task), `bun run check no longer runs ${task}`);
@@ -288,7 +291,7 @@ describe("deploy gate resource defaults", () => {
     // The build container is smaller than a dev machine, and this repo already
     // documents that its suite fails under CPU contention. Slower to give up is the
     // right trade for the only remote signal this repo has.
-    const runner = await readFile("scripts/run-tests.mjs", "utf8");
+    const runner = await readFile("scripts/run-tests.ts", "utf8");
     assert.match(runner, /inDeployGate \? "120000" : "60000"/);
   });
 
@@ -301,7 +304,7 @@ describe("deploy gate resource defaults", () => {
    * real cause — here, whetherCli spawning 62 Node processes beside lint and tsc.
    */
   it("does not pretend to bound workers bun does not have", async () => {
-    const runner = await readFile("scripts/run-tests.mjs", "utf8");
+    const runner = await readFile("scripts/run-tests.ts", "utf8");
     // No hard-coded default either way: the flag reaches bun only when someone asks
     // for it by name, so nothing in this repo claims a protection it does not provide.
     assert.doesNotMatch(runner, /inDeployGate \? '2' : '8'/);
@@ -310,12 +313,12 @@ describe("deploy gate resource defaults", () => {
   });
 
   it("leaves the ceiling overridable, so a slow box can be tuned without a code change", async () => {
-    const runner = await readFile("scripts/run-tests.mjs", "utf8");
+    const runner = await readFile("scripts/run-tests.ts", "utf8");
     assert.ok(runner.includes("process.env.BUN_TEST_TIMEOUT_MS ??"));
   });
 
   it("does not change a local run", async () => {
-    const runner = await readFile("scripts/run-tests.mjs", "utf8");
+    const runner = await readFile("scripts/run-tests.ts", "utf8");
     // The gate signal is the only thing that shifts the defaults.
     assert.ok(runner.includes("const inDeployGate = isDeployGate();"));
   });
@@ -324,14 +327,15 @@ describe("deploy gate resource defaults", () => {
     // bun test only defaults NODE_ENV when it is unset; a build container that sets
     // NODE_ENV=production would otherwise run the suite in production mode, where the
     // payload builder stops relaxing its freshness contract and fails on fallback data.
-    const runner = await readFile("scripts/run-tests.mjs", "utf8");
-    assert.match(runner, /NODE_ENV: process\.env\.WHETHER_TEST_NODE_ENV \?\? 'test'/);
+    const runner = await readFile("scripts/run-tests.ts", "utf8");
+    assert.match(runner, /NODE_ENV: nodeEnv/);
+    assert.match(runner, /testNodeEnv === 'production' \|\| testNodeEnv === 'development' \? testNodeEnv : 'test'/);
   });
 
   it("shuffles test order in the gate and lets a seed replay it", async () => {
     // One process runs every file, so module state leaks between them and a fixed order
     // can hide a dependency until the container orders the suite differently.
-    const runner = await readFile("scripts/run-tests.mjs", "utf8");
+    const runner = await readFile("scripts/run-tests.ts", "utf8");
     assert.match(runner, /const randomize = inDeployGate \|\| process\.env\.BUN_TEST_RANDOMIZE === '1'/);
     assert.match(runner, /--seed=\$\{seed\}/);
     assert.ok(runner.includes("...orderArgs"), "the order flags never reach the spawned bun test");
@@ -340,7 +344,7 @@ describe("deploy gate resource defaults", () => {
   it("strips data-provider keys and the webhook URL so a shell cannot reroute the suite's upstreams", async () => {
     // The webhook URL is the sharper case: its value is the credential, in the path. A test
     // must not be able to post to a real Slack channel because a shell happened to export one.
-    const runner = await readFile("scripts/run-tests.mjs", "utf8");
+    const runner = await readFile("scripts/run-tests.ts", "utf8");
     for (const key of ["FRED_API_KEY", "ALPHA_VANTAGE_API_KEY", "SLACK_WEBHOOK_URL"]) {
       assert.match(runner, new RegExp(`for \\(const key of \\[[^\\]]*'${key}'`), `${key} is no longer stripped`);
     }

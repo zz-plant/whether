@@ -34,22 +34,22 @@ import {
   auditMainContentRoutes,
   collectMainContentRouteSamples,
   collectUnresolvedAnchors,
-} from "./main-content-landmarks.mjs";
-import { isDeployGate } from "./deploy-gate.mjs";
+} from "./main-content-landmarks.ts";
+import { isDeployGate } from "./deploy-gate.ts";
 import { missingSmokeMarkers, SMOKE_PAGE_CHECKS } from "./smoke-page-checks.mjs";
-import { isLocalHostname, readCheckoutDevServer, withDevServer } from "./dev-server.lib.mjs";
-import { isWorkerBundleCurrent } from "./worker-bundle.mjs";
+import { isLocalHostname, readCheckoutDevServer, withDevServer } from "./dev-server.lib.ts";
+import { isWorkerBundleCurrent } from "./worker-bundle.ts";
 
 const args = process.argv.slice(2);
 const pages = (count) => `${count} ${count === 1 ? "page" : "pages"}`;
 
-/* The worker bundle the audit serves lives in `scripts/worker-bundle.mjs`, which also
+/* The worker bundle the audit serves lives in `scripts/worker-bundle.ts`, which also
    owns the "is it current?" check the production deploy reuses (`--skip-build-if-current`
-   in scripts/cloudflare-run.mjs), so both decide on the same bundle the same way. */
+   in scripts/cloudflare-run.ts), so both decide on the same bundle the same way. */
 const ensureWorkerBundle = () => {
   if (isWorkerBundleCurrent()) return;
   console.log("The worker bundle is missing or older than the sources; building it first.");
-  const build = spawnSync(process.execPath, ["scripts/cloudflare-run.mjs", "build"], { stdio: "inherit" });
+  const build = spawnSync(process.execPath, ["scripts/cloudflare-run.ts", "build"], { stdio: "inherit" });
   if (build.status !== 0) {
     throw new Error("Building the worker bundle for the landmark audit failed; nothing current to serve.");
   }
@@ -254,7 +254,7 @@ const run = async () => {
     devScript: "serve:worker",
     timeoutMs,
     // A second, fresh start in the deploy gate only: a cold container's first start is the
-    // one that has missed its deadline (dev-server.lib.mjs). Locally a failure is real.
+    // one that has missed its deadline (dev-server.lib.ts). Locally a failure is real.
     startAttempts: inDeployGate ? 2 : 1,
     explicitBaseUrl,
     probe,

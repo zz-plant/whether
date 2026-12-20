@@ -69,16 +69,19 @@ export function buildHomeHistoryModels({
      already loaded (no extra read). Null values are dropped; series with fewer than three
      readings render nothing. */
   const inputHistory = reportData.macroSeries
-    .filter((series) => series.id in INPUT_HISTORY_LABELS)
-    .map((series) => ({
-      key: series.id,
-      label: INPUT_HISTORY_LABELS[series.id].label,
-      term: INPUT_HISTORY_LABELS[series.id].term,
-      points: (series.history ?? [])
-        .filter((point): point is { date: string; value: number } =>
-          typeof point.value === "number" && Number.isFinite(point.value))
-        .map((point) => ({ label: formatDateUTC(point.date), value: point.value })),
-    }))
+    .flatMap((series) => {
+      const labelInfo = INPUT_HISTORY_LABELS[series.id];
+      if (labelInfo === undefined) return [];
+      return [{
+        key: series.id,
+        label: labelInfo.label,
+        term: labelInfo.term,
+        points: (series.history ?? [])
+          .filter((point): point is { date: string; value: number } =>
+            typeof point.value === "number" && Number.isFinite(point.value))
+          .map((point) => ({ label: formatDateUTC(point.date), value: point.value })),
+      }];
+    })
     .filter((series) => series.points.length >= 3);
 
   return { conditionsTrail, inputHistory };

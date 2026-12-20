@@ -39,6 +39,7 @@ describe("deriveSecFundamentals", () => {
   it("derives the fiscal fourth quarter from the 10-K's year less its first three quarters", () => {
     // Atlassian's fiscal year ends June 30: the 10-K reports the year, and no Q4 on its own.
     const [q3, q2, q1] = quarterPeriods("2026-03-31", 3);
+    assert.ok(q3 && q2 && q1);
     const facts = companyFactsFixture({
       latestQuarterEnd: "2026-03-31",
       quarterlyRevenue: [100e6, 95e6, 90e6, 85e6, 80e6],

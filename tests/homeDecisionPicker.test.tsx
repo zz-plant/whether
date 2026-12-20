@@ -177,7 +177,11 @@ describe("first-visit helpers", () => {
     const changes = findRecentCallChanges(series, 4);
     assert.equal(changes.length, 4);
     for (let index = 1; index < changes.length; index += 1) {
-      assert.ok(changes[index - 1].recordDate > changes[index].recordDate);
+      const previous = changes[index - 1];
+      const current = changes[index];
+      assert.ok(previous);
+      assert.ok(current);
+      assert.ok(previous.recordDate > current.recordDate);
     }
     for (const change of changes) {
       assert.notEqual(change.fromLabel, change.toLabel);

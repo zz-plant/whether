@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "bun:test";
 import { formatIsoWeekSlug, getIsoWeekInfo } from "../lib/isoWeek";
-import { captureStorageSeeds, isoWeekSlug } from "../scripts/ui-capture.config.mjs";
+import { captureStorageSeeds, isoWeekSlug } from "../scripts/ui-capture.config.ts";
 import {
   buildCaptureGalleryHtml,
   captureFileName,
@@ -12,7 +12,7 @@ import {
   probeHtmlAssetIntegrity,
   resolveCaptureTargets,
   waitForCaptureReady,
-} from "../scripts/ui-capture.lib.mjs";
+} from "../scripts/ui-capture.lib.ts";
 
 describe("ui capture helpers", () => {
   it("captures dark by default and light on request, keeping the two sets apart on disk", () => {

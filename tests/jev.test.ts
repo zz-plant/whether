@@ -74,7 +74,9 @@ describe("runJev", () => {
 
     assert.equal(result.ok, true);
     assert.equal(calls.length, 1);
-    const [{ url, init }] = calls;
+    const [firstCall] = calls;
+    assert.ok(firstCall);
+    const { url, init } = firstCall;
     assert.equal(url, "https://api.cloudflare.com/client/v4/accounts/acct/ai/run");
     assert.equal(new Headers(init?.headers).get("authorization"), "Bearer token");
     const body = init?.body;

@@ -4,8 +4,8 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { passAge, REUSE_WINDOW_MS, reuseBlockedBy, withPasses } from "../scripts/check-reuse.mjs";
-import { buildCommit, restoreTrackedFromHead, worktreeDrift } from "../scripts/exec.mjs";
+import { passAge, REUSE_WINDOW_MS, reuseBlockedBy, withPasses } from "../scripts/check-reuse.ts";
+import { buildCommit, restoreTrackedFromHead, worktreeDrift } from "../scripts/exec.ts";
 
 /*
  * The deploy gate refuses a tree that is not its commit. A build container once ran the
@@ -171,7 +171,7 @@ describe("deploy gate worktree check", () => {
 /*
  * `bun run check` and the pre-push hook run the same tasks, and half of all pushes followed
  * a passing check on an unchanged tree. The hook passes `--reuse`, which skips a task whose
- * pass is recorded for the exact tree on disk. scripts/check-reuse.mjs argues why that is the
+ * pass is recorded for the exact tree on disk. scripts/check-reuse.ts argues why that is the
  * same verdict; these hold it to the argument: one changed byte, an hour, a failure or the
  * deploy gate each mean the task runs.
  */

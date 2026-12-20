@@ -34,8 +34,19 @@ export type CoordinatorStatus = {
   nextAlarmAt: string | null;
 };
 
-/** The binding as installed on globalThis by worker/index.ts: enough of a DurableObjectNamespace to reach one stub. */
-export type CoordinatorStub = { fetch(request: Request): Promise<Response> };
+/**
+ * The binding as installed on the Worker env: enough of a DurableObjectNamespace to reach one stub.
+ * Stubs backed by `IngestCoordinator extends DurableObject` expose direct RPC methods; plain
+ * HTTP stubs (such as older test doubles) fall back to `fetch()`.
+ */
+export type CoordinatorStub = {
+  fetch(request: Request): Promise<Response>;
+  readLatestMaterialized?(): Promise<MaterializedSignalReadModel | null>;
+  writeLatestMaterialized?(model: MaterializedSignalReadModel): Promise<void>;
+  appendSnapshots?(snapshots: SignalEntitySnapshot[]): Promise<void>;
+  readSnapshots?(options?: { cursor?: string | null; limit?: number }): Promise<SignalEntitySnapshot[]>;
+  acquireRefreshLock?(ttlSeconds: number): Promise<boolean>;
+};
 export type CoordinatorNamespace = {
   idFromName(name: string): unknown;
   get(id: unknown): CoordinatorStub;

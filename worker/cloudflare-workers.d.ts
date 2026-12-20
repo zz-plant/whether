@@ -31,4 +31,10 @@ declare module "cloudflare:workers" {
     protected readonly env: Env;
     abstract run(event: WorkflowEvent<Params>, step: WorkflowStep): Promise<unknown>;
   }
+
+  export class DurableObject<Env = unknown> {
+    protected readonly ctx: unknown;
+    protected readonly env: Env;
+    constructor(ctx: unknown, env: Env);
+  }
 }

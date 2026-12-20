@@ -24,6 +24,7 @@ function collectEventNameConstants(sources: Map<string, string>): Map<string, st
     for (const [, identifier, name] of source.matchAll(
       /const\s+([A-Za-z_$][\w$]*)\s*=\s*"(whether[^"]*)"/g,
     )) {
+      if (identifier === undefined || name === undefined) continue;
       byIdentifier.set(identifier, name);
     }
   }
@@ -49,7 +50,10 @@ describe("whether custom event targets", () => {
       for (const match of source.matchAll(
         /(window|document)\.dispatchEvent\(\s*new CustomEvent\(\s*("whether[^"]*"|[A-Za-z_$][\w$]*)([\s\S]*?)\)\s*\)/g,
       )) {
-        const [, target, rawName, rest] = match;
+        const target = match[1];
+        const rawName = match[2];
+        const rest = match[3];
+        if (target === undefined || rawName === undefined || rest === undefined) continue;
         const name = resolveName(rawName);
         if (!name) continue;
         const sites = dispatches.get(name) ?? [];
@@ -60,7 +64,9 @@ describe("whether custom event targets", () => {
       for (const match of source.matchAll(
         /(window|document)\.addEventListener\(\s*("whether[^"]*"|[A-Za-z_$][\w$]*)/g,
       )) {
-        const [, target, rawName] = match;
+        const target = match[1];
+        const rawName = match[2];
+        if (target === undefined || rawName === undefined) continue;
         const name = resolveName(rawName);
         if (!name) continue;
         const sites = listeners.get(name) ?? [];

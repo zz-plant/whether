@@ -626,9 +626,13 @@ describe("the registry mechanism", () => {
 
   it("annotates a tool as read-only unless its definition says it writes", () => {
     const [labelled, , writes] = registry.listAgentTools("http");
+    assert.ok(labelled);
+    assert.ok(writes);
 
     assert.deepEqual(labelled.annotations, { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false });
     assert.deepEqual(writes.annotations, { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: false });
-    assert.equal(registry.describeAgentTools("http")[2].readOnly, false);
+    const described = registry.describeAgentTools("http")[2];
+    assert.ok(described);
+    assert.equal(described.readOnly, false);
   });
 });

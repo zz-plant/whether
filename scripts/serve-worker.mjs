@@ -21,7 +21,7 @@ import { spawn } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 
-import { WORKER_BUNDLE_MARKER, WORKER_BUNDLE_OUTPUT } from "./worker-bundle.mjs";
+import { WORKER_BUNDLE_MARKER, WORKER_BUNDLE_OUTPUT } from "./worker-bundle.ts";
 
 const PREVIEW_ROOT = ".cloudflare/audit-preview";
 const DEFAULT_PORT = "8787";

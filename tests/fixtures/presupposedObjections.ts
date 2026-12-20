@@ -57,7 +57,12 @@ const LEDGER_PATH = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "d
 
 /** The ids in the ledger table: a row whose first cell is a backticked id. */
 export const readObjectionLedger = (markdown = readFileSync(LEDGER_PATH, "utf8")): Set<string> =>
-  new Set([...markdown.matchAll(/^\|\s*`([a-z0-9][a-z0-9-]*)`\s*\|/gm)].map((match) => match[1]));
+  new Set(
+    [...markdown.matchAll(/^\|\s*`([a-z0-9][a-z0-9-]*)`\s*\|/gm)].flatMap((match) => {
+      const id = match[1];
+      return id === undefined ? [] : [id];
+    }),
+  );
 
 const LEDGER = readObjectionLedger();
 

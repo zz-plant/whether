@@ -5,6 +5,7 @@
  * Shared by `tests/saasMultiples.test.ts`, `tests/secEdgarFundamentals.test.ts` and
  * `tests/compsAsOf.test.tsx`, so the three agree on what a healthy filing looks like.
  */
+import assert from "node:assert/strict";
 import { spyOn } from "bun:test";
 
 /* ---------- Company facts ---------- */
@@ -61,6 +62,7 @@ export const companyFactsFixture = ({
 }: CompanyFactsOptions) => {
   const periods = quarterPeriods(latestQuarterEnd, quarterlyRevenue.length);
   const latest = periods[0];
+  assert.ok(latest, "the company facts fixture needs at least one quarter");
   return {
     cik: 1,
     entityName: "Fixture Software, Inc.",
@@ -70,13 +72,17 @@ export const companyFactsFixture = ({
         [revenueConcept]: {
           units: {
             USD: [
-              ...periods.map((period, index): FactRow => ({
-                start: period.start,
-                end: period.end,
-                val: quarterlyRevenue[index],
-                filed: dayAfter(latest.end),
-                form: "10-Q",
-              })),
+              ...periods.map((period, index): FactRow => {
+                const revenue = quarterlyRevenue[index];
+                assert.ok(revenue !== undefined, `missing quarterly revenue for period ${index}`);
+                return {
+                  start: period.start,
+                  end: period.end,
+                  val: revenue,
+                  filed: dayAfter(latest.end),
+                  form: "10-Q",
+                };
+              }),
               ...extraRevenueRows,
             ],
           },

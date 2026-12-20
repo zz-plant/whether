@@ -127,7 +127,9 @@ const latestRevenueQuarters = (gaap: Taxonomy): Quarter[] => {
   let best: Quarter[] = [];
   for (const concept of REVENUE_CONCEPTS) {
     const series = quarterlySeries(readRows(gaap, concept, "USD"));
-    if (series.length > 0 && (best.length === 0 || series[0].end > best[0].end)) best = series;
+    const latest = series[0];
+    const incumbent = best[0];
+    if (latest && (incumbent === undefined || latest.end > incumbent.end)) best = series;
   }
   return best;
 };
@@ -135,7 +137,8 @@ const latestRevenueQuarters = (gaap: Taxonomy): Quarter[] => {
 /** The latest filed value of an instant (balance-sheet) concept on one date, or null. */
 const instantOn = (gaap: Taxonomy, concept: string, date: string): number | null => {
   const rows = latestFiledByPeriod(readRows(gaap, concept, "USD")).filter((row) => !row.start && row.end === date);
-  return rows.length > 0 ? rows[0].val : null;
+  const row = rows[0];
+  return row ? row.val : null;
 };
 
 const latestInstantDate = (gaap: Taxonomy, concepts: string[]): string | null => {
@@ -222,7 +225,11 @@ const sharesOutstanding = (gaap: Taxonomy, dei: Taxonomy): number | null => {
 const trailingFourQuarters = (quarters: Quarter[]): number | null => {
   const trailing = quarters.slice(0, 4);
   const consecutive = trailing.length === 4
-    && trailing.every((quarter, index) => index === 0 || isQuarterSpan(daysApart(quarter.end, trailing[index - 1].end)));
+    && trailing.every((quarter, index) => {
+      if (index === 0) return true;
+      const previous = trailing[index - 1];
+      return previous !== undefined && isQuarterSpan(daysApart(quarter.end, previous.end));
+    });
   return consecutive ? trailing.reduce((sum, quarter) => sum + quarter.value, 0) : null;
 };
 
@@ -388,7 +395,9 @@ export async function fetchSecFundamentalsBatch(
     while (next < ciks.length) {
       const index = next;
       next += 1;
-      results[index] = await fetchSecFundamentals(ciks[index], options.cache, now);
+      const cik = ciks[index];
+      if (cik === undefined) break;
+      results[index] = await fetchSecFundamentals(cik, options.cache, now);
     }
   };
   await Promise.all(Array.from({ length: Math.min(FETCH_CONCURRENCY, ciks.length) }, lane));

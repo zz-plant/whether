@@ -37,7 +37,8 @@ export function getRegimeContext(currentRegime: string): RegimeContext {
   /* Find how long the current regime has been active */
   let monthsActive = 0;
   for (let i = series.length - 1; i >= 0; i--) {
-    if (series[i].regime === currentRegime) {
+    const point = series[i];
+    if (point !== undefined && point.regime === currentRegime) {
       monthsActive++;
     } else {
       break;
@@ -48,7 +49,8 @@ export function getRegimeContext(currentRegime: string): RegimeContext {
   const occurrences: { start: number; end: number }[] = [];
   let occStart: number | null = null;
   for (let i = 0; i < series.length; i++) {
-    if (series[i].regime === currentRegime) {
+    const point = series[i];
+    if (point !== undefined && point.regime === currentRegime) {
       if (occStart === null) occStart = i;
     } else {
       if (occStart !== null) {
@@ -70,18 +72,23 @@ export function getRegimeContext(currentRegime: string): RegimeContext {
   pastOccurrences.forEach((o) => {
     const nextIdx = o.end + 1;
     if (nextIdx < series.length) {
-      const next = series[nextIdx].regime;
-      outcomes[next] = (outcomes[next] ?? 0) + 1;
+      const nextEntry = series[nextIdx];
+      if (nextEntry !== undefined) {
+        const next = nextEntry.regime;
+        outcomes[next] = (outcomes[next] ?? 0) + 1;
+      }
     }
   });
 
   const outcomeEntries = Object.entries(outcomes);
   const total = outcomeEntries.reduce((a, [, c]) => a + c, 0);
-  const commonOutcome = outcomeEntries.length > 0
-    ? outcomeEntries.sort((a, b) => b[1] - a[1])[0][0]
-    : null;
-  const outcomeProbability = commonOutcome && total > 0
-    ? Math.round((outcomes[commonOutcome] / total) * 100)
+  const topOutcome = outcomeEntries.length > 0
+    ? outcomeEntries.sort((a, b) => b[1] - a[1])[0]
+    : undefined;
+  const commonOutcome = topOutcome ? topOutcome[0] : null;
+  const commonCount = commonOutcome ? outcomes[commonOutcome] : undefined;
+  const outcomeProbability = commonOutcome && total > 0 && commonCount !== undefined
+    ? Math.round((commonCount / total) * 100)
     : null;
 
   const latest = series.at(-1);

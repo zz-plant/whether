@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { describe, it } from "bun:test";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
-import { frameGaps, frameOffsets, hasThumbnailFocal, routeFailures, tallBlocks } from "../scripts/ui-frames.lib.mjs";
-import { frameAuditRoutes } from "../scripts/ui-capture.config.mjs";
+import { frameGaps, frameOffsets, hasThumbnailFocal, routeFailures, tallBlocks } from "../scripts/ui-frames.lib.ts";
+import { frameAuditRoutes } from "../scripts/ui-capture.config.ts";
 
 /*
  * The frame audit (`bun run ui:frames`) measures each screen-height frame of a route in a

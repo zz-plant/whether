@@ -77,6 +77,7 @@ export const parseSeries = (csv: string): SeriesDataset => {
 export const getLatestValidDate = (points: SeriesPoint[]): (SeriesPoint & { value: number }) | null => {
   for (let index = points.length - 1; index >= 0; index -= 1) {
     const point = points[index];
+    if (point === undefined) continue;
     const { value } = point;
     if (value !== null) {
       return { ...point, value };
@@ -349,6 +350,7 @@ const findLatestCommonDate = (asOfTime: number, datasets: TreasuryDatasets) => {
   const fallbackMaps = [datasets.oneMonth, datasets.threeMonth];
   for (let index = basePoints.length - 1; index >= 0; index -= 1) {
     const candidate = basePoints[index];
+    if (candidate === undefined) continue;
     if (candidate.time > asOfTime) {
       continue;
     }

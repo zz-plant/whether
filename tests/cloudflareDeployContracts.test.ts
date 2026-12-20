@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "bun:test";
-import { resolveCheckPlan } from "../scripts/check-tasks.mjs";
-import { findPreviewUrls, findPublishedVersionId } from "../scripts/cloudflare-run.mjs";
+import { resolveCheckPlan } from "../scripts/check-tasks.ts";
+import { findPreviewUrls, findPublishedVersionId } from "../scripts/cloudflare-run.ts";
 
 describe("Cloudflare deploy contracts", () => {
-  const source = readFileSync(new URL("../scripts/cloudflare-run.mjs", import.meta.url), "utf8");
+  const source = readFileSync(new URL("../scripts/cloudflare-run.ts", import.meta.url), "utf8");
   const workflow = readFileSync(new URL("../.github/workflows/ci.yml", import.meta.url), "utf8");
   const prePush = readFileSync(new URL("../.husky/pre-push", import.meta.url), "utf8");
   const preCommit = readFileSync(new URL("../.husky/pre-commit", import.meta.url), "utf8");
@@ -46,7 +46,7 @@ describe("Cloudflare deploy contracts", () => {
   // Every pushed branch deploys one (`deploy:cloudflare:branch-check`, the deploy command Workers
   // Builds runs for a branch), after the same adapter contract check a dry run makes.
   it("uploads a preview with cf previews deploy, after the adapter contract check", () => {
-    assert.match(packageJson, /"deploy:cloudflare:branch-check": "node scripts\/cloudflare-run\.mjs deploy --env preview"/);
+    assert.match(packageJson, /"deploy:cloudflare:branch-check": "node scripts\/cloudflare-run\.ts deploy --env preview"/);
     const previewBranch = source.slice(source.indexOf("if (parsed.dryRun || preview)"));
     assert.ok(previewBranch.indexOf("runCloudflareDeploy(adapterContractArgs, childEnv)") >= 0);
     assert.ok(previewBranch.indexOf("runCfPreviewDeploy(childEnv)") > previewBranch.indexOf("runCloudflareDeploy(adapterContractArgs"));
@@ -82,9 +82,11 @@ describe("Cloudflare deploy contracts", () => {
   // The local hook is the only thing running the check list now, so it has to cover at
   // least what the workflow would have. A task dropped here is a task nobody runs.
   it("runs at least the workflow's check tasks in the local gate", () => {
-    /* The workflow names its tasks; the hook names a preset from scripts/check-tasks.mjs. */
+    /* The workflow names its tasks; the hook names a preset from scripts/check-tasks.ts. */
     const taskList = (source: string) => {
-      const args = source.match(/bun scripts\/run-checks\.mjs ([^\n]+)/)?.[1].trim().split(/\s+/) ?? [];
+      const match = /bun scripts\/run-checks\.mjs ([^\n]+)/.exec(source);
+      const rawArgs = match?.[1];
+      const args = rawArgs ? rawArgs.trim().split(/\s+/) : [];
       return args.length > 0 ? resolveCheckPlan(args, {}).stages.flat().map((task) => task.name) : [];
     };
 
@@ -154,7 +156,7 @@ describe("Cloudflare deploy contracts", () => {
   it("streams the deploy rather than buffering it, so the slowest step stays visible", () => {
     assert.match(source, /stdio: \["inherit", "pipe", "pipe"\]/);
     // Each chunk is printed as it arrives and kept for the published-version check.
-    assert.match(source, /output \+= chunk;\s*sink\.write\(chunk\);/);
+    assert.match(source, /output \+= String\(chunk\);\s*sink\.write\(chunk\);/);
   });
 
   it("does not run a deploy when imported", () => {

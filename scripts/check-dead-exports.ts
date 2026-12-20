@@ -19,7 +19,7 @@
 import { extname, join, relative } from "node:path";
 
 import { deadExportsConfig } from "./census.config";
-import { walkFiles } from "./walk-files.mjs";
+import { walkFiles } from "./walk-files.ts";
 
 const REPO_ROOT = join(import.meta.dirname ?? __dirname, "..");
 
@@ -164,7 +164,7 @@ export const censusDeadExports = (
   for (const [path, source] of declarations) {
     for (const match of source.matchAll(DECLARATION_PATTERN)) {
       const name = match[1];
-      if (frameworkExports.has(name)) continue;
+      if (name === undefined || frameworkExports.has(name)) continue;
       let referenced = false;
       for (const [otherPath, identifiers] of identifiersByFile) {
         if (otherPath === path) continue;
@@ -224,7 +224,9 @@ export const censusTestOnlyModules = (root = REPO_ROOT, config: DeadExportsConfi
     for (const [path, source] of files) {
       const directory = path.slice(0, path.lastIndexOf("/"));
       for (const match of source.matchAll(IMPORT_PATTERN)) {
-        const resolved = join(directory, match[1]).replaceAll("\\", "/");
+        const specifier = match[1];
+        if (specifier === undefined) continue;
+        const resolved = join(directory, specifier).replaceAll("\\", "/");
         const bare = resolved.replace(/\.(ts|tsx|js|jsx)$/, "");
         for (const candidate of [bare, `${bare}/index`]) {
           imported.add(`${candidate}.ts`);

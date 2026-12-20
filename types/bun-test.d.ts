@@ -24,3 +24,14 @@ declare module "bun:test" {
     clearAllMocks(): void;
   };
 }
+
+declare module "bun:sqlite" {
+  export class Database {
+    constructor(filename?: string);
+    exec(sql: string): void;
+    query<T = Record<string, unknown>>(sql: string): {
+      all(...params: unknown[]): T[];
+      run(...params: unknown[]): void;
+    };
+  }
+}

@@ -48,6 +48,7 @@ describe("search snippets", () => {
 
   it("leads with the week's date when two weeks would say the same thing", () => {
     const [latest] = getPublishedBriefs();
+    assert.ok(latest);
     const twin = { ...latest, slug: "2099-w01", recordDate: "2099-01-07", recordDateLabel: "Jan 7, 2099" };
     const pair = [latest, twin];
     assert.equal(buildPublishedBriefDescription(latest, pair), `Week of ${publishedBriefWeekLabel(latest)}: ${latest.summary}`);

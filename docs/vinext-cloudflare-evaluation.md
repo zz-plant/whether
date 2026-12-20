@@ -18,7 +18,7 @@ This repo remains Cloudflare-first. Vinext is now the production build/deploy la
 - Cloudflare preview environment: the `preview` mode of [`cloudflare.config.ts`](../cloudflare.config.ts)
 - Worker entry: [`worker/index.ts`](../worker/index.ts)
 - Node preflight: [`scripts/vinext-run.mjs`](../scripts/vinext-run.mjs) fails fast outside Node 22+.
-- Cloudflare env coordination: [`scripts/cloudflare-run.mjs`](../scripts/cloudflare-run.mjs) applies the same target environment to both build and deploy.
+- Cloudflare env coordination: [`scripts/cloudflare-run.ts`](../scripts/cloudflare-run.ts) applies the same target environment to both build and deploy.
 
 ## What upstream says now
 - Vinext 1.0 reached General Availability (released Sept 28, 2026 for Cloudflare Birthday Week).

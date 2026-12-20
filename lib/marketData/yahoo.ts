@@ -114,7 +114,7 @@ const mintSession = async (): Promise<UpstreamRead<YahooSession>> => {
   }
   const cookie = cookieResponse.headers
     .getSetCookie()
-    .map((line) => line.split(";")[0].trim())
+    .map((line) => (line.split(";")[0] ?? "").trim())
     .filter((pair) => pair.includes("="))
     .join("; ");
   await releaseBody(cookieResponse);
@@ -178,9 +178,14 @@ const fetchQuoteWithSession = async (symbol: string, session: YahooSession): Pro
   }
 
   const parsed = quoteResponseSchema.safeParse(body);
-  return parsed.success
-    ? { status: "ok", value: parsed.data.quoteSummary.result[0] }
-    : { status: "missing", reason: `Yahoo's quote for ${symbol} has an unexpected shape` };
+  if (!parsed.success) {
+    return { status: "missing", reason: `Yahoo's quote for ${symbol} has an unexpected shape` };
+  }
+  const quote = parsed.data.quoteSummary.result[0];
+  if (quote === undefined) {
+    return { status: "missing", reason: `Yahoo's quote for ${symbol} has an unexpected shape` };
+  }
+  return { status: "ok", value: quote };
 };
 
 const settle = (attempt: QuoteAttempt): UpstreamRead<YahooQuote> =>
@@ -220,9 +225,11 @@ export async function fetchYahooQuotes(
       : attempt);
   }
 
-  const retried = await Promise.all(symbols.map(async (symbol, index) =>
-    attempts[index].status === "session-rejected" ? fetchQuoteWithSession(symbol, fresh.value) : attempts[index],
-  ));
+  const retried = await Promise.all(symbols.map(async (symbol, index) => {
+    const attempt = attempts[index];
+    if (attempt === undefined) throw new Error("Yahoo quote attempt missing for symbol");
+    return attempt.status === "session-rejected" ? fetchQuoteWithSession(symbol, fresh.value) : attempt;
+  }));
   if (retried.some((attempt) => attempt.status === "session-rejected")) {
     await forgetCachedSession(cache);
   } else {

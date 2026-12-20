@@ -40,9 +40,11 @@ describe("requestSubscription", () => {
       async (calls) => {
         const outcome = await requestSubscription("  Operator@Example.com  ");
         assert.equal(calls.length, 1, "sends exactly one request");
-        assert.equal(calls[0].input, SUBSCRIBE_ENDPOINT);
-        assert.equal(calls[0].init?.method, "POST");
-        const body = calls[0].init?.body;
+        const [call] = calls;
+        assert.ok(call);
+        assert.equal(call.input, SUBSCRIBE_ENDPOINT);
+        assert.equal(call.init?.method, "POST");
+        const body = call.init?.body;
         assert.ok(typeof body === "string", "the subscribe request carries a JSON string body");
         assert.deepEqual(JSON.parse(body), { email: "Operator@Example.com" });
         return outcome;
@@ -121,6 +123,7 @@ describe("subscribe surfaces", () => {
       const source = readFileSync(file, "utf8");
       if (!/^\s*("use client"|'use client')/.test(source)) continue;
       for (const [, specifier] of source.matchAll(/from\s+"([^"]+)"/g)) {
+        if (specifier === undefined) continue;
         const normalized = specifier.replace(/^(\.\.\/)+/, "");
         if (bindingBacked.some((module) => normalized.startsWith(module))) {
           violations.push(`${file.replace(APP_DIR, "app/")} imports ${specifier}`);

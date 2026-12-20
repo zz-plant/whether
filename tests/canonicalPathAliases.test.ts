@@ -40,6 +40,7 @@ describe("canonical paths avoid alias prefixes", () => {
       const source = readFileSync(file, "utf8");
       for (const match of source.matchAll(/path:\s*[`"']([^`"']+)[`"']/g)) {
         const value = match[1];
+        if (!value) continue;
         if (ALIAS_PREFIXES.some((prefix) => value === prefix || value.startsWith(`${prefix}/`))) {
           offenders.push(`${file}: ${value}`);
         }

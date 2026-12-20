@@ -2,7 +2,7 @@ import { defineConfig } from "vite";
 import vinext from "vinext";
 import { kvDataAdapter } from "@vinext/cloudflare/cache/kv-data-adapter";
 import { cloudflare } from "@cloudflare/vite-plugin";
-import { buildCommit } from "./scripts/exec.mjs";
+import { buildCommit } from "./scripts/exec.ts";
 
 const LOG_LEVELS = ["info", "warn", "error", "silent"] as const;
 type BuildLogLevel = (typeof LOG_LEVELS)[number];
@@ -11,7 +11,7 @@ const parseLogLevel = (value: string | undefined): BuildLogLevel | undefined =>
   value && isLogLevel(value) ? value : undefined;
 
 export default defineConfig({
-  /* scripts/cloudflare-run.mjs sets this to "warn" on Workers Builds, where the per-chunk
+  /* scripts/cloudflare-run.ts sets this to "warn" on Workers Builds, where the per-chunk
      size tables run to ~1,000 lines and push the deploy's own result out of the log window.
      Unset everywhere else, so a local build prints what it always has. */
   logLevel: parseLogLevel(process.env.WHETHER_BUILD_LOG_LEVEL),
@@ -20,7 +20,7 @@ export default defineConfig({
   /* Vinext 1.0 hands `dev` to Vite, whose default is localhost:5173 (::1 on a Mac). The README,
      the CLI's default, launch.json and the capture scripts all read this address, so a clean
      clone's `bun run dev` answered none of them from 2026-10-11 until this was set. An explicit
-     `--host` or `--port`, as scripts/dev-server.lib.mjs passes, still wins. */
+     `--host` or `--port`, as scripts/dev-server.lib.ts passes, still wins. */
   server: { host: "127.0.0.1", port: 3000 },
   environments: {
     /* Server source maps only. `cf deploy` uploads every map in the Build Output, so Workers
@@ -35,6 +35,9 @@ export default defineConfig({
   },
   plugins: [
     vinext({
+      react: {
+        compiler: true,
+      },
       cache: {
         /* Every cache read also reads each of the entry's tag markers, which almost never
            exist: 2.2M "not found" KV reads against 369k hits from Oct 26 to Nov 25 2026, about

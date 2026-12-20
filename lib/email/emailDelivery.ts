@@ -70,10 +70,12 @@ export const EMAIL_NOT_CONFIGURED_ERROR = "Email delivery is not configured on t
  * left. A missing binding in production is now a failed send, which the
  * subscribe surfaces already know how to show.
  */
-export const createCloudflareEmailAdapter = (
-  options: { allowStub?: boolean } = {},
-): EmailDeliveryAdapter => {
-  const emailBinding = (globalThis as { EMAIL?: { send: (msg: {
+import { getRequestBinding } from "../runtime/requestContext";
+
+const isEmailBinding = (
+  value: unknown,
+): value is {
+  send: (msg: {
     to: string;
     from: { email: string; name: string };
     subject: string;
@@ -83,7 +85,14 @@ export const createCloudflareEmailAdapter = (
        values, and refuses the whole message over one it does not take
        (developers.cloudflare.com/email-service/reference/headers/). */
     headers?: Record<string, string>;
-  }) => Promise<unknown> } }).EMAIL;
+  }) => Promise<unknown>;
+} => typeof value === "object" && value !== null && typeof Reflect.get(value, "send") === "function";
+
+export const createCloudflareEmailAdapter = (
+  options: { allowStub?: boolean } = {},
+): EmailDeliveryAdapter => {
+  const candidate = getRequestBinding("EMAIL");
+  const emailBinding = isEmailBinding(candidate) ? candidate : undefined;
 
   if (!emailBinding) {
     const allowStub = options.allowStub ?? process.env.NODE_ENV !== "production";

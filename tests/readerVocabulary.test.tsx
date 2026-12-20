@@ -438,13 +438,16 @@ const artifactSurfaces: Surface[] = [
   { name: "published brief (email)", text: () => buildPublishedBriefEmailUpdate(COUNTED_WEEK) },
   {
     name: "alert emails",
-    text: () =>
-      [
+    text: () => {
+      const [firstScoreLine] = publishedScoreLines();
+      assert.ok(firstScoreLine);
+      return [
         decisionVerdictEmail({ headline: "h", why: "w", actionNow: "a", reversal: "r", unsubscribeToken: null }).text,
-        thresholdCrossingEmail(publishedScoreLines()[0], 76.2, null).text,
+        thresholdCrossingEmail(firstScoreLine, 76.2, null).text,
         planLineEmail({ headline: "Hiring: your pause line was crossed", body: "b" }, null).text,
         flashMoveEmail({ metric: "baseRate", from: 4, to: 4.3, delta: 0.3, label: "Short-term borrowing rate", headline: "moved" }).text,
-      ].join("\n"),
+      ].join("\n");
+    },
   },
   { name: "record summary", text: () => buildRecordSummary(record, "https://example.test") },
   ...summarySurfaces(),

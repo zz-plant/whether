@@ -58,7 +58,9 @@ const paintsOf = (body: string): Set<Paint> => {
     if (property === "background-image") paints.add("background-image");
   }
   for (const apply of body.matchAll(/@apply\s+([^;]+);/g)) {
-    for (const utility of apply[1].split(/\s+/)) {
+    const applied = apply[1];
+    if (applied === undefined) continue;
+    for (const utility of applied.split(/\s+/)) {
       for (const paint of paintsOfUtility(utility)) paints.add(paint);
       // `border` on its own is width and style; paintsOfUtility skips it because in markup it
       // only repeats what these classes already set.
@@ -95,6 +97,7 @@ function paintsOfUtility(utility: string): Paint[] {
   const bg = utility.match(/^bg-(.+)$/);
   if (bg) {
     const rest = bg[1];
+    if (rest === undefined) return [];
     if (/^(?:none|gradient-.+|linear-.+|radial.*|conic.*)$/.test(rest)) return ["background-image"];
     if (COLOR.test(rest)) return ["background-color"];
   }
@@ -110,12 +113,17 @@ const classPaints = (): Map<string, Set<Paint>> => {
     if (!name.endsWith(".css")) continue;
     const source = readFileSync(join(stylesDir, name), "utf8");
     for (const rule of source.matchAll(/^((?:\.weather-[\w-]+\s*,\s*)*\.weather-[\w-]+)\s*\{([^}]*)\}/gm)) {
-      const paints = paintsOf(rule[2]);
+      const selectorList = rule[1];
+      const body = rule[2];
+      if (selectorList === undefined || body === undefined) continue;
+      const paints = paintsOf(body);
       if (paints.size === 0) continue;
-      for (const selector of rule[1].matchAll(/\.(weather-[\w-]+)/g)) {
-        const merged = byClass.get(selector[1]) ?? new Set<Paint>();
+      for (const selector of selectorList.matchAll(/\.(weather-[\w-]+)/g)) {
+        const className = selector[1];
+        if (className === undefined) continue;
+        const merged = byClass.get(className) ?? new Set<Paint>();
         for (const paint of paints) merged.add(paint);
-        byClass.set(selector[1], merged);
+        byClass.set(className, merged);
       }
     }
   }

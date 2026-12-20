@@ -468,8 +468,11 @@ export const buildApiDocsStructuredData = (): JsonLdGraph => {
 const isoDuration = (value: string) => {
   const match = value.match(/(\d+)\s*(min|minute|hour|hr)/i);
   if (!match) return undefined;
-  const amount = Number(match[1]);
-  return /min/i.test(match[2]) ? `PT${amount}M` : `PT${amount}H`;
+  const amountText = match[1];
+  const unit = match[2];
+  if (amountText === undefined || unit === undefined) return undefined;
+  const amount = Number(amountText);
+  return /min/i.test(unit) ? `PT${amount}M` : `PT${amount}H`;
 };
 
 /** `/toolkits/[slug]`: the run sequence is a `HowTo`; the prep checklist is what you bring. */

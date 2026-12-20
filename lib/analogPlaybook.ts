@@ -165,6 +165,7 @@ export function getHistoricalAnalogPlaybook(assessment: AnalogPlaybookInput): An
   const currentSlope = curveSlope ?? 0;
 
   let bestMatch = HISTORICAL_CYCLES[0];
+  if (!bestMatch) throw new Error("Historical analog cycles are not configured");
   let lowestDistance = Number.POSITIVE_INFINITY;
 
   for (const cycle of HISTORICAL_CYCLES) {

@@ -53,8 +53,8 @@ const renderedConditions = (html: string) => {
   const text = (fragment: string) => fragment.replace(/<[^>]+>/g, "").replace(/&#x27;/g, "'").trim();
   return new Map(
     [...html.matchAll(/<dt[^>]*>(.*?)<\/dt>\s*<dd[^>]*>(.*?)<\/dd>/g)].map(([, label, value]) => [
-      text(label).replace(/:$/, ""),
-      text(value),
+      text(label ?? "").replace(/:$/, ""),
+      text(value ?? ""),
     ]),
   );
 };

@@ -70,10 +70,12 @@ describe("POST /api/webhooks/slack/actions signature verification", () => {
     assert.equal(body.action, "acknowledge_decision");
     assert.equal(body.decisionId, "dm_12345");
     assert.equal(fetchMock.mock.calls.length, 1);
+    const [firstCall] = fetchMock.mock.calls;
+    assert.ok(firstCall);
     // The route hands fetch the string from the payload, so the target compares as one.
-    assert.equal(fetchMock.mock.calls[0][0], RESPONSE_URL);
+    assert.equal(firstCall[0], RESPONSE_URL);
     // Awaited before the route answers, inside Slack's three-second window, so it is bounded.
-    const init: unknown = fetchMock.mock.calls[0][1];
+    const init: unknown = firstCall[1];
     assert.ok(typeof init === "object" && init !== null && Reflect.get(init, "signal") instanceof AbortSignal);
   });
 
@@ -226,8 +228,8 @@ describe("verifySlackSignature", () => {
 
     const verdict = await verifySlackSignature({
       rawBody: actionPayload,
-      timestampHeader: headers["x-slack-request-timestamp"],
-      signatureHeader: headers["x-slack-signature"],
+      timestampHeader: headers["x-slack-request-timestamp"] ?? null,
+      signatureHeader: headers["x-slack-signature"] ?? null,
       secret: SECRET,
     });
 
@@ -241,8 +243,8 @@ describe("verifySlackSignature", () => {
 
     const verdict = await verifySlackSignature({
       rawBody: actionPayload,
-      timestampHeader: headers["x-slack-request-timestamp"],
-      signatureHeader: headers["x-slack-signature"],
+      timestampHeader: headers["x-slack-request-timestamp"] ?? null,
+      signatureHeader: headers["x-slack-signature"] ?? null,
       secret: SECRET,
       nowSeconds: now,
     });

@@ -5,7 +5,7 @@ import {
   DEFAULT_UI_CAPTURE_OUT_DIR,
   ensureBaseUrlReachable,
   resolveCaptureTargets,
-} from "./ui-capture.lib.mjs";
+} from "./ui-capture.lib.ts";
 
 /**
  * CI-only screenshot smoke check.

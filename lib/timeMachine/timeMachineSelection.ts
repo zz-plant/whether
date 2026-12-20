@@ -71,8 +71,8 @@ export const buildTimeMachineHref = (
     return href;
   }
 
-  const [baseHref, hash = ""] = href.split("#");
-  const [pathname, queryString = ""] = baseHref.split("?");
+  const [baseHref = "", hash = ""] = href.split("#");
+  const [pathname = "", queryString = ""] = baseHref.split("?");
   const params = new URLSearchParams(queryString);
 
   params.set("month", String(selection.month));

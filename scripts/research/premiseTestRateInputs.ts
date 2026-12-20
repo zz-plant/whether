@@ -60,12 +60,18 @@ type DislocationPair = RateInputs["dislocationPairs"][number];
 
 const nextMonth = (month: string): string => {
   const [year, monthNumber] = month.split("-").map(Number);
+  if (year === undefined || monthNumber === undefined || Number.isNaN(year) || Number.isNaN(monthNumber)) {
+    throw new Error(`Invalid month: ${month}`);
+  }
   return monthNumber === 12 ? `${year + 1}-01` : `${year}-${String(monthNumber + 1).padStart(2, "0")}`;
 };
 
 /** Dates on which all three series print, ascending. */
-const commonDates = (datasets: SeriesDataset[]): string[] =>
-  [...datasets[0].map.keys()].filter((date) => datasets.every((dataset) => dataset.map.has(date))).sort();
+const commonDates = (datasets: SeriesDataset[]): string[] => {
+  const first = datasets[0];
+  if (first === undefined) return [];
+  return [...first.map.keys()].filter((date) => datasets.every((dataset) => dataset.map.has(date))).sort();
+};
 
 const ratesOn = (date: string, oneMonth: SeriesDataset, threeMonth: SeriesDataset, fedFunds: SeriesDataset) => {
   const rates = { oneMonth: oneMonth.map.get(date), threeMonth: threeMonth.map.get(date), fedFunds: fedFunds.map.get(date) };

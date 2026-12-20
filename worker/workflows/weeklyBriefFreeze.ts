@@ -21,7 +21,7 @@
  * regime-history Workflow uses, with the same reasons for reading the base branch at run time.
  */
 import { WorkflowEntrypoint, type WorkflowEvent, type WorkflowStep } from "cloudflare:workers";
-import { installBindings } from "../bindings";
+import { runWithRequestContext } from "../../lib/runtime/requestContext";
 import { writeAnalytics } from "../../lib/telemetry/analyticsEngine";
 import { GitHubRepoClient } from "../../lib/github/repoClient";
 import { sendOpsFailureNotice } from "../../lib/delivery/opsNotice";
@@ -57,9 +57,7 @@ export class WeeklyBriefFreezeWorkflow extends WorkflowEntrypoint<WeeklyBriefFre
     event: WorkflowEvent<WeeklyBriefFreezeWorkflowParams>,
     step: WorkflowStep,
   ): Promise<WeeklyBriefFreezeResult> {
-    /* The report path reads KV and provider keys off globalThis; a Workflow instance may be
-       the first thing to run in its isolate, so nothing has installed them yet. */
-    installBindings(this.env);
+    return runWithRequestContext({ env: this.env }, async () => {
 
     const startedAt = Date.now();
     try {
@@ -100,6 +98,7 @@ export class WeeklyBriefFreezeWorkflow extends WorkflowEntrypoint<WeeklyBriefFre
       });
       throw error;
     }
+    });
   }
 
   /**

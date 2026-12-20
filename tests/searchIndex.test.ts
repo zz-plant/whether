@@ -10,7 +10,7 @@ describe("search index", () => {
       ["fundraising", "should-startups-raise-capital-now"],
       ["CAC payback", "how-fast-should-we-scale-go-to-market"],
       ["Fed rate cut", "startup-funding-climate-this-week"],
-    ]) {
+    ] as const) {
       assert.ok(searchIndex(query).some((entry) => entry.href === `/answers/${slug}`), `${query} must find its answer`);
     }
   });

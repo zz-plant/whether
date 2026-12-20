@@ -196,9 +196,14 @@ const findQuarterTable = (grid: SheetGrid) => {
     if (columns.length < 8) {
       continue;
     }
+    const firstColumn = columns[0];
+    const lastColumn = columns.at(-1);
+    if (firstColumn === undefined || lastColumn === undefined) {
+      continue;
+    }
     const yearRow = [row - 1, row - 2, row - 3].find((candidate) =>
       [...(grid.get(candidate) ?? new Map<number, string>()).entries()].some(
-        ([column, text]) => column >= columns[0] && YEAR_LABEL.test(text.trim()),
+        ([column, text]) => column >= firstColumn && YEAR_LABEL.test(text.trim()),
       ),
     );
     if (yearRow === undefined) {
@@ -206,7 +211,7 @@ const findQuarterTable = (grid: SheetGrid) => {
     }
     const quarterByColumn = new Map<number, string>();
     let year: number | null = null;
-    for (let column = columns[0]; column <= columns[columns.length - 1]; column += 1) {
+    for (let column = firstColumn; column <= lastColumn; column += 1) {
       const yearText = cellText(grid, yearRow, column);
       const yearMatch = yearText ? YEAR_LABEL.exec(yearText) : null;
       if (yearMatch) {
@@ -218,7 +223,7 @@ const findQuarterTable = (grid: SheetGrid) => {
         quarterByColumn.set(column, `${year}Q${quarterMatch[1] ?? quarterMatch[2]}`);
       }
     }
-    return { headerRow: row, labelColumn: columns[0] - 1, quarterByColumn };
+    return { headerRow: row, labelColumn: firstColumn - 1, quarterByColumn };
   }
   throw new Error("No quarterly table found.");
 };
@@ -252,11 +257,19 @@ const findAnnualTotals = (grid: SheetGrid): { values: Map<number, number>; count
       .map(([column, text]) => ({ column, match: YEAR_LABEL.exec(text.trim()) }))
       .filter((entry): entry is { column: number; match: RegExpExecArray } => entry.match !== null)
       .sort((a, b) => a.column - b.column);
-    const consecutive = yearColumns.every((entry, index) => index === 0 || entry.column === yearColumns[index - 1].column + 1);
+    const consecutive = yearColumns.every((entry, index) => {
+      if (index === 0) return true;
+      const previous = yearColumns[index - 1];
+      return previous !== undefined && entry.column === previous.column + 1;
+    });
     if (yearColumns.length < 8 || !consecutive) {
       continue;
     }
-    const labelColumn = yearColumns[0].column - 1;
+    const firstYearColumn = yearColumns[0];
+    if (firstYearColumn === undefined) {
+      continue;
+    }
+    const labelColumn = firstYearColumn.column - 1;
     const read = (label: string) => {
       for (let candidate = row + 1; candidate <= row + 6; candidate += 1) {
         if (cellText(grid, candidate, labelColumn) === label) {
@@ -431,7 +444,8 @@ export const validateVentureDataset = (raw: unknown): string[] => {
   }
 
   dataset.quarters.forEach((row, index) => {
-    if (index > 0 && quarterIndex(row.quarter) !== quarterIndex(dataset.quarters[index - 1].quarter) + 1) {
+    const previous = index > 0 ? dataset.quarters[index - 1] : undefined;
+    if (previous !== undefined && quarterIndex(row.quarter) !== quarterIndex(previous.quarter) + 1) {
       problems.push(`${row.quarter}: quarters are not contiguous`);
     }
     const check = (pair: Pair | null, kind: "mature" | "firstPublished") => {

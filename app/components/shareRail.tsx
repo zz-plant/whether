@@ -145,7 +145,10 @@ export function ShareRail({ onClose }: { onClose: () => void }) {
     void copyToClipboard(slackFormatted, "slack");
   }, [copyToClipboard, buildShareText]);
 
-  const activeFormat = BRIEF_FORMATS.find((option) => option.id === format) ?? BRIEF_FORMATS[0];
+  const activeFormat =
+    BRIEF_FORMATS.find((option) => option.id === format) ??
+    BRIEF_FORMATS[0] ??
+    { id: format, label: format, hint: "" };
 
   /* The rail is the keyboard's way into sharing (⇧S), so it also carries the
      handoff /share has at its foot: the frozen brief and a prompt for the

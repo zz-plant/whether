@@ -82,7 +82,9 @@ describe("mergeMonthlyRegimeHistory", () => {
       merged.map((item) => item.record_date),
       ["2026-07-31", "2026-08-21"],
     );
-    assert.equal(merged[1].regime, "DEFENSIVE");
+    const [, rewritten] = merged;
+    assert.ok(rewritten);
+    assert.equal(rewritten.regime, "DEFENSIVE");
   });
 
   it("returns entries oldest first regardless of input order", () => {
@@ -191,8 +193,10 @@ describe("refreshMonthlyRegimeHistory", () => {
 
     const stored = storedEntries();
     assert.equal(stored.length, 1);
-    assert.equal(stored[0].record_date, "2099-02-26");
-    assert.equal(stored[0].regime, "VOLATILE");
+    const [entry] = stored;
+    assert.ok(entry);
+    assert.equal(entry.record_date, "2099-02-26");
+    assert.equal(entry.regime, "VOLATILE");
   });
 
   // A regime derived from a stale fallback is not a month's history. The freeze script

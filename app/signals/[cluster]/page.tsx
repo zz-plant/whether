@@ -142,8 +142,8 @@ export default async function SignalsClusterPage({ params }: { params: Promise<P
         callDetail={clusterDefinition.summary}
         regime={reportData.assessment.regime}
         lines={[
-          { label: DECISION_CONTRACT_LABELS.threshold.pauseIf, value: reportData.guardrailThreshold },
-          { label: DECISION_CONTRACT_LABELS.watch.postureFlips, value: reportData.flipThreshold },
+          ...(reportData.guardrailThreshold ? [{ label: DECISION_CONTRACT_LABELS.threshold.pauseIf, value: reportData.guardrailThreshold }] : []),
+          ...(reportData.flipThreshold ? [{ label: DECISION_CONTRACT_LABELS.watch.postureFlips, value: reportData.flipThreshold }] : []),
         ]}
         trust={buildTrustStripProps({
           recordDateLabel: reportData.recordDateLabel,

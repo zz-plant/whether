@@ -34,7 +34,7 @@ the deploy gate, not the full local check:
 bun scripts/run-checks.mjs --preset deploy
 ```
 
-The `deploy` preset (`scripts/check-tasks.mjs`, where the pre-push hook's preset is declared too)
+The `deploy` preset (`scripts/check-tasks.ts`, where the pre-push hook's preset is declared too)
 is two stages: lint, typecheck, test, assets, suppressions and dead-exports together, then the
 landmark audit on its own once they pass, under `WHETHER_DEPLOY_GATE=1` for the run and every task
 it spawns. The landmark audit runs second and alone: it previews the production worker's Build
@@ -47,11 +47,11 @@ against the worker is not only faster, it is the code that ships.)
 The deploy step (`bun run deploy:cloudflare`) now runs with `--skip-build-if-current`, so it
 uploads the bundle the audit just built instead of building a second time: one Workers Builds
 push pays one Vite build, not two. The freshness check is the audit's own
-(`scripts/worker-bundle.mjs`, shared), and the reuse applies to the production lane only — a
+(`scripts/worker-bundle.ts`, shared), and the reuse applies to the production lane only — a
 missing or stale bundle still builds first, and a Worker Preview (`--env preview`) always
 builds its own.
 
-`WHETHER_DEPLOY_GATE=1` (read in one place, `scripts/deploy-gate.mjs`) makes `scripts/run-tests.mjs` shuffle test order, pin `NODE_ENV=test`, run
+`WHETHER_DEPLOY_GATE=1` (read in one place, `scripts/deploy-gate.ts`) makes `scripts/run-tests.ts` shuffle test order, pin `NODE_ENV=test`, run
 with a 120s ceiling, and skip `tests/tools/` (it shells out to `python3`, which the build image does
 not guarantee), and gives the landmark audit's dev-server readiness and per-route bounds room for a
 cold start. A start that still misses its 180s deadline gets one fresh start before the audit fails
@@ -259,7 +259,7 @@ bun run deploy:cloudflare
 
 This flow keeps dependency installation to a single explicit `bun install --frozen-lockfile` step and uses Vinext as the only build/deploy adapter.
 
-`bun run build:cloudflare` and `bun run deploy:cloudflare` route through [`scripts/cloudflare-run.mjs`](../scripts/cloudflare-run.mjs), which builds with Vinext (setting `CLOUDFLARE_PREVIEW_BUILD=true` for `--env preview`) and then deploys that Build Output: production with `cf deploy --prebuilt`, a preview with `cf previews deploy --prebuilt`. `cf` refuses a preview build on the first and a production build on the second, so the build and the deploy target cannot drift apart.
+`bun run build:cloudflare` and `bun run deploy:cloudflare` route through [`scripts/cloudflare-run.ts`](../scripts/cloudflare-run.ts), which builds with Vinext (setting `CLOUDFLARE_PREVIEW_BUILD=true` for `--env preview`) and then deploys that Build Output: production with `cf deploy --prebuilt`, a preview with `cf previews deploy --prebuilt`. `cf` refuses a preview build on the first and a production build on the second, so the build and the deploy target cannot drift apart.
 
 ## Branch deploy commands
 
@@ -274,7 +274,7 @@ This flow keeps dependency installation to a single explicit `bun install --froz
 - Production is the default lane of [`cloudflare.config.ts`](../cloudflare.config.ts)
 - Worker entrypoint is [`worker/index.ts`](../worker/index.ts)
 - Generic Vinext commands still route through [`scripts/vinext-run.mjs`](../scripts/vinext-run.mjs)
-- Cloudflare-targeted build/deploy commands route through [`scripts/cloudflare-run.mjs`](../scripts/cloudflare-run.mjs)
+- Cloudflare-targeted build/deploy commands route through [`scripts/cloudflare-run.ts`](../scripts/cloudflare-run.ts)
 
 `deploy:cloudflare` builds the production lane and then runs the dedicated `@vinext/cloudflare deploy --skip-build` CLI, which runs `cf deploy --prebuilt` against the Build Output in `.cloudflare/output/v0/`, without relying on Vinext's deprecated deploy compatibility shim. It runs with `--skip-build-if-current`: when the Build Output is a production build current for this tree — the gate's landmark audit just built one — it uploads that instead of rebuilding; a missing, stale or preview-mode build still builds first.
 

@@ -226,19 +226,19 @@
      steps clearly off the one under it, or cards separate only by their
      hairlines and the page reads flat (DD-006). Night Observatory tiers:
      deep slate ground, elevated briefing sheets, lifted controls, recessed wells. */
-  --bg-body: #10141c;
+  --bg-body: light-dark(#eef1f6, #10141c);
   --bg-panel: #161b26;
-  --bg-surface: #161b26;
-  --bg-surface-muted: rgba(22, 27, 38, 0.88);
-  --bg-raised: #1f2738;
-  --bg-nested: #0a0d14;
-  --bg-nested-light: rgba(232, 236, 244, 0.05);
+  --bg-surface: light-dark(#ffffff, #161b26);
+  --bg-surface-muted: light-dark(rgba(255, 255, 255, 0.88), rgba(22, 27, 38, 0.88));
+  --bg-raised: light-dark(#ffffff, #1f2738);
+  --bg-nested: light-dark(#e5eaf1, #0a0d14);
+  --bg-nested-light: light-dark(rgba(15, 20, 25, 0.04), rgba(232, 236, 244, 0.05));
 
   /* Borders — drawn in the text ink, crisp architectural hairlines. */
-  --border-faint: rgba(232, 236, 244, 0.08);
+  --border-faint: light-dark(rgba(15, 20, 25, 0.08), rgba(232, 236, 244, 0.08));
   --border-subtle: rgba(232, 236, 244, 0.14);
-  --border-default: rgba(232, 236, 244, 0.21);
-  --border-strong: rgba(232, 236, 244, 0.42);
+  --border-default: light-dark(rgba(15, 20, 25, 0.21), rgba(232, 236, 244, 0.21));
+  --border-strong: light-dark(rgba(15, 20, 25, 0.44), rgba(232, 236, 244, 0.42));
 
   /* Ink. Also the action colour: links, buttons and focus rings draw in it,
      and links keep their underline. A fifth hue that meant "click" (sky,
@@ -255,8 +255,8 @@
      is the ink. --line-clear is the clear state as a mark (a stamp's edge, a
      chart line), one step down from the ink so it does not outweigh text. */
   --line-crossed-ink: #f0666a;
-  --line-crossed: #e5484d;
-  --line-crossed-bg: #2a1719;
+  --line-crossed: light-dark(#c4242b, #e5484d);
+  --line-crossed-bg: light-dark(#f6e2df, #2a1719);
   --line-clear-ink: var(--app-text);
   --line-clear: var(--app-text-secondary);
 
@@ -271,10 +271,10 @@
   /* Horizon zenith wash (2026-11-30): a quiet top-of-page sky tint that dissolves
      smoothly into --bg-body over the first ~260px so report routes carry the week's
      atmosphere without muddying the elevated paper sheets below. */
-  --atmosphere-expansion: rgba(82, 61, 14, 0.30);
-  --atmosphere-defensive: rgba(39, 53, 69, 0.34);
-  --atmosphere-scarcity: rgba(26, 56, 86, 0.34);
-  --atmosphere-volatile: rgba(38, 47, 84, 0.38);
+  --atmosphere-expansion: light-dark(rgba(250, 224, 140, 0.34), rgba(82, 61, 14, 0.30));
+  --atmosphere-defensive: light-dark(rgba(192, 206, 218, 0.38), rgba(39, 53, 69, 0.34));
+  --atmosphere-scarcity: light-dark(rgba(205, 230, 248, 0.44), rgba(26, 56, 86, 0.34));
+  --atmosphere-volatile: light-dark(rgba(54, 66, 110, 0.12), rgba(38, 47, 84, 0.38));
   /* Resolved by the data-regime map below; transparent under no regime, so a
      page with no call to make sits on --bg-body itself rather than under the
      flat 3% sky wash the interior backdrop used to paint over every route.
@@ -315,13 +315,13 @@
      the axis ticks, the trace and the markers. The marker hues come from
      REGIME_HEX_COLORS in lib/regimePhaseSpace.ts, so only the washes and the
      chart furniture live here. */
-  --phase-scarcity: rgba(159, 208, 242, 0.24);
-  --phase-defensive: rgba(106, 138, 170, 0.30);
-  --phase-volatile: rgba(70, 82, 144, 0.50);
-  --phase-expansion: rgba(232, 168, 28, 0.20);
-  --phase-grid: rgba(232, 236, 244, 0.14);
-  --phase-boundary: rgba(232, 236, 244, 0.45);
-  --phase-trace: rgba(184, 194, 212, 0.80);
+  --phase-scarcity: light-dark(rgba(159, 208, 242, 0.45), rgba(159, 208, 242, 0.24));
+  --phase-defensive: light-dark(rgba(106, 138, 170, 0.26), rgba(106, 138, 170, 0.30));
+  --phase-volatile: light-dark(rgba(70, 82, 144, 0.22), rgba(70, 82, 144, 0.50));
+  --phase-expansion: light-dark(rgba(232, 168, 28, 0.22), rgba(232, 168, 28, 0.20));
+  --phase-grid: light-dark(rgba(15, 20, 25, 0.12), rgba(232, 236, 244, 0.14));
+  --phase-boundary: light-dark(rgba(15, 20, 25, 0.38), rgba(232, 236, 244, 0.45));
+  --phase-trace: light-dark(rgba(42, 52, 66, 0.72), rgba(184, 194, 212, 0.80));
 
   /* Elevation ------------------------------------------------------------
      Two token families, deliberately not interchangeable:
@@ -343,9 +343,9 @@
   --shadow-scale: 1;
   --sh: calc(1px * var(--shadow-scale));
 
-  --shadow-color-faint: rgba(0, 0, 0, 0.16);
-  --shadow-color-soft: rgba(0, 0, 0, 0.28);
-  --shadow-color-mid: rgba(0, 0, 0, 0.44);
+  --shadow-color-faint: light-dark(rgba(15, 20, 25, 0.05), rgba(0, 0, 0, 0.16));
+  --shadow-color-soft: light-dark(rgba(15, 20, 25, 0.08), rgba(0, 0, 0, 0.28));
+  --shadow-color-mid: light-dark(rgba(15, 20, 25, 0.13), rgba(0, 0, 0, 0.44));
 
   /* Each step is contact (tight, defines the edge) + ambient (wide, defines
      the height). Contact carries most of the read at small sizes, which is why
@@ -406,8 +406,8 @@
   --accent-success: var(--line-clear-ink);
   --accent-warning: var(--line-crossed-ink);
   --accent-danger: var(--line-crossed-ink);
-  --accent-border: rgba(232, 236, 244, 0.40);
-  --accent-border-soft: rgba(232, 236, 244, 0.16);
+  --accent-border: light-dark(rgba(15, 20, 25, 0.34), rgba(232, 236, 244, 0.40));
+  --accent-border-soft: light-dark(rgba(15, 20, 25, 0.14), rgba(232, 236, 244, 0.16));
 
   /* Z-index scale (2026-10-31). Seven values named by relationship, not by
      widget, because that is the only thing that decides an order: what sits
@@ -467,22 +467,22 @@
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in: cubic-bezier(0.4, 0, 1, 1);
 
-  /* shadcn dark mode defaults */
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
+  /* shadcn theme-adaptive tokens via CSS light-dark() */
+  --background: light-dark(oklch(0.985 0 0), oklch(0.145 0 0));
+  --foreground: light-dark(oklch(0.145 0 0), oklch(0.985 0 0));
+  --popover: light-dark(oklch(1 0 0), oklch(0.205 0 0));
+  --popover-foreground: light-dark(oklch(0.145 0 0), oklch(0.985 0 0));
+  --primary: light-dark(oklch(0.205 0 0), oklch(0.922 0 0));
+  --primary-foreground: light-dark(oklch(0.985 0 0), oklch(0.205 0 0));
+  --secondary: light-dark(oklch(0.961 0 0), oklch(0.269 0 0));
+  --secondary-foreground: light-dark(oklch(0.205 0 0), oklch(0.985 0 0));
+  --muted: light-dark(oklch(0.961 0 0), oklch(0.269 0 0));
+  --muted-foreground: light-dark(oklch(0.556 0 0), oklch(0.708 0 0));
+  --accent: light-dark(oklch(0.961 0 0), oklch(0.269 0 0));
+  --destructive: light-dark(oklch(0.577 0.245 27.325), oklch(0.704 0.191 22.216));
+  --border: light-dark(oklch(0.922 0 0), oklch(1 0 0 / 10%));
+  --input: light-dark(oklch(0.922 0 0), oklch(1 0 0 / 15%));
+  --ring: light-dark(oklch(0.205 0 0), oklch(0.556 0 0));
   --radius: 0.25rem;
 }
 
@@ -566,6 +566,18 @@ html[data-screenshot="true"] body {
 }
 
 @theme inline {
+  /* Semantic ink, surface, and hairline utilities so components name roles instead of raw slate/white hues. */
+  --color-ink: var(--app-text);
+  --color-ink-secondary: var(--app-text-secondary);
+  --color-ink-muted: var(--app-text-muted);
+  --color-surface-body: var(--bg-body);
+  --color-surface-panel: var(--bg-panel);
+  --color-surface-raised: var(--bg-raised);
+  --color-surface-nested: var(--bg-nested);
+  --color-border-faint: var(--border-faint);
+  --color-border-subtle: var(--border-subtle);
+  --color-border-default: var(--border-default);
+  --color-border-strong: var(--border-strong);
   /* Slate text scale bound to theme text roles so text-slate-* adapts to light/dark.
      Replaces the former per-theme !important class patches. */
   --color-slate-50: var(--app-text);
@@ -676,28 +688,12 @@ html[data-screenshot="true"] body {
 
 html[data-theme="light"] {
   color-scheme: light;
-  /* Observatory crisp paper (2026-11-30): cool alpine mist ground (#eef1f6) with
-     pure white elevated paper sheets (#ffffff) so cards, route headers, and the
-     telemetry rail lift cleanly off the ground across every route. */
-  --bg-body: #eef1f6;
+  /* Most dual-theme surfaces, borders, washes, shadows, and shadcn tokens now
+     resolve via CSS light-dark() on :root once color-scheme switches here.
+     The explicit paper/ink values below remain pinned for OG card parity
+     (tests/regimeColourContract.test.tsx) and condition text contrast. */
   --bg-panel: #ffffff;
-  --bg-surface: #ffffff;
-  --bg-surface-muted: rgba(255, 255, 255, 0.88);
-  --bg-raised: #ffffff;
-  --bg-nested: #e5eaf1;
-  --bg-nested-light: rgba(15, 20, 25, 0.04);
-
-  /* Crisp ink-thinned hairlines. */
-  --border-faint: rgba(15, 20, 25, 0.08);
   --border-subtle: rgba(15, 20, 25, 0.14);
-  --border-default: rgba(15, 20, 25, 0.21);
-  --border-strong: rgba(15, 20, 25, 0.44);
-
-  /* Gentle zenith sky tint on light ground — fades cleanly to paper above the fold. */
-  --atmosphere-expansion: rgba(250, 224, 140, 0.34);
-  --atmosphere-defensive: rgba(192, 206, 218, 0.38);
-  --atmosphere-scarcity: rgba(205, 230, 248, 0.44);
-  --atmosphere-volatile: rgba(54, 66, 110, 0.12);
 
   /* Muted clears 6.2:1 on the ground at 12-13px; the old slate-500 there
      landed under AA, which is why muted sits this dark. */
@@ -706,8 +702,6 @@ html[data-theme="light"] {
   --app-text-muted: #4a5568;
 
   --line-crossed-ink: #b81f27;
-  --line-crossed: #c4242b;
-  --line-crossed-bg: #f6e2df;
 
   --color-condition-sunny-ink: #765600;
   --color-condition-cloudy-ink: #46607a;
@@ -718,52 +712,8 @@ html[data-theme="light"] {
   --color-slate-600: #6b7787;
   --color-slate-700: #4f5b6d;
 
-
-  /* Phase-map quadrants and furniture, re-mixed for a white plot ground: the
-     washes a touch lighter than on the dark chart, and the grid and trace
-     darken rather than lighten to stay visible at all. */
-  --phase-scarcity: rgba(159, 208, 242, 0.45);
-  --phase-defensive: rgba(106, 138, 170, 0.26);
-  --phase-volatile: rgba(70, 82, 144, 0.22);
-  --phase-expansion: rgba(232, 168, 28, 0.22);
-  --phase-grid: rgba(15, 20, 25, 0.12);
-  --phase-boundary: rgba(15, 20, 25, 0.38);
-  --phase-trace: rgba(42, 52, 66, 0.72);
-
   --accent-action: #0f1419;
-  --accent-border: rgba(15, 20, 25, 0.34);
-  --accent-border-soft: rgba(15, 20, 25, 0.14);
   --cta-ink: #eef1f6;
-
-  /* Only the shadow COLORS flip — the --elev-* geometry is shared, so a card is
-     the same height in both themes and only the ink changes. Light shadows need
-     roughly a quarter of the dark alpha: on a light ground the eye reads a 0.28
-     shadow as a dirty smear. Tinted with the ink rather than neutral black, so
-     it does not look like soot. */
-  --shadow-color-faint: rgba(15, 20, 25, 0.05);
-  --shadow-color-soft: rgba(15, 20, 25, 0.08);
-  --shadow-color-mid: rgba(15, 20, 25, 0.13);
-
-  /* A white top edge on a white card is invisible at best and a seam at worst. */
-  --edge-highlight: rgba(255, 255, 255, 0);
-  --edge-highlight-faint: rgba(255, 255, 255, 0);
-
-  /* shadcn light mode overrides */
-  --background: oklch(0.985 0 0);
-  --foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.961 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.961 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.961 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.205 0 0);
 }
 
 /* The regime map. Attribute values are the RegimeKey names; the inline

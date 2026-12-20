@@ -175,11 +175,13 @@ const timeMachineCoverage = (() => {
 const timeMachineMonthsByYear = (() => {
   const monthsByYear: Record<number, number[]> = {};
   sortedSnapshots.forEach((snapshot) => {
-    if (!monthsByYear[snapshot.year]) {
-      monthsByYear[snapshot.year] = [];
+    let months = monthsByYear[snapshot.year];
+    if (!months) {
+      months = [];
+      monthsByYear[snapshot.year] = months;
     }
-    if (!monthsByYear[snapshot.year].includes(snapshot.month)) {
-      monthsByYear[snapshot.year].push(snapshot.month);
+    if (!months.includes(snapshot.month)) {
+      months.push(snapshot.month);
     }
   });
   Object.values(monthsByYear).forEach((months) => {
@@ -512,10 +514,11 @@ export const getPreviousTimeMachineSnapshot = (asOf: string): TreasuryData | nul
 
   const targetTime = target.getTime();
   const index = findSnapshotIndexAtOrBefore(targetTime);
+  const indexedTimestamp = index === null ? undefined : snapshotTimestamps[index];
   const candidateIndex =
-    index === null
+    index === null || indexedTimestamp === undefined
       ? null
-      : snapshotTimestamps[index] < targetTime
+      : indexedTimestamp < targetTime
         ? index
         : index - 1;
   const candidate =
@@ -607,6 +610,7 @@ const findSnapshotIndexAtOrBefore = (targetTime: number): number | null => {
   while (low <= high) {
     const mid = Math.floor((low + high) / 2);
     const currentTime = snapshotTimestamps[mid];
+    if (currentTime === undefined) break;
 
     if (currentTime <= targetTime) {
       candidate = mid;

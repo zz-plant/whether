@@ -271,13 +271,15 @@ const buildHistoryDelta = ({
 
   let run = 0;
   for (let index = history.length - 1; index >= 0; index -= 1) {
-    if (history[index].regime !== current.regime) break;
+    const point = history[index];
+    if (point === undefined || point.regime !== current.regime) break;
     run += 1;
   }
 
   const previous = history[history.length - run - 1];
-  if (previous) {
-    return `Moved to ${current.regimeLabel} from ${previous.regimeLabel} in ${history[history.length - run].label}.`;
+  const runStart = history[history.length - run];
+  if (previous && runStart) {
+    return `Moved to ${current.regimeLabel} from ${previous.regimeLabel} in ${runStart.label}.`;
   }
 
   const noun = run === 1 ? periodNoun : periodNounPlural;

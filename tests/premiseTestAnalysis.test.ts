@@ -50,8 +50,10 @@ describe("the decision rule (§9)", () => {
   it("chooses a candidate that clears all four conditions", () => {
     const { decisions, chosen } = evaluateDecisionRule(current, [passing]);
     assert.equal(chosen, "passing");
+    const [decision] = decisions;
+    assert.ok(decision);
     assert.deepEqual(
-      { premise: decisions[0].premise, saturation: decisions[0].saturation, turnover: decisions[0].turnover, dislocation: decisions[0].dislocation },
+      { premise: decision.premise, saturation: decision.saturation, turnover: decision.turnover, dislocation: decision.dislocation },
       { premise: true, saturation: true, turnover: true, dislocation: true },
     );
   });
@@ -153,7 +155,10 @@ describe("the block bootstrap (§6.1)", () => {
       assert.equal(indices.length, 10);
       for (let position = 1; position < indices.length; position += 1) {
         if (position % settings.blockLength !== 0) {
-          assert.equal(indices[position], (indices[position - 1] + 1) % 10);
+          const current = indices[position];
+          const previous = indices[position - 1];
+          assert.ok(current !== undefined && previous !== undefined);
+          assert.equal(current, (previous + 1) % 10);
         }
       }
     }

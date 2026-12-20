@@ -178,7 +178,9 @@ const pool = async <T, R>(items: T[], worker: (item: T) => Promise<R>): Promise<
     Array.from({ length: Math.min(CONCURRENCY, items.length) }, async () => {
       while (next < items.length) {
         const index = next++;
-        results[index] = await worker(items[index]);
+        const item = items[index];
+        if (item === undefined) continue;
+        results[index] = await worker(item);
       }
     }),
   );
@@ -219,9 +221,12 @@ const runCopyAudit = async (args: Args, credentials: Credentials) => {
       runJev({ state: { context: COPY_CONTEXT, sentence: item.sentence }, questions: COPY_QUESTIONS }, { ...credentials, model }));
     resultsByModel[model] = results;
     const failures = results.flatMap((result) => (result.ok ? [] : [result.reason]));
-    const findings: CopyFinding[] = items
-      .map((item, index) => ({ ...item, flags: flaggedQuestions(results[index], args.threshold) }))
-      .filter((finding) => Object.keys(finding.flags).length > 0);
+    const findings: CopyFinding[] = items.flatMap((item, index) => {
+      const result = results[index];
+      if (result === undefined) return [];
+      const flags = flaggedQuestions(result, args.threshold);
+      return Object.keys(flags).length > 0 ? [{ ...item, flags }] : [];
+    });
     const served = [...new Set(results.flatMap((result) => (result.ok ? [result.model] : [])))];
     byModel[model] = { served, failed: failures.length, findings };
     failed += failures.length;

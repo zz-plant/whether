@@ -16,7 +16,7 @@
  * again, which costs about a second of CPU and six FRED requests.
  */
 import { WorkflowEntrypoint, type WorkflowEvent, type WorkflowStep } from "cloudflare:workers";
-import { installBindings } from "../bindings";
+import { runWithRequestContext } from "../../lib/runtime/requestContext";
 import { GitHubRepoClient } from "../../lib/github/repoClient";
 import { sendOpsFailureNotice } from "../../lib/delivery/opsNotice";
 import { recordRunOutcome } from "../../lib/delivery/runOutcomes";
@@ -49,8 +49,7 @@ export const DEFAULT_GITHUB_REPOSITORY = "zz-plant/whether";
 
 export class RegimeHistoryRefreshWorkflow extends WorkflowEntrypoint<RegimeHistoryWorkflowEnv, RegimeHistoryWorkflowParams> {
   async run(event: WorkflowEvent<RegimeHistoryWorkflowParams>, step: WorkflowStep): Promise<RegimeHistoryWorkflowResult> {
-    /* The email binding the failure notice sends through reaches lib/ off globalThis. */
-    installBindings(this.env);
+    return runWithRequestContext({ env: this.env }, async () => {
     const startedAt = Date.now();
     try {
       const result = await this.refresh(event, step);
@@ -76,6 +75,7 @@ export class RegimeHistoryRefreshWorkflow extends WorkflowEntrypoint<RegimeHisto
       await sendOpsFailureNotice({ run: "Regime archive pull request", failures: [{ step: "regime-history", error: message }] });
       throw error;
     }
+    });
   }
 
   private async refresh(

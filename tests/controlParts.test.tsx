@@ -39,10 +39,12 @@ describe("the phase map's window", () => {
 
 describe("pick-one choices", () => {
   it("draws the share formats as the site's segmented control, one chosen", () => {
+    const [firstFormat] = BRIEF_FORMATS;
+    assert.ok(firstFormat);
     const html = renderToStaticMarkup(
       <BriefFormatPicker
         format="slack"
-        activeFormat={BRIEF_FORMATS[0]}
+        activeFormat={firstFormat}
         briefText="text"
         copiedTarget={null}
         onSelect={() => {}}
