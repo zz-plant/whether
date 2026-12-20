@@ -16,9 +16,11 @@ type RateLimitDecision =
   | { allowed: true; enforced: boolean }
   | { allowed: false; enforced: true };
 
-// Narrowed at runtime: the binding is whatever the runtime installed on globalThis.
+import { getRequestBinding } from "./requestContext";
+
+// Narrowed at runtime: the binding comes from the active request context or globalThis.
 const resolveBinding = (name: RateLimiterName): RateLimiterBinding | null => {
-  const candidate: unknown = Reflect.get(globalThis, name);
+  const candidate: unknown = getRequestBinding(name);
   if (typeof candidate !== "object" || candidate === null) return null;
   const limit: unknown = Reflect.get(candidate, "limit");
   if (typeof limit !== "function") return null;

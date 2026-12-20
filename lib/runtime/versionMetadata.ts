@@ -17,9 +17,11 @@ const isDeployedVersion = (value: unknown): value is DeployedVersion =>
   && typeof Reflect.get(value, "tag") === "string"
   && typeof Reflect.get(value, "timestamp") === "string";
 
+import { getRequestBinding } from "./requestContext";
+
 /** Null off Cloudflare, where the binding does not exist. Callers report the absence rather than invent a version. */
 export const getDeployedVersion = (): DeployedVersion | null => {
-  const binding: unknown = Reflect.get(globalThis, "CF_VERSION_METADATA");
+  const binding: unknown = getRequestBinding("CF_VERSION_METADATA");
   return isDeployedVersion(binding) ? binding : null;
 };
 

@@ -10,7 +10,7 @@
  * Workers (the dev server, tests) nothing is installed and the file is fetched from the
  * request's origin, as before.
  */
-type AssetFetcher = (request: Request) => Promise<Response>;
+import { getRequestAssetFetcher, type AssetFetcher } from "./requestContext";
 
 const ASSET_FETCHER_GLOBAL = "WHETHER_ASSET_FETCHER";
 
@@ -21,6 +21,6 @@ export const installAssetFetcher = (fetcher: AssetFetcher | null) => {
 /** The file at `path` on the site serving `requestUrl`, from the static assets where installed. */
 export const fetchStaticAsset = (path: string, requestUrl: string): Promise<Response> => {
   const request = new Request(new URL(path, requestUrl));
-  const fetcher: unknown = Reflect.get(globalThis, ASSET_FETCHER_GLOBAL);
+  const fetcher: unknown = getRequestAssetFetcher() ?? Reflect.get(globalThis, ASSET_FETCHER_GLOBAL);
   return typeof fetcher === "function" ? Promise.resolve(Reflect.apply(fetcher, undefined, [request])) : fetch(request);
 };

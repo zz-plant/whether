@@ -16,7 +16,7 @@ import { COORDINATOR_ROUTES, type CoordinatorStatus, type RefreshResponse } from
 import { DurableStorageIngestionStore, type CoordinatorStorage } from "../lib/ingestion/durableStorageStore";
 import { ingestCanonicalSignals, resolveSignalFamiliesToRefresh } from "../lib/ingestion/materialized";
 import type { MaterializedSignalReadModel, SignalEntitySnapshot } from "../lib/ingestion/types";
-import { installBindings } from "./bindings";
+import { runWithRequestContext } from "../lib/runtime/requestContext";
 
 /**
  * How often the object checks for due families. Each check ingests only what
@@ -57,27 +57,24 @@ type CoordinatorOptions = {
 export class IngestCoordinator {
   private readonly store: DurableStorageIngestionStore;
   private readonly fetcher: typeof fetch;
+  private readonly env: object | null;
 
-  /**
-   * The runtime constructs a Durable Object as `(state, env)`, and the object may run in an
-   * isolate no fetch or scheduled handler has primed. The ingest it runs reads its settings
-   * from globalThis (`readSetting`: FRED_API_KEY above all), so the env is installed here,
-   * as every entry point does (`worker/bindings.ts`). Until 2026-10-13 it was ignored: the
-   * hourly alarm refreshed without the FRED key, and in production, where the object has
-   * owned the model since 2026-10-09, every feed sat at the 02:00 cron's fetch all day
-   * ("Treasury · Stale · 14h old" on /trust).
-   */
   constructor(
     private readonly state: CoordinatorState,
     env?: unknown,
     options: CoordinatorOptions = {},
   ) {
-    if (typeof env === "object" && env !== null) installBindings(env);
+    this.env = typeof env === "object" && env !== null ? env : null;
     this.fetcher = options.fetcher ?? fetch;
     this.store = new DurableStorageIngestionStore(state.storage, options.now);
   }
 
+  private withEnv<T>(fn: () => T): T {
+    return this.env ? runWithRequestContext({ env: this.env }, fn) : fn();
+  }
+
   async fetch(request: Request): Promise<Response> {
+    return this.withEnv(async () => {
     const url = new URL(request.url);
     const route = `${request.method} ${url.pathname}`;
 
@@ -144,15 +141,18 @@ export class IngestCoordinator {
     } catch (error) {
       return json({ error: error instanceof Error ? error.message : String(error) }, 500);
     }
+    });
   }
 
   /** The alarm is the object's own schedule: refresh what is due, then arm the next check. */
   async alarm(): Promise<void> {
-    try {
-      await this.refreshDueFamilies();
-    } finally {
-      await this.state.storage.setAlarm(Date.now() + REFRESH_ALARM_INTERVAL_MS);
-    }
+    return this.withEnv(async () => {
+      try {
+        await this.refreshDueFamilies();
+      } finally {
+        await this.state.storage.setAlarm(Date.now() + REFRESH_ALARM_INTERVAL_MS);
+      }
+    });
   }
 
   private async ensureAlarm() {

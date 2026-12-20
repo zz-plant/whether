@@ -224,7 +224,7 @@ describe("the share cards' fonts", () => {
   /* In production a fetch of the Worker's own origin never reached the files, so every card
      drew Satori's built-in face (found 2026-11-12). The worker installs the assets binding. */
   it("are read through the static-assets binding the worker installs, not the Worker's own origin", async () => {
-    assert.match(readFileSync("worker/index.ts", "utf8"), /installAssetFetcher\(\(assetRequest\) => env\.ASSETS\.fetch\(assetRequest\)\)/);
+    assert.match(readFileSync("worker/index.ts", "utf8"), /assetFetcher:\s*\(assetRequest\) => env\.ASSETS\.fetch\(assetRequest\)/);
     assert.match(readFileSync("lib/image/ogFonts.ts", "utf8"), /await fetchStaticAsset\(face\.path, requestUrl\)/);
     const seen: string[] = [];
     installAssetFetcher(async (request) => {

@@ -25,10 +25,12 @@ const INGEST_COORDINATOR_BINDING = "INGEST_COORDINATOR";
 
 const readFlag = (): boolean => readSetting(INGEST_COORDINATOR_FLAG, { trim: false }) === "1";
 
+import { getRequestBinding } from "../runtime/requestContext";
+
 /** The namespace, when this deployment has opted in and the binding is installed; otherwise null. */
 export const resolveIngestCoordinatorNamespace = (): CoordinatorNamespace | null => {
   if (!readFlag()) return null;
-  const binding: unknown = Reflect.get(globalThis, INGEST_COORDINATOR_BINDING);
+  const binding: unknown = getRequestBinding(INGEST_COORDINATOR_BINDING);
   return isCoordinatorNamespace(binding) ? binding : null;
 };
 

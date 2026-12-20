@@ -11,8 +11,7 @@ import { handleImageOptimization } from "vinext/server/image-optimization";
 import handler from "vinext/server/app-router-entry";
 import { refreshOperatingState } from "../lib/operatingState/refreshOperatingState";
 import { writeAnalytics } from "../lib/telemetry/analyticsEngine";
-import { installWaitUntil } from "../lib/runtime/backgroundWork";
-import { installAssetFetcher } from "../lib/runtime/staticAssets";
+import { runWithRequestContext } from "../lib/runtime/requestContext";
 import { withDeadline } from "../lib/withDeadline";
 import { sendWeeklyBrief } from "../lib/email/sendWeeklyBrief";
 import { deliverSlackBrief } from "../lib/slack/deliverSlackBrief";
@@ -33,7 +32,6 @@ import {
   WEBMCP_MANIFEST_PATH,
   MCP_WELL_KNOWN_PATH,
 } from "../lib/agentManifest";
-import { installBindings } from "./bindings";
 
 /* Durable Object and Workflow classes must be exported from the Worker entry to exist.
    Declared in every environment so one migration list serves all of them, switched on per
@@ -131,8 +129,8 @@ const runCronStep = async (
 };
 
 export default {
-  async scheduled(event: ScheduledEvent, env: Env, _ctx: ExecutionContext): Promise<void> {
-    installBindings(env);
+  async scheduled(event: ScheduledEvent, env: Env, ctx: ExecutionContext): Promise<void> {
+    return runWithRequestContext({ env, waitUntil: ctx.waitUntil.bind(ctx) }, async () => {
 
     const isDailyIngestion = event.cron === "0 2 * * *";
 
@@ -291,71 +289,72 @@ export default {
     if (!notice.ok || notice.sent) {
       recordCronStep("ops-notice", notice, Date.now() - noticeStartedAt);
     }
+    });
   },
 
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
-    /* Lets library code detach work (e.g. background signal refresh) past the response.
-     * Installed per-request on globalThis; concurrent requests in one isolate may hand
-     * work to a sibling ctx, which Workers keeps alive just the same. */
-    installWaitUntil(ctx.waitUntil.bind(ctx));
-    /* The share cards read their fonts from the static assets; a fetch of this Worker's
-       own origin does not reach them (lib/runtime/staticAssets.ts). */
-    installAssetFetcher((assetRequest) => env.ASSETS.fetch(assetRequest));
+    /* Per-request AsyncLocalStorage context isolates env bindings, ctx.waitUntil, and
+       the static-assets binding across concurrent requests in one isolate. */
+    return runWithRequestContext(
+      {
+        env,
+        waitUntil: ctx.waitUntil.bind(ctx),
+        assetFetcher: (assetRequest) => env.ASSETS.fetch(assetRequest),
+      },
+      async () => {
+        const url = new URL(request.url);
 
-    const url = new URL(request.url);
+        if (url.pathname === "/_vinext/image") {
+          return handleImageOptimization(request, {
+            fetchAsset: (path) => env.ASSETS.fetch(new Request(new URL(path, request.url))),
+            transformImage: async (body, { width, format, quality }) => {
+              const result = await env.IMAGES
+                .input(body)
+                .transform(width > 0 ? { width } : {})
+                .output({ format, quality });
 
-    if (url.pathname === "/_vinext/image") {
-      return handleImageOptimization(request, {
-        fetchAsset: (path) => env.ASSETS.fetch(new Request(new URL(path, request.url))),
-        transformImage: async (body, { width, format, quality }) => {
-          const result = await env.IMAGES
-            .input(body)
-            .transform(width > 0 ? { width } : {})
-            .output({ format, quality });
+              return result.response();
+            },
+          });
+        }
 
-          return result.response();
-        },
-      });
-    }
+        /* Served here rather than from `app/`: vinext enumerates App Router files with
+           Node's `glob`, where `*` skips a leading dot, so a route under `app/.well-known/`
+           is never registered and the request falls through to the app shell, which answers
+           with the HTML page rather than the manifest.
+           See lib/agentManifest.ts. Supports standard agent, WebMCP, and MCP paths. */
+        if (
+          url.pathname === WHETHER_AGENT_MANIFEST_PATH ||
+          url.pathname === WEBMCP_MANIFEST_PATH ||
+          url.pathname === MCP_WELL_KNOWN_PATH
+        ) {
+          return agentManifestResponse();
+        }
 
-    installBindings(env);
+        /* The RFC 9727 API catalog, here for the same dot-directory reason (lib/agent/apiCatalog.ts). */
+        if (url.pathname === API_CATALOG_PATH) {
+          return apiCatalogResponse(request);
+        }
 
-    /* Served here rather than from `app/`: vinext enumerates App Router files with
-       Node's `glob`, where `*` skips a leading dot, so a route under `app/.well-known/`
-       is never registered and the request falls through to the app shell, which answers
-       with the HTML page rather than the manifest.
-       See lib/agentManifest.ts. installBindings must run first — the manifest reads
-       SITE_URL through resolveSiteUrl. Supports standard agent, WebMCP, and MCP paths. */
-    if (
-      url.pathname === WHETHER_AGENT_MANIFEST_PATH ||
-      url.pathname === WEBMCP_MANIFEST_PATH ||
-      url.pathname === MCP_WELL_KNOWN_PATH
-    ) {
-      return agentManifestResponse();
-    }
+        /* Markdown negotiation: an agent that asks for text/markdown at the homepage is
+           served the Markdown brief instead of HTML (lib/runtime/agentResponse.ts).
+           Browsers never send that Accept header, so no reader sees a difference. */
+        const markdownRequest = negotiateMarkdown(request);
+        const response = withAgentDiscoveryLinks(await handler.fetch(markdownRequest ?? request, env, ctx));
 
-    /* The RFC 9727 API catalog, here for the same dot-directory reason (lib/agent/apiCatalog.ts). */
-    if (url.pathname === API_CATALOG_PATH) {
-      return apiCatalogResponse(request);
-    }
+        const cookieHeader = request.headers.get("cookie");
+        if (cookieHeader && /whether-(company-stage|company-runway|rate-sensitivity|ticker)=/.test(cookieHeader)) {
+          const headers = new Headers(response.headers);
+          headers.set("Cache-Control", "private, no-store");
+          return new Response(response.body, {
+            status: response.status,
+            statusText: response.statusText,
+            headers,
+          });
+        }
 
-    /* Markdown negotiation: an agent that asks for text/markdown at the homepage is
-       served the Markdown brief instead of HTML (lib/runtime/agentResponse.ts).
-       Browsers never send that Accept header, so no reader sees a difference. */
-    const markdownRequest = negotiateMarkdown(request);
-    const response = withAgentDiscoveryLinks(await handler.fetch(markdownRequest ?? request, env, ctx));
-
-    const cookieHeader = request.headers.get("cookie");
-    if (cookieHeader && /whether-(company-stage|company-runway|rate-sensitivity|ticker)=/.test(cookieHeader)) {
-      const headers = new Headers(response.headers);
-      headers.set("Cache-Control", "private, no-store");
-      return new Response(response.body, {
-        status: response.status,
-        statusText: response.statusText,
-        headers,
-      });
-    }
-
-    return response;
+        return response;
+      },
+    );
   },
 };

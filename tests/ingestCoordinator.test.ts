@@ -189,16 +189,23 @@ describe("IngestCoordinator", () => {
     assert.ok(storage.alarm !== null && storage.alarm >= before + REFRESH_ALARM_INTERVAL_MS - 1000, "the next check is armed");
   });
 
-  it("installs the runtime env, so the ingest it runs can read its settings", () => {
-    /* The ingest reads FRED_API_KEY through readSetting, from globalThis. An object that
-       ignored its env refreshed without the key in an isolate nothing else had primed. */
+  it("scopes the runtime env via AsyncLocalStorage so the ingest it runs can read its settings without polluting globalThis", async () => {
     const key = "WHETHER_TEST_COORDINATOR_SETTING";
-    try {
-      new IngestCoordinator({ storage: new FakeStorage() }, { [key]: "from-env" });
-      assert.equal(readSetting(key), "from-env");
-    } finally {
-      Reflect.deleteProperty(globalThis, key);
-    }
+    let observedInFetch: string | null = null;
+    const object = new IngestCoordinator(
+      { storage: new FakeStorage() },
+      { [key]: "from-env" },
+      {
+        fetcher: async (input, init) => {
+          observedInFetch = readSetting(key);
+          return fixtureFetch(input, init);
+        },
+      },
+    );
+    assert.equal(readSetting(key), null, "constructing the coordinator does not leak env to globalThis");
+    await object.alarm();
+    assert.equal(observedInFetch, "from-env", "alarm() runs inside the coordinator's AsyncLocalStorage env");
+    assert.equal(readSetting(key), null, "env remains isolated after alarm() completes");
   });
 
   it("is constructed the way the runtime constructs it: (state, env), with env never mistaken for fetch", async () => {

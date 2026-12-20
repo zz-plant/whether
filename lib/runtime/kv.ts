@@ -140,9 +140,11 @@ const isKvNamespace = (value: unknown): value is KvNamespace =>
   && typeof Reflect.get(value, "put") === "function"
   && typeof Reflect.get(value, "list") === "function";
 
-/** The durable KV binding installed by worker/index.ts; the only data namespace cloudflare.config.ts declares. */
+import { getRequestBinding } from "./requestContext";
+
+/** The durable KV binding for the active request context or globalThis. */
 export const getWhetherKv = (): KvNamespace | null => {
-  const candidate: unknown = Reflect.get(globalThis, "WHETHER_DURABLE_KV");
+  const candidate: unknown = getRequestBinding("WHETHER_DURABLE_KV");
   if (!isKvNamespace(candidate)) {
     return null;
   }
