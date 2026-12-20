@@ -1,4 +1,4 @@
-import { unstable_cache } from "next/cache";
+import { cacheLife, cacheTag, type unstable_cache } from "next/cache";
 import { ENGINE_VERSION } from "../regimeEngineCore";
 import { getBuildCommit, getDeployedVersion } from "../runtime/versionMetadata";
 import { REPORT_DATA_CACHE_TAG } from "./cacheTags";
@@ -10,7 +10,7 @@ type CachedHomePageReportResult = Extract<HomePageReportResult, { ok: true }>;
 
 type HomePageDataDependencies = {
   loadReportDataSafe: typeof loadReportDataSafe;
-  unstableCache: typeof unstable_cache;
+  unstableCache?: typeof unstable_cache;
   resolveDeployVersion: () => string;
 };
 
@@ -35,8 +35,21 @@ const resolveDeployVersion = () =>
 
 const defaultDependencies: HomePageDataDependencies = {
   loadReportDataSafe,
-  unstableCache: unstable_cache,
   resolveDeployVersion,
+};
+
+/**
+ * Applies Next.js `"use cache"` lifetime and tag directives when running inside
+ * the vinext/Next cache runtime; outside a request/cache context (unit tests)
+ * those helpers throw and are safely skipped.
+ */
+const applyHomeReportCacheDirectives = () => {
+  try {
+    cacheLife({ revalidate: HOMEPAGE_REPORT_REVALIDATE_SECONDS });
+    cacheTag(REPORT_DATA_CACHE_TAG);
+  } catch {
+    // Outside Next.js/vinext cache runtime (e.g. bun:test).
+  }
 };
 
 class HomePageFallbackResultError extends Error {
@@ -105,27 +118,43 @@ export const createHomePageReportDataLoader = (
     }
   };
 
-  const loadCachedHomePageReportResult = resolvedDependencies.unstableCache(
-    // `_deployVersion` is unused by the loader: it is an argument only so it lands in the key,
-    // since keyParts are fixed when this function is created.
-    async (cacheKey: string, _deployVersion: string): Promise<CachedHomePageReportResult> => {
-      const reportResult = await resolvedDependencies.loadReportDataSafe(
-        parseHomePageCacheKey(cacheKey),
-        { route: "/" },
-        { includeHistoricalLiveComparison: false },
-      );
+  const loadCanonicalReport = async (
+    cacheKey: string,
+    _deployVersion: string,
+  ): Promise<CachedHomePageReportResult> => {
+    const reportResult = await resolvedDependencies.loadReportDataSafe(
+      parseHomePageCacheKey(cacheKey),
+      { route: "/" },
+      { includeHistoricalLiveComparison: false },
+    );
 
-      if (!reportResult.ok) {
-        rememberFallbackState(cacheKey, reportResult);
-        throw new HomePageFallbackResultError(reportResult.fallback, reportResult.error);
-      }
+    if (!reportResult.ok) {
+      rememberFallbackState(cacheKey, reportResult);
+      throw new HomePageFallbackResultError(reportResult.fallback, reportResult.error);
+    }
 
-      fallbackStateByCacheKey.delete(cacheKey);
-      return reportResult;
-    },
-    ["home-page-report-data"],
-    { revalidate: HOMEPAGE_REPORT_REVALIDATE_SECONDS, tags: [REPORT_DATA_CACHE_TAG] },
-  );
+    fallbackStateByCacheKey.delete(cacheKey);
+    return reportResult;
+  };
+
+  const loadUseCacheHomePageReportResult = async (
+    cacheKey: string,
+    deployVersion: string,
+  ): Promise<CachedHomePageReportResult> => {
+    "use cache";
+    applyHomeReportCacheDirectives();
+    return loadCanonicalReport(cacheKey, deployVersion);
+  };
+
+  const loadCachedHomePageReportResult = resolvedDependencies.unstableCache
+    ? resolvedDependencies.unstableCache(
+        // `_deployVersion` is unused by the loader: it is an argument only so it lands in the key,
+        // since keyParts are fixed when this function is created.
+        loadCanonicalReport,
+        ["home-page-report-data"],
+        { revalidate: HOMEPAGE_REPORT_REVALIDATE_SECONDS, tags: [REPORT_DATA_CACHE_TAG] },
+      )
+    : loadUseCacheHomePageReportResult;
 
   return async (searchParams?: HomePageSearchParams): Promise<HomePageReportResult> => {
     const cacheKey = buildHomePageCacheKey(searchParams);

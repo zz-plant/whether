@@ -3,7 +3,9 @@
  * DO NOT add `export const runtime = "edge"` or convert the monthly regime history reader to async.
  * ALWAYS read `app/components/home/AGENTS.md` and run `bun run agent:brief -- app/page.tsx` before editing.
  */
+import { Suspense } from "react";
 import type { Metadata } from "next";
+import { RouteLoadingShell } from "./components/routeLoadingShell";
 import { buildHomeMetadata, type HomePageSearchParams } from "../lib/report/homeMetadata";
 import { BriefArtifactScript } from "./components/briefArtifactScript";
 import { deriveBriefCallFields } from "../lib/report/homeBrief/briefArtifactBuilder";
@@ -107,7 +109,22 @@ export const generateMetadata = async ({
   return buildHomeMetadata(searchParams, data.reportData, { call: deriveBriefCallFields(data.homepage.weeklyDecisionCardModel, data.homepage.weeklyCall).headline.action, assessment: data.reportData.assessment });
 };
 
-export default async function Page({
+export default function Page({
+  searchParams,
+}: {
+  searchParams?: Promise<HomePageSearchParams>;
+}) {
+  /* Stream the route shell immediately inside a Suspense boundary while the
+     dynamic request-bound island resolves `searchParams`, cookies, and the
+     primed monthly regime history. */
+  return (
+    <Suspense fallback={<RouteLoadingShell currentPath="/" pageTitle="Weekly brief" />}>
+      <ResolvedHomePage searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+async function ResolvedHomePage({
   searchParams,
 }: {
   searchParams?: Promise<HomePageSearchParams>;
@@ -120,11 +137,7 @@ export default async function Page({
   const regimeHistory = getMonthlyRegimeHistory();
 
   /* PageContent mounts the Shell itself so the page's atmosphere is keyed to
-     the week the hero states. It used to be keyed here, to the last month-end
-     in the regime history, and the two disagree whenever the call moves
-     inside a month: on 2026-09-15 the shell painted a Sunny wash under a
-     Freezing call. There is no streaming boundary between the two — app/
-     loading.tsx carries the pending state — so nothing is lost by waiting. */
+     the week the hero states. */
   return <PageContent searchParams={resolved} regimeHistory={regimeHistory} />;
 }
 
