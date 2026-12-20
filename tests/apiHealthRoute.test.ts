@@ -4,6 +4,7 @@ import { GET as getHealthRoute } from "../app/api/health/route";
 import { serveUnreachableUpstreams } from "./fixtures/unreachableUpstreams";
 import { FakeKv } from "./fixtures/fakeKv";
 import { recordHomePageCacheObservation, resetHomePageCacheObservationForTests } from "../lib/report/homePageCacheDiagnostics";
+import { runWithRequestContext } from "../lib/runtime/requestContext";
 
 serveUnreachableUpstreams();
 
@@ -92,6 +93,27 @@ describe("/api/health", () => {
     } finally {
       Reflect.deleteProperty(globalThis, "EMAIL");
     }
+  });
+
+  it("reads required-secret switches from the request context bindings, not only globalThis", async () => {
+    const response = await runWithRequestContext(
+      {
+        env: {
+          WHETHER_HISTORY_WORKFLOW: "1",
+          WHETHER_BRIEF_FREEZE_WORKFLOW: "1",
+          REGIME_HISTORY_WORKFLOW: { fetch: async () => new Response() },
+          BRIEF_FREEZE_WORKFLOW: { fetch: async () => new Response() },
+        },
+      },
+      () => getHealthRoute(),
+    );
+    const body: unknown = await response.json();
+    assert.ok(body && typeof body === "object");
+    const dependencies = Reflect.get(body, "dependencies");
+    assert.ok(dependencies && typeof dependencies === "object");
+    assert.equal(Reflect.get(dependencies, "automation"), "unconfigured");
+    assert.deepEqual(Reflect.get(body, "missingSecrets"), ["GITHUB_TOKEN"]);
+    assert.equal(Reflect.get(body, "status"), "degraded");
   });
 
   it("reports the last homepage cache observation", async () => {

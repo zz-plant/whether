@@ -7,6 +7,7 @@ import { getDefaultIngestionStore, type IngestionStoreStatus } from "../../../li
 import { classifyIngestModelFreshness, type IngestModelFreshness } from "../../../lib/ingestion/cadence";
 import { missingRequiredSecrets } from "../../../lib/runtime/deploymentSecrets";
 import { readSetting } from "../../../lib/runtime/settings";
+import { getRequestBinding } from "../../../lib/runtime/requestContext";
 import { readRunOutcomes } from "../../../lib/delivery/runOutcomes";
 import { readHomePageCacheObservation } from "../../../lib/report/homePageCacheDiagnostics";
 import { getDecisionEventStore } from "../../../lib/events/decisionEventStore";
@@ -115,7 +116,7 @@ const probeAutomation = async (): Promise<AutomationProbe> => {
     {
       setting: (name) => readSetting(name),
       hasBinding: (name) => {
-        const binding: unknown = Reflect.get(globalThis, name);
+        const binding: unknown = getRequestBinding(name);
         return typeof binding === "object" && binding !== null;
       },
     },
