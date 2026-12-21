@@ -93,7 +93,7 @@ export const getLatestValidDate = (points: SeriesPoint[]): (SeriesPoint & { valu
  */
 export const fetchFredSeries = async (seriesId: string, fetcher: typeof fetch = fetch): Promise<SeriesDataset> => {
   try {
-    return parseSeries(await fetchFredCsv(fetcher, seriesId));
+    return parseSeries(await fetchFredCsv(fetcher, seriesId, { skipCircuitBreaker: true }));
   } catch (error) {
     const detail = error instanceof FredResponseError
       ? String(error.status)
