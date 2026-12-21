@@ -164,6 +164,8 @@ interface FetchFredCsvOptions {
   budgetMs?: number;
   /** Only request observations from this many days back. Omit for full history. */
   lookbackDays?: number;
+  /** Callers that own their retry policy (the archive Workflow) do not share the read path's breaker. */
+  skipCircuitBreaker?: boolean;
 }
 
 /**
@@ -183,18 +185,17 @@ const guardedFredRequest = async <T>(
      families ingesting concurrently against a revoked key would otherwise open it before
      any of their CSV fallbacks ran, and the fallback would fail without a request. */
   recordFailure = true,
-): Promise<T> =>
-  fredCircuitBreaker.run(
-    () =>
-      withRetry(attempt, {
-        attempts: options?.attempts ?? DEFAULT_RETRY_ATTEMPTS,
-        backoffMs: options?.backoffMs ?? DEFAULT_RETRY_BACKOFF_MS,
-        budgetMs: options?.budgetMs ?? DEFAULT_RETRY_BUDGET_MS,
-        isRetryable: isRetryableFredError,
-        label: "FRED request",
-      }),
-    { recordFailure },
-  );
+): Promise<T> => {
+  const run = () =>
+    withRetry(attempt, {
+      attempts: options?.attempts ?? DEFAULT_RETRY_ATTEMPTS,
+      backoffMs: options?.backoffMs ?? DEFAULT_RETRY_BACKOFF_MS,
+      budgetMs: options?.budgetMs ?? DEFAULT_RETRY_BUDGET_MS,
+      isRetryable: isRetryableFredError,
+      label: "FRED request",
+    });
+  return options?.skipCircuitBreaker ? run() : fredCircuitBreaker.run(run, { recordFailure });
+};
 
 export const fetchFredCsv = async (
   fetcher: typeof fetch,
