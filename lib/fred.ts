@@ -1,8 +1,11 @@
 import { fetchWithTimeout } from "./fetchWithTimeout";
 import { createCircuitBreaker, isTestRuntime, withRetry } from "./runtime/retry";
 import { readSetting } from "./runtime/settings";
+import { readWorkbook, type Workbook } from "./xlsx";
 
 export const FRED_BASE_URL = "https://fred.stlouisfed.org/graph/fredgraph.csv";
+/** FRED's workbook export; used when Akamai rejects the CSV path with 403. */
+const FRED_XLS_URL = "https://fred.stlouisfed.org/graph/fredgraph.xls";
 
 export const FRED_FETCH_HEADERS = {
   accept: "text/csv,application/csv;q=0.9,application/json;q=0.8,*/*;q=0.7",
@@ -107,6 +110,41 @@ const buildFredSeriesUrl = (seriesId: string, observationStartDate?: string): st
   return observationStartDate ? `${base}&cosd=${encodeURIComponent(observationStartDate)}` : base;
 };
 
+const buildFredXlsUrl = (seriesId: string, observationStartDate?: string): string => {
+  const base = `${FRED_XLS_URL}?id=${encodeURIComponent(seriesId)}`;
+  return observationStartDate ? `${base}&cosd=${encodeURIComponent(observationStartDate)}` : base;
+};
+
+const EXCEL_EPOCH_MS = Date.UTC(1899, 11, 30);
+const MS_PER_DAY = 86_400_000;
+
+/** FRED's workbook writes dates as Excel serial numbers; normalize them to ISO dates. */
+const fredXlsDate = (raw: string): string | null => {
+  const trimmed = raw.trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) return trimmed;
+  const serial = Number(trimmed);
+  if (!Number.isFinite(serial) || serial < 1) return null;
+  return new Date(EXCEL_EPOCH_MS + Math.round(serial) * MS_PER_DAY).toISOString().slice(0, 10);
+};
+
+/** The CSV text the rest of the module expects, from FRED's workbook export. */
+export const fredCsvFromWorkbook = (workbook: Workbook, seriesId: string): string => {
+  const sheetName = workbook.sheetNames.find((name) => name.toLowerCase() !== "readme") ?? workbook.sheetNames[0];
+  if (!sheetName) throw new Error(`FRED workbook for ${seriesId} has no data sheet`);
+  const sheet = workbook.readSheet(sheetName);
+  const rows = [...sheet.entries()].sort(([left], [right]) => left - right);
+  const lines = [`observation_date,${seriesId}`];
+  for (const [rowNumber, cells] of rows) {
+    if (rowNumber === 1) continue;
+    const rawDate = cells.get(1);
+    const date = rawDate ? fredXlsDate(rawDate) : null;
+    if (!date) continue;
+    const value = cells.get(2)?.trim() ?? "";
+    lines.push(`${date},${value}`);
+  }
+  return `${lines.join("\n")}\n`;
+};
+
 // Without `cosd`, fredgraph.csv returns the full series history (decades of daily
 // rows, hundreds of KB per series). Every consumer needs a bounded window, so
 // callers pass a lookback and we request only that range.
@@ -182,6 +220,26 @@ export const fetchFredCsv = async (
     );
 
     if (!response.ok) {
+      if (response.status === 403) {
+        const xlsUrl = buildFredXlsUrl(
+          seriesId,
+          options?.lookbackDays ? observationStartDateForLookback(options.lookbackDays) : undefined,
+        );
+        const xlsResponse = await fetchWithTimeout(
+          fetcher,
+          xlsUrl,
+          {
+            headers: { ...FRED_FETCH_HEADERS, accept: "application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,*/*;q=0.8" },
+            next: { revalidate: revalidateSeconds },
+          },
+          Math.min(timeoutMs, remainingMs),
+        );
+        if (!xlsResponse.ok) {
+          throw new FredResponseError(seriesId, xlsResponse.status);
+        }
+        const workbook = readWorkbook(Buffer.from(await xlsResponse.arrayBuffer()));
+        return fredCsvFromWorkbook(workbook, seriesId);
+      }
       throw new FredResponseError(seriesId, response.status);
     }
 

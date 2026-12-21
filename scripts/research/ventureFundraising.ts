@@ -13,7 +13,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { z } from "zod";
-import { readWorkbook, type SheetGrid } from "./xlsx";
+import { readWorkbook, type SheetGrid } from "../../lib/xlsx.ts";
 
 export const VENTURE_DATASET_PATH = "data/research/venture-fundraising-quarterly.json";
 
