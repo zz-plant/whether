@@ -17,7 +17,7 @@
  * Worker's rebuild (`regimeArchiveRebuild.ts`) runs this code, not a copy of it.
  */
 import type { MacroSeriesReading, TreasuryData } from "../types";
-import { FRED_BASE_URL, FRED_FETCH_HEADERS, isMissingFredValue } from "../fred";
+import { fetchFredCsv, FredResponseError, isMissingFredValue } from "../fred";
 import { evaluateRegime, resolveBaseRateVelocityPair, type RegimeAssessment, type RegimeKey } from "../regimeEngine";
 import type { RegimeMachineSnapshot } from "../regimeStateMachine";
 import { buildReplayChicagoFciReading, buildReplayVixReading, replayRegimeWalk } from "../timeMachine/regimeReplay";
@@ -92,11 +92,14 @@ export const getLatestValidDate = (points: SeriesPoint[]): (SeriesPoint & { valu
  * (`scripts/fredSeriesFetch.ts`); the Worker's Workflow retries the step.
  */
 export const fetchFredSeries = async (seriesId: string, fetcher: typeof fetch = fetch): Promise<SeriesDataset> => {
-  const response = await fetcher(`${FRED_BASE_URL}?id=${encodeURIComponent(seriesId)}`, { headers: FRED_FETCH_HEADERS });
-  if (!response.ok) {
-    throw new Error(`FRED series fetch failed for ${seriesId}: ${response.status}`);
+  try {
+    return parseSeries(await fetchFredCsv(fetcher, seriesId));
+  } catch (error) {
+    const detail = error instanceof FredResponseError
+      ? String(error.status)
+      : error instanceof Error ? error.message : String(error);
+    throw new Error(`FRED series fetch failed for ${seriesId}: ${detail}`);
   }
-  return parseSeries(await response.text());
 };
 
 /** Trailing base-rate window for the velocity term: every observation at or

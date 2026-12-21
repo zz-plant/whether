@@ -9,6 +9,7 @@ import {
   fetchFredApiRows,
   fetchFredCsv,
   fetchFredRows,
+  fredCsvFromWorkbook,
   isMissingFredValue,
   parseFredApiObservations,
   parseFredCsvRows,
@@ -51,6 +52,21 @@ describe("fetchFredCsv", () => {
       fetchFredCsv(fetcher, "DGS10", { backoffMs: 0 }),
       /FRED request failed/,
     );
+  });
+});
+
+describe("FRED workbook fallback", () => {
+  it("converts the Daily sheet's Excel serial dates and values to the CSV shape", () => {
+    const workbook = {
+      sheetNames: ["README", "Daily"],
+      savedAt: null,
+      readSheet: () => new Map([
+        [1, new Map([[1, "observation_date"], [2, "DGS3MO"]])],
+        [2, new Map([[1, "46373"], [2, "4.39"]])],
+        [3, new Map([[1, "46374"], [2, "."]])],
+      ]),
+    };
+    assert.equal(fredCsvFromWorkbook(workbook, "DGS3MO"), "observation_date,DGS3MO\n2026-12-17,4.39\n2026-12-18,.\n");
   });
 });
 
