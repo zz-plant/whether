@@ -11,6 +11,7 @@ import { ActionLink } from "../components/ui/actionLink";
 import { LabeledSegmentedControl, type SegmentedOption } from "../components/ui/segmentedControl";
 import { CopyMeetingSlideButton } from "../components/CopyMeetingSlideButton";
 import { CopyImageCardButton } from "../components/CopyImageCardButton";
+import { warmAsset } from "../components/assetWarmup";
 import { SharePortraitCardButton } from "./sharePortraitCardButton";
 
 /**
@@ -264,6 +265,9 @@ export function ShareImageArtifacts() {
                     href={file.href}
                     variant="ghost"
                     className={file.use ? "w-[9.5rem] shrink-0 whitespace-nowrap" : "shrink-0"}
+                    onPointerEnter={() => warmAsset(file.href)}
+                    onPointerDown={() => warmAsset(file.href)}
+                    onFocus={() => warmAsset(file.href)}
                     {...(file.download ? { download: file.filename ?? "" } : { target: "_blank", rel: "noreferrer" })}
                   >
                     {file.label}

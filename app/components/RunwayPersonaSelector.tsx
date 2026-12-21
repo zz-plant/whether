@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import {
   DEFAULT_RUNWAY_BAND,
   RUNWAY_BAND_OPTIONS,
@@ -33,7 +34,12 @@ export function RunwayPersonaSelector({
   activeRunway,
   className = "",
 }: RunwayPersonaSelectorProps) {
-  const selected = activeRunway ?? DEFAULT_RUNWAY_BAND;
+  const serverSelected = activeRunway ?? DEFAULT_RUNWAY_BAND;
+  /* The picked band lights at once; the server prop clears the pending mark when
+     RunwayServerSync's re-render lands. */
+  const [pendingRunway, setPendingRunway] = useState<RunwayBand | null>(null);
+  if (pendingRunway !== null && pendingRunway === serverSelected) setPendingRunway(null);
+  const selected = pendingRunway ?? serverSelected;
   /* No band is true of a company with nothing counting down, so the control says which it is using. */
   const { profile } = useOperatorProfile();
   const covered = resolveProfileRunway(profile)?.basis === "cash-flow-positive";
@@ -46,6 +52,7 @@ export function RunwayPersonaSelector({
   }));
 
   const handleSelectRunway = (band: RunwayBand) => {
+    setPendingRunway(band === serverSelected ? null : band);
     // The cookie is the one place the band lives; `RunwayServerSync` re-renders
     // the page from it. This used to also write `?runway=` into the address,
     // which then outranked the cookie on the server — so an exact figure typed
@@ -62,6 +69,7 @@ export function RunwayPersonaSelector({
       value={selected}
       onSelect={handleSelectRunway}
       ariaLabel="Cash runway band"
+      busy={pendingRunway !== null}
       ordinal
       stackSublabel
     >

@@ -34,6 +34,7 @@ import {
 } from "../../lib/search/searchIndex";
 import { navigationGroups } from "../../lib/navigation/informationArchitecture";
 import { BeeScene } from "../../lib/image/beeMascot";
+import { isRegimeKey } from "../../lib/regimePresentation";
 import type { RegimeKey } from "../../lib/regimeEngine";
 import { ActionLink } from "../components/ui/actionLink";
 import { buildToolkitLibraryHref } from "../resources/components/toolkitLibraryPanels";
@@ -87,15 +88,16 @@ const NothingMatched = ({ query, regime }: { query: string; regime?: RegimeKey |
 export const SearchResults = ({
   initialQuery,
   activeJob,
-  regime,
+  regime: initialRegime,
 }: {
   initialQuery: string;
   activeJob?: SearchEntityJob;
-  /** This week's condition, for the bee in the empty state. */
+  /** This week's condition, for the bee in the empty state. Loaded after paint when omitted. */
   regime?: RegimeKey | null;
 }) => {
   const router = useRouter();
   const [query, setQuery] = useState(initialQuery);
+  const [regime, setRegime] = useState<RegimeKey | null>(initialRegime ?? null);
   /* Keeps the input responsive while the list re-renders. The index is small
      enough that this rarely matters and cheap enough that it costs nothing. */
   const deferredQuery = useDeferredValue(query);
@@ -109,6 +111,26 @@ export const SearchResults = ({
 
   const grouped = useMemo(() => groupSearchResultsByJob(results), [results]);
   const commandHref = trimmed ? resolveSearchCommandHref(trimmed, results, activeJob) : null;
+
+  /* The bee in the empty state is decorative: load its pose after the results are
+     already on screen so a slow reading never delays the search box or the matches. */
+  useEffect(() => {
+    if (!trimmed || results.length > 0 || regime) return;
+    const controller = new AbortController();
+    fetch("/api/posture/current", { headers: { accept: "application/json" }, signal: controller.signal })
+      .then(async (response) => {
+        if (!response.ok) return null;
+        const payload: unknown = await response.json();
+        if (!payload || typeof payload !== "object") return null;
+        const value = Reflect.get(payload, "regime");
+        return typeof value === "string" && isRegimeKey(value) ? value : null;
+      })
+      .then((next) => {
+        if (next) setRegime(next);
+      })
+      .catch(() => undefined);
+    return () => controller.abort();
+  }, [trimmed, results.length, regime]);
 
   /* One timer, restarted on every keystroke: the URL and the telemetry both key
      off a query the reader has stopped changing. */

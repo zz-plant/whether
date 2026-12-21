@@ -9,6 +9,7 @@ import { CheckIcon, CopyIcon, SpinnerIcon } from "./uiIcons";
 import { useBriefArtifact } from "./useBriefArtifact";
 import { writeClipboard } from "./useClipboardCopy";
 import { shareNatively } from "./nativeShare";
+import { loadWarmBlob } from "./assetWarmup";
 
 interface CopyImageCardButtonProps {
   className?: string;
@@ -55,8 +56,7 @@ export function CopyImageCardButton({
     timeoutRef.current = setTimeout(() => setCopyState("idle"), resetAfterMs);
   }, []);
 
-  const handleCopy = useCallback(async () => {
-    setCopyState("copying");
+  const currentImagePath = useCallback(() => {
     const params = new URLSearchParams(window.location.search);
     const hostSection = document.getElementById("image-artifacts");
     const rawLayout = hostSection?.dataset.shareCardLayout;
@@ -69,11 +69,17 @@ export function CopyImageCardButton({
     } else if (!params.has("theme") && document.documentElement.dataset.theme === "light") {
       params.set("theme", "light");
     }
-    const imagePath = buildImageBriefApiPath(params);
-    const render = fetch(imagePath).then(async (res) => {
-      if (!res.ok) throw new Error(`Brief card answered HTTP ${res.status}`);
-      return new Blob([await res.arrayBuffer()], { type: "image/png" });
-    });
+    return buildImageBriefApiPath(params);
+  }, [layout, theme]);
+
+  const warmImage = useCallback(() => {
+    void loadWarmBlob(currentImagePath()).catch(() => undefined);
+  }, [currentImagePath]);
+
+  const handleCopy = useCallback(async () => {
+    setCopyState("copying");
+    const imagePath = currentImagePath();
+    const render = loadWarmBlob(imagePath);
 
     const saveImage = (blob: Blob) => {
       const url = URL.createObjectURL(blob);
@@ -123,7 +129,7 @@ export function CopyImageCardButton({
 
     trackActivationEvent({ step: "committed", path: window.location.pathname, commitment: "copied_brief" });
     settle("copied", 2500);
-  }, [artifact, layout, settle, theme]);
+  }, [artifact, currentImagePath, settle]);
 
   return (
     <ClipboardActionRow
@@ -150,6 +156,9 @@ export function CopyImageCardButton({
       }}
       buttonProps={{
         title: "Copy this week's guidance as a 1200×800 PNG, to paste into Slack, a thread or a doc",
+        onPointerEnter: warmImage,
+        onPointerDown: warmImage,
+        onFocus: warmImage,
       }}
     />
   );

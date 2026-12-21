@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { trackActivationEvent } from "../../lib/activationFunnel";
 import { resolveSharedBriefUrl } from "../../lib/report/briefArtifact";
 import { buildImageBriefApiPath } from "../../lib/report/imageBriefSearchParams";
@@ -27,12 +27,37 @@ import { canShareImageFiles, shareNatively } from "../components/nativeShare";
 export function SharePortraitCardButton() {
   const hydrated = useHydrated();
   const artifact = useBriefArtifact();
+  const hostRef = useRef<HTMLDivElement>(null);
+  const [loadRequested, setLoadRequested] = useState(false);
   const [file, setFile] = useState<File | null>(null);
   const [state, setState] = useState<"idle" | "copying" | "copied" | "error">("idle");
   const supported = hydrated && canShareImageFiles();
 
+  /* The card is fetched before the tap so Safari can share inside the tap, but only
+     once the button is near the viewport (or hovered/focused) rather than on mount:
+     a reader who never scrolls to the artifact section pays no request for it. */
   useEffect(() => {
-    if (!supported) return;
+    if (!supported || loadRequested) return;
+    const host = hostRef.current;
+    if (!host) return;
+    if (typeof IntersectionObserver !== "function") {
+      const timer = window.setTimeout(() => setLoadRequested(true), 0);
+      return () => window.clearTimeout(timer);
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        observer.disconnect();
+        setLoadRequested(true);
+      },
+      { rootMargin: "200px" },
+    );
+    observer.observe(host);
+    return () => observer.disconnect();
+  }, [supported, loadRequested]);
+
+  useEffect(() => {
+    if (!supported || !loadRequested) return;
     let cancelled = false;
     const path = buildImageBriefApiPath(new URLSearchParams(window.location.search));
     const portrait = `${path}${path.includes("?") ? "&" : "?"}layout=portrait`;
@@ -48,7 +73,7 @@ export function SharePortraitCardButton() {
     return () => {
       cancelled = true;
     };
-  }, [supported]);
+  }, [supported, loadRequested]);
 
   const handleShare = useCallback(() => {
     if (!file) return;
@@ -72,24 +97,31 @@ export function SharePortraitCardButton() {
   if (!supported) return null;
 
   return (
-    <ClipboardActionRow
-      compact
-      label="Share the portrait card"
-      state={file || state === "error" ? state : "copying"}
-      onClick={handleShare}
-      leadingIcon={<ShareIcon className="text-slate-400" />}
-      stateIcons={{
-        copying: <SpinnerIcon className="text-slate-400" />,
-        copied: <CheckIcon className="text-emerald-400" />,
-      }}
-      buttonLabels={{
-        copying: <span className="text-slate-300">Rendering image…</span>,
-        copied: <span className="text-emerald-300">Shared</span>,
-        error: <span className="text-rose-400">Card unavailable</span>,
-      }}
-      buttonProps={{
-        title: "Share this week's guidance as a 1080×1350 picture, to LinkedIn, Instagram, or a chat app",
-      }}
-    />
+    <div
+      ref={hostRef}
+      className="inline-flex"
+      onPointerEnter={() => setLoadRequested(true)}
+      onFocus={() => setLoadRequested(true)}
+    >
+      <ClipboardActionRow
+        compact
+        label="Share the portrait card"
+        state={file || state === "error" ? state : "copying"}
+        onClick={handleShare}
+        leadingIcon={<ShareIcon className="text-slate-400" />}
+        stateIcons={{
+          copying: <SpinnerIcon className="text-slate-400" />,
+          copied: <CheckIcon className="text-emerald-400" />,
+        }}
+        buttonLabels={{
+          copying: <span className="text-slate-300">Rendering image…</span>,
+          copied: <span className="text-emerald-300">Shared</span>,
+          error: <span className="text-rose-400">Card unavailable</span>,
+        }}
+        buttonProps={{
+          title: "Share this week's guidance as a 1080×1350 picture, to LinkedIn, Instagram, or a chat app",
+        }}
+      />
+    </div>
   );
 }

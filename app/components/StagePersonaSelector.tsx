@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import type { StartupVariantMode } from "../../lib/report/boundedDecisionRules";
 import {
@@ -44,7 +45,12 @@ export function StagePersonaSelector({
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const selected = operatorStageForVariantMode(activeStage);
+  const serverStage = operatorStageForVariantMode(activeStage);
+  /* The choice shows the moment it is made; the server prop clears it when the
+     re-render lands (the same optimistic shape the cadence selector uses). */
+  const [pendingStage, setPendingStage] = useState<OperatorStage | null>(null);
+  if (pendingStage !== null && pendingStage === serverStage) setPendingStage(null);
+  const selected = pendingStage ?? serverStage;
 
   const options: readonly SegmentedOption<OperatorStage>[] = OPERATOR_STAGE_OPTIONS.map((option) => ({
     key: option.key,
@@ -56,6 +62,7 @@ export function StagePersonaSelector({
   }));
 
   const handleSelectStage = (stage: OperatorStage) => {
+    setPendingStage(stage === serverStage ? null : stage);
     // The cookie is what makes the choice survive this page: the settings panel,
     // the runway planner, and the stress tests all read it, and the server
     // renders the next visit from it. The URL still carries it for shared links.
@@ -78,6 +85,7 @@ export function StagePersonaSelector({
       value={selected}
       onSelect={handleSelectStage}
       ariaLabel="Company stage"
+      busy={pendingStage !== null}
       ordinal
       stackSublabel
     />
