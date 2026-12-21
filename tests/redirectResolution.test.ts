@@ -5,6 +5,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, it } from "bun:test";
 import { compile, match } from "path-to-regexp";
+import sitemap from "../app/sitemap";
 import { HOME_MONDAY_EMAIL_HASH } from "../lib/report/home/homeSectionModel";
 
 /*
@@ -73,6 +74,12 @@ const resolve = (pathname: string) => {
 };
 
 describe("redirect resolution", () => {
+  it("serves every submitted sitemap path without a redirect", async () => {
+    const entries = await sitemap({ programmaticEligible: true });
+    const paths = entries.map(({ url }) => new URL(url).pathname);
+    assert.deepEqual(paths.filter((path) => redirectOnce(path) !== null), []);
+  });
+
   it("sends legacy alias sub-paths to their renamed route", () => {
     for (const [from, to] of [
       ["/resolve/ceo", "/resources#more-tools"],
