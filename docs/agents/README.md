@@ -80,6 +80,7 @@ Read:
 
 Usually also inspect:
 - `../one-screen-weekly-brief-spec.md`
+- the perceived-latency rules in `ui-ux-standards.md` §I when adding loading states, prefetch or optimistic controls
 - one entry from `../decisions/feature-log/`: run `rg -n '^### ' ../decisions/feature-log/` and read the matching entry, not the log
 
 ### Data, provenance, or trust changes

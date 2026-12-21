@@ -35,14 +35,14 @@ If guidance conflicts, obey the higher-priority source and note the conflict in 
 
 - Package manager `bun`. Install `bun install`; dev `bun run dev`; build `bun run build`.
 - Tests: `bun run test` — ~35s, sharded across processes (`BUN_TEST_SHARDS` overrides; a path filter runs one process). A full run prints failures and totals only, so read it whole and never pipe it through `tail`: the pipe swallows the exit status. Runs offline: `bunfig.toml` preloads a network guard, so a test needing data serves it (a fixture fetcher or an assigned `globalThis.fetch`).
-- Targeted: `bun run test tests/homeBriefModel.test.ts` (one file), `bun run test -t "reversal trigger"` (by name).
-- Changed files: `bun run test:changed` runs the tests that import what you edited (`-- --deep` adds one hop, `-- --list` prints them).
+- Targeted: `bun run test tests/homeBriefModel.test.ts` (one file), `bun run test -t "reversal trigger"` (by name); changed files: `bun run test:changed` runs the tests that import what you edited (`-- --deep` adds one hop, `-- --list` prints them).
 - Iterate with `bun run verify`: lint, typecheck and the tests that import your uncommitted changes, in one command (a few seconds). `bun run check` (~35s, every task; the landmark audit is the long pole) is for pre-merge.
 - CI on GitHub is manual-only (`workflow_dispatch`); the real gates are `.husky/pre-push` and Cloudflare Workers Builds — see the gate invariant below.
 
 ## Architectural invariants
 
-- **Read deadlines**: `lib/report/reportData.ts` wraps assembly in `withDeadline(10s)`; the health probe in `withDeadline(3s)`. Do not remove or raise without commensurate fallback work.
+- **Read deadlines**: `lib/report/reportData.ts` wraps assembly in `withDeadline(10s)` and aborts its owned fetches via `AbortController` on timeout; the health probe in `withDeadline(3s)` reads the shared homepage report cache. Do not remove or raise without commensurate fallback work.
+- **Read path stays warm**: report assembly overlaps independent KV reads and the regime-history prime, and the canonical input loader overlays the materialized model without fetching live macro series. Route context and `/api/health` share the homepage report cache (`lib/report/homePageData.ts`); a deadline-exceeded fallback is held briefly, while fast failures retry on the next request.
 - **Cron does not self-fetch**: `worker/index.ts` calls `executeIngest()`, `sendWeeklyBrief()`, `checkRegimeChange()` and `runScheduledAlertDelivery()` directly. The same functions power the manual authenticated HTTP routes. The one exception is the Monday screenshot step (`lib/export/briefScreenshot.ts`): Browser Rendering loads the public homepage because a picture needs the page as served; it carries nothing back and skips itself when unconfigured.
 - **Ingest stays off the read path**: the report read serves the materialized model and refreshes due signal families via detached `waitUntil` work behind a KV lock (`lib/runtime/backgroundWork.ts`); only a cold store ingests inline. A successful ingest calls `revalidateTag("report-data")`. `tests/architectureInvariants.test.ts` pins this (Invariants 1, 1b, 1c) against fixture upstreams; a test of this path owns the network.
 - **Materialized model includes history**: `recentHistory` carries the trailing 92-day window per signal key, so the read path never scans raw snapshot keys when it is present.

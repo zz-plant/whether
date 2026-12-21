@@ -251,11 +251,17 @@ app/
 │   └── page.tsx                      # Dual-mode sensor array & diagnostics
 ├── resources/                        # Guides (/resources)
 │   └── page.tsx                      # Direct answers and guides by decision area, frameworks, More tools
-├── resolve/[slug]/                   # Help by role or situation (/resolve/<slug>); /resolve itself redirects
+├── answers/                          # Direct answers (/answers/[slug])
+├── companies/                        # Public-company filings (/companies, /companies/[company])
+├── roles/                            # Role guidance (/roles, /roles/[role])
+├── share/                            # Share formats and artifacts (/share)
+├── search/                           # Instant client-side search (/search)
 ├── trust/                            # How much to trust this week (/trust), under This week
 │   └── page.tsx                      # System status, source board, formula ref
-├── history/                          # Record (/history), with compare (/history/compare)
+├── history/                          # Record (/history, /history/[period])
 │   └── page.tsx                      # Multi-quarter timeline & board annex export
+├── brief/                            # Frozen published weeks (/brief/[week])
+├── loading.tsx + */loading.tsx       # Route-shaped Suspense shells
 ├── api/                              # JSON, agent, and cadence endpoints
 │   ├── weekly/                       # Weekly summary payload
 │   ├── monthly/                      # Monthly summary payload
@@ -265,7 +271,9 @@ app/
 └── components/                       # Shared UI components
     ├── DecisionHero.tsx              # Primary weekly decision card + shortcuts
     ├── CadenceCallCard.tsx           # Monthly/quarterly lead for the cadence selector
-    ├── illustrations/                # Threshold rails, delta glyphs, trend marks
+    ├── routeLoadingShell.tsx         # Report-shaped Suspense fallback
+    ├── pageLoadingShell.tsx          # Content/hub/report Suspense fallback
+    ├── assetWarmup.ts                # Intent-based warming for /api/ artifacts
     ├── ui/conceptIcons.tsx           # Condition, area and line-state glyphs (one mapping each)
     ├── commandPalette.tsx            # Cmd+K palette
     └── KeyboardShortcuts.tsx         # Global keyboard handlers
@@ -308,9 +316,16 @@ The API layer exposes the same core reasoning in machine-readable form.
 
 ---
 
+## Read path, caching and perceived latency
+
+- **Assembly**: `lib/report/reportData.ts` wraps report assembly in `withDeadline(10s)` and aborts its owned fetches on timeout through `AbortController` + `runWithRequestDeadline` (`lib/runtime/requestContext.ts`). `lib/report/reportDataLoader.ts` overlaps the regime-history prime, operating-snapshot read and machine-snapshot read; the canonical input loader (`lib/ingestion/materialized.ts`) overlays the materialized model without fetching live macro series. Only a cold store ingests inline, behind the refresh lock.
+- **Shared cache**: the homepage's report read is a `"use cache"` entry keyed by search params and deploy version (`lib/report/homePageData.ts`). Current-week route context (`lib/api/reportRoute.ts`) and `/api/health` read the same entry instead of re-assembling per request; historical selections keep their own loader. A deadline-exceeded fallback is held briefly per isolate, while fast upstream failures still retry.
+- **Streaming shells**: every route can stream a route-shaped fallback before its data resolves — `RouteLoadingShell` for report routes, `PageLoadingShell` for content/hub/report frames. Fallbacks carry no loading sentence and never own `<main id="main-content">`.
+- **Perceived latency**: server-round-trip controls show the chosen state immediately with a pending mark; decorative data (the `/search` empty-state bee) loads after paint; slow artifact endpoints warm on intent (`app/components/assetWarmup.ts`); the shared segmented control prefetches on pointer/touch intent. Document prefetch links and speculation rules are deliberately absent (Cloudflare refuses `Sec-Purpose: prefetch` for Worker routes).
+
 ## Data layer
 
-The data layer uses structured files, live fetchers with fallback caches, and KV persistence.
+The data layer uses structured files, live fetchers with fallback caches, and KV persistence (including the materialized signal read model and operating snapshot).
 
 ### Primary data files (`/data/`)
 

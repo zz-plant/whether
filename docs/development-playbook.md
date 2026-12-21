@@ -48,7 +48,7 @@ For baseline project orientation, start with `CONTRIBUTING.md`.
 
 | Risk profile | Examples | Expected validation |
 | --- | --- | --- |
-| Low | Docs/copy/metadata-only updates | Verify links, references, and command correctness |
+| Low | Docs/copy/metadata-only updates | `bun run check:agent-docs` + verify links, references, and command correctness |
 | Medium | UI behavior, orchestration/glue logic | `bun run lint` + `bun run test` |
 | High | Regime/scoring/decision logic, data plumbing | `bun run check` + targeted regression tests |
 
@@ -79,6 +79,7 @@ Where to update:
 - `docs/README.md` → documentation map/index discoverability.
 - `docs/architecture.md` → meaningful module/data-flow changes.
 - `docs/feature-specs-current.md` → current behavior intent.
+- `docs/agents/*` → agent-facing rules, guides, and lessons (keep the guide index in `docs/agents/README.md` current).
 
 ## 6) Review-ready PR checklist
 
