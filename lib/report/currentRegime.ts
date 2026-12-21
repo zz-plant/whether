@@ -2,7 +2,7 @@ import type { RegimeKey } from "../regimeEngine";
 import { loadReportDataSafe } from "./reportData";
 
 /** How long a page waits for the week before drawing without the bee. */
-const CURRENT_REGIME_WAIT_MS = 1_200;
+const CURRENT_REGIME_WAIT_MS = 500;
 
 /**
  * This week's condition for a page that shows it only as a picture: the 404 and an

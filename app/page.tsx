@@ -131,6 +131,13 @@ async function ResolvedHomePage({
   searchParams?: Promise<HomePageSearchParams>;
 }) {
   const resolved = searchParams ? await searchParams : undefined;
+  /* Start the assembly before waiting on the prime so the prime's KV read overlaps the
+     report path's own reads; the loader awaits the same in-flight prime before it builds
+     the forecast. */
+  const assemblyPromise = loadHomePageAssembly(resolved);
+  // PageContent awaits this promise and renders its failure; keep an early rejection
+  // while the prime is awaited from surfacing as unhandled.
+  void assemblyPromise.catch(() => undefined);
   /* Primed here, not left to the report read: that primes inside the home
      page's cached loader, which a cache hit skips, so a new isolate served
      from the cache drew the conditions trail from the bundled months alone. */
@@ -139,7 +146,7 @@ async function ResolvedHomePage({
 
   /* PageContent mounts the Shell itself so the page's atmosphere is keyed to
      the week the hero states. */
-  return <PageContent searchParams={resolved} regimeHistory={regimeHistory} />;
+  return <PageContent searchParams={resolved} regimeHistory={regimeHistory} assemblyPromise={assemblyPromise} />;
 }
 
 /**
@@ -166,16 +173,18 @@ const resolveHomeCadence = (value: string | undefined): CadenceCallHorizon | "we
 async function PageContent({
   searchParams,
   regimeHistory,
+  assemblyPromise,
 }: {
   searchParams?: HomePageSearchParams;
   regimeHistory: ReturnType<typeof getMonthlyRegimeHistory>;
+  assemblyPromise?: ReturnType<typeof loadHomePageAssembly>;
 }) {
   const activeCadence = resolveHomeCadence(searchParams?.cadence);
 
   let data: Awaited<ReturnType<typeof loadHomePageAssembly>>;
 
   try {
-    data = await loadHomePageAssembly(searchParams);
+    data = await (assemblyPromise ?? loadHomePageAssembly(searchParams));
   } catch {
     return (
       <Shell measure="wide">

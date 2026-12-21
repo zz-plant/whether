@@ -1,4 +1,5 @@
 import { loadReportDataSafe, type ReportData, type ReportDataFallback, type ReportSearchParams } from "../report/reportData";
+import { loadHomePageReportData } from "../report/homePageData";
 
 type ReportRouteContext = {
   reportData: ReportData | ReportDataFallback;
@@ -12,7 +13,13 @@ export const loadReportRouteContext = async ({
   route: string;
   searchParams?: ReportSearchParams;
 }): Promise<ReportRouteContext> => {
-  const reportResult = await loadReportDataSafe(searchParams, { route });
+  /* The current week's reading is the same report the homepage serves: route handlers
+     without a historical selection read it through the shared "use cache" entry so an
+     API call does not re-assemble the report per request. Historical selections keep
+     their own loader because they are not the cached current reading. */
+  const reportResult = searchParams
+    ? await loadReportDataSafe(searchParams, { route })
+    : await loadHomePageReportData(undefined);
 
   return {
     reportData: reportResult.ok ? reportResult.data : reportResult.fallback,

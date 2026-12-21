@@ -39,6 +39,14 @@ const readDecisionEvents = async (
   }
 };
 
+/**
+ * The decision-event log read on its own, so a loader can start it alongside the report
+ * read and hand the result to `buildPostureState` instead of waiting on it after.
+ */
+export const readPostureDecisionEvents = (
+  repository: PostureTransitionEventRepository = getPostureTransitionEventRepository(),
+): Promise<PostureTransitionEvent[]> => readDecisionEvents(repository);
+
 export const buildPostureState = async ({
   record,
   historical = false,

@@ -5,7 +5,9 @@ import { fetchSaaSValuations, QuoteSourceUnavailableError } from "../../../lib/s
 export async function GET() {
   try {
     const comps = await fetchSaaSValuations();
-    return NextResponse.json({ ok: true, ...comps });
+    return NextResponse.json({ ok: true, ...comps }, {
+      headers: { "Cache-Control": "public, max-age=0, s-maxage=3600, stale-while-revalidate=86400" },
+    });
   } catch (error) {
     // An unreachable source is not an empty basket. Reporting ok:true with
     // companyCount 0 told every caller the multiples were genuinely absent.

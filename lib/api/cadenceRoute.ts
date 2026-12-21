@@ -1,5 +1,6 @@
 import { buildAgentPayload, buildAgentPrompt } from "../agentHandoff";
-import { buildPostureState } from "../report/postureStateSource";
+import { buildPostureState, readPostureDecisionEvents } from "../report/postureStateSource";
+import type { PostureTransitionEvent } from "../storage/postureTransitionEventRepository";
 import type { ReportData, ReportDataFallback } from "../report/reportData";
 import { resolveWeekGuidance } from "../report/weeklyBriefSnapshot";
 import { buildSummaryHash } from "../summary/summaryHash";
@@ -18,9 +19,10 @@ type CadenceSummary = {
 export const buildCadenceAgentHandoff = async (
   reportData: CadenceRouteData,
   summary: Parameters<typeof buildSummaryHash>[0] & { structured: unknown },
+  decisionEvents?: PostureTransitionEvent[],
 ) => {
   const { assessment, treasury, sensors, macroSeries, reportDynamics, startItems, stopItems } = reportData;
-  const postureState = await buildPostureState({ record: treasury, assessment, reportDynamics });
+  const postureState = await buildPostureState({ record: treasury, assessment, reportDynamics, decisionEvents });
 
   return {
     structured: summary.structured,
@@ -48,12 +50,16 @@ export const buildCadenceRouteResponse = async <TSummary extends CadenceSummary>
   route: string;
   buildSummary: (reportData: CadenceRouteData) => TSummary;
   buildExtraPayload?: (
-    input: { reportData: CadenceRouteData; summary: TSummary }
+    input: { reportData: CadenceRouteData; summary: TSummary; decisionEvents: PostureTransitionEvent[] }
   ) => Record<string, unknown> | Promise<Record<string, unknown>>;
 }) => {
+  /* The decision-event read does not depend on the report; start it alongside when the
+     route builds a handoff that reads it. */
+  const decisionEventsPromise = buildExtraPayload ? readPostureDecisionEvents() : Promise.resolve([]);
   const { reportData, degraded } = await loadReportRouteContext({ route });
   const summary = buildSummary(reportData);
-  const extraPayload = buildExtraPayload ? await buildExtraPayload({ reportData, summary }) : {};
+  const decisionEvents = await decisionEventsPromise;
+  const extraPayload = buildExtraPayload ? await buildExtraPayload({ reportData, summary, decisionEvents }) : {};
 
   return jsonResponse(
     buildVersionedApiEnvelope({

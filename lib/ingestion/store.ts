@@ -174,6 +174,7 @@ export class KvIngestionStore implements IngestionStore {
         current = -1;
       }
 
+      const writes: Array<Promise<void>> = [];
       for (const snapshot of snapshots) {
         current++;
         const record: StoredSnapshotRecord = {
@@ -184,8 +185,11 @@ export class KvIngestionStore implements IngestionStore {
         /* Snapshots outside the 92-day materialized history window are never read
          * (reads already cap to the newest slice), so let KV retire them server-side
          * instead of accumulating forever. 180d keeps double the read window. */
-        await this.kv.put(formatSnapshotKey(current), JSON.stringify(record), { expirationTtl: 180 * 24 * 60 * 60 });
+        writes.push(this.kv.put(formatSnapshotKey(current), JSON.stringify(record), { expirationTtl: 180 * 24 * 60 * 60 }));
       }
+      /* Parallel writes turn one ingest's sequential round-trips into one KV wait. The
+       * index goes last so it never names a snapshot key that failed to write. */
+      await Promise.all(writes);
       await this.kv.put(SNAPSHOT_INDEX_KEY, String(current));
     });
 

@@ -1,21 +1,25 @@
 import { buildVersionedApiEnvelope, jsonResponse } from "../../../lib/api/edgeResponse";
 import { loadReportRouteContext } from "../../../lib/api/reportRoute";
 import { buildWeeklyDigest } from "../../../lib/signalOps";
-import { buildPostureState } from "../../../lib/report/postureStateSource";
+import { buildPostureState, readPostureDecisionEvents } from "../../../lib/report/postureStateSource";
 import { getRegimeAlertRepository } from "../../../lib/storage/regimeAlertRepository";
 
 export async function GET() {
   const repository = getRegimeAlertRepository();
   const backend = repository.backendStatus();
-  const alertsResult = await repository.listAlerts({ limit: 64 });
-  const deliveriesResult = await repository.listDeliveries({ limit: 128 });
+  const [alertsResult, deliveriesResult, { reportData, degraded: reportDegraded }, decisionEvents] = await Promise.all([
+    repository.listAlerts({ limit: 64 }),
+    repository.listDeliveries({ limit: 128 }),
+    loadReportRouteContext({ route: "/api/weekly-digest" }),
+    readPostureDecisionEvents(),
+  ]);
 
   const digest = buildWeeklyDigest(alertsResult.alerts);
-  const { reportData, degraded: reportDegraded } = await loadReportRouteContext({ route: "/api/weekly-digest" });
   const postureState = await buildPostureState({
     record: reportData.treasury,
     assessment: reportData.assessment,
     reportDynamics: reportData.reportDynamics,
+    decisionEvents,
   });
   const degraded = reportDegraded || backend === "local-fallback";
   const alertCount = alertsResult.alerts.length;

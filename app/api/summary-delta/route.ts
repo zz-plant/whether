@@ -3,12 +3,15 @@ import { loadReportRouteContext } from "../../../lib/api/reportRoute";
 import { buildMonthlySummary } from "../../../lib/summary/monthlySummary";
 import { buildSummaryDelta } from "../../../lib/summary/summaryDelta";
 import { buildWeeklySummary } from "../../../lib/summary/weeklySummary";
-import { buildPostureState } from "../../../lib/report/postureStateSource";
+import { buildPostureState, readPostureDecisionEvents } from "../../../lib/report/postureStateSource";
 
 export const revalidate = 3600;
 
 export async function GET() {
-  const { reportData, degraded } = await loadReportRouteContext({ route: "/api/summary-delta" });
+  const [{ reportData, degraded }, decisionEvents] = await Promise.all([
+    loadReportRouteContext({ route: "/api/summary-delta" }),
+    readPostureDecisionEvents(),
+  ]);
   const { assessment, treasuryProvenance, recordDateLabel, treasury } = reportData;
   // The record date, as /api/weekly passes it; this passed the week-ending Friday.
   const weeklySummary = buildWeeklySummary({
@@ -28,6 +31,7 @@ export async function GET() {
     record: treasury,
     assessment,
     reportDynamics: reportData.reportDynamics,
+    decisionEvents,
   });
 
   return jsonResponse(

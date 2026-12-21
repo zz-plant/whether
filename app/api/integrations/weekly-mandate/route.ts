@@ -5,7 +5,7 @@ import {
   integrationTargets,
   parseIntegrationTarget,
 } from "../../../../lib/integrationBriefs";
-import { buildPostureState } from "../../../../lib/report/postureStateSource";
+import { buildPostureState, readPostureDecisionEvents } from "../../../../lib/report/postureStateSource";
 import { buildBriefDocumentFromReport } from "../../../../lib/report/briefDocument";
 
 export async function GET(request: Request) {
@@ -23,12 +23,16 @@ export async function GET(request: Request) {
     );
   }
 
-  const { reportData, degraded } = await loadReportRouteContext({ route: "/api/integrations/weekly-mandate" });
+  const [{ reportData, degraded }, decisionEvents] = await Promise.all([
+    loadReportRouteContext({ route: "/api/integrations/weekly-mandate" }),
+    readPostureDecisionEvents(),
+  ]);
   const { assessment, treasury } = reportData;
   const postureState = await buildPostureState({
     record: treasury,
     assessment,
     reportDynamics: reportData.reportDynamics,
+    decisionEvents,
   });
   const document = await buildBriefDocumentFromReport(reportData, { degraded, postureState });
 

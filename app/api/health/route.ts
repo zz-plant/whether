@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { loadReportDataSafe } from "../../../lib/report/reportData";
+import { loadHomePageReportData } from "../../../lib/report/homePageData";
 import { withDeadline } from "../../../lib/withDeadline";
 import { getBuildCommit, getDeployedVersion } from "../../../lib/runtime/versionMetadata";
 import { judgeDataFreshness, listDegradedLiveSources } from "../../../lib/report/sourceHealth";
@@ -29,8 +29,11 @@ type Probe = { reportData: DependencyState; degradedSources: ReturnType<typeof l
 
 const probeReportData = async (): Promise<Probe> => {
   try {
+    /* Probe what readers are served: the shared homepage report cache, not a fresh
+       per-request assembly. A warm cache answers in one KV read; a stalled dependency
+       still times out under the probe's own bound. */
     const reportResult = await withDeadline(
-      loadReportDataSafe(undefined, { route: "/api/health" }),
+      loadHomePageReportData(undefined, { observe: false }),
       DEPENDENCY_PROBE_TIMEOUT_MS,
       "health-report-data",
     );

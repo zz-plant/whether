@@ -4,7 +4,7 @@ import { getDefaultIngestionStore, type IngestionStore } from "./store";
 import { runInBackground } from "../runtime/backgroundWork";
 import { revalidateReportDataCaches } from "../report/cacheTags";
 import type { MacroSeriesReading, SeriesHistoryPoint, TreasuryData } from "../types";
-import { loadMacroSeries, macroSeries as snapshotMacroSeries } from "../macroSnapshot";
+import { macroSeries as snapshotMacroSeries } from "../macroSnapshot";
 import snapshotFallbackJson from "../../data/snapshot_fallback.json";
 import type { MaterializedHistoryPoint, MaterializedSignalReadModel, SignalEntitySnapshot, SignalFamily, SignalKey } from "./types";
 
@@ -453,6 +453,16 @@ export const loadCanonicalReportInputs = async (
         await revalidateReportDataCaches();
       });
     } else {
+      /* A cold store has nothing stale to serve, so the first request ingests inline. Take
+       * the same lock the background path takes so concurrent cold requests do not each
+       * run the full upstream ingest and sequential KV writes. A request that loses the
+       * race returns null and the report path falls back to its own snapshot. */
+      if (options?.refresh === "background") {
+        const acquired = (await store.acquireRefreshLock?.(BACKGROUND_REFRESH_LOCK_TTL_SECONDS)) ?? true;
+        if (!acquired) {
+          return null;
+        }
+      }
       await ingestCanonicalSignals({ fetcher: options?.fetcher, store, families: familiesToRefresh });
       model = await loadMaterializedSignals(store);
     }
@@ -467,15 +477,16 @@ export const loadCanonicalReportInputs = async (
     return null;
   }
 
-  const hydratedMacroSeries = await loadMacroSeries(options?.fetcher);
-
   /* Read snapshots only when the materialized model lacks recentHistory (legacy records).
    * Newly-written models include history directly, so we avoid the snapshot scan entirely. */
   const storedSnapshots = model.recentHistory ? [] : await store.readSnapshots();
 
+  /* The bundled series supplies labels, units and fallback values; every value, date and
+   * history the model carries overrides it in buildCanonicalMacroSeriesFromReadModel. The
+   * read path must not fetch six FRED series just to overlay the model it already has. */
   return {
     treasury,
-    macroSeries: buildCanonicalMacroSeriesFromReadModel(model, hydratedMacroSeries, storedSnapshots),
+    macroSeries: buildCanonicalMacroSeriesFromReadModel(model, snapshotMacroSeries, storedSnapshots),
     materializedSignals: model,
   };
 };

@@ -78,6 +78,7 @@ import {
   buildLastYearComparison,
 } from "./reportHistory";
 import { withDeadline } from "../withDeadline";
+import { runWithRequestDeadline } from "../runtime/requestContext";
 import { primeMonthlyRegimeHistoryForRead } from "../summary/monthlyRegimeHistory";
 import { getOperatingSnapshotStore } from "../operatingState/snapshotStore";
 export type {
@@ -285,11 +286,15 @@ export const loadReportData = async (
   // Primed before assembly, not after: buildHomeBriefModelInternal reads the history
   // synchronously through the forecast model, so priming later would leave the first
   // request of every isolate building its brief from the bundled snapshot while later
-  // requests used KV.
-  await primeMonthlyRegimeHistoryForRead();
+  // requests used KV. Started before the load so the prime's KV read overlaps the report
+  // path's own reads; the loader awaits the same in-flight promise before it builds the
+  // forecast, and a memoized hit still waits for the prime before returning.
+  const primePromise = primeMonthlyRegimeHistoryForRead();
 
   const cacheKey = buildReportDataMemoizationKey(searchParams, options);
-  return loadReportDataMemoized(cacheKey);
+  const loadPromise = loadReportDataMemoized(cacheKey);
+  await primePromise;
+  return loadPromise;
 };
 
 
@@ -302,10 +307,15 @@ export const loadReportDataSafe = async (
   options?: ReportDataLoadOptions,
 ): Promise<LoadReportDataSafeResult> => {
   try {
+    /* The deadline aborts the request's fetches when it fires, so a stalled upstream is
+     * cancelled instead of continuing to hold the isolate and its subrequest quota after
+     * the visitor has already been served the snapshot fallback. */
+    const controller = new AbortController();
     const data = await withDeadline(
-      loadReportData(searchParams, options),
+      runWithRequestDeadline(controller.signal, () => loadReportData(searchParams, options)),
       REPORT_DATA_DEADLINE_MS,
       "report-data",
+      () => controller.abort(),
     );
     return { ok: true, data };
   } catch (error) {

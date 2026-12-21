@@ -13,6 +13,6 @@ export async function GET() {
         recordDateLabel,
         record: treasury,
       }),
-    buildExtraPayload: ({ reportData, summary }) => buildCadenceAgentHandoff(reportData, summary),
+    buildExtraPayload: ({ reportData, summary, decisionEvents }) => buildCadenceAgentHandoff(reportData, summary, decisionEvents),
   });
 }

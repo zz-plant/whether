@@ -1,7 +1,7 @@
 import { buildCallCitation, formatGuidance } from "../export/briefBuilders";
 import { buildBriefPermalinkUrl } from "../export/briefPermalink";
 import { describeConditions } from "../export/exportTerms";
-import { buildPostureState } from "./postureStateSource";
+import { buildPostureState, readPostureDecisionEvents } from "./postureStateSource";
 import { getRegimeDisplayLabel } from "../regimePresentation";
 import { buildCanonicalDecisionCopy, type CanonicalDecisionCopy } from "./canonicalDecisionCopy";
 import { buildHomeBriefModel, buildWeeklyDecisionCardViewModel } from "./homeBriefModel";
@@ -204,13 +204,17 @@ export const loadWeeklyBriefSnapshot = async (
   context?: { route?: string; requestId?: string },
   options?: ReportDataLoadOptions,
 ): Promise<WeeklyBriefSnapshotResult> => {
-  const reportResult = await loadReportDataSafe(searchParams, context, options);
+  const [reportResult, decisionEvents] = await Promise.all([
+    loadReportDataSafe(searchParams, context, options),
+    readPostureDecisionEvents(),
+  ]);
   const reportData = reportResult.ok ? reportResult.data : reportResult.fallback;
   const postureState = await buildPostureState({
     record: reportData.treasury,
     historical: Boolean(reportData.historicalSelection),
     assessment: reportData.assessment,
     reportDynamics: reportData.reportDynamics,
+    decisionEvents,
   });
   const snapshot = buildWeeklyBriefSnapshot({
     reportData,
