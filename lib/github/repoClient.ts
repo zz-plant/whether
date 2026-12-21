@@ -107,7 +107,10 @@ export class GitHubRepoClient {
     { accept, ...init }: RequestInit & { accept?: string } = {},
     allow: number[] = [],
   ): Promise<Response> {
-    const response = await this.fetcher(`${this.baseUrl}${path}`, {
+    /* Standalone call: `this.fetcher(...)` binds the client as `this` on the native
+       Worker fetch, which throws `Illegal invocation`. */
+    const fetcher = this.fetcher;
+    const response = await fetcher(`${this.baseUrl}${path}`, {
       ...init,
       headers: {
         ...this.headers,
