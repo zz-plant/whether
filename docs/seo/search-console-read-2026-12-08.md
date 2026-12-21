@@ -45,3 +45,12 @@ company and role. The hubs now carry the Monday email form, and `formatLandingPa
 (`lib/telemetry/activationFunnelReport.ts`) reports visits, returns and subscribes per arrival
 page from the stored weekly record, so the question "is this hub worth keeping" has a number
 rather than a click count read by hand.
+
+## Follow-up on the December 17 redirect report
+
+The submitted-page report contained 12 retired company-role URLs and eight history URLs.
+The live history sitemap exposed two more redirects. The 2010 and 2011 year pages and all
+eight quarters now have weekly readings after the archive expanded back to 1990. They serve
+their own records again. Retired company-role URLs still lead to their company hubs and
+stay out of the sitemap. `tests/redirectResolution.test.ts` checks the generated sitemap
+against the redirect rules.
