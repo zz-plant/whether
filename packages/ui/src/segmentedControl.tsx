@@ -177,10 +177,13 @@ export function SegmentedControl<Key extends string>({
                and nothing clears. */
             onClick={onClear && option.key === value ? onClear : undefined}
             onFocus={onPrefetch ? () => onPrefetch(option.key) : undefined}
-            /* The input is stretched over the whole option, so hover and focus
-               both land on it and the prefetch hooks stay on the interactive
-               element rather than on the label wrapping it. */
+            /* The input is stretched over the whole option, so hover, touch and
+               focus all land on it and the prefetch hooks stay on the interactive
+               element rather than on the label wrapping it. A phone never hovers,
+               so pointerdown/touchstart start the prefetch on the tap itself. */
             onMouseEnter={onPrefetch ? () => onPrefetch(option.key) : undefined}
+            onPointerDown={onPrefetch ? () => onPrefetch(option.key) : undefined}
+            onTouchStart={onPrefetch ? () => onPrefetch(option.key) : undefined}
             className="peer absolute inset-0 h-full w-full cursor-pointer appearance-none opacity-0"
           />
           <span className={OPTION[layout]} data-layout={layout}>
