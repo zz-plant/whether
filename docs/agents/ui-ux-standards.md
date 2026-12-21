@@ -40,6 +40,10 @@ section that matches the change, not the file.
 
 ## I. Interaction physics & latency
 - MUST: Input latency < 100ms. Visual feedback (active state, spinner, ripple) must render within 100ms of input. Network requests can take longer; the UI response cannot.
+- MUST: Every route that can suspend has a route-shaped `loading.tsx` — `RouteLoadingShell` for the report routes, `PageLoadingShell` for content/hub/report frames. Fallbacks carry no visible loading sentence, mark themselves `aria-busy="true"`, and never own `<main id="main-content">`.
+- MUST: A control whose selection triggers a server round trip shows the chosen state immediately and marks the wait (`aria-busy` / the shared busy lamp) until the server prop catches up. `router.replace` for settings, never a history entry per choice.
+- MUST: Decorative data never blocks the actionable surface. The `/search` empty-state bee loads after paint, not during the server render; render the box, results and controls first.
+- MUST: Warm slow artifact endpoints (`/api/image/brief`, export routes) on hover/focus/pointerdown through `app/components/assetWarmup.ts`, reusing the blob promise on click; gate below-fold prefetches on viewport proximity instead of fetching on mount. Never ask the browser to document-prefetch another page (`<link rel="prefetch">` or speculation rules): Cloudflare refuses it for Worker routes and `tests/documentPrefetch.test.ts` bans it. Router prefetch on intent (`router.prefetch`, shared `SegmentedControl` touch events) is fine.
 - MUST: No layout thrashing. Reading layout properties (offsetWidth, getBoundingClientRect) and writing style in the same synchronous block is banned.
 - MUST: 60fps (16ms) animation budget. If an animation drops frames on a mid-tier device (e.g., standard generic Android), it is removed.
 - NEVER: Animate width, height, top, left, margin, or padding. Only animate transform and opacity.

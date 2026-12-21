@@ -13,7 +13,7 @@ rules live in [AGENTS.md](../../AGENTS.md); the task router is
 | `bun run test <path>` | ~0.5s | Runs only that file, with the app's console output. |
 | `bun run test:changed` | ~1–8s | Runs the tests that import your changed files. `-- --path <file>` names them explicitly; `-- --deep` adds one hop; `-- --list` prints them; `-- --full` runs the suite. |
 | `bun run test -t "<name>"` | ~3s | Filter by test name. Stays one process: under sharding, a file with no matching test exits non-zero and the whole run reads as red. |
-| `bun run test` | ~35s | 3,800+ tests / 495+ files across 3 shards. Before commit, not per-edit. Prints failures and totals only (about 40 lines when one test fails); `WHETHER_TEST_LOGS=1` adds the app's console output. `BUN_TEST_RANDOMIZE=1` shuffles like the gate; `BUN_TEST_SEED=<n>` replays a gate failure. |
+| `bun run test` | ~25–35s | 4,600+ tests / 550+ files across 3 shards. Before commit, not per-edit. Prints failures and totals only (about 40 lines when one test fails); `WHETHER_TEST_LOGS=1` adds the app's console output. `BUN_TEST_RANDOMIZE=1` shuffles like the gate; `BUN_TEST_SEED=<n>` replays a gate failure. |
 | `bun run typecheck` | ~2s | TypeScript 7 (native), with `noUncheckedIndexedAccess` on. Run after any type-surface change. |
 | `bun run lint` | ~2s | oxlint, syntactic. The gate. Config in `.oxlintrc.json`. |
 | `bun run lint:types` | ~3s | oxlint type-aware (tsgolint). In `check` and pre-push since 2026-09-16; not in the deploy gate. |

@@ -16,5 +16,5 @@ routed with no second edit (`tests/agentWorkflow.test.ts` holds it).
 | reader-facing strings, source-reading tests, page-vs-page claims | [tests-and-copy-rules](tests-and-copy-rules.md) |
 | a new module, an API field, share/OG/SEO metadata, a cache, a warning banner, runway | [dead-features-and-honesty](dead-features-and-honesty.md) |
 | `lib/regimeEngineCore.ts`, confidence, anything printing a score or delta | [regime-scoring](regime-scoring.md) |
-| `lib/runtime/`, a binding, KV, a store singleton, a retry | [runtime-helpers](runtime-helpers.md) |
+| `lib/runtime/`, a binding, KV, a store singleton, a retry, a deadline, a loading shell, an artifact warmup | [runtime-helpers](runtime-helpers.md) |
 | choosing a first file | [hot-files](../hot-files.md) |

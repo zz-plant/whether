@@ -35,6 +35,7 @@ Progressive disclosure on the homepage (2026-12-08): the evidence (what changed,
 
 ## Cross-cutting
 
+- **Perceived latency** — route-shaped loading shells (`RouteLoadingShell`, `PageLoadingShell`), optimistic setting controls with a pending state, decorative data loaded after paint (`/search` bee), intent-based artifact warmup (`app/components/assetWarmup.ts`), touch prefetch on the shared segmented control, and the shared homepage report cache (`lib/report/homePageData.ts`) read by route context and `/api/health`.
 - **Non-goals** — [07](decisions/feature-log/07-non-goals.md)
 - **Demo and interactive features** — [08](decisions/feature-log/08-demo-and-interactive-features.md)
 - **Vocabulary and trust-state consolidation** — [09](decisions/feature-log/09-vocabulary-and-trust-state.md)

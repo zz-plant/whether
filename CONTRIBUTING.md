@@ -90,6 +90,8 @@ Recommended section headings:
 
 ## 8) Quick links
 
+- Documentation map: `docs/README.md`
 - Deep workflow guidance: `docs/development-playbook.md`
 - System/module orientation: `docs/architecture.md`
 - Current product behavior intent: `docs/feature-specs-current.md`
+- Agent operating rules and guides: `AGENTS.md` and `docs/agents/README.md`

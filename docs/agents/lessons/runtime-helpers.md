@@ -16,6 +16,23 @@ sleeps only when the budget can still fund an attempt afterwards. Under `bun tes
 stub that fails at once, so callers zero their backoff through `isTestRuntime()`; the retry path
 itself still runs.
 
+## Deadlines and cancellation (`withDeadline.ts`, `requestContext.ts`)
+
+`withDeadline(work, timeoutMs, label, onTimeout?)` rejects with `DeadlineExceededError` when work
+has not settled, and calls `onTimeout` just before rejecting so the caller can cancel resources it
+owns. The report read path (`lib/report/reportData.ts`) creates an `AbortController`, runs assembly
+under `runWithRequestDeadline` (an AsyncLocalStorage signal in the request context), and passes
+`() => controller.abort()` to `withDeadline`. `liveFetcher` in `lib/report/reportDataLoader.ts`
+combines that deadline signal with any per-attempt signal, so a 10s timeout cancels FRED and Treasury
+fetches instead of abandoning them while they keep holding the isolate and subrequest quota.
+Callers with no cancellable resource (cron steps, the regime-history prime, webhook posts) omit
+`onTimeout` and keep the old reject-only behavior.
+
+A deadline-exceeded homepage read is held as a fallback for 30s per isolate
+(`lib/report/homePageData.ts`), because retrying a 10s hang on every request multiplies the outage.
+Fast upstream failures are still retried on the next request; the cooldown only applies to
+`DeadlineExceededError`.
+
 ## KV reads (`kv.ts`)
 
 - **One structural binding type.** The per-file hand-rolled shapes omitted the option bags, which
@@ -87,6 +104,26 @@ it in the key; keyParts are fixed when the function is created and cannot carry 
 does need a value off Cloudflare, so locally it keys on `ENGINE_VERSION` plus the build commit
 instead. A shape change that is not yet committed still needs the dev cache cleared. Any new
 `unstable_cache` call over a typed payload should pass the same version.
+
+The current week's reading is shared: `loadReportRouteContext` (`lib/api/reportRoute.ts`) and
+`/api/health` read the same cached homepage report instead of re-assembling per request, while
+historical selections keep their own loader. `/api/health` passes `{ observe: false }` so probing
+the cache does not overwrite the last homepage cache observation it reports. `loadHomePageAssembly`
+is memoized per request by serialized search params, so metadata and the page body share one
+assembly even when Next hands each a distinct params object.
+
+## Route loading shells and perceived latency
+
+`RouteLoadingShell` (`app/components/routeLoadingShell.tsx`) is the report-shaped fallback for `/`,
+`/trust`, `/signals`, `/operate` and `/answers`. `PageLoadingShell` (`app/components/pageLoadingShell.tsx`)
+draws the content, hub and report frames for `/history`, `/share`, `/search`, `/resources`,
+`/companies` and `/roles`. Loading fallbacks never own `<main id="main-content">` or a loading
+sentence, and mark themselves `aria-busy="true"`; `tests/siteReviewCopy.test.tsx` and
+`tests/mainContentLandmarks.test.tsx` hold both contracts. Slow artifact routes are warmed on intent
+through `app/components/assetWarmup.ts` (never `<link rel="prefetch">`: Cloudflare refuses
+`Sec-Purpose: prefetch` for Worker routes and `tests/documentPrefetch.test.ts` bans it). The shared
+segmented control prefetches on `pointerdown`/`touchstart` as well as hover/focus; Next's `Link`
+already prefetches on touchstart.
 
 ## Background work (`backgroundWork.ts`)
 
