@@ -29,6 +29,18 @@ describe("withDeadline", () => {
     );
   });
 
+  it("calls onTimeout once when the deadline fires, so owned fetches can be cancelled", async () => {
+    let cancelled = 0;
+    const stalled = new Promise<never>(() => {});
+    await assert.rejects(() => withDeadline(stalled, 20, "cancel-me", () => { cancelled += 1; }));
+    assert.equal(cancelled, 1);
+
+    let untouched = 0;
+    const result = await withDeadline(Promise.resolve("ok"), 1_000, "no-timeout", () => { untouched += 1; });
+    assert.equal(result, "ok");
+    assert.equal(untouched, 0);
+  });
+
   it("does not leave a rejected abandoned promise unhandled", async () => {
     let unhandled: unknown = null;
     const onUnhandled = (reason: unknown) => {

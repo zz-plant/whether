@@ -74,35 +74,44 @@ const bundledMonthlyRegimeHistory = parseMonthlyRegimeHistory(rawMonthlyRegimeHi
 
 let primedHistory: MonthlyRegimeHistoryEntry[] | null = null;
 let primedAt = 0;
+let primeInFlight: Promise<MonthlyRegimeHistorySource> | null = null;
 
 type MonthlyRegimeHistorySource = "kv" | "bundled";
 
 /**
  * Pull the cron-written months into the module so the sync readers can see them. Safe to
  * call on every request: it re-reads KV at most once per TTL per isolate, and any failure
- * leaves the bundled floor in place.
+ * leaves the bundled floor in place. Concurrent callers share one in-flight read so the
+ * page's own prime and the report loader's prime cost one KV round-trip, not two.
  */
 export const primeMonthlyRegimeHistory = async (): Promise<MonthlyRegimeHistorySource> => {
   if (primedHistory && Date.now() - primedAt < PRIME_TTL_MS) {
     return "kv";
   }
+  if (primeInFlight) return primeInFlight;
 
-  const kv = getWhetherKv();
-  if (!kv) return "bundled";
+  primeInFlight = (async (): Promise<MonthlyRegimeHistorySource> => {
+    const kv = getWhetherKv();
+    if (!kv) return "bundled";
 
-  try {
-    const raw = await kv.get(MONTHLY_REGIME_HISTORY_KV_KEY);
-    if (!raw) return "bundled";
+    try {
+      const raw = await kv.get(MONTHLY_REGIME_HISTORY_KV_KEY);
+      if (!raw) return "bundled";
 
-    const entries = parseMonthlyRegimeHistory(JSON.parse(raw));
-    if (entries.length === 0) return "bundled";
+      const entries = parseMonthlyRegimeHistory(JSON.parse(raw));
+      if (entries.length === 0) return "bundled";
 
-    primedHistory = mergeMonthlyRegimeHistory(bundledMonthlyRegimeHistory, entries);
-    primedAt = Date.now();
-    return "kv";
-  } catch {
-    return "bundled";
-  }
+      primedHistory = mergeMonthlyRegimeHistory(bundledMonthlyRegimeHistory, entries);
+      primedAt = Date.now();
+      return "kv";
+    } catch {
+      return "bundled";
+    }
+  })().finally(() => {
+    primeInFlight = null;
+  });
+
+  return primeInFlight;
 };
 
 /** Bound on the prime. It is one KV read, cached per isolate for hours, and the bundled
@@ -122,6 +131,7 @@ export const primeMonthlyRegimeHistoryForRead = async (): Promise<void> => {
 export const resetPrimedMonthlyRegimeHistory = () => {
   primedHistory = null;
   primedAt = 0;
+  primeInFlight = null;
 };
 
 export const getMonthlyRegimeHistory = (): MonthlyRegimeHistoryEntry[] =>

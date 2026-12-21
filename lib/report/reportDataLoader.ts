@@ -38,6 +38,8 @@ import type {
 } from "./reportDataTypes";
 import type { TimeMachineRegimeEntry, TimeMachineYieldCurveEntry } from "../timeMachine/timeMachineCache";
 import { buildReplayContext } from "../timeMachine/regimeReplay";
+import { primeMonthlyRegimeHistoryForRead } from "../summary/monthlyRegimeHistory";
+import { getRequestDeadlineSignal } from "../runtime/requestContext";
 import type { OperatingSnapshot } from "../operatingState/types";
 
 type ReportSearchParams = {
@@ -300,15 +302,26 @@ export const loadReportDataUncachedInternal = async ({
   options,
   deps,
 }: LoadReportDataUncachedArgs) => {
-  const liveFetcher: typeof fetch = (input, init) =>
-    fetch(input, {
+  const liveFetcher: typeof fetch = (input, init) => {
+    const deadlineSignal = getRequestDeadlineSignal();
+    const existingSignal = init?.signal;
+    const signal = deadlineSignal
+      ? existingSignal
+        ? AbortSignal.any([existingSignal, deadlineSignal])
+        : deadlineSignal
+      : existingSignal ?? undefined;
+    return fetch(input, {
       ...init,
+      ...(signal ? { signal } : {}),
       next: {
         ...init?.next,
         revalidate: deps.REPORT_DATA_REVALIDATE_SECONDS,
       },
     });
+  };
 
+  /* The prime (idempotent, shared with the caller) overlaps the operating-snapshot read. */
+  const primePromise = primeMonthlyRegimeHistoryForRead();
   const historicalSelection = deps.resolveTimeMachineSelection(searchParams);
   const requestedSelection = deps.parseTimeMachineRequest(searchParams);
   const shouldLoadHistoricalLiveComparison =
@@ -317,6 +330,9 @@ export const loadReportDataUncachedInternal = async ({
     ? null
     : await deps.loadLatestOperatingSnapshot();
   const projectsOperatingSnapshot = Boolean(operatingSnapshot && !hasThresholdOverrides(searchParams));
+  /* Started alongside the canonical-inputs read so the two KV round-trips overlap
+     instead of running one after the other. Only the no-snapshot path needs it. */
+  const machineSnapshotPromise = operatingSnapshot ? null : loadRegimeMachineSnapshot();
   const canonicalInputs = historicalSelection || operatingSnapshot
     ? null
     : await deps.loadCanonicalReportInputsIfAvailable({ fetcher: liveFetcher });
@@ -362,7 +378,7 @@ export const loadReportDataUncachedInternal = async ({
         : deps.loadMacroSeries(liveFetcher),
     operatingSnapshot
       ? Promise.resolve(operatingSnapshot.machineState)
-      : loadRegimeMachineSnapshot(),
+      : machineSnapshotPromise ?? Promise.resolve(null),
   ]);
 
   if (treasuryResult.status === "rejected") {
@@ -574,6 +590,9 @@ export const loadReportDataUncachedInternal = async ({
     comparison ? { scores: comparison.reading.scores, thresholds } : null,
     assessment,
   );
+  // The forecast model is the first synchronous reader of the monthly regime history.
+  // Waiting here lets the prime overlap every read above instead of preceding them.
+  await primePromise;
   // As of the record date, like the assessment: a replayed month's forecast
   // read today's macro downside bias.
   const forecast = deps.buildForecastModel({

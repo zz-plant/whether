@@ -22,11 +22,17 @@ export const withDeadline = async <T>(
   work: Promise<T>,
   timeoutMs: number,
   label: string,
+  onTimeout?: () => void,
 ): Promise<T> => {
   let timer: ReturnType<typeof setTimeout> | undefined;
 
   const deadline = new Promise<never>((_resolve, reject) => {
-    timer = setTimeout(() => reject(new DeadlineExceededError(label, timeoutMs)), timeoutMs);
+    timer = setTimeout(() => {
+      /* Let the caller cancel resources it owns (for example an AbortController
+       * feeding the request's fetches) before this promise rejects. */
+      onTimeout?.();
+      reject(new DeadlineExceededError(label, timeoutMs));
+    }, timeoutMs);
   });
 
   try {

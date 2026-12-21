@@ -200,16 +200,18 @@ const fetchTreasuryYearCsv = async (fetcher: typeof fetch, fetchedAt: string, ye
  */
 const fetchTreasuryFromDailyRatesCsv = async (fetcher: typeof fetch, fetchedAt: string) => {
   const currentYear = new Date(fetchedAt).getUTCFullYear();
-  let firstError: unknown;
-
-  for (const year of [currentYear, currentYear - 1]) {
-    try {
-      return await fetchTreasuryYearCsv(fetcher, fetchedAt, year);
-    } catch (error) {
-      firstError ??= error;
+  /* Both year files are fetched together: in the first days of January the new file can
+     be empty while the prior year's last session still answers, and trying them in turn
+     doubled the fallback's worst-case wait. The current year still wins when both answer. */
+  const settled = await Promise.allSettled(
+    [currentYear, currentYear - 1].map((year) => fetchTreasuryYearCsv(fetcher, fetchedAt, year)),
+  );
+  for (const result of settled) {
+    if (result.status === "fulfilled") {
+      return result.value;
     }
   }
-
+  const firstError = settled.find((result): result is PromiseRejectedResult => result.status === "rejected")?.reason;
   throw firstError ?? new Error("Treasury daily rates CSV returned no data.");
 };
 

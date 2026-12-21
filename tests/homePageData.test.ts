@@ -3,6 +3,7 @@ import { describe, it } from "bun:test";
 import { buildHomePageCacheKey, createHomePageReportDataLoader } from "../lib/report/homePageData";
 import { readHomePageCacheObservation, resetHomePageCacheObservationForTests } from "../lib/report/homePageCacheDiagnostics";
 import type { LoadReportDataSafeResult } from "../lib/report/reportData";
+import { DeadlineExceededError } from "../lib/withDeadline";
 import { buildReportDataFixture } from "./fixtures/reportFixtures";
 
 type CacheCallback = Parameters<typeof import("next/cache").unstable_cache>[0];
@@ -121,6 +122,35 @@ describe("createHomePageReportDataLoader", () => {
     const thirdResult = await loader({ month: "3", year: "2026" });
     assert.equal(thirdResult.ok, true);
     assert.equal(callCount, 2);
+  });
+
+  it("holds a deadline fallback briefly instead of retrying the slow read on every request", async () => {
+    const deadlineError = new DeadlineExceededError("report-data", 10_000);
+    const fallbackResult: LoadReportDataSafeResult = {
+      ok: false,
+      error: deadlineError,
+      fallback: {
+        ...buildReportDataFixture(),
+        stale: true,
+        lastCachedTimestamp: "2026-12-20T00:00:00.000Z",
+      },
+    };
+
+    let callCount = 0;
+    const loader = createHomePageReportDataLoader({
+      testCache: createFakeUnstableCache(),
+      loadReportDataSafe: async () => {
+        callCount += 1;
+        return fallbackResult;
+      },
+    });
+
+    const firstResult = await loader({ month: "3", year: "2026" });
+    assert.equal(firstResult.ok, false);
+
+    const secondResult = await loader({ month: "3", year: "2026" });
+    assert.equal(secondResult.ok, false);
+    assert.equal(callCount, 1, "the deadline fallback is reused within its cooldown");
   });
 
   it("surfaces fallback mode when stale cached live data fails revalidation", async () => {

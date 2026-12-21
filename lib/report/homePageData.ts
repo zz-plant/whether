@@ -5,6 +5,7 @@ import { REPORT_DATA_CACHE_TAG } from "./cacheTags";
 import { loadReportDataSafe } from "./reportData";
 import type { HomePageSearchParams } from "./homeMetadata";
 import { recordHomePageCacheObservation } from "./homePageCacheDiagnostics";
+import { DeadlineExceededError } from "../withDeadline";
 
 type HomePageReportResult = Awaited<ReturnType<typeof loadReportDataSafe>>;
 type CachedHomePageReportResult = Extract<HomePageReportResult, { ok: true }>;
@@ -141,6 +142,11 @@ export const createHomePageReportDataLoader = (
   // explicitly: an unbounded Map here is a slow memory leak driven by arbitrary query strings.
   const FALLBACK_STATE_MAX_ENTRIES = 64;
   const fallbackStateByCacheKey = new Map<string, { state: HomePageFallbackState; timestamp: number }>();
+  /* A read that hit the 10s deadline leaves its work running, so retrying it on the very
+   * next request multiplies a slow dependency into a stampede. Hold that deadline
+   * fallback briefly; fast upstream failures still retry on the next request. */
+  const DEADLINE_FALLBACK_COOLDOWN_MS = 30_000;
+  const deadlineFallbackByCacheKey = new Map<string, { state: HomePageFallbackState; timestamp: number }>();
 
   const rememberFallbackState = (cacheKey: string, state: HomePageFallbackState) => {
     fallbackStateByCacheKey.set(cacheKey, { state, timestamp: Date.now() });
@@ -148,6 +154,15 @@ export const createHomePageReportDataLoader = (
       const oldestKey = fallbackStateByCacheKey.keys().next().value;
       if (oldestKey === undefined) break;
       fallbackStateByCacheKey.delete(oldestKey);
+    }
+  };
+
+  const rememberDeadlineFallback = (cacheKey: string, state: HomePageFallbackState) => {
+    deadlineFallbackByCacheKey.set(cacheKey, { state, timestamp: Date.now() });
+    while (deadlineFallbackByCacheKey.size > FALLBACK_STATE_MAX_ENTRIES) {
+      const oldestKey = deadlineFallbackByCacheKey.keys().next().value;
+      if (oldestKey === undefined) break;
+      deadlineFallbackByCacheKey.delete(oldestKey);
     }
   };
 
@@ -181,16 +196,32 @@ export const createHomePageReportDataLoader = (
     : loadHomePageReportDataUseCache;
   const cacheStrategy = resolvedDependencies.testCache ? "test-cache" : "use-cache";
 
-  return async (searchParams?: HomePageSearchParams): Promise<HomePageReportResult> => {
+  return async (
+    searchParams?: HomePageSearchParams,
+    options?: { observe?: boolean },
+  ): Promise<HomePageReportResult> => {
     const cacheKey = buildHomePageCacheKey(searchParams);
-    const observe = (outcome: "live" | "fallback" | "error") =>
+    const observe = (outcome: "live" | "fallback" | "error") => {
+      if (options?.observe === false) return;
       recordHomePageCacheObservation({ strategy: cacheStrategy, outcome, cacheKey });
+    };
+
+    const deadlineEntry = deadlineFallbackByCacheKey.get(cacheKey);
+    if (deadlineEntry) {
+      if (Date.now() - deadlineEntry.timestamp > DEADLINE_FALLBACK_COOLDOWN_MS) {
+        deadlineFallbackByCacheKey.delete(cacheKey);
+      } else {
+        observe("fallback");
+        return deadlineEntry.state;
+      }
+    }
 
     try {
       const cachedResult = await loadCachedHomePageReportResult(
         cacheKey,
         resolvedDependencies.resolveDeployVersion(),
       );
+      deadlineFallbackByCacheKey.delete(cacheKey);
       const fallbackEntry = fallbackStateByCacheKey.get(cacheKey);
 
       if (fallbackEntry) {
@@ -206,12 +237,16 @@ export const createHomePageReportDataLoader = (
       return cachedResult;
     } catch (error) {
       if (error instanceof HomePageFallbackResultError) {
-        observe("fallback");
-        return {
+        const state: HomePageFallbackState = {
           ok: false,
           fallback: error.fallback,
           error: error.originalError,
         };
+        if (error.originalError instanceof DeadlineExceededError) {
+          rememberDeadlineFallback(cacheKey, state);
+        }
+        observe("fallback");
+        return state;
       }
 
       observe("error");

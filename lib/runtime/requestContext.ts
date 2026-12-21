@@ -18,6 +18,7 @@ interface RequestContext {
   env?: Readonly<Record<string, unknown>>;
   waitUntil?: WaitUntil;
   assetFetcher?: AssetFetcher;
+  abortSignal?: AbortSignal;
 }
 
 const CONTEXT_STORAGE_SYMBOL = Symbol.for("whether.runtime.requestContextStorage");
@@ -65,9 +66,24 @@ export const runWithRequestContext = <T>(
     env: context.env !== undefined ? extractBindings(context.env) : parent?.env,
     waitUntil: context.waitUntil ?? parent?.waitUntil,
     assetFetcher: context.assetFetcher ?? parent?.assetFetcher,
+    abortSignal: parent?.abortSignal,
   };
   return getStorage().run(next, fn);
 };
+
+/**
+ * Run work under an abort signal owned by a deadline (the report read path), so fetches
+ * started inside can be cancelled when the deadline fires instead of holding the isolate.
+ * Preserves any active request bindings from the parent context.
+ */
+export const runWithRequestDeadline = <T>(signal: AbortSignal, fn: () => T): T => {
+  const parent = getStorage().getStore();
+  return getStorage().run({ ...parent, abortSignal: signal }, fn);
+};
+
+/** The active deadline's abort signal, or null outside a deadline-scoped call. */
+export const getRequestDeadlineSignal = (): AbortSignal | null =>
+  getStorage().getStore()?.abortSignal ?? null;
 
 /** Read a Worker binding from the active request context, falling back to globalThis. */
 export const getRequestBinding = (name: string): unknown => {

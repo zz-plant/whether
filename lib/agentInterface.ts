@@ -4,7 +4,7 @@ import { loadReportRouteContext } from "./api/reportRoute";
 import type { RegimeAssessment } from "./regimeEngine";
 import { assessPublishReadiness } from "./report/briefPublishGuard";
 import type { PostureStateContract } from "./report/postureStateContract";
-import { buildPostureState } from "./report/postureStateSource";
+import { buildPostureState, readPostureDecisionEvents } from "./report/postureStateSource";
 import type { ReportData, ReportDataFallback } from "./report/reportData";
 import { fetchWithTimeout } from "./fetchWithTimeout";
 import { buildSummaryHash } from "./summary/summaryHash";
@@ -76,11 +76,15 @@ export type AgentInterfaceContext = {
  * which that loader passes, would always be false here.
  */
 export const loadAgentInterfaceContext = async (route = "agent-interface"): Promise<AgentInterfaceContext> => {
-  const { reportData, degraded } = await loadReportRouteContext({ route });
+  const [{ reportData, degraded }, decisionEvents] = await Promise.all([
+    loadReportRouteContext({ route }),
+    readPostureDecisionEvents(),
+  ]);
   const postureState = await buildPostureState({
     record: reportData.treasury,
     assessment: reportData.assessment,
     reportDynamics: reportData.reportDynamics,
+    decisionEvents,
   });
   return { reportData, degraded, postureState };
 };
