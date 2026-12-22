@@ -81,7 +81,7 @@ export const watchReleases = async ({
         ...release,
         error: isLive
           ? "This release is live, but a main page stopped working and the site did not go back to the version before it. In Cloudflare, open Workers, whether, Deployments, and roll back; then fix or revert the change on GitHub."
-          : "This release is not live: its tests failed, or a main page stopped working and the site went back. Readers see the version before it. Nothing else, including the weekly brief, can be released until this change is fixed or reverted on GitHub. The build log is in Cloudflare under Workers, whether, Builds.",
+          : "This release is not live: its build or tests failed, or a main page stopped working and the site went back. Readers see the version before it, and nothing else, including the weekly brief, is released until this one is. The log is in Cloudflare under Workers, whether, Builds. If it shows nothing wrong with the change, press Retry build there; otherwise fix or revert the change on GitHub.",
       });
     } else if (now.getTime() - Date.parse(commit.committedAt) > RELEASE_OVERDUE_MS) {
       await notify({

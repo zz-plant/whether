@@ -54,7 +54,7 @@ const github = (): State => {
   };
 };
 
-const run = async (change: (state: State) => void = () => {}, { live = MAIN, runs = 1 }: { live?: string; runs?: number } = {}) => {
+const run = async (change: (state: State) => void = () => {}, { live = MAIN, runs = 1, between }: { live?: string; runs?: number; between?: (state: State) => void } = {}) => {
   const state = github();
   change(state);
   const merges: Array<Record<string, unknown>> = [];
@@ -84,6 +84,7 @@ const run = async (change: (state: State) => void = () => {}, { live = MAIN, run
     return Response.json({ message: `unexpected ${path}` }, { status: 500 });
   };
   for (let count = 0; count < runs; count += 1) {
+    if (count > 0) between?.(state);
     await watchReleases({
       token: "t", repository: REPO, live, fetcher, now: NOW,
       kv: { get: async (key) => store.get(key) ?? null, put: async (key, value) => void store.set(key, value) },
@@ -152,8 +153,14 @@ describe("a pull request marked routine", () => {
   });
 
   it("refuses a failed build and a conflict", async () => {
-    await refused((state) => { state.builds[HEAD] = build("failure"); }, /tests ended "failure"/);
+    await refused((state) => { state.builds[HEAD] = build("failure"); }, /build of it ended "failure"/);
     await refused((state) => { state.mergeStatus = 405; }, /conflicts with main/);
+  });
+
+  it("merges after a failed build is retried and passes, though it already said why it had not", async () => {
+    const { merges, mail } = await run((state) => { state.builds[HEAD] = build("failure"); }, { runs: 2, between: (state) => { state.builds[HEAD] = build("success"); } });
+    assert.equal(merges.length, 1);
+    assert.equal(mail.length, 1);
   });
 
   it("waits, without an email, for a build, a draft, a push GitHub has not listed, or a moved head", async () => {
@@ -176,7 +183,7 @@ describe("watching releases", () => {
     assert.deepEqual(merges, []);
     assert.equal(mail.length, 1);
     assert.equal(mail[0]?.run, 'Release of "Newest change (#6)"');
-    assert.match(mail[0]?.error ?? "", /not live.*Readers see the version before it/);
+    assert.match(mail[0]?.error ?? "", /not live.*Readers see the version before it.*Retry build/);
   });
 
   it("asks for a rollback when a broken release is still live", async () => {

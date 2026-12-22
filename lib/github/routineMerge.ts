@@ -69,7 +69,9 @@ export const judgeRoutinePullRequest = async (
 
   const build = judgeBranchBuild(await client.listCheckRuns(pullRequest.headSha));
   if (build.state === "pending") return { state: "wait" };
-  if (build.state === "failed") return refuse(`Cloudflare's tests ended "${build.conclusion}" on it.`);
+  if (build.state === "failed") {
+    return refuse(`Cloudflare's build of it ended "${build.conclusion}". It merges once a retry in Cloudflare passes; if a test failed, it needs a fix.`);
+  }
   return { state: "merge" };
 };
 
