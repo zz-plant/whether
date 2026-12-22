@@ -25,6 +25,7 @@ import { recordActivationFunnel } from "../lib/telemetry/recordActivationFunnel"
 import { sendOpsFailureNotice, type FailedStep } from "../lib/delivery/opsNotice";
 import { recordRunOutcome } from "../lib/delivery/runOutcomes";
 import { API_CATALOG_PATH, WHETHER_AGENT_MANIFEST_PATH } from "../lib/agent/discovery";
+import { agentCatalogResponse } from "../lib/agent/aiCatalog";
 import { apiCatalogResponse } from "../lib/agent/apiCatalog";
 import { negotiateMarkdown, withAgentDiscoveryLinks } from "../lib/runtime/agentResponse";
 import {
@@ -338,6 +339,10 @@ export default {
         if (url.pathname === API_CATALOG_PATH) {
           return apiCatalogResponse(request);
         }
+
+        /* The AI Catalog, the MCP server card and the skills index (lib/agent/aiCatalog.ts). */
+        const agentCatalog = agentCatalogResponse(request);
+        if (agentCatalog) return agentCatalog;
 
         /* Markdown negotiation: an agent that asks for text/markdown at the homepage is
            served the Markdown brief instead of HTML (lib/runtime/agentResponse.ts).

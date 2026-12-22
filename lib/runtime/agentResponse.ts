@@ -1,4 +1,4 @@
-import { API_CATALOG_PATH, WHETHER_AGENT_MANIFEST_PATH } from "../agent/discovery";
+import { AI_CATALOG_PATH, API_CATALOG_PATH, WHETHER_AGENT_MANIFEST_PATH } from "../agent/discovery";
 import { resolveSiteUrl } from "../siteUrl";
 
 /**
@@ -43,6 +43,7 @@ export const withAgentDiscoveryLinks = (response: Response): Response => {
   headers.append("Link", `<${resolveSiteUrl()}${BRIEF_MARKDOWN_PATH}>; rel="alternate"; type="text/markdown"`);
   // RFC 9727 §3: the catalog of this origin's APIs, by the relation registered for it.
   headers.append("Link", `<${resolveSiteUrl()}${API_CATALOG_PATH}>; rel="api-catalog"`);
+  headers.append("Link", `<${resolveSiteUrl()}${AI_CATALOG_PATH}>; rel="ai-catalog"`);
   return new Response(response.body, {
     status: response.status,
     statusText: response.statusText,

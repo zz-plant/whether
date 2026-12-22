@@ -1,4 +1,10 @@
-import { API_CATALOG_PATH, WHETHER_AGENT_MANIFEST_PATH, buildAgentEndpoints } from "../agent/discovery";
+import {
+  AGENT_SKILLS_INDEX_PATH,
+  AI_CATALOG_PATH,
+  API_CATALOG_PATH,
+  WHETHER_AGENT_MANIFEST_PATH,
+  buildAgentEndpoints,
+} from "../agent/discovery";
 import { siteUrl } from "../siteUrl";
 
 /*
@@ -42,6 +48,8 @@ const ALLOWED_PATHS = [
     "/.well-known/webmcp.json",
     "/.well-known/mcp.json",
     API_CATALOG_PATH,
+    AI_CATALOG_PATH,
+    AGENT_SKILLS_INDEX_PATH,
     "/llms.txt",
     "/llms-full.txt",
     "/auth.md",

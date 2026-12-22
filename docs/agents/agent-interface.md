@@ -117,6 +117,16 @@ Machine-discovery routes:
   never registered and 404s. It did, in production, for as long as it existed. The manifest body
   lives in `lib/agentManifest.ts`; Invariant 10 in `tests/architectureInvariants.test.ts` fails if
   any route file reappears under a dot-directory.
+- `GET /.well-known/ai-catalog.json` is the AI Catalog (specVersion 1.0): the MCP server, by its
+  card, and the HTTP reads, by `/openapi.json`. Every HTML response names it in a `Link: rel="ai-catalog"`
+  header. `GET /api/mcp/server-card` is that card (SEP-2127): the registry name and description from
+  `server.json`, the endpoint and the protocol versions, and no tools, which the specification leaves to
+  `tools/list`. `GET /.well-known/agent-skills/index.json` (Agent Skills Discovery 0.2.0) names the
+  plugin's skill, linked at `/skills/hire-raise-spend/SKILL.md` with its SHA-256. All three are served by
+  the Worker from `lib/agent/aiCatalog.ts`. After editing the plugin's skill, copy it to
+  `public/skills/` and update the digest; `tests/aiCatalog.test.ts` fails until both match.
+  Not published, because they would describe something the site does not have: OAuth metadata (there is
+  no sign-in), an A2A agent card (no A2A endpoint) and a Web Bot Auth key directory (no request is signed).
 - `GET /auth.md` answers "what does it take to sign in here" in one page: nothing, for every
   endpoint the agent surface advertises. The authenticated routes are named so an agent does
   not hunt for a login that does not exist. `/llms.txt`'s discovery section points at it

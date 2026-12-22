@@ -1,4 +1,4 @@
-import { AGENT_START_TOOL, API_CATALOG_PATH, WHETHER_AGENT_MANIFEST_PATH, buildAgentEndpoints, buildAgentStartPointers } from "../agent/discovery";
+import { AGENT_SKILLS_INDEX_PATH, AGENT_START_TOOL, AI_CATALOG_PATH, API_CATALOG_PATH, WHETHER_AGENT_MANIFEST_PATH, buildAgentEndpoints, buildAgentStartPointers } from "../agent/discovery";
 import { MONTH_END_RECORD_CSV_PATH, MONTH_END_RECORD_JSON_PATH } from "../report/monthEndRecordPaths";
 import { describeToolParams } from "../agent/registry";
 import { describeAgentTools } from "../agent/tools";
@@ -186,6 +186,8 @@ export const buildLlmsTxt = (baseUrl: string) => {
     `- Manifest: ${baseUrl}${WHETHER_AGENT_MANIFEST_PATH}`,
     `- WebMCP: ${baseUrl}/.well-known/webmcp.json`,
     `- API catalog (RFC 9727): ${baseUrl}${API_CATALOG_PATH}`,
+    `- AI Catalog (MCP server card, OpenAPI): ${baseUrl}${AI_CATALOG_PATH}`,
+    `- Agent Skills index: ${baseUrl}${AGENT_SKILLS_INDEX_PATH}`,
     `- OpenAPI: ${endpoints.openapi}`,
     `- Homepage: ${baseUrl}/`,
     `- Brief (Markdown): ${endpoints.brief}`,
