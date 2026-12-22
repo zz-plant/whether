@@ -5,6 +5,7 @@ import { GlobalHeader } from "./components/globalHeader";
 import { RecordBand } from "./components/recordBand";
 import { RecordBandRouteGate } from "./components/recordBandRouteGate";
 import { MonthCursor } from "./components/monthCursor";
+import { SkyCarry } from "./components/skyCarry";
 import { STORAGE_KEYS } from "../lib/storage/keys";
 import { navigationGroups, pagesInGroup, utilityLinks } from "../lib/navigation/informationArchitecture";
 import { GlobalCommandPalette } from "./components/globalCommandPalette";
@@ -257,6 +258,8 @@ export default function RootLayout({
           <RecordBandRouteGate band={<RecordBand />} />
           {/* One month across every drawing on a page; the band's readout is one of them. */}
           <MonthCursor />
+          {/* The sky stays while the page under it changes. */}
+          <SkyCarry />
           <GlobalCommandPalette />
           <ServiceWorkerRegistrar />
           <GlobalTimeMachine />

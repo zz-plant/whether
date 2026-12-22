@@ -324,6 +324,9 @@ button .weather-chip:active,
   animation: 220ms cubic-bezier(0.16, 1, 0.3, 1) both weather-fade-in-up;
 }
 
+/* A click during the change belongs to the new page, already there under the drawing. */
+::view-transition { pointer-events: none; }
+
 /* The title slot is the shared element between the brief's call and every
    report page's heading: it morphs in place while the pages cross-fade, so the
    reader's eye keeps its anchor across the loop. */
@@ -336,6 +339,36 @@ button .weather-chip:active,
 ::view-transition-new(page-title) {
   height: 100%;
   object-fit: none;
+  object-position: left top;
+}
+
+/* The homepage's call is several times a page title's size, so it leaves before the title comes. */
+::view-transition-old(page-title) { animation-duration: 90ms; }
+::view-transition-new(page-title) { animation-duration: 200ms; animation-delay: 70ms; }
+
+/* The sky, carried from page to page (skyCarry.tsx). What moves is the colour: it takes the
+   next page's place and height, while the words on it swap at their own size, the old ones
+   gone before the new ones arrive. The masthead and the tab bar sit over it and hold still. */
+::view-transition-group(sky) {
+  overflow: clip;
+  background: var(--sky-carried);
+  animation-duration: 380ms;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+::view-transition-old(sky),
+::view-transition-new(sky) {
+  height: 100%;
+  object-fit: none;
+  object-position: left top;
+}
+
+::view-transition-old(sky) { animation-duration: 110ms; }
+::view-transition-new(sky) { animation-duration: 220ms; animation-delay: 90ms; }
+
+::view-transition-group(masthead),
+::view-transition-group(tab-bar) {
+  z-index: 1;
 }
 
 @keyframes weather-fade-out {
@@ -362,6 +395,11 @@ button .weather-chip:active,
   ::view-transition-old(root),
   ::view-transition-new(root),
   ::view-transition-group(page-title),
+  ::view-transition-old(page-title),
+  ::view-transition-new(page-title),
+  ::view-transition-group(sky),
+  ::view-transition-old(sky),
+  ::view-transition-new(sky),
   .weather-page-enter {
     animation: none !important;
   }

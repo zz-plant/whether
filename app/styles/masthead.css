@@ -37,7 +37,7 @@ body:has(.weather-hero-sky) .site-masthead:not([data-scrolled="true"]) .weather-
   background: transparent;
   color: var(--app-text);
 }
-html[data-theme="light"] body:has(.weather-hero-card[data-regime="VOLATILE"] .weather-hero-sky) .site-masthead:not([data-scrolled="true"]) {
+html[data-theme="light"] body:has(:is(.weather-hero-card[data-regime="VOLATILE"] .weather-hero-sky:not([data-regime]), .weather-hero-sky[data-regime="VOLATILE"])) .site-masthead:not([data-scrolled="true"]) {
   --app-text: #eef2f9;
 }
 

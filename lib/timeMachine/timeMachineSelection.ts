@@ -34,7 +34,9 @@ export const parseTimeMachineRequest = (searchParams?: {
     return null;
   }
 
-  if (year < 2000) {
+  /* The record's first year. It was 2000 until 2026-12-22, so every month-end of the 1990s
+     that /history links to opened this week's page instead. */
+  if (year < 1990) {
     return null;
   }
 

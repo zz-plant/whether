@@ -85,6 +85,7 @@ import {
 import { buildHomePageQuestions } from "./homePageQuestions";
 import { withHomeQuestions } from "../lib/report/home/structuredData";
 import { buildSkyWeather } from "../lib/report/home/skyWeather";
+import { buildSkyTravelRecord } from "../lib/report/home/skyTravel";
 import { buildWeekMove } from "../lib/report/home/weekMove";
 import { describeHeroConfidence } from "../lib/report/home/heroConfidence";
 import { INPUT_TRAIL_PARAM, buildInputTrails, parseInputTrailSpan } from "../lib/report/home/inputTrail";
@@ -765,6 +766,7 @@ async function PageContent({
                   />
                 }
                 skyNext={describeSkyNext(areaStripModel) ?? undefined}
+                skyTravel={historicalSelection ? undefined : buildSkyTravelRecord() ?? undefined}
                 location={readingLocation}
                 /* 3. Whose rules these are, and the settings behind them, opened from the
                    line that names them (2026-12-08). Live briefs only: the profile holds

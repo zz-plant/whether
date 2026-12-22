@@ -221,6 +221,8 @@ The direction contract is `.impeccable/surfaces/app-page-tsx.md`.
 - Every drawing puts the easier side up or to the right.
 - A quiet week moves only the sky, slowly. It has a pause button, and it holds still under reduced
   motion and for a data saver.
+- The sky is one thing: it stays while the page under it changes, and it goes back through the
+  record when a reader drags it.
 
 **Open.** The earlier open decisions (per-area history, condition fills on their weak ground)
 live in `docs/design/rebuild-covenant.md` and the surface brief, not here.
@@ -308,6 +310,16 @@ is ready, and stay the sky with scripts off or on a device with no graphics chip
 24 frames a second at a capped size, only while it is on screen, gives up pixels and then motion on
 a device that falls behind, and carries a pause button. It is a still under reduced motion, for a
 data saver, in print and in screenshot mode (`tests/skyWeather.test.tsx`).
+
+**Back through the record (2026-12-22).** A slider at the foot of the homepage's sky
+(`HeroSky.tsx`) runs from January 1990 to this week over the record's own stretches, each in its
+condition's fill. Drag it, and the sky, the condition, the headline and the two scores are that
+month's, in this week's places: the sun and the lines ease to the month's scores in 340ms on the
+same clouds. The headline is the one that month's own page prints (`lib/report/home/skyTravel.ts`),
+and all of them are held together by `tests/skyTravel.test.tsx`. Every month before the first
+published brief says that nobody was sent that call. This week's words keep their place while a
+month shows, so nothing moves under the finger. "Back to this week", Escape or the slider's right
+end returns, and the page's month is set, so the map marks it too.
 
 **The opening sky (2026-12-22).** Every page that reads the week opens on it, drawn from the same
 tokens and the same motif (`--regime-sky-motif`) by one rule in `forecast.css`: a report route's
@@ -617,8 +629,7 @@ image needs no script.
   floats and so lifts (`--elev-card`): the month, the condition word with its glyph in its ink,
   and the two scores as large figures (24px on a phone, 36px from 46rem). It slides with the
   pointer and never leaves the band, and it is hidden from assistive tech, which hears the
-  slider's value instead. On the homepage the sky takes the month's condition while it is read
-  and cross-fades back to the week's when the reading ends; the guidance on it does not change.
+  slider's value instead. The homepage's sky has its own slider ("Back through the record").
 
 ### History's plate
 
@@ -774,7 +785,10 @@ top-layer popovers, term definitions, and tooltips) enter with ease-out (`150–
 quicker with ease-in (`100–120ms`, `--ease-in: cubic-bezier(0.4, 0, 1, 1)`), using `@starting-style`,
 `overlay`, `display`, and separate `transition-behavior: allow-discrete`. Disclosures unfurl with a
 160ms compositor-only opacity and translate reveal. Pages cross-fade (100ms out, 220ms in) with the
-title morphing in place. A pressed score's steps arrive one after another in under two seconds. The sky cross-fades to another condition in 300ms (its colours are
+title in place. Between two pages of the site the sky is carried (`skyCarry.tsx`, 2026-12-22): its
+colour glides to the next page's place and height in 380ms while the words on it swap at their own
+size. The old page is held for up to 600ms while the next one arrives, so the grey placeholder shows
+only on a slow one. Under reduced motion the page simply changes. A pressed score's steps arrive one after another in under two seconds. The sky cross-fades to another condition in 300ms (its colours are
 registered with `@property`, so they interpolate): a week picked in the stepper, or a month read
 off the record band. Nothing animates on scroll, and nothing loops except a GPU-composited loading
 shimmer (`transform` only) and the homepage's living sky, both still under reduced motion. The bee plays once on arrival and settles inside four seconds (wings, a bob, its weather;

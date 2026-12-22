@@ -13,12 +13,18 @@ import type { SkyColour, SkyPalette, SkyRenderer } from "./skyRenderer";
  * cannot keep up gets fewer pixels, then a still. A reader who asks for less motion, or a
  * data saver, gets the still from the start, and so do print and screenshot mode. Moving
  * for more than five seconds, it carries its own pause (WCAG 2.2.2).
+ *
+ * The reading can change under it, as when a reader drags back through the record
+ * (`SkyTravel`): the sun and the lines ease to the new scores and the colours follow the
+ * stylesheet's own fade, on the same clouds. Under reduced motion it changes at once.
  */
 const FRAME_MS = 1000 / 24;
 const MAX_PIXELS = 1_100_000;
 const MAX_SCALE = 1.25;
 /** The moment a still is taken at: far enough in for the snow and rain to be spread out. */
 const STILL_AT = 40;
+/** How long a change of reading takes: forecast.css fades the sky's colours in 300ms. */
+const CHANGE_MS = 340;
 
 const toColour = (value: string): SkyColour | null => {
   const hex = /^#([0-9a-f]{6})$/i.exec(value.trim())?.[1];
@@ -58,6 +64,8 @@ export function LivingSky({ weather }: { weather: SkyWeather }) {
   const holder = useRef<HTMLSpanElement>(null);
   const held = useRef(false);
   const wake = useRef<() => void>(() => undefined);
+  const aim = useRef(weather);
+  const follow = useRef<() => void>(() => undefined);
   const [state, setState] = useState<"css" | "still" | "moving" | "paused">("css");
   const { kind, risk, pressure, seed } = weather;
 
@@ -74,6 +82,8 @@ export function LivingSky({ weather }: { weather: SkyWeather }) {
     let onScreen = true;
     let still = wantsStill();
     let gone = false;
+    const shown = { ...aim.current };
+    let changing = 0;
 
     const size = () => {
       const { width, height } = sky.getBoundingClientRect();
@@ -106,6 +116,27 @@ export function LivingSky({ weather }: { weather: SkyWeather }) {
       last = now;
       renderer?.draw(seconds);
     };
+    /* From the reading shown to the one aimed at, painting while the stylesheet's colours fade. */
+    const change = () => {
+      cancelAnimationFrame(changing);
+      const from = { risk: shown.risk, pressure: shown.pressure };
+      const to = aim.current;
+      const began = performance.now();
+      const at = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : CHANGE_MS;
+      shown.kind = to.kind;
+      const step = () => {
+        const share = at ? Math.min((performance.now() - began) / at, 1) : 1;
+        const eased = 1 - (1 - share) ** 3;
+        shown.risk = from.risk + (to.risk - from.risk) * eased;
+        shown.pressure = from.pressure + (to.pressure - from.pressure) * eased;
+        renderer?.read(shown);
+        paint();
+        if (!frame) renderer?.draw(seconds);
+        if (share < 1) changing = requestAnimationFrame(step);
+      };
+      step();
+    };
+    follow.current = change;
     const stop = () => {
       cancelAnimationFrame(frame);
       frame = 0;
@@ -127,7 +158,8 @@ export function LivingSky({ weather }: { weather: SkyWeather }) {
         if (gone) return;
         renderer = createSkyRenderer(canvas);
         if (!renderer) return;
-        renderer.read({ kind, risk, pressure, seed });
+        Object.assign(shown, aim.current);
+        renderer.read(shown);
         paint();
         size();
         renderer.draw(seconds);
@@ -163,6 +195,7 @@ export function LivingSky({ weather }: { weather: SkyWeather }) {
     return () => {
       gone = true;
       cancelIdle();
+      cancelAnimationFrame(changing);
       stop();
       themes.disconnect();
       sizes.disconnect();
@@ -170,6 +203,13 @@ export function LivingSky({ weather }: { weather: SkyWeather }) {
       canvas.removeEventListener("webglcontextlost", lost);
       document.removeEventListener("visibilitychange", run);
     };
+  }, [seed]);
+
+  useEffect(() => {
+    const { current } = aim;
+    if (current.kind === kind && current.risk === risk && current.pressure === pressure) return;
+    aim.current = { kind, risk, pressure, seed };
+    follow.current();
   }, [kind, risk, pressure, seed]);
 
   const toggle = () => {
