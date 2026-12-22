@@ -38,6 +38,10 @@ const slotCondition = (slot: LineSlot | undefined) =>
  * week, follows it. Until 2026-11-25 the card under the question opened on that general rule,
  * and this week's answer to the question was a line further down.
  *
+ * `verdict` is that answer without its line ("Not this week: fundraising is on hold."), for the
+ * page, which prints the line under it (2026-12-22); `sentence` is the whole of it in one breath,
+ * for `get_answer`, a paste and the FAQ markup.
+ *
  * Built from the same area row the page's table draws (`buildHomeAreaRows`), so the sentence and
  * the row agree. Null where the page has no area row with a numbered line.
  */
@@ -52,7 +56,7 @@ const describeThisWeeksAnswer = ({
   /** The first of the page's areas the week has a rule for. */
   leadArea: DecisionArea | undefined;
   scores: Scores;
-}): string | null => {
+}): { area: DecisionArea; verdict: string; sentence: string } | null => {
   const ask = ASKS[slug];
   const area = ask && rows.some((row) => row.area === ask.area) ? ask.area : leadArea;
   const row = rows.find((candidate) => candidate.area === area);
@@ -69,8 +73,12 @@ const describeThisWeeksAnswer = ({
       : onHold
         ? "Not this week"
         : "No, not this week";
-  const standing = onHold ? `on hold until ${line.text}` : `open until ${line.text}`;
-  return `${lead}: ${name} ${be} ${standing}; it is ${Math.round(scores[line.metric])}.`;
+  const standing = onHold ? "on hold" : "open";
+  return {
+    area,
+    verdict: `${lead}: ${name} ${be} ${standing}.`,
+    sentence: `${lead}: ${name} ${be} ${standing} until ${line.text}; it is ${Math.round(scores[line.metric])}.`,
+  };
 };
 
 /**
@@ -89,9 +97,9 @@ export const buildAnswerLead = ({
   /** The week's rules for the page's areas. */
   mappedRules: readonly BoundedDecisionRule[];
   scores: Scores;
-}): { leadArea: DecisionArea | undefined; thisWeek: string | null; leadAnswer: string } => {
+}): { leadArea: DecisionArea | undefined; thisWeek: string | null; verdict: string | null; verdictArea: DecisionArea | null; leadAnswer: string } => {
   const leadArea = page.mappedDecisionAreas.find((area) => mappedRules.some((rule) => rule.area === area));
-  const thisWeek = describeThisWeeksAnswer({
+  const described = describeThisWeeksAnswer({
     slug: page.slug,
     rows: buildHomeAreaRows({
       decisionRules: mappedRules,
@@ -101,5 +109,6 @@ export const buildAnswerLead = ({
     leadArea,
     scores,
   });
-  return { leadArea, thisWeek, leadAnswer: thisWeek ? `${thisWeek} ${page.shortAnswer}` : page.shortAnswer };
+  const thisWeek = described?.sentence ?? null;
+  return { leadArea, thisWeek, verdict: described?.verdict ?? null, verdictArea: described?.area ?? null, leadAnswer: thisWeek ? `${thisWeek} ${page.shortAnswer}` : page.shortAnswer };
 };

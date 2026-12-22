@@ -73,7 +73,11 @@ const monthsBefore = (date: Date, months: number) =>
 const describeBudgetCalendar = (start: Date | null, now: Date): string | null => {
   if (!start) return null;
   const months = Math.max(1, Math.round((start.getTime() - now.getTime()) / MS_PER_DAY / 30.44));
-  const away = months === 1 ? "about a month away" : `about ${months} months away`;
+  /* Days inside a month (2026-12-22): Jan 1 read "about a month away" on Dec 22. */
+  const days = Math.ceil((start.getTime() - now.getTime()) / MS_PER_DAY);
+  const away = days <= 21
+    ? `${days} ${days === 1 ? "day" : "days"} away`
+    : months === 1 ? "about a month away" : `about ${months} months away`;
   const season = months <= BUDGET_SEASON_MONTHS
     ? "Budgets for it are usually being set about now."
     : `Budgets for it are usually set in the four months before, from about ${formatDateUTC(isoDay(monthsBefore(start, BUDGET_SEASON_MONTHS)))}.`;

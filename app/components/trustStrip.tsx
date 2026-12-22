@@ -1,6 +1,6 @@
 import { DefinedTerm } from "./ui/definedTerm";
 import Link from "next/link";
-import { MARGIN_LABEL, formatMarginBand, formatMarginReading } from "../../lib/report/reportFormatting";
+import { MARGIN_LABEL, formatMarginBand, formatMarginReading, type MarginReading } from "../../lib/report/reportFormatting";
 import { NOT_COUNTED_REASON, SCORING_BASIS_LABEL, type ScoringBasisKey } from "../../lib/report/scoringBasis";
 import { MarkReadout } from "./ui/markReadout";
 import { DatedText } from "./ui/datedText";
@@ -31,13 +31,18 @@ export type TrustStripProps = {
    * null when an input was imputed, which the cell says instead of a distance.
    * Absent where the caller holds no scores, and the cell prints the band.
    */
-  margin?: { signal: "tightness" | "riskAppetite"; points: number } | null;
+  margin?: MarginReading | null;
   /** Whether the call could change at the next reading; said in the margin cell, after the distance. */
   couldChangeNextWeek: boolean;
   /** Why it could, when the distance does not already say: "a change is waiting on a second reading". */
   changeReason?: string;
   /** The reading is a saved copy, not this week's: the margin cell says nothing about next week. */
   savedCopy?: boolean;
+  /**
+   * The card this strip sits on already says how current the sources are and which inputs are
+   * left out (`describeHeroConfidence`'s "Before you act"), so the strip doesn't say it again.
+   */
+  caveatsOnCard?: boolean;
   /** The report intro on a task page keeps freshness and scoring warnings. */
   sourceSummary?: boolean;
   /**
@@ -113,6 +118,7 @@ export function TrustStrip({
   changeReason,
   savedCopy = false,
   sourceSummary = false,
+  caveatsOnCard = false,
   baseRate,
   basis,
   href,
@@ -215,11 +221,14 @@ export function TrustStrip({
   const cellLayout = line
     ? "max-sm:inline max-sm:not-first:before:mx-1.5 max-sm:not-first:before:text-slate-600 max-sm:not-first:before:content-['·'] sm:flex sm:flex-row sm:items-baseline sm:gap-1.5"
     : "flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:gap-1.5";
+  /* A note on why the published week differs is said nowhere else, so its cell stays. */
+  const saidOnCard = (label: string) =>
+    caveatsOnCard && (label === "Sources" || (label === SCORING_BASIS_LABEL && !basis.note));
   const termLayout = line ? "max-sm:inline " : "";
   return (
     <div className={`${layout} ${className}`.trim()} data-trust-strip>
       <dl className="contents">
-        {cells.filter((cell) => !(foldRoutine && cell.routine) && !(sourceSummary && cell.label === MARGIN_LABEL)).map((cell) => (
+        {cells.filter((cell) => !(foldRoutine && cell.routine) && !saidOnCard(cell.label) && !(sourceSummary && cell.label === MARGIN_LABEL)).map((cell) => (
           /* The margin cell carries two facts, so on the phone grid it takes the
              row the could-change cell used to share with it. */
           <div

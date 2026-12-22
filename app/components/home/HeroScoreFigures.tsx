@@ -30,17 +30,23 @@ export function HeroScoreFigures({ figures, checks }: { figures: readonly Figure
 }
 
 /** The same two on a phone, side by side under the areas: the number, one sentence for the pair, then each sum. */
-export function PhoneScoreFigures({ figures, checks, standing }: {
+export function PhoneScoreFigures({ figures, checks, standing, linesAbove = false }: {
   figures: readonly CompactFigure[];
   checks: readonly ScoreCheck[];
   standing: LadderProps["standing"];
+  /**
+   * The five area rows sit right above and print every line from these scores (2026-12-22), so the
+   * pair gives the number, which way is better and where it comes from. It repeated two of the
+   * rows' lines in a shorter form ("Paused above 76. Restarts below 66.").
+   */
+  linesAbove?: boolean;
 }) {
   return (
     <div className="grid grid-cols-2 gap-x-4 gap-y-1" data-hero-scores-compact>
       {figures.map(({ metric, label, value, lines }) => (
-        <ScoreLadder key={metric} figure="compact" label={label} value={value} lines={lines} standing={null} />
+        <ScoreLadder key={metric} figure="compact" label={label} value={value} lines={lines} standing={null} showCaption={!linesAbove} />
       ))}
-      {standing ? (
+      {standing && !linesAbove ? (
         <p data-hero-standing className="col-span-2 text-fluid-sm leading-snug text-[var(--app-text-secondary)]">
           <span className={standing.crossed ? "font-semibold text-line-crossed-fg" : "font-semibold text-[var(--app-text)]"}>
             {standing.lead}.

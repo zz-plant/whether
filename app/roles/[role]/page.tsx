@@ -51,7 +51,7 @@ export default async function RolePage({ params }: { params: Promise<Params> }) 
   const role = findRole((await params).role);
   if (!role) notFound();
 
-  const { conditions, regime, rules } = await loadWeekConditions();
+  const { conditions, regime, rules, scores } = await loadWeekConditions();
   const path = `/roles/${role.slug}` as const;
   const roleQuestion = conditionQuestionForRole(role.slug, regime);
   const { leadershipGuidance, toolkits } = getRoleResources(role.slug);
@@ -95,6 +95,7 @@ export default async function RolePage({ params }: { params: Promise<Params> }) 
         askFor={askFor}
         paybackBar={paybackBar}
         rules={roleRules}
+        scores={scores}
         copySummary={copySummary}
       />
       <ConditionQuestionsSection regime={regime} questions={roleQuestion ? [roleQuestion] : []} pagePath={path} />

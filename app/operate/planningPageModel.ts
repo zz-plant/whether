@@ -94,7 +94,7 @@ export async function buildPlanningPageModel(
   const weekScores = { tightness: assessment.scores.tightness, riskAppetite: assessment.scores.riskAppetite };
   const changeLines = { tightness: assessment.thresholds.tightnessRegime, riskAppetite: assessment.thresholds.riskAppetiteRegime };
   const stripRules = actionStripItems.map(ruleFromStripItem);
-  const areaRows = buildAreaRows(actionStripItems, weekScores).map((row) => {
+  const areaRows = buildAreaRows(actionStripItems, weekScores, { fromNow: true }).map((row) => {
     const rule = stripRules.find((candidate) => candidate.area === row.area);
     return rule
       ? {
@@ -276,10 +276,12 @@ export async function buildPlanningPageModel(
                  brief one click away; the table is what the rules and tests on this
                  page refer to, so it is what the page keeps. */
               h("section", { className: "space-y-4" },
-                /* One row per area, in the order every surface uses, with the rule and
-                   both its lines: the brief's table draws only the side that can change
-                   each area, and this is the page where a reader sets rules of their own. */
-                h(AreaTable, { rows: areaRows, caption: "This week's rule for each decision area", bothSides: true }),
+                /* One row per area, in the order every surface uses, with the one line that can
+                   change it, beside today's score. It drew both sides until 2026-12-22, for the
+                   reader who sets rules of their own; "Want your own numbers?" below lists
+                   every pause and restart line beside the form that changes them, so the page
+                   printed all ten twice and a held area still said what would pause it. */
+                h(AreaTable, { rows: areaRows, caption: "This week's rule for each decision area" }),
                 /* The small charts' domain, once for the five (§XV). */
                 h("p", { className: "text-xs leading-5 text-slate-400", "data-rule-map-key": "" },
                   "Each chart runs risk appetite 0–100 across and funding pressure 0–100 down, so easier is up and right. The area pauses where it's hatched red and restarts where it's grey. The dot is this week's reading.",

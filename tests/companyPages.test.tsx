@@ -57,7 +57,7 @@ describe("what a page says beside a company's name", () => {
   it("dates the budget calendar from today, whatever the company's cash", () => {
     const calendarOn = (date: string) => buildCompanySituation(company, figures, peers, new Date(`${date}T12:00:00.000Z`)).budgetCalendar;
     assert.match(calendarOn("2026-03-15") ?? "", /Jul 1, 2026, about 4 months away\. Budgets for it are usually being set about now\./);
-    assert.match(calendarOn("2026-06-20") ?? "", /Jul 1, 2026, about a month away/);
+    assert.match(calendarOn("2026-06-20") ?? "", /Jul 1, 2026, 11 days away/);
     assert.match(calendarOn("2026-07-02") ?? "", /Jul 1, 2027, about 12 months away\. Budgets for it are usually set in the four months before, from about Mar 1, 2027\./);
     assert.ok(buildCompanySituation(company, { ...figures, operatingCashFlowTtmUsd: -2e9 }, peers, NOW).budgetCalendar);
     const unreadable = { ...company, fiscalYearEnd: "" };
@@ -160,7 +160,7 @@ describe("the page sections", () => {
     assert.match(paybackBarLine("DEFENSIVE"), /more than 12 months/);
     assert.match(paybackBarLine("EXPANSION"), /no payback bar/);
     const html = renderToStaticMarkup(
-      <RoleDecisionsSection role={engineers} askFor={askForThisWeek(engineers, "DEFENSIVE")} paybackBar={paybackBarLine("DEFENSIVE")} rules={[]} />,
+      <RoleDecisionsSection role={engineers} askFor={askForThisWeek(engineers, "DEFENSIVE")} paybackBar={paybackBarLine("DEFENSIVE")} rules={[]} scores={{ tightness: 72, riskAppetite: 42 }} />,
     );
     assert.match(html, /What to ask for this week/);
     assert.match(html, /Which project to attach yourself to/);
@@ -178,7 +178,7 @@ describe("the page sections", () => {
     }).filter((rule) => rule.area === "hiring");
     assert.equal(hiringRules.length, 1);
     const html = renderToStaticMarkup(
-      <RoleDecisionsSection role={role} askFor="a" paybackBar="b" rules={hiringRules} />,
+      <RoleDecisionsSection role={role} askFor="a" paybackBar="b" rules={hiringRules} scores={{ tightness: 72, riskAppetite: 42 }} />,
     );
     assert.ok(html.includes(`href="/answers/${lead.slug}"`), "the hiring rule links its answer");
   });
@@ -377,6 +377,7 @@ describe("refreshing the stored filings", () => {
         askFor={askFor}
         paybackBar={paybackBar}
         rules={rules}
+        scores={{ tightness: 72, riskAppetite: 42 }}
         copySummary={summary}
       />,
     );

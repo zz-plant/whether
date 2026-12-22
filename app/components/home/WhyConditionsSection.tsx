@@ -114,7 +114,7 @@ export function WhyConditionsSection({
             </p>
             <p className="mt-1 text-fluid-sm leading-relaxed text-slate-200">
               {warning
-                ? `${warning}${countedRegimeLabel !== readingLabel ? ` Counting those inputs would put the scores in ${countedRegimeLabel}.` : ""}`
+                ? warning
                 : `Counting ${[...new Set(notCounted.map((entry) => entry.label))].join(" and ")} would put ${notCounted
                     .map((entry) => `${entry.metric === "tightness" ? "funding pressure" : "risk appetite"} at ${entry.score}`)
                     .join(" and ")}.`}{" "}

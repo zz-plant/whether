@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { weeklyHeadline } from "../../lib/report/reportEvidence";
-import { decisionAreaCorporateTransmission, decisionAreaLabel } from "../../lib/report/boundedDecisionRules";
+import { dateDirectionLabel, weeklyHeadline } from "../../lib/report/reportEvidence";
+import { decisionAreaCorporateTransmission, decisionAreaLabel, describeRuleChange } from "../../lib/report/boundedDecisionRules";
 import {
   answerPages,
   getDecisionPageContentMeasurement,
@@ -101,12 +101,14 @@ export async function DecisionAnswerPageContent({
     pageKey: `/answers/${page.slug}`,
     provenanceLinks: [reportData.treasury.source, reportData.macroSeries[0]?.sourceUrl].filter((link): link is string => Boolean(link)),
   });
-  /* The week's headline action, from the source the homepage h1 reads, leads the
-     card; the area this page is about follows as an area line. The card opened on
-     the area's rule and then printed a different do-now line, so the answer page had
-     its own headline, and neither was the week's. */
+  /* The question's own answer leads the card, and the week's headline action, from the source
+     the homepage h1 reads, closes its lines (2026-12-22). It led the card until then, so a
+     reader who asked "Should startups raise capital now?" met "Only say yes to things that
+     bring in cash" in the largest type and "Not this week" six lines down. */
   const headline = weeklyHeadline(snapshot.weeklyCall);
   const { leadArea, leadAnswer } = answer;
+  /* A held week, or a read that failed, has no standing to answer from: its card keeps the hold's own call. */
+  const leadsWithAnswer = Boolean(answer.verdict) && !degraded && !snapshot.weeklyCall.policyOverrideActive;
   const leadRoles = leadArea ? ROLES.filter((role) => role.areas.includes(leadArea)) : [];
   /* This week's answer first, then the page's rule for any week (2026-11-25): the card under
      the question, the copied brief and the FAQ markup all lead with it. The object builds it
@@ -115,6 +117,21 @@ export async function DecisionAnswerPageContent({
   const areaDoNowLabel = leadArea
     ? `${decisionAreaLabel(leadArea)} · ${DECISION_CONTRACT_LABELS.action.doNow}`
     : DECISION_CONTRACT_LABELS.action.doNow;
+  /* The one line that can change the lead area today, beside today's score (2026-12-22). The card
+     printed both sides, so an area already on hold led with a pause line already crossed and
+     left the reader to find which of four numbers still mattered. The rules table and the
+     copied brief keep the whole rule. */
+  const verdictRule = mappedRules.find((rule) => rule.area === (answer.verdictArea ?? leadArea));
+  const verdictChange = leadsWithAnswer && verdictRule ? describeRuleChange(verdictRule, assessment.scores) : null;
+  const changeLines = verdictChange
+    ? [{
+        label: verdictChange.side === "resume" ? DECISION_CONTRACT_LABELS.reversal.resumeWhen : DECISION_CONTRACT_LABELS.threshold.pauseIf,
+        value: verdictChange.text,
+      }]
+    : [
+        { label: DECISION_CONTRACT_LABELS.threshold.pauseIf, value: formatDecisionThreshold(payload.triggerThreshold) },
+        { label: DECISION_CONTRACT_LABELS.reversal.resumeWhen, value: formatDecisionReversal(payload.reversalCondition) },
+      ];
   const contextSummary = buildDecisionAnswerContextSummary({
     displayLabel: displayRegime.label,
     canonicalRegime: displayRegime.canonicalRegime,
@@ -237,22 +254,22 @@ export async function DecisionAnswerPageContent({
       <div data-content-measurement-root={pagePath} className="weather-page-stack">
         <Breadcrumbs items={toVisibleBreadcrumbs(buildGroupBreadcrumbs(pagePath, [{ name: page.title, path: pagePath }]))} />
         {/* The answer as the card the brief opens on: the week's stamp, the question,
-            this week's answer to it, the lines it holds between, and the trust strip.
+            this week's answer to it, the line that would change it, and the trust strip.
             This page used to open on a generic header and a "Short answer" box of
             enduring advice, with the week's conditions in small print further down,
             so a reader arriving from search met explanation before the answer. */}
         <DecisionHero
           question={page.title}
-          weeklyCall={headline.action}
-          direction={headline.directionLabel}
-          callDetail={leadAnswer}
+          weeklyCall={leadsWithAnswer && answer.verdict ? answer.verdict : headline.action}
+          direction={dateDirectionLabel(headline.directionLabel, reportData.treasury.record_date, reportDynamics.comparedWith)}
+          callDetail={leadsWithAnswer ? page.shortAnswer : leadAnswer}
           regime={assessment.regime}
           lines={[
             { label: areaDoNowLabel, value: payload.immediateAction },
-            { label: DECISION_CONTRACT_LABELS.threshold.pauseIf, value: formatDecisionThreshold(payload.triggerThreshold) },
-            { label: DECISION_CONTRACT_LABELS.reversal.resumeWhen, value: formatDecisionReversal(payload.reversalCondition) },
+            ...changeLines,
+            ...(leadsWithAnswer ? [{ label: "This week’s guidance", value: headline.action }] : []),
           ]}
-          trust={buildTrustStripProps({
+          trust={{ ...buildTrustStripProps({
             recordDateLabel,
             // `degraded` is assembly failing outright; a read that fell back to the
             // bundled snapshot succeeds, so the fallback flags are what move under an outage.
@@ -261,7 +278,7 @@ export async function DecisionAnswerPageContent({
             confidenceLabel: homeBriefModel.confidenceLabel,
             assessment,
             scoringBasis: reportData.scoringBasis,
-          })}
+          }), baseRate: null }}
         />
         {dataCurrency ? (
           <p className="weather-caveat-band weather-caveat-mark px-3 py-2 text-xs">
@@ -385,17 +402,18 @@ export async function DecisionAnswerPageContent({
               /* Where this week's scores sit against the rule's own lines, in the
                  words and badge the homepage's area rows print. */
               const standing = ruleStanding.find((row) => row.area === rule.area);
+              /* The one line that can change the area, beside today's score; the rule's own
+                 sentence where it states no number. The copied brief keeps both sentences. */
+              const change = describeRuleChange(rule, assessment.scores);
               return {
                 area: rule.area,
                 rule: rule.doNow[0] ?? rule.recommendation,
                 pause: {
-                  line: rule.pauseTrigger,
-                  distance: standing?.pause?.distance,
+                  line: change?.side === "pause" ? change.text : rule.pauseTrigger,
                   state: standing?.pause ? resolveLineState(standing.pause.points, "pause", standing.pause.met) : undefined,
                 },
                 resume: {
-                  line: rule.resumeTrigger,
-                  distance: standing?.resume?.distance,
+                  line: change?.side === "resume" ? change.text : rule.resumeTrigger,
                   state: standing?.resume ? resolveLineState(standing.resume.points, "resume", standing.resume.met) : undefined,
                 },
                 scores: [...rule.pause.conditions, ...rule.resume.conditions].map((condition) => condition.metric),

@@ -526,14 +526,15 @@ async function PageContent({
   /* The two figures' sentences name the area whose lines they draw, the first rule's
      (hiring): "Hiring paused above 76." A held area's restart is said once (2026-11-25,
      distill): the hiring row beside the figures prints it word for word, so with the
-     rows on the page the figures leave it to the row. A page without the rows (a past
+     rows on the page the figures leave it to the row. So is a clear area's pause line
+     (2026-12-22), which its row measures from today's score. A page without the rows (a past
      week, a saved copy) keeps the whole sentence. Without the rule's lines the figures
      keep their own wording. */
   const figureStanding = (metric: "tightness" | "riskAppetite") => {
     const standing = corridorRule && boundedConditions
       ? describeScoreFigureStanding({ area: corridorRule.area, metric, pause: boundedConditions.pause, resume: boundedConditions.resume, scores: { tightness, riskAppetite } })
       : null;
-    return standing?.crossed && areaStripModel ? { ...standing, rest: "" } : standing;
+    return standing && areaStripModel ? { ...standing, rest: "" } : standing;
   };
   /* On a phone the two figures share one sentence naming the lead area and the whole
      restart (2026-11-21): each figure's own full sentence printed the same compound
@@ -623,6 +624,7 @@ async function PageContent({
   const heroTrust = {
     ...trustStripProps,
     baseRate: null,
+    caveatsOnCard: Boolean(heroConfidence),
     basis: {
       ...trustStripProps.basis,
       consequenceOnCard: Boolean(countedReading) || Boolean(heroConfidence),
@@ -843,7 +845,7 @@ async function PageContent({
                 /* Both scores on a phone too, side by side under the areas: the number and
                    where it stands. The ruled line is the margin's, from `md` up. */
                 phoneFigure={
-                  <PhoneScoreFigures figures={scoreLadders} checks={scoreChecks} standing={phoneFigureStanding} />
+                  <PhoneScoreFigures figures={scoreLadders} checks={scoreChecks} standing={phoneFigureStanding} linesAbove={Boolean(areaStripModel)} />
                 }
               />
               {/* Live briefs only. The profile holds the operator’s runway as of

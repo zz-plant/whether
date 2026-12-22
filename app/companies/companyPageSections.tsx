@@ -8,9 +8,8 @@ import { nextReportLine, type CompanyRole } from "../../lib/report/companyRoles"
 import { DECISION_CONTRACT_LABELS } from "../../lib/report/reportCopy";
 import {
   decisionAreaLabel,
+  describeRuleChange,
   formatBoundedDecisionAction,
-  formatBoundedDecisionReverse,
-  formatBoundedDecisionThreshold,
   type BoundedDecisionRule,
 } from "../../lib/report/boundedDecisionRules";
 import type { CompanySituation } from "../../lib/report/companySituation";
@@ -124,6 +123,7 @@ export function RoleDecisionsSection({
   askFor,
   paybackBar,
   rules,
+  scores,
   copySummary,
 }: {
   role: CompanyRole;
@@ -131,6 +131,8 @@ export function RoleDecisionsSection({
   askFor: string;
   paybackBar: string;
   rules: readonly BoundedDecisionRule[];
+  /** This week's scores, which the rule's line is read from. */
+  scores: { tightness: number; riskAppetite: number };
   /** Plain-text brief for pasting into Slack or a 1:1 doc; rendered with a copy action when present. */
   copySummary?: string;
 }) {
@@ -148,12 +150,22 @@ export function RoleDecisionsSection({
       {rules.map((rule) => {
         /* Each general rule beside the answer page that argues it. */
         const answer = findLeadAnswerForArea(rule.area);
+        const change = describeRuleChange(rule, scores);
         return (
           <div key={rule.area} className="space-y-1 border-t border-[color:var(--border-faint)] pt-3 text-sm text-slate-200">
             <h3 className="font-semibold text-slate-100">The general {decisionAreaLabel(rule.area).toLowerCase()} rule this week</h3>
             <p><span className="font-medium text-slate-100">{DECISION_CONTRACT_LABELS.action.doNow}:</span> {formatBoundedDecisionAction(rule)}</p>
-            <p><span className="font-medium text-slate-100">{DECISION_CONTRACT_LABELS.threshold.pauseIf}:</span> {formatBoundedDecisionThreshold(rule)}</p>
-            <p><span className="font-medium text-slate-100">{DECISION_CONTRACT_LABELS.reversal.resumeWhen}:</span> {formatBoundedDecisionReverse(rule)}</p>
+            {/* The one line that can change the area, beside today's score (2026-12-22): the page
+                never printed the scores, so "falls below 44" had nothing to be read against, and
+                an area running said when it would restart. The copied summary keeps both. */}
+            {change ? (
+              <p>
+                <span className="font-medium text-slate-100">
+                  {change.side === "resume" ? DECISION_CONTRACT_LABELS.reversal.resumeWhen : DECISION_CONTRACT_LABELS.threshold.pauseIf}:
+                </span>{" "}
+                {change.text}
+              </p>
+            ) : null}
             {answer && isIndexableAnswerSlug(answer.slug) ? (
               <p>Full answer: <ActionLink href={`/answers/${answer.slug}`} variant="inline">{answer.title}</ActionLink></p>
             ) : null}

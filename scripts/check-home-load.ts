@@ -132,9 +132,13 @@ export const HOME_LOAD_BASELINE: HomeLoadMeasure = {
      arithmetic and a link to the public series: about 33 words, counted twice because the
      card draws the scores once for a phone and once from `md` up. The same pass took the
      five area switches out of the section below, since a brief row opens where it is. */
-  words: 1347,
+  /* 1,347 → 1,326 words, 1,204 → 1,183 before the areas and 18 → 17 pressure mentions
+     (2026-12-22, lines from today's score): each area row prints its line beside the score now,
+     paid for by the figures' captions that said the same lines again, the strip's cells the
+     card's "Before you act" already says, and the chart title's second copy of the reading. */
+  words: 1326,
   numbers: 261,
-  wordsBeforeAreas: 1204,
+  wordsBeforeAreas: 1183,
   folds: 9,
   /* 8 → 11 (2026-11-03): three tap-to-define terms on the card (funding pressure, risk
      appetite, room before a change). A deliberate raise, said here and in its PR.
@@ -159,7 +163,7 @@ export const HOME_LOAD_BASELINE: HomeLoadMeasure = {
   fields: 14,
   /* 24 → 18 and 29 → 23 (2026-11-25, distill): lowered to the measure, with the cut
      that stopped the score figures restating the hiring row's restart. */
-  fundingPressure: 18,
+  fundingPressure: 17,
   riskAppetite: 23,
   jargon: 2,
   hardSentences: 0,

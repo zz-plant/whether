@@ -2,11 +2,11 @@
 
 import { useEffect } from "react";
 import type { RegimeAssessment } from "../../../lib/regimeEngine";
+import { formatScoreValue } from "../../../lib/formatters";
 import { formatDateLabel } from "../../../lib/report/signalFormatting";
-import { TrendGlyph, describeTrend, trendDirectionFromDelta } from "../illustrations/TrendGlyph";
+import { TrendGlyph, trendDirectionFromDelta } from "../illustrations/TrendGlyph";
 import { useBrowserSource } from "../browserSource";
 import {
-  getImpactTone,
   hasAssessmentChanged,
   lastReadSnapshotSource,
   rememberReadSnapshot,
@@ -50,6 +50,10 @@ const getDeltaValueForMetric = ({
   }
 };
 
+/** The metric as the page prints it: a score in whole points, the rate in hundredths of a percent. */
+const formatMetric = (metric: DeltaMetricKey, { scores }: RegimeAssessment) =>
+  metric === "baseRate" ? `${scores.baseRate.toFixed(2)}%` : formatScoreValue(scores[metric]);
+
 /*
  * `impactLinks` and `openPanelHref` were optional, with defaults pointing at
  * `#weekly-action-summary`, `#executive-snapshot`, `#signal-matrix` and
@@ -87,24 +91,23 @@ export const ReturningVisitorDeltaStrip = ({
     return null;
   }
 
-  const impactItems = impactLinks
-    .map((item) => ({
-      ...item,
-      delta: getDeltaValueForMetric({
-        metric: item.metric,
-        current: assessment,
-        previous: previous.assessment,
-      }),
-    }))
-    .map((item) => ({
-      ...item,
-      tone: getImpactTone(item.delta, {
-        increaseIsPositive: METRIC_INCREASE_IS_POSITIVE[item.metric],
-      }),
-    }))
-    // Rank by size of move; the sign is carried by the tag, not by the order.
-    .sort((left, right) => Math.abs(right.delta) - Math.abs(left.delta))
-    .slice(0, 3);
+  /* The scores as printed, so a move the page rounds away is not announced as one. */
+  const movedItems = impactLinks
+    .map((item) => {
+      const [from, to] = [previous.assessment, assessment].map((reading) => formatMetric(item.metric, reading));
+      return {
+        ...item,
+        from,
+        to,
+        delta: getDeltaValueForMetric({ metric: item.metric, current: assessment, previous: previous.assessment }),
+      };
+    })
+    .filter((item) => item.from !== item.to);
+
+  /* The same day's reading, revised, is not news since a review (2026-12-22): the strip said
+     "Previous snapshot Dec 18 · now Dec 18 · Risk appetite Up" above a table that says it fell
+     from 48 to 47 since Nov 30. */
+  if (previous.recordDate === recordDate || movedItems.length === 0) return null;
 
   /*
    * This heading and subtitle used to be one of four pairs, chosen by a
@@ -127,7 +130,7 @@ export const ReturningVisitorDeltaStrip = ({
             What changed since your last review
           </h2>
           <p className="text-xs text-slate-300">
-            Previous snapshot {formatDateLabel(previous.recordDate)} · now {formatDateLabel(recordDate)}
+            From the {formatDateLabel(previous.recordDate)} reading you last opened here to {formatDateLabel(recordDate)}.
           </p>
         </div>
         <a
@@ -138,24 +141,16 @@ export const ReturningVisitorDeltaStrip = ({
         </a>
       </div>
       <ul className="mt-3 flex flex-wrap gap-2" aria-label="Returning visitor impact tags">
-        {impactItems.map((item) => (
+        {movedItems.map((item) => (
           <li key={item.label}>
+            {/* The two numbers, not "Up · Medium impact" (2026-12-22): the bands behind "impact" were
+                printed nowhere, and "up" is good on one score and bad on the other. */}
             <a
               href={item.href}
-              className="weather-pill weather-focus-ring weather-press-scale inline-flex min-h-[44px] items-center gap-1.5 px-3 py-2 text-xs font-semibold text-slate-100"
+              className="weather-pill weather-focus-ring weather-press-scale inline-flex min-h-[44px] items-center gap-1.5 px-3 py-2 text-xs font-semibold tabular-nums text-slate-100"
             >
-              <TrendGlyph direction={trendDirectionFromDelta(item.delta)} className={`h-3.5 w-3.5 shrink-0 ${item.tone.className}`} />
-              <span aria-hidden="true">
-                {item.label} · {item.tone.label}
-              </span>
-              <span className="sr-only">
-                {describeTrend({
-                  label: item.label,
-                  delta: item.delta,
-                  period: "since your last review",
-                })}{" "}
-                {item.tone.impactLabel}.
-              </span>
+              <TrendGlyph direction={trendDirectionFromDelta(item.delta)} className="h-3.5 w-3.5 shrink-0" />
+              {item.label} {item.from} to {item.to}, {(item.delta > 0) === METRIC_INCREASE_IS_POSITIVE[item.metric] ? "better" : "worse"}
             </a>
           </li>
         ))}

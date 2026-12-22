@@ -9,43 +9,6 @@ type LastReadSnapshot = {
 
 const LAST_READ_SNAPSHOT_STORAGE_KEY = "whether.lastReadSnapshot";
 
-/**
- * Impact tone for a signed weekly move.
- *
- * Size sets the impact band; direction sets the colour, which is the text ink
- * only: the tag it colours is a link, so its frame is the control's (§XXVII). Colouring by magnitude
- * alone painted every large move rose, so a 2-point tightness *drop* — good
- * news — arrived looking like an alarm.
- */
-export const getImpactTone = (
-  delta: number,
-  { increaseIsPositive = false }: { increaseIsPositive?: boolean } = {},
-) => {
-  const size = Math.abs(delta);
-  const impactLabel = size >= 1.5 ? "High impact" : size >= 0.75 ? "Medium impact" : "Low impact";
-
-  if (size < 0.05) {
-    return {
-      label: "Unchanged",
-      impactLabel: "Unchanged",
-      directionLabel: "unchanged",
-      className: "text-slate-100",
-    };
-  }
-
-  const rose = delta > 0;
-  const improved = increaseIsPositive ? rose : !rose;
-
-  return {
-    label: `${rose ? "Up" : "Down"} · ${impactLabel}`,
-    impactLabel,
-    directionLabel: rose ? "rose" : "fell",
-    className: improved
-      ? "text-emerald-200"
-      : "text-amber-200",
-  };
-};
-
 export const hasAssessmentChanged = (
   previous: LastReadSnapshot,
   current: RegimeAssessment,

@@ -196,6 +196,43 @@ const withReadingsNow = (sentence: string, join: BoundedRuleClause["join"], cond
   return readings.length === 0 ? sentence : `${sentence} ${formatReadingsNow(readings)}`;
 };
 
+/* Funding pressure first, then risk appetite, wherever a rule's lines are listed (2026-10-27
+   on the tables, 2026-12-22 everywhere): the rules store them in either order, so two areas on
+   the same lines read as two different conditions. */
+const METRIC_ORDER: readonly RuleConditionMetric[] = ["tightness", "riskAppetite"];
+export const inMetricOrder = <T extends { metric: RuleConditionMetric }>(conditions: readonly T[]): T[] =>
+  [...conditions].sort((left, right) => METRIC_ORDER.indexOf(left.metric) - METRIC_ORDER.indexOf(right.metric));
+
+/**
+ * A line beside the score it waits on: "funding pressure below 66 (now 90)" (2026-12-22).
+ *
+ * The two scores run in opposite directions and each area has a pause and a restart line, so a
+ * bare "Funding pressure < 66" left the reader to find today's score elsewhere on the page and
+ * work out whether 66 is near. The pair says both in the length of the old line; "falls from 90
+ * to below 66" said it too, a line longer in every row. A line already past says so.
+ */
+const describeConditionFromNow = (
+  condition: Pick<RuleCondition, "metric" | "operator" | "value" | "label">,
+  score: number,
+): string => {
+  const above = condition.operator.startsWith(">");
+  const inclusive = condition.operator.endsWith("=");
+  const line = `${above ? (inclusive ? "at least" : "above") : inclusive ? "at most" : "below"} ${formatThresholdNumber(condition.value)}`;
+  return `${ruleMetricLabel[condition.metric].toLowerCase()} ${line} (${isRuleConditionMet(condition, score) ? "met, " : ""}now ${formatScoreValue(score)})`;
+};
+
+/** One side of a rule in those words, with the condition that has no number after its lines. */
+export const describeSideFromNow = (
+  { conditions, qualifier }: { conditions: readonly RuleCondition[]; qualifier?: string },
+  scores: Record<RuleConditionMetric, number>,
+  side: "pause" | "resume",
+): string => {
+  const parts = inMetricOrder(conditions).map((condition) => describeConditionFromNow(condition, scores[condition.metric]));
+  if (qualifier) parts.push(qualifier);
+  const text = parts.join(side === "pause" ? " or " : " and ");
+  return `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
+};
+
 /** The sentence every surface prints for a clause, derived from its data. */
 const formatRuleClause = (
   clause: BoundedRuleClause,
@@ -281,6 +318,19 @@ export const anyPauseConditionMet = (
   rule: Pick<BoundedDecisionRule, "pause">,
   scores: Record<RuleConditionMetric, number>,
 ): boolean => rule.pause.conditions.some((condition) => isRuleConditionMet(condition, scores[condition.metric]));
+
+/**
+ * The one side of a rule that can change its area today, whole and beside today's score: the
+ * restart of an area on hold, the pause of any other (2026-12-22). For a page that states one
+ * area's rule; a held area's pause line has already done its work.
+ */
+export const describeRuleChange = (
+  rule: Pick<BoundedDecisionRule, "pause" | "resume">,
+  scores: Record<RuleConditionMetric, number>,
+): { side: "pause" | "resume"; text: string } | null => {
+  const side = anyPauseConditionMet(rule, scores) ? "resume" : "pause";
+  return rule[side].conditions.length > 0 ? { side, text: describeSideFromNow(rule[side], scores, side) } : null;
+};
 
 const areaOrder: DecisionArea[] = [...decisionAreaOrder];
 

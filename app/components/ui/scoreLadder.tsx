@@ -87,6 +87,8 @@ type ScoreLadderProps = {
    * says where the score stands against the lines alone.
    */
   standing?: ScoreFigureStanding | null;
+  /** Print the figure's sentence. Off where the area rows beside it already print each line from this score. */
+  showCaption?: boolean;
   /**
    * Every month-end reading of this score on the record, in bands (`describeScoreDistribution`),
    * drawn faintly behind the figure's ruled line (2026-11-18), with the score's rank as the
@@ -366,6 +368,7 @@ export function ScoreLadder({
   travel = false,
   figure = false,
   standing: knownStanding = null,
+  showCaption = true,
   distribution = null,
   className = "",
 }: ScoreLadderProps) {
@@ -662,16 +665,18 @@ export function ScoreLadder({
               </span>
             ) : null}
           </span>
-          <span className={`${figure === "compact" ? "text-sm" : "text-fluid-sm"} leading-snug text-slate-300`} data-ladder-caption>
+          <span className={showCaption ? `${figure === "compact" ? "text-sm" : "text-fluid-sm"} leading-snug text-slate-300` : "sr-only"} data-ladder-caption>
             <span className="sr-only">
               {formatPoints(value)} of {formatPoints(max)}.{" "}
             </span>
+            {showCaption ? <>
             <span className={`font-semibold ${standing.crossed ? "text-line-crossed-fg" : "text-slate-100"}`}>
               <LineStateIcon state={standing.crossed ? "crossed" : "clear"} className="mr-1.5 inline align-[-0.15em]" />
               {standing.lead}
               {standing.rest ? "." : null}
             </span>
             {standing.rest ? <> {standing.rest}</> : null}
+            </> : null}
           </span>
         </figcaption>
         {figure === "compact" ? null : (

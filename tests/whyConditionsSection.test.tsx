@@ -58,7 +58,8 @@ describe("why conditions", () => {
     assert.match(html, /Why it feels like Freezing/);
     assert.match(html, /would put risk appetite at 44/);
     // 90 tightness with risk appetite at 44 is Freezing, not the Cloudy headline.
-    assert.match(html, /Counting those inputs would put the scores in Freezing/);
+    // Said by the heading alone (2026-12-22); the sentence under it said it again.
+    assert.doesNotMatch(html, /Counting those inputs/);
     assert.match(html, /doesn(?:&#x27;|')t go back far enough to check against past months/);
   });
 

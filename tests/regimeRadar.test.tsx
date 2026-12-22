@@ -24,7 +24,7 @@ describe("RegimeRadar", () => {
     const html = renderToStaticMarkup(<RegimeRadar {...base} />);
 
     assert.match(html, /aria-label="Conditions map: Freezing, funding pressure 75, risk appetite 30"/);
-    assert.match(html, /Funding pressure 75 vs risk appetite 30 \(Freezing\)/);
+    assert.match(html, /<title>Conditions chart \(Freezing\)<\/title>/);
   });
 
   it("passes an unmodelled regime through instead of rendering a blank label", () => {
