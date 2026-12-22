@@ -4,7 +4,7 @@ import { ChevronDown } from "lucide-react";
 import type { CSSProperties } from "react";
 import { decisionAreaLabel, type DecisionArea } from "../../../lib/report/boundedDecisionRules";
 import type { AreaDecision } from "../../../lib/report/home/areaDecision";
-import { HOME_DECISION_PARAM, parseHomeDecision, type AreaStripModel } from "../../../lib/report/home/homeSectionModel";
+import { AREA_ROWS_ID, HOME_DECISION_PARAM, parseHomeDecision, type AreaStripModel } from "../../../lib/report/home/homeSectionModel";
 import type { WeekMove } from "../../../lib/report/home/weekMove";
 import type { RegimeKey } from "../../../lib/regimeEngine";
 import { LineStateIcon } from "../ui/conceptIcons";
@@ -64,8 +64,8 @@ export function AreaStrip({
   useAreaLinks({ areas: model.cells.map((cell) => cell.area) });
   const movedAreas = model.cells.filter((cell) => earlier?.[cell.area]).map((cell) => cell.area);
   return (
-    <div data-area-strip className="weather-hero-sheet">
-      <ol className="divide-y divide-[color:var(--border-faint)]">
+    <div id={AREA_ROWS_ID} data-area-strip className="weather-hero-sheet">
+      <ol className="space-y-3 sm:space-y-4">
         {model.cells.map((cell, index) => {
           const decision = decisions.find((entry) => entry.area === cell.area);
           const open = Boolean(decision) && selected === cell.area;
@@ -82,7 +82,7 @@ export function AreaStrip({
                 event.preventDefault();
                 recordDecision(open ? null : cell.area);
               }}
-              className="group grid min-h-11 grid-cols-[1.5rem_minmax(0,1fr)_auto] items-baseline gap-x-3 gap-y-1.5 px-4 py-3.5 text-fluid-sm leading-snug no-underline transition-colors duration-150 hover:bg-[var(--bg-nested)]/55 active:bg-[var(--bg-nested)]/80 motion-reduce:transition-none sm:px-5 @[44rem]:grid-cols-[1.5rem_7.25rem_8.5rem_minmax(0,1fr)_auto] @[44rem]:gap-x-4"
+              className="group grid min-h-11 grid-cols-[1.5rem_minmax(0,1fr)_auto] items-baseline gap-x-3 gap-y-1.5 rounded-xl py-3 text-fluid-sm leading-snug no-underline transition-colors duration-150 hover:bg-[var(--bg-nested)]/55 active:bg-[var(--bg-nested)]/80 motion-reduce:transition-none sm:-mx-4 sm:px-4 @[44rem]:grid-cols-[1.5rem_7.25rem_8.5rem_minmax(0,1fr)_auto] @[44rem]:gap-x-4"
             >
               <span aria-hidden="true" className="mono col-start-1 row-start-1 text-xs tabular-nums text-[var(--app-text-muted)]">
                 {String(index + 1).padStart(2, "0")}
@@ -104,11 +104,10 @@ export function AreaStrip({
                 ) : null}
                 {cell.line ? (
                   <span
-                    className={`flex flex-wrap items-baseline gap-x-2 text-fluid-sm leading-[1.3] text-[var(--app-text-muted)] ${cell.action ? "border-t border-dotted border-[color:var(--border-faint)] pt-1" : ""}`.trim()}
+                    className={`flex flex-wrap items-baseline gap-x-2 text-fluid-sm leading-[1.3] text-[var(--app-text-muted)] ${cell.action ? "pt-0.5" : ""}`.trim()}
                     data-area-line
                   >
                     <span className="font-semibold text-[var(--app-text-secondary)]">{cell.line.label}</span>
-                    <span aria-hidden="true" className="hidden min-w-4 flex-1 border-b border-dotted border-[color:var(--border-subtle)] @[44rem]:inline-block" />
                     <span className="tabular-nums">{cell.line.text}</span>
                   </span>
                 ) : null}

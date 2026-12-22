@@ -136,9 +136,12 @@ export const HOME_LOAD_BASELINE: HomeLoadMeasure = {
      (2026-12-22, lines from today's score): each area row prints its line beside the score now,
      paid for by the figures' captions that said the same lines again, the strip's cells the
      card's "Before you act" already says, and the chart title's second copy of the reading. */
-  words: 1326,
-  numbers: 261,
-  wordsBeforeAreas: 1183,
+  /* 1,326 → 1,323 words, 261 → 239 numbers and 1,183 → 1,180 before the areas (2026-12-22, the
+     full sky): the two scores moved to the foot of the sky, and a phone's own copy of their
+     figures, printed beside the wide screen's in every page and hidden by width, is gone. */
+  words: 1323,
+  numbers: 239,
+  wordsBeforeAreas: 1180,
   folds: 9,
   /* 8 → 11 (2026-11-03): three tap-to-define terms on the card (funding pressure, risk
      appetite, room before a change). A deliberate raise, said here and in its PR.

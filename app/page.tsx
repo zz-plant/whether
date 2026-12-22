@@ -61,7 +61,7 @@ import { WhatWouldChangeSection } from "./components/home/WhatWouldChangeSection
 import { buildCountedChartHref } from "../lib/report/ruleChartParams";
 import { buildHomeRuleChart } from "./homePageRuleChart";
 import { buildHomeChecks } from "./homePageChecks";
-import { HeroScoreFigures, PhoneScoreFigures } from "./components/home/HeroScoreFigures";
+import { HeroScoreFigures, SkyScores } from "./components/home/HeroScoreFigures";
 import { ShareBriefButton } from "./components/shareBriefButton";
 import { CopyImageCardButton } from "./components/CopyImageCardButton";
 import {
@@ -74,11 +74,13 @@ import {
   describeEarlierConditions,
   buildAreaStrip,
   describeLineStateBand,
+  describeSkyNext,
   describeScoreFigureStanding,
   HOME_SECTIONS,
 } from "../lib/report/home/homeSectionModel";
 import { buildHomePageQuestions } from "./homePageQuestions";
 import { withHomeQuestions } from "../lib/report/home/structuredData";
+import { buildSkyWeather } from "../lib/report/home/skyWeather";
 import { buildWeekMove } from "../lib/report/home/weekMove";
 import { describeHeroConfidence } from "../lib/report/home/heroConfidence";
 import { INPUT_TRAIL_PARAM, buildInputTrails, parseInputTrailSpan } from "../lib/report/home/inputTrail";
@@ -536,20 +538,6 @@ async function PageContent({
       : null;
     return standing && areaStripModel ? { ...standing, rest: "" } : standing;
   };
-  /* On a phone the two figures share one sentence naming the lead area and the whole
-     restart (2026-11-21): each figure's own full sentence printed the same compound
-     condition twice, and the pair pushed the area rows off the first screen. On a clear
-     week the figures' short captions already say so, and the shared sentence would only
-     repeat them; it prints when the lead area is held, where the whole restart matters.
-     The figures' own captions already carry each line's number, so the shared sentence
-     names the area and the restart without repeating the score. */
-  const sharedFigureStanding =
-    [figureStanding("tightness"), figureStanding("riskAppetite")].find((standing) => standing?.crossed)
-    ?? figureStanding("tightness")
-    ?? figureStanding("riskAppetite");
-  const phoneFigureStanding = sharedFigureStanding?.crossed
-    ? { ...sharedFigureStanding, lead: sharedFigureStanding.lead.replace(/ (?:above|below) [\d.]+$/, "") }
-    : null;
   /* The week's move, for the card to replay once on arrival: live, compared readings
      only, and null on a week the conditions held and no area changed standing. The
      earlier strip is the same rules read at the earlier scores. */
@@ -662,18 +650,14 @@ async function PageContent({
     />
   );
 
-  return (
-    <Shell regime={regime} measure="wide">
-      <BriefArtifactScript artifact={briefArtifact} />
-      <ActivationTracker path="/" />
-      {/* `/` was always one of the routes the tracker accepts and never mounted
-          it, so a move from the brief to `/signals`, `/operate` or `/resolve`
-          went unrecorded and read the same as closing the tab. */}
-      <OperatorWorkflowRouteTracker />
-      {/* A caveat, drawn like the archived-week banner below: the amber it
-          used is the crossed-line red, so late data read as a crossed line. */}
+  /* What a reader has to know before the call: late data, no network, a call that has moved
+     since the page loaded, a teammate's link, an archived month. They sit on the sky, under
+     the week they are about and over the call they qualify (2026-12-22); above the sky they
+     would push it out from under the header. Most visits render none of them. */
+  const skyNotices = (
+    <>
       {isDegraded ? (
-        <p className="weather-caveat-band weather-caveat-mark mb-4 px-4 py-2.5 text-fluid-nano">
+        <p className="weather-caveat-band weather-caveat-mark px-4 py-2.5 text-fluid-nano">
           {savedCopy
             ? describeSavedCopyBanner({
                 recordDate: reportData.treasury.record_date,
@@ -688,60 +672,43 @@ async function PageContent({
           </Link>
         </p>
       ) : null}
+      {/* Pairs with the service worker: it serves the last copy this browser saw, and this
+          names the reading that copy contains. */}
+      <OfflineNotice recordDateLabel={reportData.recordDateLabel} />
+      {/* Renders nothing until a poll finds the published call has moved. */}
+      <PublishedCallWatcher
+        rendered={{ week: reportData.treasury.record_date, regime: reportData.assessment.regime }}
+      />
+      {arrivedFromShare ? (
+        <ConditionsLegend
+          compact
+          arrival="share"
+          currentRegime={historicalSelection ? undefined : regime}
+          thresholds={reportData.assessment.thresholds}
+        />
+      ) : null}
+      {historicalSelection ? (
+        <HistoricalBanner
+          year={historicalSelection.year}
+          month={historicalSelection.month}
+          asOfLabel={formatDateUTC(historicalSelection.asOf)}
+          liveHref="/"
+          published={archivedPublishedNotice}
+        />
+      ) : null}
+    </>
+  );
+
+  return (
+    <Shell regime={regime} measure="wide">
+      <BriefArtifactScript artifact={briefArtifact} />
+      <ActivationTracker path="/" />
+      {/* `/` was always one of the routes the tracker accepts and never mounted
+          it, so a move from the brief to `/signals`, `/operate` or `/resolve`
+          went unrecorded and read the same as closing the tab. */}
+      <OperatorWorkflowRouteTracker />
       <div className="mx-auto weather-brief-measure space-y-4 sm:space-y-8">
         <div className="weather-brief-flow">
-          {/* Above the brief, not after it. This is the orientation line for a
-              first-time visitor, and it sat below the hero, all three operating
-              levers, and the compare strip — roughly 2,800px down on mobile,
-              where it cannot orient anyone. Its own bottom-border styling was
-              always that of a top strip. Hiding once dismissed is a global CSS
-              rule keyed on the data attribute (app/layout.tsx), so it stays
-              pre-paint and CLS-free at either position. */}
-          {/* Above everything, because its whole subject is that what follows
-              may no longer be current. Renders nothing until a poll finds the
-              published call has moved, so on the overwhelming majority of
-              visits it is not on the page at all. */}
-          {/* Pairs with the service worker: it serves the last copy this
-              browser saw, and this names the reading that copy contains. A
-              cache without the label is the staleness this repo has already
-              paid for twice. */}
-          <OfflineNotice recordDateLabel={reportData.recordDateLabel} />
-          <PublishedCallWatcher
-            rendered={{ week: reportData.treasury.record_date, regime: reportData.assessment.regime }}
-          />
-          {/* The share greeting alone (2026-11-18). The category line it also carried for a
-              first visit is in the caption under the record band, on every visit, where no
-              dismissal can hide it before it is read and it comes before the week's data. */}
-          {arrivedFromShare ? (
-            <ConditionsLegend
-              compact
-              arrival="share"
-              currentRegime={historicalSelection ? undefined : regime}
-              thresholds={reportData.assessment.thresholds}
-            />
-          ) : null}
-          {/* Browse the week before the call. Horizon and confidence details
-              follow the call beside Copy Brief, so wrapping controls cannot
-              push the reading below the first phone viewport. */}
-          {historicalSelection ? periodControl : null}
-          {/* Under the stepper, not above the page (2026-10-27): inserted above, the
-              band pushed the key a reader had just pressed 142px down on a desktop and
-              150–216px on a phone, so stepping back a second month meant finding it
-              again. Here it lands beside the control that opened it, still above the
-              call, and stepping between archived months moves nothing. */}
-          {historicalSelection ? (
-            <HistoricalBanner
-              year={historicalSelection.year}
-              month={historicalSelection.month}
-              asOfLabel={formatDateUTC(historicalSelection.asOf)}
-              liveHref="/"
-              published={archivedPublishedNotice}
-            />
-          ) : null}
-          {/* No timeline scrubber above the call any more. The meta row's chevrons
-              and calendar picker are the period controls; the regime stripe
-              below the drivers is the memory rail (spec Block G: last months, no
-              full chart). The zoomable scrubber lives on /history. */}
             {/* `aria-label`, not a visually hidden `h2`. The label named the
                 region, but it rendered as a heading *above* the page's `h1` and
                 so was the first thing a screen-reader heading list announced —
@@ -777,7 +744,18 @@ async function PageContent({
                   sentence it qualifies (`notice`), so the first screen opens on the
                   call rather than on a box about it. */}
               <DecisionHero
-                periodControl={historicalSelection ? undefined : periodControl}
+                periodControl={periodControl}
+                notices={skyNotices}
+                weather={isRegimeKey(regime) ? buildSkyWeather({ regime, tightness, riskAppetite, recordDate: reportData.treasury.record_date }) : undefined}
+                skyScores={
+                  <SkyScores
+                    scores={[
+                      { label: ruleMetricLabel.tightness, value: tightness, better: "lower" },
+                      { label: ruleMetricLabel.riskAppetite, value: riskAppetite, better: "higher" },
+                    ]}
+                  />
+                }
+                skyNext={describeSkyNext(areaStripModel) ?? undefined}
                 location={readingLocation}
                 /* 3. Whose rules these are, and the settings behind them, opened from the
                    line that names them (2026-12-08). Live briefs only: the profile holds
@@ -803,7 +781,7 @@ async function PageContent({
                 earlier={earlierConditions}
                 since={conditionsSince}
                 dates={basisDates}
-                /* The two scores from `md` up, each as a figure on its ladder
+                /* The two scores at every width, each as a figure on its ladder
                    (docs/design/rebuild-covenant.md): the number, where it stands
                    against its lines, and the lines named where they sit. The
                    conditions map this column held is in "What would change our
@@ -842,11 +820,6 @@ async function PageContent({
                 nextStep={<ActionLink href={operateHref} variant="primary" className="w-full">{cadenceCall?.planLabel ?? "Build this week’s plan →"}</ActionLink>}
                 feelsLike={countedReading ? { regime: countedReading.regime, href: `#${HOME_SECTIONS.diagnosis.id}` } : undefined}
                 captionDetail={historicalSelection ? `Archived: ${cadenceTitle ?? periodLabel}` : undefined}
-                /* Both scores on a phone too, side by side under the areas: the number and
-                   where it stands. The ruled line is the margin's, from `md` up. */
-                phoneFigure={
-                  <PhoneScoreFigures figures={scoreLadders} checks={scoreChecks} standing={phoneFigureStanding} linesAbove={Boolean(areaStripModel)} />
-                }
               />
               {/* Live briefs only. The profile holds the operator’s runway as of
                   today; combining it with an archived regime would date the
@@ -876,7 +849,7 @@ async function PageContent({
                   first visit it folds with the brief: on a phone it pushed the
                   decision picker under the tab bar, and that question is the
                   one thing a first visit is asked. */}
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-4 border-y border-[var(--border-subtle)] py-3.5">
+              <div className="mt-8 flex flex-wrap items-center justify-between gap-6 sm:mt-10">
                 <div className="weather-brief-actions flex flex-wrap items-center gap-3">
                   <ShareBriefButton text={primaryCall} lines={briefShareLines} slackBlock={briefSlackBlock} url={briefShareUrl} carryArea={{ initial: chosenArea ?? null }} showLabel />
                   <CopyImageCardButton />

@@ -19,8 +19,7 @@ export const normalizePathname = (pathname: string) =>
 
 /*
  * The one route that draws the record band (2026-11-25): History, where the band is the
- * page's lead figure and `RecordPlateCanvas` opens it. Every other route keeps the
- * category line the band's summary carried, without the record behind it: on the brief,
+ * page's lead figure and `RecordPlateCanvas` opens it. On the brief,
  * Plan and Guides it was a second way into History beside the header's tab.
  */
 export const RECORD_BAND_PATH = "/history";

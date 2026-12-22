@@ -113,7 +113,7 @@ describe("regime colour contract", () => {
     for (const [theme, scope] of themes) {
       for (const [regime, sky] of Object.entries(OG_SKY[theme])) {
         const rule = new RegExp(
-          `^${scope}\\[data-regime="${regime}"\\] \\{ --regime-sky-top: ${sky.top}; --regime-sky: ${sky.base}; --regime-sky-ink: ${sky.ink}; --regime-sky-muted: ${sky.muted}; \\}`,
+          `^${scope}\\[data-regime="${regime}"\\] \\{ --regime-sky-top: ${sky.top}; --regime-sky: ${sky.base}; --regime-sky-ink: ${sky.ink}; --regime-sky-muted: ${sky.muted}; --regime-sky-light: #[0-9a-f]{6}; \\}`,
           "m",
         );
         assert.match(tokens, rule, `${regime}'s ${theme} sky on a card is the page's`);

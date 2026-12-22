@@ -78,25 +78,21 @@ type ScoreLadderProps = {
    * voice, one sentence of where it stands, and a ruled line with the pause and restart
    * lines named where they sit. No key and no scrub: this is the brief's statement of
    * the two scores, and the working ladder with its ranges is in "What changed".
-   * "compact" drops the ruled line, for two figures side by side on a phone.
    */
-  figure?: boolean | "compact";
+  figure?: boolean;
   /**
    * The figure's sentence, when the caller knows whose lines these are
    * (`describeScoreFigureStanding`: "Hiring paused above 76."). Without it the figure
    * says where the score stands against the lines alone.
    */
   standing?: ScoreFigureStanding | null;
-  /** Print the figure's sentence. Off where the area rows beside it already print each line from this score. */
-  showCaption?: boolean;
   /**
    * Every month-end reading of this score on the record, in bands (`describeScoreDistribution`),
    * drawn faintly behind the figure's ruled line (2026-11-18), with the score's rank as the
    * drawing's title. Off by default; the brief's two figures beside the guidance turn it on,
    * where the sentence "higher than most months since 2012" sits beside them and states the
    * rank in words for every reader. The precise rank is not repeated as hidden text: it cost
-   * the first screen 24 words of its load budget to say what that sentence says. Not drawn
-   * on the compact figure, which has no ruled line.
+   * the first screen 24 words of its load budget to say what that sentence says.
    */
   distribution?: { bins: readonly number[]; binPoints: number; summary: string } | null;
   className?: string;
@@ -368,7 +364,6 @@ export function ScoreLadder({
   travel = false,
   figure = false,
   standing: knownStanding = null,
-  showCaption = true,
   distribution = null,
   className = "",
 }: ScoreLadderProps) {
@@ -630,56 +625,37 @@ export function ScoreLadder({
         data-ladder-position={describeLadderPosition(value, lines)}
         title={describeLadderPosition(value, lines)}
       >
-        {/* Compact, for two side by side on a phone: the number and its name on one row and
-            the sentence under both, so the sentence has the cell's whole width. Beside a
-            46px numeral it wrapped to four lines in half a phone (2026-11-10). */}
-        <figcaption
-          className={
-            figure === "compact"
-              ? "grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-2 gap-y-1 [&>[data-ladder-caption]]:col-span-2"
-              : "grid grid-cols-[auto_minmax(0,1fr)] items-end gap-x-3"
-          }
-        >
+        <figcaption className="grid grid-cols-[auto_minmax(0,1fr)] items-end gap-x-3">
           <span
             data-ladder-figure
             aria-hidden="true"
-            className={`type-figure text-[2.125rem] sm:text-[3.25rem] text-slate-50 ${figure === "compact" ? "" : "row-span-2"}`.trim()}
+            className="type-figure row-span-2 text-[2.125rem] text-slate-50 sm:text-[3.25rem]"
           >
             {formatPoints(value)}
           </span>
           <span className="text-xs font-medium leading-snug text-slate-300">
             {label}
             {worse ? (
-              /* In the compact pair the direction is for a screen reader: beside a 46px
-                 figure in half a phone's width it wrapped the label to three lines.
-                 Beside the full figure it takes its own line: run on, it split
-                 "(higher is / worse)" or "Funding / pressure" in the rail. */
-              /* Visible in the compact pair too (2026-12-08): the two scores run opposite
-                 ways, and a phone reader who could not see which way each ran read a
-                 high risk appetite as bad. The short form fits half a phone on its own
-                 line under the name. */
+              /* On its own line: run on, it split "(higher is / worse)" or "Funding /
+                 pressure" in the rail. The two scores run opposite ways, so it is said to
+                 every reader (2026-12-08). */
               <span className="block font-normal text-slate-400" data-ladder-direction={worse}>
-                {figure === "compact"
-                  ? worse === "higher" ? "higher is worse" : "higher is better"
-                  : worse === "higher" ? "(higher is worse)" : "(higher is better)"}
+                {worse === "higher" ? "(higher is worse)" : "(higher is better)"}
               </span>
             ) : null}
           </span>
-          <span className={showCaption ? `${figure === "compact" ? "text-sm" : "text-fluid-sm"} leading-snug text-slate-300` : "sr-only"} data-ladder-caption>
+          <span className="text-fluid-sm leading-snug text-slate-300" data-ladder-caption>
             <span className="sr-only">
               {formatPoints(value)} of {formatPoints(max)}.{" "}
             </span>
-            {showCaption ? <>
             <span className={`font-semibold ${standing.crossed ? "text-line-crossed-fg" : "text-slate-100"}`}>
               <LineStateIcon state={standing.crossed ? "crossed" : "clear"} className="mr-1.5 inline align-[-0.15em]" />
               {standing.lead}
               {standing.rest ? "." : null}
             </span>
             {standing.rest ? <> {standing.rest}</> : null}
-            </> : null}
           </span>
         </figcaption>
-        {figure === "compact" ? null : (
           <div className={`relative h-10 ${distribution ? "mt-9" : "mt-7"} ${worse ? "mb-4" : ""}`} aria-hidden="true" data-ladder-rule>
             {distribution ? (
               /* The record behind the line: each band's month-ends as a faint bar standing on
@@ -771,7 +747,6 @@ export function ScoreLadder({
             {resume ? named(resume, !pauseReadsLeft, `restart ${formatPoints(resume.value)}`, "text-slate-300") : null}
             {!pause && !resume && change ? named(change, at(change.value) > 50, `change line ${formatPoints(change.value)}`, "text-slate-300") : null}
           </div>
-        )}
       </figure>
     );
   }

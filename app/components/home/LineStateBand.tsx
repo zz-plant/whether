@@ -20,7 +20,7 @@ export function LineStateBand({ model }: { model: LineStateBandModel }) {
     <p
       data-line-state-band={model.state}
       data-line-state-placement="call"
-      className="weather-line-band-call grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-2 border-l border-line-crossed-border pl-3 text-fluid-sm leading-snug"
+      className="weather-line-band-call grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-2 text-fluid-sm leading-snug"
     >
       <LineStateIcon state={model.state} className="mt-0.5" />
       <span className="font-medium">{model.text}</span>

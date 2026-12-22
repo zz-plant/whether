@@ -44,14 +44,14 @@ colors:
   stormy-sky: "#222a49"
   freezing-sky-top: "#cde6f8"
   freezing-sky: "#9acbec"
-  night-sunny-sky-top: "#523d0e"
-  night-sunny-sky: "#342608"
-  night-cloudy-sky-top: "#273545"
-  night-cloudy-sky: "#19232f"
-  night-stormy-sky-top: "#262f54"
-  night-stormy-sky: "#161c34"
-  night-freezing-sky-top: "#1a3856"
-  night-freezing-sky: "#102438"
+  night-sunny-sky-top: "#12101f"
+  night-sunny-sky: "#6b430f"
+  night-cloudy-sky-top: "#0b1118"
+  night-cloudy-sky: "#26394d"
+  night-stormy-sky-top: "#090a1b"
+  night-stormy-sky: "#262f5c"
+  night-freezing-sky-top: "#07101f"
+  night-freezing-sky: "#17405f"
 typography:
   guidance:
     fontFamily: "Bricolage Grotesque, Bricolage Grotesque Fallback, Source Sans 3, system-ui, sans-serif"
@@ -184,24 +184,25 @@ components:
 **Creative North Star: "The Forecast"** (since 2026-11-12; Covenant, 2026-11-10 to 2026-11-12)
 
 The weekly brief is the week's weather report for a startup: the condition is the sky, and how
-to proceed follows from it. The homepage opens on a sky tinted by the week's condition in a
-contained block, with the guidance written on it and the five areas ruled beneath; the two
-scores sit in the evidence rail beside it, on the page's own paper. A storm week and a
-sunny week look like different pages. Beneath the sky the brief is filed on cool paper in a
-blue-black ink, read top to bottom: the five areas with their action and line, the calibration,
-then the sections that explain them. The record band under History's navigation is every
+to proceed follows from it. The homepage opens on that sky, edge to edge and the height of the
+window, drawn from the week's two scores, and it holds one idea: the condition, the call and the
+two scores (2026-12-22). A storm week and a sunny week look like different pages, and so do two
+Freezing weeks with different scores. Beneath the sky the brief is filed on cool paper in a
+blue-black ink, read top to bottom: what qualifies the call, the five areas with their action and
+line, the calibration, then the sections that explain them. The record band under History's navigation is every
 month-end reading since January 2012, drawn as the same four conditions, folded under a
-one-line summary that carries the category line; every other route prints that line alone.
+one-line summary that carries the category line. No other route prints a strip under the header.
 
 The world borrows a modern weather app's glanceability and an investor update's restraint: the
 condition drives the page, structure stays quiet, every engraved line on the band is drawn from
-data, and nothing decorative is added except the sky's slow clouds. It refuses the dark data
+data, and every mark in the sky is a reading: the sun, the lines, the cloud, the snow. It refuses the dark data
 panel with glowing accents, the credit-agreement document Covenant was, and the editorial
 broadsheet. "Forecast" names the world for contributors; it never appears in reader copy beyond
 the weather words the site already uses.
 
 Light is the identity; dark is the second theme, the same page at night: the paper goes
-blue-black and each sky darkens to its condition after dark. With no stored choice the device
+blue-black and each sky becomes its own night, with a dark zenith, stars, a moon where the sun
+was and the condition's colour along the horizon. With no stored choice the device
 setting picks the theme, and a stored choice wins (`app/layout.tsx`, the theme bootstrap). With
 scripts off, the stylesheet's base draws, which is the dark `:root` block.
 
@@ -213,10 +214,13 @@ The direction contract is `.impeccable/surfaces/app-page-tsx.md`.
   The homepage's sky holds the call; every other page that reads the week opens on the same
   sky at the height of its heading. Everything under an opening is ink on paper.
 - Two voices: Bricolage Grotesque binds, Source Sans 3 explains.
-- Ruled lists and lifted sheets: hairlines and a 2px ink rule over a list; a card or a button
-  carries a layered three-step shadow, and nothing nested repeats it.
+- Space before lines: on the homepage, sections and area rows are set apart by space and one
+  heading size, with no rule, outline or plate (2026-12-22). Hairlines stay for tables, ruled
+  records and fields. A card or a button carries a layered three-step shadow, and nothing nested
+  repeats it.
 - Every drawing puts the easier side up or to the right.
-- A quiet week moves only the sky's clouds, and they hold still under reduced motion.
+- A quiet week moves only the sky, slowly. It has a pause button, and it holds still under reduced
+  motion and for a data saver.
 
 **Open.** The earlier open decisions (per-area history, condition fills on their weak ground)
 live in `docs/design/rebuild-covenant.md` and the surface brief, not here.
@@ -268,27 +272,42 @@ band draws as fields.
 
 ### The sky
 
-The homepage's first screen sets its call on its condition in a contained block
-(`app/styles/forecast.css`, drawn by `DecisionHero` wherever it has a margin). Each sky is a
-vertical gradient from `--regime-sky-top` to `--regime-sky`, with its own two inks,
-`--regime-sky-ink` and `--regime-sky-muted`, that clear 4.5:1 at both ends
-(`tests/forecastVisualWorld.test.tsx`):
+The homepage's first screen is its sky (2026-12-22): edge to edge, up under the header, and the
+height of the window less a strip of the page below (`app/styles/forecast.css`, drawn by
+`DecisionHero` wherever it has a margin). Each sky is a vertical gradient from
+`--regime-sky-top` to `--regime-sky`, with its own two inks, `--regime-sky-ink` and
+`--regime-sky-muted`, that clear 4.5:1 at both ends (`tests/forecastVisualWorld.test.tsx`), and a
+`--regime-sky-light` for its sun, cloud and frost:
 
 | Condition | Light theme sky | Ink on it | Dark theme sky | Ink on it |
 | --- | --- | --- | --- | --- |
-| Sunny | `#fae08c` → `#e8b133` | `#1b1404` | `#523d0e` → `#342608` | `#faedd0` |
-| Cloudy | `#c0ceda` → `#97acc0` | `#0e1620` | `#273545` → `#19232f` | `#e6eef6` |
-| Stormy | `#36426e` → `#222a49` | `#eef2f9` | `#262f54` → `#161c34` | `#edf0fa` |
-| Freezing | `#cde6f8` → `#9acbec` | `#0a1b34` | `#1a3856` → `#102438` | `#e6f2ff` |
+| Sunny | `#fae08c` → `#e8b133` | `#1b1404` | `#12101f` → `#6b430f` | `#faedd0` |
+| Cloudy | `#c0ceda` → `#97acc0` | `#0e1620` | `#0b1118` → `#26394d` | `#e6eef6` |
+| Stormy | `#36426e` → `#222a49` | `#eef2f9` | `#090a1b` → `#262f5c` | `#edf0fa` |
+| Freezing | `#cde6f8` → `#9acbec` | `#0a1b34` | `#07101f` → `#17405f` | `#e6f2ff` |
 
 On the light theme a sky is light where its fill is, so Stormy's is the one dark sky and takes
 the paper as its ink. Text on the sky takes the sky's inks, the condition word and its glyph
-included: the sky already says the condition in colour, and the glyph says it in shape. From
-`md` the two scores sit in the evidence rail beside the call, on paper; on a phone they follow
-the guidance on a panel of paper on the sky, which puts every page ink back, so the ladders'
-red reads there as it does everywhere else. Four soft cloud masses drift inside the block, by
-`transform` only, and hold still under reduced motion. A page with no condition gets the plain
-paper.
+included: the sky already says the condition in colour, and the glyph says it in shape. No paper
+sits on the sky. A page with no condition gets the plain paper.
+
+**The living sky (2026-12-22).** Over the gradient a WebGL drawing (`skyRenderer.ts`, loaded on
+idle by `livingSky.tsx`) reads the scores, and every mark is one of them
+(`lib/report/home/skyWeather.ts`):
+
+| Mark | Reading |
+| --- | --- |
+| The sun's height, or the moon's at night | risk appetite |
+| How close the contour lines run, as isobars do | funding pressure |
+| Cloud cover | what risk appetite is short of 100 |
+| Rays, strata, rain, or snow and frost | the condition, in the amount the scores give |
+
+One line under the scores' ladders says how to read it. The same week draws the same sky every
+time. It never holds up the page: the stylesheet's gradient and motif are the sky until the drawing
+is ready, and stay the sky with scripts off or on a device with no graphics chip. It draws at most
+24 frames a second at a capped size, only while it is on screen, gives up pixels and then motion on
+a device that falls behind, and carries a pause button. It is a still under reduced motion, for a
+data saver, in print and in screenshot mode (`tests/skyWeather.test.tsx`).
 
 **The opening sky (2026-12-22).** Every page that reads the week opens on it, drawn from the same
 tokens and the same motif (`--regime-sky-motif`) by one rule in `forecast.css`: a report route's
@@ -365,13 +384,15 @@ condition word and the score figures at 800, the text in Source Sans 3. They wer
 
 ### Hierarchy
 
-- **Guidance** (Bricolage 700, 26 → 52px, line-height 1.06): the week's guidance, the only `h1`
-  on `/`. On a phone it sets at `clamp(1.625rem, 1.1rem + 2.2vw, 2rem)`; from `md` at
-  `clamp(2.375rem, 3.3vw, 3.25rem)`, line-height 1.02, tracking -0.03em. At most 101 characters
-  (`tests/heroCallAssumptions.test.ts`): four lines on a phone and on a desktop.
-- **Figure** (Bricolage 800, 92px in the margin, 46px on a phone, line-height 0.9, tabular lining
-  digits): the two published scores. `.type-figure`; the size comes from the caller.
-- **Condition word** (Bricolage 800, 27px, 34px from `sm`): Sunny, Cloudy, Stormy or Freezing, in
+- **Guidance** (Bricolage 800, 42 → 104px on the homepage's sky, line-height 0.98, tracking
+  -0.038em): the week's guidance, the only `h1` on `/`, about twice its size before 2026-12-22. It
+  takes the window's height as well as its width, so a laptop still shows the scores under it, and
+  a call over 88 characters steps down to 38 → 88px. At most 101 characters
+  (`tests/heroCallAssumptions.test.ts`). Where the block has no margin (answer pages, published
+  briefs) it keeps 26 → 52px.
+- **Figure** (Bricolage 800, 60 → 112px on the sky, 44px on the ladders under it, line-height 0.9,
+  tabular lining digits): the two published scores. `.type-figure`; the size comes from the caller.
+- **Condition word** (Bricolage 800, 30 → 44px on the homepage's sky, 27 → 34px elsewhere): Sunny, Cloudy, Stormy or Freezing, in
   its own ink. `.type-stamp`; on a report intro and in lists it sets at body size.
 - **Page title** (Bricolage 700, 26 → 34px): a report route's `h1`.
 - **Section** (Bricolage 700, 22 → 26px): a page's `h2` and a panel's title. `.type-section`.
@@ -411,25 +432,23 @@ are for `.type-badge` alone. No italics.
 
 ## Layout
 
-One frame on every route: the global header, the category line beneath it (the record band,
-full-bleed, on History), then the document. The page gutter is `--weather-shell-pad-inline` (16px); the one-page brief's call
-and rail take the wide 84rem measure, and its reading body below keeps 72rem (the one-page
-brief, 2026-11-21).
+One frame on every route: the global header, the record band on History alone, then the document.
+The category line ran under the header on every other route until 2026-12-22. The page gutter is
+`--weather-shell-pad-inline` (16px). The homepage's text keeps the wide 84rem measure over a sky
+that runs edge to edge.
 
-On `/` from `md`, the guidance block is a reading column and a margin of up to 22rem. Its top
-half is the sky, full width: the condition word and the guidance in the column, the week line
-and the brief's number heading the margin beside them, then the two score figures on their ruled
-lines on a panel of paper. Below the sky, on the paper, the five areas fill the column and the
-trust facts the margin, behind one hairline. On a
-phone the column runs: the week and brief number, the condition word with its gloss and the
-delta, the guidance, the two scores side by side as compact figures with the link to why, the
-five areas, then the trust facts. The bottom tab bar and the running head stay.
+On `/` the first screen is one idea at every width: the sky, with the week line and the brief's
+number at the top, the condition word and its gloss, the call, and at the foot the two scores and
+one link, "4 of 5 areas are on hold", down to the areas. News of a change of conditions sits over
+the call; a caveat about which reading this is (an archived month, late data, no network) sits
+over that. The sky ends a strip short of the window, so the page says there is more.
 
-The first screen holds the week's statement whole: at 1440 by 900 and 1280 by 800, and on a
-390 by 844 phone above the tab bar, the guidance, both scores and all five areas, on a first
-visit as well as a returning one (measured 2026-11-10 with the bundled reading). A first phone
-visit has a pixel to spare, so a longer guidance or delta line can push the fifth area under
-the tab bar; `tests/homeFirstScreen.test.tsx` pins the order that makes the room, not the pixels.
+Under it, on the paper, the notes: what qualifies the call ("Before you act", a line that is
+close), then from `md` a column of the five areas and a margin of up to 20rem with each score on
+its ladder, the trust facts and the plan button. On a phone the same parts run in one column, the
+ladders after the areas, one copy at every width. Until 2026-12-22 the first screen held the five
+areas too; they start one short scroll down now, which is the price of the one idea. The bottom
+tab bar and the running head stay.
 
 Spacing has one owner per distance: a page separates sections (`section-gap`, 24px, 32px from
 640px), a section groups its heading and body (`content-gap`, 16px, 24px from 640px), and a
@@ -438,8 +457,10 @@ its children side by side from its own width (`.weather-switch`, `.weather-sideb
 `.weather-grid`), not the viewport's. Past 1800px the root size steps up, so the page scales as
 a whole.
 
-Sections are separated by a hairline rule and vertical rhythm. Enumerable content is ruled rows:
-a 2px ink rule above, a default hairline under each row.
+On the homepage sections are separated by space alone (48px, 72px from 640px), and a folded section
+takes the section heading's voice, so the page reads down one column of headings. On the reading
+pages a hairline still separates sections. A record or a table is ruled rows: a 2px ink rule above,
+a default hairline under each row.
 
 ## Elevation & Depth
 
@@ -457,8 +478,8 @@ dialogs, the toast) lifts on `--elev-1` to `--elev-4`. Every shadow token is a c
 scaled by `--shadow-scale` per viewport, and only the shadow colours flip between themes (the
 light theme's are the ink at about a quarter of the dark alpha).
 
-The sky carries the page's atmosphere instead: a gradient and slow clouds behind the first
-screen. The body below it stays flat and readable.
+The sky carries the page's atmosphere instead: the living sky behind the first screen, whose light
+is a soft falloff round the sun, inside the drawing. No box, button or text is given a glow. The body below it stays flat and readable.
 
 Depth also has an order, one scale named by relationship (`app/styles/tokens.css`):
 
@@ -487,14 +508,15 @@ things, and each is drawn one way on both themes:
 
 | Kind | What it is | Chrome |
 | --- | --- | --- |
-| Opening | the sky a page that reads the week opens on | the condition's sky, 2px sky-ink rules top and bottom, `sm` radius, no shadow |
-| Sheet | the area ledger, a report route's sections, a hub section, an index of links, a company's figures | panel fill, 1px `--border-default`, `sm` radius, no shadow (2026-12-22; `2xl` and lifted before) |
+| Opening | the sky a page that reads the week opens on | the condition's sky, no outline and no rule, no shadow. The homepage's is edge to edge; a page's own is `2xl` radius |
+| Sheet | a report route's sections, a hub section, an index of links, a company's figures | panel fill, 1px `--border-default`, `sm` radius, no shadow (2026-12-22; `2xl` and lifted before) |
 | Tile | an item in a grid or list: `.weather-card`, `.weather-hub-card`, a link tile | panel fill, 1px `--border-subtle`, `xl` radius, no shadow; a link tile's hairline darkens to `--border-strong` on hover and does not move |
 | Inset | a note set apart inside a sheet: `.weather-inset` | `--bg-nested-light` tint, `lg` radius, no edge, no shadow |
 | Section | a reading page's sections under the hero (company, brief, about) | no box: flush with the hero's text, a `--border-faint` hairline between sections |
 
 Rules carry meaning, not decoration. A 3px condition rule tops the one hero or banner per page;
-a 2px ink rule sits over a list (the area ledger, ruled rows); a 2px ink rule tops a caveat.
+a 2px ink rule sits over a ruled list; a 2px ink rule tops a caveat. The homepage's area rows are
+type on the paper, with no rule (2026-12-22).
 Nothing else wears a cap. Before this, 15 hand-rolled sheet classes and about 60 inline boxes
 drew the same idea four ways: company pages stacked six shadowed sheets (one round the title
 alone) while answer pages set the same sections bare, every homepage section wore the ink cap,
@@ -505,8 +527,7 @@ and notes sat in a hairline well inside a sheet.
 Small radii, in two registers assigned by role (`--radius-*`, mirrored in the `@theme inline`
 block; `tests/shapeRegister.test.ts` fails a drift). Sharp asserts: a status stamp or chip
 (`sm`, 2px), a data tile or rule segment (`md`, 3px), a control or an inset (`lg`, 4px). Soft
-holds: a card or tile (`xl`, 8px), a surface, sheet or dialog (`2xl`, 12px). The sky's score
-panel is a sheet and takes `2xl` like the rest (it was `3xl`, 14px, until 2026-12-08). A card is never on the control radius and
+holds: a card or tile (`xl`, 8px), a surface, sheet or dialog (`2xl`, 12px). A card is never on the control radius and
 a stamp never on the card radius. `full` is for round things (dots, markers, switches, the
 ladder's reading ring) and never for a text-bearing element.
 
@@ -542,7 +563,7 @@ corners: they are print, not furniture.
 
 ### Navigation
 
-- **Global masthead:** full-bleed sticky Forecast bar (`48px`) on paper ground. At the top of a page it carries the Bricolage wordmark, the three primary groups (`This week`, `Plan`, `History`) as plain links with a 2px ink active underline (no submenus since 2026-11-25; Guides left the header then and is reached from the footer, the phone's Menu sheet, the palette and search), `About`, and flat ink action controls (`Search ⌘K`, `Present F` on desktop `/`, a single `Share` button opening `ShareRail`, and `Theme` on `md+`). Past the hero, the same single 48px masthead morphs in place into the reading running head (conditions, nearest change, date, current section jumper popover, site address, and a `Nav` reveal toggle on desktop), so top chrome never stacks into two bars.
+- **Global masthead:** full-bleed sticky Forecast bar (`48px`) on paper ground; over the homepage's sky it has no ground of its own and takes the sky's ink until the page scrolls (2026-12-22). At the top of a page it carries the Bricolage wordmark, the three primary groups (`This week`, `Plan`, `History`) as plain links with a 2px ink active underline (no submenus since 2026-11-25; Guides left the header then and is reached from the footer, the phone's Menu sheet, the palette and search), `About`, and flat ink action controls (`Search` as an icon since 2026-12-22, `Present F` on desktop `/`, a single `Share` button opening `ShareRail`, and `Theme` on `md+`). Past the hero, the same single 48px masthead morphs in place into the reading running head (conditions, nearest change, date, current section jumper popover, site address, and a `Nav` reveal toggle on desktop), so top chrome never stacks into two bars.
 - **Phone:** the same 48px masthead carries Brand + `Search` + `Share` on every route (morphing into the reading head with a section-jumper popover on scroll, replacing any second sticky chip strip), paired with a sticky bottom tab bar in Forecast's ink register whose active tab opens a sibling-page popover directly above the thumb bar and whose fourth tab (`Menu`) opens the compact 2-column route sheet, which lists all four groups' pages, Guides included.
 
 ### The record band (signature)
@@ -550,8 +571,7 @@ corners: they are print, not furniture.
 One of the page's two fields of colour, with the homepage's sky, an `aside` labelled "The record" directly
 under the header on History (`app/components/recordBand.tsx`, `lib/report/recordBand.ts`,
 `app/styles/record-band.css`). It was on every route until 2026-11-25; elsewhere it was a second
-way into History beside the header's tab, and those routes now print its category line alone
-(`CategoryLine`, chosen by `RecordBandRouteGate`). Server-rendered SVG from the bundled month-end series; the still
+way into History beside the header's tab (`RecordBandRouteGate`). Server-rendered SVG from the bundled month-end series; the still
 image needs no script.
 
 - **Construction.** One slot per month-end reading. Each stretch of conditions is a field in
@@ -613,18 +633,19 @@ weeks of Oct 12 and Oct 19, 2026."), followed by the reason where one is recorde
 ### The guidance block
 
 `app/components/DecisionHero.tsx`. No box: the document's opening, on the sky where the hero has
-a margin (the homepage) and on the paper where it has none (the answer pages). In order: the week control
-and the brief's number ("No. 2026-W45"), which head the margin from `md`; the condition word in
-its ink with a stroke icon and its gloss; since when and the week's direction, with "Feels like"
-run in as a caveat; the guidance as the `h1`; on a phone, the two compact figures; a facts line
-with both scores and "Why", from `md` only where the phone figures are passed; the five area
-rows; whose rules these are ("Rules for … · change"); then the margin from `md`. It names its
+a margin (the homepage) and on an opening sky of its own height where it has none (the answer pages).
+On the homepage's sky, in order: the week control and the brief's number ("No. 2026-W45"); the
+condition word in the sky's ink with its glyph and gloss; the guidance as the `h1`; the two scores
+(`SkyScores`) and the link to the areas. Under it: since when and the week's direction, with "Feels
+like" run in as a caveat; "Before you act"; the five area rows; whose rules these are ("Rules for …
+· change"); then the margin. An answer page keeps one column: the condition, the direction, the
+guidance and a facts line with both scores and "Why". It names its
 regime with `data-regime`, and the week's move is keyed on it.
 
 ### Area rows
 
-`app/components/home/AreaStrip.tsx`: five numbered rows under a 2px ink rule, each a link at
-least 44px tall with a hairline under it. Number, the area name in Bricolage Grotesque, the standing with its
+`app/components/home/AreaStrip.tsx`: five numbered rows set apart by space (2026-12-22), each a link
+at least 44px tall whose ground tints on hover. Number, the area name in Bricolage Grotesque, the standing with its
 line-state glyph (red and a pause glyph when on hold, ink and a play glyph when clear), and from
 `lg` the action beside it. Numbered in the one order the areas are always given.
 
@@ -636,8 +657,6 @@ line-state glyph (red and a pause glyph when on hold, ink and a play glyph when 
   "(higher is better)", one sentence of standing led by its glyph, and a 2px ink rule with the
   pause range as a red bar, a 3px red pause tick, 2px ink ticks, an 18px ink reading ring, and
   "pause 76" / "restart 66" named in place in 12px. The two names read away from each other.
-  `"compact"` drops the rule, sets the number and its name on one row with the sentence under
-  both, and moves the direction to screen readers, for two figures side by side on a phone.
 - **Working ladder** (default): a 0–100 track with ticks for the change, pause and restart
   lines, a dot for the reading, the month range, and a scrub. Labels never overlap; the track
   is `aria-hidden` and the sentence beside it carries the meaning.
@@ -667,7 +686,8 @@ quarter-strength wash before that.
 
 - **Caveat band:** ink on a `--bg-nested-light` tint under a 2px ink top rule, no side
   hairlines (2026-12-08), 2px radius, an outlined diamond on its first line.
-- **Line band:** the crossed red's tint, a red hairline with a 2px red top rule, red text. The
+- **Line band:** the crossed red's tint, a red hairline with a 2px red top rule, red text. On the
+  homepage the same sentence is a note under the sky: its glyph and red text, no band. The
   week's exception, above the guidance.
 
 Both are leaves, never containers.
@@ -698,8 +718,7 @@ quicker with ease-in (`100–120ms`, `--ease-in: cubic-bezier(0.4, 0, 1, 1)`), u
 title morphing in place. The sky cross-fades to another condition in 300ms (its colours are
 registered with `@property`, so they interpolate): a week picked in the stepper, or a month read
 off the record band. Nothing animates on scroll, and nothing loops except a GPU-composited loading
-shimmer (`transform` only) and the sky's clouds (34–46s drifts, `transform` only), both still under
-reduced motion. The bee plays once on arrival and settles inside four seconds (wings, a bob, its weather;
+shimmer (`transform` only) and the homepage's living sky, both still under reduced motion. The bee plays once on arrival and settles inside four seconds (wings, a bob, its weather;
 `app/styles/mascot.css`), still under reduced motion, print and screenshot mode.
 
 **The week's move** is the one authored exception: on a week the conditions changed or an area
@@ -722,8 +741,9 @@ and opacity only, under two seconds, still under reduced motion, print and scree
 - **Do** set the guidance, condition word, area names, score figures, headings and wordmark in
   Bricolage Grotesque, and everything that explains in Source Sans 3.
 - **Do** lift a sheet with `--elev-card` and a button with `--elev-control`, keep tiles flat,
-  set a note inside a sheet as `.weather-inset`, and separate lists with a 2px ink rule over
-  hairline rows.
+  set a note inside a sheet as `.weather-inset`, and rule a table or a record with a 2px ink rule
+  over hairline rows. On the homepage, separate with space.
+- **Do** make every mark in the sky a reading, and say what it reads.
 - **Do** read a sky from its tokens (`--regime-sky-*`) and give anything on it the sky's ink.
 - **Do** give every condition a pattern as well as a fill wherever it fills an area, so the
   drawing survives greyscale and colour-vision deficiency.
@@ -737,7 +757,8 @@ and opacity only, under two seconds, still under reduced motion, print and scree
 - **Don't** put a card inside a card, or a shadow on anything nested in a lifted sheet.
 - **Don't** hand-roll a bordered well (`rounded-lg border … bg-nested`) inside a sheet, or cap a
   sheet with a rule that does not mean a list, a condition or a caveat.
-- **Don't** draw a zero-offset shadow or a glow.
+- **Don't** draw a zero-offset shadow or a glow on a box, a control or text. The light round the
+  sky's sun is part of the drawing.
 - **Don't** use a condition's colour for a control or a section label, or wash a page in it
   below its opening sky.
 - **Don't** add a hue that is neither a condition nor a crossed line; a caveat is ink with a

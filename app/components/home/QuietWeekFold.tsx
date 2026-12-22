@@ -104,7 +104,7 @@ export function QuietWeekFold({
     ? `The full reading: what changed, why conditions are ${regimeLabel} and what would change them`
     : `Why ${regimeLabel}?`;
   return (
-    <section data-quiet-week={quiet ? "" : undefined} data-evidence-fold aria-label="The full reading" className="space-y-3 border-t border-[color:var(--border-subtle)] pt-4">
+    <section data-quiet-week={quiet ? "" : undefined} data-evidence-fold aria-label="The full reading" className="space-y-3">
       {quiet ? (
         <p className="text-fluid-sm text-slate-300">
           Nothing is close to changing this week.{" "}
@@ -117,7 +117,7 @@ export function QuietWeekFold({
       <Fold
         className="group"
         data-quiet-week-fold
-        summaryClassName="flex min-h-11 cursor-pointer list-none items-center gap-3 text-sm font-semibold text-sky-200 hover:text-slate-100"
+        summaryClassName="weather-home-fold"
         summary={
           preview ? (
             <span className="flex min-w-0 items-center gap-3">

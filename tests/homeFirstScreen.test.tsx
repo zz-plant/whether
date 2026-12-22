@@ -117,8 +117,8 @@ describe("the band is drawn in the line state's ink", () => {
   });
 
   /* 2026-11-18: a close line is a note about what would pause an area, and the red box,
-     rule and words read it as an error. Inside the call (2026-11-21) the note keeps the
-     sky's ink and a neutral rule; a crossed line keeps the red. */
+     rule and words read it as an error. The note keeps the page's ink; a crossed line keeps
+     the red. Neither has a rule beside it (2026-12-22): the glyph and the ink say which. */
   it("draws a close line as a note, not an error, and keeps its dashed ring", () => {
     const html = renderToStaticMarkup(
       <LineStateBand model={{ state: "near", area: "product-tempo", text: "Roadmap: pause long-payback bets if risk appetite falls below 44. It is 48 now." }} />,
@@ -127,11 +127,9 @@ describe("the band is drawn in the line state's ink", () => {
     assert.match(html, /<svg[^>]*lucide-circle-dashed[^>]*text-line-crossed-fg/);
     const css = readFileSync("app/styles/forecast.css", "utf8");
     const near = /\.weather-line-band-call\[data-line-state-band="near"\]\s*\{([^}]*)\}/.exec(css)?.[1] ?? "";
-    assert.match(near, /border-left-color:\s*color-mix\(in srgb, var\(--app-text\)/);
     assert.match(near, /(?:^|\s)color:\s*var\(--app-text\)/);
     assert.doesNotMatch(near, /line-crossed/, "no front red on the note's words");
     const crossed = /\.weather-line-band-call\s*\{([^}]*)\}/.exec(css)?.[1] ?? "";
-    assert.match(crossed, /border-left-color:\s*var\(--line-crossed\)/, "a crossed line keeps the red");
     assert.match(crossed, /color:\s*var\(--line-crossed-ink\)/);
   });
 
@@ -218,7 +216,7 @@ describe("the first screen keeps the week's statement on one screen", () => {
     feelsLike: { regime: "SCARCITY" as const, href: "#why-conditions" },
   };
   const withMargin = renderToStaticMarkup(
-    <DecisionHero {...props} aside={<div data-testid="scores" />} phoneFigure={<div data-testid="phone-scores" />} />,
+    <DecisionHero {...props} aside={<div data-testid="scores" />} skyScores={<dl data-testid="sky-scores" />} />,
   );
   const withoutMargin = renderToStaticMarkup(<DecisionHero {...props} />);
 
@@ -227,7 +225,7 @@ describe("the first screen keeps the week's statement on one screen", () => {
     assert.match(withMargin, /data-brief-number[^>]*>[\s\S]*?No\. 2026-W45/);
     assert.ok(withMargin.indexOf("weather-hero-period") < withMargin.indexOf('id="weekly-call-title"'), "the week line comes first in the document");
     assert.ok(withMargin.indexOf("weather-hero-period") < withMargin.indexOf("<aside"), "the week line is in the reading column, not the rail");
-    assert.match(withMargin, /<aside class="weather-hero-aside [^"]*"><div class="max-md:hidden"><div data-testid="scores"/);
+    assert.match(withMargin, /<aside class="weather-hero-aside [^"]*"><div><div data-testid="scores"/);
   });
 
   it("keeps the week line on the same row in the sky without a margin", () => {
@@ -235,10 +233,10 @@ describe("the first screen keeps the week's statement on one screen", () => {
     assert.doesNotMatch(withoutMargin, /weather-hero-aside/);
   });
 
-  it("puts the phone's two scores straight after the guidance, and leaves the numbers to the rail", () => {
+  it("puts the two scores straight after the guidance, and their lines in the notes", () => {
     const h1 = withMargin.indexOf('id="weekly-call-title"');
-    const phone = withMargin.indexOf("data-hero-phone-figure");
-    assert.ok(h1 < phone, "guidance, then the phone's scores");
+    const scores = withMargin.indexOf('data-testid="sky-scores"');
+    assert.ok(h1 < scores && scores < withMargin.indexOf("<aside"), "guidance, then the two scores, then their ladders");
     assert.doesNotMatch(withMargin, /data-regime-meaning/, "the rail carries the scores and the why link on the homepage");
     assert.match(withoutMargin, /data-regime-meaning/, "a card without a margin still states what the numbers are");
   });
@@ -293,13 +291,11 @@ describe("the figures say whose lines they draw, and that a restart needs both",
     assert.deepEqual(standing("riskAppetite"), { crossed: false, lead: "Hiring clear", rest: "Pauses below 44." });
   });
 
-  it("is what the rail's figures print, and what the phone's shared sentence names", () => {
+  it("is what the figures print, at every width", () => {
     const routeSource = readFileSync("app/page.tsx", "utf8");
-    assert.equal((routeSource.match(/standing: figureStanding\(ladder\.metric\)/g) ?? []).length, 1, "the rail's two figures take it");
+    assert.equal((routeSource.match(/standing: figureStanding\(ladder\.metric\)/g) ?? []).length, 1, "both figures take it");
     /* The hiring row beside the figures prints the restart, so the figures leave it to the row (2026-11-25). */
     assert.match(routeSource, /standing && areaStripModel \? \{ \.\.\.standing, rest: "" \}/, "an area's line is said once, by its row");
-    assert.match(readFileSync("app/components/home/HeroScoreFigures.tsx", "utf8"), /data-hero-standing/, "the phone states it once for both figures");
-    assert.match(routeSource, /sharedFigureStanding\.lead\.replace/, "without repeating the figure's own number");
   });
 });
 

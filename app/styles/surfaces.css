@@ -144,7 +144,7 @@
 /* The two scores in the block's margin, at the size the brief gives a figure
    (docs/design/rebuild-covenant.md): the number first, its ladder under it. */
 .weather-hero-aside [data-ladder-figure] {
-  font-size: 5.75rem;
+  font-size: 2.75rem;
 }
 
 /* The week control above the guidance is a line of text with its two steps, not a
@@ -233,12 +233,12 @@
 :is(
     .weather-panel, .weather-surface, .weather-card,
     .weather-panel-static, .weather-step-panel,
-    .weather-hero-card, .weather-hero-sky, .weather-hero-sky-panel, .weather-report-banner, .weather-report-sections, .weather-hub-section, .weather-hub-card, .weather-hub-link-card,
+    .weather-hero-card, .weather-hero-sky, .weather-report-banner, .weather-report-sections, .weather-hub-section, .weather-hub-card, .weather-hub-link-card,
     .weather-surface-secondary, .weather-home-section)
   :is(
     .weather-panel, .weather-surface, .weather-card,
     .weather-panel-static, .weather-step-panel,
-    .weather-hero-card, .weather-hero-sky, .weather-hero-sky-panel, .weather-report-banner, .weather-report-sections, .weather-hub-section, .weather-hub-card, .weather-hub-link-card,
+    .weather-hero-card, .weather-hero-sky, .weather-report-banner, .weather-report-sections, .weather-hub-section, .weather-hub-card, .weather-hub-link-card,
     .weather-surface-secondary, .weather-home-section) {
   box-shadow: none;
   backdrop-filter: none;
@@ -252,17 +252,17 @@
 :is(
     .weather-panel, .weather-surface, .weather-card,
     .weather-panel-static, .weather-step-panel,
-    .weather-hero-card, .weather-hero-sky, .weather-hero-sky-panel, .weather-report-banner, .weather-report-sections, .weather-hub-section, .weather-hub-card, .weather-hub-link-card,
+    .weather-hero-card, .weather-hero-sky, .weather-report-banner, .weather-report-sections, .weather-hub-section, .weather-hub-card, .weather-hub-link-card,
     .weather-surface-secondary, .weather-home-section)
   :is(
     .weather-panel, .weather-surface, .weather-card,
     .weather-panel-static, .weather-step-panel,
-    .weather-hero-card, .weather-hero-sky, .weather-hero-sky-panel, .weather-report-banner, .weather-report-sections, .weather-hub-section, .weather-hub-card, .weather-hub-link-card,
+    .weather-hero-card, .weather-hero-sky, .weather-report-banner, .weather-report-sections, .weather-hub-section, .weather-hub-card, .weather-hub-link-card,
     .weather-surface-secondary, .weather-home-section)
   :is(
     .weather-panel, .weather-surface, .weather-card,
     .weather-panel-static, .weather-step-panel,
-    .weather-hero-card, .weather-hero-sky, .weather-hero-sky-panel, .weather-report-banner, .weather-report-sections, .weather-hub-section, .weather-hub-card, .weather-hub-link-card,
+    .weather-hero-card, .weather-hero-sky, .weather-report-banner, .weather-report-sections, .weather-hub-section, .weather-hub-card, .weather-hub-link-card,
     .weather-surface-secondary, .weather-home-section):not([class*="weather-surface-"], [class*="border-"], [class*="bg-"], [data-emphasis]) {
   border-color: transparent;
   background: none;

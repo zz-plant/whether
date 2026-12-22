@@ -54,12 +54,12 @@ describe("the nearest change, by what it changes to", () => {
 });
 
 describe("a brief frame worth opening", () => {
-  it("draws the nearer score on the phone card, above the strip that states its margin", () => {
+  it("draws the scores above the strip that states the margin", () => {
     const html = renderToStaticMarkup(
       <DecisionHero
         weeklyCall="Hold."
         regime="DEFENSIVE"
-        phoneFigure={<p>the ladder</p>}
+        aside={<p>the ladder</p>}
         trust={{
           recordDateLabel: "Oct 23, 2026",
           sourcesLive: true,
@@ -71,8 +71,8 @@ describe("a brief frame worth opening", () => {
         }}
       />,
     );
-    assert.match(html, /<div class="md:hidden" data-hero-phone-figure="true"><p>the ladder<\/p><\/div>/);
-    assert.ok(html.indexOf("data-hero-phone-figure") < html.indexOf("Freezing if risk appetite falls 2 pts"), "the drawing, then the sentence");
+    assert.ok(html.includes("<p>the ladder</p>"));
+    assert.ok(html.indexOf("<p>the ladder</p>") < html.indexOf("Freezing if risk appetite falls 2 pts"), "the drawing, then the sentence");
   });
 
   it("leads a section with its answer, before its evidence", () => {

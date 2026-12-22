@@ -98,8 +98,8 @@ describe("conditions legend", () => {
   });
 });
 
-/* 2026-11-18: the category line is in the caption under the record band, on every visit
-   and route (recordBand.tsx), where no dismissal hides it before it is read. The homepage
+/* The category line is the record band's caption on History (recordBand.tsx), and since
+   2026-12-22 no other route prints it under the header. The homepage
    mounts the legend for a shared arrival's greeting alone, with no definitions. */
 it("keeps the homepage's legend to the share greeting, and leaves the category line to the band", () => {
   const html = renderToStaticMarkup(<ConditionsLegend compact arrival="share" thresholds={THRESHOLDS} currentRegime="DEFENSIVE" />);

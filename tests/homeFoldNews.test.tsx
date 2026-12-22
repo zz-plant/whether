@@ -91,7 +91,7 @@ describe("the map in the card", () => {
      the left column, a column away from the dots it describes. The margin holds the
      scores since 2026-11-10, and the trust facts under them at every width; only the
      scores are hidden below md, where the phone figures carry them. */
-  it("draws the aside from md up only, and leaves cards without one unchanged", () => {
+  it("draws the aside at every width, and leaves cards without one unchanged", () => {
     const withMap = renderToStaticMarkup(
       <DecisionHero
         weeklyCall="Freeze new commitments and protect runway."
@@ -99,7 +99,7 @@ describe("the map in the card", () => {
         aside={<figure data-testid="map" />}
       />,
     );
-    assert.match(withMap, /<aside class="weather-hero-aside [^"]*"><div class="max-md:hidden"><figure data-testid="map"/);
+    assert.match(withMap, /<aside class="weather-hero-aside [^"]*"><div><figure data-testid="map"/);
     assert.doesNotMatch(withMap, /data-aside-note/);
 
     const plain = renderToStaticMarkup(<DecisionHero weeklyCall="Hold." regime="SCARCITY" />);

@@ -39,17 +39,11 @@ export function GlobalHeaderActionsClient({ showPresentMode = false }: GlobalHea
       <button
         type="button"
         onClick={() => document.dispatchEvent(new CustomEvent("whether-open-command-palette"))}
-        className={`${ICON_ACTION} xl:w-44 xl:justify-between xl:border xl:border-[color:var(--border-subtle)] xl:bg-[var(--bg-nested)] xl:px-2.5 xl:text-fluid-sm xl:hover:border-[color:var(--border-strong)]`}
+        className={ICON_ACTION}
         aria-label="Search"
         title="Search or jump to… ⌘K"
       >
-        <span className="inline-flex items-center gap-2">
-          <Search aria-hidden="true" size={16} strokeWidth={1.8} />
-          <span className="hidden xl:inline text-[var(--app-text-muted)]">Search…</span>
-        </span>
-        <span className="hidden xl:inline">
-          <kbd aria-hidden="true" className="weather-kbd">⌘K</kbd>
-        </span>
+        <Search aria-hidden="true" size={16} strokeWidth={1.8} />
       </button>
       {showPresentMode ? (
         <span className="hidden md:inline-flex">
