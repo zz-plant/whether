@@ -3,6 +3,7 @@ import { describe, it } from "bun:test";
 import { readFile } from "node:fs/promises";
 import {
   buildSharedRunwayPlanQuery,
+  followOpenedPlan,
   planFragment,
   readPlanFragment,
   readSharedRunwayPlan,
@@ -219,9 +220,26 @@ describe("shared runway plan link", () => {
     assert.deepEqual(splitPlanFromQuery("runway=14"), { plan: "runway=14", rest: "" });
   });
 
+  it("keeps an opened plan through a section link, and lets it go when it is cleared", () => {
+    const plan = "cash=2100000&burn=180000";
+    const fromHash = followOpenedPlan(followOpenedPlan(null, { hash: "", query: "" }), { hash: `plan&${plan}`, query: "" });
+    assert.equal(fromHash.plan, plan);
+    const atSection = followOpenedPlan(fromHash, { hash: "saas-multiples", query: "" });
+    assert.equal(atSection.plan, plan, "the sender's figures, not the reader's own");
+    assert.equal(followOpenedPlan(atSection, { hash: "plan&cash=5", query: "" }).plan, "cash=5", "another link replaces it");
+
+    // An older link: read from the query, moved to the fragment, then cleared with the query still reported.
+    const fromQuery = followOpenedPlan(null, { hash: "", query: plan });
+    assert.equal(fromQuery.plan, plan);
+    const moved = followOpenedPlan(fromQuery, { hash: `plan&${plan}`, query: plan });
+    assert.equal(moved.plan, plan);
+    assert.equal(followOpenedPlan(moved, { hash: "", query: plan }).plan, "", "cleared");
+    assert.equal(followOpenedPlan(fromQuery, { hash: "", query: "" }).plan, plan, "the query going first loses nothing");
+  });
+
   it("asks the server for nothing when a figure is typed", async () => {
     const panel = await readFile("app/operate/components/runwayPlannerPanel.tsx", "utf8");
     assert.doesNotMatch(panel, /useRouter|router\.|fetch\(/, "a navigation would send the figures");
-    assert.match(panel, /if \(linkedPlan\) showPlanInFragment\(/, "typing touches the address only where a plan link is already open");
+    assert.match(panel, /if \(!linkedPlan\) return;[\s\S]{0,200}showPlanInFragment\(plan\)/, "typing touches the address only where a plan link is already open");
   });
 });

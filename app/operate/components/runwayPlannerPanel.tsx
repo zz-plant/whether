@@ -13,11 +13,12 @@ import { applyCompanyFiling, isPlannerSector, resolveProfileRunway, setOperatorP
 import { useSearchParams } from "next/navigation";
 import {
   buildSharedRunwayPlanQuery,
+  followOpenedPlan,
   planFragment,
-  readPlanFragment,
   readSharedRunwayPlan,
   resolveSharedRunwayProfile,
   splitPlanFromQuery,
+  type OpenedPlan,
 } from "./runwayPlanLink";
 import { buildBudgetMemoMarkdown } from "./budgetMemo";
 import {
@@ -136,23 +137,31 @@ export function RunwayPlannerPanel({
    * speaks and the stored profile fills the rest, so following someone's plan
    * shows their figures without overwriting yours.
    */
-  const linkedPlan = useMemo(() => readPlanFragment(hash), [hash]);
-  const shared = useMemo(() => readSharedRunwayPlan(linkedPlan ?? searchParams), [linkedPlan, searchParams]);
+  const query = searchParams?.toString() ?? "";
+
+  /* The opened link's plan is held here, not re-read from the address each render: see `followOpenedPlan`. */
+  const [opened, setOpened] = useState<OpenedPlan>(() => followOpenedPlan(null, { hash: "", query }));
+  if (opened.hash !== hash || opened.query !== query) setOpened(followOpenedPlan(opened, { hash, query }));
+  const linkedPlan = opened.plan;
+  const shared = useMemo(() => readSharedRunwayPlan(new URLSearchParams(linkedPlan)), [linkedPlan]);
   const profile = useMemo(() => resolveSharedRunwayProfile(storedProfile, shared.profile), [storedProfile, shared.profile]);
   const stage = shared.stage ?? storedStage;
 
   /* A link from before 2026-12-22 has its plan in the query. It is moved behind the `#` once
      read, or the tabs, a refresh and the reader's next edit would each send it again. */
   useEffect(() => {
-    const { plan, rest } = splitPlanFromQuery(searchParams?.toString() ?? "");
+    const { plan, rest } = splitPlanFromQuery(query);
     if (plan) showPlanInFragment(plan, rest ? `?${rest}` : "");
-  }, [searchParams]);
+  }, [query]);
 
   /* An edit is saved in this browser and goes nowhere else. The one address it touches is a link
      already open here, which wins over the saved figures and so has to say what was typed. */
   const keepLinkCurrent = useCallback(
     (nextProfile: typeof profile, nextStage: typeof stage) => {
-      if (linkedPlan) showPlanInFragment(buildSharedRunwayPlanQuery(nextProfile, nextStage));
+      if (!linkedPlan) return;
+      const plan = buildSharedRunwayPlanQuery(nextProfile, nextStage);
+      setOpened((previous) => ({ ...previous, plan }));
+      showPlanInFragment(plan);
     },
     [linkedPlan],
   );

@@ -247,3 +247,24 @@ export const splitPlanFromQuery = (query: string): { plan: string; rest: string 
   }
   return { plan: plan.toString(), rest: rest.toString() };
 };
+
+/** The plan a link opened, beside the address it was last read against. An empty plan is no link's. */
+export type OpenedPlan = { hash: string; query: string; plan: string };
+
+/**
+ * The opened plan after the address moves.
+ *
+ * The fragment is also where a section link goes, so reading the plan straight from it lost the
+ * sender's figures on `#saas-multiples` and put the reader's own in their place. And the query an
+ * older link came in can outlast the address, so reading that left the plan on screen after Clear
+ * (both 2026-12-22, found on the live page). So a plan in the address is taken up, a section link
+ * keeps the one open, and a fragment that goes away takes its plan with it.
+ */
+export const followOpenedPlan = (opened: OpenedPlan | null, address: { hash: string; query: string }): OpenedPlan => {
+  const keep = opened?.plan ?? "";
+  if (opened && address.hash !== opened.hash) {
+    const plan = readPlanFragment(address.hash)?.toString();
+    return { ...address, plan: plan ?? (address.hash ? keep : "") };
+  }
+  return { ...address, plan: splitPlanFromQuery(address.query).plan || keep };
+};
