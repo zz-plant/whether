@@ -1,9 +1,9 @@
 "use client";
 
-import { useSyncExternalStore, type MouseEvent, type ReactNode } from "react";
+import { useEffect, useRef, useSyncExternalStore, type MouseEvent, type ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
 import { decisionAreaLabel, isDecisionArea, type DecisionArea } from "../../../lib/report/boundedDecisionRules";
-import { HOME_DECISION_PARAM } from "../../../lib/report/home/homeSectionModel";
+import { HOME_DECISION_PARAM, buildHomeDecisionCookie, parseHomeDecision } from "../../../lib/report/home/homeSectionModel";
 import { AreaIcon } from "../ui/conceptIcons";
 import { TabRow } from "../ui/tabRow";
 
@@ -49,7 +49,7 @@ const hearDecisions = () => {
 };
 
 /** The picker names an area: the chart and anything else listening follows. */
-export const announceDecision = (area: DecisionArea) =>
+const announceDecision = (area: DecisionArea) =>
   document.dispatchEvent(new CustomEvent(DECISION_EVENT, { detail: { area, source: PICKER_SOURCE } }));
 
 const subscribe = (listener: () => void) => {
@@ -70,14 +70,21 @@ const subscribe = (listener: () => void) => {
  */
 export const useHomeView = (key: string, initial: string | null): string | null => {
   const inUrl = useSearchParams()?.get(key) ?? null;
+  /* The address bar is read inside the snapshot, which runs on every render (2026-12-22).
+     Read in the hook's body, the compiler kept the first choice's URL for the life of the
+     page, so the first area picked opened and every one after it changed the address and
+     left the page on the first. */
   const here = useSyncExternalStore(
     subscribe,
-    () => chosen.get(key),
+    () => {
+      const choice = chosen.get(key);
+      if (choice === undefined) return undefined;
+      const now = new URLSearchParams(window.location.search).get(key);
+      return now === choice ? choice : now ?? initial;
+    },
     () => undefined,
   );
-  if (here === undefined) return inUrl ?? initial;
-  const now = new URLSearchParams(window.location.search).get(key);
-  return now === here ? here : now ?? initial;
+  return here === undefined ? inUrl ?? initial : here;
 };
 
 /**
@@ -94,8 +101,68 @@ export const showHomeView = (key: string, value: string | null) => {
   emit();
 };
 
-/* A click that asks for a new tab or window, or a download, is the browser's to follow. */
-const isPlainClick = (event: MouseEvent<HTMLAnchorElement>) =>
+/**
+ * Open an area, or close the one open (null). The choice rides in the URL
+ * (`/?decision=hiring`), so a link copied after picking opens on the same answer,
+ * server-rendered. Replace, not push: picking another decision is not a step Back should
+ * retrace. Closing the area takes it out of the URL and forgets it.
+ *
+ * Since 2026-11-18 the area runs through the page below the card: "What changed" marks the
+ * rows that move it, the one-month bars mark its move, and Copy brief's link opens on it.
+ * They follow the choice in place (`showHomeView`). The conditions chart hears a picked
+ * area through `whether:decision`, and the rows hear the chart's the same way. Closing an
+ * area sends nothing: the chart always shades one, and keeps the one it has.
+ */
+export const recordDecision = (area: DecisionArea | null) => {
+  /* For the next visit, so a reader with one decision in flight opens on it. */
+  document.cookie = buildHomeDecisionCookie(area);
+  showHomeView(HOME_DECISION_PARAM, area);
+  if (area) announceDecision(area);
+};
+
+/**
+ * A link to an area (`#area-hiring`, from "What changed" or a pasted URL) opens that area
+ * where it is listed (2026-12-08), as does arriving on the hash. Mounted by the one list
+ * that opens areas on the page: the brief's rows on a live week, the grouped rules on a
+ * saved copy or an archived month (`listening`). Any other hash is left alone.
+ */
+export const useAreaLinks = ({ areas, listening = true, onOpen }: {
+  areas: readonly DecisionArea[];
+  listening?: boolean;
+  onOpen?: () => void;
+}) => {
+  /* A string, so the effect runs once: the five areas do not change while the page is open. */
+  const areasKey = areas.join(" ");
+  const onOpenRef = useRef(onOpen);
+  useEffect(() => {
+    onOpenRef.current = onOpen;
+  });
+  useEffect(() => {
+    if (!listening) return;
+    const known = new Set(areasKey.split(" "));
+    const open = (hash: string) => {
+      const area = parseHomeDecision(/^#area-([a-z-]+)$/.exec(hash)?.[1]);
+      if (!area || !known.has(area)) return;
+      onOpenRef.current?.();
+      recordDecision(area);
+    };
+    const handleClick = (event: globalThis.MouseEvent) => {
+      const link = event.target instanceof Element ? event.target.closest("a[href^='#area-']") : null;
+      if (link) open(link.getAttribute("href") ?? "");
+    };
+    const handleHash = () => open(window.location.hash);
+    handleHash();
+    document.addEventListener("click", handleClick);
+    window.addEventListener("hashchange", handleHash);
+    return () => {
+      document.removeEventListener("click", handleClick);
+      window.removeEventListener("hashchange", handleHash);
+    };
+  }, [areasKey, listening]);
+};
+
+/** A click that asks for a new tab or window, or a download, is the browser's to follow. */
+export const isPlainClick = (event: MouseEvent<HTMLAnchorElement>) =>
   event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
 
 /**

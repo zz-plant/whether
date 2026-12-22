@@ -125,9 +125,16 @@ export const HOME_LOAD_BASELINE: HomeLoadMeasure = {
      the brief's five rows above the evidence. The same pass cut words and buttons: each
      signal row says what it measures in one line instead of a fold and a tap-to-define
      term, and the rules line opens the stage and runway in place. */
-  words: 1281,
-  numbers: 224,
-  wordsBeforeAreas: 1145,
+  /* 1,281 → 1,347 words, 224 → 261 numbers and 1,145 → 1,204 before the areas, with
+     14 → 9 buttons (2026-12-22, act and check). A deliberate raise, said here and in its
+     PR, for one thing the owner asked for by name: that a reader can check the site. Under
+     each of the two scores the card now prints the rate it starts from, its date, the
+     arithmetic and a link to the public series: about 33 words, counted twice because the
+     card draws the scores once for a phone and once from `md` up. The same pass took the
+     five area switches out of the section below, since a brief row opens where it is. */
+  words: 1347,
+  numbers: 261,
+  wordsBeforeAreas: 1204,
   folds: 9,
   /* 8 → 11 (2026-11-03): three tap-to-define terms on the card (funding pressure, risk
      appetite, room before a change). A deliberate raise, said here and in its PR.
@@ -148,7 +155,7 @@ export const HOME_LOAD_BASELINE: HomeLoadMeasure = {
      Real buttons rather than the anchors a first pass used: an anchor to a made-up #id is a
      link to nowhere, and the landmark audit rejects it. Deliberate raise, said here and in
      its PR; the same pass cut words 1,289 → 1,281, numbers 227 → 224 and folds 10 → 9. */
-  buttons: 14,
+  buttons: 9,
   fields: 14,
   /* 24 → 18 and 29 → 23 (2026-11-25, distill): lowered to the measure, with the cut
      that stopped the score figures restating the hiring row's restart. */

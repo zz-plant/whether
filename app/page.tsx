@@ -37,7 +37,7 @@ import { comparisonBasis } from "../lib/report/comparisonBasis";
 import { buildFlipProximity } from "../lib/report/flipProximity";
 import { describeMarketMoveScale, describeScoreMoveRanges } from "../lib/report/marketMoveScale";
 import { describeGuidanceChange, describeMovementCause } from "../lib/report/decisionMovement";
-import { WEEKLY_DIRECTION_LABEL, anyPauseLineMet } from "../lib/report/reportEvidence";
+import { WEEKLY_DIRECTION_LABEL, anyPauseLineMet, dateDirectionLabel } from "../lib/report/reportEvidence";
 import { operatorStageForVariantMode, operatorStageLabel } from "../lib/report/operatorStage";
 import { guardrailMatchesRule, ruleMetricLabel } from "../lib/report/boundedDecisionRules";
 import { getMonthlyRegimeHistory, primeMonthlyRegimeHistoryForRead } from "../lib/summary/monthlyRegimeHistory";
@@ -60,6 +60,8 @@ import { SubscribeForm } from "./components/SubscribeForm";
 import { WhatWouldChangeSection } from "./components/home/WhatWouldChangeSection";
 import { buildCountedChartHref } from "../lib/report/ruleChartParams";
 import { buildHomeRuleChart } from "./homePageRuleChart";
+import { buildHomeChecks } from "./homePageChecks";
+import { HeroScoreFigures, PhoneScoreFigures } from "./components/home/HeroScoreFigures";
 import { ShareBriefButton } from "./components/shareBriefButton";
 import { CopyImageCardButton } from "./components/CopyImageCardButton";
 import {
@@ -90,7 +92,6 @@ import { HomePageTail } from "./components/home/HomePageTail";
 import { PublishedCallWatcher } from "./components/publishedCallWatcher";
 import { OfflineNotice } from "./components/offlineNotice";
 import { frameFactsAttributes } from "../lib/navigation/runningHead";
-import { ScoreLadder } from "./components/ui/scoreLadder";
 import { resolveGlobalHeaderRouteLabel } from "../lib/navigation/globalHeader";
 import { DecisionPicker, type DecisionPickerOption } from "./components/home/DecisionPicker";
 import { describeConditionFacts, describeConditionsSince, describeScoreDistribution, findRecentCallChanges } from "../lib/report/lastTimeCallChanged";
@@ -517,6 +518,11 @@ async function PageContent({
      and the areas below are dated to the reading. "No area is on hold." sat under
      "hold new hires, spend and vendor contracts" (2026-11-02). */
   const areaStripModel = historicalSelection || savedCopy ? null : buildAreaStrip(decisionPickerOptions);
+  /* What opens in each row, and each score as a sum with its public source (2026-12-22). */
+  const { areaDecisions, scoreChecks } = buildHomeChecks({
+    reportData, scores: { tightness, riskAppetite }, areaRows: areaStripModel ? decisionPickerOptions : [],
+    rules: homepage.weeklyDecisionCardModel.decision.decisionRules ?? [], published: citableBrief,
+  });
   /* The two figures' sentences name the area whose lines they draw, the first rule's
      (hiring): "Hiring paused above 76." A held area's restart is said once (2026-11-25,
      distill): the hiring row beside the figures prints it word for word, so with the
@@ -791,7 +797,7 @@ async function PageContent({
                 weeklyCall={cardCall.action}
                 callDetail={historicalSelection || unmovedLine || pauseCauseOnBand ? undefined : whyLine}
                 regime={regime}
-                direction={historicalSelection ? undefined : unmovedLine ?? cardCall.directionLabel}
+                direction={historicalSelection ? undefined : unmovedLine ?? dateDirectionLabel(cardCall.directionLabel, reportData.treasury.record_date, homepage.weeklyDecisionCardModel.decision.reportDynamics.comparedWith)}
                 earlier={earlierConditions}
                 since={conditionsSince}
                 dates={basisDates}
@@ -801,12 +807,14 @@ async function PageContent({
                    conditions map this column held is in "What would change our
                    mind", where the change lines are the subject. */
                 aside={
-                  <div className="divide-y divide-[color:var(--border-faint)] [&>*:not(:first-child)]:pt-6 [&>*:not(:last-child)]:pb-6" data-hero-scores>
-                    {scoreLadders.map((ladder) => (
-                      <ScoreLadder key={ladder.metric} figure label={ladder.label} value={ladder.value} lines={ladder.lines} standing={figureStanding(ladder.metric)}
-                        distribution={historicalSelection ? null : describeScoreDistribution({ series: recordSeries, metric: ladder.metric, value: ladder.value })} />
-                    ))}
-                  </div>
+                  <HeroScoreFigures
+                    checks={scoreChecks}
+                    figures={scoreLadders.map((ladder) => ({
+                      ...ladder,
+                      standing: figureStanding(ladder.metric),
+                      distribution: historicalSelection ? null : describeScoreDistribution({ series: recordSeries, metric: ladder.metric, value: ladder.value }),
+                    }))}
+                  />
                 }
                 /* An archived week carries no live trust: the banner above says
                    which week is on screen, and a freshness strip under a past
@@ -819,6 +827,10 @@ async function PageContent({
                   areaStripModel ? (
                     <AreaStrip
                       model={areaStripModel}
+                      decisions={areaDecisions}
+                      regime={regime}
+                      initialSelected={chosenArea}
+                      calibration={calibrationChosen ? ` (${stageLabel} · ${runwayBandLabel(activeRunway ?? DEFAULT_RUNWAY_BAND)} runway)` : ""}
                       earlier={weekMove?.areas}
                     />
                   ) : undefined
@@ -831,19 +843,7 @@ async function PageContent({
                 /* Both scores on a phone too, side by side under the areas: the number and
                    where it stands. The ruled line is the margin's, from `md` up. */
                 phoneFigure={
-                  <div className="grid grid-cols-2 gap-x-4 gap-y-1" data-hero-scores-compact>
-                    {scoreLadders.map((ladder) => (
-                      <ScoreLadder key={ladder.metric} figure="compact" label={ladder.label} value={ladder.value} lines={ladder.lines} standing={null} />
-                    ))}
-                    {phoneFigureStanding ? (
-                      <p data-hero-standing className="col-span-2 text-fluid-sm leading-snug text-[var(--app-text-secondary)]">
-                        <span className={phoneFigureStanding.crossed ? "font-semibold text-line-crossed-fg" : "font-semibold text-[var(--app-text)]"}>
-                          {phoneFigureStanding.lead}.
-                        </span>{" "}
-                        {phoneFigureStanding.rest}
-                      </p>
-                    ) : null}
-                  </div>
+                  <PhoneScoreFigures figures={scoreLadders} checks={scoreChecks} standing={phoneFigureStanding} />
                 }
               />
               {/* Live briefs only. The profile holds the operator’s runway as of

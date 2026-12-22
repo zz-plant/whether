@@ -74,6 +74,7 @@ The variables the `@whether/ui` pieces read are listed in
 | `ruleRegionMap.tsx` | `RuleRegionMap`: the 0–100 plane of rule regions. |
 | `ruleRegionShapes.tsx` | `RuleRegionShapes`, `RuleRegionOutline`: a reader's own region lines over the map. |
 | `scoreCell.tsx` | `ScoreCell` and formatters: a score with its reference. |
+| `scoreCheckNote.tsx` | `ScoreCheckNote`: a score as a sum a reader can redo, with its public series linked. |
 | `scoreLadder.tsx` | `ScoreLadder`: a score drawn against its lines. |
 | `segmentedControl.tsx` | Re-export of `@whether/ui/segmentedControl`. |
 | `slidePanel.tsx` | Re-export of `@whether/ui/slidePanel`. |

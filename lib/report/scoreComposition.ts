@@ -19,6 +19,7 @@ import type { MacroSeriesId, MacroSeriesReading, TreasuryData } from "../types";
 import { ruleMetricLabel, type RuleConditionMetric } from "./boundedDecisionRules";
 import { BASE_RATE_SOURCE_LABELS } from "./regimeDescription";
 import { scoreSourceLabel } from "./scoreMovement";
+import { RATE_SERIES, type RateSeriesKey } from "./scoreCheck";
 import { regimeSignalLabel } from "./signalTranslations";
 import { describeNotCountedScore, type ScoringBasis } from "./scoringBasis";
 
@@ -306,7 +307,13 @@ export const buildScoreComposition = ({
   });
   if (!stages) return null;
   const { ratesOnly, withRateSpeed, points } = stages;
-  const rateSources = treasurySource.url ? [{ label: treasurySource.label, url: treasurySource.url }] : [];
+  /* Each part links the series its own reading is published in (2026-12-22). All of them
+     linked the reading's one address, the 1-month bill, so the recession warning gauge's
+     source opened a rate that is not in it. */
+  const seriesSources = (ids: readonly RateSeriesKey[]) =>
+    treasurySource.url ? ids.map((id) => ({ label: `${upperFirst(RATE_SERIES[id].label)}, ${treasurySource.label}`, url: RATE_SERIES[id].href })) : [];
+  const shortRateSources = seriesSources([ratesOnly.baseRateUsed === "3M" ? "threeMonth" : "oneMonth"]);
+  const curveSources = seriesSources(["tenYear", "twoYear"]);
   const saturationRate = thresholds.baseRateTightness + TIGHTNESS_BASE_RATE_POINTS / BASE_RATE_TIGHTNESS_MULTIPLIER;
   const rateLabel = BASE_RATE_SOURCE_LABELS[ratesOnly.baseRateUsed].replace(/^The /, "");
 
@@ -321,7 +328,7 @@ export const buildScoreComposition = ({
           ? `No short-term rate on record, so it is scored at ${thresholds.baseRateTightness}%`
           : `${upperFirst(rateLabel)} ${PERCENT(ratesOnly.baseRate)}`,
       weight: `${BASE_RATE_TIGHTNESS_MULTIPLIER} points for each percentage point above ${thresholds.baseRateTightness}%, at most ${TIGHTNESS_BASE_RATE_POINTS}, which it reaches at ${saturationRate.toFixed(1)}%`,
-      sources: rateSources,
+      sources: shortRateSources,
       counted: true,
     },
     {
@@ -334,7 +341,7 @@ export const buildScoreComposition = ({
         ratesOnly.tightness,
         `${CURVE_INVERSION_TIGHTNESS_MULTIPLIER} points for each percentage point the 10-year rate sits below the 2-year, at most ${TIGHTNESS_INVERSION_POINTS}; none while it sits above`,
       ),
-      sources: rateSources,
+      sources: curveSources,
       counted: true,
     },
     {
@@ -350,7 +357,7 @@ export const buildScoreComposition = ({
         withRateSpeed.tightness,
         `${BASE_RATE_VELOCITY_MULTIPLIER} points for each percentage point the rate rose over ${BASE_RATE_VELOCITY_LOOKBACK_DAYS} days beyond ${BASE_RATE_VELOCITY_THRESHOLD}, at most ${BASE_RATE_VELOCITY_POINTS}`,
       ),
-      sources: rateSources,
+      sources: shortRateSources,
       counted: true,
     },
     {
@@ -375,7 +382,7 @@ export const buildScoreComposition = ({
       points: points.curve,
       reading: describeCurve(ratesOnly.curveSlope),
       weight: `0 with the 10-year rate ${pointsWord(Math.abs(RISK_APPETITE_MIN_SLOPE))} below the 2-year, 100 with it ${pointsWord(RISK_APPETITE_MAX_SLOPE)} above, and a straight line between`,
-      sources: rateSources,
+      sources: curveSources,
       counted: true,
     },
     {

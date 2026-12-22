@@ -276,6 +276,12 @@ type RuleContext = {
    playbook, the guardrail tags on /share, the scenario routes — reads it, so a reader who checks
    Fundraising every Monday finds it in the same row on every page and in every paste. */
 export const decisionAreaOrder: readonly DecisionArea[] = ["hiring", "product-tempo", "capital-raising", "burn-discipline", "expansion-bets"];
+/** Whether a rule is on hold at these scores: a pause fires on any one of its lines. */
+export const anyPauseConditionMet = (
+  rule: Pick<BoundedDecisionRule, "pause">,
+  scores: Record<RuleConditionMetric, number>,
+): boolean => rule.pause.conditions.some((condition) => isRuleConditionMet(condition, scores[condition.metric]));
+
 const areaOrder: DecisionArea[] = [...decisionAreaOrder];
 
 const areaLabels: Record<DecisionArea, string> = {

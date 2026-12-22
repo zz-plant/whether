@@ -14,7 +14,7 @@ import type {
   LifecycleStage,
 } from "../../../lib/decisionShield";
 import type { RegimeAssessment } from "../../../lib/regimeEngine";
-import { publicDecisionLabels } from "../../../lib/report/reportFormatting";
+import { DECISION_VERDICT_LABELS } from "../../../lib/decisionShieldConfig";
 import { ClipboardActionRow } from "../../components/clipboardActionRow";
 import { SegmentedControl, type SegmentedOption } from "../../components/ui/segmentedControl";
 import { SpinnerIcon } from "../../components/uiIcons";
@@ -25,7 +25,8 @@ import { useDecisionShieldState, type PlanMode } from "./useDecisionShieldState"
 import {
   actionOptions,
   categoryOptions,
-  hiringPauseApplies,
+  GUARDRAIL_LABEL,
+  WAITS_ON_LABEL,
   lifecycleOptions,
   verdictStyles,
 } from "./decisionShieldUtils";
@@ -211,7 +212,7 @@ export const DecisionShieldPanel = ({
                   <div
                     className={`mt-3 inline-flex items-center rounded-sm border px-3 py-1 text-xs font-semibold ${verdictStyles[output.verdict]}`}
                   >
-                    {output.verdict}
+                    {DECISION_VERDICT_LABELS[output.verdict]}
                   </div>
                   <p className="mt-3 type-data text-slate-200 break-words">{output.summary}</p>
                   <p className="mt-3 text-xs text-slate-400">
@@ -232,17 +233,11 @@ export const DecisionShieldPanel = ({
               </div>
               <div className="weather-switch gap-4 [--col-min:16rem]">
                 <div className="weather-surface p-4">
-                  <p className="type-label text-slate-400">{publicDecisionLabels.threshold}</p>
+                  <p className="type-label text-slate-400">{GUARDRAIL_LABEL}</p>
                   <p className="mt-3 type-data text-slate-300 break-words">{output.guardrail}</p>
-                  {/* Printed, not tucked behind a hover glyph a touch screen never shows. */}
-                  {hiringPauseApplies(action) ? (
-                    <p className="mt-2 text-xs text-slate-400">
-                      Pause new hiring, long-term commitments, and major spend increases if this line is crossed.
-                    </p>
-                  ) : null}
                 </div>
                 <div className="weather-surface p-4">
-                  <p className="type-label text-slate-400">{publicDecisionLabels.reversal}</p>
+                  <p className="type-label text-slate-400">{WAITS_ON_LABEL}</p>
                   <p className="mt-3 type-data text-slate-300 break-words">
                     {output.reversalTrigger}
                   </p>

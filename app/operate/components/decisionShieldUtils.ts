@@ -1,6 +1,6 @@
 import type { RegimeAssessment } from "../../../lib/regimeEngine";
 import { getRegimePublicLabel } from "../../../lib/regimePresentation";
-import { publicDecisionLabels } from "../../../lib/report/reportFormatting";
+import { DECISION_VERDICT_LABELS } from "../../../lib/decisionShieldConfig";
 import {
   describePlanCommitment,
   formatDecisionAction,
@@ -48,26 +48,16 @@ export const verdictStyles: Record<DecisionOutput["verdict"], string> = {
   DANGEROUS: "border-rose-400/40 bg-rose-500/10 text-rose-200",
 };
 
-/* The note beside the pause line explains a hiring pause, which only makes
-   sense for a move that adds headcount or fixed cost. It used to render for
-   every action, Divest and Restructure included. */
-const HIRING_PAUSE_ACTIONS: ReadonlySet<DecisionAction> = new Set<DecisionAction>([
-  "HIRE",
-  "REWRITE",
-  "LAUNCH",
-  "EXPAND",
-  "ACQUIRE",
-  "INFRA_SPEND",
-  "REGIONAL_EXPANSION",
-]);
-
-export const hiringPauseApplies = (action: DecisionAction): boolean => HIRING_PAUSE_ACTIONS.has(action);
-
 export const formatOptionLabel = <T extends string>(
   value: T,
   options: { value: T; label: string }[]
 ) => options.find((option) => option.value === value)?.label ?? value;
 
+
+/** How to do the move if it goes ahead anyway. It was printed as "Pause if", which it is not. */
+export const GUARDRAIL_LABEL = "If you go ahead";
+/** The published lines the move waits on. */
+export const WAITS_ON_LABEL = "What would change this";
 
 type BuildShareTextOptions = {
   planMode?: "dropdown" | "natural_language" | "compare";
@@ -82,7 +72,7 @@ type BuildShareTextOptions = {
 const comparedPlanLines = (plan: PlanStressTestResult) =>
   plan.verdict === null
     ? ["- Decision verdict: Not graded", `- ${plan.headline}`]
-    : [`- Decision verdict: ${plan.verdict}`, `- ${publicDecisionLabels.threshold}: ${plan.boundedGuardrail}`];
+    : [`- Decision verdict: ${DECISION_VERDICT_LABELS[plan.verdict]}`, `- ${GUARDRAIL_LABEL}: ${plan.boundedGuardrail}`];
 
 export const buildShareText = (
   assessment: RegimeAssessment,
@@ -105,10 +95,10 @@ export const buildShareText = (
       `Lifecycle: ${formatOptionLabel(lifecycle, lifecycleOptions)}`,
       "",
       `Plan: "${options.planText.trim()}"`,
-      `Decision verdict: ${res.verdict ?? "Not graded"}`,
+      `Decision verdict: ${res.verdict ? DECISION_VERDICT_LABELS[res.verdict] : "Not graded"}`,
       `Summary: ${res.headline}`,
       ...(res.commitments.length > 1
-        ? ["", "Commitments in this plan:", ...res.commitments.map((commitment) => `- ${describePlanCommitment(commitment)}`)]
+        ? ["", "Commitments in this plan:", ...res.commitments.map((commitment) => `- ${describePlanCommitment(commitment, (verdict) => DECISION_VERDICT_LABELS[verdict].toLowerCase())}`)]
         : []),
     ];
     if (res.verdict === null) return [...lines, ...(res.commitments.length > 1 ? [""] : []), res.nextStep].join("\n");
@@ -119,9 +109,9 @@ export const buildShareText = (
         ? ["", "What this plan assumes:", ...res.fragileAssumptions.map((a) => `- ${a}`)]
         : []),
       "",
-      `${publicDecisionLabels.threshold}: ${res.boundedGuardrail}`,
+      `${GUARDRAIL_LABEL}: ${res.boundedGuardrail}`,
       ...(res.reversibleAlternative ? [`A more reversible version: ${res.reversibleAlternative}`] : []),
-      `${publicDecisionLabels.reversal}: ${res.reversalTrigger}`,
+      `${WAITS_ON_LABEL}: ${res.reversalTrigger}`,
     );
 
     return lines.join("\n");
@@ -150,15 +140,15 @@ export const buildShareText = (
     `Lifecycle: ${formatOptionLabel(lifecycle, lifecycleOptions)}`,
     `Category: ${formatOptionLabel(category, categoryOptions)}`,
     `Action: ${formatDecisionAction(action)}`,
-    `Decision verdict: ${output.verdict}`,
+    `Decision verdict: ${DECISION_VERDICT_LABELS[output.verdict]}`,
     "",
     `Summary: ${output.summary}`,
     "",
     "Evidence:",
     ...output.bullets.map((bullet) => `- ${bullet}`),
     "",
-    `${publicDecisionLabels.threshold}: ${output.guardrail}`,
-    `${publicDecisionLabels.reversal}: ${output.reversalTrigger}`,
+    `${GUARDRAIL_LABEL}: ${output.guardrail}`,
+    `${WAITS_ON_LABEL}: ${output.reversalTrigger}`,
   ];
 
   return lines.join("\n");

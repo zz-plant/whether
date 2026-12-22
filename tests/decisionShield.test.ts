@@ -57,10 +57,20 @@ describe("decision shield verdicts", () => {
     assert.match(output.reversalTrigger, /risk appetite \(now 60\) falls to or below 50/);
   });
 
-  it("uses one-signal reversal trigger for expansion", () => {
+  /* A hire waits on Hiring's own lines, the ones the table on the same page prints (76/44 and
+     66/54), not on the lines where conditions change (2026-12-22). */
+  it("waits on the move's own area, held or running", () => {
     const output = gradeGrowthHire(readingIn("EXPANSION", { tightness: 20, riskAppetite: 80, baseRate: 3.1, curveSlope: 1.1 }));
 
-    assert.match(output.reversalTrigger, /funding pressure \(now 20\) rises above 70, or risk appetite \(now 80\) falls to or below 50/);
+    assert.equal(
+      output.reversalTrigger,
+      "This area is running. Pause net-new hiring if funding pressure rises above 76 or risk appetite falls below 44. Funding pressure is 20 and risk appetite is 80 now.",
+    );
+    const held = gradeGrowthHire(readingIn("SCARCITY", { tightness: 90, riskAppetite: 47, baseRate: 4.31, curveSlope: 0.17 }));
+    assert.equal(
+      held.reversalTrigger,
+      "Restart the held roles when funding pressure falls below 66 and risk appetite is above 54. Funding pressure is 90 and risk appetite is 47 now.",
+    );
   });
 
   it("applies lifecycle context to tighten discovery-stage verdicts", () => {
@@ -129,7 +139,7 @@ describe("stress test — sizing the plan against available cash", () => {
     // $700k of $2.7m is 26%: over the 25% line, under the 50% one.
     const elevated = grade("a $700k platform contract", { category: "INFRASTRUCTURE", companyProfile: cashProfile });
     assert.equal(elevated.verdict, "RISKY");
-    assert.match(elevated.sizingNote, /one step harsher/);
+    assert.match(elevated.sizingNote, /one step more cautious/);
   });
 
   it("shows the arithmetic in the reader's own numbers", () => {
@@ -224,10 +234,10 @@ describe("stress test — detection confidence", () => {
     for (const planText of ["Move customers to an annual contract", "Move customers to annual contracts"]) {
       const result = grade(planText);
       assert.equal(result.detectedCategory, "PRICING", planText);
-      assert.match(result.headline, /^Annual contract is /, planText);
+      assert.match(result.headline, /^Annual contract: /, planText);
     }
-    assert.match(grade("Sign a vendor deal").headline, /^This deal is /);
-    assert.match(grade("Offer a 20% discount on annual contracts").headline, /^Discount is /);
+    assert.match(grade("Sign a vendor deal").headline, /^This deal: /);
+    assert.match(grade("Offer a 20% discount on annual contracts").headline, /^Discount: /);
   });
 
   it("sends venture debt and a secondary sale to the answers that cover them", () => {
@@ -329,14 +339,14 @@ describe("stress test — the headline names what actually decided", () => {
     assert.equal(sizeDriven.verdictDriver, "SIZE");
     assert.equal(
       sizeDriven.headline,
-      "Hire is DANGEROUS at this size, not on Sunny conditions alone.",
+      "Hire: hold this week at this size, not on Sunny conditions alone.",
     );
   });
 
   it("keeps the regime framing when the regime is what decided", () => {
     const regimeDriven = grade("hire 1 junior contractor at $60k", { companyProfile: cashProfile });
     assert.equal(regimeDriven.verdictDriver, "REGIME");
-    assert.equal(regimeDriven.headline, "Hire is SAFE in Sunny conditions.");
+    assert.equal(regimeDriven.headline, "Hire: fits this week in Sunny conditions.");
   });
 });
 
@@ -446,8 +456,9 @@ describe("share text — plan stress test artifact", () => {
     assert.match(shared, /Model: VC-Backed/);
     assert.match(shared, /Plan: "hire 3 engineers at \$180k each"/);
     assert.match(shared, /Decision verdict: /);
-    assert.match(shared, /Pause if/);
-    assert.match(shared, /Restart when/);
+    assert.match(shared, /If you go ahead: /);
+    assert.match(shared, /What would change this: /);
+    assert.doesNotMatch(shared, /SAFE|RISKY|DANGEROUS/, "a paste reads in words, not codes");
   });
 
   it("includes gross margin for bootstrapped mode", () => {
@@ -498,6 +509,6 @@ describe("share text — plan comparison artifact", () => {
     assert.match(shared, /Plan A: "hire 3 engineers at \$180k each"/);
     assert.match(shared, /Plan B: "hire 1 contractor at \$80k"/);
     assert.match(shared, /Decision verdict: /);
-    assert.match(shared, /Pause if/);
+    assert.match(shared, /If you go ahead: /);
   });
 });

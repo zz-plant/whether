@@ -82,7 +82,7 @@ describe("the score composition on /trust", () => {
     assert.match(html, /aria-label="Stock-market volatility, −8 points"/);
     assert.match(html, /aria-label="Startup-market inputs, −11 points, not counted"/);
     assert.match(html, /Short-term borrowing rate<span[^>]*> · the biggest single input<\/span>/);
-    assert.match(html, /href="https:\/\/fred\.stlouisfed\.org\/series\/DGS1MO"[^>]*>Federal Reserve Economic Data \(FRED\) →/);
+    assert.match(html, /href="https:\/\/fred\.stlouisfed\.org\/series\/DGS1MO"[^>]*>1-month rate, Federal Reserve Economic Data \(FRED\) →/);
     assert.match(html, /data-composition-part="startupMarket"/, "the left-out inputs are drawn, apart");
     assert.doesNotMatch(html, /data-composition-part="inversion"/, "a part worth nothing draws nothing");
   });

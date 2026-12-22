@@ -5207,6 +5207,37 @@ distribution outside the repository. Two gaps were in it:
   `/#email-monday` in `next.config.js`; `/api/subscribe` and `/api/email/subscribe` keep their
   paths.
 
+### 1.1.114 Act on it and check it from the first screen (2026-12-22)
+
+The owner asked, overriding maintenance mode, for the brief to meet two objectives better: easy to
+act on, and checkable. Walked cold with a hire to approve, a press on Hiring jumped two screens to a
+fold about how long past holds lasted, without the lines it promised; walked as a skeptic, the 90 on
+the card was about five steps from its source, and one source link opened the wrong series.
+
+- **A brief row opens where it is.** `AreaStrip` opens one area at a time in place
+  (`AreaDecisionPanel`, built by `buildAreaDecision`): what not to say yes to, each line against this
+  week's score, the market rate that line stands for, and one note to copy for a meeting. The row is
+  a link to `/?decision=<area>#area-<area>`, so it works without script and in a new tab. The section
+  below no longer opens areas on a live week: it keeps how close each group is and how long past
+  holds lasted. A saved copy or an archived month has no rows and keeps its switches.
+- **Each score is a sum a reader can redo.** `buildScoreCheck` gives the rate, its date, the
+  arithmetic and the public series, under both figures on `/` and on every `/brief/<week>` that
+  stored its rates. It is worked out at render; no published record is edited. Where the live score
+  and the week's record differ for one day, the card says why.
+- **A line in market terms.** `describeRateForLine` names the rate at which the engine's own score
+  crosses a line, only while nothing but that rate is in the score. Funding pressure sits at its
+  ceiling above about a 4% short rate, so its distance in points does not move while the rate does.
+- **A plan is checked against its own area's lines.** The plan check said a hire should wait for 70
+  and 50, for 30 days, under a table that said 66 and 54. It now prints the area's published lines
+  (`DECISION_ACTION_AREA`), says "Hold this week" where it said "Dangerous", and labels the guardrail
+  "If you go ahead", which it is, not "Pause if". The verdict codes in the API and CLI are unchanged.
+- **Smaller corrections.** "Tightening this week" names the date it is measured from when that is
+  not last week's (`dateDirectionLabel`); the alert-line chips on the plan page print every line;
+  each part of a score on `/trust` links its own series; `/trust/inputs` states the same source
+  status as `/trust`.
+
+Guarded by `tests/scoreCheck.test.tsx`, which redoes every stored week's sum from its printed text.
+
 ### 1.2 Evidence report (/signals)
 The evidence report is the appendix behind the weekly brief. Since 2026-10-27 it has two sections,
 in the order a reader asks:

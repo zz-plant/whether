@@ -1,7 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useRef, type ReactNode } from "react";
-import { announceDecision, showHomeView, useHomeView } from "./homeView";
+import { useCallback, useRef, type ReactNode } from "react";
+import { recordDecision, useAreaLinks, useHomeView } from "./homeView";
 import {
   decisionAreaCorporateTransmission,
   decisionAreaLabel,
@@ -12,7 +12,6 @@ import {
   AREA_TEST_PLANS,
   HOME_DECISION_PARAM,
   HOME_SECTIONS,
-  buildHomeDecisionCookie,
   describeHeldAreas,
   formatAreaLineForPaste,
   parseHomeDecision,
@@ -40,35 +39,20 @@ import { Fold } from "../ui/fold";
  * "What’s on hold?" (2026-11-18; "Your decisions this week" until then): the five areas' rules, third on the page, after the verdict
  * and the stage and runway the lines are scaled to (2026-10-09).
  *
- * The five answers lead in the brief above (`AreaStrip`), each with its action and line.
- * This section is the optional exploration, folded behind one disclosure since 2026-11-21:
- * every area's rule grouped by the condition that changes it (`AreaGroups`), the cash test
- * and the links. An area's name opens, under its own group, why the rule matters, a test
- * against the reader's cash and the links to share or argue it (2026-11-03). A `?decision=`
- * link or an area row's hash opens the fold on the area the reader meant.
+ * The five answers lead in the brief above (`AreaStrip`), each with its action and line,
+ * and since 2026-12-22 each opens there. On a live week this section is what the rows do
+ * not say, behind one disclosure: the areas grouped by the condition that changes them, how
+ * big a move that is and how long past holds lasted (`AreaGroups`).
+ *
+ * A saved copy or an archived month has no rows above, so the groups are the five answers:
+ * they stay open, and an area's name opens, under its own group, why the rule matters, a
+ * test against the reader's cash and the links to share or argue it (2026-11-03). A
+ * `?decision=` link or an `#area-` link opens on the area the reader meant.
  */
 
 export type DecisionPickerOption = HomeAreaRow & {
   /** The answer page that argues this area at length, when one exists. */
   answer?: { href: string; title: string };
-};
-
-/* The choice rides in the URL (`/?decision=hiring`), so a link copied after
-   picking opens on the same answer, server-rendered. Replace, not push: picking
-   another decision is not a step Back should retrace. Closing the area takes it
-   out of the URL and forgets it.
-
-   Since 2026-11-18 the area runs through the page below the card: "What changed"
-   marks the rows that move it, the one-month bars mark its move, and Copy brief's
-   link opens on it. They follow the choice in place (`showHomeView`). The conditions
-   chart hears a picked area through `whether:decision`, and the picker hears the
-   chart's the same way (`homeView.tsx`). Closing an area sends nothing: the chart
-   always shades one, and keeps the one it has. */
-const recordDecision = (area: DecisionArea | null) => {
-  /* For the next visit, so a reader with one decision in flight opens on it. */
-  document.cookie = buildHomeDecisionCookie(area);
-  showHomeView(HOME_DECISION_PARAM, area);
-  if (area) announceDecision(area);
 };
 
 export function DecisionPicker({
@@ -122,39 +106,16 @@ export function DecisionPicker({
     ? decisionAreaCorporateTransmission[active.area]
     : undefined;
 
-  /*
-   * A row of the brief above (`#area-hiring`) opens that area's own detail here
-   * (2026-12-08). It opened this fold on the group, where the reader pressed the area's
-   * name a second time to read what the row had promised. A hash on arrival does the
-   * same. The areas are the five this list knows, so any other hash is left alone.
-   */
+  /* On a live week the brief's own rows open an area (`AreaStrip`), so this list neither
+     opens one nor listens for its links; a saved copy or an archived month has no rows. */
   const exploreRef = useRef<HTMLDetailsElement>(null);
-  /* A string, so the effect runs once: the five areas do not change while the page is open. */
-  const areasKey = options.map((option) => option.area).join(" ");
-  useEffect(() => {
-    const known = new Set(areasKey.split(" "));
-    const areaOf = (hash: string): DecisionArea | null => {
-      const area = parseHomeDecision(/^#area-([a-z-]+)$/.exec(hash)?.[1]);
-      return area && known.has(area) ? area : null;
-    };
-    const open = (area: DecisionArea | null) => {
-      if (!area) return;
+  useAreaLinks({
+    areas: options.map((option) => option.area),
+    listening: !rulesAbove,
+    onOpen: () => {
       if (exploreRef.current) exploreRef.current.open = true;
-      recordDecision(area);
-    };
-    const handleClick = (event: MouseEvent) => {
-      const link = event.target instanceof Element ? event.target.closest("a[href^='#area-']") : null;
-      if (link) open(areaOf(link.getAttribute("href") ?? ""));
-    };
-    const handleHash = () => open(areaOf(window.location.hash));
-    handleHash();
-    document.addEventListener("click", handleClick);
-    window.addEventListener("hashchange", handleHash);
-    return () => {
-      document.removeEventListener("click", handleClick);
-      window.removeEventListener("hashchange", handleHash);
-    };
-  }, [areasKey]);
+    },
+  });
 
   const { status: copyStatus, copyToClipboard } = useClipboardCopy({ commitment: "copied_slack" });
 
@@ -293,21 +254,16 @@ export function DecisionPicker({
       </div>
 
       <div className="weather-home-section-body">
-        {/* The five answers are in the brief above (`AreaStrip`), each with its action
-            and its line. This section is the optional exploration: the condition each
-            group of areas waits on, the cash test, and the links. It folds by default
-            (2026-11-21) so the first screen is the brief, and a `?decision=` link or a
-            row's "View lines" opens it on the area the reader meant (`AnchorFeedback`
-            opens a disclosure around a hash target). Placed in the body column so
-            opening it uses the full sheet width instead of squeezing into the 16.5rem rail. */}
+        {/* Placed in the body column so opening it uses the full sheet width instead of
+            squeezing into the 16.5rem rail. */}
         <Fold
           ref={exploreRef}
           data-decision-explore
           /* A saved copy or an archived month has no area strip above, so the groups
              stay open: they are the five answers there, not optional exploration. */
-          open={initialSelected || !rulesAbove ? true : undefined}
+          open={rulesAbove ? undefined : true}
           tone="section"
-          summary={rulesAbove ? "Each area’s rule, decision test and links" : "Every area’s rule, decision test and links"}
+          summary={rulesAbove ? "How close each area is to changing, and how long past holds lasted" : "Every area’s rule, decision test and links"}
         >
           <div className="pt-3">
             <AreaGroups
@@ -315,9 +271,9 @@ export function DecisionPicker({
               rulesAbove={rulesAbove}
               dates={dates}
               selected={selected}
-              onToggle={(area) => recordDecision(area === selected ? null : area)}
-              detail={renderDetail}
-              note={isHistorical ? undefined : (area) => <RunwayAreaNote regime={regime} area={area} />}
+              onToggle={rulesAbove ? undefined : (area) => recordDecision(area === selected ? null : area)}
+              detail={rulesAbove ? undefined : renderDetail}
+              note={isHistorical || rulesAbove ? undefined : (area) => <RunwayAreaNote regime={regime} area={area} />}
               alerts={!isHistorical}
             />
           </div>

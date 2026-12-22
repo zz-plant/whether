@@ -52,7 +52,11 @@ import {
 } from "../../../lib/report/operatingCalls";
 import { ContentPageShell } from "../../components/ui/contentPageShell";
 import { AreaLabel, LineStateIcon } from "../../components/ui/conceptIcons";
-import { isDecisionArea } from "../../../lib/report/boundedDecisionRules";
+import { isDecisionArea, ruleMetricLabel } from "../../../lib/report/boundedDecisionRules";
+import { buildScoreChecks } from "../../../lib/report/scoreCheck";
+import { dateDirectionLabel } from "../../../lib/report/reportEvidence";
+import { DEFAULT_THRESHOLDS } from "../../../lib/regimeEngine";
+import { ScoreCheckNote } from "../../components/ui/scoreCheckNote";
 import { emphasisWhenChosen, quietUnlessMoves } from "../../components/home/chosenAreaInk";
 import { BriefWeekTime } from "../../components/history/briefWeekTime";
 import { BriefAreaScope } from "./briefAreaScope";
@@ -192,6 +196,16 @@ export default async function PublishedBriefPage({ params }: { params: Promise<P
       ]
     : [];
   const frozenScores = brief.scores;
+  /* The week's two scores as sums, from the rates the record stored: worked out at render,
+     so no published field is edited. Empty for a week frozen before rates were stored. */
+  const scoreChecks = brief.scores && brief.inputs
+    ? buildScoreChecks({
+        scores: brief.scores,
+        yields: brief.inputs.yields,
+        recordDate: brief.recordDate,
+        baseRateLine: DEFAULT_THRESHOLDS.baseRateTightness,
+      })
+    : [];
 
   const structuredData = buildPublishedBriefStructuredData({
     brief,
@@ -238,7 +252,7 @@ export default async function PublishedBriefPage({ params }: { params: Promise<P
              second headline for the same week; the per-area do-now lines below
              are the area lines. */
           weeklyCall={headline.action}
-          direction={headline.directionLabel}
+          direction={dateDirectionLabel(headline.directionLabel, brief.recordDate, brief.scores?.comparedWith)}
           /* A correction rides inside the card, under the lines it corrects: the
              card is the block people crop, and a crop that dropped the note
              would carry the uncorrected line on its own. */
@@ -478,6 +492,21 @@ export default async function PublishedBriefPage({ params }: { params: Promise<P
           slidePptxUrl={`/api/export/board-slide?week=${brief.slug}&format=pptx`}
         />
 
+        {scoreChecks.length ? (
+          <section id="check-the-scores" className="weather-panel space-y-4 px-6 max-sm:px-0 py-6">
+            <h2 className="type-section">Where do the two scores come from?</h2>
+            <div className="weather-switch gap-4 [--col-min:16rem]">
+              {scoreChecks.map((check) => (
+                <ScoreCheckNote key={check.metric} check={check} name={`${ruleMetricLabel[check.metric]} ${brief.scores?.[check.metric] ?? ""}`} />
+              ))}
+            </div>
+            <p className="text-xs text-slate-400">
+              Worked from the figures in hand when this week was published. A figure that arrives later for the same day changes
+              the live page, not this record.
+            </p>
+          </section>
+        ) : null}
+
         {brief.evidence.length ? (
           <section className="weather-panel space-y-3 px-6 max-sm:px-0 py-6">
             <h2 className="type-section">Evidence behind the guidance</h2>
@@ -497,7 +526,7 @@ export default async function PublishedBriefPage({ params }: { params: Promise<P
             Data as of <time dateTime={brief.recordDate.slice(0, 10)}>{brief.recordDateLabel}</time> · {display.source} · captured{" "}
             {brief.freshnessLabel}
           </p>
-          {brief.sourceUrl ? (
+          {brief.sourceUrl && scoreChecks.length === 0 ? (
             <p className="text-sm">
               <a
                 href={brief.sourceUrl}
