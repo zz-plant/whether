@@ -36,7 +36,7 @@ import {
   collectUnresolvedAnchors,
 } from "./main-content-landmarks.ts";
 import { isDeployGate } from "./deploy-gate.ts";
-import { missingSmokeMarkers, SMOKE_PAGE_CHECKS } from "./smoke-page-checks.mjs";
+import { missingSmokeMarkers, SMOKE_PAGE_CHECKS } from "./smoke-page-checks.ts";
 import { isLocalHostname, readCheckoutDevServer, withDevServer } from "./dev-server.lib.ts";
 import { isWorkerBundleCurrent } from "./worker-bundle.ts";
 
@@ -114,7 +114,7 @@ const probe = async (url) => {
 /**
  * The production smoke's page markers, asked of the tree being checked. A marker the
  * page no longer says fails here, on the commit that renamed it; only the smoke read
- * them before, after the deploy (scripts/smoke-page-checks.mjs). A page that did not
+ * them before, after the deploy (scripts/smoke-page-checks.ts). A page that did not
  * render is reported and not judged, as a route the landmark audit cannot render is.
  */
 const checkSmokeMarkers = async (readyBaseUrl) => {
@@ -145,7 +145,7 @@ const reportResults = ({ results, smoke }) => {
   for (const page of smoke.missing) {
     console.error(`\n✗ ${page.path} no longer contains the text the production smoke test checks for:`);
     for (const marker of page.markers) console.error(`    "${marker}"`);
-    console.error("    Update scripts/smoke-page-checks.mjs with the page's new wording.");
+    console.error("    Update scripts/smoke-page-checks.ts with the page's new wording.");
   }
 
   // A route that never rendered is reported, never counted as a violation.
