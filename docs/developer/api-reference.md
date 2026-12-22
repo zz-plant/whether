@@ -37,6 +37,7 @@ Whether exposes read-first JSON endpoints for weekly posture transmission, caden
 | `/api/image/slide?stage=<seed|series-a|series-b|growth>` | GET | The call as a 16:9 meeting slide, hand-written SVG. |
 | `/api/export/board-slide?format=<pptx|pdf>&stage=<mode>` | GET | The same slide as a file: a one-slide native PPTX (default) or a one-page 16:9 PDF, served as an attachment named by ISO week. |
 | `/brief.md`, `/feed.xml`, `/calendar.ics` | GET | The brief in Markdown, the RSS feed, and a subscribable calendar with each Monday's guidance and that week's meeting agenda for the last 26 weeks. |
+| `/brief/<week>/source/<file>` | GET | Treasury's daily rates CSV as saved when that week was published. The file's name and SHA-256 are in the week's record under `sourceFiles`; a week with none answers 404. |
 | `/history/record.csv`, `/history/record.json` | GET | Every month-end reading since January 2012, oldest first: date, conditions, funding pressure, risk appetite, room to move, and whether conditions changed that month. The record /history draws; CC BY 4.0. |
 
 ### B) Validate drift and consistency

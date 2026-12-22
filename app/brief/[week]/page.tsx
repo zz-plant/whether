@@ -60,6 +60,7 @@ import { ScoreCheckNote } from "../../components/ui/scoreCheckNote";
 import { emphasisWhenChosen, quietUnlessMoves } from "../../components/home/chosenAreaInk";
 import { BriefWeekTime } from "../../components/history/briefWeekTime";
 import { BriefAreaScope } from "./briefAreaScope";
+import { BriefSourceNote } from "./briefSourceNote";
 import { briefAreaRowId, describeOutcomeAnswer } from "./briefQuestions";
 
 /* A frozen record stores its area as a string; a known area prints with its glyph. */
@@ -504,6 +505,7 @@ export default async function PublishedBriefPage({ params }: { params: Promise<P
               Worked from the figures in hand when this week was published. A figure that arrives later for the same day changes
               the live page, not this record.
             </p>
+            <BriefSourceNote brief={brief} />
           </section>
         ) : null}
 

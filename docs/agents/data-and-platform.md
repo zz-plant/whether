@@ -158,6 +158,35 @@ read rather than after it, so the flag and the secret can be set in either order
 promoted. Checklist: `docs/cloudflare-deployment-runbook.md`, "Promoting the brief freeze to
 production".
 
+## Source files for a published week
+
+Since 2026-12-22 the freeze also keeps the file a week's rates can be checked in
+(`lib/report/briefSourceData.ts`): Treasury's own daily rates CSV for the year, fetched when the week
+is published, stored in the `whether-source-data` R2 bucket under `weeks/<slug>/<sha256>.csv` and named
+in the week's record as `sourceFiles`. `/brief/<week>` links it, `/brief/<week>/source/<file>` serves
+it, and `bun run brief:redo <week>` downloads it, checks its hash and scores the week again.
+
+A file is kept only if the rates in it score the week to the record's own numbers. If it does not, or
+cannot be fetched or stored, the week is published without one and the `brief-source-file` row and
+notice say why. No later run adds a file to a published week, and none may be added by hand: a file
+fetched afterwards is what the source says now, not what the week was published with. The weeks up to
+2026-w51 have none, and their pages say so.
+
+What may be copied was read from each publisher's terms on 2026-12-22. Read them again before adding a
+source:
+
+| Source | Used for | Terms | So |
+| --- | --- | --- | --- |
+| US Treasury daily rates | all three rates both scores start from | US government work; no reuse restriction found on its site | copied |
+| FRED (site and API) | usual route for the same rates, the VIX and the index | bars storing, caching or archiving any of its content, or passing on a stored copy, without written consent | never copied into the bucket |
+| Cboe (VIX) | the volatility points in risk appetite | redistribution needs its approval | linked; the closes used are in the record |
+| Chicago Fed (NFCI) | the credit points in funding pressure | republication needs written permission | linked; the value used is in the record |
+
+So the saved file is usually not the response the scorer read, because the live read prefers FRED.
+Page copy says what is true of it (Treasury's file, saved at publication, whose rates are the week's)
+and nothing more. The bucket's lock can be lifted by whoever owns the account, so no copy may say the
+files cannot change; the hash in the repository is what a reader can hold the file to.
+
 ## Reading telemetry back
 
 The Analytics Engine binding is write-only from a Worker. `lib/telemetry/runHistory.ts` reads the

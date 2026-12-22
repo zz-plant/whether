@@ -5238,6 +5238,25 @@ the card was about five steps from its source, and one source link opened the wr
 
 Guarded by `tests/scoreCheck.test.tsx`, which redoes every stored week's sum from its printed text.
 
+### 1.1.115 A published week keeps its source file (2026-12-22)
+
+The owner asked for the source data behind each week's scores to be kept, so a skeptic can download it
+and redo the sums. The record already carried the figures; nothing carried where they were read.
+
+- **The freeze keeps Treasury's own file.** All three rates the scores start from are in one public CSV.
+  It is fetched as the week is published, kept only if it scores the week to the record's numbers, and
+  named in the record with its SHA-256. A week whose file could not be kept is published without it.
+- **It sits under the sums.** The scores section of `/brief/<week>` links the copy, its fetch date and
+  hash. Weeks published before this say that no copy was saved and link Treasury's file as it is now;
+  none was fetched for them afterwards.
+- **`bun run brief:redo <week>`** downloads the copy, checks it against the hash in the repository and
+  scores the week with the engine in the repository.
+- **Not every source may be copied.** FRED's terms bar storing its content; the VIX and the Chicago Fed
+  index need their publishers' permission. They are linked, and the values used are in the record. The
+  terms, by source: `docs/agents/data-and-platform.md`, "Source files for a published week".
+
+Guarded by `tests/briefSourceData.test.tsx` and `tests/weeklyBriefFreezeReporting.test.ts`.
+
 ### 1.2 Evidence report (/signals)
 The evidence report is the appendix behind the weekly brief. Since 2026-10-27 it has two sections,
 in the order a reader asks:

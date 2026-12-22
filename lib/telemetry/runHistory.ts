@@ -53,6 +53,8 @@ const CRON_STEP_LABELS: Record<string, string> = {
      the workflow itself and is the one that knows whether the week was frozen. */
   "brief-freeze-start": "Brief freeze started",
   "brief-freeze": "Brief freeze outcome",
+  /* Red without costing the week: the brief is published, and only its saved copy is missing. */
+  "brief-source-file": "Brief source file saved",
   /* Written by the regime-history Workflow itself, for the same reason as `brief-freeze`. */
   "regime-history": "Regime archive rebuild outcome",
   /* Whether the owner was told about the run's failures (lib/delivery/opsNotice.ts). */

@@ -62,6 +62,7 @@
     "ci:screenshot-smoke": "node scripts/ci-screenshot-smoke.mjs",
     "archive:index": "bun scripts/generatePostureArchiveIndex.ts",
     "brief:freeze": "bun scripts/freezeWeeklyBrief.ts",
+    "brief:redo": "bun scripts/redoWeeklyBrief.ts",
     "brief:weekly:artifact": "bun scripts/generateWeeklySlackBrief.ts --out artifacts/weekly-slack-brief.txt",
     "seo:page-metrics": "bun scripts/seo-page-metrics.ts",
     "seo:refresh-queue": "bun scripts/seo-refresh-queue.mjs",
