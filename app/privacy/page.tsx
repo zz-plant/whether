@@ -65,9 +65,10 @@ export default function PrivacyPage() {
             endpoint, or embed the brief.
           </li>
           <li>
-            Text you type into the search box is never sent. The search measurement records which kind of result
-            the query led to, how many things matched and whether nothing did. It has no field that could hold
-            the words.
+            The search measurement doesn&apos;t record the words you search for. It records which kind of result the
+            query led to, how many things matched and whether nothing did. The search page does send your words to
+            this site as you type, in page addresses, so they can appear in the request logs described in 2.6. What
+            you type in the header&apos;s search stays in your browser until you open the full search results.
           </li>
           <li>Nothing here is sold, rented, or shared for advertising, and no profile is built across sites.</li>
         </ul>
