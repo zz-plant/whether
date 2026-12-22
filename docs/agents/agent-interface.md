@@ -305,6 +305,25 @@ what it cannot take with the values that would have worked:
 
 CORS is open on `/api/mcp` (`lib/agentApiCors.ts`): the preflight a JSON-RPC POST triggers is answered, and the reads and the transport carry `Access-Control-Allow-Origin: *`, as `/api/agent` always has. Before, a page could not call the remote server at all. `?tool=subscribe` stays closed (it sends an email): its preflight is unanswered, so a page's POST is never sent.
 
+### In the reader's browser (WebMCP)
+
+Every page offers the same tools to an AI agent working in the reader's browser, through the browser's
+WebMCP API. `app/components/webMcpBridge.tsx`, in the root layout, starts it; `lib/agent/webMcp.ts` does it:
+it asks `/api/mcp` for `tools/list`, registers each tool that only reads, and sends each call back to
+`/api/mcp`. There is no second list to keep, and `?tool=subscribe` is not a tool, so it is never offered.
+
+- It registers on `window.toolManager` (the draft of 2026-12-18) where there is one, and otherwise on
+  `document.modelContext` with the flat shape Chrome takes. Chrome's trial of the API runs to version 162.
+  Outside it a reader needs Chrome's experimental web platform flag, unless the site joins the trial and
+  serves its token, which it does not.
+- A browser without WebMCP gets no request and no object in its place. Until 2026-12-22 the page put its own
+  object at `document.modelContext` and `window.modelContext` and never called `registerTool`, so no browser
+  was offered a tool.
+- WebMCP drops the message of a call that throws, so a refusal is an answer, `{ refused: "…" }`, and every
+  `outputSchema` given to the browser allows it.
+
+`tests/webMcpTools.test.ts` stands in for the browser in both shapes and answers from the real MCP server.
+
 ### Plain GET
 
 Every tool also answers `GET /api/mcp?tool=<name>&<argument>=<value>` for an agent without an MCP client

@@ -3,7 +3,7 @@ import { describe, it } from "bun:test";
 import { listAgentTools } from "../lib/agent/tools";
 import { handleMcpRequest, isMcpStreamOpenRequest } from "../lib/mcp/httpMcpServer";
 import { MCP_PROTOCOL_VERSIONS } from "../lib/mcp/serverIdentity";
-import { buildWebMcpToolCall } from "../app/components/webMcpBridge";
+import { buildWebMcpRequest } from "../lib/agent/webMcp";
 
 // The SDK transport enforces the spec's Accept requirement: a client must accept
 // both media types, even though this server answers JSON only.
@@ -97,7 +97,7 @@ describe("MCP streamable HTTP transport", () => {
   /* The WebMCP bridge shipped sending only Content-Type; the browser's default Accept drew a 406 on every call. */
   it("answers the WebMCP bridge's own tools/call request", async () => {
     const response = await handleMcpRequest(
-      new Request("https://whether.work/api/mcp", buildWebMcpToolCall("get_decision_rules", {})),
+      new Request("https://whether.work/api/mcp", buildWebMcpRequest("tools/call", { name: "get_decision_rules", arguments: {} })),
     );
     assert.equal(response.status, 200);
     const payload = await response.json();
