@@ -100,21 +100,16 @@ The page index runs `Rule for each area` · `Rules before you commit` · `Test a
 
 **Clicks**
 1. Click `Decide` in the header, then `Runway planner` in its tab row (`Decide` · `Runway planner` · `Scenarios` · `SaaS multiples`), which opens `/operate/financial`. The `Finance strategy` step on `/operate` links to the same page.
-2. In `Runway planner`, enter:
-   - `Cash in the bank ($)` or `Runway (months)` (typing either replaces the other)
-   - `Monthly spend ($)`
-   - `Monthly revenue ($)`
-   - Optional: `Monthly revenue growth (%)` (blank reads as flat), `Sector`, `Stage`
-3. Until all three required figures are in, the panel names the missing ones and sizes nothing. A company whose revenue covers its spending is told there is no runway to plan against.
-4. Optional: under `Your own runway lines`, set `Start raising at (months of runway)` and `Pause hiring at (months of runway)`.
-5. Optional: open `How is this calculated?`.
-6. Click `Copy block` for the runway plan, or open `Budget memo` and click `Copy memo`.
+2. In `Runway planner`, enter `Cash in the bank ($)`, `Monthly spend ($)` and `Monthly revenue ($)` (0 counts). `Enter runway in months instead` swaps the cash box for `Runway (months)`; typing either replaces the other. `Try an example` fills all three.
+3. Read `Your runway` beside them: the months, the month cash runs out, and where it sits against the range to hold. Cash and spend alone give "At least …"; until then the panel names what is missing. A company whose revenue covers its spending is told there is no runway to plan against.
+4. Under it, read `Raise`, `Spending` and `Getting to <n> months`, each over the week's own line for that area, then click `Copy plan summary`.
+5. Optional: open `Assumes …` to change stage, sector and growth, or `Public company? Fill from an SEC filing`.
+6. Optional, below the answer: `Will it outlast these conditions?`, `Your own lines for raising and hiring` (`Start raising at (months of runway)`, `Pause hiring at (months of runway)`), `Does a project pay back in time?`, `How is this worked out?`, and `Budget memo` with `Copy memo`.
 
 **Current output**
-- `Runway risk`, `Safe runway band`, `Raise timing window` and `Burn adjustment range`
-- `The rules this sets`: a raise rule and a burn rule for the entered figures
-- A copy-ready block, and a budget memo built from the entered figures
-- Figures persist in this browser (`whether.operatorProfile`) and feed `Test a decision` on `/operate` and `Test a decision against your runway` on `/`; `Stage` writes the stage cookie the brief reads
+- The runway in months, the cash-out month, and the raise dates and spend change in the reader's own figures
+- A copy-ready summary, and a budget memo built from the entered figures
+- Figures persist in this browser (`whether.operatorProfile`) and in the page's address, and feed `Test a decision` on `/operate` and `Test a decision against your runway` on `/`; `Stage` writes the stage cookie the brief reads
 
 ## 7. Route the weekly call by role
 

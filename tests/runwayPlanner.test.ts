@@ -1,6 +1,12 @@
 import assert from "node:assert/strict";
 import { describe, it } from "bun:test";
-import { buildRunwayPlan, describeRunwayPlanInYourNumbers, formatRunwayPlanCompactBlock } from "../lib/report/runwayPlanner";
+import {
+  buildRunwayPlan,
+  describeRunwayAgainstBand,
+  describeRunwayPlanInYourNumbers,
+  formatRunwayPlanCompactBlock,
+  plannerSafeBand,
+} from "../lib/report/runwayPlanner";
 
 describe("runway planner", () => {
   it("computes actionable financial outputs for expansion with short runway", () => {
@@ -155,7 +161,27 @@ describe("runway planner in dates and dollars", () => {
     const floor = plan.safeRunwayBand.minMonths;
     assert.ok(floor > 10);
     assert.match(numbers.floorGap ?? "", new RegExp(`under the ${floor}-month floor`));
-    assert.match(numbers.floorGap ?? "", /more cash closes it at today's net burn, or net burn of \$\d+k a month/);
+    assert.match(numbers.floorGap ?? "", /more cash closes the gap at today's net burn, or net burn of \$\d+k a month/);
+  });
+
+  it("splits the floor gap into where the runway stands and what closes it", () => {
+    const floor = plan.safeRunwayBand.minMonths;
+    assert.equal(numbers.floorGap, `${describeRunwayAgainstBand(10, plan.safeRunwayBand).text} ${numbers.floorClose}`);
+    assert.equal(describeRunwayAgainstBand(floor - 1, plan.safeRunwayBand).text, `1 month under the ${floor}-month floor.`);
+    assert.equal(describeRunwayAgainstBand(floor, plan.safeRunwayBand).standing, "inside", "the floor itself is held");
+    assert.equal(describeRunwayAgainstBand(plan.safeRunwayBand.maxMonths + 0.1, plan.safeRunwayBand).standing, "over");
+  });
+
+  it("gives the range to hold before any money is entered, and the same one after", () => {
+    const { summary, ...band } = plannerSafeBand({ regime: "DEFENSIVE", stage: request.stage, sector: request.sector, growthRate: request.growthRate });
+    assert.deepEqual(band, { minMonths: plan.safeRunwayBand.minMonths, maxMonths: plan.safeRunwayBand.maxMonths });
+    assert.equal(summary, plan.safeRunwayBand.summary);
+  });
+
+  it("opens the paste on the runway and its dates, before the engine's own units", () => {
+    const paste = formatRunwayPlanCompactBlock(plan, numbers);
+    assert.ok(paste.startsWith("Our runway: 10 months.\n• Cash runs out around Aug 2027"), paste.slice(0, 120));
+    assert.ok(paste.indexOf("Start the raise") < paste.indexOf("Runway risk:"));
   });
 
   it("drops the floor gap at or above the floor, and the cash-out month when nothing is spent down", () => {
@@ -190,9 +216,9 @@ describe("runway planner in dates and dollars", () => {
   });
 
   it("adds the dated lines to the copy block only when it has them", () => {
-    assert.doesNotMatch(formatRunwayPlanCompactBlock(plan), /In dates and dollars/);
+    assert.doesNotMatch(formatRunwayPlanCompactBlock(plan), /Our runway/);
     const block = formatRunwayPlanCompactBlock(plan, numbers);
-    assert.match(block, /In dates and dollars:\n• Cash runs out around Aug 2027/);
+    assert.match(block, /Our runway: 10 months\.\n• Cash runs out around Aug 2027/);
   });
 });
 

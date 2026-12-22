@@ -641,7 +641,8 @@ Every surface that printed the corridor per area now draws it once and tabulates
 - **What-changed rows** (`weeklyChangeReport.tsx`): each moved signal is label, reading, signed
   delta with a direction glyph and a sparkline; the model's sentence survives as `sr-only` text.
 - **Runway planner** (`runwayPlannerPanel.tsx`): risk, safe band, raise window and burn range are
-  drawn as `RangeBar`s with the operator's own runway marked; the sentence is the caption.
+  drawn as `RangeBar`s with the operator's own runway marked; the sentence is the caption (behind
+  "How is this worked out?" since 2026-12-22, §1.1.117).
 - **Trust formula reference**: the regime rule is a 2x2 quadrant SVG, confidence a three-band
   ladder, and the two saturating score components small ramp plots, all from engine constants.
 
@@ -5289,6 +5290,34 @@ Not changed: the two scores still run in opposite directions. Reversing one on t
 put a different number on the site from the one in the API, the MCP tools and every published brief.
 
 Guarded by `tests/lineFromToday.test.tsx`.
+
+### 1.1.117 The runway planner answers from three figures (2026-12-22)
+
+The owner asked, overriding maintenance mode, for a rethink of `/operate/financial`. Walked as a founder,
+the page asked for a stage benchmark and a public company's ticker before cash, met the reader with nine
+fields and choices and an empty chart, and then printed the runway inside an input, over four cards titled
+for the engine's outputs (runway risk, safe runway band, raise timing window, burn adjustment range).
+
+- **Cash, monthly spend, monthly revenue; the answer beside them.** The months lead as the page's one
+  figure, with the month cash runs out, the sum behind it and where it sits against the range to hold
+  (`runwayAnswer.tsx`). On a phone the answer follows the last box. Cash and spend alone give "At least
+  11.7 months": revenue left blank counts as none, so the real figure can only be longer.
+- **Then what to do, in dates and dollars.** Raise, spending, and what closes the gap to the floor, each
+  over the week's published line for that area. "Start the raise now" used to print with no mention that
+  Fundraising was on hold that week; under the floor the row says which of the two sets the date.
+- **The range to hold needs no money.** It rests on conditions, stage, sector and growth, so it draws
+  before anything is typed (`plannerSafeBand`), on the scale the answer lands on.
+- **What the answer assumes is on the page.** "Assumes Series A, B2B SaaS, no growth" is the summary of the
+  fold that changes them. The filing lookup is the fold under it, and runway in months is one press away.
+- **An example says it is one.** Examples write over the figures, so they are offered only where there are
+  none, are named "not yours" while they show, and clear in one press.
+- **The rest folds below**, each summary stating its own reading: past stretches of these conditions, the
+  company's own lines, project payback, the working, the memo. The empty chart is gone. A bootstrapped
+  company gets no raise date.
+- **The paste opens on the answer**, not the risk score.
+
+The runway arithmetic, the bands and the thresholds did not change. Guarded by
+`tests/runwayPlannerPanel.test.tsx`.
 
 ### 1.2 Evidence report (/signals)
 The evidence report is the appendix behind the weekly brief. Since 2026-10-27 it has two sections,
