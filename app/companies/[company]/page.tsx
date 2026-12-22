@@ -41,7 +41,7 @@ export default async function CompanyPage({ params }: { params: Promise<Params> 
   const company = findCompany((await params).company);
   if (!company) notFound();
 
-  const { conditions, situation } = await loadCompanyPage(company);
+  const { conditions, regime, situation } = await loadCompanyPage(company);
   const path = `/companies/${company.slug}`;
   return (
     <ContentPageShell data-content-measurement-root={path}>
@@ -68,16 +68,16 @@ export default async function CompanyPage({ params }: { params: Promise<Params> 
           ]),
         )}
       />
-      <section className="weather-panel space-y-3 px-6 max-sm:px-0 py-6">
+      {/* The title promises the week's conditions first, so the lead gives them (2026-12-22),
+          on the week's sky; they were the third section down, under the calendar. */}
+      <section className="weather-page-sky space-y-3" data-regime={regime}>
         <h1 className="text-fluid-2xl font-semibold text-slate-100">{company.name}: this week&apos;s conditions and its latest filings</h1>
         <p className="text-sm text-slate-300">
           What {company.name} has filed, beside the week every company reads. Whether isn&apos;t affiliated with {company.name}.
         </p>
-      </section>
-      {situation ? <CompanyCalendarSection company={company} situation={situation} /> : null}
-      <section className="weather-panel space-y-3 px-6 max-sm:px-0 py-6">
         <WeekConditionsLines conditions={conditions} />
       </section>
+      {situation ? <CompanyCalendarSection company={company} situation={situation} /> : null}
       {situation ? <CompanyPositionSection company={company} situation={situation} /> : null}
       <section className="weather-panel space-y-3 px-6 max-sm:px-0 py-6" data-testid="company-operating-bridge">
         <h2 className="text-lg font-semibold text-slate-100">Apply these conditions to your own plan</h2>

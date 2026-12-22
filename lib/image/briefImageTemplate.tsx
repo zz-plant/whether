@@ -112,7 +112,7 @@ type CardPalette = {
 const PLAIN_GROUND = {
   dark: { ground: OG_BG, ink: OG_TEXT, muted: OG_TEXT_MUTED },
   /* The light theme's page and inks (--bg-body, --app-text, --app-text-muted in tokens.css). */
-  light: { ground: "#eef1f6", ink: "#0f1419", muted: "#4a5568" },
+  light: { ground: "#f6f8fb", ink: "#0f1419", muted: "#4a5568" },
 } as const;
 
 const cardPalette = (theme: BriefImageTheme, regime: string): CardPalette => {

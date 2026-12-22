@@ -70,6 +70,68 @@
   }
 }
 
+/* An index of names as link tiles, and a company's figures: one ruled sheet each, its cells
+   divided by hairlines, so fifty names or eight numbers are one object rather than a column
+   of loose text on the paper. The hairlines are the sheet's ground showing through a 1px
+   gap, so a last row that is not full closes cleanly at any width. */
+.weather-tile-list,
+.weather-figure-sheet {
+  display: grid;
+  gap: 1px;
+  border: 1px solid var(--border-default);
+  border-top: 2px solid var(--app-text);
+  border-radius: var(--radius-sm);
+  background: var(--bg-panel);
+  overflow: clip;
+}
+.weather-tile-list {
+  grid-template-columns: repeat(auto-fill, minmax(min(var(--tile-min, 11rem), 100%), 1fr));
+}
+.weather-figure-sheet {
+  grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
+}
+.weather-tile-list > li,
+.weather-figure-sheet > div {
+  max-width: none;
+  box-shadow: 0 0 0 1px var(--border-faint);
+}
+.weather-figure-sheet > div {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.9rem 1.1rem 1rem;
+}
+.weather-figure-sheet dd {
+  font-size: 1.75rem;
+  line-height: 1;
+}
+.weather-tile-list a {
+  display: flex;
+  min-height: 48px;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  font-weight: 600;
+  color: var(--app-text);
+  transition: background-color var(--transition-fast) var(--ease-out);
+}
+.weather-tile-list a:hover {
+  background: var(--bg-nested-light);
+}
+.weather-tile-list a:focus-visible {
+  outline: 2px solid var(--accent-action);
+  outline-offset: -3px;
+}
+@media (max-width: 479px) {
+  .weather-tile-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .weather-tile-list a { flex-direction: column; justify-content: center; gap: 0.1rem; }
+  .weather-figure-sheet { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .weather-figure-sheet > div { padding: 0.75rem 0.85rem 0.85rem; }
+  .weather-figure-sheet dd { font-size: 1.375rem; }
+}
+
 /* No hover on a container. A stat card that lifts and glows under the pointer
    promises an action it does not have; only links and buttons move on hover
    (controls.css, layout-shells.css). */

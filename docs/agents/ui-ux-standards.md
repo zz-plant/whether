@@ -434,7 +434,7 @@ bootstrap script in `app/layout.tsx`, `app/components/themeToggleButton.tsx`).
 
 | Role | Token | Dark | Light |
 | --- | --- | --- | --- |
-| Ground (night ground / paper) | `--bg-body` | `#10141c` | `#eef1f6` |
+| Ground (night ground / paper) | `--bg-body` | `#10141c` | `#f6f8fb` |
 | Panel | `--bg-panel` | `#161b26` | `#f8fafc` |
 | Ink, and the action colour (§XXVII) | `--app-text`, `--accent-action` | `#e8ecf4` | `#0f1419` |
 | Secondary ink | `--app-text-secondary` | `#b8c2d4` | `#2a3442` |
@@ -512,7 +512,10 @@ bootstrap script in `app/layout.tsx`, `app/components/themeToggleButton.tsx`).
   `.weather-hero-card`. A custom property resolves where it is declared, so an element on the sky
   that carries its own `data-regime` re-declares `--regime-ink` from the map: the glyph did, and
   drew Stormy's dark ink on the light theme's Stormy sky until `forecast.css` gave it the sky's.
-  `DecisionHero` draws the sky only where it has a margin (the homepage). The sky's colours are
+  `DecisionHero` draws the clouds and the panel only where it has a margin (the homepage). Since
+  2026-12-22 every page that reads the week opens on the same sky, through one rule in
+  `forecast.css`: `.weather-report-banner`, `.weather-page-sky`, and the guidance block without a
+  margin. An opening is a leaf: never put a sheet of paper in it. The sky's colours are
   registered with `@property` (`tokens.css`), so a change of condition cross-fades in 300ms
   (`forecast.css`), still under reduced motion.
 - MUST: print the report intro's status word (`CommandCenterNavBlock`) in `--regime-ink`, and give

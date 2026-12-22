@@ -140,10 +140,10 @@ const LINE_STATE_INK: Record<LineState, string> = {
   clear: "text-line-clear-fg",
 };
 
-/* A line in force is a status, so it is drawn as a stamp (§XIV); "close" keeps
-   the neutral edge, because nothing has happened yet. */
+/* A line in force is a status, so it is drawn as a stamp (§XIV), filled (2026-12-22) as the
+   area rows on `/` fill it; "close" keeps the neutral edge, because nothing has happened yet. */
 const LINE_STATE_STAMP: Record<LineState, string> = {
-  crossed: "border-line-crossed-border/50 bg-line-crossed-border/10 font-semibold",
+  crossed: "border-[color:var(--line-crossed-fill)] bg-[var(--line-crossed-fill)] font-semibold [&>*]:text-[var(--line-crossed-on-fill)]",
   near: "border-[color:var(--border-strong)] font-medium",
   clear: "border-line-clear-border/50 bg-line-clear-border/10 font-semibold",
 };

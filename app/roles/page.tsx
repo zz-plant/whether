@@ -10,6 +10,7 @@ import { JsonLdScript } from "../components/jsonLdScript";
 import { MondayCallCta } from "../components/mondayCallCta";
 import { SectionTabs } from "../components/sectionTabs";
 import { ContentPageShell } from "../components/ui/contentPageShell";
+import { LinkTileList } from "../components/ui/linkTileList";
 import { ConditionQuestionsSection } from "./workQuestionsSections";
 
 export const revalidate = 3600;
@@ -42,7 +43,7 @@ export default async function RolesPage() {
         })}
       />
       <SectionTabs currentPath="/roles" />
-      <section className="weather-panel space-y-3 px-6 max-sm:px-0 py-6">
+      <section className="weather-page-sky space-y-3" data-regime={regime}>
         <h1 className="text-fluid-2xl font-semibold text-slate-100">What each role can ask for this week</h1>
         <p className="text-sm text-slate-300">
           What to ask for this week and what to ask leadership, at any tech company. If yours is public,{" "}
@@ -52,17 +53,9 @@ export default async function RolesPage() {
           .
         </p>
         <WeekConditionsLines conditions={conditions} />
-        {/* One role a row on a phone; each reaches up only across the row gap
-            (`--weather-hit-up`, controls.css), not into the role above it. */}
-        <ul className="weather-grid gap-x-4 gap-y-2 text-sm [--col-min:14rem] [--weather-hit-up:8px]">
-          {ROLES.map((role) => (
-            <li key={role.slug}>
-              <Link href={`/roles/${role.slug}`} className="weather-hit text-[var(--accent-action)] underline underline-offset-4">
-                {role.title}
-              </Link>
-            </li>
-          ))}
-        </ul>
+      </section>
+      <section className="weather-panel py-2" aria-label="Roles">
+        <LinkTileList links={ROLES.map((role) => ({ href: `/roles/${role.slug}`, label: role.title }))} minWidth="16rem" />
       </section>
       <ConditionQuestionsSection regime={regime} questions={conditionQuestions(regime)} pagePath="/roles" />
       {/* "Sample conversations about pause rules" went (2026-11-11): five exchanges a leader

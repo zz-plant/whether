@@ -79,7 +79,7 @@ describe("the sky is drawn where the hero has a margin", () => {
     assert.match(hero(<p>the scores</p>), /<span aria-hidden="true" class="weather-hero-sky-clouds">(<span><\/span>){4}<\/span>/);
   });
 
-  it("leaves the answer pages, which pass no margin, on the paper in one column", () => {
+  it("leaves the answer pages, which pass no margin, in one column with no clouds or panel", () => {
     assert.doesNotMatch(hero(), /data-hero-sky|weather-hero-sky-panel/);
   });
 });
@@ -109,6 +109,40 @@ describe("every condition has a sky in both themes, and the text on it can be re
     assert.equal(fallback.get("--regime-sky-top"), "var(--bg-panel)");
     assert.equal(fallback.get("--regime-sky"), "var(--bg-body)");
     assert.equal(fallback.get("--regime-sky-ink"), "var(--app-text)");
+  });
+});
+
+describe("every page that reads the week opens on its sky (2026-12-22)", () => {
+  const openings = [".weather-report-banner", ".weather-page-sky", ".weather-hero-card:not(:has(.weather-hero-sky))"];
+  const opening = ruleBody(forecast, openings.join(",\n"));
+  const values = declarations(opening);
+
+  it("draws the three openings from the homepage sky's own tokens, in one rule", () => {
+    assert.match(opening, /linear-gradient\(180deg, var\(--regime-sky-top\), var\(--regime-sky\)\)/);
+    assert.match(opening, /var\(--regime-sky-motif, none\)/);
+    assert.match(ruleBody(forecast, ".weather-hero-sky::before"), /background: var\(--regime-sky-motif\)/);
+    for (const regime of REGIMES) {
+      assert.match(ruleBody(forecast, `[data-regime="${regime}"]`), /--regime-sky-motif:/, `${regime} has a motif, so the sky reads in shape too`);
+    }
+  });
+
+  it("changes every ink the homepage's sky changes, so nothing keeps a page ink on Stormy's dark sky", () => {
+    for (const [name, value] of declarations(ruleBody(forecast, ".weather-hero-sky"))) {
+      assert.equal(values.get(name), value, name);
+    }
+    assert.equal(values.get("--cta-fill"), "var(--regime-sky-ink)");
+    assert.equal(values.get("--cta-ink"), "var(--regime-sky-top)");
+  });
+});
+
+describe("a crossed line is a filled stamp, a close one an outline", () => {
+  it("clears 4.5:1 for the stamp's label in both themes", () => {
+    const fill = /--line-crossed-fill: light-dark\((#[0-9a-f]{6}), (#[0-9a-f]{6})\)/.exec(tokens);
+    const label = /--line-crossed-on-fill: (#[0-9a-f]{6})/.exec(tokens)?.[1];
+    assert.ok(fill?.[1] && fill[2] && label);
+    for (const ground of [fill[1], fill[2]]) {
+      assert.ok(contrast(label, ground) >= 4.5, `${label} on ${ground}: ${contrast(label, ground).toFixed(2)}`);
+    }
   });
 });
 
@@ -217,7 +251,6 @@ describe("cards and buttons carry a layered depth", () => {
   it("frames the sky exception on a frosted paper ledge and elevates the split telemetry rail", () => {
     assert.match(forecast, /\.weather-hero-sky \.weather-line-band-call \{[^}]*background: color-mix\(/);
     assert.match(forecast, /\.weather-hero-card \.weather-hero-aside > div:first-child \{[^}]*border-top: 2px solid var\(--app-text\)/);
-    assert.match(forecast, /\.weather-report-banner \{[^}]*border-top-color: color-mix\(in oklab, var\(--regime-accent\)/);
     const html = renderToStaticMarkup(
       <DecisionHero
         weeklyCall="Hold."

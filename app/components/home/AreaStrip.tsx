@@ -23,10 +23,14 @@ import { LineStateIcon } from "../ui/conceptIcons";
 const STATE_INK = (state: AreaStripModel["cells"][number]["state"]) =>
   state === "clear" ? "text-line-clear-fg" : "text-line-crossed-fg";
 
-const STATE_STAMP = (state: AreaStripModel["cells"][number]["state"]) =>
-  state === "clear"
-    ? "border-[color:var(--border-subtle)] bg-[var(--bg-nested)]/70 text-line-clear-fg"
-    : "border-[color:var(--line-crossed)]/30 bg-[var(--line-crossed-bg)] text-line-crossed-fg";
+/* The two reds are two standings (2026-12-22): a crossed line is the filled stamp, one that
+   is only close is the outline. Both wore the same pink tint until then, so "On hold" and
+   "Close to pausing" could be told apart only by reading them. */
+const STATE_STAMP: Record<AreaStripModel["cells"][number]["state"], string> = {
+  clear: "border-[color:var(--border-subtle)] bg-[var(--bg-nested)]/70 text-line-clear-fg",
+  near: "border-[color:var(--line-crossed)] bg-transparent text-line-crossed-fg",
+  crossed: "border-[color:var(--line-crossed-fill)] bg-[var(--line-crossed-fill)] text-[var(--line-crossed-on-fill)] [&_svg]:text-[var(--line-crossed-on-fill)]",
+};
 
 export function AreaStrip({
   model,
@@ -105,7 +109,7 @@ function AreaStanding({
   order: number;
 }) {
   const standing = (
-    <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-sm border px-2 py-0.5 text-fluid-nano font-semibold leading-tight ${STATE_STAMP(cell.state)} ${was ? "week-move-flip-new" : ""}`}>
+    <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-sm border px-2 py-0.5 text-fluid-nano font-semibold leading-tight ${STATE_STAMP[cell.state]} ${was ? "week-move-flip-new" : ""}`}>
       <LineStateIcon state={cell.state} />
       {cell.label}
     </span>

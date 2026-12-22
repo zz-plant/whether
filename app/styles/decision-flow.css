@@ -22,14 +22,14 @@ summary:focus-visible {
   box-shadow: var(--focus-halo);
 }
 
-:where(.weather-panel a, .weather-surface a) {
+:where(.weather-panel a, .weather-surface a, .weather-page-sky a) {
   text-decoration: underline;
   text-underline-offset: 0.16em;
   text-decoration-color: color-mix(in srgb, var(--accent-action) 46%, transparent);
 }
 
 /* The link is the ink, so hover is the underline coming up to full ink. */
-:where(.weather-panel a:hover, .weather-surface a:hover) {
+:where(.weather-panel a:hover, .weather-surface a:hover, .weather-page-sky a:hover) {
   text-decoration-color: var(--accent-action);
 }
 
@@ -55,6 +55,15 @@ summary:focus-visible {
   text-decoration: underline;
   text-underline-offset: 0.16em;
   text-decoration-color: color-mix(in srgb, var(--accent-action) 46%, transparent);
+}
+
+/* A link drawn as a button, a pill or a tile is already a box you press, so it takes no
+   underline. controls.css has said so since it was written, but it loads in the components
+   layer and the two rules above do not, so they won and every button-shaped link in a panel
+   was a boxed, underlined phrase (2026-12-22). */
+:where(.weather-panel, .weather-surface) a:is(.weather-pill, .weather-button, .weather-button-primary, .weather-cta),
+.weather-tile-list a {
+  text-decoration: none;
 }
 
 /* The section permalink is a mark, not a phrase, and a lone underlined "#"

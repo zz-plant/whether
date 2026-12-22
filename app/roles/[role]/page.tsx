@@ -83,7 +83,7 @@ export default async function RolePage({ params }: { params: Promise<Params> }) 
           ]),
         )}
       />
-      <section className="weather-panel space-y-2 px-6 max-sm:px-0 py-6">
+      <section className="weather-page-sky space-y-3" data-regime={regime}>
         <h1 className="text-fluid-2xl font-semibold text-slate-100">What {role.label} can ask for this week</h1>
         {/* The question the page answers, then the week it answers it in. A second sentence
             listed what the page goes on to show (2026-11-11). */}

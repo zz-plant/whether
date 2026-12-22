@@ -226,13 +226,17 @@
      steps clearly off the one under it, or cards separate only by their
      hairlines and the page reads flat (DD-006). Night Observatory tiers:
      deep slate ground, elevated briefing sheets, lifted controls, recessed wells. */
-  --bg-body: light-dark(#eef1f6, #10141c);
+  --bg-body: light-dark(#f6f8fb, #10141c);
   --bg-panel: #161b26;
   --bg-surface: light-dark(#ffffff, #161b26);
   --bg-surface-muted: light-dark(rgba(255, 255, 255, 0.88), rgba(22, 27, 38, 0.88));
   --bg-raised: light-dark(#ffffff, #1f2738);
+  /* A field you type in: the white sheet by day, a well at night. On paper the nested tier
+     read as a disabled field. */
+  --field-ground: light-dark(#ffffff, #0a0d14);
   --bg-nested: light-dark(#e5eaf1, #0a0d14);
-  --bg-nested-light: light-dark(rgba(15, 20, 25, 0.04), rgba(232, 236, 244, 0.05));
+  /* The paper's own blue, thinned: as 4% ink it printed a neutral grey on the white sheets. */
+  --bg-nested-light: light-dark(rgba(38, 74, 124, 0.07), rgba(168, 192, 232, 0.07));
 
   /* Borders — drawn in the text ink, crisp architectural hairlines. */
   --border-faint: light-dark(rgba(15, 20, 25, 0.08), rgba(232, 236, 244, 0.08));
@@ -257,6 +261,10 @@
   --line-crossed-ink: #f0666a;
   --line-crossed: light-dark(#c4242b, #e5484d);
   --line-crossed-bg: light-dark(#f6e2df, #2a1719);
+  /* The filled stamp, for a line that is crossed rather than close: white clears 6.5:1 on
+     the light fill and 5.8:1 on the dark one. */
+  --line-crossed-fill: light-dark(#b81f27, #c4242b);
+  --line-crossed-on-fill: #ffffff;
   --line-clear-ink: var(--app-text);
   --line-clear: var(--app-text-secondary);
 
@@ -713,7 +721,7 @@ html[data-theme="light"] {
   --color-slate-700: #4f5b6d;
 
   --accent-action: #0f1419;
-  --cta-ink: #eef1f6;
+  --cta-ink: #f6f8fb;
 }
 
 /* The regime map. Attribute values are the RegimeKey names; the inline

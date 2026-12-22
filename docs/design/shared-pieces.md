@@ -67,6 +67,7 @@ The variables the `@whether/ui` pieces read are listed in
 | `hearingBubbles.tsx` | `HearingBubbles`: what the reader may hear in the room, each copyable. |
 | `inputTrail.tsx` | `InputTrailChart`: an input's recent path. |
 | `ladderLines.ts` | `buildLadderLines`: the lines a score ladder draws, as data. |
+| `linkTileList.tsx` | `LinkTileList`: an index of short names as link tiles on one ruled sheet. |
 | `markReadout.tsx` | `MarkReadout` and its tap helpers: one readout for a drawing's marks on hover, focus and tap. |
 | `ordinalMarker.tsx` | `OrdinalMarker`: where an item sits in a list. |
 | `plainLanguage.tsx` | The plain-English notes under scores and signals. |
