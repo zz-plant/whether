@@ -88,6 +88,22 @@ describe("privacy policy", () => {
   });
 
   /*
+   * /search writes the query to its own address with `router.replace`, which asks
+   * the server for that address, and its filter links prefetch theirs on every
+   * keystroke. Every request is logged. The page said the
+   * text "is never sent" until 2026-12-22, when only the measurement leaves it out.
+   */
+  it("says the search page sends the words typed there", async () => {
+    const results = await readFile("app/search/searchResults.tsx", "utf8");
+    assert.match(results, /params\.set\("q", settledQuery\)[\s\S]*router\.replace\(/, "/search no longer puts the query in its address: update /privacy");
+
+    const html = renderPrivacyPage();
+    assert.doesNotMatch(html, /search box is never sent/i);
+    assert.match(html, /search page does send your words to\s+this site as you type, in page addresses/i);
+    assert.match(html, /request logs described in\s+2\.6/i);
+  });
+
+  /*
    * The service worker keeps copies of pages on the device. It holds no storage
    * key and writes no telemetry stream, so neither census above can see it —
    * which is precisely how a page that is meant to be an inventory stops being
