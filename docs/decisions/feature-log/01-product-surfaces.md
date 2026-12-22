@@ -5501,6 +5501,11 @@ name, and none of the choice.
 - **The rest is one short sheet**: the embed (with a copy button), the assistants, API and RSS, and the visual library.
 - **File links are plain anchors.** The router fetched each one ahead of a press, a second render of the file.
 
+The filled copy button lost its label under a pointer on the light theme: the shared row (`ClipboardActionRow`)
+gave every variant the outlined buttons' hover ink, which is the fill's own colour. The home page's "Copy brief" had
+it already; this page made every copy button a filled one. The hover ink now belongs to the outlined variants only
+(`tests/clipboardActionRow.test.tsx`).
+
 The shared control's "odd last option spans the row" on a phone counted the group's legend, so it stretched the last of
 four or six and left a hole beside the one before; it now counts the options.
 
