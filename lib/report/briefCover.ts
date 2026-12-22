@@ -20,8 +20,8 @@ type Point = { x: number; y: number };
 export type BriefCover = {
   sun: Point & { r: number };
   contours: string[];
-  /** Farthest first, so the week's own hills are drawn last. */
-  hills: { path: string; own: boolean }[];
+  /** Farthest first, so the week's own hills are drawn last. `back` is how many briefs behind it each one is. */
+  hills: { path: string; back: number }[];
   marks: { kind: "snow" | "rain" | "cloud" | "ray"; path: string; opacity: number }[];
 };
 
@@ -61,7 +61,7 @@ const hillFor = (yields: NonNullable<CoverRecord["inputs"]>["yields"], back: num
     const rate = yields[key];
     if (rate === null || rate === undefined) return [];
     const height = clamp((rate - LOWEST_RATE) / (HIGHEST_RATE - LOWEST_RATE), 0, 1);
-    return [{ x: 110 + (Math.log(months) / span) * 740, y: COVER_HEIGHT - 20 - height * 230 - back * 24 }];
+    return [{ x: 110 + (Math.log(months) / span) * 740, y: COVER_HEIGHT + 30 - height * 270 - back * 24 }];
   });
   const first = points[0];
   const last = points.at(-1);
@@ -112,7 +112,7 @@ export const buildBriefCover = (brief: CoverRecord, earlier: readonly CoverRecor
   const next = streamOf(brief.slug);
   /* A week with no stored score puts its sun at the middle, where its condition word reads clearly and no height is claimed. */
   const risk = brief.scores?.riskAppetite ?? 50;
-  const sun = { x: round(610 + next() * 190), y: round(300 - (clamp(risk, 0, 100) / 100) * 235), r: 46 };
+  const sun = { x: round(610 + next() * 190), y: round(245 - (clamp(risk, 0, 100) / 100) * 190), r: 46 };
   const behind = earlier.filter((week) => week.inputs).slice(0, HILLS_BEHIND);
   const own = brief.inputs ? hillFor(brief.inputs.yields, 0) : null;
   return {
@@ -122,9 +122,9 @@ export const buildBriefCover = (brief: CoverRecord, earlier: readonly CoverRecor
       ? [
           ...behind.flatMap((week, index) => {
             const path = week.inputs ? hillFor(week.inputs.yields, index + 1) : null;
-            return path ? [{ path, own: false }] : [];
+            return path ? [{ path, back: index + 1 }] : [];
           }).reverse(),
-          { path: own, own: true },
+          { path: own, back: 0 },
         ]
       : [],
     marks: marksFor(brief.regime, sun, next),

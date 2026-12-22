@@ -640,6 +640,15 @@ of weeks with no brief is one muted line with no link and no tag ("No brief was 
 weeks of Oct 12 and Oct 19, 2026."), followed by the reason where one is recorded
 (`UNPUBLISHED_WEEKS` in `lib/report/publishedBriefs.ts`). The weeks are never added to the archive.
 
+### Brief covers
+
+`app/components/briefCoverArt.tsx`, `app/styles/brief-cover.css` (2026-12-22). Each published brief
+opens on artwork drawn from its own record, above its card on one sky, and stands in the history
+list by the same drawing. The hills are the week's 1-month to 10-year rates with the four briefs
+before it stepping back behind, the contour lines are funding pressure, the sun or moon is risk
+appetite, and snow, rain, cloud bars or rays are the condition. A figure the week did not store is
+left out, never guessed. Colors are the condition's sky tokens. It does not move.
+
 ### The guidance block
 
 `app/components/DecisionHero.tsx`. No box: the document's opening, on the sky where the hero has

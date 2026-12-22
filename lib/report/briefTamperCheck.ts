@@ -19,6 +19,7 @@ const COPIES_TO_OPEN = 6;
 
 export const BRIEF_HISTORY_URL = `https://github.com/${REPOSITORY}/commits/main/${RECORD_FILE}`;
 
+type Fetcher = (url: string) => Promise<Response>;
 type StoredRecord = Record<string, unknown>;
 export type TamperCheck =
   | { kind: "compared"; parts: number; changed: string[]; corrected: boolean; copyDate: string; copyUrl: string }
@@ -61,14 +62,14 @@ export const compareBriefRecords = (first: StoredRecord, now: StoredRecord) => {
   };
 };
 
-const readJson = async (fetcher: typeof fetch, url: string): Promise<unknown> => {
+const readJson = async (fetcher: Fetcher, url: string): Promise<unknown> => {
   const response = await fetcher(url);
   if (!response.ok) throw new Error(`${url} answered ${response.status}`);
   return response.json();
 };
 
 /** The commits to the record around a week's publication, oldest first. */
-const listCopies = async (fetcher: typeof fetch, publishedAt: string) => {
+const listCopies = async (fetcher: Fetcher, publishedAt: string) => {
   const published = Date.parse(publishedAt);
   const query = new URLSearchParams({
     path: RECORD_FILE,
@@ -87,7 +88,7 @@ const listCopies = async (fetcher: typeof fetch, publishedAt: string) => {
 
 export const checkBriefUnchanged = async (
   { slug, publishedAt }: { slug: string; publishedAt: string },
-  fetcher: typeof fetch = fetch,
+  fetcher: Fetcher = (url) => fetch(url),
 ): Promise<TamperCheck> => {
   try {
     const [copies, now] = await Promise.all([listCopies(fetcher, publishedAt), readJson(fetcher, `/brief/${slug}/record.json`)]);

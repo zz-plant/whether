@@ -14,7 +14,7 @@ export function BriefCoverArt({ cover, small = false }: { cover: BriefCover; sma
       <g className="brief-cover-contours">{contours.map((path) => <path key={path} d={path} />)}</g>
       <circle className="brief-cover-sun" cx={cover.sun.x} cy={cover.sun.y} r={small ? cover.sun.r * 1.3 : cover.sun.r} />
       {marks.map((mark) => <path key={mark.path} className="brief-cover-mark" data-mark={mark.kind} d={mark.path} opacity={mark.opacity} />)}
-      {cover.hills.map((hill) => <path key={hill.path} className="brief-cover-hill" data-own={hill.own || undefined} d={hill.path} />)}
+      {cover.hills.map((hill) => <path key={hill.path} className="brief-cover-hill" data-back={hill.back} d={hill.path} />)}
     </svg>
   );
 }

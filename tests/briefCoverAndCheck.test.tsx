@@ -28,7 +28,7 @@ describe("a published brief's cover", () => {
   it("puts the sun at risk appetite and draws more lines as funding pressure rises", () => {
     const week = briefs.find((brief) => brief.slug === "2026-w51");
     assert.ok(week?.scores);
-    const at = (tightness: number, riskAppetite: number) => buildBriefCover({ ...week, scores: { ...week.scores!, tightness, riskAppetite } }, []);
+    const at = (tightness: number, riskAppetite: number) => buildBriefCover({ ...week, scores: { ...week.scores, tightness, riskAppetite } }, []);
     assert.ok(at(90, 80).sun.y < at(90, 20).sun.y);
     assert.ok(at(90, 50).contours.length > at(20, 50).contours.length);
   });
@@ -45,8 +45,7 @@ describe("a published brief's cover", () => {
 describe("checking that a published brief has not changed", () => {
   const stored = records.find((entry) => entry.slug === "2026-w51");
   const github = (copy: unknown[]) =>
-    (async (input: string | URL | Request) => {
-      const url = input instanceof Request ? input.url : input.toString();
+    async (url: string) => {
       if (url.startsWith("https://api.github.com/")) {
         return Response.json([
           { sha: "bbb", commit: { committer: { date: "2026-12-21T00:40:00Z" } } },
@@ -56,7 +55,7 @@ describe("checking that a published brief has not changed", () => {
       if (url.includes("/aaa/")) return Response.json([]);
       if (url.includes("/bbb/")) return Response.json(copy);
       return getRecord(new Request("https://whether.work/"), { params: Promise.resolve({ week: "2026-w51" }) });
-    }) as typeof fetch;
+    };
 
   it("serves the stored entry key for key", async () => {
     const response = await getRecord(new Request("https://whether.work/"), { params: Promise.resolve({ week: "2026-W51" }) });
@@ -84,7 +83,7 @@ describe("checking that a published brief has not changed", () => {
 
   it("claims nothing when GitHub does not answer or holds no copy", async () => {
     assert.ok(stored);
-    const down = (async () => new Response("no", { status: 403 })) as unknown as typeof fetch;
+    const down = async () => new Response("no", { status: 403 });
     assert.equal((await checkBriefUnchanged({ slug: "2026-w51", publishedAt: stored.publishedAt }, down)).kind, "unavailable");
     assert.equal((await checkBriefUnchanged({ slug: "2026-w51", publishedAt: stored.publishedAt }, github([]))).kind, "unavailable");
   });
