@@ -5461,6 +5461,12 @@ profile is never sent. The behavior now matches the promise.
 - **An opened plan is held by the planner, not re-read from the address** (`followOpenedPlan`). A section link
   uses the same `#`, and dropped the sender's plan for the reader's own figures; Clear left an older link's
   figures on screen. Both were found on the live page after the change and fixed the same day.
+- **A link's plan stands alone.** Clear, a typed figure, an example, a filing or a stage on it had each been
+  saved over the reader's own figures, and the reader's stage and growth filled what the link left out, so one
+  link gave two people two answers. Edits now stay in the link, the page says so, and one press goes back.
+  A link that matches the figures saved here is treated as the reader's own, and edits to it are saved.
+- **Back works from `/operate`.** Its selections are written into the address on arrival, now without a history
+  entry: as a pushed one, Back landed on the bare address and was sent forward again.
 - **`/privacy` says what is sent.** The band a typed runway falls in goes in the runway cookie. 2.4 had named
   only a picked band.
 - **The past-conditions chart runs out when the runway does.** Typed months were turned into cash at total

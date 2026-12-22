@@ -98,6 +98,13 @@ describe("runway planner panel", () => {
     assert.match(html, /Enter cash instead/);
   });
 
+  it("says when a plan came from a link, and claims nothing about it being saved here", () => {
+    const linked = text(render("cash=2100000&burn=180000&revenue=40000"));
+    assert.match(linked, /This plan came from a link\. Changes stay in the link, and your own figures are left alone\./);
+    assert.doesNotMatch(linked, /Your figures stay in this browser|Same stage as the weekly guidance/);
+    for (const own of ["", "stage=seed"]) assert.doesNotMatch(text(render(own)), /came from a link/, own || "no link");
+  });
+
   it("offers an example only where there are no figures to write over, and names it as one", () => {
     assert.match(render(), /Try an example:/);
     assert.doesNotMatch(render("cash=2100000"), /Try an example:/);
