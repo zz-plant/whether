@@ -5534,8 +5534,24 @@ three screens down on a laptop and four on a phone. Under it, the first figures 
 - **The band keeps its 150px** (68px on a phone) and the intro drops its summary, so the answer is on the first screen
   at 1440 by 900 and 390 by 844.
 
-No figure, definition or score changed. Known and left: "What happened to venture fundraising when funding pressure was
+No figure, definition or score changed. Known and left (corrected in 1.1.121): "What happened to venture fundraising when funding pressure was
 above 70?" describes its 20 quarters as "above 70", and 11 of them are Stormy quarters at or under 70, which the
 registered test counts as tight. The first section names them as the registration does.
 
 Guarded by `tests/historyRecordAnswer.test.tsx` and `tests/recordRoutesReadingOrder.test.tsx`.
+
+### 1.1.121 The fundraising study names the quarters it counted (2026-12-22)
+
+`/history` asked "What happened to venture fundraising when funding pressure was above 70?" and answered for "the 20
+quarters above 70". Nine were. The registered test counts a quarter as tight when it was Stormy or Freezing, or funding
+pressure was above 70, and the other 11 came in on conditions.
+
+- **The question** is "What happened to venture fundraising after tight quarters?", and the answer ends on what tight
+  means. The chart's key gives the same rule, and its second column is "The rest", not "Calm (funding pressure ≤ 70)".
+- **The chart's floor** goes from -50% to -80%. Two quarters fell further than the old one, and their dots sat on or under
+  the column names.
+- **No figure moved.** 20 and 31 quarters, medians of 9% and 16%, and a gap that did not pass the test.
+- **"The test read"** is there because the readings are the ones the test ran on (`engine-2026-10-06`). Under today's
+  formula one of the 20, 2020 Q4, reads Sunny in the month grid. The test is not re-run on a newer formula.
+
+Guarded by `tests/pageQuestionMarkup.test.tsx`.
