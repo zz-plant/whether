@@ -1,18 +1,18 @@
 [
   {
-    "record_date": "2026-11-13",
-    "regime": "DEFENSIVE"
-  },
-  {
-    "record_date": "2026-11-20",
-    "regime": "SCARCITY"
-  },
-  {
     "record_date": "2026-11-27",
     "regime": "SCARCITY"
   },
   {
-    "record_date": "2026-12-03",
+    "record_date": "2026-12-04",
+    "regime": "SCARCITY"
+  },
+  {
+    "record_date": "2026-12-11",
+    "regime": "SCARCITY"
+  },
+  {
+    "record_date": "2026-12-18",
     "regime": "SCARCITY"
   }
 ]
