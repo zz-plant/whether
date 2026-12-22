@@ -11,7 +11,7 @@ company reads the same conditions. What they mean for one company depends on its
 
 Use this for market context in startup operating decisions. Do not use it for stock picks, personal
 investing, candidate evaluation or employment rules. For a recession question, give the preparation
-rules; Whether does not predict when a recession will happen.
+rules. Whether does not predict when a recession will happen.
 
 ## Get the reading
 
@@ -33,7 +33,7 @@ rules; Whether does not predict when a recession will happen.
   line that resumes it, with today's score against each (`scores.tightness`, `scores.riskAppetite`,
   each with `pause`, `resume` and `change`).
 - Apply it to the company. When the answer turns on runway or stage and the user has not said,
-  ask. The published call is a starting point; do not infer the company's cash or stage from it.
+  ask. The published call is a starting point. Do not infer the company's cash or stage from it.
 - Say what would change the call (`guidance.flipConditions`) and when the next one is published
   (`freshness.nextCallDue`).
 - Quote the reading's date (`recordDate`) and link the page: https://whether.work for this week,
@@ -48,7 +48,7 @@ For a specific plan ("hire three engineers next quarter", "sign a three-year lea
 `stress_test_plan` with the plan in plain words, or fetch
 `https://whether.work/api/mcp?tool=stress_test_plan&planText=<the plan, URL-encoded>`. It returns
 a verdict, the assumptions that would break first, and the pause and resume lines that apply. A null
-verdict means it has no rules for that kind of decision: say so, and use the `answer` it points to
-rather than guessing a grade. Pass `cashUsd` and `monthlySpendUsd` when the user has given them, so
-the plan is sized against their cash. A plan naming several commitments can go in one call:
+verdict means it has no rules for that kind of decision. Say so, use the `answer` it points to, and
+do not guess a grade. Pass `cashUsd` and `monthlySpendUsd` when the user has given them, to
+size the plan against their cash. A plan naming several commitments can go in one call:
 `commitments` lists each with its own verdict and figure, and the verdict covers them together.

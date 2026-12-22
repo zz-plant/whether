@@ -47,7 +47,7 @@ export const buildDecisionShiftSummary = ({
     /* Nothing was compared, so "no significant change" is not available to say.
        The call still stands on where the signals sit; what is missing is the
        week-over-week half of the sentence. */
-    return withTrigger("No previous reading to compare this week against. The guidance below comes from where the signals sit now.");
+    return withTrigger("No previous reading to compare this week against. The guidance below comes from where the scores are now.");
   }
   if (movementSentence) return withTrigger(movementSentence);
   if (changeCount === 0 || directionLabel === "stable") {
@@ -57,9 +57,9 @@ export const buildDecisionShiftSummary = ({
     return withTrigger("Conditions improved. Move faster on what's working.");
   }
   if (severityDelta > 0 || directionLabel === "deteriorating") {
-    return withTrigger("Conditions tightened. Slow new commitments and focus on what's already in motion.");
+    return withTrigger("Conditions tightened. Take on less that's new, and focus on work already under way.");
   }
-  return withTrigger("Mixed signals this week. Hold steady and keep new moves reversible.");
+  return withTrigger("Mixed signals this week. Hold steady, and only start things you can undo.");
 };
 
 export const buildWeeklyMovementMetric = ({
@@ -168,8 +168,8 @@ export const buildSignalConfidenceReason = ({
     confidenceLabel === "LOW"
       ? "Treat it as tentative until next week's numbers back it up."
       : confidenceLabel === "MED"
-        ? "Plan against it, but hold anything irreversible."
-        : "It is stable enough to decide on this week.";
+        ? "Plan on it, but hold off on anything you can't undo."
+        : "It's steady enough to make decisions on this week.";
 
   return `${boundaryClause} ${signalClause}. ${verdict}`;
 };
@@ -234,7 +234,7 @@ export const buildOperatingStanceLine = ({
 };
 
 const trendMemoLines = {
-  Stable: "No material signal shift this week.",
+  Stable: "Nothing much moved this week.",
   Improving: "Conditions loosened this week.",
   Deteriorating: "Conditions tightened this week.",
   Mixed: "Signals split this week: some loosened, some tightened.",
@@ -245,7 +245,7 @@ const trendMemoLines = {
  * read the score direction alone, so `/api/decision` answered "Conditions
  * loosened this week." beside an action that opened "Conditions are holding."
  * while a pause line was met, and a week with nothing to compare fell through to
- * "No material signal shift this week.", a finding from a comparison nobody made.
+ * "Nothing much moved this week.", a finding from a comparison nobody made.
  */
 export const describeWeeklyMemoLead = (trendLabel: string, weeklyTone: WeeklyTone | null) => {
   if (weeklyTone === null) return "No previous reading to compare this week against.";
@@ -285,8 +285,8 @@ export const buildWeeklyMemoLines = ({
   // The stance line is already line 2, so this line adds the watch state and its
   // condition instead of restating it.
   transitionWatch === "ON"
-    ? `Conditions could change next week, so keep hiring, roadmap, and spend decisions reversible until the next live reading. ${pauseIf}`
-    : appendCallChangesIf("Conditions are not expected to change next week, so this week's guidance holds.", callChangesIf),
+    ? `Conditions could change next week. Until the next live reading, only make hiring, roadmap and spending decisions you can undo. ${pauseIf}`
+    : appendCallChangesIf("Conditions aren't expected to change next week.", callChangesIf),
 ];
 
 /**

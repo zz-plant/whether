@@ -205,7 +205,7 @@ export async function buildPlanningPageModel(
            tools — while the stance it enacts (`AGENTS.md`, "A policy agreed in
            advance") was stated nowhere on it. */
         pageSummary:
-          "Rules set in advance. Agreed pause and restart lines make changing course a line being crossed, not a meeting.",
+          "Agree the pause and restart lines now, and changing course later won't take a meeting.",
         /* The warnings section exists only in a week that has warnings, so its link does too. */
         sectionLinks: failureModes.length > 0
           ? operationsSectionLinks.plan
@@ -284,7 +284,7 @@ export async function buildPlanningPageModel(
                 h(AreaTable, { rows: areaRows, caption: "This week's rule for each decision area" }),
                 /* The small charts' domain, once for the five (§XV). */
                 h("p", { className: "text-xs leading-5 text-slate-400", "data-rule-map-key": "" },
-                  "Each chart runs risk appetite 0–100 across and funding pressure 0–100 down, so easier is up and right. The area pauses where it's hatched red and restarts where it's grey. The dot is this week's reading.",
+                  "Each chart runs risk appetite 0–100 across and funding pressure 0–100 down. Up and right is easier. The area pauses where it's hatched red and restarts where it's grey. The dot is this week's reading.",
                 ),
                 h("p", { className: "text-xs leading-5 text-slate-400" },
                   snapshot.homeBriefModel.revisitDecisions
@@ -309,7 +309,7 @@ export async function buildPlanningPageModel(
               // second copy here, with its provenance and raw text, was method
               // exposition on the page that is supposed to turn the call into a plan.
               h("p", { className: "text-xs leading-5 text-slate-400" },
-                "Planning a month, not a week? ",
+                "Planning by the month? ",
                 h("a", { href: "/?cadence=monthly", className: "font-medium text-sky-300 underline decoration-slate-600 underline-offset-4 hover:text-sky-200" }, "Open the monthly guidance"),
                 ".",
               ),
@@ -423,7 +423,7 @@ export async function buildPlanningPageModel(
         ? h("section", { id: "ops-failure-patterns", className: "space-y-3 border-t border-[color:var(--border-default)] pt-8", "aria-labelledby": "ops-failure-patterns-title" },
           h("div", { className: "space-y-1" },
             h("h2", { id: "ops-failure-patterns-title", className: "text-[1.375rem] leading-tight font-semibold tracking-[-0.02em] text-slate-100 sm:text-2xl" }, "Warnings before you approve"),
-            h("p", { className: "text-sm text-slate-300" }, "Each one names an assumption the plan rests on and the check for it."),
+            h("p", { className: "text-sm text-slate-300" }, "Each one names something the plan assumes and how to check it."),
           ),
           h("ul", { className: failureModes.length > 1 ? "weather-grid gap-x-8 gap-y-4 [--col-min:20rem] [--grid-max:2]" : "max-w-[60ch] space-y-4" },
             failureModes.map((warning) => h("li", { key: warning.id },

@@ -222,7 +222,7 @@ export function CommitmentTest({
       </div>
       ) : (
         <p className="text-fluid-nano text-slate-500" data-commitment-start>
-          Enter cash and spend; figures stay in this browser.
+          Enter cash and spend. Your figures stay in this browser.
         </p>
       )}
       {/* The profile is browser-only, so this never renders on the server and

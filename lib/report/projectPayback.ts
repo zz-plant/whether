@@ -55,7 +55,7 @@ export const resolvePaybackBar = (regime: RegimeKey, band: RunwayBand | null): P
 export const describePaybackBar = (bar: PaybackBar, regime: RegimeKey): string => {
   if (bar.kind === "cash-gate") return "With under six months of cash, the rules pause every new commitment, however fast it pays back.";
   if (bar.kind === "none") {
-    return `In ${getRegimePublicLabel(regime)} conditions, with a year or more of runway, the rules set no payback bar on roadmap work: your runway is the limit.`;
+    return `In ${getRegimePublicLabel(regime)} conditions, with a year or more of runway, the rules set no payback bar on roadmap work. Your runway is the limit.`;
   }
   if (bar.basis === "tight-runway") {
     return `With ${runwayBandPhrase("tight")} of runway, every new commitment needs a payback inside ${bar.months} months.`;
@@ -91,10 +91,10 @@ export const describeWhatMovesPaybackBar = ({
 }): string => {
   const today = `(${scores.tightness} and ${scores.riskAppetite} today)`;
   if (bar.kind === "cash-gate") {
-    return "Your cash sets this, not the market, so no rate move or headline changes it. A round, more revenue or a lower burn will.";
+    return "This comes from your cash, so no rate move or headline changes it. A round, more revenue or a lower burn will.";
   }
   if (bar.kind === "months" && bar.basis === "tight-runway") {
-    return "Your runway sets this bar, not the market, so no rate move or headline changes it. Getting past 12 months of runway will, whether that's from a round, more revenue or a lower burn.";
+    return "This bar comes from your runway, so no rate move or headline changes it. Getting past 12 months of runway will, whether that's from a round, more revenue or a lower burn.";
   }
   const sized = paybacks.filter((project): project is SizedProjectPayback => project.status === "sized" && project.breakEvenMonth !== null);
   if (bar.kind === "months") {
@@ -110,7 +110,7 @@ export const describeWhatMovesPaybackBar = ({
   if (!isSunny(scores, lines)) return "";
   const missed = sized.filter((project) => (project.breakEvenMonth ?? 0) > ROADMAP_PAYBACK_BAR_MONTHS).length;
   const effect = missed > 0 ? `, and ${missed} of your projects would miss it` : "";
-  return `Market conditions determine whether a payback bar applies. If funding pressure rises above ${lines.tightness} or risk appetite falls to ${lines.riskAppetite} or below ${today}, a ${ROADMAP_PAYBACK_BAR_MONTHS}-month bar returns${effect}.`;
+  return `Whether there's a payback bar depends on the market. If funding pressure rises above ${lines.tightness} or risk appetite falls to ${lines.riskAppetite} or below ${today}, a ${ROADMAP_PAYBACK_BAR_MONTHS}-month bar returns${effect}.`;
 };
 
 export type ProjectPaybackContext = {
@@ -200,7 +200,7 @@ const verdictClause = (verdict: SizedProjectPayback["verdict"], bar: PaybackBar,
 const describeBarAfter = (bar: PaybackBar): string => {
   if (bar.kind === "months") return `where the bar is ${bar.months} months`;
   if (bar.kind === "none") return "where the rules set no bar on roadmap work";
-  return "where the cash gate holds every commitment";
+  return "where the rules hold every new commitment";
 };
 
 export const buildProjectPayback = (
@@ -238,7 +238,7 @@ export const buildProjectPayback = (
   const cost = `${name}: ${figure(weeksToShip)} ${plural(weeksToShip, "week", "weeks")} with ${figure(engineers)} ${plural(engineers, "engineer", "engineers")}, ${formatCommitmentUsd(buildCostUsd)} of engineer time`;
   const parts: string[] = [];
   if (breakEvenMonth === null) {
-    parts.push(`${cost}. It saves no cash a month, so it has no payback to check: argue it on revenue or retention instead.`);
+    parts.push(`${cost}. It saves no cash a month, so there's no payback to check. Make the case for it on revenue or retention.`);
   } else {
     parts.push(`${cost}, to save ${formatCommitmentUsd(monthlySavingUsd)} a month.`);
     parts.push(

@@ -111,7 +111,7 @@ export function QuietWeekFold({
           <ActionLink href={`#${HOME_MONDAY_EMAIL_HASH}`} variant="inline">
             Monday’s call emails you the day an area pauses or restarts
           </ActionLink>
-          , and skip the Mondays when nothing moves.
+          . You can take that alert without the Monday email.
         </p>
       ) : null}
       <Fold

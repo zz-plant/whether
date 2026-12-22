@@ -338,7 +338,7 @@ export const buildChangeAlignment = (
 
   const crossed = panels.map(
     (panel) =>
-      `${panel.name} crossed its line in ${panel.traces.length} ${changesWord(panel.traces.length)}; ${panel.warned === 0 ? "none" : panel.warned} had advance warning.`,
+      `${panel.name} crossed its line in ${panel.traces.length} ${changesWord(panel.traces.length)}. ${panel.warned === 0 ? "None" : panel.warned} had advance warning.`,
   );
   /* Where the score stood at the drawing's last month, for the changes that have one. */
   const settled = traces.flatMap((trace) => {

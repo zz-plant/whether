@@ -105,7 +105,7 @@ const MOVEMENT_WORDS: Record<AreaChange["moved"], string> = {
 /** The sentence a scheduled agent can log or forward as is. */
 const summarize = (since: string | null, baseline: PublishedBrief | null, weeks: readonly WeekEntry[]): string => {
   if (since !== null && baseline === null) {
-    return `${since} is before the first published week, so there is nothing to compare it with; the weeks listed are every published week.`;
+    return `${since} is before the first published week, so there is nothing to compare it with. The weeks listed are every published week.`;
   }
   const changed = weeks.filter((week) => week.changed);
   const from = baseline ? `since ${baseline.slug}` : "in these weeks";
@@ -186,7 +186,7 @@ export const buildPublishedChanges = ({
   const summaryParts = [
     summarize(sinceSlug, baseline, weeks),
     ...(correctedSince.length > 0 ? [`Corrected since: ${correctedSince.map((entry) => entry.slug).join(", ")}.`] : []),
-    ...(overdue ? [`This week's brief (${thisWeek}) is due and not published yet; check again daily until it is.`] : []),
+    ...(overdue ? [`This week's brief (${thisWeek}) is due and not published yet. Check again daily until it is.`] : []),
   ];
 
   return {

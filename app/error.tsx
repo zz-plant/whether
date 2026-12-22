@@ -30,8 +30,8 @@ export default function Error({
           This page did not load
         </h1>
         <p className="mt-3 text-sm leading-6 text-slate-300">
-          Something failed while the page was being put together. Try again. If it fails a second time, a
-          data source may be late, and the data status page shows which.
+          Something went wrong building this page. Try again. If it fails a second time, a data source may be late.
+          The data status page shows which.
         </p>
         {minifiedMatch || error.digest ? (
           <p className="mt-2 text-xs text-slate-500 font-mono">

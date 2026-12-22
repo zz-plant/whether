@@ -130,9 +130,9 @@ export const canonEssays: readonly CanonEssay[] = [
     published: { year: 2005, month: 6 },
     sourceUrl: "https://www.bringthedonuts.com/essays/productmanager.html",
     argument:
-      "Hire product managers for raw intelligence, technical grounding, product instinct, leadership through influence and a record of shipping, over domain pedigree.",
+      "Hire product managers for raw intelligence, technical grounding, product instinct, leadership through influence and a record of shipping. Domain pedigree matters less.",
     stance: "craft",
-    stanceBasis: "About whom to hire, not how many or how fast.",
+    stanceBasis: "Covers whom to hire. Says nothing about how many or how fast.",
   },
   {
     slug: "the-only-thing-that-matters",
@@ -143,7 +143,7 @@ export const canonEssays: readonly CanonEssay[] = [
     published: { year: 2007, month: 6 },
     sourceUrl: "https://pmarchive.com/guide_to_startups_part4.html",
     argument:
-      "Market matters more than team or product, and until a startup has product/market fit, reaching it comes ahead of everything else.",
+      "A startup's market matters more than its team or its product. Until it has product/market fit, getting there comes ahead of everything else.",
     stance: "craft",
     stanceBasis: "Puts product/market fit first and sets no budget for reaching it.",
   },
@@ -156,7 +156,7 @@ export const canonEssays: readonly CanonEssay[] = [
     published: { year: 2009, month: 7 },
     sourceUrl: "https://www.startup-marketing.com/2009/07/",
     argument:
-      "A product has fit when at least 40% of its users would be very disappointed to lose it, and a startup should reach that before it spends on scaling.",
+      "A product has fit when at least 40% of its users would be very disappointed to lose it. A startup should get there before it spends on scaling.",
     stance: "conserve",
     stanceBasis: "Holds back spending on scaling until the 40% test is met.",
   },
@@ -169,7 +169,7 @@ export const canonEssays: readonly CanonEssay[] = [
     published: { year: 2011, month: 10 },
     sourceUrl: "https://www.mindtheproduct.com/what-exactly-is-a-product-manager/",
     argument:
-      "Product management sits where business, technology and user experience overlap, and a product manager should be experienced in one, passionate about all three and fluent with people in each.",
+      "Product management sits where business, technology and user experience overlap. A product manager should be experienced in one, passionate about all three and fluent with people in each.",
     stance: "craft",
     stanceBasis: "Defines the role.",
   },
@@ -197,7 +197,7 @@ export const canonEssays: readonly CanonEssay[] = [
       "The date is its publication on the open web. It was written as a Netscape training memo in the late 1990s.",
     sourceUrl: "https://a16z.com/good-product-manager-bad-product-manager/",
     argument:
-      "Contrasts good and bad habits line by line, and casts the product manager as the one who owns the product's outcome and makes no excuses for it.",
+      "Sets good and bad habits side by side. The good product manager owns the product's outcome and makes no excuses for it.",
     stance: "craft",
     stanceBasis: "About a product manager's habits.",
   },
@@ -211,7 +211,7 @@ export const canonEssays: readonly CanonEssay[] = [
     published: { year: 2012, month: 9 },
     sourceUrl: "https://paulgraham.com/growth.html",
     argument:
-      "A startup is defined by fast growth, so founders should pick a weekly growth rate they can reach and hit it every week.",
+      "A startup is defined by fast growth. Founders should pick a weekly growth rate they can reach and hit it every week.",
     stance: "expand",
     stanceBasis: "“A startup is a company designed to grow fast.”",
   },
@@ -224,9 +224,9 @@ export const canonEssays: readonly CanonEssay[] = [
     published: { year: 2013, month: 7 },
     sourceUrl: "https://www.intercom.com/blog/product-strategy-means-saying-no/",
     argument:
-      "A good product is a focused, coherent whole, so a product manager has to turn down the usual reasons for adding a feature, good ideas included.",
+      "A good product is focused and coherent. That means turning down the usual reasons for adding a feature, good ideas included.",
     stance: "craft",
-    stanceBasis: "Says no to features, not to spending.",
+    stanceBasis: "Says no to features. Spending doesn't come up.",
   },
   {
     slug: "the-mom-test",
@@ -237,7 +237,7 @@ export const canonEssays: readonly CanonEssay[] = [
     published: { year: 2013, month: 9 },
     sourceUrl: "https://www.momtestbook.com/",
     argument:
-      "Ask customers about what they have actually done, not about your idea, because people lie politely to protect your feelings.",
+      "Ask customers what they have done in the past. People lie politely about your idea to protect your feelings.",
     stance: "craft",
     stanceBasis: "About interviewing customers.",
   },
@@ -251,7 +251,7 @@ export const canonEssays: readonly CanonEssay[] = [
     publishedNote: "The blog post. It became the book Escaping the Build Trap in November 2018.",
     sourceUrl: "https://melissaperri.com/blog/2014/08/05/the-build-trap",
     argument:
-      "Teams that measure output ship features built on guesses; they need to organise around learning and the outcomes customers get.",
+      "Teams that measure output ship features built on guesses. They need to organise around learning and the outcomes customers get.",
     stance: "craft",
     stanceBasis: "About what a team measures.",
   },
@@ -265,7 +265,7 @@ export const canonEssays: readonly CanonEssay[] = [
     published: { year: 2015, month: 2 },
     sourceUrl: "https://techcrunch.com/2015/02/01/the-saas-travel-adventure/",
     argument:
-      "Once a software-as-a-service company reaches about $2M in annual recurring revenue, it should triple revenue twice and then double it three times, hiring a sales leader and a team of reps to get there.",
+      "Once a software-as-a-service company reaches about $2M in annual recurring revenue, it should triple revenue twice and then double it three times. Getting there means hiring a sales leader and a team of reps.",
     stance: "expand",
     stanceBasis: "“triple, triple, double, double, double”",
   },
@@ -278,9 +278,9 @@ export const canonEssays: readonly CanonEssay[] = [
     published: { year: 2015, month: 9 },
     sourceUrl: "https://www.svpg.com/the-alternative-to-roadmaps/",
     argument:
-      "Replace feature roadmaps with a product vision, business objectives and team autonomy, so teams answer for outcomes rather than output.",
+      "Replace feature roadmaps with a product vision, business objectives and team autonomy, and hold teams to outcomes.",
     stance: "craft",
-    stanceBasis: "About how to plan, not how much to spend.",
+    stanceBasis: "About how to plan.",
   },
   {
     slug: "default-alive-or-default-dead",
@@ -292,7 +292,7 @@ export const canonEssays: readonly CanonEssay[] = [
     published: { year: 2015, month: 10 },
     sourceUrl: "https://paulgraham.com/aord.html",
     argument:
-      "Founders should know whether their startup reaches profitability on the money it already has, and the commonest way to fall short is hiring too fast.",
+      "Founders should know whether their startup reaches profitability on the money it already has. The commonest way to fall short is hiring too fast.",
     stance: "conserve",
     stanceBasis: "“don't hire too fast”",
   },
@@ -305,7 +305,7 @@ export const canonEssays: readonly CanonEssay[] = [
     published: { year: 2016, month: 4 },
     sourceUrl: "https://blackboxofpm.substack.com/p/mvpm-minimum-viable-product-manager-e1aeb8dd421",
     argument:
-      "A syllabus of the minimum a generalist product manager needs across technology, design and business. It is meant to be learned rather than mastered.",
+      "A syllabus of the minimum a generalist product manager needs across technology, design and business. Nobody is expected to master it all.",
     stance: "craft",
     stanceBasis: "About what a product manager should know.",
   },
@@ -319,7 +319,7 @@ export const canonEssays: readonly CanonEssay[] = [
     published: { year: 2016, month: 4 },
     sourceUrl: "https://abovethecrowd.com/2016/04/21/on-the-road-to-recap/",
     argument:
-      "Late-stage startups should stop depending on new rounds by reaching profitability on the money they have, and should take a lower valuation over structured terms.",
+      "Late-stage startups should reach profitability on the money they have and stop depending on new rounds. If they do raise, a lower valuation is better than structured terms.",
     stance: "conserve",
     stanceBasis: "“Achieving profitability is the most liberating action a startup can accomplish.”",
   },
@@ -332,7 +332,7 @@ export const canonEssays: readonly CanonEssay[] = [
     published: { year: 2016, month: 9 },
     sourceUrl: "https://hbr.org/2016/09/know-your-customers-jobs-to-be-done",
     argument:
-      "Innovation works better when you understand the progress a customer is trying to make in a situation than when you rely on who the customer is.",
+      "Knowing who the customer is only gets you so far. Innovation works better when you understand the progress they are trying to make in a situation.",
     stance: "craft",
     stanceBasis: "About understanding customers.",
   },
@@ -345,9 +345,9 @@ export const canonEssays: readonly CanonEssay[] = [
     published: { year: 2017, month: 6 },
     sourceUrl: "https://brianbalfour.com/essays/product-market-fit-isnt-enough",
     argument:
-      "Growing past $100M takes four fits that depend on each other, not product/market fit alone: market and product, product and channel, channel and model, and model and market.",
+      "Product/market fit won't get a company past $100M alone. It takes four fits that depend on each other: market and product, product and channel, channel and model, and model and market.",
     stance: "craft",
-    stanceBasis: "About how a growth model fits together, not how fast to fund it.",
+    stanceBasis: "About how a growth model fits together. Sets no pace for funding it.",
   },
   {
     slug: "blitzscaling",
@@ -359,7 +359,7 @@ export const canonEssays: readonly CanonEssay[] = [
     publishedNote: "The book. Harvard Business Review ran a piece on Hoffman and the idea, by Tim Sullivan, in April 2016.",
     sourceUrl: "https://www.penguinrandomhouse.com/books/557261/blitzscaling-by-reid-hoffman-and-chris-yeh/9781524761417/",
     argument:
-      "When a market will go to whoever reaches scale first, a company should put speed ahead of efficiency and grow before the uncertainty is resolved.",
+      "When a market will go to whoever reaches scale first, put speed ahead of efficiency and grow before the uncertainty is resolved.",
     stance: "expand",
     stanceBasis: "Its publisher's summary: “speed is the only competitive advantage that matters.”",
   },
@@ -397,9 +397,9 @@ export const canonEssays: readonly CanonEssay[] = [
     published: { year: 2019, month: 5 },
     sourceUrl: "https://www.amazon.com/Product-Led-Growth-Build-Product-Itself/dp/1798434520",
     argument:
-      "Through free trials or a free tier, a product can carry its own acquisition, conversion and expansion instead of leaving them to a sales team.",
+      "With free trials or a free tier, a product can bring in, convert and expand its own customers without leaving that to a sales team.",
     stance: "craft",
-    stanceBasis: "About how a product sells, not how much to spend selling it.",
+    stanceBasis: "About how a product sells. Doesn't say what to spend selling it.",
   },
   {
     slug: "intercom-product-management-career-ladder",
@@ -410,7 +410,7 @@ export const canonEssays: readonly CanonEssay[] = [
     published: { year: 2019, month: 6 },
     sourceUrl: "https://www.intercom.com/blog/evolving-your-product-management-career-ladder/",
     argument:
-      "Intercom published its product manager career ladder so expectations and promotion are explicit. It sets five skill areas across levels from associate to principal.",
+      "Intercom published its product manager career ladder to make expectations and promotion clear. It sets five skill areas across levels from associate to principal.",
     stance: "craft",
     stanceBasis: "About career paths.",
   },
@@ -424,7 +424,7 @@ export const canonEssays: readonly CanonEssay[] = [
     publishedNote: "The free online edition. A print edition followed.",
     sourceUrl: "https://basecamp.com/shapeup",
     argument:
-      "Work in fixed six-week cycles with variable scope: shape the work first, bet on it instead of keeping a backlog, and let the team own the build.",
+      "Work in fixed six-week cycles with variable scope. Shape the work first, bet on it without keeping a backlog, and let the team own the build.",
     stance: "craft",
     stanceBasis: "About how to schedule work.",
   },
@@ -437,7 +437,7 @@ export const canonEssays: readonly CanonEssay[] = [
     published: { year: 2019, month: 11 },
     sourceUrl: "https://www.lennysnewsletter.com/p/how-to-kickstart-and-scale-a-marketplace",
     argument:
-      "Nearly every marketplace that worked started by narrowing its geography or category until it reached critical mass, and expanded from there.",
+      "Nearly every marketplace that worked started by narrowing its geography or category until it reached critical mass. It expanded from there.",
     stance: "craft",
     stanceBasis: "An order for reaching critical mass, with no budget attached.",
   },
@@ -450,7 +450,7 @@ export const canonEssays: readonly CanonEssay[] = [
     published: { year: 2020, month: 2 },
     sourceUrl: "https://www.svpg.com/product-strategy-overview/",
     argument:
-      "Product strategy is deciding which problems to solve. It means focusing, drawing insight from data and customers, turning that insight into team objectives and managing the result.",
+      "Product strategy is deciding which problems to solve. Focus, learn from data and customers, turn what you learn into team objectives, and manage the result.",
     stance: "craft",
     stanceBasis: "About choosing problems.",
   },
@@ -478,7 +478,7 @@ export const canonEssays: readonly CanonEssay[] = [
     published: { year: 2020, month: 4 },
     sourceUrl: "https://sacks.substack.com/p/the-burn-multiple-51a7e43cb200",
     argument:
-      "Judge capital efficiency by net burn divided by net new annual recurring revenue; a high multiple is a warning, and it should fall as a company matures.",
+      "Judge capital efficiency by net burn divided by net new annual recurring revenue. A high multiple is a warning, and it should fall as a company matures.",
     stance: "conserve",
     stanceBasis: "“keep salaries and expenses low in the early days”",
   },
@@ -505,7 +505,7 @@ export const canonEssays: readonly CanonEssay[] = [
     published: { year: 2020, month: 12 },
     sourceUrl: "https://www.wiley.com/en-us/EMPOWERED:+Ordinary+People,+Extraordinary+Products-p-9781119691297",
     argument:
-      "Strong products come from teams given problems to solve rather than features to build, and from leaders who coach them.",
+      "Strong products come from teams that are given problems to solve and leaders who coach them. Handing teams features to build doesn't work as well.",
     stance: "craft",
     stanceBasis: "About team structure and coaching.",
   },
@@ -533,7 +533,7 @@ export const canonEssays: readonly CanonEssay[] = [
     published: { year: 2022, month: 5 },
     sourceUrl: "https://lsvp.com/stories/the-upside-of-a-downturn/",
     argument:
-      "Founders should not plan on new funding in 2022 or 2023, should slow hiring and drop initiatives outside the core, and should become self-sustaining within six months.",
+      "Founders should not plan on new funding in 2022 or 2023. They should slow hiring, drop initiatives outside the core, and become self-sustaining within six months.",
     stance: "conserve",
     stanceBasis: "Recommends reaching “default alive” within six months.",
   },
@@ -575,7 +575,7 @@ export const canonEssays: readonly CanonEssay[] = [
     published: { year: 2023, month: 10 },
     sourceUrl: "https://www.amazon.com/Product-Momentum-Gap-Bringing-together/dp/B0CK9Y3V28",
     argument:
-      "Momentum stalls when product strategy and customer value drift apart, and teams need practices that keep the two joined.",
+      "Momentum stalls when product strategy and customer value drift apart. Teams need practices that keep the two joined.",
     stance: "craft",
     stanceBasis: "About joining strategy to customer value.",
   },

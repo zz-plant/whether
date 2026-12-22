@@ -116,8 +116,7 @@ export async function SaasMultiplesSection() {
             </div>
           ) : comps.status === "source-down" ? (
             <p className="text-sm text-slate-400">
-              Market data sources are unreachable right now, so no multiples are available.
-              The figures are missing, not zero; the basket is unchanged.
+              We can&rsquo;t reach the market data sources right now, so there are no multiples to show. The basket is unchanged.
             </p>
           ) : (
             <p className="text-sm text-slate-400">The multiples could not be loaded. Reload the page in a few minutes.</p>

@@ -444,7 +444,7 @@ export const SignalVisualizationSuite = ({ treasury, yieldCurveSeries }: SignalV
                 X {formatRange(scatterXMin, scatterXMax, "%")} · Y {formatRange(scatterYMin, scatterYMax, "pp")}
               </p>
             ) : null}
-            <p className="text-fluid-sm text-slate-400">Older months fade back and arrowheads follow the direction of travel, so the path shows direction as well as position.</p>
+            <p className="text-fluid-sm text-slate-400">Older months are fainter, and the arrows point from earlier months to later ones.</p>
           </FlatPanel>
 
           <FlatPanel source={panelSource} className="@4xl:col-span-8">

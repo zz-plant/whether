@@ -44,7 +44,7 @@ export const revalidate = 300;
 const shareMetadata = buildPageMetadata({
   title: "Share this week's guidance",
   description:
-    "Copy this week's Whether guidance for Slack, a slide, or a citation; add a meeting pack or calendar hold; or embed a live brief in a newsletter or wiki.",
+    "Copy this week's Whether guidance for Slack, a slide or a citation. Add a meeting pack or calendar hold, or embed a live brief in a newsletter or wiki.",
   path: "/share",
   imageAlt: "This week's Whether guidance",
   imageParams: { template: "report" },
@@ -370,7 +370,7 @@ export default async function SharePage() {
     page: {
       pageTitle: "Share this week's guidance",
       pageSummary:
-        `The week of ${weekLabel}. Say who it is for and you get one version ready to send. Every version carries the same pause and restart lines and names its source.`,
+        `The week of ${weekLabel}. Pick who it's for and you get one version, ready to send. Every version has the same pause and restart lines and names its source.`,
       sectionLinks: [
         { href: "#formats", label: "Who it's for" },
         { href: "#embed", label: "On your site" },

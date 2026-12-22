@@ -133,8 +133,8 @@ export function CorridorStrip({
       <figcaption className="text-fluid-nano leading-relaxed text-slate-400">
         The worked example on the funding-pressure score, zoomed to {min}&ndash;{max}: the{" "}
         {DECISION_CONTRACT_LABELS.slot.reversal.toLowerCase()} at {resumeLine}, the change line at {changeLine}, the{" "}
-        {DECISION_CONTRACT_LABELS.slot.threshold.toLowerCase()} at {pauseLine}. A score between the outer two changes
-        nothing: whatever&apos;s running keeps running, and whatever&apos;s paused stays paused.
+        {DECISION_CONTRACT_LABELS.slot.threshold.toLowerCase()} at {pauseLine}. Between the outer two nothing
+        changes. Whatever&apos;s running keeps running and whatever&apos;s paused stays paused.
       </figcaption>
     </figure>
   );

@@ -214,7 +214,7 @@ export function AreaStateHistory({ months }: { months: readonly AreaStateMonth[]
             })}
           </div>
           <p className="pointer-events-none absolute inset-x-0 bottom-0 min-h-12 text-xs leading-5 text-slate-400 transition-opacity duration-150 group-has-[a:hover]/history:opacity-0 group-has-[a:focus-visible]/history:opacity-0 motion-reduce:transition-none">
-            Point at or focus a month to read it in full; open it to see this page as it read then.
+            Point at or focus a month to read it in full. Open it to see this page as it read then.
           </p>
         </div>
       </div>

@@ -294,6 +294,6 @@ export const buildScenarioContract = ({ postureBefore, postureAfter, inputs }: {
   },
   implication:
     postureBefore !== postureAfter
-      ? "Increase willingness to commit only after two readings in a row confirm this shift."
-      : "No posture shift. Keep current pacing and monitor the flip thresholds.",
+      ? "Wait for two readings in a row to confirm this shift before committing to more."
+      : "No change in conditions. Keep your current pace and watch the change lines.",
 });

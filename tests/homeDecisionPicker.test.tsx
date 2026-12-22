@@ -209,7 +209,7 @@ describe("an opened card asks the question it answers", () => {
     );
     assert.equal(html.match(/Should startups hire engineers right now\?/g)?.length, 1);
     assert.equal(html.match(/Rule for hiring/g)?.length, 1, "the rule is said once, in its group");
-    assert.match(html, /Read the citable defense →/, "the link names what it opens, not the question again");
+    assert.match(html, /Read the full answer →/, "the link names what it opens, not the question again");
   });
 });
 
@@ -387,7 +387,7 @@ describe("the stage and runway open from the card's rules line (2026-12-08)", ()
     );
     assert.match(html, /<section id="company-calibration"/);
     assert.match(html, /<summary[^>]*data-reading-location[^>]*>.*Rules for.*Series A · 12–24 mo/);
-    assert.doesNotMatch(html, /Same weather, your rules/, "the line is said once, as the summary");
+    assert.doesNotMatch(html, /Your rules: a/, "the line is said once, as the summary");
     assert.doesNotMatch(html, /\bhidden has-\[details\[open\]\]:block/, "never hidden: it is the line on the card");
   });
 });

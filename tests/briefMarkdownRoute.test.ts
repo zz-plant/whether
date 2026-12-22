@@ -137,7 +137,7 @@ describe("/brief.md states the decision readiness verdict", () => {
     assert.equal(margin, "LOW");
     assert.equal(readiness.label, "Hold");
     assert.equal(line, `> **${DECISION_READINESS_LABEL}:** Hold. ${readiness.detail}`);
-    assert.match(readiness.detail, /anything you can't undo can wait/);
+    assert.match(readiness.detail, /leave anything you can't undo for a clearer reading/);
     assert.ok(afterTrustLine, "the verdict sits under the trust line, in the first lines a reader scans");
     assert.match(provenance, new RegExp(`\\*\\*${DATA_CAVEAT_LABEL}:\\*\\* None\\.`));
   });

@@ -342,7 +342,7 @@ export default function ProductCanonPage() {
       {pairs.length > 0 ? (
         <SecondaryPageSection
           title="Same decision, opposite advice"
-          description={`Each pair is two widely read texts on one decision, pointing opposite ways. ${describeAdvicePairs(pairs)}`}
+          description={`Both texts in each pair were widely read. ${describeAdvicePairs(pairs)}`}
         >
           <ul className="space-y-5">
             {pairs.map((pair) => (
@@ -358,7 +358,7 @@ export default function ProductCanonPage() {
 
       <SecondaryPageSection
         title="The list, oldest first"
-        description="The date is first publication. If an essay later became a book, the note identifies which version the date refers to."
+        description="Dates are for first publication. Where an essay later became a book, a note says which version the date is for."
       >
         <EssayYearStrip timeline={timeline} recordStart={recordStart} />
         {/* A jump rail for a list that runs to ten thousand pixels: the strip
@@ -449,32 +449,32 @@ export default function ProductCanonPage() {
       </SecondaryPageSection>
 
       <SecondaryPageSection
-        title="What this does not show"
-        description="Every number above carries its limit. None of them is a forecast."
+        title="What to keep in mind"
+        description="None of these numbers is a forecast."
       >
         <ul className="space-y-2 text-base text-slate-300">
           <li>
-            <span className="text-slate-100">A small, chosen sample.</span> These texts were picked because they
-            were widely read; counting every post in the archives above checks that choice.
+            <span className="text-slate-100">The sample is small and hand-picked.</span> These texts were chosen because they were
+            widely read. Counting every post in the archives above is the check on that choice.
           </li>
           <li>
-            <span className="text-slate-100">Publication, not adoption.</span> Each date is when a text came out. Advice
-            can spread years later, or be drafted months before.
+            <span className="text-slate-100">Publication dates only.</span> Each date is when a text came out. It may have been
+            drafted months before, or caught on years later.
           </li>
           <li>
-            <span className="text-slate-100">Texts that share a month.</span> Several memos came out within weeks of each
-            other in 2020 and 2022. They count separately here, though they are closer to one observation.
+            <span className="text-slate-100">Some texts came out together.</span> Several memos appeared within weeks of each
+            other in 2020 and 2022. They count separately here but are closer to one observation.
           </li>
           <li>
-            <span className="text-slate-100">Co-occurrence, not cause.</span> The record shows the conditions a text came
-            out in. It cannot show why its author wrote it.
+            <span className="text-slate-100">Timing doesn&apos;t show cause.</span> The record has the conditions a text came out in.
+            It can&apos;t say why the author wrote it.
           </li>
           <li>
-            <span className="text-slate-100">Nothing before the record.</span> Texts published before the record starts stay
-            on the list but aren&apos;t counted in any share.
+            <span className="text-slate-100">Some texts predate the record.</span> They stay on the list but aren&apos;t counted in
+            any share.
           </li>
           <li>
-            <span className="text-slate-100">Tags are judgment calls.</span> Each entry prints the line its tag rests on.
+            <span className="text-slate-100">Tags are judgment calls.</span> Each entry shows the reason for its tag.
             The rule: {ADVICE_STANCE_RUBRIC}
           </li>
         </ul>
@@ -492,7 +492,7 @@ export default function ProductCanonPage() {
             <ActionLink href="/history" variant="inline">
               the history page
             </ActionLink>
-            , computed by the same method behind this week&rsquo;s guidance. Each text&rsquo;s date links to that year&rsquo;s page in the archive.
+            , scored by the same method as this week&rsquo;s guidance. Each text&rsquo;s date links to that year&rsquo;s page in the archive.
           </li>
           <li>
             Texts: each title links to its author, firm or original publisher, wherever it is still online.

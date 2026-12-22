@@ -279,8 +279,8 @@ export function FormulaReference({
               <span className="font-semibold text-slate-100">2. Score each one 0&ndash;100.</span>{" "}
               <span className="text-slate-300">
                 For funding pressure, {compositeSignalScales.tightness.directionLabel}. For risk
-                appetite, {compositeSignalScales.riskAppetite.directionLabel}. Interest rates set most
-                of each score. Market reads adjust it, and step 3 says which of them count.
+                appetite, {compositeSignalScales.riskAppetite.directionLabel}. Interest rates set most of each
+                score and market readings adjust it. Step 3 lists the readings that count.
               </span>
             </li>
             {/* The record basis (2026-10-09). Until then every market read moved the
@@ -293,7 +293,7 @@ export function FormulaReference({
               <span className="text-slate-300">
                 {upperFirst(joinAnd(recordBasis.counted))} move the scores. Each has month-end history since 1990.
                 {recordBasis.shownBecause.length > 0
-                  ? ` ${upperFirst(recordBasis.shownBecause.join("; "))}. We score and show each of them, but none of them moves the scores.`
+                  ? ` ${recordBasis.shownBecause.map(upperFirst).join(". ")}. We score and show them, but they don't move the scores.`
                   : null}
               </span>
               {scoringBasis && scoringBasis.notCounted.length > 0 ? (
@@ -554,7 +554,7 @@ export function FormulaReference({
           repository, a 404 for every reader. */}
       {/* One line, here and nowhere else: the method note for a change under test. */}
       <p className="mt-2 text-xs leading-5 text-slate-400" data-ramp-test-note>
-        Three candidate short-rate ramps are scored alongside each reading; none of them sets the guidance.{" "}
+        Three candidate short-rate ramps are scored alongside each reading, and none of them sets the guidance.{" "}
         <a
           href={RAMP_TEST_REGISTRATION_URL}
           className="py-3 font-semibold text-sky-200 underline decoration-slate-600 underline-offset-4 hover:text-slate-100"

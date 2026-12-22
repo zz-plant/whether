@@ -9,7 +9,7 @@
 | Initiative | Class | Owner | Reversal path | Next review |
 |---|---|---|---|---|
 
-## 3) Watch list (a reading must hold for two consecutive readings before the guidance changes)
+## 3) Watch list (a change must show in two readings in a row before the guidance changes)
 | Signal | Line | Current | Direction | Action if breached |
 |---|---|---|---|---|
 

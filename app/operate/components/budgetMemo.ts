@@ -88,7 +88,7 @@ ${datedLines}
 - **Runway**: ${request.runway} months
 - **Monthly spend**: ${usd.format(request.burn)}
 - **Monthly revenue**: ${usd.format(request.revenue)}
-- **Monthly revenue growth**: ${growthAssumedFlat ? "not entered; assumed flat" : `${request.growthRate}%`}
+- **Monthly revenue growth**: ${growthAssumedFlat ? "not entered, assumed flat" : `${request.growthRate}%`}
 - **Stage / sector**: ${stageLabel} · ${sectorLabel}
 
 ## 3. The rules this sets

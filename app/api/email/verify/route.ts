@@ -13,7 +13,7 @@ import { ACTION_HOME_LINK, actionForm, actionPage, actionParagraph, postedToken 
 /* It does not say "use the newest email": the request that retired this link may
    be someone else's, and the newest email describes theirs. */
 const DEAD_LINK =
-  "This link has expired, was already used, or was replaced by a newer request for this address. If a newer email arrived, check it describes what you asked for before confirming; if you still want this change, ask again from whether.work.";
+  "This link has expired, was already used, or was replaced by a newer request for this address. If a newer email arrived, check it describes what you asked for before confirming. If you still want this change, ask again from whether.work.";
 
 export async function GET(request: Request) {
   const token = new URL(request.url).searchParams.get("token");

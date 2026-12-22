@@ -115,7 +115,7 @@ describe("answer page reader copy", () => {
     const faq = html.slice(html.indexOf("FAQPage"), html.indexOf("</script>"));
 
     assert.match(faq, /Risk appetite is \d+ of 100/);
-    assert.match(faq, /funding pressure is \d+ of 100/);
+    assert.match(faq, /Funding pressure is \d+ of 100/);
   });
 
   it("dates a reviewed answer from the content ledger", async () => {

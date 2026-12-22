@@ -1,7 +1,7 @@
 import type { ComparisonBasis } from "./comparisonBasis";
 
 export const decisionTransmissionSearchDescription =
-  "Should your startup hire, raise or spend this week? For hiring, fundraising, spending and runway: the action to take now, the line that pauses it, and the line that resumes it.";
+  "Should your startup hire, raise or spend this week? What to do now on hiring, fundraising, spending and runway, with the numbers that would pause or restart each.";
 
 /*
  * One phrase for the revisit slot everywhere the model's `revisitDecisions`

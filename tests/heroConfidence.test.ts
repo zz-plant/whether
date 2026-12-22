@@ -16,7 +16,7 @@ describe("the line under the call that says how far to trust it", () => {
     );
     assert.equal(
       describeAddedConsequence("With them counted, Hiring and Fundraising would pause.", ["hiring", "capital-raising"]),
-      "Counting them would not pause any area that isn't already on hold.",
+      "Counting them wouldn't pause anything new.",
     );
   });
 
@@ -39,7 +39,7 @@ describe("the line under the call that says how far to trust it", () => {
     });
     assert.equal(
       line?.text,
-      "Sources are partly current. Startup-market inputs aren't counted. Counting them would also pause Roadmap. The Nov 30 scores were built from interest rates alone, so part of the change since then is the added inputs, not the market.",
+      "Sources are partly current. Startup-market inputs aren't counted. Counting them would also pause Roadmap. The Nov 30 scores were built from interest rates alone. Part of the change since then comes from the added inputs.",
     );
   });
 

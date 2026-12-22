@@ -62,11 +62,11 @@ const HISTORICAL_CYCLES: HistoricalCycle[] = [
     tightness: 70,
     riskAppetite: 40,
     consensusTrap:
-      "Hired enterprise sales ahead of a fourth-quarter rebound that did not come, as enterprise buying cycles lengthened.",
+      "Hired enterprise sales ahead of a fourth-quarter rebound that didn't come. Enterprise buying cycles got longer.",
     winningMove:
-      "Moved to annual contracts paid up front, with a 15% discount for doing so; turned open engineering roles into 6-month contract-to-hire positions.",
+      "Moved customers to annual contracts paid up front, with a 15% discount for doing so. Open engineering roles became 6-month contract-to-hire positions.",
     reversalMarker:
-      "The recession warning gauge climbing back above +0.25%, with funding pressure falling two months in a row, marked the safe time to expand again.",
+      "The recession warning gauge climbed back above +0.25% and funding pressure fell two months in a row. After that it was safe to expand again.",
   },
   {
     id: "q4_2018",
@@ -79,9 +79,9 @@ const HISTORICAL_CYCLES: HistoricalCycle[] = [
     consensusTrap:
       "Froze product releases and cut marketing spend in a panic, right before the Federal Reserve stopped raising rates.",
     winningMove:
-      "Kept shipping core product while spending elsewhere was cut; moved annual cloud contracts to month-to-month.",
+      "Kept shipping core product while cutting spending elsewhere, and moved annual cloud contracts to month-to-month.",
     reversalMarker:
-      "The Federal Reserve's pause, and risk appetite rising past 55, marked the time to restart sales and marketing spending.",
+      "The Federal Reserve paused and risk appetite rose past 55. That was the time to restart sales and marketing spending.",
   },
   {
     id: "q2_2022",
@@ -92,9 +92,9 @@ const HISTORICAL_CYCLES: HistoricalCycle[] = [
     tightness: 78,
     riskAppetite: 28,
     consensusTrap:
-      "Kept spending heavily on the assumption that the next venture round would still come at 2021 valuations.",
+      "Kept spending heavily, assuming the next venture round would still come at 2021 valuations.",
     winningMove:
-      "Cut non-essential software subscriptions at once; extended runway past 24 months to avoid raising at a lower valuation than the last round.",
+      "Cut non-essential software subscriptions at once, and extended runway past 24 months to avoid raising at a lower valuation than the last round.",
     reversalMarker:
       "Short-term rates stopped climbing and funding pressure settled below 65.",
   },
@@ -107,11 +107,11 @@ const HISTORICAL_CYCLES: HistoricalCycle[] = [
     tightness: 25,
     riskAppetite: 85,
     consensusTrap:
-      "Hired fast without the onboarding to support it; output per person fell and fixed costs swelled.",
+      "Hired fast without the onboarding to support it. Output per person fell and fixed costs swelled.",
     winningMove:
-      "Raised enough for several years while borrowing cost almost nothing; signed long-term contracts with large anchor customers.",
+      "Raised enough for several years while borrowing cost almost nothing, and signed long-term contracts with large anchor customers.",
     reversalMarker:
-      "Inflation rising above 3.5%, and the gap between long- and short-term rates narrowing, marked the end of cheap money.",
+      "Inflation rose above 3.5% and the gap between long- and short-term rates narrowed. Cheap money was over.",
   },
 ];
 

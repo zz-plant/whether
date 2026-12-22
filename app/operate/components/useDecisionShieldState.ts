@@ -263,7 +263,7 @@ export const useDecisionShieldState = ({
         add({
           title: "Plan link copied",
           description:
-            "It opens this plan with these settings. Your runway, spend and margin stay out of the link, so whoever opens it sees it graded on their own numbers and the week they open it.",
+            "It opens this plan with these settings. Your runway, spend and margin stay out of the link. Whoever opens it sees the plan graded on their own numbers, for the week they open it.",
           type: "success",
         });
       }

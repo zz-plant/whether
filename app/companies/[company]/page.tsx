@@ -82,7 +82,7 @@ export default async function CompanyPage({ params }: { params: Promise<Params> 
       <section className="weather-panel space-y-3 px-6 max-sm:px-0 py-6" data-testid="company-operating-bridge">
         <h2 className="text-lg font-semibold text-slate-100">Apply these conditions to your own plan</h2>
         <p className="text-sm text-slate-300">
-          Public filings show how {company.name} paces spend and headcount; calibrate your own cash, compare past conditions, or pull a meeting-ready artifact for this week.
+          Filings show how {company.name} paces spending and headcount. To plan your own, check your runway, look at past conditions or take a slide to this week&apos;s meeting.
         </p>
         <div className="flex flex-wrap gap-2">
           <ActionLink href="/operate/financial" variant="pill">
@@ -99,7 +99,7 @@ export default async function CompanyPage({ params }: { params: Promise<Params> 
           </ActionLink>
         </div>
       </section>
-      <MondayCallCta lead="Every Monday: the conditions beside these filings, the action they call for, and a note the day they change." />
+      <MondayCallCta lead="Get these conditions and what to do about them every Monday, plus a note the day they change." />
     </ContentPageShell>
   );
 }

@@ -94,7 +94,7 @@ describe("weekly operator brief export adapters", () => {
 
     assert.match(text, /Whether Weekly Brief — 2026-03-04/);
     // The number never travels without what it measures.
-    assert.match(text, /Room to move: 58\/100 \(how much you can hire, spend and commit, blended from risk appetite and funding pressure; higher means more room\) · vs last week: \+4 points/);
+    assert.match(text, /Room to move: 58\/100 \(how much you can hire, spend and commit, blended from risk appetite and funding pressure, where higher means more room\) · vs last week: \+4 points/);
     assert.match(text, /^Room before a change: little \((funding pressure|risk appetite) is \d+ points? away\)$/m);
     assert.doesNotMatch(text, /\bLOW\b|Boldness/);
     assert.ok(text.indexOf("Room to move:") < text.indexOf("Conditions:"));
@@ -144,7 +144,7 @@ describe("weekly operator brief export adapters", () => {
         weeklyLeadershipSummary: { boldnessScore: 51, boldnessDelta: 0, comparedWith: { recordDate: "2026-09-29", label: "Sep 29" } },
       }),
     );
-    assert.match(flat, /^Room to move: 51\/100 \(how much you can hire, spend and commit, blended from risk appetite and funding pressure; higher means more room\) · vs Sep 29: no change\nConditions:/m);
+    assert.match(flat, /^Room to move: 51\/100 \(how much you can hire, spend and commit, blended from risk appetite and funding pressure, where higher means more room\) · vs Sep 29: no change\nConditions:/m);
     assert.doesNotMatch(flat, /guidance is (unchanged|holding)/i);
 
     const notCompared = buildWeeklyOperatorBriefPlainText(
@@ -152,7 +152,7 @@ describe("weekly operator brief export adapters", () => {
         weeklyLeadershipSummary: { boldnessScore: 51, boldnessDelta: null },
       }),
     );
-    assert.match(notCompared, /^Room to move: 51\/100 \(how much you can hire, spend and commit, blended from risk appetite and funding pressure; higher means more room\)$/m);
+    assert.match(notCompared, /^Room to move: 51\/100 \(how much you can hire, spend and commit, blended from risk appetite and funding pressure, where higher means more room\)$/m);
     assert.doesNotMatch(notCompared, /no change|vs last week/);
   });
 

@@ -228,7 +228,7 @@ export const SearchResults = ({
               {results.length} {results.length === 1 ? "result" : "results"}
               {activeJob ? ` for ${searchJobLabels[activeJob]}` : ""}
             </output>
-            <nav aria-label="Filter results by decision job" className="flex flex-wrap gap-2">
+            <nav aria-label="Filter results" className="flex flex-wrap gap-2">
               <Link
                 href={filterHref()}
                 aria-current={!activeJob ? "page" : undefined}

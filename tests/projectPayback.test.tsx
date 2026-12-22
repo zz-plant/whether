@@ -155,7 +155,7 @@ describe("a project's payback", () => {
     assert.equal(payback.verdict, "no-saving");
     assert.equal(
       payback.sentence,
-      "Keyboard shortcuts: 3 weeks with 1 engineer, $14k of engineer time. It saves no cash a month, so it has no payback to check: argue it on revenue or retention instead.",
+      "Keyboard shortcuts: 3 weeks with 1 engineer, $14k of engineer time. It saves no cash a month, so there's no payback to check. Make the case for it on revenue or retention.",
     );
   });
 
@@ -233,7 +233,7 @@ describe("whether the market can move the bar", () => {
     for (const runwayMonths of [4, 9]) {
       const bar = resolvePaybackBar("SCARCITY", runwayMonths < 6 ? "critical" : "tight");
       const paybacks = buildProjectPaybacks([importer, rewrite], context({ regime: "SCARCITY", runwayMonths }));
-      assert.match(describeWhatMovesPaybackBar({ bar, scores: freezing, lines, paybacks }), /not the market, so no rate move or headline changes it/);
+      assert.match(describeWhatMovesPaybackBar({ bar, scores: freezing, lines, paybacks }), /comes from your (?:cash|runway), so no rate move or headline changes it/);
     }
   });
 
@@ -257,7 +257,7 @@ describe("whether the market can move the bar", () => {
     const paybacks = buildProjectPaybacks([importer, rewrite], context({ regime: "EXPANSION" }));
     assert.equal(
       describeWhatMovesPaybackBar({ bar, scores: { tightness: 40, riskAppetite: 61 }, lines, paybacks }),
-      "Market conditions determine whether a payback bar applies. If funding pressure rises above 70 or risk appetite falls to 50 or below (40 and 61 today), a 12-month bar returns, and 1 of your projects would miss it.",
+      "Whether there's a payback bar depends on the market. If funding pressure rises above 70 or risk appetite falls to 50 or below (40 and 61 today), a 12-month bar returns, and 1 of your projects would miss it.",
     );
   });
 

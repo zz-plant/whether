@@ -2,7 +2,7 @@
   {
     "slug": "should-we-freeze-hiring-high-interest-rate-environment",
     "publishedAt": "2026-03-03",
-    "updatedAt": "2026-10-24",
+    "updatedAt": "2026-12-22",
     "title": "Hiring freeze policy for high interest rates",
     "description": "Decide which roles to keep, which to tie to milestones and which to pause while rates are high, then lift the freeze in stages.",
     "keyword": "hiring freeze policy",
@@ -10,17 +10,17 @@
     "intent": "cfo",
     "format": "guide",
     "boardSummary": [
-      "Keep roles that protect reliability, renewals and cash visibility open. Review each role’s cash impact within two quarters.",
-      "Approve unproven expansion hires one at a time against a 30-day milestone. Pause roles with no measurable business case.",
+      "Keep the roles that protect reliability, renewals and cash visibility open. Review each role’s cash impact within two quarters.",
+      "Approve unproven expansion hires one at a time, each against a 30-day milestone. Pause roles with no measurable business case.",
       "Review the hiring policy when cash conversion worsens for 30 days, sales cycles lengthen and near-term financing becomes less likely.",
-      "Reopen hiring in stages after two consecutive monthly readings show stable burn multiple and demand quality."
+      "Reopen hiring in stages after two monthly readings in a row show stable burn multiple and demand quality."
     ],
     "sections": [
       {
         "heading": "Review roles before freezing hiring",
         "paragraphs": [
-          "A hire commits cash to payroll and onboarding. Compare the cost of leaving a role unfilled with the cost and time needed to unwind it if demand falls.",
-          "Replacing a reliability bottleneck and staffing an unproven growth team carry different risks. Review them separately before imposing a blanket freeze."
+          "A hire commits cash to payroll and onboarding. Compare the cost of leaving the role unfilled with the cost of unwinding the hire if demand falls.",
+          "Fixing a reliability bottleneck is a different risk from staffing an unproven growth team. Look at the two separately before you freeze everything."
         ],
         "anchor": "the-real-problem-is-not-headcount-it-is-which-commitments-you-make-while-money-is-expensive"
       },
@@ -28,25 +28,25 @@
         "heading": "Which roles to approve or pause",
         "paragraphs": [
           "Safe roles protect current operations or revenue: production reliability, renewals support and finance controls for cash visibility. Keep them open, and approve each one individually.",
-          "Risky roles support initiatives that have not shown repeatable demand. Approve one hire, set a 30-day evidence target and review the result before approving another.",
-          "Dangerous roles lack a clear owner, a validated market or measurable milestones. Pause them until the business case and restart conditions are written down."
+          "Risky roles support work that hasn’t shown repeatable demand. Approve one hire, set a 30-day target and check the result before approving another.",
+          "Dangerous roles have no clear owner, validated market or measurable milestones. Pause them until the business case and restart conditions are written down."
         ],
         "anchor": "safe-risky-dangerous-framework-for-hiring-decisions"
       },
       {
         "heading": "When to restart hiring",
         "paragraphs": [
-          "Set restart conditions using burn multiple, pipeline conversion and cash remaining after committed spend. Review demand and delivery weekly; use monthly readings to decide whether to reopen hiring.",
+          "Set restart conditions using burn multiple, pipeline conversion and cash remaining after committed spend. Look at demand and delivery every week, but decide on reopening from the monthly readings.",
           "For example, require three conditions: stable win rates and churn for 30 days, shorter delivery cycles with fewer emergency escalations, and financing access that no longer requires immediate cuts.",
-          "When all three hold, reopen safe roles first, a few at a time. Keep risky hires tied to milestones and dangerous roles paused until two monthly confirmations pass."
+          "When all three hold, reopen safe roles first, a few at a time. Risky hires stay tied to milestones. Dangerous roles stay paused until two monthly confirmations pass."
         ],
         "anchor": "reversal-trigger-logic-how-to-unfreeze-without-overcorrecting"
       },
       {
         "heading": "Build the role list",
         "paragraphs": [
-          "List each open role and planned backfill with its purpose, cost if unfilled, evidence window and time to reverse. Classify it as safe, risky or dangerous.",
-          "Review the list with finance and hiring managers. Record one measurable indicator per approval, the pause and restart lines, and an owner and review date for each exception. Include the list in the weekly memo."
+          "List each open role and planned backfill with its purpose, what it costs to leave unfilled, how soon you’d know it’s working and how long it takes to reverse. Then mark it safe, risky or dangerous.",
+          "Go through the list with finance and hiring managers. Each approval gets one measurable indicator plus its pause and restart lines, and each exception gets an owner and a review date. Put the list in the weekly memo."
         ],
         "anchor": "what-operators-should-do-first"
       }
@@ -54,11 +54,11 @@
     "faqs": [
       {
         "question": "Should startups freeze hiring when rates are high?",
-        "answer": "High rates alone do not require a blanket freeze. Keep roles that protect operations or current revenue open, tie expansion hires to milestones and pause roles without a measurable business case."
+        "answer": "High rates alone don’t require a blanket freeze. Keep roles that protect operations or current revenue open, tie expansion hires to milestones and pause roles without a measurable business case."
       },
       {
         "question": "How long should a hiring freeze last in a tightening market?",
-        "answer": "Review monthly. Reopen in stages after two consecutive monthly readings show stable burn multiple and demand quality; keep the role-specific milestones in place."
+        "answer": "Review it monthly. Reopen in stages after two consecutive monthly readings show stable burn multiple and demand quality, and keep the role-specific milestones in place."
       },
       {
         "question": "What should I send my board about hiring?",
@@ -73,7 +73,7 @@
   {
     "slug": "how-much-runway-do-we-need-tightening-market",
     "publishedAt": "2026-03-03",
-    "updatedAt": "2026-10-24",
+    "updatedAt": "2026-12-22",
     "title": "How much runway should a startup have?",
     "description": "Use 18–24 months as a planning range in a tightening market, then adjust for the time it takes to cut costs or raise money.",
     "keyword": "how much runway should a startup have",
@@ -81,16 +81,16 @@
     "intent": "board",
     "format": "guide",
     "boardSummary": [
-      "Use 18–24 months as a planning range during tightening. Favor the upper end when commitments are slow to reverse or financing is uncertain.",
-      "Separate the cash floor for essential operations from the buffer available for new investments.",
-      "Release new spending in stages after demand and financing access improve for 30 days. Keep projected runway above the agreed floor."
+      "Use 18–24 months as a planning range during tightening. Aim for the upper end when costs are slow to reverse or financing is uncertain.",
+      "Keep the cash floor for essential operations separate from the buffer you can spend on new investments.",
+      "Release new spending in stages after demand and financing access have improved for 30 days, and keep projected runway above the agreed floor."
     ],
     "sections": [
       {
         "heading": "Account for the time needed to cut costs",
         "paragraphs": [
-          "Set the target using demand uncertainty, fixed costs and the time needed to respond when assumptions fail. A payroll or vendor commitment may keep consuming cash for months after you decide to stop.",
-          "Separate the cash needed to sustain essential operations without emergency financing from the buffer available for new investments. Model both before approving more spending."
+          "Set the target from demand uncertainty, fixed costs and how long you need to respond when assumptions fail. A payroll or vendor contract can keep using cash for months after you decide to stop.",
+          "Work out two amounts before approving more spending: the cash that keeps essential operations going without emergency financing, and the buffer left for new investments."
         ],
         "anchor": "the-dangerous-shortcut-treating-runway-as-a-single-number"
       },
@@ -99,15 +99,15 @@
         "paragraphs": [
           "Safe band: 20–24 months when financing is uncertain and a large share of costs is hard to reverse.",
           "Risky band: 15–19 months with mixed demand. Review burn multiple monthly, set stop conditions for each investment and hold irreversible expansion.",
-          "Dangerous band: below 15 months with limited financing options or high fixed costs. List your commitments, put the cash-saving steps in order and freeze non-core spending.",
-          "These are planning defaults. Adjust them for revenue concentration, collection risk and the time your company needs to cut costs."
+          "Dangerous band: below 15 months with limited financing options or high fixed costs. List what you’ve committed to, put the cash-saving steps in order and freeze non-core spending.",
+          "These are planning defaults. Adjust them for revenue concentration, collection risk and how long your company needs to cut costs."
         ],
         "anchor": "safe-risky-dangerous-runway-bands"
       },
       {
         "heading": "When to change the runway target",
         "paragraphs": [
-          "Agree on numerical limits and review periods for retention, gross margin and cash forecast error before changing the runway target.",
+          "Before changing the runway target, agree numerical limits and review periods for retention, gross margin and cash forecast error.",
           "Example pause line: retention stays below your limit for two consecutive monthly readings while gross margin keeps falling. Increase the runway target and suspend non-core commitments.",
           "Example restart line: renewals and conversion improve for 30 days, cash forecast error narrows and financing access improves. Release one investment installment while keeping projected runway above the agreed floor."
         ],
@@ -117,7 +117,7 @@
         "heading": "Test the cash forecast",
         "paragraphs": [
           "Calculate runway under a base case, a downside case and a case where payroll and vendor costs take longer to unwind. List each major cost with its exit terms and time to stop.",
-          "Check the roadmap against those cases. Fund retention and measurable customer learning before scaling new initiatives. Seek board approval for any plan that would take projected runway below the agreed floor."
+          "Check the roadmap against those cases. Retention and measurable customer learning get funded before new initiatives are scaled. Any plan that would take projected runway below the agreed floor needs board approval."
         ],
         "anchor": "execution-checklist-for-finance-and-product-leaders"
       }
@@ -129,11 +129,11 @@
       },
       {
         "question": "Is 12 months of runway enough in a tightening market?",
-        "answer": "Test whether cash lasts through a downside case and the time needed to cut costs. A 12-month runway leaves less room for delays; reversible costs and available financing matter."
+        "answer": "Test whether cash lasts through a downside case plus the time needed to cut costs. Twelve months leaves less room for delays, so it depends on how reversible your costs are and whether financing is available."
       },
       {
         "question": "How do boards evaluate runway confidence?",
-        "answer": "Compare downside cash forecasts, recent forecast errors and the time needed to exit major commitments."
+        "answer": "Boards compare downside cash forecasts, recent forecast errors and the time needed to exit major contracts."
       }
     ],
     "toolLink": {

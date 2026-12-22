@@ -198,7 +198,7 @@ describe("assembleCurrentWeekBrief", () => {
     assert.doesNotMatch(result.record.whatChanged, /Pressure (increased|eased)|Slow new commitments|Move faster on/);
     assert.match(
       result.record.whatChanged,
-      /no area paused or restarted|pause now applies|pause no longer applies|restart condition now holds|restart condition no longer holds/,
+      /no area paused or restarted|(?:every area|Hiring|Roadmap|Fundraising|Spending|New bets) paused|pause no longer applies|restart condition now holds|restart condition no longer holds/,
     );
   });
 

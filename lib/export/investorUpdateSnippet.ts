@@ -44,7 +44,7 @@ export type InvestorUpdateSnippetParts = {
  */
 const RUNWAY_IMPLICATIONS: Record<RunwayBand, string> = {
   critical:
-    "With under six months of runway, cash comes before the macro read: [our rule for new commitments until runway passes six months].",
+    "With under six months of runway, cash comes first: [our rule for new commitments until runway passes six months].",
   tight:
     "With six to twelve months of runway, every new commitment has to pay back inside [n] months, and [where we are on raise planning].",
   balanced:
@@ -122,8 +122,8 @@ export const buildInvestorUpdateSnippetParts = (
   const scoreSentence = tightnessMove && riskMove
     ? `Over the month, funding pressure ${tightnessMove} ${formatThresholdNumber(tightness)} of 100: ${signalReadingMeaning("tightness", tightness)}. `
       + `Risk appetite ${riskMove} ${formatThresholdNumber(riskAppetite)} of 100: ${signalReadingMeaning("riskAppetite", riskAppetite)}.`
-    : `Funding pressure sits at ${formatThresholdNumber(tightness)} of 100: ${signalReadingMeaning("tightness", tightness)}. `
-      + `Risk appetite sits at ${formatThresholdNumber(riskAppetite)} of 100: ${signalReadingMeaning("riskAppetite", riskAppetite)}.`;
+    : `Funding pressure is ${formatThresholdNumber(tightness)} of 100: ${signalReadingMeaning("tightness", tightness)}. `
+      + `Risk appetite is ${formatThresholdNumber(riskAppetite)} of 100: ${signalReadingMeaning("riskAppetite", riskAppetite)}.`;
 
   const conditions = `${regimeSentence} ${meaningSentence} ${scoreSentence} Conditions are ${confidence}.`;
 
@@ -134,7 +134,7 @@ export const buildInvestorUpdateSnippetParts = (
     /* The headline's action (`weeklyHeadline`), the instruction every other format
        leads with. This printed `slots.actionNow`, which the headline stopped leading
        with on 2026-10-09, so the snippet gave investors a second instruction. */
-    `Our operating response this month: ${asSentence(weeklyHeadline(slots).action)}`,
+    `What we're doing this month: ${asSentence(weeklyHeadline(slots).action)}`,
     `${DECISION_CONTRACT_LABELS.threshold.pauseIf}: ${asSentence(slots.pauseIf)}`,
     `${DECISION_CONTRACT_LABELS.watch.postureFlips}: ${asSentence(slots.callChangesIf)}`,
     ...(slots.resumeWhen

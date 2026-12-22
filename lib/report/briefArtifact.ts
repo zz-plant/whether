@@ -591,7 +591,7 @@ const formatCitation = (artifact: BriefArtifact, origin: string) => {
   const url = resolveBriefUrl(artifact, origin);
   const stability = artifact.permalinkPath
     ? "Permanent record."
-    : "Live page: this address re-renders each week, and no frozen record was published for it.";
+    : "Live page. It changes each week, and no permanent copy was published for this one.";
 
   return [
     `Whether. "${artifact.title} — ${artifact.recordDateLabel}."`,

@@ -31,7 +31,7 @@ const SKILL = {
   path: "/skills/hire-raise-spend/SKILL.md",
   description:
     "This week's call on whether a startup should hire or freeze hiring, raise now or wait, cut burn or keep spending, from U.S. interest-rate and credit-market data.",
-  digest: "sha256:5e7d58c86b859b1f3642c236d72c5235ae17c60afe59d8f7438642d82b0f6ea0",
+  digest: "sha256:0124613a9f0aa325bc51af9eff59afc13d124667dab0d8f780580159128c4f27",
 } as const;
 
 const buildServerCard = (baseUrl: string) => ({

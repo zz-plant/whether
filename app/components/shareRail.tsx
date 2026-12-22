@@ -228,8 +228,7 @@ export function ShareRail({ onClose }: { onClose: () => void }) {
                     {MONDAY_AGENDA_TITLE} · {MONDAY_AGENDA_MINUTES} min
                   </p>
                   <p className="text-xs leading-relaxed text-[var(--app-text-muted)]">
-                    {MONDAY_AGENDA_STEPS.map((step) => step.label).join(" · ")}. The Agenda
-                    format below is the item to paste; the hold brings it back every Monday.
+                    {MONDAY_AGENDA_STEPS.map((step) => step.label).join(" · ")}. The Agenda format below is ready to paste, and the calendar hold repeats every Monday.
                   </p>
                 </>
               ) : null}

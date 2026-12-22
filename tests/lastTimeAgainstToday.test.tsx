@@ -50,8 +50,8 @@ describe("the last time conditions moved this way, against this week", () => {
     assert.equal(versus.alike, false);
     assert.equal(
       versus.text,
-      "Tightened both times: Aug 2022 went Stormy to Freezing; this week went Sunny to Freezing. "
-        + "Funding pressure was 75 then and is 90 now; at both readings, money is hard to raise. "
+      "Tightened both times: Aug 2022 went Stormy to Freezing, and this week went Sunny to Freezing. "
+        + "Funding pressure was 75 then and is 90 now. At both readings, money is hard to raise. "
         + "Risk appetite was 19 then (investors are avoiding risk) and is 43 now (investors are selective about risk). "
         + "One earlier outcome, not a forecast.",
     );
@@ -74,8 +74,8 @@ describe("the last time conditions moved this way, against this week", () => {
     assert.equal(
       versus.text,
       "The same change: Mar 2021 also went Sunny to Freezing. "
-        + "Funding pressure was 78 then and is 80 now; at both readings, money is hard to raise. "
-        + "Risk appetite was 30 then and is 28 now; at both readings, investors are avoiding risk.",
+        + "Funding pressure was 78 then and is 80 now. At both readings, money is hard to raise. "
+        + "Risk appetite was 30 then and is 28 now. At both readings, investors are avoiding risk.",
     );
   });
 
@@ -172,7 +172,7 @@ describe("comparing this week with any change on the record", () => {
     const easing = findLastTimeCallChanged({ ...args, compare: "2020-12" });
     assert.ok(easing);
     assert.equal(easing.direction, "easing");
-    assert.match(describeAgainstToday(easing).text, /^The other way: Dec 2020 eased from Stormy to Sunny; this week tightened from Sunny to Freezing\. /);
+    assert.match(describeAgainstToday(easing).text, /^The other way: Dec 2020 eased from Stormy to Sunny, and this week tightened from Sunny to Freezing\. /);
   });
 
   it("draws a change the record has run past for fewer than three months as far as it goes", () => {

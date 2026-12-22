@@ -73,7 +73,7 @@ describe("buildHomeBriefModel", () => {
     assert.ok(model.startupVariantPolicy.options.some((option) => option.mode === "growth"));
     assert.ok(model.startupVariantPolicy.options.some((option) => option.mode === "public"));
     assert.equal(model.startupVariantPolicy.selectedMode, "series-a");
-    assert.match(model.startupVariantPolicy.adjustmentsByMode.seed.reversalTriggerDiscipline, /Reverse/i);
+    assert.match(model.startupVariantPolicy.adjustmentsByMode.seed.reversalTriggerDiscipline, /Lift the hold/i);
     assert.equal(model.roleAwareTemplates.length, 2);
     assert.ok(model.executiveOperationalStance.expand.length >= 2);
     assert.ok(model.executiveOperationalStance.avoid.length >= 2);
@@ -150,7 +150,7 @@ describe("buildHomeBriefModel", () => {
        crosses the pause line at 56, so four of the five areas pause. */
     assert.equal(
       dated.weeklyMovement.summary,
-      "Since Aug 31, the pause now applies to Hiring, Fundraising, Spending and New bets, because funding pressure rose above 56.",
+      "Since Aug 31, Hiring, Fundraising, Spending and New bets paused, because funding pressure rose above 56.",
     );
     assert.equal(dated.decisionMovement?.comparedWith, "Aug 31");
     assert.doesNotMatch(dated.weeklyMovement.summary, /Pressure increased|Slow new commitments/);
@@ -161,7 +161,7 @@ describe("buildHomeBriefModel", () => {
     assert.equal(undated.regimeSignalIndicators[0]?.trendDeltaLabel, "+2.0 vs last week");
     assert.equal(undated.weeklyLeadershipSummary.comparedWith, undefined);
     assert.equal(undated.weeklyLeadershipSummary.shorthandLine, "Room to move unchanged since last week.");
-    assert.match(undated.weeklyMovement.summary, /^This week, the pause now applies to .*, because funding pressure rose above 56\.$/);
+    assert.match(undated.weeklyMovement.summary, /^This week, .* paused, because funding pressure rose above 56\.$/);
   });
 
   /*
@@ -186,7 +186,7 @@ describe("buildHomeBriefModel", () => {
 
     assert.equal(
       model.weeklyMovement.summary,
-      "Since Aug 31, conditions changed from Sunny to Freezing. The pause now applies to every area, because funding pressure rose above 76 and risk appetite fell below 44.",
+      "Since Aug 31, conditions changed from Sunny to Freezing. Every area paused, because funding pressure rose above 76 and risk appetite fell below 44.",
     );
     assert.equal(model.decisionShiftHeadline, model.weeklyMovement.summary);
     assert.equal(model.decisionMovement?.moved.length, 5);
@@ -481,14 +481,14 @@ describe("buildHomeBriefModel", () => {
     });
 
     assert.equal(matrix.rows.length, 4);
-    assert.equal(matrix.rows[0]?.cells.approve.text, "Stage approvals on short-cycle proof");
-    assert.equal(matrix.rows[0]?.cells.delay.text, "Delay irreversible commitments");
+    assert.equal(matrix.rows[0]?.cells.approve.text, "Approve in stages, as short tests pay off");
+    assert.equal(matrix.rows[0]?.cells.delay.text, "Delay anything you can't undo");
     /* Cloudy leaves its quadrant by falling to either line. */
     assert.equal(matrix.rows[0]?.cells.flip.text, "Funding pressure at or below 50");
     assert.equal(matrix.rows[1]?.cells.flip.text, "Risk appetite at or below 50");
     assert.doesNotMatch(matrix.rows[3]?.cells.flip.text ?? "", /tighten again/i);
-    assert.equal(matrix.rows[0]?.cells.approve.action, "Stage approvals on short-cycle proof");
-    assert.match(matrix.rows[0]?.cells.approve.threshold ?? "", /Pause if thresholds weaken/);
+    assert.equal(matrix.rows[0]?.cells.approve.action, "Approve in stages, as short tests pay off");
+    assert.match(matrix.rows[0]?.cells.approve.threshold ?? "", /Pause if the scores get worse/);
     assert.equal(matrix.rows[0]?.cells.flip.reversal, "Funding pressure at or below 50");
   });
 

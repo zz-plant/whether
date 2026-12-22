@@ -87,10 +87,10 @@ export function CalibrationStudy() {
                 Too few changes in conditions since {since} to fit a probability to each band. A fitted curve would read about 97% every week and could not tell the bands apart.
               </li>
               <li>
-                Only the one-month horizon is tested; nothing here measures a quarter.
+                We tested one month ahead. Nothing here measures a quarter.
               </li>
               <li>
-                One model over U.S. rates. It is evidence about this score, not about forecasting in general.
+                It is one model over U.S. rates, and the result applies to this score alone.
               </li>
             </ul>
           </div>

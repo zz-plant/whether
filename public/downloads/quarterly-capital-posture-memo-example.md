@@ -13,14 +13,14 @@
 ## Executive summary
 
 - **Conditions this quarter:** Freezing, and they held all thirteen weeks. We entered
-  the quarter one week after conditions moved off Sunny and we have not been
+  the quarter one week after conditions moved off Sunny, and they have not moved
   back.
 - **Why now:** Funding pressure sat 4 points above the line where conditions
   change for the whole quarter, driven by the front end rather than by spreads.
   Risk appetite stayed below its line on a flat-to-inverted curve. Neither score
-  reversed, so nothing in the plan below was re-opened mid-quarter.
+  reversed. Nothing in the plan below was re-opened mid-quarter.
 - **Key risks:** Two of our three largest commitments are annual and renew in
-  Q4, so the cost of being wrong about the guidance rises in November, not now.
+  Q4. Being wrong about the guidance gets more expensive in November.
 
 ## Committed / Staged / Off the table
 
@@ -32,14 +32,14 @@
 | Hire 4 engineers against the FY plan | Staged | CTO | Offers rescinded pre-start | Cut to 2, both senior |
 | Two-year compute reservation | Off the table | CTO | None (prepaid, non-refundable) | **Not taken** |
 
-The classification is the decision's reversibility, not its size. The compute
-reservation was the cheapest line on this list per unit and the only one with no
-way back, so it is the one we did not do.
+Decisions are classed by how hard they are to undo. The compute reservation was
+the cheapest line on this list per unit and the only one with no way back. We did
+not do it.
 
 ## Pause and restart conditions
 
-Each condition is a number, a duration, an owner, and what happens when it is
-met. A condition without all four is a note, not a condition.
+Each condition has a number, a duration, an owner, and what happens when it is
+met.
 
 1. **Re-open the Series B process:** restart when funding pressure closes below
    52 for two consecutive weekly reads. Owner: CEO. On breach: re-open the

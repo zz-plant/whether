@@ -373,3 +373,28 @@ sites. `tests/readerClauseShapes.test.tsx` holds the first two rules; the rest a
   conditions") and in a stored record.
 - **Not staccato.** Splitting stops at one idea per sentence; a page of five-word sentences is as
   hard to read as a page of clauses.
+
+## Machine tics (2026-12-22)
+
+The owner asked for the "Claude/ai copywriting tics" gone from the whole site. Most of these are fine
+once. Repeated on every page they are what makes copy read as generated, so judge by frequency.
+
+- **Contrast pairs.** "Judge commitments in total, not one line at a time" is now "Add up every
+  commitment before judging any of them". The rule above still holds: keep the negative half when a
+  reader would otherwise believe it.
+- **Denial tails.** A sentence that only says what a thing doesn't do ("It does not rank your
+  backlog"). One plain limit per page is enough.
+- **Semicolon joins.** "Do X; do Y" is two sentences, or one with "and" or "because".
+- **Stacked gates.** "Only when", "only after", "only if". Usually "when", "once" or "if" says it.
+- **The ", so …" tail** on sentence after sentence. Often the first half was enough.
+- **Threes and matched halves.** "Delivery, retention or the next milestone"; "the evidence that
+  promotes the bet and the condition that stops it". Name the one that matters. A list that counts
+  real things (the five areas, a form's fields) stays.
+- **Closing maxims.** "Layoffs are a cash decision with a long shadow." Say the fact or stop.
+- **Stagey verbs.** Evidence that "carries", a plan that "rests on", runway that is "bought". Use the
+  verb a person would.
+- **One skeleton for every item.** Eleven toolkits shared "When conditions say slow down, A; when they
+  say speed up, B". Replacing a tic with another uniform shape is the same fault.
+
+`tests/fixtures/copyTics.ts` puts a ceiling per page on the four a pattern can see. The rest are for
+review.

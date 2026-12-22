@@ -38,7 +38,7 @@ const cadenceParam = {
   name: "cadence",
   in: "query",
   required: false,
-  description: "The horizon of the brief. Only weekly is published as guidance; the others are context.",
+  description: "The horizon of the brief. Only weekly is published as guidance. The others are context.",
   schema: { type: "string", enum: [...supportedAgentCadences], default: "weekly" },
 };
 
@@ -52,7 +52,7 @@ export const buildOpenApiDocument = (baseUrl: string) => {
       version: "v1",
       summary: "Weekly operating guidance for startup leaders.",
       description:
-        "Public, read-only JSON. No account, key or OAuth; every operation here answers a plain GET. " +
+        "Public, read-only JSON. No account, key or OAuth. Every operation here answers a plain GET. " +
         `Start with GET /api/agent?view=state and read automation.ready before acting on a reading without a person looking. ` +
         `The agent manifest (${baseUrl}${WHETHER_AGENT_MANIFEST_PATH}) lists the same endpoints with the MCP tools and their arguments.`,
       license: { name: "MIT", identifier: "MIT" },
@@ -91,8 +91,8 @@ export const buildOpenApiDocument = (baseUrl: string) => {
                 },
               },
             },
-            "400": refusal("An unknown cadence, view or format, or a combination the route does not answer; the body lists what it accepts."),
-            "404": refusal("An unknown week or period; the body lists the ones on record."),
+            "400": refusal("An unknown cadence, view or format, or a combination the route does not answer. The body lists what it accepts."),
+            "404": refusal("An unknown week or period. The body lists the ones on record."),
           },
         },
       },
@@ -106,7 +106,7 @@ export const buildOpenApiDocument = (baseUrl: string) => {
           ],
           responses: {
             "200": json("The tool's result."),
-            "400": refusal("An unknown tool or argument; the body says what would have worked."),
+            "400": refusal("An unknown tool or argument. The body says what would have worked."),
           },
         },
         post: {

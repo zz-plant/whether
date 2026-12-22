@@ -97,7 +97,7 @@ export async function generateMetadata({ params }: DecisionPageProps): Promise<M
     return {
       ...buildPageMetadata({
         title: "Operator answer moved",
-        description: "This answer was retired. The current direct answers are on Guides.",
+        description: "This answer was retired. Current answers are on Guides.",
         path: "/resources",
         imageAlt: "Whether: operator answer moved",
         imageParams: { template: "solutions", title: "Operator answer moved" },
@@ -111,7 +111,7 @@ export async function generateMetadata({ params }: DecisionPageProps): Promise<M
   if (!page) {
     return buildPageMetadata({
       title: "Operator decision answer",
-      description: "Macro-backed operator decision answer pages.",
+      description: "Answers to the hiring, spending and fundraising questions startup leaders ask.",
       path: "/answers",
       imageAlt: "Whether operator answer",
       imageParams: { template: "solutions", title: "Operator decision answer" },

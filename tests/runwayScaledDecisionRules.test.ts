@@ -171,7 +171,7 @@ describe("runway-scaled decision rules", () => {
 
     assert.equal(
       resumeFor("series-a"),
-      "Reverse the hold only after risk appetite is above 54 and conversion holds for two weekly reviews.",
+      "Lift the hold once risk appetite is above 54 and conversion holds for two weekly reviews.",
     );
     assert.match(resumeFor("seed"), /funding pressure falls below 66/);
     assert.match(resumeFor("series-b"), /funding pressure falls below 66 and risk appetite is above 54/);

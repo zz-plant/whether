@@ -144,7 +144,7 @@ describe("/history/[period] says what its own split says", () => {
   it("leads a split period with the conditions most readings held and how it closed", async () => {
     const html = await render("2018");
     assert.match(html, />Mostly Sunny</);
-    assert.match(html, /Sunny for 48 of 52 weekly readings; Stormy at the close\./);
+    assert.match(html, /Sunny for 48 of 52 weekly readings, ending Stormy\./);
     assert.doesNotMatch(html, /keep the plan flexible/, "Stormy's guidance for a year that was mostly Sunny");
     assert.doesNotMatch(html, /for the whole period/);
     /* A tie is not "mostly": 2022 split 22 Stormy, 22 Freezing. */

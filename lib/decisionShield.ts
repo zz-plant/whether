@@ -129,11 +129,11 @@ const buildSensorBullets = (assessment: RegimeAssessment): string[] => {
   bullets.push(
     baseRate > baseRateTightness
       ? `${rateLabel} is ${baseRate.toFixed(2)}%, above the ${baseRateTightness}% line where capital gets expensive.`
-      : `${rateLabel} is ${baseRate.toFixed(2)}%, below the ${baseRateTightness}% line, so the cost of capital is manageable.`
+      : `${rateLabel} is ${baseRate.toFixed(2)}%, below the ${baseRateTightness}% line where capital gets expensive.`
   );
 
   if (curveSlope === null) {
-    bullets.push("The recession warning gauge is unavailable this week, so inversion risk is unconfirmed.");
+    bullets.push("There is no reading for the recession warning gauge this week.");
   } else if (curveSlope < 0) {
     bullets.push(
       `The recession warning gauge (10-year minus 2-year rate) is ${curveSlope.toFixed(2)}%: long-term rates are below short-term rates. That has historically come before recessions.`
@@ -538,7 +538,7 @@ const buildStressHeadline = ({
 }): string => {
   const call = DECISION_VERDICT_LABELS[verdict].toLowerCase();
   if (verdictDriver === "SIZE") {
-    return `${actionLabel}: ${call} at this size, not on ${regimeLabel} conditions alone.`;
+    return `${actionLabel}: ${call} because of its size.`;
   }
   if (verdictDriver === "RUNWAY") {
     return `${actionLabel}: ${call} on ${runwayMonths} months of runway in ${regimeLabel} conditions.`;
@@ -648,7 +648,7 @@ const gradeDecision = (
     if (runwayShare.share >= COMMITMENT_SHARE_SEVERE) {
       verdict = "DANGEROUS";
       verdictDriver = "SIZE";
-      sizingNote = `${spend} in the first year is ${pct}% of ${runwayShare.cashBasis}. That is at or over the ${Math.round(COMMITMENT_SHARE_SEVERE * 100)}% line, so size alone says hold.`;
+      sizingNote = `${spend} in the first year is ${pct}% of ${runwayShare.cashBasis}. Anything at or over ${Math.round(COMMITMENT_SHARE_SEVERE * 100)}% is a hold on size alone.`;
       fragileAssumptions.push(
         profile?.businessModel === "BOOTSTRAPPED"
           ? `Assumes customer revenue that refills ${pct}% of available cash arrives before this commitment ends.`
@@ -657,14 +657,14 @@ const gradeDecision = (
     } else if (runwayShare.share >= COMMITMENT_SHARE_ELEVATED) {
       verdict = adjustVerdict(verdict, "up");
       verdictDriver = "SIZE";
-      sizingNote = `${spend} in the first year is ${pct}% of ${runwayShare.cashBasis}. That is over the ${Math.round(COMMITMENT_SHARE_ELEVATED * 100)}% line, so the verdict is one step more cautious than conditions alone would give.`;
+      sizingNote = `${spend} in the first year is ${pct}% of ${runwayShare.cashBasis}. That is over the ${Math.round(COMMITMENT_SHARE_ELEVATED * 100)}% line and makes the verdict one step more cautious.`;
     } else {
       sizingNote = `${spend} in the first year is ${pct}% of ${runwayShare.cashBasis}, under the ${Math.round(COMMITMENT_SHARE_ELEVATED * 100)}% line that would move the verdict.`;
     }
   } else if (sizedUsd !== null && revenueCoversSpend) {
-    sizingNote = `Read ${describeSpend(sizedUsd, sizedCount)} for the first year. Revenue covers your spending, so there is no burn to size it against: sizing it needs your cash in the bank, and without it the verdict rests on conditions alone.`;
+    sizingNote = `Read ${describeSpend(sizedUsd, sizedCount)} for the first year. Revenue covers your spending, so there is no burn to size it against. Add your cash in the bank to size it. For now the verdict is based on conditions alone.`;
   } else if (sizedUsd !== null) {
-    sizingNote = `Read ${describeSpend(sizedUsd, sizedCount)} for the first year, but sizing it needs your cash, or your runway and monthly spend. Without them the verdict rests on conditions alone.`;
+    sizingNote = `Read ${describeSpend(sizedUsd, sizedCount)} for the first year. To size it, add your cash, or your runway and monthly spend. For now the verdict is based on conditions alone.`;
   } else {
     sizingNote = "No amount in the plan, so this is graded on conditions only. Add a figure to size it against your cash.";
   }
@@ -695,8 +695,8 @@ const gradeDecision = (
     const fundingLoose = tightness <= 60 && riskAppetite >= 50;
     fragileAssumptions.push(
       fundingLoose
-        ? `Funding is loose now; watch for the short-term borrowing rate moving above ${baseRate.toFixed(2)}%.`
-        : "Assumes customer revenue keeps paying for this: funding is tight now, so a shortfall would be costly to raise."
+        ? `Funding is loose now. Watch for the short-term borrowing rate moving above ${baseRate.toFixed(2)}%.`
+        : "Assumes customer revenue keeps paying for this. Funding is tight now, and raising to cover a shortfall would be costly."
     );
   }
 
@@ -706,13 +706,13 @@ const gradeDecision = (
       "Hire for new roles on 6-month contract-to-hire terms that convert at a milestone. When hiring several, keep permanent offers to half the plan.";
   } else if (category === "INFRASTRUCTURE") {
     reversibleAlternative =
-      "Avoid multi-year upfront reservations; use 6-to-12 month convertible commitments or monthly rolling tiers to preserve liquidity.";
+      "Skip multi-year upfront reservations. Use 6-to-12 month convertible commitments or monthly rolling tiers and keep the cash.";
   } else if (category === "PRICING") {
     reversibleAlternative =
-      "Give a discount only for the full year paid upfront, so it brings in cash you don't have to raise.";
+      "Only discount a full year paid upfront. That's cash you don't have to raise.";
   } else if (category === "ROADMAP") {
     reversibleAlternative =
-      "Stage the refactor in 2-week vertical slices, so you can stop after any one of them.";
+      "Split the refactor into 2-week vertical slices and leave yourself free to stop after any one of them.";
   } else {
     reversibleAlternative =
       "Write 90-day reviews into the agreement, with break clauses tied to quarterly revenue targets.";
@@ -741,10 +741,10 @@ const gradeDecision = (
   };
 };
 
-const NOT_GRADED_REDUCTION = "Not graded: this pauses, defers or cuts a commitment rather than adding one.";
+const NOT_GRADED_REDUCTION = "Not graded: this pauses, defers or cuts a commitment.";
 
 const NOTHING_ADDED: Omit<UngradedPlan, "verdict" | "commitments"> = {
-  headline: "Not graded: every part of this plan pauses, defers or cuts a commitment, and the stress test grades commitments that add spending.",
+  headline: "Not graded: every part of this plan pauses, defers or cuts a commitment. The stress test grades new spending.",
   nextStep: `${GRADABLE_DECISIONS} Name one of those in the plan to grade it.`,
   answerTopic: null,
 };
@@ -903,7 +903,7 @@ export const compareDecisionPlans = (
       planA,
       planB,
       preferredPlan: null,
-      comparativeRecommendation: `${ungraded} be graded, so there is nothing to compare yet.`,
+      comparativeRecommendation: `${ungraded} be graded. There is nothing to compare yet.`,
     };
   }
 
@@ -921,7 +921,7 @@ export const compareDecisionPlans = (
 
   if (scoreA > scoreB) {
     preferredPlan = "A";
-    comparativeRecommendation = `Plan A (${planA.verdict}) holds up better than Plan B (${planB.verdict}) in ${REGIME_LABELS[assessment.regime]} conditions.`;
+    comparativeRecommendation = `Plan A (${planA.verdict}) fits ${REGIME_LABELS[assessment.regime]} conditions better than Plan B (${planB.verdict}).`;
   } else if (scoreB > scoreA) {
     preferredPlan = "B";
     comparativeRecommendation = `Plan B (${planB.verdict}) is safer than Plan A (${planA.verdict}) because it is easier to reverse.`;

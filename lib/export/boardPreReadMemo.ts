@@ -75,7 +75,7 @@ export const buildBoardPreReadMemoMarkdown = (input: BoardPreReadMemoInput): str
     "",
     "---",
     "",
-    "## Page 1 — Executive Call & Reversal Lines",
+    "## Page 1 — This week's guidance",
     "",
     `### ${DECISION_CONTRACT_LABELS.action.actionNow}`,
     slots.actionNow,
@@ -91,7 +91,7 @@ export const buildBoardPreReadMemoMarkdown = (input: BoardPreReadMemoInput): str
     "",
     "---",
     "",
-    "## Page 2 — Bounded Operating Rules by Area",
+    "## Page 2 — Rules by area",
     "",
     ...rules.flatMap((rule) => [
       `### ${rule.area}`,
@@ -101,9 +101,9 @@ export const buildBoardPreReadMemoMarkdown = (input: BoardPreReadMemoInput): str
       "",
     ]),
     "### Board discussion prompts",
-    "1. Which active hiring, spend, or product commitments cross a pause line above?",
-    "2. What is our cash-out month and raise-start date if conditions stay here for two quarters?",
-    "3. Which reversible move can we pre-approve now so we act the week a resume line clears?",
+    "1. Which of our current hiring, spending or product plans cross a pause line above?",
+    "2. If conditions stay here for two quarters, what month do we run out of cash, and when do we start raising?",
+    "3. What could we approve now and still undo, ready for the week a restart line is met?",
     "",
     "---",
     whiteLabel
@@ -195,8 +195,8 @@ export const buildBoardPreReadMemoPdf = async (input: BoardPreReadMemoInput): Pr
   // Page 2: Bounded Operating Rules by Area
   const p2 = pdf.addPage([pageWidth, pageHeight]);
   y = pageHeight - margin;
-  writeParagraph(p2, `${headerBrand.toUpperCase()} · BOUNDED OPERATING RULES (PAGE 2 OF 2)`, { size: 9, font: bold, color: muted, gap: 6 });
-  writeParagraph(p2, "Decision Guardrails by Operating Area", { size: 16, font: bold, gap: 14 });
+  writeParagraph(p2, `${headerBrand.toUpperCase()} · RULES BY AREA (PAGE 2 OF 2)`, { size: 9, font: bold, color: muted, gap: 6 });
+  writeParagraph(p2, "When each area pauses and restarts", { size: 16, font: bold, gap: 14 });
 
   const rules = buildCanonicalBoundedDecisionRules({ regime, thresholds, scores }).map((rule) => ({
     area: rule.area,

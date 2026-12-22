@@ -144,7 +144,7 @@ export function SignalInversionPreview({
               just printed with their colours, one restating this sentence, and
               one for gaps — which read as a second control strip. */}
           <p className="mt-1 text-xs tabular-nums text-slate-400">
-            Dashed zero line; below it, the curve is inverted. The {CURVE_SPREAD_LABELS.spread10Y2Y.toLowerCase()} has been inverted{" "}
+            Below the dashed zero line the curve is inverted. The {CURVE_SPREAD_LABELS.spread10Y2Y.toLowerCase()} has been inverted{" "}
             {monthsInverted10Y2Y} of {monthlyPoints.length} months, the {CURVE_SPREAD_LABELS.spread2Y3M} spread {monthsInverted2Y3M} of{" "}
             {monthlyPoints.length}.{hasGaps ? " Breaks are missing monthly reads." : ""}
           </p>
@@ -163,8 +163,8 @@ export function SignalInversionPreview({
                 caption={
                   <>
                     Top row {CURVE_SPREAD_LABELS[firstSpread].toLowerCase()}, bottom row{" "}
-                    {CURVE_SPREAD_LABELS[secondSpread].toLowerCase()}; filled where it sat below zero. A month opens
-                    the guidance as it read then.
+                    {CURVE_SPREAD_LABELS[secondSpread].toLowerCase()}. Filled means it sat below zero.
+                    Pick a month to open the guidance as it read then.
                   </>
                 }
                 months={monthlyPoints.map((point, index) => ({

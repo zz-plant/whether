@@ -222,7 +222,7 @@ describe("one week, one set of claims, every surface", () => {
         assert.equal(cli.call.summary, guidance, "the CLI status");
         assert.equal(memo.action, guidance, "the /api/decision memo");
         assert.ok(
-          investorUpdate.includes(`Our operating response this month: ${headline.action}`),
+          investorUpdate.includes(`What we're doing this month: ${headline.action}`),
           `the investor update:\n${investorUpdate}`,
         );
         /* The action's own instruction, after its direction sentence. */
@@ -438,7 +438,7 @@ describe("one week, one set of claims, every surface", () => {
         assert.ok(agent.guidance.call.startsWith(hold.actionNow), "the agent state");
         assert.equal(memo.guardrail, hold.pauseIf, "the /api/decision memo");
         assert.equal(record.summary, hold.currentCall, "the frozen record");
-        assert.ok(standup.startsWith("Guidance on hold this week; no pace change."), `the MCP standup line: ${standup}`);
+        assert.ok(standup.startsWith("Guidance on hold this week. Keep your current pace."), `the MCP standup line: ${standup}`);
       });
     });
   }

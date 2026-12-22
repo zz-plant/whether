@@ -54,7 +54,7 @@ export const buildLlmsFullCorpus = (baseUrl: string): string => {
 
   const answerBlock = answers.length === 0 ? null : section([
     heading(2, "Decision answers"),
-    "Each answers one operating question. The reading behind them moves weekly; the framing does not.",
+    "Each answers one operating question. The reading behind them changes weekly, and this text stays the same.",
     ...answers.map((page) =>
       section([
         heading(3, page.title),

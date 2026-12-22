@@ -74,7 +74,7 @@ describe("the changed-signals table", () => {
     const curveRow = html.slice(html.indexOf('data-signal="curveSlope"'));
     assert.ok(tightnessRow.includes(compositeSignalScales.tightness.directionLabel));
     assert.ok(!curveRow.includes(compositeSignalScales.tightness.directionLabel));
-    assert.match(curveRow, /Feeds into both scores, so it counts through them\./, "an input that feeds the scores says so");
+    assert.match(curveRow, /Counts through both scores\./, "an input that feeds the scores says so");
   });
 
   it("explains its terms in the rows rather than sending a stranger to a glossary", () => {
@@ -229,7 +229,7 @@ describe("compact homepage evidence", () => {
     assert.ok(html.indexOf('data-signal="riskAppetite"') < html.indexOf('data-signal="tightness"'));
     assert.match(html, /data-signal="tightness"[\s\S]*?Pause/);
     assert.match(html, /data-signal="curveSlope"[\s\S]*?0.45%/);
-    assert.doesNotMatch(html, /Feeds into both scores/);
+    assert.doesNotMatch(html, /Counts through both scores/);
   });
 
   it("folds supporting histories, and can restore their shared open state", () => {

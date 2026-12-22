@@ -277,7 +277,7 @@ describe("ThresholdLadder", () => {
       />,
     );
 
-    assert.match(crossed, /Rose from 70, moving further past the trigger\./);
+    assert.match(crossed, /Rose from 70, moving further past the pause line\./);
     assert.equal(crossed.includes("var(--accent-success)"), true, "reversal notch is green");
     // The movement leg is the wide one; it must not be the improving colour.
     assert.doesNotMatch(crossed, /strokeWidth="2.5"[^>]*var\(--accent-success\)/);
@@ -297,7 +297,7 @@ describe("ThresholdLadder", () => {
       />,
     );
 
-    assert.match(retreating, /Fell from 92, moving back toward the trigger\./);
+    assert.match(retreating, /Fell from 92, moving back toward the pause line\./);
   });
 
   it("keeps the distance heuristic where no reversal names the trouble side", () => {
@@ -315,7 +315,7 @@ describe("ThresholdLadder", () => {
       />,
     );
 
-    assert.match(html, /Rose from 70, moving away from the trigger\./);
+    assert.match(html, /Rose from 70, moving away from the pause line\./);
   });
 
   it("caps wide coordinate spaces so phone layouts retain readable labels", () => {

@@ -381,10 +381,10 @@ export const buildRunwayPlan = (rawInput: RunwayPlannerInput): RunwayPlannerOutp
     boundedRules: {
       burnDiscipline: burnRule
         ? `${burnRule.recommendation} ${burnRule.pauseTrigger} ${burnRule.resumeTrigger} What to stop: ${playbook.stopItems[0] ?? "Avoid unbudgeted bets."}`
-        : "Gate discretionary burn and resume only after threshold improvement.",
+        : "Hold optional spending until the scores improve.",
       capitalRaising: capitalRule
-        ? `${capitalRule.recommendation} ${capitalRule.pauseTrigger} ${capitalRule.resumeTrigger} What to start: ${playbook.startItems[0] ?? "Invest in margin-positive moves."}`
-        : "Stage fundraising with explicit pause and resume conditions.",
+        ? `${capitalRule.recommendation} ${capitalRule.pauseTrigger} ${capitalRule.resumeTrigger} What to start: ${playbook.startItems[0] ?? "Spend on work that improves margin."}`
+        : "Raise in stages, and agree what would pause and restart it.",
     },
   };
 };
@@ -460,7 +460,7 @@ export const describeRunwayPlanInYourNumbers = (
 
   const { startMonth, endMonth } = plan.raiseTimingWindow;
   const raiseWindow = startMonth <= 0
-    ? `Start the raise now; the window closes around ${month(endMonth)}.`
+    ? `Start the raise now. The window closes around ${month(endMonth)}.`
     : `Start the raise between ${month(startMonth)} and ${month(endMonth)}.`;
 
   const runsOut = netBurn > 0 ? `Cash runs out around ${month(request.runway)} at today's net burn.` : null;
@@ -495,7 +495,7 @@ export const describeRunwayPlanInYourNumbers = (
         if (at === undefined) return [];
         return [
           request.runway <= at
-            ? `${action} at ${at} months of runway: that line is here now, with ${roundTenth(request.runway)} months left.`
+            ? `${action} at ${at} months of runway: you're there now, with ${roundTenth(request.runway)} months left.`
             : `${action} at ${at} months of runway: around ${month(request.runway - at)}.`,
         ];
       })
@@ -524,12 +524,12 @@ export const formatRunwayPlanCompactBlock = (
         ]
       : []),
     "Financial implications:",
-    `• Runway risk: ${plan.runwayRisk.level} at ${plan.runwayRisk.score}/100, rising to ${plan.runwayRisk.macroRiskDownsideFlip}/100 on a downside flip.`,
+    `• Runway risk: ${plan.runwayRisk.level} at ${plan.runwayRisk.score}/100, rising to ${plan.runwayRisk.macroRiskDownsideFlip}/100 if conditions get worse.`,
     `• Safe runway band: ${plan.safeRunwayBand.minMonths}–${plan.safeRunwayBand.maxMonths} months.`,
     `• Raise window: month ${plan.raiseTimingWindow.startMonth} to ${plan.raiseTimingWindow.endMonth}.`,
     `• Burn adjustment: ${plan.burnAdjustmentRange.recommendedDeltaPercent}%, anywhere between ${plan.burnAdjustmentRange.floorPercent}% and ${plan.burnAdjustmentRange.ceilingPercent}%.`,
-    `• Capital-raising guardrail: ${plan.boundedRules.capitalRaising}`,
-    `• Burn-discipline guardrail: ${plan.boundedRules.burnDiscipline}`,
+    `• Fundraising rule: ${plan.boundedRules.capitalRaising}`,
+    `• Spending rule: ${plan.boundedRules.burnDiscipline}`,
     ...(engineering
       ? ["Engineering work against the payback bar:", `• ${engineering.bar}`, ...engineering.projects.map((line) => `• ${line}`)]
       : []),

@@ -563,7 +563,7 @@ export function RunwayPlannerPanel({
                       void copyToClipboard(`${origin}${pathname}${planFragment(buildSharedRunwayPlanQuery(profile, stage))}`, "plan-link");
                     }}
                   />
-                  <p className="basis-full text-fluid-sm text-slate-400">Both carry these figures, so whoever you send them to sees them.</p>
+                  <p className="basis-full text-fluid-sm text-slate-400">Both include these figures. Whoever you send them to will see them.</p>
                 </div>
               </>
             ) : null}
@@ -683,8 +683,7 @@ export function RunwayPlannerPanel({
           >
             <div className="max-w-2xl space-y-3 pb-3">
               <p className="text-fluid-sm text-slate-300">
-                Agree them now, while nothing is urgent. The answer above then shows the month you&apos;d hit each one at
-                today&apos;s net burn, and so do the memo and a copied link.
+                Agree them now, while nothing is urgent. The answer above will show the month you&apos;d hit each one at today&apos;s net burn. The memo and a copied link show it too.
               </p>
               <div className="weather-switch gap-3 [--col-min:13rem]">
                 <OperatorProfileNumberField

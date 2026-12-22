@@ -146,7 +146,7 @@ describe("describePastHolds", () => {
     const holds = new Set([2, 3, 6, 7, 8, 9, 12, 13, 14, 15, 16, 17, 18]);
     assert.equal(
       describePastHolds({ series: series((index) => (holds.has(index) ? 80 : 50)), ...LINES }),
-      "The 3 earlier times, it took 2 to 7 months to thaw; half took 4 months or fewer.",
+      "The 3 earlier times, it took 2 to 7 months to thaw. Half took 4 months or fewer.",
     );
   });
 

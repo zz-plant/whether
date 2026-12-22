@@ -187,8 +187,8 @@ describe("flip governance", () => {
       { committedState: "EXPANSION", pendingState: null, pendingCount: 0, lastSignals: { tightness: 20, riskAppetite: 70 } },
     );
     assert.equal(assessment.regimeTransition?.shock, true);
-    assert.ok(assessment.regimeTransition?.transitionReason.includes("no published reversal condition fired"));
-    assert.ok(assessment.dataWarnings.some((warning) => warning.startsWith("Shock crossing:")));
+    assert.ok(assessment.regimeTransition?.transitionReason.includes("jumped past the line in one step, with no reading close to it first"));
+    assert.ok(assessment.dataWarnings.some((warning) => warning.startsWith("A score jumped past its line in one step")));
   });
 
   it("does not mark a shock when the prior reading sat inside the near band", () => {
@@ -313,7 +313,7 @@ describe("shock-crossing honesty in published copy", () => {
         assessment: assessment({ regime: "SCARCITY", shockCrossing: true }),
         provenance: summaryProvenance,
       });
-      assert.match(summary.summary, /without the second reading that normally confirms a change/);
+      assert.match(summary.summary, /Changes normally wait for a second reading/);
       assert.match(summary.summary, /unconfirmed until the next reading\./);
       assert.doesNotMatch(summary.summary, /flip|reversal condition/);
     }

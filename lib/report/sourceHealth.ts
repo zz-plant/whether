@@ -217,8 +217,8 @@ const buildLiveGroupFallbackReason = ({
 }) => {
   if (relevantSeries.length === 0) {
     return macroStatusLabel && /fallback|unavailable/i.test(macroStatusLabel)
-      ? `${group.sourceName} unavailable; running without live coverage.`
-      : `${group.sourceName} unavailable; no series were loaded for this refresh.`;
+      ? `${group.sourceName} is unavailable, so there's no live coverage.`
+      : `${group.sourceName} is unavailable. No series were loaded for this refresh.`;
   }
 
   const liveSeriesCount = relevantSeries.filter((series) => series.isLive).length;

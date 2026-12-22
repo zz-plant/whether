@@ -149,20 +149,20 @@ export function RunHistorySection({
          writes") and never why a reader is being shown it. */
       description={
         detailed
-          ? "Every job that keeps this brief current, and every run that failed. Failures are listed too, so the record can be checked."
-          : "The latest result recorded for each job that keeps this brief current. Failures are listed too, so the record can be checked."
+          ? "Every job that keeps this brief current, including the runs that failed."
+          : "The latest result recorded for each job that keeps this brief current, including failures."
       }
     >
       {!detailed ? (
         recordedOutcomes.length === 0 ? (
           <p className="text-sm text-slate-300">
-            The run log could not be loaded; source dates on this page are unaffected.
+            The run log could not be loaded. The source dates on this page are unaffected.
           </p>
         ) : (
           <>
             {runHistory.status === "unavailable" ? (
               <p className="text-sm text-slate-300">
-                The detailed run log could not be loaded; the latest recorded outcomes are below.
+                The detailed run log could not be loaded. The latest recorded outcomes are below.
               </p>
             ) : null}
             <DataTable

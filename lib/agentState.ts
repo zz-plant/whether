@@ -47,7 +47,7 @@ const sideSchema = z.enum(["above", "below", "at"]);
 
 const lineSchema = z.object({
   line: z.number().describe("The score at which this line sits."),
-  distance: z.number().describe("Points between today's score and the line; never negative."),
+  distance: z.number().describe("Points between today's score and the line. Never negative."),
   side: sideSchema.describe("Which side of the line today's score is on."),
 });
 
@@ -59,15 +59,15 @@ const scoreSchema = z.object({
   label: z.string().describe("The name a reader sees for this score."),
   value: z.number().describe("Today's score, 0 to 100."),
   meaning: z.string().describe("What today's level means, in words."),
-  pause: conditionLineSchema.nullable().describe("The line past which new commitments pause; null when none is stated this week."),
-  resume: conditionLineSchema.nullable().describe("The line past which paused work resumes; null when none is stated this week."),
+  pause: conditionLineSchema.nullable().describe("The line past which new commitments pause. Null when none is stated this week."),
+  resume: conditionLineSchema.nullable().describe("The line past which paused work resumes. Null when none is stated this week."),
   change: lineSchema.describe("The line at which the conditions themselves change."),
-  previous: z.number().nullable().describe("The score at the earlier reading in `change.comparedWith`; null when nothing was compared."),
+  previous: z.number().nullable().describe("The score at the earlier reading in `change.comparedWith`. Null when nothing was compared."),
   delta: z.number().nullable().describe("Today's score minus `previous`, over the whole span, not per week."),
   perWeek: z.number().nullable().describe("`delta` spread over the days between the two readings, in points per week: what to pass a velocity."),
   moved: z
     .array(z.object({ source: z.string(), label: z.string(), points: z.number() }))
-    .describe("What `delta` is made of, signed; the points add up to `delta`. Empty when nothing moved or the split is not available."),
+    .describe("What `delta` is made of, signed. The points add up to `delta`. Empty when nothing moved or the split is not available."),
 });
 
 /** Which inputs set the scores (`lib/report/scoringBasis.ts`), shared by the state and the full brief. */
@@ -88,7 +88,7 @@ const scoringBasisSchema = z
           inputs: z.string().describe("What the inputs left out are called."),
           value: z.number().describe("The score with them counted."),
           published: z.number().describe("The published score, which leaves them out."),
-          line: z.string().nullable().describe("The line they would carry the score past; null when none."),
+          line: z.string().nullable().describe("The line they would push the score past. Null when none."),
         }),
       )
       .describe("Each score the inputs outside the record would move. They move nothing published."),
@@ -125,14 +125,14 @@ export const agentStateSchema = z.object({
     fallback: z.boolean().describe("True when it is a saved copy, not a live reading."),
     nextCallDue: z
       .string()
-      .describe("ISO time of the next weekly publication (Mondays 14:00 UTC, the cron in cloudflare.config.ts). The guidance is current until then; after it, re-read before quoting."),
+      .describe("ISO time of the next weekly publication (Mondays 14:00 UTC, the cron in cloudflare.config.ts). The guidance is current until then. After it, re-read before quoting."),
   }),
   automation: z
     .object({
       ready: z.boolean(),
       refusal: z.string().nullable().describe("Why not, when `ready` is false: a fallback reading, or one too old to name this week."),
     })
-    .describe("True when the reading is live and current, so a system may act on the data without a person first confirming it is not a saved copy or stale. It says nothing about what the guidance is. Check it before automating."),
+    .describe("True when the reading is live and current, so a system may act on the data without a person first confirming it is not a saved copy or stale. It is about the data, not what the guidance says. Check it before automating."),
   conditions: z.object({
     key: z.enum(REGIME_KEYS).describe("The stable engine key."),
     label: z.string().describe("The word to say to a person."),
@@ -181,7 +181,7 @@ export const agentStateSchema = z.object({
             .describe("The lines that decided it, for any of those areas."),
         }),
       )
-      .describe("How the areas' pause or resume state changed since `comparedWith`, grouped by the way it moved. Empty when none changed, or when nothing was compared; an area not listed is where it was."),
+      .describe("How the areas' pause or resume state changed since `comparedWith`, grouped by the way it moved. Empty when none changed, or when nothing was compared. An area not listed is where it was."),
   }),
   guidance: z.object({
     call: z.string(),

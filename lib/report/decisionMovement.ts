@@ -190,17 +190,17 @@ const HELD_STATE_TEXT: Record<AreaState, string | null> = {
 
 const describeHeld = (state: AreaState, window: string) => {
   const prefix = HELD_STATE_TEXT[state];
-  return prefix ? `${prefix}; no change ${window}.` : `No change ${window}.`;
+  return prefix ? `${prefix}. No change ${window}.` : `No change ${window}.`;
 };
 
 const GROUP_CLAUSE: Record<Exclude<AreaMovementKind, "held">, (areas: string) => string> = {
-  paused: (areas) => `the pause now applies to ${areas}`,
+  paused: (areas) => `${areas} paused`,
   lifted: (areas) => `the pause no longer applies to ${areas}`,
   resumable: (areas) => `the restart condition now holds for ${areas}`,
   resumeLost: (areas) => `the restart condition no longer holds for ${areas}`,
 };
 
-/** One group's clause as the sentence states it ("the pause now applies to Hiring and Spending"), out of `totalAreas` ruled areas. */
+/** One group's clause as the sentence states it ("Hiring and Spending paused"), out of `totalAreas` ruled areas. */
 export const describeMovementGroup = (group: Pick<MovementGroup, "kind" | "areas">, totalAreas: number) =>
   GROUP_CLAUSE[group.kind](listAreas(group.areas, totalAreas));
 
@@ -235,6 +235,10 @@ const moveOf = (
       : `${from === "pause" && kind === "resumable" ? "Pause lifted, restart condition holds" : AREA_TEXT[kind]}: ${joinAnd(crossed.map(describeCrossing))}.`;
   return { area: lines.area, kind, state: to, crossed, text };
 };
+
+/** Clauses as sentences: the first continues its lead, each later one opens its own. */
+const joinClauses = (clauses: readonly string[]) =>
+  clauses.map((clause, index) => (index === 0 ? clause : upperFirst(clause))).join(". ");
 
 const listAreas = (areas: readonly DecisionArea[], total: number) =>
   total > 1 && areas.length === total ? "every area" : joinAnd(areas.map(decisionAreaLabel));
@@ -324,15 +328,15 @@ export const buildDecisionMovement = ({
     }
     const clauses = groups.map((group) => GROUP_CLAUSE[group.kind](listAreas(group.areas, movements.length)));
     const lead = conditions
-      ? `${upperFirst(window)}, conditions changed from ${conditions.from} to ${conditions.to} and `
+      ? `${upperFirst(window)}, conditions changed from ${conditions.from} to ${conditions.to}, and `
       : `${upperFirst(window)}, `;
-    const full = `${lead}${clauses.join("; ")}.`;
+    const full = `${lead}${joinClauses(clauses)}.`;
     /* The share card's "What changed" box holds 140 characters, and a week that changed
        conditions and moved areas two ways ran to 174, so the card printed "…New bets; the…".
        Each shorter form is a whole sentence that says less, never one cut through. The
        conditions clause goes first, because the card prints the conditions now in its own
        label; then the areas go to a count. */
-    const withoutConditions = `${upperFirst(window)}, ${clauses.join("; ")}.`;
+    const withoutConditions = `${upperFirst(window)}, ${joinClauses(clauses)}.`;
     const counted = `${lead}${countAreas(moved.length, movements.length)} paused or restarted.`;
     /* Short sentences, each group with its own cause. It was one sentence with a
        semicolon between the groups and a colon before every cause at once — 45
@@ -477,9 +481,9 @@ export const describeStandupStatus = ({
   change: GuidanceChange | null;
   policyOverrideActive: boolean;
 }): string => {
-  if (policyOverrideActive) return "Guidance on hold this week; no pace change.";
+  if (policyOverrideActive) return "Guidance on hold this week. Keep your current pace.";
   if (change === null) return "No earlier reading to compare with.";
-  if (change === "held") return "Guidance unchanged; no pace change.";
-  if (change === "conditions") return `Conditions changed to ${getRegimePublicLabel(regime)}; review pace.`;
-  return "An area paused or restarted; review pace.";
+  if (change === "held") return "Guidance unchanged. Keep your current pace.";
+  if (change === "conditions") return `Conditions changed to ${getRegimePublicLabel(regime)}. Review your pace.`;
+  return "An area paused or restarted. Review your pace.";
 };

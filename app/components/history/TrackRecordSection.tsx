@@ -183,8 +183,7 @@ export function TrackRecordSection({
       <p className="max-w-prose text-fluid-nano leading-relaxed text-slate-400" data-change-approach-key>
         Each drawing is that score over the {CHANGE_APPROACH_MONTHS_BEFORE} month-ends before the change and the change
         month, at the right: its distance from its line (dashed), with the side it left up. The shaded band is within{" "}
-        {record.nearBandPts} pts. Every drawing runs {CHANGE_APPROACH_SCALE_PTS} pts either side of the line, so a reading
-        further out leaves it.
+        {record.nearBandPts} pts. Every drawing runs {CHANGE_APPROACH_SCALE_PTS} pts either side of the line. Readings further out run off the edge.
       </p>
       {recordChanges !== undefined ? (
         <p className="max-w-prose text-fluid-nano leading-relaxed text-slate-400" data-record-rescore>

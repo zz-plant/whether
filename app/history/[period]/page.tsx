@@ -59,7 +59,7 @@ const shareFormatter = new Intl.NumberFormat("en-US", { style: "percent", maximu
  */
 const DESCRIPTION_LIMIT = 160;
 const countChanges = (count: number) =>
-  count === 0 ? "conditions held throughout" : count === 1 ? "conditions changed once" : `conditions changed ${count} times`;
+  count === 0 ? "Conditions held throughout" : count === 1 ? "Conditions changed once" : `Conditions changed ${count} times`;
 
 /*
  * A period is headlined with the conditions that held for most of its readings
@@ -93,7 +93,7 @@ const describeHeadline = (period: PostureArchivePeriod): string | null => {
   const tiedWith = mix.filter((share) => share.regime !== period.regime && share.periods === headline.periods);
   const tie = tiedWith.length > 0 ? `, tied with ${tiedWith.map((share) => toWeatherLabel(share.label)).join(" and ")}` : "";
   const closing = closingConditions(period);
-  const close = closing === label ? "" : `; ${closing} at the close`;
+  const close = closing === label ? "" : `, ending ${closing}`;
   return `${label} for ${headline.periods} of ${period.sampleCount} ${cadenceNoun(period)}${tie}${close}.`;
 };
 
@@ -103,7 +103,7 @@ const describePeriod = (period: PostureArchivePeriod) => {
   const unit = period.sampleCadence === "weekly" ? "weekly" : "monthly";
   const mix = [...period.regimeMix].sort((left, right) => right.periods - left.periods);
   const facts = period.sampleCount > 0 && mix.length > 0
-    ? ` Across ${period.sampleCount} ${unit} readings: ${mix.map((entry) => `${entry.periods} ${toWeatherLabel(entry.label)}`).join(", ")}; ${countChanges(period.transitions.length)}.`
+    ? ` Across ${period.sampleCount} ${unit} readings: ${mix.map((entry) => `${entry.periods} ${toWeatherLabel(entry.label)}`).join(", ")}. ${countChanges(period.transitions.length)}.`
     : ` ${period.headline.replace(new RegExp(`^${label} mode\\.\\s*`, "i"), "").split(/(?<=\.)\s/)[0] ?? ""}`;
   const text = `${lead}${facts}`.trim();
   return text.length <= DESCRIPTION_LIMIT ? text : `${text.slice(0, DESCRIPTION_LIMIT - 1).replace(/\s+\S*$/, "")}…`;

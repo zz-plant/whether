@@ -347,7 +347,7 @@ export const buildWeekInputMoves = ({
   const changeLines = { fundingPressure: thresholds.tightnessRegime, riskAppetite: thresholds.riskAppetiteRegime };
   const headline = (() => {
     if (!nowReading) return "No input readings are held, so there is nothing to replay.";
-    if (!verified) return "The week's readings are below; their effect on the scores could not be checked against the live scores.";
+    if (!verified) return "The week's readings are below. Their effect on the scores could not be checked against the live scores.";
     if (!startReading) return `Funding pressure is ${nowReading.fundingPressure} and risk appetite ${nowReading.riskAppetite} on the newest readings.`;
     const fp = nowReading.fundingPressure - startReading.fundingPressure;
     const ra = nowReading.riskAppetite - startReading.riskAppetite;

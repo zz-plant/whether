@@ -69,7 +69,7 @@ describe("sprint retro violation report (T3.2)", () => {
     assert.equal(report.violations[0]?.area, "hiring");
     assert.match(report.violations[0]?.pauseCondition ?? "", /Funding pressure > 76/);
     assert.match(report.violations[0]?.avoidNowGuidance ?? "", /Don't add roles for capacity/);
-    assert.match(report.headline, /1 of 1 sprint decision\(s\) crossed active pause triggers/);
+    assert.match(report.headline, /1 of 1 sprint decision\(s\) crossed a pause line/);
   });
 
   it("passes compliant moves (e.g. divestiture or non-commitment actions) under defensive conditions", () => {

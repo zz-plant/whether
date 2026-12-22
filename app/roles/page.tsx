@@ -16,7 +16,7 @@ import { ConditionQuestionsSection } from "./workQuestionsSections";
 export const revalidate = 3600;
 
 const title = "What each role can ask for this week";
-const description = "What each role can ask for this week at any tech company: the questions to ask leadership, the general rules, and the conversations that come up.";
+const description = "What to ask for this week in your role at any tech company, with questions for leadership and the conversations that come up.";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { stale } = await loadWeekConditions();
@@ -62,7 +62,7 @@ export default async function RolesPage() {
           has about a paused hire or roadmap, drawn from the stakeholder guides on /resources,
           where they still print. Beside the questions above they were a second list of what
           might come up, written for the other side of the table. */}
-      <MondayCallCta lead="Every Monday: these conditions, the action they call for in each area, and a note the day they change." />
+      <MondayCallCta lead="Get these conditions and what they mean for each area every Monday, plus a note the day they change." />
     </ContentPageShell>
   );
 }

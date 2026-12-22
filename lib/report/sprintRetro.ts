@@ -167,8 +167,8 @@ export const auditSprintDecisions = ({
         owner: candidate.owner,
         ruleViolated: rule.pause.verb,
         pauseCondition: pauseClause,
-        avoidNowGuidance: rule.avoidNow[0] ?? "Hold commitment until conditions ease.",
-        recommendation: `Pause or attach reversal guardrail before continuing: ${rule.pause.verb} (${pauseClause}).`,
+        avoidNowGuidance: rule.avoidNow[0] ?? "Hold this until conditions ease.",
+        recommendation: `Pause this, or agree how you'd undo it, before continuing: ${rule.pause.verb} (${pauseClause}).`,
       });
     } else {
       compliant.push({
@@ -192,7 +192,7 @@ export const auditSprintDecisions = ({
   } else if (violationCount === 0) {
     headline = `All ${totalDecisions} sprint decision(s) align with current ${getRegimePublicLabel(regime)} guidance.`;
   } else {
-    headline = `${violationCount} of ${totalDecisions} sprint decision(s) crossed active pause triggers in ${getRegimePublicLabel(regime)} conditions.`;
+    headline = `${violationCount} of ${totalDecisions} sprint decision(s) crossed a pause line in ${getRegimePublicLabel(regime)} conditions.`;
   }
 
   const markdownLines = [
@@ -202,7 +202,7 @@ export const auditSprintDecisions = ({
   ];
 
   if (activePauseTriggers.length > 0) {
-    markdownLines.push("Active pause lines in force:");
+    markdownLines.push("Pause lines in force:");
     for (const trigger of activePauseTriggers) {
       markdownLines.push(`- **${trigger.area}**: ${trigger.pauseVerb} (${trigger.pauseCondition})`);
     }

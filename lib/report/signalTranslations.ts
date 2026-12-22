@@ -42,9 +42,9 @@ export const signalPlainEnglish: Record<RegimeSignalKey, SignalPlainEnglish> = {
     highMeans:
       "Money is tight. Extend runway and put work that pays back in under 90 days first. Fundraising windows are narrow.",
     lowMeans:
-      "Money is flowing and capital is available. You can invest in growth, hire ahead of revenue, and take on longer projects.",
+      "Money is easy to raise. You can invest in growth, hire ahead of revenue, and take on longer projects.",
     midMeans:
-      "Proven milestones get funded; unproven bets face questions. Keep options open.",
+      "Proven milestones still get funded, but expect questions about unproven bets. Keep your options open.",
     jargonTerm: "Funding pressure",
   },
   riskAppetite: {
@@ -57,7 +57,7 @@ export const signalPlainEnglish: Record<RegimeSignalKey, SignalPlainEnglish> = {
     lowMeans:
       "Buyers freeze extra budgets and want a clear return on investment. Protect retention and the core product, and delay speculative launches.",
     midMeans:
-      "Markets are selectively open. Buyers require clear customer proof before signing large contracts. Prove traction before scaling.",
+      "Buyers want customer proof before they sign large contracts. Prove traction before you scale.",
     jargonTerm: "Risk appetite",
   },
   baseRate: {
@@ -84,12 +84,12 @@ export const signalPlainEnglish: Record<RegimeSignalKey, SignalPlainEnglish> = {
   curveSlope: {
     plainLabel: "Recession warning gauge",
     whatItMeasures:
-      "A U.S. Treasury market signal that historically warns whether economic conditions favor long-horizon bets or short-payback milestones. Negative (inverted) signals caution.",
+      "The ten-year Treasury rate minus the two-year. Below zero (inverted), it has preceded most U.S. recessions.",
     inBrief: "Below zero, it has warned of slowdowns before.",
     highMeans:
       "No recession warning: the yield curve is normal. Long-horizon plans and multi-year commitments are safer.",
     lowMeans:
-      "Recession warning active: short-term rates exceed long-term yields. Favor short-payback projects and keep commitments reversible.",
+      "Recession warning active: short-term rates are above long-term ones. Favor projects that pay back fast, and commitments you can undo.",
     midMeans:
       "The curve is flat, so this gauge says little on its own. Check funding pressure and risk appetite.",
     jargonTerm: "Yield curve slope",

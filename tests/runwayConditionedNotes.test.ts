@@ -32,8 +32,8 @@ describe("runway-conditioned notes", () => {
 
   it("does not tell a company with weeks of cash that a raise will land in time", () => {
     const note = raiseNote({ regime: "SCARCITY", runwayMonths: 0.5 });
-    assert.match(note, /a new raise process is unlikely to close in time/);
-    assert.match(note, /a sale or closing in good order/);
+    assert.match(note, /a new raise is unlikely to close in time/);
+    assert.match(note, /a sale and closing in good order/);
     assert.doesNotMatch(note, /started this quarter/);
     // From three months a process can still land, and the note says when it can't.
     assert.match(raiseNote({ regime: "SCARCITY", runwayMonths: 3 }), /started this quarter/);
@@ -47,10 +47,10 @@ describe("runway-conditioned notes", () => {
 
   it("reads no long runway as room when filed debt is over the cash", () => {
     const owing = buildRunwayConditionedNotes({ regime: "SCARCITY", runwayMonths: 30, debtLimitsRunway: true });
-    for (const { note } of owing) assert.doesNotMatch(note, /not what limits you|Long runway lets you choose/);
+    for (const { note } of owing) assert.doesNotMatch(note, /limit you more than cash does|you can choose when to raise/);
     const [firstOwing] = owing;
     assert.ok(firstOwing);
-    assert.match(firstOwing.note, /30 months of runway before the debt on file, you can act on the printed guidance/);
+    assert.match(firstOwing.note, /30 months of runway before the debt on file, you can follow the guidance as written/);
     assert.ok(!buildRunwayConditionedNotes({ regime: "EXPANSION", runwayMonths: 30, debtLimitsRunway: true }).some((note) => note.area === "expansion-bets"));
     // Debt changes nothing about a short runway's notes.
     assert.deepEqual(
@@ -65,7 +65,7 @@ describe("runway-conditioned notes", () => {
       newMonthlyCostUsd: 10_000,
       debtLimitsRunway: true,
     });
-    assert.doesNotMatch(impact?.noteAfter ?? "", /not what limits you/);
+    assert.doesNotMatch(impact?.noteAfter ?? "", /limit you more than cash does/);
     assert.equal(impact?.bandChange, null);
   });
 
@@ -73,11 +73,11 @@ describe("runway-conditioned notes", () => {
     for (const runwayMonths of [0.5, 5, 9, 18, 30]) {
       const notes = buildRunwayConditionedNotes({ regime: "SCARCITY", runwayMonths, selfFunded: true });
       for (const { note } of notes) {
-        assert.doesNotMatch(note, /raise process|raise planning|when to raise/i, `${runwayMonths} months: ${note}`);
+        assert.doesNotMatch(note, /raise process|raise planning|when to raise|a (?:new )?raise\b/i, `${runwayMonths} months: ${note}`);
       }
     }
-    assert.match(raiseNote({ regime: "SCARCITY", runwayMonths: 5, selfFunded: true }), /what customers owe or would pay early/);
-    assert.match(raiseNote({ regime: "SCARCITY", runwayMonths: 0.5, selfFunded: true }), /a sale or closing in good order/);
+    assert.match(raiseNote({ regime: "SCARCITY", runwayMonths: 5, selfFunded: true }), /what customers owe you or would pay early/);
+    assert.match(raiseNote({ regime: "SCARCITY", runwayMonths: 0.5, selfFunded: true }), /a sale and closing in good order/);
     assert.match(raiseNote({ regime: "SCARCITY", runwayMonths: 9, selfFunded: true }), /how early customers pay/);
     assert.equal(raiseNote({ regime: "SCARCITY", runwayMonths: 30, selfFunded: true }), "");
   });
@@ -106,8 +106,8 @@ describe("runway-conditioned notes", () => {
     const defensiveRaise = defensive.find((note) => note.area === "capital-raising");
     assert.ok(expansionRaise);
     assert.ok(defensiveRaise);
-    assert.match(expansionRaise.note, /favorable window widens it/);
-    assert.doesNotMatch(defensiveRaise.note, /favorable window/);
+    assert.match(expansionRaise.note, /though good conditions help/);
+    assert.doesNotMatch(defensiveRaise.note, /good conditions/);
   });
 
   it("keeps adequate runway canonical: act on the printed guidance", () => {
@@ -115,15 +115,15 @@ describe("runway-conditioned notes", () => {
     assert.equal(notes.length, 1);
     const [only] = notes;
     assert.ok(only);
-    assert.match(only.note, /act on the printed guidance/);
-    assert.doesNotMatch(only.note, /pause is what protects|raise planning belongs|binding constraint/);
+    assert.match(only.note, /follow the guidance as written/);
+    assert.doesNotMatch(only.note, /pause protects the cash|raise planning belongs|binding constraint/);
   });
 
   it("marks long runway as non-binding and preserves raise discipline in tightening regimes", () => {
     const defensive = buildRunwayConditionedNotes({ regime: "SCARCITY", runwayMonths: 24 });
     const [firstDefensive] = defensive;
     assert.ok(firstDefensive);
-    assert.match(firstDefensive.note, /not what limits you this week/);
+    assert.match(firstDefensive.note, /the pauses limit you more than cash does this week/);
     assert.ok(defensive.some((note) => note.area === "capital-raising"));
 
     const expansion = buildRunwayConditionedNotes({ regime: "EXPANSION", runwayMonths: 24 });
@@ -173,8 +173,8 @@ describe("runway-conditioned notes", () => {
     };
     assert.match(firstNote("critical"), /cash is what limits you/);
     assert.match(firstNote("tight"), /raise planning has the least slack/);
-    assert.match(firstNote("balanced"), /act on the printed guidance/);
-    assert.match(firstNote("abundant"), /runway is not what limits you/);
+    assert.match(firstNote("balanced"), /follow the guidance as written/);
+    assert.match(firstNote("abundant"), /the pauses limit you more than cash does/);
     for (const option of RUNWAY_BAND_OPTIONS) {
       const runway = resolveRunwayForNotes({ band: option.key });
       const notes = buildRunwayConditionedNotes({ regime: "DEFENSIVE", ...runway! });
@@ -350,7 +350,7 @@ describe("describeProfileRunway: the runway as a finance lead would say it", () 
     assert.ok(runway);
     assert.equal(
       describeProfileRunway(runway, now),
-      "Net burn is $150k a month (spend less revenue), so $2.1M lasts about 14 months: to about Dec 2027.",
+      "Net burn is $150k a month (spend less revenue), so $2.1M lasts about 14 months, to about Dec 2027.",
     );
   });
 
@@ -363,7 +363,7 @@ describe("describeProfileRunway: the runway as a finance lead would say it", () 
     assert.ok(runway);
     assert.equal(
       describeProfileRunway(runway, now),
-      "Revenue covers spending, with $15k a month left over: cash is not running down.",
+      "Revenue covers spending, with $15k a month left over, so cash isn't running down.",
     );
   });
 
@@ -373,7 +373,7 @@ describe("describeProfileRunway: the runway as a finance lead would say it", () 
     assert.ok(runway);
     assert.equal(
       describeProfileRunway(runway, now),
-      "Revenue covers spending, with $20k a month left over: cash is not running down.",
+      "Revenue covers spending, with $20k a month left over, so cash isn't running down.",
     );
   });
 });

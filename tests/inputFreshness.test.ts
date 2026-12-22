@@ -102,7 +102,7 @@ describe("input freshness", () => {
       assert.equal(row.status, "stale", `${row.name} was last updated more than ${CURATED_STALE_AFTER_DAYS} days ago`);
       assert.equal(row.publishesLabel, "Updated by hand");
     }
-    assert.match(summary, /^8 of 16 inputs are current; 7 inputs stale, 1 input with the source behind/);
+    assert.match(summary, /^8 of 16 inputs are current\. The rest: 7 inputs stale, 1 input with the source behind/);
     assert.match(summary, /2 of them count in the scores/, "the stale VIX and the behind index both count; the curated six do not");
   });
 

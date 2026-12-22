@@ -85,12 +85,12 @@ const getMonthlyOperatingRules = (assessment: RegimeAssessment): MonthlyStructur
       {
         action: "Stage net-new headcount and multi-quarter vendor approvals.",
         threshold: `Pause fixed-cost approvals if funding pressure rises above ${formatThresholdNumber(tightnessPause)}.`,
-        reversal: `Resume staged approvals when funding pressure falls below ${formatThresholdNumber(tightnessResume)}.`,
+        reversal: `Restart staged approvals when funding pressure falls below ${formatThresholdNumber(tightnessResume)}.`,
       },
       {
-        action: "Assign one checkpoint owner to every cross-team commitment before work starts.",
-        threshold: "Stop adding scope when an active commitment has no owner or rollback checkpoint.",
-        reversal: "Resume scope after an owner, checkpoint date, and rollback decision are recorded.",
+        action: "Assign one checkpoint owner to every cross-team project before work starts.",
+        threshold: "Stop adding scope when an active project has no owner or rollback checkpoint.",
+        reversal: "Add scope again once an owner, checkpoint date and rollback decision are recorded.",
       },
     ];
   }
@@ -125,7 +125,7 @@ const getMonthlyRestartLine = (assessment: RegimeAssessment) => {
 };
 
 /** An archived month carries no scores, so its restart line has no numbers to quote. */
-const RESTART_LINE_WITHOUT_SCORES = "Restart paused work only once the restart lines in the operating rules hold.";
+const RESTART_LINE_WITHOUT_SCORES = "Restart paused work once the restart lines in the operating rules hold.";
 
 export const buildMonthlyStructured = ({
   regimeLabel,
@@ -158,13 +158,13 @@ export const buildMonthlyStructured = ({
   const postureSummary = [
     formatConfidenceSentence(confidence),
     transitionWatch
-      ? "Conditions are close to a change line, so keep commitments cheap to undo."
+      ? "Conditions are close to a change line."
       : "Conditions are clear of their change lines.",
   ];
   const boundedNextActions = [
     "Approve only work that serves the month's priority, and hold the rest for the next reading.",
     transitionWatch
-      ? "Keep new commitments reversible until the next reading shows which way conditions go."
+      ? "Keep new commitments cheap to undo until the next reading."
       : "Keep new commitments inside the current constraints.",
   ];
   const reversalConditions = [
@@ -216,7 +216,7 @@ export const buildMonthlySummary = ({
   const guidance = getMonthlyActionGuidance(assessment.regime, { financingSaturated });
   const operatingRules = getMonthlyOperatingRules(assessment);
   const transitionCue = assessment.diagnostics.transitionWatch
-    ? "A score is close to changing conditions, so hold major scope changes until the next reading."
+    ? "A score is close to changing conditions. Hold major scope changes until the next reading."
     : "";
   // The weekly summary's sentence (`SHOCK_CROSSING_CUE`), which says why it replaced "This flip crossed its line…".
   const shockCue = assessment.diagnostics.shockCrossing ? SHOCK_CROSSING_CUE : "";

@@ -45,7 +45,7 @@ const resolveAnalogImplication = ({
   }
 
   if (confidence < 0.65) {
-    return "A looser match. Keep new experiments reversible until confidence improves.";
+    return "A looser match. Keep new experiments small enough to undo.";
   }
 
   return "A comparable week. Keep the same rules and re-check if the direction changes next week.";

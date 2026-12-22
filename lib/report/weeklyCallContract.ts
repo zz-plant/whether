@@ -89,13 +89,13 @@ const buildPolicyOverrideActionLines = (assessment: RegimeAssessment) => {
     governance.rollbackRequirement === "REVERSIBLE_ONLY"
       ? "Only make new commitments you can undo."
       : governance.rollbackRequirement === "EXPLICIT_KILL_CRITERIA"
-        ? "Require explicit kill criteria before scaling commitments."
+        ? "Write down what would stop each project before you scale it."
         : undefined,
     governance.experimentationTolerance === "LOW"
-      ? "Limit experiments to low-cost tests with fast feedback."
+      ? "Stick to cheap tests with fast feedback."
       : undefined,
     governance.hiringThreshold === "VERY_HIGH"
-      ? "Hold net-new hiring unless the role is mission-critical."
+      ? "Hold new hiring unless you can't deliver without the role."
       : undefined,
   ];
 
@@ -198,7 +198,7 @@ export const buildWeeklyCallContract = ({
   const whyCouldBeWrong = policyOverrideActive
     ? hold.whyCouldBeWrong
     : homeBriefModel.confidenceLabel === "HIGH"
-      ? "The scores are clear of a change, but a signal can still reverse before next week's reading. Keep new commitments staged until it confirms the guidance."
+      ? "The scores are clear of a change, but they could still turn before next week's reading. Keep new commitments staged until it confirms the guidance."
       : "A score is close enough that a small move could change conditions before next week's reading.";
 
   return applyStageToWeeklyCall(

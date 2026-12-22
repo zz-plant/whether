@@ -76,6 +76,6 @@ describe("the SaaS basket's heading and as-of date, on the runway planner", () =
     assert.ok(!html.includes("<time"), "no read, so no read date");
     assert.ok(!html.includes("application/ld+json"), "no read, so no dataset is claimed");
     assert.ok(!html.includes("January 2027"));
-    assert.ok(visibleText(html).includes("Market data sources are unreachable right now"));
+    assert.ok(visibleText(html).includes("We can’t reach the market data sources right now"));
   });
 });

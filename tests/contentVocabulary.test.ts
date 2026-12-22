@@ -3,6 +3,7 @@ import { describe, it } from "bun:test";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 
+import { copyTics } from "./fixtures/copyTics";
 import { presupposedObjections, sentencesIn } from "./fixtures/presupposedObjections";
 
 /*
@@ -48,6 +49,15 @@ const readAll = (root: string, extensions: string[]): Array<{ path: string; text
   return found;
 };
 
+const stringsOf = (value: unknown): string[] =>
+  typeof value === "string"
+    ? [value]
+    : Array.isArray(value)
+      ? value.flatMap(stringsOf)
+      : value && typeof value === "object"
+        ? Object.values(value).flatMap(stringsOf)
+        : [];
+
 describe("the reader vocabulary in the content layer", () => {
   const files = [
     ...readAll("content", [".json"]),
@@ -75,14 +85,6 @@ describe("the reader vocabulary in the content layer", () => {
      visitor raised. JSON is read as its string values, so a sentence starts where the reader's
      does and a key is never judged as copy. */
   it("presupposes no objection a visitor has not raised", () => {
-    const stringsOf = (value: unknown): string[] =>
-      typeof value === "string"
-        ? [value]
-        : Array.isArray(value)
-          ? value.flatMap(stringsOf)
-          : value && typeof value === "object"
-            ? Object.values(value).flatMap(stringsOf)
-            : [];
     const findings = files.flatMap((file) => {
       const text = file.path.endsWith(".json") ? stringsOf(JSON.parse(file.text)).join("\n") : file.text;
       return sentencesIn(text).flatMap((sentence) =>
@@ -90,5 +92,19 @@ describe("the reader vocabulary in the content layer", () => {
       );
     });
     assert.deepEqual(findings, [], `presupposed objections in the content layer:\n${findings.join("\n")}`);
+  });
+
+  /* 2026-12-22: a page is where a reader meets the repetition, so each answer, article and
+     guide is one surface. The append-only review ledger is a record, not a page. */
+  it("repeats no machine-written shape past its ceiling on one page", () => {
+    const findings = files
+      .filter((file) => !file.path.endsWith("ledger.json"))
+      .flatMap((file) => {
+        if (!file.path.endsWith(".json")) return copyTics(file.text).map((tic) => `${file.path} — ${tic}`);
+        const parsed: unknown = JSON.parse(file.text);
+        const pages = Array.isArray(parsed) ? parsed : parsed && typeof parsed === "object" ? Object.values(parsed) : [parsed];
+        return pages.flatMap((page, index) => copyTics(stringsOf(page).join("\n")).map((tic) => `${file.path}[${index}] — ${tic}`));
+      });
+    assert.deepEqual(findings, [], findings.join("\n"));
   });
 });

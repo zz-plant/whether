@@ -105,8 +105,8 @@ const AnalogPatternDisclosure = ({
     >
       <div className="space-y-4">
         <p className="text-fluid-sm text-slate-400">
-          Closest of {analog.referenceCycleCount} reference cycles on the four readings below.
-          A resemblance in the inputs, not a forecast of the outcome.
+          The closest of {analog.referenceCycleCount} past cycles on the four readings below. Similar inputs
+          don&apos;t mean the same outcome.
         </p>
         {/* Without explicit column widths the label column absorbs every pixel
             of slack, so on a wide panel the two numeric columns end up jammed
@@ -150,7 +150,7 @@ const AnalogPatternDisclosure = ({
           ))}
         </dl>
         <p className="text-fluid-nano text-slate-500">
-          Cycle notes are editorial summaries of that period&apos;s public record, not a measured sample of companies.{" "}
+          The cycle notes are editorial summaries of that period&apos;s public record.{" "}
           <Link href="/history" className="font-semibold text-sky-200 underline decoration-slate-600 underline-offset-4 hover:text-slate-100">
             Every month-end since 1990, on History
           </Link>
@@ -259,7 +259,7 @@ export const SignalsInstrumentsSection = ({
           <div className="mb-4">
             <MonthReadoutStrip
               label={`Rates at each month-end, ${ratesMonths[0]?.label ?? ""} to ${ratesMonths.at(-1)?.label ?? ""}`}
-              caption="The month-ends the line beside the question draws. Each shows its four rates and opens the guidance as it read then."
+              caption="Each month-end shows its four rates and opens the guidance as it read then."
               months={ratesMonths.map((reading, index) => ({
                 key: reading.recordDate,
                 label: reading.label,
@@ -303,8 +303,8 @@ export const SignalsInstrumentsSection = ({
               two named signals. Each cell stamps its own period; this line says
               what the block is, once. */}
           <p className="text-fluid-sm text-slate-400">
-            Month-end readings from the archive, so the latest figure here is the last
-            completed month rather than this week&rsquo;s score above.
+            These are month-end readings, and the latest is for the last completed month. This week&rsquo;s
+            score is above.
           </p>
           <SignalSparklineStrip series={scoreSeries} />
           {/* The same points, a month at a time: the series carry their months as

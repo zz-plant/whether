@@ -121,8 +121,7 @@ export function ChangeAlignmentFigure({ alignment }: { alignment: ChangeAlignmen
       <figcaption className="max-w-prose text-fluid-nano leading-relaxed text-slate-400">
         Each line is one change in conditions, {alignment.rangeLabel}: the score that crossed, in points from its line
         (dashed), at the {monthsEachSide} month-ends before the change, the change month and the {monthsEachSide} after. The
-        shaded band is within {nearBandPts} pts of the line. A filled diamond is a change that had advance warning; an open
-        dot is a change the record has not yet followed for {monthsEachSide} months.
+        shaded band is within {nearBandPts} pts of the line. A filled diamond is a change that had advance warning. An open dot is a change the record has not yet followed for {monthsEachSide} months.
       </figcaption>
       <ol className="sr-only">
         {alignment.panels.flatMap((panel) =>

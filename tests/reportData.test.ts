@@ -204,8 +204,8 @@ describe("buildReportEvidenceItems", () => {
     assert.equal(item("riskAppetite").directionLabel, "Tightening");
     assert.equal(item("curveSlope").directionLabel, "Easing");
     assert.equal(item("baseRate").directionLabel, "Unchanged");
-    assert.match(item("riskAppetite").supportingBullets[0] ?? "", /-8\.0 .*tightening the read/);
-    assert.match(item("curveSlope").supportingBullets[0] ?? "", /easing the read/);
+    assert.match(item("riskAppetite").supportingBullets[0] ?? "", /-8\.0 .*\(tightening\)/);
+    assert.match(item("curveSlope").supportingBullets[0] ?? "", /\(easing\)/);
   });
 
   it("labels distance from the line by the distance, not by the size of the week's move", () => {

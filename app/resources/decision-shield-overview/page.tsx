@@ -10,7 +10,7 @@ export const revalidate = 21600;
 export const metadata: Metadata = buildPageMetadata({
   title: "Would this plan hold up?",
   description:
-    "Decision Shield checks a plan against this week's guidance and returns Safe, Risky or Dangerous, with the pause line to hold and the restart line that would change the guidance.",
+    "Decision Shield checks a plan against this week's guidance and returns Safe, Risky or Dangerous, with its pause and restart lines.",
   path: "/resources/decision-shield-overview",
   imageAlt: "Would this plan hold up?",
 });
@@ -57,15 +57,15 @@ export default async function DecisionShieldOverviewPage() {
           <li className="flex gap-2">
             <span aria-hidden="true" className="text-slate-500">•</span>
             <span>
-              <span className="font-semibold text-slate-100">Risky.</span> The move cuts against
-              conditions somewhere. Reduce its size or stage it, and hold the pause line.
+              <span className="font-semibold text-slate-100">Risky.</span> Part of the move goes against
+              this week&apos;s conditions. Make it smaller or do it in stages, and hold the pause line.
             </span>
           </li>
           <li className="flex gap-2">
             <span aria-hidden="true" className="text-slate-500">•</span>
             <span>
-              <span className="font-semibold text-slate-100">Dangerous.</span> The move works
-              against the conditions. Wait for the restart line, or find a smaller version.
+              <span className="font-semibold text-slate-100">Dangerous.</span> The conditions are
+              against this one. Wait for the restart line, or find a smaller version.
             </span>
           </li>
         </ul>
@@ -74,7 +74,7 @@ export default async function DecisionShieldOverviewPage() {
       <section className="weather-panel space-y-3 px-6 max-sm:px-0 py-6">
         <h2 className="text-lg font-semibold text-slate-100">Run it on this week&apos;s plan</h2>
         <p className="text-sm text-slate-200">
-          The plan page&apos;s &ldquo;Does this plan fit this week?&rdquo; scores any move against this week&apos;s guidance, your runway, and reversibility.
+          The plan page&apos;s &ldquo;Does this plan fit this week?&rdquo; scores any move against this week&apos;s guidance, your runway, and how hard it is to undo.
         </p>
         <div className="flex flex-wrap gap-2 pt-1">
           <ActionLink href="/operate#ops-decision-shield" variant="primary">

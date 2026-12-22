@@ -35,7 +35,7 @@ describe("decision latency", () => {
 
   it("formats one line from effect and reversal segments", () => {
     const line = formatDecisionLatencyLine(decisionLatencyByArea.hiring);
-    assert.match(line, /Headcount from a decision this week lands in 4–6 weeks; unwinding costs 2–4 weeks of runway\./);
+    assert.match(line, /Someone you decide to hire this week starts in 4–6 weeks\. Undoing it costs 2–4 weeks of runway\./);
   });
 
   it("surfaces the latency line on action strip items", () => {
@@ -44,7 +44,7 @@ describe("decision latency", () => {
     assert.equal(items.length, rules.length);
     for (const item of items) {
       assert.ok(item.latencyLine, `no latency line on ${item.lever}`);
-      assert.match(item.latencyLine, /; unwinding/);
+      assert.match(item.latencyLine, /\. (?:Undoing it|Stopping|You can undo it) /);
     }
   });
 

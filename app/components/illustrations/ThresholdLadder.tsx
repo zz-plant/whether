@@ -175,7 +175,7 @@ export function ThresholdLadder({
               : pastTrigger
                 ? "moving back toward"
                 : "moving away from"
-          } the trigger.`;
+          } the pause line.`;
 
   const directionDesc = scaleDirection ? ` Scale direction: ${scaleDirection}` : "";
   const desc = `${thresholdDesc}${directionDesc}${movementDesc}`;

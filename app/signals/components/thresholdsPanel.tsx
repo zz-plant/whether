@@ -281,7 +281,7 @@ export const ThresholdsPanel = ({
     {
       id: "early-alert",
       label: "Sooner warnings",
-      detail: "Lines closer to today's scores, so conditions change sooner.",
+      detail: "Lines closer to today's scores. Conditions change sooner.",
       thresholds: {
         baseRateTightness: 4.5,
         tightnessRegime: 48,
@@ -291,7 +291,7 @@ export const ThresholdsPanel = ({
     {
       id: "strict",
       label: "Slower to change",
-      detail: "Lines further out, so conditions change only on a bigger move.",
+      detail: "Lines further out. It takes a bigger move to change conditions.",
       thresholds: {
         baseRateTightness: 6,
         tightnessRegime: 56,
@@ -447,7 +447,7 @@ export const ThresholdsPanel = ({
           <div className="weather-surface p-4">
             <p className="type-eyebrow">Presets</p>
             <p className="mt-2 text-sm text-slate-300">
-              Start with a preset. Open &ldquo;Edit exact numbers&rdquo; only if you need lines of your own.
+              Start with a preset, or open &ldquo;Edit exact numbers&rdquo; to set your own lines.
             </p>
             <div className="mt-3 weather-switch gap-3 [--col-min:12rem]">
               {thresholdPresets.map((preset) => (
@@ -584,7 +584,7 @@ export const ThresholdsPanel = ({
                     for risk appetite — the "Sooner warnings" preset raises that line. */}
                 <ul className="list-disc space-y-1 pl-4">
                   <li>A lower funding pressure line, or a higher risk appetite line, makes conditions change sooner.</li>
-                  <li>Moving either one the other way means it takes a bigger move to change conditions.</li>
+                  <li>Move either one the other way and it takes a bigger change in the scores.</li>
                 </ul>
               </div>
             </Fold>

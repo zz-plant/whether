@@ -188,7 +188,7 @@ describe("DecisionShieldPlanModes markup", () => {
     );
 
     // No "Compare two plans" heading: the mode switch above it carries that name.
-    assert.ok(markup.includes("Describe two plans."));
+    assert.ok(markup.includes("Describe two plans to see which one fits this week"));
     assert.ok(markup.includes("Compare common tradeoffs:"));
     assert.ok(markup.includes("Vendor prepay vs. monthly flex"));
     assert.ok(markup.includes("Full-time hire vs. contractor"));

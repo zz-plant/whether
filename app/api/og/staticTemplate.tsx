@@ -31,12 +31,12 @@ const templatePanelCopy: Record<StaticOgTemplate, { label: string; title: string
   signals: {
     label: "EVIDENCE",
     title: "What moved",
-    body: "Which readings moved, which lines they crossed, and which way they point.",
+    body: "Which readings moved, and any lines they crossed on the way.",
   },
   method: {
     label: "TRUST",
     title: "How it is worked out",
-    body: "Every reading traced to its formula, its source, and when it last updated.",
+    body: "The formula and source behind every reading, and its last update.",
   },
   solutions: {
     label: "DECISIONS",
@@ -46,7 +46,7 @@ const templatePanelCopy: Record<StaticOgTemplate, { label: string; title: string
   guides: {
     label: "RESOURCES",
     title: "For the whole team",
-    body: "Product, finance and strategy, planning against the same guidance.",
+    body: "Product, finance and strategy, all planning from the same guidance.",
   },
   /* /concepts. The panel is fixed per template, and every other one describes a
      guidance surface, which is not what a shared reading list is. */

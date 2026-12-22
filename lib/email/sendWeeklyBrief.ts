@@ -423,6 +423,6 @@ export const sendWeeklyBrief = async (options?: {
     ...(error ? { error } : {}),
     ...(skipped > 0 ? { skipped } : {}),
     ...(refusedRecipients > 0 ? { refusedRecipients } : {}),
-    ...(alreadySent ? { message: "Every subscriber already has this week's brief; nothing was sent again. Pass force to re-send." } : {}),
+    ...(alreadySent ? { message: "Every subscriber already has this week's brief. Nothing was sent again. Pass force to re-send." } : {}),
   };
 };

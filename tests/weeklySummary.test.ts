@@ -45,8 +45,8 @@ describe("buildWeeklySummary", () => {
 
     assert.ok(summary.copy.startsWith(`${summary.title}\n${summary.summary}\n\n---`));
     assert.match(summary.copy, /RECOMMENDED MOVES FOR PRODUCT TEAMS \(NOW\)\n\n• /);
-    assert.match(summary.copy, /EXECUTION PRIORITIES THAT TRAVEL WELL\n\n• /);
-    assert.match(summary.copy, /WATCHOUTS THAT BREAK EXECUTION\n\n• /);
+    assert.match(summary.copy, /WORK TO PUT FIRST\n\n• /);
+    assert.match(summary.copy, /WHAT TO AVOID\n\n• /);
     assert.ok(summary.structured);
     assert.deepEqual(summary.structured.executionConstraints, summary.constraints);
     assert.equal(summary.structured.planningLanguage.length > 0, true);
@@ -130,7 +130,7 @@ describe("buildWeeklySummary", () => {
     const provenance = { sourceLabel: "FRED", timestampLabel: "Oct 5, 2026", ageLabel: "6m.", statusLabel: "Canonical snapshot (high confidence)" };
     const summary = buildWeeklySummary({ assessment, provenance, recordDateLabel: "Oct 5, 2026", record });
     assert.ok(
-      summary.summary.includes("Conditions change if: The missing inputs return in a live reading; until then the guidance won't change."),
+      summary.summary.includes("Conditions change if: The missing inputs return in a live reading. Until then, the guidance won't change."),
       summary.summary,
     );
     assert.doesNotMatch(summary.summary, /pts to clear|or below \(/);

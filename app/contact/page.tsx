@@ -69,8 +69,8 @@ export default function ContactPage() {
               •
             </span>
             <span>
-              <span className="font-semibold text-slate-100">Corrections.</span> Point at the dated brief or archive
-              period. Published records get a correction note rather than a silent edit.
+              <span className="font-semibold text-slate-100">Corrections.</span> Give the date of the brief or
+              archive period. If it is wrong, it gets a correction note and the original stays up.
             </span>
           </li>
           <li className="flex gap-2">

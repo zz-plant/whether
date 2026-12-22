@@ -48,7 +48,7 @@ describe("buildTrustStatus trust tones", () => {
 
     assert.equal(result.trustStatusTone, "stable");
     assert.match(result.trustStatusLabel, /Live · all sources answered/);
-    assert.equal(result.trustStatusDetail, "Every source answered, so this week's guidance rests on current data.");
+    assert.equal(result.trustStatusDetail, "Every source answered, so this week's guidance uses current data.");
     assert.equal(result.trustStatusAction, "None.");
   });
 
@@ -64,7 +64,7 @@ describe("buildTrustStatus trust tones", () => {
 
     assert.equal(result.trustStatusTone, "warning");
     assert.match(result.trustStatusLabel, /Using cached data/);
-    assert.match(result.trustStatusDetail, /Live data is late; this is a cached reading/);
+    assert.match(result.trustStatusDetail, /Live data is late, so this is a saved copy/);
     assert.match(result.trustStatusDetail, /Treasury API timeout/);
     assert.match(result.trustStatusAction, /Use cached read for pacing/);
     assert.ok(result.trustStatusAction.includes(`${DECISION_CONTRACT_LABELS.reversal.resumeWhen}: live data returns from every source`));
@@ -81,7 +81,7 @@ describe("buildTrustStatus trust tones", () => {
 
     assert.equal(result.trustStatusTone, "historical");
     assert.match(result.trustStatusLabel, /Historical snapshot/);
-    assert.match(result.trustStatusDetail, /A past week, not this one/);
+    assert.match(result.trustStatusDetail, /This is a past week\. Don't use it for live decisions/);
     assert.match(result.trustStatusAction, /Use this view for retrospective review/);
     assert.ok(result.trustStatusAction.includes("Switch to current live data"));
   });

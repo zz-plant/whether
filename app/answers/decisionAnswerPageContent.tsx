@@ -185,7 +185,7 @@ export async function DecisionAnswerPageContent({
        "Threshold context: risk appetite 42 vs 50, tightness 79 vs 70" — two bare
        comparisons, one of them under the engine's name for a score the rest of
        the site calls funding pressure. */
-    answer: `${leadAnswer} Market guidance as of ${recordDateLabel}: ${payload.currentCall} Risk appetite is ${assessment.scores.riskAppetite.toFixed(0)} of 100, against ${formatThresholdNumber(assessment.thresholds.riskAppetiteRegime)}, where conditions change; funding pressure is ${assessment.scores.tightness.toFixed(0)} of 100, against ${formatThresholdNumber(assessment.thresholds.tightnessRegime)}.`,
+    answer: `${leadAnswer} Market guidance as of ${recordDateLabel}: ${payload.currentCall} Risk appetite is ${assessment.scores.riskAppetite.toFixed(0)} of 100, and conditions change at ${formatThresholdNumber(assessment.thresholds.riskAppetiteRegime)}. Funding pressure is ${assessment.scores.tightness.toFixed(0)} of 100, and conditions change at ${formatThresholdNumber(assessment.thresholds.tightnessRegime)}.`,
     payload,
     datePublishedIso: reportData.treasury.record_date,
     dateModifiedIso: reportData.treasury.fetched_at,
@@ -336,7 +336,7 @@ export async function DecisionAnswerPageContent({
             ))}
           </ul>
           <div className="weather-inset mt-3 text-xs text-slate-300">
-            <span className="font-medium text-slate-100">Your company:</span> Set your stage and runway to fit this rule and its pause line to your cash, in the <ActionLink href="/" variant="inline">Weekly Brief →</ActionLink>
+            <span className="font-medium text-slate-100">Your company:</span> Fit this rule and its pause line to your cash by entering your stage and runway in the <ActionLink href="/" variant="inline">Weekly Brief →</ActionLink>
           </div>
         </SecondaryPageSection>
 
@@ -381,7 +381,7 @@ export async function DecisionAnswerPageContent({
           </ul>
           <h3 className="mt-4 text-sm font-semibold text-slate-100">Decision note to complete</h3>
           <p className="mt-2 text-sm text-slate-200">{answer.decisionNote}</p>
-          <p className="mt-2 text-sm text-slate-200">Fill in the company inputs before using it as an approval.</p>
+          <p className="mt-2 text-sm text-slate-200">Fill in your own details before you use it as an approval.</p>
           {answer.watchouts && answer.watchouts.length > 0 ? (
             <>
               <h3 className="mt-4 text-sm font-semibold text-slate-100">Common ways this goes wrong</h3>

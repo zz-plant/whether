@@ -24,7 +24,7 @@ describe("a quiet week folds the explanation", () => {
     const html = renderToStaticMarkup(<QuietWeekFold quiet regimeLabel="Sunny">{sections}</QuietWeekFold>);
     assert.match(html, /Nothing is close to changing this week\./);
     assert.match(html, /href="#email-monday"[^>]*>Monday’s call emails you the day an area pauses or restarts</);
-    assert.match(html, /skip the Mondays when nothing moves\./);
+    assert.match(html, /You can take that alert without the Monday email\./);
     assert.match(html, /<details[^>]*data-quiet-week-fold[^>]*>\s*<summary[^>]*>The full reading: what changed, why conditions are Sunny and what would change them<\/summary>/);
     assert.ok(html.indexOf('id="what-changed"') > html.indexOf("<details"), "the sections are inside the fold, still server-rendered");
   });

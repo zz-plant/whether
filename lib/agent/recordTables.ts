@@ -46,14 +46,14 @@ export const buildRecordTables = ({ months = false }: { months?: boolean } = {})
     monthEnds: series.length,
     latestMonthEnd: latest ? { recordDate: latest.recordDate, conditions: conditions(latest.regime) } : null,
     reading:
-      "Counts of past month-ends, every one listed: what the record did, not the chance of what the next month does. A week's reading can differ from the last month-end; get_state is this week's.",
+      "Counts of past month-ends, every one listed. They say what the record did, not the chance of what the next month does. A week's reading can differ from the last month-end. For this week's, use get_state.",
     changes: alignment
       ? {
           total: alignment.total,
           withAdvanceWarning: alignment.panels.reduce((sum, panel) => sum + panel.warned, 0),
           advanceWarningMeans: `The score that crossed sat within ${alignment.nearBandPts} points of its change line, still on the side it left, for at least the month-end before the change.`,
           distanceMeans:
-            "Points between the score that crossed and its change line: positive on the side it left, negative past the line. Offset 0 is the month-end conditions changed; a change is confirmed before it is published, so the score can be past its line before offset 0.",
+            "Points between the score that crossed and its change line: positive on the side it left, negative past the line. Offset 0 is the month-end conditions changed. A change is confirmed before it is published, so the score can be past its line before offset 0.",
           monthEndsEachSide: alignment.monthsEachSide,
           findings: alignment.sentences,
           items: alignment.panels

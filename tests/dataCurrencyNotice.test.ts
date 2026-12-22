@@ -76,7 +76,7 @@ describe("data currency notice", () => {
     });
 
     assert.ok(notice);
-    assert.match(notice.summary, /last saved snapshot/);
+    assert.match(notice.summary, /No live reading came through, so this is the last saved copy/);
     assert.match(notice.summary, /Jun 17, 2026/);
   });
 
@@ -85,7 +85,7 @@ describe("data currency notice", () => {
     const notice = buildDataCurrencyNotice(reasonsFor({ fetchedAtIso: tenDaysAgo }));
 
     assert.ok(notice);
-    assert.match(notice.summary, /has not refreshed/);
+    assert.match(notice.summary, /hasn't refreshed/);
   });
 
   it("never puts a gate identifier, or the word noindex, in front of a reader", () => {

@@ -148,12 +148,12 @@ type WeeklyLockCommitmentContext = {
 
 const describeSignalQuality = (weakSignalCount: number) => {
   if (weakSignalCount === 0) {
-    return "Every input is reading clean.";
+    return "All inputs look clean.";
   }
 
   return weakSignalCount === 1
-    ? "One input is still reading weak."
-    : `${weakSignalCount} inputs are still reading weak.`;
+    ? "One input still looks weak."
+    : `${weakSignalCount} inputs still look weak.`;
 };
 
 const buildKnobRationale = (key: DecisionKnob["key"], context: DecisionKnobContext) => {
@@ -162,7 +162,7 @@ const buildKnobRationale = (key: DecisionKnob["key"], context: DecisionKnobConte
   const signalQuality = describeSignalQuality(context.weakSignalCount);
 
   if (context.transition.pending) {
-    return `${context.transition.transitionReason} ${knob} holds at its ${posture} setting until that change commits. ${signalQuality}`;
+    return `${context.transition.transitionReason} ${knob} stays at its ${posture} setting until that change is confirmed. ${signalQuality}`;
   }
 
   if (context.transition.committed) {
@@ -170,10 +170,10 @@ const buildKnobRationale = (key: DecisionKnob["key"], context: DecisionKnobConte
   }
 
   if (context.nearestThresholdGap <= 8) {
-    return `${knob} stays constrained because conditions sit within ${context.nearestThresholdGap.toFixed(1)} points of a change line. ${signalQuality}`;
+    return `${knob} stays tight because conditions are within ${context.nearestThresholdGap.toFixed(1)} points of changing. ${signalQuality}`;
   }
 
-  return `${knob} matches the ${posture} setting with room to spare before the nearest change line. ${signalQuality}`;
+  return `${knob} is at the ${posture} setting, well clear of a change in conditions. ${signalQuality}`;
 };
 
 const getPendingBias = (key: DecisionKnob["key"], context: DecisionKnobContext) => {

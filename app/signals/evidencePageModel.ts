@@ -84,7 +84,7 @@ const FOCUS_FILTERS: Record<FocusTab, FocusFilter> = {
     signals: ["riskAppetite"],
     notes: { riskAppetite: "How willing investors are to fund hiring ahead of revenue" },
     instruments: [
-      { label: "Past changes", why: "How long conditions have held; a hiring plan outlasts one week's number", href: "#regime-timeline" },
+      { label: "Past changes", why: "How long conditions have held, since a hiring plan outlasts one week's number", href: "#regime-timeline" },
       { label: "Past months", why: "Guidance across past months, to test a hiring plan against", href: "#time-machine" },
     ],
   },
@@ -172,7 +172,7 @@ const deriveSignalsPageModel = (
     historicalAction: "Use a past month to understand trends, not to act on this week.",
     fallbackAction:
       "Hold anything you cannot undo until live data is back.",
-    stableAction: "Evidence is live, with this week's pause lines and dates.",
+    stableAction: "The data is live, with this week's pause lines and dates.",
   });
   const trustStrip = buildTrustStripProps({
     recordDateLabel,

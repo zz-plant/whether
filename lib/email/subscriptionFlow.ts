@@ -91,13 +91,13 @@ export const describeConfirmation = (sub: Subscriber): { kind: "subscribe" | "ch
 export const confirmationLead = (confirmation: NonNullable<ReturnType<typeof describeConfirmation>>) =>
   confirmation.kind === "subscribe"
     ? `Confirm you want ${confirmation.text}.`
-    : `Someone asked to ${confirmation.text}. Confirm only if that was you; otherwise ignore this and nothing changes.`;
+    : `Someone asked to ${confirmation.text}. Confirm if that was you. If it wasn't, ignore this and nothing changes.`;
 
 const confirmationEmail = (sub: Subscriber, verifyUrl: string | null) => {
   const confirmation = describeConfirmation(sub);
   if (!confirmation || !verifyUrl) {
     const standing = describeSubscription({ ...sub, pendingPlanLines: sub.planLines });
-    const note = `Someone asked to subscribe this address to Whether. It already gets ${standing}, so nothing has changed and there is nothing to confirm.`;
+    const note = `Someone asked to subscribe this address to Whether. It already gets ${standing}. Nothing has changed, and there is nothing to confirm.`;
     return {
       subject: "Your Whether subscription",
       html: [
@@ -110,7 +110,7 @@ const confirmationEmail = (sub: Subscriber, verifyUrl: string | null) => {
   }
   const lead = confirmationLead(confirmation);
   const button = confirmation.kind === "subscribe" ? "Confirm subscription" : "Review and confirm";
-  const expiry = "The link works for 7 days, and stops working if another request is made for this address.";
+  const expiry = "The link works for 7 days, or until another request is made for this address.";
   return {
     subject: confirmation.kind === "subscribe" ? "Confirm your Whether subscription" : "Confirm a change to your Whether emails",
     html: [

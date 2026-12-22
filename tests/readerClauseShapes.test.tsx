@@ -15,6 +15,7 @@ import { buildLlmsFullCorpus } from "../lib/seo/llmsFullCorpus";
 import { postureArchiveStaticParams } from "../lib/summary/postureArchive";
 import { REGIME_ORDER } from "../lib/regimePresentation";
 import { serveUnreachableUpstreams } from "./fixtures/unreachableUpstreams";
+import { copyTics } from "./fixtures/copyTics";
 import { OBJECTION_ALLOWANCES, presupposedObjections, readObjectionLedger } from "./fixtures/presupposedObjections";
 
 serveUnreachableUpstreams();
@@ -140,6 +141,9 @@ const judge = (surface: string, text: string): Finding[] =>
 
 const report = (findings: Finding[]) => findings.map(({ surface, sentence, why }) => `${surface}: ${why}: ${sentence}`).join("\n");
 
+/** 5. A shape repeated past its ceiling on one surface (2026-12-22, tests/fixtures/copyTics.ts). */
+const repeatedTics = (surface: string, text: string) => copyTics(text).map((tic) => `${surface}: ${tic}`);
+
 const textOf = (html: string) => blocksOf(html).join("\n");
 
 describe("the detectors", () => {
@@ -221,6 +225,28 @@ describe("the presupposed-objection check", () => {
   });
 });
 
+describe("the repeated-shape check", () => {
+  it("allows a shape up to its ceiling and flags the page past it", () => {
+    const contrast = "Judge commitments in total, not one line at a time.";
+    assert.deepEqual(copyTics([contrast, contrast].join("\n")), []);
+    assert.equal(copyTics([contrast, "Say it plainly rather than twice.", "Cut spend instead of people."].join("\n")).length, 1);
+
+    const joined = "Protect the core; pause the rest.";
+    assert.deepEqual(copyTics(joined), []);
+    assert.equal(copyTics([joined, joined].join("\n")).length, 1);
+
+    assert.equal(copyTics("When conditions say slow down, escalate more; when they say speed up, delegate more.").length, 1);
+    assert.equal(copyTics(Array(3).fill("Expand only when demand repeats.").join("\n")).length, 1);
+  });
+
+  it("does not count a limit the reader needs, or a list of figures", () => {
+    const limits = ["It is a distance, not a probability.", "One earlier outcome, not a forecast.", "This is a saved copy, not a live reading."];
+    assert.deepEqual(copyTics(limits.join("\n")), []);
+    const figures = "Deductions: VIX ≥ 20 subtracts up to 20; venture funding pace ≤ -5% subtracts up to 10.";
+    assert.deepEqual(copyTics([figures, figures, figures].join("\n")), []);
+  });
+});
+
 describe("reader copy carries no stapled wh-clause, no repeated gloss and no page narrating itself", () => {
   it("on the pages that render offline", async () => {
     const pages: Array<[string, () => Promise<string>]> = [
@@ -242,8 +268,14 @@ describe("reader copy carries no stapled wh-clause, no repeated gloss and no pag
       ]),
     ];
     const findings: Finding[] = [];
-    for (const [surface, render] of pages) findings.push(...judge(surface, await render()));
+    const tics: string[] = [];
+    for (const [surface, render] of pages) {
+      const text = await render();
+      findings.push(...judge(surface, text));
+      tics.push(...repeatedTics(surface, text));
+    }
     assert.deepEqual(findings, [], report(findings));
+    assert.deepEqual(tics, [], tics.join("\n"));
   });
 
   it("in the page descriptions, the navigation and the homepage's answers", async () => {
@@ -271,6 +303,8 @@ describe("reader copy carries no stapled wh-clause, no repeated gloss and no pag
     ].join("\n");
     const findings = judge("descriptions", text);
     assert.deepEqual(findings, [], report(findings));
+    const tics = repeatedTics("descriptions", text);
+    assert.deepEqual(tics, [], tics.join("\n"));
   });
 
   it("in every paste, slide and email the share page and the Monday sends print", () => {
@@ -278,6 +312,12 @@ describe("reader copy carries no stapled wh-clause, no repeated gloss and no pag
       Object.entries(formats).flatMap(([format, value]) => judge(`${week} · ${format}`, typeof value === "string" ? value : JSON.stringify(value))),
     );
     assert.deepEqual(findings, [], report(findings));
+    const tics = Object.entries(goldenFormats).flatMap(([week, formats]) =>
+      Object.entries(formats).flatMap(([format, value]) =>
+        typeof value === "string" && !value.startsWith("<") ? repeatedTics(`${week} · ${format}`, value) : [],
+      ),
+    );
+    assert.deepEqual(tics, [], tics.join("\n"));
   });
 
   it("in the frozen records' Slack and email updates and in llms.txt", () => {

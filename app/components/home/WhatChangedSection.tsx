@@ -484,8 +484,8 @@ export function WhatChangedSection({
                       {compact ? null : (
                         <span className="block">
                           {row.key === "baseRate"
-                            ? "Feeds into funding pressure, so it counts through that score."
-                            : "Feeds into both scores, so it counts through them."}
+                            ? "Counts through funding pressure."
+                            : "Counts through both scores."}
                         </span>
                       )}
                     </div>
