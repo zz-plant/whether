@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Hourglass } from "lucide-react";
+import { Hourglass } from "../../../packages/ui/src/icons";
 import { StagePersonaSelector } from "../StagePersonaSelector";
 import { RunwayPersonaSelector } from "../RunwayPersonaSelector";
 import { HOME_SECTIONS } from "../../../lib/report/home/homeSectionModel";

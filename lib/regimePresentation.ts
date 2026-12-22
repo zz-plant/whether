@@ -1,4 +1,4 @@
-import { Cloud, CloudLightning, Snowflake, Sun, type LucideIcon } from "lucide-react";
+import { Cloud, CloudLightning, Snowflake, Sun, type Icon } from "../packages/ui/src/icons";
 import type { RegimeKey } from "./regimeEngine";
 
 export const REGIME_ORDER: readonly RegimeKey[] = [
@@ -23,7 +23,7 @@ export const REGIME_LABELS: Record<RegimeKey, string> = {
  * `RegimeGlyph` drew one condition once, on the hero's stamp; these are the
  * weather the words already name.
  */
-export const REGIME_ICONS: Record<RegimeKey, LucideIcon> = {
+export const REGIME_ICONS: Record<RegimeKey, Icon> = {
   SCARCITY: Snowflake,
   DEFENSIVE: Cloud,
   VOLATILE: CloudLightning,

@@ -1,6 +1,6 @@
 "use client";
 
-import { Search, Share2 } from "lucide-react";
+import { Search, Share2 } from "../../packages/ui/src/icons";
 import { openShareRail } from "./globalShareRail";
 import { ThemeToggleButton } from "./themeToggleButton";
 import { PresentModeButton } from "./PresentModeButton";

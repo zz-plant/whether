@@ -168,7 +168,7 @@ describe("AreaGroups", () => {
   const html = renderToStaticMarkup(<AreaGroups groups={buildAreaGroups(ROWS, SCORES)} />);
 
   it("names a held group with the crossed-line glyph and the word, in the line ink", () => {
-    assert.match(html, /<h3 class="[^"]*text-line-crossed-fg[^"]*"><svg[^>]*lucide-pause[\s\S]*?<\/svg><span>On hold<\/span><\/h3>/);
+    assert.match(html, /<h3 class="[^"]*text-line-crossed-fg[^"]*"><svg[^>]*icon-pause[\s\S]*?<\/svg><span>On hold<\/span><\/h3>/);
     assert.doesNotMatch(html, /warning/i);
     assert.doesNotMatch(html, /border-l-\d|border-l-semantic/, "no side stripe");
   });

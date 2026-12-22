@@ -30,7 +30,7 @@ export default defineConfig({
     ssr: { build: { sourcemap: true } },
   },
   optimizeDeps: {
-    exclude: ["@base-ui/react", "lucide-react"],
+    exclude: ["@base-ui/react"],
     include: ["use-sync-external-store/shim", "use-sync-external-store/shim/with-selector"],
   },
   plugins: [

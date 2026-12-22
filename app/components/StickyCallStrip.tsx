@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { Copy, CopyCheck, ImageIcon } from "lucide-react";
+import { Copy, CopyCheck, ImageIcon } from "../../packages/ui/src/icons";
 import { useClipboardCopy } from "./useClipboardCopy";
 import { buildImageBriefApiPath } from "../../lib/report/imageBriefSearchParams";
 import { TrendGlyph, type TrendDirection } from "./illustrations/TrendGlyph";

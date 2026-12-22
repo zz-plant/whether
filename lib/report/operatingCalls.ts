@@ -10,7 +10,7 @@ import {
   type RuleCondition,
   type RuleConditionMetric,
 } from "./boundedDecisionRules";
-import { CircleDashed, Pause, Play, type LucideIcon } from "lucide-react";
+import { CircleDashed, Pause, Play, type Icon } from "../../packages/ui/src/icons";
 import { formatDecisionLatencyLine } from "./decisionLatency";
 import { businessAreaLabel, businessAreaOrder, businessAreaOwner, type BusinessAreaKey } from "./decisionKnobs";
 import { formatDecisionReversal, formatDecisionThreshold, joinSentences } from "./reportFormatting";
@@ -373,7 +373,7 @@ export const resolveLineState = (
  * "something failed" about a line nobody has crossed. The signal-bar keys draw
  * the pause and restart lines with the same two glyphs.
  */
-export const LINE_STATE_ICONS: Record<LineState, LucideIcon> = {
+export const LINE_STATE_ICONS: Record<LineState, Icon> = {
   crossed: Pause,
   near: CircleDashed,
   clear: Play,

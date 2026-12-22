@@ -767,7 +767,7 @@ The components live in `app/components/ui/conceptIcons.tsx`.
 - MUST: put the glyph beside its words, never in place of them, and mark it `aria-hidden`. The words
   carry the meaning for a screen reader and for a paste.
 - MUST: draw a concept through its component. A page that imports `Sun` or `Pause` from
-  `lucide-react` for one of these concepts draws the right glyph until the mapping changes and that
+  `packages/ui/src/icons.tsx` for one of these concepts draws the right glyph until the mapping changes and that
   page does not. `tests/conceptIcons.test.tsx` rejects the import outside the three mappings (the
   theme toggle's sun in `uiIcons.tsx` is a lamp, not the weather).
 - MUST: one size scale. 16px (`size-4`) inline, 20px (`size-5`) on a card such as the decision
@@ -785,8 +785,10 @@ The components live in `app/components/ui/conceptIcons.tsx`.
   met, unframed for a distance still to go.
 - NEVER: a glyph in a plain-text artifact. Slack and email pastes, citations, RSS, `llms.txt` and
   `/brief.md` render words only; the same test holds them to it. The Satori share cards do not
-  draw these glyphs either: lucide's components are client components that read a React context,
-  which Satori cannot render, and a hand-copied vector table would be a second mapping.
+  draw these glyphs either.
+- MUST: draw a new icon in `packages/ui/src/icons.tsx`, by the rule at the top of that file: a line,
+  with the one part that matters filled. No icon package is installed, and
+  `tests/iconSet.test.tsx` keeps one from coming back.
 
 ## XXV. Decoration that encodes something
 

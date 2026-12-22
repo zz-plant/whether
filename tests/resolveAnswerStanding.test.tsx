@@ -102,7 +102,7 @@ describe("Guides prints each answer's standing", async () => {
       /* The shared state badge: its glyph, then the homepage's words. */
       assert.match(
         heading,
-        new RegExp(`data-answer-standing="${status.state}"[^>]*><svg[^>]*lucide-${GLYPH[status.state]}[\\s\\S]*?</svg><span>${status.text}<`),
+        new RegExp(`data-answer-standing="${status.state}"[^>]*><svg[^>]*icon-${GLYPH[status.state]}[\\s\\S]*?</svg><span>${status.text}<`),
         page.slug,
       );
       assert.doesNotMatch(rowFor(page.slug), /data-answer-standing/, `${page.slug} does not repeat its area's stamp`);

@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
-import { Presentation } from "lucide-react";
+import { Presentation } from "../../../packages/ui/src/icons";
 
 type BoardSlidePreviewLinkProps = {
   href: string;

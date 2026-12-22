@@ -124,7 +124,7 @@ describe("the band is drawn in the line state's ink", () => {
       <LineStateBand model={{ state: "near", area: "product-tempo", text: "Roadmap: pause long-payback bets if risk appetite falls below 44. It is 48 now." }} />,
     );
     assert.match(html, /data-line-state-placement="call"/);
-    assert.match(html, /<svg[^>]*lucide-circle-dashed[^>]*text-line-crossed-fg/);
+    assert.match(html, /<svg[^>]*icon-circle-dashed[^>]*text-line-crossed-fg/);
     const css = readFileSync("app/styles/forecast.css", "utf8");
     const near = /\.weather-line-band-call\[data-line-state-band="near"\]\s*\{([^}]*)\}/.exec(css)?.[1] ?? "";
     assert.match(near, /border-left-color:\s*color-mix\(in srgb, var\(--app-text\)/);

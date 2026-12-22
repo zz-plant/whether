@@ -369,21 +369,21 @@ describe("AreaTable moved rows", () => {
     assert.match(crossedClass, /rounded-sm border/, "in force, so a stamp");
     /* The line states' own tokens, not a condition's (2026-10-09). */
     assert.match(crossedClass, /text-line-crossed-fg/);
-    assert.match(crossedBody, /lucide-pause[\s\S]*<span>crossed$/, "the pause glyph beside the word");
+    assert.match(crossedBody, /icon-pause[\s\S]*<span>crossed$/, "the pause glyph beside the word");
     const near = badge("near").exec(html);
     assert.ok(near, "a pause line close to the reading is the state badge");
     const nearClass = near[1];
     const nearBody = near[2];
     assert.ok(nearClass && nearBody);
     assert.doesNotMatch(nearClass, /border/, "a distance still to go is not framed");
-    assert.match(nearBody, /lucide-circle-dashed/);
+    assert.match(nearBody, /icon-circle-dashed/);
     const met = badge("clear").exec(html);
     assert.ok(met, "a restart line met is the state badge");
     const metClass = met[1];
     const metBody = met[2];
     assert.ok(metClass && metBody);
     assert.match(metClass, /rounded-sm border[^"]*text-line-clear-fg|text-line-clear-fg[^"]*rounded-sm border/);
-    assert.match(metBody, /lucide-play/);
+    assert.match(metBody, /icon-play/);
     // An area that is not on hold has no hold to lift: its met restart line is
     // not a restart (2026-10-14).
     assert.match(html, /Risk appetite &gt; 54<span class="block text-xs text-slate-400">nothing to restart<\/span>/);
@@ -579,7 +579,7 @@ describe("MonthStrip", () => {
     assert.equal((html.match(/data-regime=/g) ?? []).length, 5 + 2 + 2 + 2);
     assert.equal((html.match(/data-condition-word/g) ?? []).length, 2, "each key word prints in its condition's ink");
     assert.equal((html.match(/data-strip-run-glyph/g) ?? []).length, 2);
-    assert.match(html, /lucide-sun[\s\S]*lucide-cloud/, "each run draws its own condition's glyph");
+    assert.match(html, /icon-sun[\s\S]*icon-cloud/, "each run draws its own condition's glyph");
     assert.match(visible, /Sunny\s+2 months/, "the legend names each colour and its months");
   });
 

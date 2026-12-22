@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown } from "lucide-react";
+import { ChevronDown } from "../../../packages/ui/src/icons";
 import type { CSSProperties } from "react";
 import { decisionAreaLabel, type DecisionArea } from "../../../lib/report/boundedDecisionRules";
 import type { AreaDecision } from "../../../lib/report/home/areaDecision";

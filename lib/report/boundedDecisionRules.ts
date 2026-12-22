@@ -1,4 +1,4 @@
-import { Landmark, Route as RouteIcon, Sprout, Users, Wallet, type LucideIcon } from "lucide-react";
+import { Landmark, Route as RouteIcon, Sprout, Users, Wallet, type Icon } from "../../packages/ui/src/icons";
 import { FALLBACK_PAUSE_THRESHOLD } from "./reportCopy";
 import type { RegimeKey } from "../regimeEngine";
 import { formatScoreValue, formatThresholdNumber } from "../formatters";
@@ -350,7 +350,7 @@ export const decisionAreaLabel = (area: DecisionArea) => areaLabels[area];
  * flask: the rule is about starting something and letting it grow on proof, and
  * a flask reads as a lab experiment the rules never mention.
  */
-export const DECISION_AREA_ICONS: Record<DecisionArea, LucideIcon> = {
+export const DECISION_AREA_ICONS: Record<DecisionArea, Icon> = {
   hiring: Users,
   "product-tempo": RouteIcon,
   "capital-raising": Landmark,

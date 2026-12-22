@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import Link from "next/link";
-import { Check } from "lucide-react";
+import { Check } from "../../../packages/ui/src/icons";
 import { requestSubscription } from "../../components/subscribeRequest";
 import { trackActivationEvent } from "../../../lib/activationFunnel";
 import { decisionAreaLabel, ruleMetricLabel, type DecisionArea } from "../../../lib/report/boundedDecisionRules";

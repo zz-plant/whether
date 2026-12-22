@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Check, Copy } from "lucide-react";
+import { Check, Copy } from "../../packages/ui/src/icons";
 import { useClipboardCopy } from "./useClipboardCopy";
 import { siteUrl } from "../../lib/siteUrl";
 
