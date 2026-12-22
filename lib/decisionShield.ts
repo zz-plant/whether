@@ -7,9 +7,12 @@ import { REGIME_REVERSAL_DAYS } from "./regimeEngine";
 import { BASE_RATE_SOURCE_LABELS } from "./report/regimeDescription";
 import { REGIME_LABELS } from "./regimePresentation";
 import { formatSignalReading } from "./report/signalTranslations";
+import { anyPauseConditionMet, buildCanonicalBoundedDecisionRules } from "./report/boundedDecisionRules";
 import {
+  DECISION_ACTION_AREA,
   DECISION_ACTION_LABELS,
   DECISION_GUARDRAILS,
+  DECISION_VERDICT_LABELS,
   DECISION_VERDICT_MATRIX,
 } from "./decisionShieldConfig";
 import {
@@ -46,9 +49,9 @@ export type DecisionVerdict = "SAFE" | "RISKY" | "DANGEROUS";
 const VERDICT_ORDER: DecisionVerdict[] = ["SAFE", "RISKY", "DANGEROUS"];
 
 const VERDICT_COPY: Record<DecisionVerdict, string> = {
-  SAFE: "a safe move",
-  RISKY: "a risky move",
-  DANGEROUS: "a dangerous move",
+  SAFE: "a move that fits",
+  RISKY: "a move to limit",
+  DANGEROUS: "a move to hold",
 };
 
 const LIFECYCLE_COPY: Record<LifecycleStage, string> = {
@@ -151,7 +154,24 @@ const buildSensorBullets = (assessment: RegimeAssessment): string[] => {
   return bullets;
 };
 
-const buildReversalTrigger = (assessment: RegimeAssessment) => {
+/**
+ * What this move waits on. A move the weekly guidance covers waits on that area's own
+ * published lines, the ones the table on the same page prints (2026-12-22): a hire was told
+ * to revisit at the lines where conditions change (70 and 50), for 30 days, two sections
+ * under Hiring's restart at 66 and 54. A move no area covers (a discount, a divestiture, a
+ * restructure) has no line of its own, so it waits on conditions.
+ */
+const buildReversalTrigger = (assessment: RegimeAssessment, action: DecisionAction) => {
+  const rule = buildCanonicalBoundedDecisionRules(assessment).find((entry) => entry.area === DECISION_ACTION_AREA[action]);
+  if (rule) {
+    const { tightness, riskAppetite } = assessment.scores;
+    const now = `Funding pressure is ${tightness} and risk appetite is ${riskAppetite} now.`;
+    const held = anyPauseConditionMet(rule, assessment.scores);
+    /* The rule's own sentence can end on the reading ("Funding pressure is 90 now."); the pair is printed once. */
+    const line = (held ? rule.resumeTrigger : rule.pauseTrigger).replace(/\.\s.*$/, ".");
+    return held ? `${line} ${now}` : `This area is running. ${line} ${now}`;
+  }
+
   const { tightnessRegime, riskAppetiteRegime } = assessment.thresholds;
   const cash = `funding pressure (now ${assessment.scores.tightness})`;
   const risk = `risk appetite (now ${assessment.scores.riskAppetite})`;
@@ -186,7 +206,7 @@ export const evaluateDecision = (
     summary: `On this week's signals, ${actionLabel.toLowerCase()} is ${VERDICT_COPY[verdict]} for a ${LIFECYCLE_COPY[input.lifecycle]} company in ${REGIME_LABELS[assessment.regime]} conditions.`,
     bullets,
     guardrail: DECISION_GUARDRAILS[input.action],
-    reversalTrigger: buildReversalTrigger(assessment),
+    reversalTrigger: buildReversalTrigger(assessment, input.action),
   };
 };
 
@@ -516,16 +536,17 @@ const buildStressHeadline = ({
   regimeLabel: string;
   runwayMonths?: number;
 }): string => {
+  const call = DECISION_VERDICT_LABELS[verdict].toLowerCase();
   if (verdictDriver === "SIZE") {
-    return `${actionLabel} is ${verdict} at this size, not on ${regimeLabel} conditions alone.`;
+    return `${actionLabel}: ${call} at this size, not on ${regimeLabel} conditions alone.`;
   }
   if (verdictDriver === "RUNWAY") {
-    return `${actionLabel} is ${verdict} on ${runwayMonths} months of runway in ${regimeLabel} conditions.`;
+    return `${actionLabel}: ${call} on ${runwayMonths} months of runway in ${regimeLabel} conditions.`;
   }
   if (verdictDriver === "REVERSIBILITY") {
-    return `${actionLabel} is ${verdict} because the plan is structured to be reversible.`;
+    return `${actionLabel}: ${call}, because the plan is structured to be reversible.`;
   }
-  return `${actionLabel} is ${verdict} in ${regimeLabel} conditions.`;
+  return `${actionLabel}: ${call} in ${regimeLabel} conditions.`;
 };
 
 interface DecisionGradeInput {
@@ -627,7 +648,7 @@ const gradeDecision = (
     if (runwayShare.share >= COMMITMENT_SHARE_SEVERE) {
       verdict = "DANGEROUS";
       verdictDriver = "SIZE";
-      sizingNote = `${spend} in the first year is ${pct}% of ${runwayShare.cashBasis}. That is at or over the ${Math.round(COMMITMENT_SHARE_SEVERE * 100)}% line, so this is graded dangerous on size alone.`;
+      sizingNote = `${spend} in the first year is ${pct}% of ${runwayShare.cashBasis}. That is at or over the ${Math.round(COMMITMENT_SHARE_SEVERE * 100)}% line, so size alone says hold.`;
       fragileAssumptions.push(
         profile?.businessModel === "BOOTSTRAPPED"
           ? `Assumes customer revenue that refills ${pct}% of available cash arrives before this commitment ends.`
@@ -636,7 +657,7 @@ const gradeDecision = (
     } else if (runwayShare.share >= COMMITMENT_SHARE_ELEVATED) {
       verdict = adjustVerdict(verdict, "up");
       verdictDriver = "SIZE";
-      sizingNote = `${spend} in the first year is ${pct}% of ${runwayShare.cashBasis}. That is over the ${Math.round(COMMITMENT_SHARE_ELEVATED * 100)}% line, so the verdict is one step harsher than conditions alone would give.`;
+      sizingNote = `${spend} in the first year is ${pct}% of ${runwayShare.cashBasis}. That is over the ${Math.round(COMMITMENT_SHARE_ELEVATED * 100)}% line, so the verdict is one step more cautious than conditions alone would give.`;
     } else {
       sizingNote = `${spend} in the first year is ${pct}% of ${runwayShare.cashBasis}, under the ${Math.round(COMMITMENT_SHARE_ELEVATED * 100)}% line that would move the verdict.`;
     }

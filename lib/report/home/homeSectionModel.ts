@@ -799,7 +799,9 @@ export const buildAreaStrip = (
         area: row.area,
         state: status.state,
         label: AREA_STRIP_STATE_LABEL[status.state],
-        href: `#area-${row.area}`,
+        /* The brief with this area open, for a reader without script or a new tab; with
+           script the row opens in place (AreaStrip). */
+        href: `/?${HOME_DECISION_PARAM}=${row.area}#area-${row.area}`,
         ...(row.rule ? { action: row.rule } : {}),
         ...(line ? { line } : {}),
       },

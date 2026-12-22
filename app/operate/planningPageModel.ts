@@ -152,11 +152,12 @@ export async function buildPlanningPageModel(
           "aria-label": "Default alert lines",
         },
         planLineDefaults.map((line) => {
-          const pauseFirst = line.pause[0];
-          const resumeFirst = line.resume[0];
+          /* Every line, joined as the rule joins it (2026-12-22): a pause on any, a restart
+             on all. The chip printed the first of each, so Hiring read as waiting on
+             funding pressure alone under a table that said both scores. */
           const parts = [
-            pauseFirst ? `pause ${formatPlanCondition(pauseFirst)}` : null,
-            resumeFirst ? `restart ${formatPlanCondition(resumeFirst)}` : null,
+            line.pause.length ? `pause ${line.pause.map(formatPlanCondition).join(" or ")}` : null,
+            line.resume.length ? `restart ${line.resume.map(formatPlanCondition).join(" and ")}` : null,
           ].filter(Boolean);
           return h(
             "li",

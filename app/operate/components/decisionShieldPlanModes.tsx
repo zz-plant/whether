@@ -15,7 +15,8 @@
  */
 import { useState } from "react";
 import { OperatorProfileNumberField } from "../../components/operatorProfileFields";
-import { publicDecisionLabels } from "../../../lib/report/reportFormatting";
+import { DECISION_VERDICT_LABELS } from "../../../lib/decisionShieldConfig";
+import { GUARDRAIL_LABEL, WAITS_ON_LABEL, categoryOptions, formatOptionLabel } from "./decisionShieldUtils";
 import { describePlanCommitment, isBusinessModel, type CompanyFinancialProfile, type PlanComparisonResult, type PlanStressTestResult } from "../../../lib/decisionShield";
 import { resolveProfileRunway, resolveProfileRunwayMonths, type OperatorProfile, type ProfileRunway } from "../../../lib/operatorProfile";
 
@@ -43,7 +44,7 @@ function PlanCommitmentList({ result }: { result: PlanStressTestResult }) {
       <ul className="space-y-1">
         {result.commitments.map((commitment, idx) => (
           <li key={idx} className="text-fluid-sm text-slate-300 break-words">
-            {describePlanCommitment(commitment, (verdict) => `${verdict.charAt(0)}${verdict.slice(1).toLowerCase()}`)}
+            {describePlanCommitment(commitment, (verdict) => DECISION_VERDICT_LABELS[verdict].toLowerCase())}
           </li>
         ))}
       </ul>
@@ -213,11 +214,11 @@ export function PlanStressTestMode({
                       ? "bg-amber-500/20 text-amber-300 border border-amber-500/40"
                       : "bg-rose-500/20 text-rose-300 border border-rose-500/40"
                   }`}>
-                    {/* Sentence case on screen (2026-11-10); the verdict code stays SAFE / RISKY / DANGEROUS. */}
-                    {`${stressTestResult.verdict.charAt(0)}${stressTestResult.verdict.slice(1).toLowerCase()}`}
+                    {/* The words on screen (2026-12-22); the verdict code stays SAFE / RISKY / DANGEROUS. */}
+                    {DECISION_VERDICT_LABELS[stressTestResult.verdict]}
                   </span>
                   <span className="text-fluid-sm text-slate-300 font-semibold">
-                    Category: {stressTestResult.detectedCategory}
+                    Read as: {formatOptionLabel(stressTestResult.detectedCategory, categoryOptions).toLowerCase()}
                   </span>
                 </div>
               </div>
@@ -241,6 +242,11 @@ export function PlanStressTestMode({
               </div>
             ) : null}
 
+            <div>
+              <p className="type-eyebrow">{WAITS_ON_LABEL}</p>
+              <p className="text-fluid-sm text-slate-200 mt-0.5">{stressTestResult.reversalTrigger}</p>
+            </div>
+
             <div className="space-y-1.5">
               <p className="type-eyebrow">What this plan assumes</p>
               <ul className="space-y-1">
@@ -255,16 +261,12 @@ export function PlanStressTestMode({
 
             <div className="border-t border-slate-800 pt-2.5 weather-switch gap-3 [--col-min:12rem]">
               <div>
-                <p className="type-eyebrow">{publicDecisionLabels.threshold}</p>
+                <p className="type-eyebrow">{GUARDRAIL_LABEL}</p>
                 <p className="text-fluid-sm text-slate-200 mt-0.5">{stressTestResult.boundedGuardrail}</p>
               </div>
               <div>
                 <p className="type-eyebrow">A more reversible version</p>
                 <p className="text-fluid-sm text-slate-200 mt-0.5">{stressTestResult.reversibleAlternative}</p>
-              </div>
-              <div>
-                <p className="type-eyebrow">{publicDecisionLabels.reversal}</p>
-                <p className="text-fluid-sm text-slate-300 mt-0.5">{stressTestResult.reversalTrigger}</p>
               </div>
             </div>
               </>
@@ -315,7 +317,7 @@ function ComparedPlanVerdict({ plan }: { plan: PlanStressTestResult }) {
       : "bg-rose-500/20 text-rose-300";
   return (
     <>
-      <span className={`px-2 py-0.5 text-fluid-nano font-bold rounded ${tone}`}>Verdict: {plan.verdict ?? "Not graded"}</span>
+      <span className={`px-2 py-0.5 text-fluid-nano font-bold rounded ${tone}`}>{plan.verdict ? DECISION_VERDICT_LABELS[plan.verdict] : "Not graded"}</span>
       <p className="text-fluid-sm text-slate-300 mt-1.5">{plan.verdict === null ? plan.headline : plan.reversibleAlternative}</p>
     </>
   );

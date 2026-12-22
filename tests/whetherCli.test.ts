@@ -10,6 +10,7 @@ import { GET as getMcpRoute, POST as postMcpRoute } from "../app/api/mcp/route";
 import { stressTestDecisionPlan } from "../lib/decisionShield";
 import type { RegimeAssessment } from "../lib/regimeEngine";
 import { REGIME_LABELS } from "../lib/regimePresentation";
+import { DECISION_VERDICT_LABELS } from "../lib/decisionShieldConfig";
 import { buildAssessmentFixture } from "./fixtures/reportFixtures";
 import { serveUnreachableUpstreams } from "./fixtures/unreachableUpstreams";
 
@@ -1251,7 +1252,7 @@ describe("whether cli", () => {
     assert.deepEqual(api.requests, ["/api/agent?view=state", "POST /api/mcp", "/api/agent?view=state", "POST /api/mcp", "/api/agent?view=state", "POST /api/mcp"]);
 
     assert.equal(fromArgs.status, 0, fromArgs.stderr);
-    assert.match(fromArgs.stdout, /^Whether check, reading of 2026-11-23 \(Cloudy\)\n\nDecision verdict: RISKY\nInfra spend is RISKY in Cloudy conditions\.\n/);
+    assert.match(fromArgs.stdout, /^Whether check, reading of 2026-11-23 \(Cloudy\)\n\nDecision verdict: RISKY\nInfra spend: go ahead with limits in Cloudy conditions\.\n/);
     assert.match(fromArgs.stdout, /\nPause line: .+\n/);
     assert.match(fromArgs.stdout, /\nRestart line: .+\n/);
     assert.match(fromArgs.stdout, /Informational only\.\n$/);
@@ -1296,10 +1297,11 @@ describe("whether cli", () => {
       await api.close();
 
       const label = REGIME_LABELS[regime];
+      const verdictWords: Record<string, string> = DECISION_VERDICT_LABELS;
       assert.equal(advisory.status, 0, `${regime}: advisory by default (${advisory.stderr})`);
       const parsed = JSON.parse(advisory.stdout);
       assert.equal(parsed.result.verdict, verdict, regime);
-      assert.equal(parsed.result.headline, `Infra spend is ${verdict} in ${label} conditions.`);
+      assert.equal(parsed.result.headline, `Infra spend: ${verdictWords[verdict]?.toLowerCase()} in ${label} conditions.`);
       assert.equal(parsed.reading.conditions.label, label);
 
       const blocksOnRisky = verdict !== "SAFE";

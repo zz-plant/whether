@@ -118,7 +118,7 @@ describe("/operate opening", () => {
     const step = steps.find((candidate) => candidate.id === "ops-plan-lines");
     assert.ok(step?.preview, "the closed step carries a preview");
     const text = textIn(step.preview);
-    assert.match(text, /Hiring: pause funding pressure > \d+ · restart funding pressure < \d+/);
+    assert.match(text, /Hiring: pause funding pressure > \d+ or risk appetite < \d+ · restart funding pressure < \d+ and risk appetite > \d+/);
     assert.match(text, /New bets: pause risk appetite < \d+/);
   });
 

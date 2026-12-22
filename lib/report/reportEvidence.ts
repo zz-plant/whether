@@ -17,6 +17,7 @@ import type {
   ReportEvidenceItem,
 } from "./reportDataTypes";
 import { observedBaseRate, type ComparisonReading } from "./comparisonReading";
+import { comparisonBasis } from "./comparisonBasis";
 import type { RegimeKey } from "../regimeEngine";
 
 export type WeeklyTone = "tightening" | "easing" | "holding";
@@ -60,6 +61,26 @@ export const WEEKLY_DIRECTION_LABEL: Record<WeeklyTone, string> = {
   tightening: "Tightening this week",
   easing: "Easing this week",
   holding: "No change this week",
+};
+
+/* A brief's reading is compared with the one a week or so before it; past this many days
+   the earlier reading is a month-end, and the move is not this week's. */
+const WEEK_COMPARISON_MAX_DAYS = 10;
+
+/**
+ * The direction label, dated by the reading it is measured from when that is not last
+ * week's: "Tightening since Nov 30" (2026-12-22). With a week missing from the record the
+ * comparison falls back to the month-end, and "Tightening this week" sat over a week in
+ * which risk appetite had risen six points.
+ */
+export const dateDirectionLabel = (
+  label: string | undefined,
+  recordDate: string,
+  comparedWith: ComparedWith | null | undefined,
+): string | undefined => {
+  if (!label || !comparedWith) return label;
+  const days = (Date.parse(recordDate.slice(0, 10)) - Date.parse(comparedWith.recordDate.slice(0, 10))) / 86_400_000;
+  return days > WEEK_COMPARISON_MAX_DAYS ? label.replace(/this week$/, comparisonBasis(comparedWith).since) : label;
 };
 
 const DIRECTION_SENTENCE = /^Conditions are (tightening|easing|holding)\.\s+/;

@@ -29,7 +29,8 @@ far can I trust it:
 2. show the evidence as one block under the call (2026-12-08): what changed (delta before explanation,
    2026-10-31), what the conditions are made of (the two readings, the excluded inputs, the capped
    score), what would change the guidance, and how unusual this is
-3. the runway planner, then the areas' full rules (each brief row opens its own area there). Link to
+3. the runway planner, then how close each group of areas is to changing (each brief row opens its
+   own area in place since 2026-12-22, `AreaDecisionPanel`; this section opens none). Link to
    Roles for sample conversations.
 4. offer the alert the day a line is crossed, then sharing
 

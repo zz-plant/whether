@@ -230,7 +230,7 @@ describe("stressTestDecisionPlan — a plan of several commitments", () => {
     assert.equal(plan.totalAnnualUsd, 1_390_000);
     assert.equal(plan.verdict, "DANGEROUS");
     assert.equal(plan.verdictDriver, "SIZE");
-    assert.equal(plan.headline, "This plan is DANGEROUS at this size, not on Cloudy conditions alone.");
+    assert.equal(plan.headline, "This plan: hold this week at this size, not on Cloudy conditions alone.");
     assert.equal(at(plan.commitments, 1).verdict, "RISKY", "the hire alone stays where conditions put it");
   });
 
@@ -278,7 +278,7 @@ describe("stressTestDecisionPlan — a plan of several commitments", () => {
       planText,
       stressTestResult: result,
     });
-    assert.match(text, /Commitments in this plan:\n- Pausing 2 EMEA SDR reqs: paused or cut, not graded\n- allocating \$80k to an annual Datadog commit: RISKY \(\$80k a year\)\n- deferring SOC-2 to Q3: paused or cut, not graded/);
+    assert.match(text, /Commitments in this plan:\n- Pausing 2 EMEA SDR reqs: paused or cut, not graded\n- allocating \$80k to an annual Datadog commit: go ahead with limits \(\$80k a year\)\n- deferring SOC-2 to Q3: paused or cut, not graded/);
   });
 });
 
@@ -294,63 +294,63 @@ describe("single-clause regression — unchanged", () => {
       commitment: { headcount: 3, unitAmountUsd: 180_000, cadence: "ONE_OFF", annualUsd: 540_000, basis: "3 × $180k each → $540k in the first year" },
       verdict: "RISKY",
       category: "HIRING",
-      headline: "Hire is RISKY in Cloudy conditions.",
+      headline: "Hire: go ahead with limits in Cloudy conditions.",
     },
     {
       plan: "Hire 2 sales and marketing leads at $150k each",
       commitment: { headcount: 2, unitAmountUsd: 150_000, cadence: "ONE_OFF", annualUsd: 300_000, basis: "2 × $150k each → $300k in the first year" },
       verdict: "RISKY",
       category: "HIRING",
-      headline: "Hire is RISKY in Cloudy conditions.",
+      headline: "Hire: go ahead with limits in Cloudy conditions.",
     },
     {
       plan: "Spend $80k and 2 people for the same project",
       commitment: { headcount: 2, unitAmountUsd: 80_000, cadence: "ONE_OFF", annualUsd: 80_000, basis: "$80k, read as a first-year cost" },
       verdict: "RISKY",
       category: "HIRING",
-      headline: "Hire is RISKY in Cloudy conditions.",
+      headline: "Hire: go ahead with limits in Cloudy conditions.",
     },
     {
       plan: "Hire 3 engineers. Each at $180k.",
       commitment: { headcount: 3, unitAmountUsd: 180_000, cadence: "ONE_OFF", annualUsd: 540_000, basis: "3 × $180k each → $540k in the first year" },
       verdict: "RISKY",
       category: "HIRING",
-      headline: "Hire is RISKY in Cloudy conditions.",
+      headline: "Hire: go ahead with limits in Cloudy conditions.",
     },
     {
       plan: "We want to hire 4 engineers. We have 12 months of runway.",
       commitment: { headcount: 4, unitAmountUsd: null, cadence: "ONE_OFF", annualUsd: null, basis: null },
       verdict: "RISKY",
       category: "HIRING",
-      headline: "Hire is RISKY in Cloudy conditions.",
+      headline: "Hire: go ahead with limits in Cloudy conditions.",
     },
     {
       plan: "hire 3 senior engineers, $540k budgeted",
       commitment: { headcount: 3, unitAmountUsd: 540_000, cadence: "ONE_OFF", annualUsd: 540_000, basis: "$540k, read as a first-year cost" },
       verdict: "RISKY",
       category: "HIRING",
-      headline: "Hire is RISKY in Cloudy conditions.",
+      headline: "Hire: go ahead with limits in Cloudy conditions.",
     },
     {
       plan: "Lease a 5,000 sq ft office at $25k/mo for 3 years",
       commitment: { headcount: null, unitAmountUsd: 25_000, cadence: "MONTHLY", annualUsd: 300_000, basis: "$25k a month → $300k in the first year" },
       verdict: "RISKY",
       category: "INFRASTRUCTURE",
-      headline: "Infra spend is RISKY in Cloudy conditions.",
+      headline: "Infra spend: go ahead with limits in Cloudy conditions.",
     },
     {
       plan: "Hire a contractor for 3 months at $15k/mo",
       commitment: { headcount: null, unitAmountUsd: 15_000, cadence: "MONTHLY", annualUsd: 45_000, basis: "$15k a month for 3 months → $45k in the first year" },
       verdict: "RISKY",
       category: "HIRING",
-      headline: "Hire is RISKY in Cloudy conditions.",
+      headline: "Hire: go ahead with limits in Cloudy conditions.",
     },
     {
       plan: "Cut prices 20% with discounts for annual prepay",
       commitment: { headcount: null, unitAmountUsd: null, cadence: "ANNUAL", annualUsd: null, basis: null },
       verdict: "RISKY",
       category: "PRICING",
-      headline: "Discount is RISKY in Cloudy conditions.",
+      headline: "Discount: go ahead with limits in Cloudy conditions.",
     },
   ];
 

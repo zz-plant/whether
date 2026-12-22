@@ -20,7 +20,7 @@ describe("decisionRedTeam", () => {
     assert.ok(result.verdict === "RISKY" || result.verdict === "DANGEROUS");
     assert.ok(result.fragileAssumptions.length >= 2, "identifies high tightness and inverted curve");
     assert.ok(result.boundedGuardrail.length > 0);
-    assert.ok(result.reversalTrigger.includes("Revisit once"));
+    assert.ok(result.reversalTrigger.startsWith("Restart the held roles when funding pressure"));
     assert.ok(result.reversibleAlternative.includes("contract-to-hire"));
   });
 

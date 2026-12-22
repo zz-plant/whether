@@ -4,6 +4,7 @@
  */
 import type { DecisionAction, DecisionVerdict } from "./decisionShield";
 import type { RegimeKey } from "./regimeEngine";
+import type { DecisionArea } from "./report/boundedDecisionRules";
 
 export const DECISION_VERDICT_MATRIX: Record<
   DecisionAction,
@@ -69,6 +70,31 @@ export const DECISION_VERDICT_MATRIX: Record<
     VOLATILE: "RISKY",
     EXPANSION: "RISKY",
   },
+};
+
+/**
+ * What a verdict reads as on screen and in a paste (2026-12-22). The codes stay SAFE, RISKY
+ * and DANGEROUS for the API, the CLI and stored decisions; a founder checking one hire read
+ * "Dangerous · Category: HIRING", an alarm where the page above it said "On hold".
+ */
+export const DECISION_VERDICT_LABELS: Record<DecisionVerdict, string> = {
+  SAFE: "Fits this week",
+  RISKY: "Go ahead with limits",
+  DANGEROUS: "Hold this week",
+};
+
+/** The area of the weekly guidance a move falls under, whose published lines it waits on. Null where no area covers it. */
+export const DECISION_ACTION_AREA: Record<DecisionAction, DecisionArea | null> = {
+  HIRE: "hiring",
+  REWRITE: "product-tempo",
+  LAUNCH: "expansion-bets",
+  DISCOUNT: null,
+  EXPAND: "expansion-bets",
+  ACQUIRE: "expansion-bets",
+  DIVEST: null,
+  INFRA_SPEND: "burn-discipline",
+  REGIONAL_EXPANSION: "expansion-bets",
+  RESTRUCTURE: null,
 };
 
 export const DECISION_GUARDRAILS: Record<DecisionAction, string> = {

@@ -128,31 +128,21 @@ describe("decision picker", () => {
 describe("the optional exploration folds", () => {
   const details = (html: string) => /<details class="weather-auto-chevron" data-decision-explore(="true")?([^>]*)>/.exec(html)?.[2] ?? "";
 
-  it("closes the groups on a live week, whose brief above already carries every action", () => {
-    const html = renderToStaticMarkup(<DecisionPicker options={OPTIONS} groups={GROUPS} regime="SCARCITY" rulesAbove />);
+  /* The rows of the brief open an area where they are since 2026-12-22 (AreaStrip), so this
+     list is what they do not say and opens nothing itself. */
+  it("closes the groups on a live week, whose brief above already opens every area", () => {
+    const html = renderToStaticMarkup(<DecisionPicker options={OPTIONS} groups={GROUPS} regime="SCARCITY" rulesAbove initialSelected="hiring" />);
     assert.doesNotMatch(details(html), /\bopen\b/);
-    assert.match(html, /Each area’s rule, decision test and links/);
+    assert.match(html, /How close each area is to changing, and how long past holds lasted/);
+    assert.doesNotMatch(html, /id="area-|<button/, "no second set of switches, and the anchors are the rows'");
+    assert.match(html, /data-group-areas="true">Hiring, Fundraising, Spending and New bets\.</);
   });
 
-  it("opens on the area a `?decision=` link names", () => {
-    const html = renderToStaticMarkup(<DecisionPicker options={OPTIONS} groups={GROUPS} regime="SCARCITY" rulesAbove initialSelected="hiring" />);
-    assert.match(details(html), /\bopen\b/);
-    assert.match(html, /id="area-hiring-detail"/);
-  });
-
-  it("gives each group's names as one row of switches, the open area's detail under the row (2026-12-08)", () => {
-    const html = renderToStaticMarkup(<DecisionPicker options={OPTIONS} groups={GROUPS} regime="SCARCITY" rulesAbove initialSelected="hiring" />);
-    assert.match(html, /<ul class="flex flex-wrap gap-2">/, "the names wrap as one row");
-    const list = html.indexOf('id="area-hiring"');
-    const detail = html.indexOf('id="area-hiring-detail"');
-    assert.ok(list >= 0 && detail > list, "the detail follows the row of names");
-    assert.ok(html.indexOf("</ul>", list) < detail, "outside the list, so it spans the group");
-  });
-
-  it("opens an area from a brief row's #area- link, as well as from its name", () => {
-    const source = readFileSync("app/components/home/DecisionPicker.tsx", "utf8");
-    assert.match(source, /a\[href\^='#area-'\]/, "a press on a brief row selects its area");
-    assert.match(source, /addEventListener\("hashchange"/, "and so does arriving on the hash");
+  it("opens an area from an #area- link wherever the areas are listed", () => {
+    const views = readFileSync("app/components/home/homeView.tsx", "utf8");
+    assert.match(views, /a\[href\^='#area-'\]/, "a press on a link to an area opens it");
+    assert.match(views, /addEventListener\("hashchange"/, "and so does arriving on the hash");
+    assert.match(readFileSync("app/components/home/DecisionPicker.tsx", "utf8"), /listening: !rulesAbove/, "one listener on a page with both lists");
   });
 
   it("stays open on a saved copy or an archived month, where the groups are the five answers", () => {
@@ -260,13 +250,23 @@ describe("a link can carry the decision (`/?decision=`)", () => {
     assert.match(page, /initialSelected=\{chosenArea\}/, "the picker opens on the area the rest of the page follows");
     const picker = readFileSync(new URL("../app/components/home/DecisionPicker.tsx", import.meta.url), "utf8");
     const views = readFileSync(new URL("../app/components/home/homeView.tsx", import.meta.url), "utf8");
-    assert.match(picker, /showHomeView\(HOME_DECISION_PARAM, area\)/, "a choice goes to the URL through the page's views");
+    assert.match(views, /showHomeView\(HOME_DECISION_PARAM, area\)/, "a choice goes to the URL through the page's views");
     assert.match(views, /url\.searchParams\.set\(key, value\)/);
     assert.match(views, /url\.searchParams\.delete\(key\)/, "closing the area takes it out of the URL");
     assert.match(views, /window\.history\.replaceState\(/, "a choice replaces the entry rather than adding one for Back to retrace");
-    assert.match(picker, /document\.cookie = buildHomeDecisionCookie\(area\)/, "and is kept for the next visit");
-    assert.match(picker, /if \(area\) announceDecision\(area\)/, "and the conditions chart hears it");
+    assert.match(views, /document\.cookie = buildHomeDecisionCookie\(area\)/, "and is kept for the next visit");
+    assert.match(views, /if \(area\) announceDecision\(area\)/, "and the conditions chart hears it");
     assert.match(picker, /calibrationParts/, "includes stage and runway calibration context in the Slack takeaway artifact");
+  });
+
+  /* Read in the hook's body, the React compiler memoized the address bar by the key alone:
+     the second area picked changed the URL and left the page on the first (2026-12-22). */
+  it("reads the address bar inside the store's snapshot, where a memoized render cannot freeze it", () => {
+    const views = readFileSync(new URL("../app/components/home/homeView.tsx", import.meta.url), "utf8");
+    const hook = views.slice(views.indexOf("export const useHomeView"), views.indexOf("export const showHomeView"));
+    const snapshot = hook.slice(hook.indexOf("useSyncExternalStore("), hook.indexOf("() => undefined"));
+    assert.match(snapshot, /window\.location\.search/);
+    assert.equal(hook.split("window.location").length - 1, 1, "and nowhere else in the hook");
   });
 
   it("keeps the last choice in a cookie that holds only the area's slug", () => {

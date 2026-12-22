@@ -134,8 +134,8 @@ describe("DecisionShieldPlanModes markup", () => {
     const planText = "Hire 2 engineers at $15k a month each and sign a $120k annual AWS commit";
     const multi = renderStressMode({ planText, planReady: true, stressTestResult: stressTestDecisionPlan(sampleAssessment, { planText }) });
     assert.ok(multi.includes("Commitments in this plan"));
-    assert.ok(multi.includes("Hire 2 engineers at $15k a month each: Risky (2 × $15k a month each → $360k in the first year)"));
-    assert.ok(multi.includes("sign a $120k annual AWS commit: Risky ($120k a year)"));
+    assert.ok(multi.includes("Hire 2 engineers at $15k a month each: go ahead with limits (2 × $15k a month each → $360k in the first year)"));
+    assert.ok(multi.includes("sign a $120k annual AWS commit: go ahead with limits ($120k a year)"));
 
     const single = renderStressMode({
       planText: "Hire 2 engineers",

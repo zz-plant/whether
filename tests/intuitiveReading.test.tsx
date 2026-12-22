@@ -60,8 +60,8 @@ describe("the card ties the weather word to the areas", () => {
       { area: "capital-raising" },
     ]);
     assert.deepEqual(model?.cells.map(({ area, label, href }) => ({ area, label, href })), [
-      { area: "hiring", label: "On hold", href: "#area-hiring" },
-      { area: "product-tempo", label: "Clear", href: "#area-product-tempo" },
+      { area: "hiring", label: "On hold", href: "/?decision=hiring#area-hiring" },
+      { area: "product-tempo", label: "Clear", href: "/?decision=product-tempo#area-product-tempo" },
     ]);
     assert.equal(buildAreaStrip([]), null, "no area states a line");
   });
@@ -127,7 +127,7 @@ describe("the card ties the weather word to the areas", () => {
     assert.match(html, /data-area-rule[^>]*>Only replace people who leave/);
     assert.match(html, /data-area-line[^>]*>[\s\S]*?Restart when[\s\S]*?Funding pressure &lt; 66/);
     assert.match(html, /data-area-line[^>]*>[\s\S]*?Pause if[\s\S]*?Funding pressure &gt; 76/);
-    assert.match(html, /View lines/);
+    assert.doesNotMatch(html, /aria-expanded/, "a row with nothing to open says so");
   });
 
   it("pastes an area's whole rule, with the distance on the line it measures", () => {

@@ -1,9 +1,15 @@
-import Link from "next/link";
+"use client";
+
+import { ChevronDown } from "lucide-react";
 import type { CSSProperties } from "react";
-import { decisionAreaLabel } from "../../../lib/report/boundedDecisionRules";
-import type { AreaStripModel } from "../../../lib/report/home/homeSectionModel";
+import { decisionAreaLabel, type DecisionArea } from "../../../lib/report/boundedDecisionRules";
+import type { AreaDecision } from "../../../lib/report/home/areaDecision";
+import { HOME_DECISION_PARAM, parseHomeDecision, type AreaStripModel } from "../../../lib/report/home/homeSectionModel";
 import type { WeekMove } from "../../../lib/report/home/weekMove";
+import type { RegimeKey } from "../../../lib/regimeEngine";
 import { LineStateIcon } from "../ui/conceptIcons";
+import { AreaDecisionPanel } from "./AreaDecisionPanel";
+import { isPlainClick, recordDecision, useAreaLinks, useHomeView } from "./homeView";
 
 /**
  * The five areas under the call, as five ruled rows (docs/design/rebuild-covenant.md,
@@ -13,9 +19,11 @@ import { LineStateIcon } from "../ui/conceptIcons";
  *
  * The action and the line used to live only in "Your decisions this week", a scroll
  * below the call, so a screenshot of the brief carried five states and no instruction.
- * They are in the row now, and the area's name still opens the full rule, the cash test
- * and the links below (`#area-<area>`). A row is one link, so the whole row is the
- * target and "View lines" is the row's affordance rather than a second anchor.
+ * They are in the row now, and since 2026-12-22 the row opens where it is, on what not to
+ * say yes to, what each line takes in market terms and a note for the meeting
+ * (`AreaDecisionPanel`). It was a jump two screens down, away from the lines it promised.
+ * A row is one link, so the whole row is the target: with script it opens in place, and
+ * without it the link loads the brief with that area open (`/?decision=hiring`).
  *
  * Rows and no boxes: a card inside the block is a list (§XXV). Numbered in the one order
  * the areas are always given, so "area 3" can be cited.
@@ -34,21 +42,46 @@ const STATE_STAMP: Record<AreaStripModel["cells"][number]["state"], string> = {
 
 export function AreaStrip({
   model,
+  decisions = [],
+  regime,
+  initialSelected,
+  calibration = "",
   earlier,
 }: {
   model: AreaStripModel;
+  /** What opens in each row (`buildAreaDecision`); an area without one is a row that stays shut. */
+  decisions?: readonly AreaDecision[];
+  /** This week's conditions, which pick the runway note an open row quotes. */
+  regime?: RegimeKey;
+  /** The area the URL names, or the one the reader last opened: open on first paint. */
+  initialSelected?: DecisionArea;
+  /** " (Series A · 12–24 months runway)", after the area's name in the pasted note. */
+  calibration?: string;
   /** Each moved area's standing at the earlier reading: the cell ticks from it to this week's (week-move.css). */
   earlier?: WeekMove["areas"];
 }) {
+  const selected = parseHomeDecision(useHomeView(HOME_DECISION_PARAM, initialSelected ?? null) ?? undefined);
+  useAreaLinks({ areas: model.cells.map((cell) => cell.area) });
   const movedAreas = model.cells.filter((cell) => earlier?.[cell.area]).map((cell) => cell.area);
   return (
     <div data-area-strip className="weather-hero-sheet">
       <ol className="divide-y divide-[color:var(--border-faint)]">
-        {model.cells.map((cell, index) => (
-          <li key={cell.area} className="max-w-none">
-            <Link
+        {model.cells.map((cell, index) => {
+          const decision = decisions.find((entry) => entry.area === cell.area);
+          const open = Boolean(decision) && selected === cell.area;
+          const panelId = `area-${cell.area}-detail`;
+          return (
+          <li key={cell.area} id={`area-${cell.area}`} className="max-w-none">
+            <a
               href={cell.href}
               data-line-state={cell.state}
+              aria-expanded={decision ? open : undefined}
+              aria-controls={open ? panelId : undefined}
+              onClick={(event) => {
+                if (!decision || !isPlainClick(event)) return;
+                event.preventDefault();
+                recordDecision(open ? null : cell.area);
+              }}
               className="group grid min-h-11 grid-cols-[1.5rem_minmax(0,1fr)_auto] items-baseline gap-x-3 gap-y-1.5 px-4 py-3.5 text-fluid-sm leading-snug no-underline transition-colors duration-150 hover:bg-[var(--bg-nested)]/55 active:bg-[var(--bg-nested)]/80 motion-reduce:transition-none sm:px-5 @[44rem]:grid-cols-[1.5rem_7.25rem_8.5rem_minmax(0,1fr)_auto] @[44rem]:gap-x-4"
             >
               <span aria-hidden="true" className="mono col-start-1 row-start-1 text-xs tabular-nums text-[var(--app-text-muted)]">
@@ -61,7 +94,7 @@ export function AreaStrip({
                 <AreaStanding cell={cell} was={earlier?.[cell.area]} order={movedAreas.indexOf(cell.area)} />
               </span>
               <span
-                className="col-span-2 col-start-2 row-start-2 space-y-1 @[44rem]:col-span-1 @[44rem]:col-start-4 @[44rem]:row-start-1"
+                className={`${decision ? "" : "col-span-2 "}col-start-2 row-start-2 space-y-1 @[44rem]:col-span-1 @[44rem]:col-start-4 @[44rem]:row-start-1`}
                 data-area-copy
               >
                 {cell.action ? (
@@ -80,18 +113,21 @@ export function AreaStrip({
                   </span>
                 ) : null}
               </span>
-              <span className="col-span-2 col-start-2 row-start-3 hidden justify-self-start text-fluid-sm font-semibold text-[var(--app-text-secondary)] transition-colors duration-150 group-hover:text-[var(--app-text)] motion-reduce:transition-none @[44rem]:col-span-1 @[44rem]:col-start-5 @[44rem]:row-start-1 @[44rem]:inline @[44rem]:justify-self-end">
-                View lines{" "}
-                <span
-                  aria-hidden="true"
-                  className="inline-block transition-transform duration-150 ease-[var(--ease-out)] group-hover:translate-x-0.5 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0"
-                >
-                  →
+              {decision ? (
+                <span className="col-start-3 row-start-2 inline-flex items-center gap-1 justify-self-end text-fluid-sm font-semibold text-[var(--app-text-secondary)] transition-colors duration-150 group-hover:text-[var(--app-text)] motion-reduce:transition-none @[44rem]:col-start-5 @[44rem]:row-start-1">
+                  <span className="sr-only @[44rem]:not-sr-only">{open ? "Close" : "What to do"}</span>
+                  <ChevronDown aria-hidden="true" className={`size-4 transition-transform duration-150 motion-reduce:transition-none ${open ? "rotate-180" : ""}`} />
                 </span>
-              </span>
-            </Link>
+              ) : null}
+            </a>
+            {open && decision ? (
+              <div id={panelId} aria-live="polite">
+                <AreaDecisionPanel decision={decision} regime={regime} calibration={calibration} />
+              </div>
+            ) : null}
           </li>
-        ))}
+          );
+        })}
       </ol>
     </div>
   );
