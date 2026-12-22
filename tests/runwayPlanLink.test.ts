@@ -3,9 +3,11 @@ import { describe, it } from "bun:test";
 import { readFile } from "node:fs/promises";
 import {
   buildSharedRunwayPlanQuery,
-  plannerEditStands,
+  planFragment,
+  readPlanFragment,
   readSharedRunwayPlan,
   resolveSharedRunwayProfile,
+  splitPlanFromQuery,
 } from "../app/operate/components/runwayPlanLink";
 import { EMPTY_OPERATOR_PROFILE, OPERATOR_PROFILE_LIMITS, resolveProfileRunway } from "../lib/operatorProfile";
 
@@ -190,28 +192,36 @@ describe("shared runway plan link", () => {
   });
 
   /*
-   * `router.replace` lands a server round trip after an edit. Read back as "the
-   * link wins", the link before it was the base the next edit was built on, so a
-   * second field typed inside that trip wrote the first back to its old value.
+   * Until 2026-12-22 every edit went into the query, so each figure typed was a request to the
+   * server while /privacy said the profile is never sent. A fragment is the part a browser keeps.
    */
-  it("keeps an edit over the address bar until the bar shows the edit's own address", () => {
-    const queries = ["runway=11", "runway=11&engWeek=4500", "runway=11&engWeek=4500&project=4_____"];
-    assert.equal(plannerEditStands(queries, "runway=11"), true, "nothing has landed yet");
-    assert.equal(plannerEditStands(queries, "runway=11&engWeek=4500"), true, "an earlier write landed; the last has not");
-    assert.equal(plannerEditStands(queries, "runway=11&engWeek=4500&project=4_____"), false, "caught up: the link says the same");
-    assert.equal(plannerEditStands(queries, "runway=20"), false, "someone else's link, which wins");
+  it("puts the plan in the fragment, which is never sent, and reads it back", () => {
+    const query = buildSharedRunwayPlanQuery({ ...profile, monthlyRevenueUsd: 40_000 }, "seed");
+    const link = new URL(`https://whether.work/operate/financial${planFragment(query)}`);
+    assert.equal(link.search, "");
+    assert.equal(`${link.origin}${link.pathname}`, "https://whether.work/operate/financial");
+    assert.deepEqual(readSharedRunwayPlan(readPlanFragment(link.hash)), readSharedRunwayPlan(new URLSearchParams(query)));
+    assert.equal(planFragment(""), "", "a plan with nothing in it adds nothing to the address");
   });
 
-  it("resolves precedence in render rather than racing effects", async () => {
+  it("reads no plan in an anchor", () => {
+    for (const hash of ["", "#", "#saas-multiples", "#ops-runway-lines", "#cash=5"]) assert.equal(readPlanFragment(hash), null, hash);
+  });
+
+  it("takes an older link's plan out of the query and leaves the rest, the server's runway band included", () => {
+    const { plan, rest } = splitPlanFromQuery("cash=2100000&burn=180000&month=3&project=6_2_160_80__A&project=_____&stage=seed&sector=consumer");
+    assert.equal(rest, "month=3");
+    const read = readSharedRunwayPlan(new URLSearchParams(plan));
+    assert.equal(read.profile.cashUsd, 2_100_000);
+    assert.equal(read.profile.paybackProjects?.length, 2);
+    assert.equal(read.stage, "seed");
+    assert.deepEqual(splitPlanFromQuery("runway=tight&month=3"), { plan: "", rest: "runway=tight&month=3" });
+    assert.deepEqual(splitPlanFromQuery("runway=14"), { plan: "runway=14", rest: "" });
+  });
+
+  it("asks the server for nothing when a figure is typed", async () => {
     const panel = await readFile("app/operate/components/runwayPlannerPanel.tsx", "utf8");
-    assert.match(panel, /const linkedProfile = useMemo\(\(\) => resolveSharedRunwayProfile\(storedProfile, shared\.profile\)/);
-    /* An edit made here stands until the address bar catches up with it: the
-       link it replaced is not a base for the next edit (2026-10-13). */
-    assert.match(panel, /const profile = ownEdit\?\.profile \?\? linkedProfile;/);
-    assert.match(panel, /const stage = ownEdit \? ownEdit\.stage : shared\.stage \?\? storedStage;/);
-    /* replace, not push: a history entry per keystroke in a number field turns
-       the back button into a rubout key. */
-    assert.match(panel, /router\.replace\(/);
-    assert.doesNotMatch(panel, /router\.push\(/);
+    assert.doesNotMatch(panel, /useRouter|router\.|fetch\(/, "a navigation would send the figures");
+    assert.match(panel, /if \(linkedPlan\) showPlanInFragment\(/, "typing touches the address only where a plan link is already open");
   });
 });

@@ -14,8 +14,15 @@
  * Precedence is stated once, in render, rather than resolved by whichever
  * effect runs last — the rule `thresholdsPanel` paid for: **the link wins where
  * it speaks, and the stored profile fills the rest.** A link therefore shows
- * the sender's plan without overwriting the recipient's saved figures, and
- * editing any field writes both, so the link always reflects what is on screen.
+ * the sender's plan without overwriting the recipient's saved figures.
+ *
+ * The plan travels after the `#`, which a browser never sends (2026-12-22). Until
+ * then every edit was written into the query with `router.replace`, so each figure
+ * typed reached the server, and its request logs, while `/privacy` said the
+ * operator profile is never sent. Now typing leaves the address alone, a link
+ * exists only when someone copies one, and an edit to an opened link rewrites
+ * its fragment in place. Links copied before that date still open: their figures
+ * are moved behind the `#` on arrival, so no later request repeats them.
  */
 import {
   isPlannerSector,
@@ -30,6 +37,7 @@ import {
 } from "../../../lib/operatorProfile";
 
 import { DEFAULT_OPERATOR_STAGE, isOperatorStage, type OperatorStage } from "../../../lib/report/operatorStage";
+import { isRunwayBand } from "../../../lib/report/operatorRunway";
 
 /** Short names, because this ends up in something a person pastes into Slack. */
 const NUMBER_PARAMS: Record<OperatorProfileNumberKey, string> = {
@@ -76,6 +84,9 @@ const STAGE_PARAM = "stage";
  * link wins over the stored list where it speaks.
  */
 const PROJECT_PARAM = "project";
+
+/** Marks a fragment as a plan, so an anchor (`#saas-multiples`) is never read as one. */
+const PLAN_FRAGMENT_KEY = "plan";
 const PROJECT_SEPARATOR = "_";
 
 /*
@@ -209,15 +220,30 @@ export const resolveSharedRunwayProfile = (
   return withoutFiling;
 };
 
+/** The plan a fragment holds, or null for an anchor or no fragment. Takes it with or without its `#`. */
+export const readPlanFragment = (hash: string): URLSearchParams | null => {
+  const params = new URLSearchParams(hash.replace(/^#/, ""));
+  if (!params.has(PLAN_FRAGMENT_KEY)) return null;
+  params.delete(PLAN_FRAGMENT_KEY);
+  return params;
+};
+
+/** The fragment that carries a plan, `#` included, or nothing for a plan with nothing in it. */
+export const planFragment = (planQuery: string): string => (planQuery ? `#${PLAN_FRAGMENT_KEY}&${planQuery}` : "");
+
+const PLAN_PARAMS: ReadonlySet<string> = new Set([...Object.values(NUMBER_PARAMS), SECTOR_PARAM, STAGE_PARAM, PROJECT_PARAM]);
+
 /**
- * Whether an edit made in the planner still stands over the address bar.
- *
- * `queries` is every address the planner has written since the edit began,
- * starting with the one on screen when it did. The edit stands while the bar
- * shows one it wrote before the last: the round trip has not landed, and that
- * older link is not the plan. It is done once the bar shows the last, which says
- * the same thing; and an address it never wrote is someone else's link, which
- * wins as any link does.
+ * An address's query as the plan in it and everything else. `?runway=` is two
+ * things: a plan's months, or the band (`?runway=tight`) that the embed and the
+ * exports link with and the server reads, which is no one's figure and stays.
  */
-export const plannerEditStands = (queries: readonly string[], currentQuery: string): boolean =>
-  queries.includes(currentQuery) && queries.at(-1) !== currentQuery;
+export const splitPlanFromQuery = (query: string): { plan: string; rest: string } => {
+  const plan = new URLSearchParams();
+  const rest = new URLSearchParams();
+  for (const [key, value] of new URLSearchParams(query)) {
+    const isBand = key === NUMBER_PARAMS.runwayMonths && isRunwayBand(value);
+    (PLAN_PARAMS.has(key) && !isBand ? plan : rest).append(key, value);
+  }
+  return { plan: plan.toString(), rest: rest.toString() };
+};
