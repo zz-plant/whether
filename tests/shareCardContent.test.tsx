@@ -6,6 +6,9 @@ import { renderOgElement } from "../app/api/og/renderOgElement";
 import { layoutReportCard } from "../app/api/og/reportImageTemplate";
 import { generateMetadata as periodMetadata } from "../app/history/[period]/page";
 import { buildSignalDecisionScenarioMetadata } from "../app/signals/[cluster]/[decision-scenario]/page";
+import { buildDecisionAnswerMetadata } from "../app/answers/[slug]/page";
+import { OG_BG_LIGHT, OG_SKY } from "../lib/image/ogTheme";
+import { REGIME_ORDER, getRegimePublicLabel } from "../lib/regimePresentation";
 import { serveUnreachableUpstreams } from "./fixtures/unreachableUpstreams";
 
 serveUnreachableUpstreams();
@@ -176,5 +179,41 @@ describe("signal scenario cards", () => {
       }),
     );
     assert.equal(stale.get("panelTitle"), null, "a card platforms cache never advertises a stale call");
+  });
+});
+
+/* A card is the light page it opens (2026-12-22). They were the night slate, so every
+   shared link was a dark card in front of a light page. */
+describe("a card's ground", () => {
+  const groundOf = async (query: string): Promise<string> => {
+    const element = await renderOgElement(new URLSearchParams(query));
+    assert.ok(isValidElement<{ style?: { background?: string } }>(element));
+    return element.props.style?.background ?? "";
+  };
+
+  it("is the page's paper where the card carries no reading of this week", async () => {
+    for (const template of ["plain", "operations", "signals", "method", "solutions", "guides", "reading", "record", "brief-chart", "answers"]) {
+      assert.equal(await groundOf(`template=${template}&title=T`), OG_BG_LIGHT, template);
+    }
+    assert.equal(await groundOf("template=record&title=T&regime=VOLATILE"), OG_BG_LIGHT, "a closed period is a band, not a sky");
+  });
+
+  it("is the day sky of the condition an answer names, with the word beside it", async () => {
+    for (const regime of REGIME_ORDER) {
+      const query = `template=answers&title=T&call=C&regime=${regime}`;
+      assert.match(await groundOf(query), new RegExp(`${OG_SKY.light[regime].top}, ${OG_SKY.light[regime].base}`));
+      assert.ok((await card(query)).text.join(" ").includes(getRegimePublicLabel(regime).toUpperCase()), `${regime} is named in words`);
+    }
+  });
+
+  it("names no condition on an answer's card when the reading is degraded", () => {
+    const payload = {
+      currentCall: "Freeze new commitments.", immediateAction: "Limit hiring to backfills.", triggerThreshold: "", reversalCondition: "",
+      evidence: [], freshness: "", noindex: false, trustSummary: "", citationMeta: "",
+    };
+    const regimeOf = (degraded: boolean) =>
+      new URL(firstImageUrl(buildDecisionAnswerMetadata({ title: "T", slug: "s", payload: { ...payload, degraded }, regime: "SCARCITY" })) ?? "https://invalid/").searchParams.get("regime");
+    assert.equal(regimeOf(false), "SCARCITY");
+    assert.equal(regimeOf(true), null);
   });
 });

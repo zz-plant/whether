@@ -1,7 +1,7 @@
 import type { CSSProperties, ReactElement } from "react";
 import type { RegimeKey } from "../../../lib/regimeEngine";
 import { REGIME_HEX_COLORS } from "../../../lib/regimePhaseSpace";
-import { GlyphMotif, OG_ACCENT, OG_BG, OG_FONT_BODY, OG_FONT_DISPLAY, OG_PANEL, OG_TEXT, OG_TEXT_MUTED, OG_TEXT_SECONDARY, OG_BORDER } from "./ogTheme";
+import { CARD_PAPER, GlyphMotif, OG_FONT_BODY, OG_FONT_DISPLAY } from "./ogTheme";
 
 /**
  * Lens social images for the non-report routes.
@@ -9,6 +9,10 @@ import { GlyphMotif, OG_ACCENT, OG_BG, OG_FONT_BODY, OG_FONT_DISPLAY, OG_PANEL, 
  * Previously emitted as a raw SVG string. Most social unfurlers and Google
  * Discover reject `image/svg+xml` outright, so these render through
  * `ImageResponse` as PNG like every other template here.
+ *
+ * They are the light page: paper, a rule in the ink, and a white sheet for the panel
+ * (2026-12-22). None sits on a sky, because none carries this week's reading; a record
+ * card names its closed period's condition with the band under its eyebrow instead.
  */
 export type StaticOgTemplate = "operations" | "signals" | "method" | "solutions" | "guides" | "reading" | "record" | "plain";
 
@@ -80,8 +84,8 @@ const frameStyle: CSSProperties = {
   width: "100%",
   height: "100%",
   padding: "60px 64px",
-  background: OG_BG,
-  color: OG_TEXT,
+  background: CARD_PAPER.ground,
+  color: CARD_PAPER.text,
   fontFamily: `${OG_FONT_BODY}, ui-sans-serif, system-ui, sans-serif`,
 };
 
@@ -91,7 +95,7 @@ export const renderStaticOgImage = ({
   title,
   subtitle,
   kicker,
-  accent: accentOverride,
+  accent,
   panel: panelOverride,
   mix,
 }: {
@@ -115,30 +119,30 @@ export const renderStaticOgImage = ({
   /* The ink, unless the card names a condition. Each template had a hue of its
      own (cyan, sky, violet, green, amber, orange) until 2026-10-09: six colours
      that named a kind of page, which is not something colour carries here. */
-  const accent = accentOverride ?? OG_ACCENT;
   /* Titles run from "Privacy" to a 65-character trust heading; at one size the
      long ones wrapped to four lines and ran into the footer. */
-  const titleSize = title.length > 48 ? 44 : title.length > 30 ? 52 : 58;
   const panel = panelOverride ?? templatePanelCopy[template];
+  /* A card with no panel has the whole width, so its title and subtitle take it. */
+  const titleSize = (title.length > 48 ? 44 : title.length > 30 ? 52 : 58) + (panel ? 0 : 16);
   const panelTitleSize = !panel ? 34 : panel.title.length > 80 ? 23 : panel.title.length > 44 ? 26 : panel.title.length > 26 ? 30 : 34;
 
   return (
     <div style={frameStyle}>
       <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-        <GlyphMotif tone={accent} size={34} />
-        <div style={{ display: "flex", fontSize: 24, fontWeight: 600, letterSpacing: "0.16em", color: OG_TEXT_MUTED }}>
+        <GlyphMotif tone={CARD_PAPER.text} size={34} />
+        <div style={{ display: "flex", fontSize: 24, fontWeight: 600, letterSpacing: "0.16em", color: CARD_PAPER.muted }}>
           {eyebrow.toUpperCase()}
         </div>
       </div>
 
-      <div style={{ display: "flex", height: 3, background: accent, opacity: 0.5, marginTop: 20 }} />
+      <div style={{ display: "flex", height: accent ? 14 : 3, background: accent ?? CARD_PAPER.text, marginTop: 20 }} />
 
       <div style={{ display: "flex", flex: 1, gap: 40, marginTop: 36 }}>
         <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>
-          <div style={{ display: "flex", fontSize: titleSize, fontWeight: 700, lineHeight: 1.08, fontFamily: `${OG_FONT_DISPLAY}, ui-sans-serif, system-ui, sans-serif`, color: OG_TEXT }}>
+          <div style={{ display: "flex", fontSize: titleSize, fontWeight: 700, lineHeight: 1.08, fontFamily: `${OG_FONT_DISPLAY}, ui-sans-serif, system-ui, sans-serif`, color: CARD_PAPER.text }}>
             {title}
           </div>
-          <div style={{ display: "flex", fontSize: 28, lineHeight: 1.35, color: OG_TEXT_SECONDARY, marginTop: 22 }}>
+          <div style={{ display: "flex", fontSize: panel ? 28 : 34, lineHeight: 1.35, color: CARD_PAPER.secondary, marginTop: 22 }}>
             {subtitle}
           </div>
         </div>
@@ -150,26 +154,26 @@ export const renderStaticOgImage = ({
             flexDirection: "column",
             width: 380,
             padding: "28px 30px",
-            borderRadius: 8,
-            border: `1px solid ${OG_BORDER}`,
-            background: OG_PANEL,
+            borderRadius: 4,
+            border: `1px solid ${CARD_PAPER.border}`,
+            background: CARD_PAPER.panel,
           }}
         >
-          <div style={{ display: "flex", fontSize: 20, fontWeight: 600, letterSpacing: "0.12em", color: OG_TEXT_MUTED }}>
+          <div style={{ display: "flex", fontSize: 20, fontWeight: 600, letterSpacing: "0.12em", color: CARD_PAPER.muted }}>
             {panel.label}
           </div>
-          <div style={{ display: "flex", fontSize: panelTitleSize, fontWeight: 700, lineHeight: 1.2, color: OG_TEXT, marginTop: 14 }}>
+          <div style={{ display: "flex", fontSize: panelTitleSize, fontWeight: 700, lineHeight: 1.2, color: CARD_PAPER.text, marginTop: 14 }}>
             {panel.title}
           </div>
           {mix && mix.length > 0 ? <MixBar mix={mix} /> : null}
-          <div style={{ display: "flex", fontSize: 22, lineHeight: 1.4, color: OG_TEXT_MUTED, marginTop: 14 }}>
+          <div style={{ display: "flex", fontSize: 22, lineHeight: 1.4, color: CARD_PAPER.muted, marginTop: 14 }}>
             {panel.body}
           </div>
         </div>
         ) : null}
       </div>
 
-      <div style={{ display: "flex", fontSize: 22, color: OG_TEXT_MUTED, marginTop: 28 }}>{kicker}</div>
+      <div style={{ display: "flex", fontSize: 22, color: CARD_PAPER.muted, marginTop: 28 }}>{kicker}</div>
     </div>
   );
 };

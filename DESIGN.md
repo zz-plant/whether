@@ -298,6 +298,14 @@ intro (`.weather-report-banner`), the guidance block where it has no margin (ans
 published briefs), and the lead of a company or role page (`.weather-page-sky`). It holds the
 title, the condition word and the facts, and never a sheet of paper. A filled button on it inverts
 to the sky's ink. History carries no regime of its own, so its intro stays paper under the band.
+
+**The link-preview cards** (`/api/og`) are the light page too (2026-12-22; they were the night slate).
+The weekly card and an answer's card sit on the day sky of the reading they state, and a published
+brief's card opens on its week's sky with the chart on paper below it, since a Freezing bar is the
+colour of a Freezing sky. Every other card is paper with a rule in the ink; a History period names its
+condition with a band of the fill. Stormy's sky is the one dark card. The bee's picture is framed in
+the sky's ink, because its own ground is the same day sky. `CARD_PAPER` and `cardSky`
+(`app/api/og/ogTheme.tsx`) hold the colours.
 Until then the site's colour stopped at the homepage: a company page printed "Freezing" in bold
 body ink on grey paper.
 
