@@ -6,16 +6,14 @@ import { buildActionStripItems, resolveLineState, selectPauseCondition } from ".
 import {
   buildAreaStateHistory,
   buildRuleChartModel,
-  areaChangesAt,
   buildRuleRegions,
   compareOwnRule,
-  describeAreaChanges,
   describeConditionsChange,
   describeRegionsAt,
   ruleFromNumbers,
   ruleFromStripItem,
-  type AreaRule,
 } from "../lib/report/ruleRegions";
+import { areaChangesAt, describeAreaChanges, type AreaRule } from "../lib/report/ruleStates";
 import { planLinesFromRules } from "../lib/alert/planLines";
 import {
   buildCountedChartHref,
@@ -335,15 +333,15 @@ describe("rule chart params", () => {
   });
 
   it("links to the chart counted, keeping the rest of the brief's query and its area, in the new keys", () => {
-    assert.equal(buildCountedChartHref(undefined), "/?reading=counted#what-would-change");
+    assert.equal(buildCountedChartHref(undefined), "/?reading=counted#weather-map");
     assert.equal(
       buildCountedChartHref({ cadence: "monthly", rule: "hiring", counted: "0", empty: undefined }),
-      "/?cadence=monthly&decision=hiring&reading=counted#what-would-change",
+      "/?cadence=monthly&decision=hiring&reading=counted#weather-map",
     );
     assert.equal(
       buildRuleChartHref({ rule: "bogus", month: "9", year: "2026", decision: "hiring" }, { area: null, reading: null }),
-      "/?month=9&year=2026#what-would-change",
+      "/?month=9&year=2026#weather-map",
     );
-    assert.equal(buildRuleChartHref({}, { area: "capital-raising", reading: "cut-1" }), "/?decision=capital-raising&reading=cut-1#what-would-change");
+    assert.equal(buildRuleChartHref({}, { area: "capital-raising", reading: "cut-1" }), "/?decision=capital-raising&reading=cut-1#weather-map");
   });
 });

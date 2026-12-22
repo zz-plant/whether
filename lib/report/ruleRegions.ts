@@ -18,7 +18,6 @@ import {
   decisionAreaLabel,
   decisionAreaOrder,
   distanceToRuleCondition,
-  isRuleConditionMet,
   ruleMetricLabel,
   type BoundedDecisionRule,
   type DecisionArea,
@@ -33,23 +32,11 @@ import { DEFAULT_THRESHOLDS } from "../regimeEngineCore";
 import { formatMonthYearShortFromValue } from "../formatters";
 import { getRegimePublicLabel } from "../regimePresentation";
 import type { RegimeKey } from "../types";
+import { areaChangesAt, describeAreaChanges, listAreas, pauseMet, regionAt, type AreaRule, type RegionState, type RuleClause, type Scores } from "./ruleStates";
 import {
   describeRuleChartWhere,
   type RuleChartReadingKey,
 } from "./ruleChartParams";
-
-type Scores = { tightness: number; riskAppetite: number };
-
-/** One side of a rule, as the rule stores it (`BoundedDecisionRule.pause` is assignable). */
-type RuleClause = {
-  conditions: readonly RuleCondition[];
-  /** A pause fires on any line ("or"); a restart needs every line ("and"). */
-  join: "or" | "and";
-  /** A condition no score measures ("two weekly readings in a row come in weaker"). */
-  qualifier?: string;
-};
-
-export type AreaRule = { area: DecisionArea; pause: RuleClause; resume: RuleClause };
 
 type Range = readonly [number, number];
 
@@ -62,9 +49,6 @@ type ScoreEdge = { metric: RuleConditionMetric; value: number; span: Range };
 export type RuleRegion = { rects: ScoreRect[]; edges: ScoreEdge[] };
 
 export type AreaRuleRegions = { pause: RuleRegion; resume: RuleRegion };
-
-/** Where a reading sits against one area's rule. */
-type RegionState = "pause" | "restart" | "between";
 
 const DOMAIN: Range = [0, 100];
 
@@ -151,54 +135,6 @@ export const buildRuleRegions = (rule: AreaRule): AreaRuleRegions => ({
   resume: regionFor(rule.resume),
 });
 
-/* The pause by the predicate every area surface uses: any line met, as `anyPauseLineMet`
-   (lib/report/reportEvidence.ts) reads it, through the same `isRuleConditionMet`. It is not
-   imported from there, because the /operate form's client island reads this module and the
-   evidence builder would bring the engine with it. A clause stored as "and" needs every
-   line, as its sentence says. */
-const pauseMet = (rule: AreaRule, scores: Scores) =>
-  rule.pause.conditions.length > 0 &&
-  (rule.pause.join === "and"
-    ? rule.pause.conditions.every((condition) => isRuleConditionMet(condition, scores[condition.metric]))
-    : rule.pause.conditions.some((condition) => isRuleConditionMet(condition, scores[condition.metric])));
-
-const restartMet = (rule: AreaRule, scores: Scores) =>
-  rule.resume.conditions.length > 0 &&
-  (rule.resume.join === "or"
-    ? rule.resume.conditions.some((condition) => isRuleConditionMet(condition, scores[condition.metric]))
-    : rule.resume.conditions.every((condition) => isRuleConditionMet(condition, scores[condition.metric])));
-
-const regionAt = (rule: AreaRule, scores: Scores): RegionState =>
-  pauseMet(rule, scores) ? "pause" : restartMet(rule, scores) ? "restart" : "between";
-
-type AreaChanges = { pauses: DecisionArea[]; restarts: DecisionArea[] };
-
-/**
- * Which areas another reading would move, each by the one side that can change it
- * (2026-11-03): an area paused at this week's reading restarts once its restart
- * condition holds, and any other area pauses once a pause line is met. A paused area
- * that leaves its pause lines short of restarting stays on hold: between the two,
- * nothing changes. In the areas' own order.
- */
-export const areaChangesAt = (rules: readonly AreaRule[], published: Scores, other: Scores): AreaChanges => {
-  const ordered = decisionAreaOrder.flatMap((area) => rules.filter((rule) => rule.area === area));
-  return {
-    pauses: ordered.filter((rule) => !pauseMet(rule, published) && pauseMet(rule, other)).map((rule) => rule.area),
-    restarts: ordered.filter((rule) => pauseMet(rule, published) && restartMet(rule, other)).map((rule) => rule.area),
-  };
-};
-
-/**
- * The answer, first: "Hiring, Fundraising and New bets would restart", "Roadmap would
- * pause", "No area would pause or restart". Without the full stop, so a caller can end it.
- */
-export const describeAreaChanges = ({ pauses, restarts }: AreaChanges): string => {
-  const restart = restarts.length > 0 ? `${listAreas(restarts)} would restart` : null;
-  const pause = pauses.length > 0 ? `${listAreas(pauses)} would pause` : null;
-  if (restart && pause) return `${restart} and ${pause}`;
-  return restart ?? pause ?? "No area would pause or restart";
-};
-
 /**
  * "Conditions would turn Cloudy.", or null when another reading's scores land where
  * this week's conditions already are, or where this week's scores already land (a
@@ -241,9 +177,6 @@ export const ruleFromStripItem = (
   pause: { conditions: item.pauseConditions ?? [], join: "or", qualifier: item.pauseQualifier },
   resume: { conditions: item.resumeConditions ?? [], join: "and", qualifier: item.resumeQualifier },
 });
-
-const listFormat = new Intl.ListFormat("en-GB", { style: "long", type: "conjunction" });
-const listAreas = (areas: readonly DecisionArea[]) => listFormat.format(areas.map(decisionAreaLabel));
 
 /* The compact form the rules table prints ("Funding pressure > 76 or Risk appetite < 44"). */
 const clauseLabel = (clause: RuleClause) => clause.conditions.map((condition) => condition.label).join(` ${clause.join} `);
@@ -363,6 +296,8 @@ export type RuleChartArea = {
   rule: string;
   /** Where this week's reading sits against it. */
   where: RegionState;
+  /** The rule's own lines, which the map judges a dragged point with (`ruleStates.ts`). */
+  lines: AreaRule;
 };
 
 export type RuleChartModel = {
@@ -453,6 +388,11 @@ export const buildRuleChartModel = ({
       held: pauseMet(rule, scores),
       rule: describeRuleSides(rule),
       where: regionAt(rule, scores),
+      lines: {
+        area: rule.area,
+        pause: { conditions: rule.pause.conditions, join: rule.pause.join },
+        resume: { conditions: rule.resume.conditions, join: rule.resume.join },
+      },
     })),
     defaultArea: leadArea,
     readings,

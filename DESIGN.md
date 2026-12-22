@@ -670,6 +670,14 @@ A quadrant plane with a monthly trail, washed in the four fills at a fifth to a 
 strength. Funding pressure rises downward, so up and right are both the easier side: Sunny top
 right, Freezing bottom left. The same orientation on `/`, `/history`, `/trust` and `/research/advice-vs-market`.
 
+**The weather map** (`app/components/home/WeatherMap.tsx`, `app/styles/weather-map.css`, 2026-12-22)
+is this drawing at the size of the page on `/`, open, in a section of its own. Each corner is its
+condition's sky with that sky's inks, whole under the point and stepped back elsewhere. The year's
+month-ends run to this week as one line. An area's pause lines are the crossed red, solid, and its
+restart lines the ink, dashed, each named where it sits. The point is a 44px handle, and only the
+handle holds the page still under a finger. Two sliders are the same two numbers for a keyboard and
+a screen reader. A moved point reads "If the scores were here", and this week's place stays drawn.
+
 **Easier is up and right.** The two scores point opposite ways and the published record prints
 both as they are. Every drawing aligns instead: a plot, ladder, corridor or band puts the easier
 side up or to the right. Time-series line charts keep the natural axis and say

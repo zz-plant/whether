@@ -139,10 +139,15 @@ export const HOME_LOAD_BASELINE: HomeLoadMeasure = {
   /* 1,326 → 1,323 words, 261 → 239 numbers and 1,183 → 1,180 before the areas (2026-12-22, the
      full sky): the two scores moved to the foot of the sky, and a phone's own copy of their
      figures, printed beside the wide screen's in every page and hidden by width, is gone. */
-  words: 1323,
-  numbers: 239,
-  wordsBeforeAreas: 1180,
-  folds: 9,
+  /* 14 → 16 fields (2026-12-22, the weather map). A deliberate raise, said here and in its PR,
+     for one thing the owner asked for by name: pulling either score to see what would pause and
+     what would restart. Each score's slider is the keyboard's and a screen reader's way to move
+     the point. The map replaced the folded chart, which with the full
+     sky before it cut 1,323 → 1,254 words, 239 → 190 numbers and 9 → 8 folds. */
+  words: 1254,
+  numbers: 190,
+  wordsBeforeAreas: 1111,
+  folds: 8,
   /* 8 → 11 (2026-11-03): three tap-to-define terms on the card (funding pressure, risk
      appetite, room before a change). A deliberate raise, said here and in its PR.
      11 → 16 with fields 26 → 21 (2026-11-03): the five area choices were radios and are
@@ -163,11 +168,11 @@ export const HOME_LOAD_BASELINE: HomeLoadMeasure = {
      link to nowhere, and the landmark audit rejects it. Deliberate raise, said here and in
      its PR; the same pass cut words 1,289 → 1,281, numbers 227 → 224 and folds 10 → 9. */
   buttons: 9,
-  fields: 14,
+  fields: 16,
   /* 24 → 18 and 29 → 23 (2026-11-25, distill): lowered to the measure, with the cut
      that stopped the score figures restating the hiring row's restart. */
-  fundingPressure: 17,
-  riskAppetite: 23,
+  fundingPressure: 11,
+  riskAppetite: 17,
   jargon: 2,
   hardSentences: 0,
   longestSentence: 22,

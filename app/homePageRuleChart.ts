@@ -6,6 +6,9 @@ import { parseRuleChartDecision, parseRuleChartReading } from "../lib/report/rul
 import { buildRateMoves, fundingPressureRateLookup } from "../lib/report/rateScenario";
 import { buildScoreComposition } from "../lib/report/scoreComposition";
 import { evaluateRegime } from "../lib/regimeEngine";
+import { countNearLineMonths } from "../lib/report/home/nearLineRecord";
+import type { WeatherMapProps } from "./components/home/WeatherMap";
+import { isRegimeKey } from "../lib/regimePresentation";
 
 type ReportData = Awaited<ReturnType<typeof loadHomePageAssembly>>["reportData"];
 type RuleChartInput = Parameters<typeof buildRuleChartModel>[0];
@@ -29,6 +32,9 @@ export function buildHomeRuleChart({
   live,
   searchParams,
   rememberedArea,
+  trail,
+  record,
+  readingName,
 }: Pick<RuleChartInput, "rules" | "scores" | "leadArea" | "changeLines" | "regime"> & {
   reportData: ReportData;
   /** A live read: not an archived month and not the saved copy a failed read serves. */
@@ -36,6 +42,11 @@ export function buildHomeRuleChart({
   searchParams: HomePageSearchParams | undefined;
   /** The area the reader last picked (the decision picker's cookie). */
   rememberedArea: DecisionArea | null | undefined;
+  /** The month-end path that led here, and its like-for-like note. */
+  trail: { points: WeatherMapProps["trail"]; caveat: string | null };
+  /** Every month-end on record, for the count of months this close to a line; null on an archived month. */
+  record: Parameters<typeof countNearLineMonths>[0]["record"] | null;
+  readingName: string;
 }) {
   const rateInputs = { assessment: reportData.assessment, treasury: reportData.treasury, macroSeries: reportData.macroSeries, evaluate: evaluateRegime };
   const model = buildRuleChartModel({
@@ -67,5 +78,19 @@ export function buildHomeRuleChart({
     initialArea: parseRuleChartDecision(searchParams) ?? rememberedArea ?? undefined,
     initialReading: model.readings.some((reading) => reading.key === chosenReading) ? chosenReading : null,
     query: searchParams,
+    map: regime && isRegimeKey(regime)
+      ? {
+          scores,
+          regime,
+          lines: changeLines,
+          areas: model.areas,
+          readings: model.readings,
+          trail: trail.points,
+          trailCaveat: trail.caveat,
+          rates: model.fundingPressureRates,
+          nearLine: record ? countNearLineMonths({ record, scores, lines: changeLines }) : null,
+          readingName,
+        } satisfies WeatherMapProps
+      : null,
   };
 }
