@@ -69,11 +69,16 @@ const buildWorker = (shape: Shape): WorkerConfig => {
     // Daily 02:00 UTC ingest, and the weekly send at 14:00 UTC Monday. Weekdays are written as
     // names: Cloudflare counts 1 = Sunday, so the "0 14 * * 1" this replaced sent the Monday
     // brief on Sundays from May to October 2026. tests/cronSchedule.test.ts rejects a numeric
-    // weekday, and worker/index.ts treats exactly "0 2 * * *" as the daily run. Cron triggers
-    // target production only, so a Preview declares none.
+    // weekday, and worker/index.ts matches each of these strings exactly. Every ten minutes the
+    // third looks at what reached production (lib/delivery/releaseWatch.ts). Cron triggers target
+    // production only, so a Preview declares none.
     triggers:
       shape === "production"
-        ? [triggers.scheduled({ schedule: "0 2 * * *" }), triggers.scheduled({ schedule: "0 14 * * MON" })]
+        ? [
+            triggers.scheduled({ schedule: "0 2 * * *" }),
+            triggers.scheduled({ schedule: "0 14 * * MON" }),
+            triggers.scheduled({ schedule: "*/10 * * * *" }),
+          ]
         : [],
     env: {
       NEXT_PUBLIC_SITE_URL: bindings.text("https://whether.work"),

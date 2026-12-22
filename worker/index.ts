@@ -26,6 +26,7 @@ import { sendOpsFailureNotice, type FailedStep } from "../lib/delivery/opsNotice
 import { recordRunOutcome } from "../lib/delivery/runOutcomes";
 import { API_CATALOG_PATH, WHETHER_AGENT_MANIFEST_PATH } from "../lib/agent/discovery";
 import { agentCatalogResponse } from "../lib/agent/aiCatalog";
+import { RELEASE_WATCH_CRON, watchReleases } from "../lib/delivery/releaseWatch";
 import { apiCatalogResponse } from "../lib/agent/apiCatalog";
 import { negotiateMarkdown, withAgentDiscoveryLinks } from "../lib/runtime/agentResponse";
 import {
@@ -90,6 +91,9 @@ interface Env {
 type ScheduledEvent = { cron: string; scheduledTime: number; type: "scheduled" };
 type ExecutionContext = { waitUntil(promise: Promise<unknown>): void; passThroughOnException(): void };
 
+const DAILY_CRON = "0 2 * * *";
+const WEEKLY_CRON = "0 14 * * MON";
+
 const CRON_STEP_TIMEOUT_MS = 60_000;
 
 /**
@@ -133,8 +137,20 @@ export default {
   async scheduled(event: ScheduledEvent, env: Env, ctx: ExecutionContext): Promise<void> {
     return runWithRequestContext({ env, waitUntil: ctx.waitUntil.bind(ctx) }, async () => {
 
+    if (event.cron === RELEASE_WATCH_CRON) {
+      await withDeadline(watchReleases(), CRON_STEP_TIMEOUT_MS, "cron:release-watch").catch((error: unknown) => {
+        console.error("[cron] release-watch failed", error);
+      });
+      return;
+    }
+    /* The weekly run emails every subscriber, so a schedule nobody named here must not be it. */
+    if (event.cron !== DAILY_CRON && event.cron !== WEEKLY_CRON) {
+      console.error("[cron] no run is defined for this schedule", event.cron);
+      return;
+    }
+
     const runStartedAt = Date.now();
-    const isDailyIngestion = event.cron === "0 2 * * *";
+    const isDailyIngestion = event.cron === DAILY_CRON;
 
     /* Every failed step on this run, for the one notice the owner gets at the end of it. */
     const failures: FailedStep[] = [];

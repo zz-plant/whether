@@ -256,6 +256,33 @@ Previews bind no bucket, so a freeze there publishes without a file and says so.
 
 Then watch `/trust` → Scheduled runs for a "Brief source file saved" row on the next Monday.
 
+## Releases nobody is watching (2026-12-22)
+
+Everything here runs on Cloudflare. None of it needs GitHub Actions, a new secret, or anyone's session.
+
+**The check after a release.** When Workers Builds releases `main`, `scripts/cloudflare-run.ts` reads the main pages
+(`scripts/smoke-page-checks.ts`) before the upload and again after it (`scripts/release-check.ts`). A page that worked
+before and fails five tries in a row, over more than a minute, makes the release broken and fails its build. With the
+build variable `WHETHER_RELEASE_UNDO=1` (Cloudflare, Workers, whether, Settings, Build), it also puts the version before
+back, using the token the build deploys with. Without the variable it reports and changes nothing. It leaves the release
+alone when the answers say nothing about the site (403, 429, no connection), when another version is live by then, and when
+Cloudflare refuses the rollback, which it does across a Durable Object class change. Undoing starts no build, so it
+cannot loop.
+
+**The release watch.** A cron every ten minutes (`lib/delivery/releaseWatch.ts`) compares the newest commit on `main`, its
+Workers Builds check, and the commit that is running. It sends `WHETHER_OPS_EMAIL` one email per release that failed, was
+undone, or is not live after two hours. While `main` is in that state nothing else reaches production, the weekly brief
+included, so the email says to fix or revert it. If a broken release stops the Worker's cron and undo is off or fails, no
+email can go out.
+
+**Routine merges.** The same cron merges an open pull request the owner labeled `routine`. `lib/github/routineMerge.ts`
+lists the conditions: the owner set the label last, nothing was pushed since (by GitHub's record of the push), it is a branch
+of this repository, every file is on the list in `lib/github/routinePaths.ts`, its Workers Builds check passed, and the
+newest release is live and healthy. It merges one at a time. One it may not merge stays open, and the owner gets one email
+saying why. Create the label to switch this on; delete it to switch it off. The site's `GITHUB_TOKEN` already has the
+permissions it needs. GitHub cannot tell the owner's own click from a tool signed in as the owner, so a tool with that access
+can set the label too.
+
 ## Validating config without deploying
 
 `bun run test tests/cloudflareConfig.test.ts tests/cronSchedule.test.ts` evaluates

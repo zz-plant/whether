@@ -33,7 +33,45 @@ const pullRequestDetailSchema = z.object({
 });
 export type GitHubPullRequestDetail = { number: number; html_url: string; open: boolean; merged: boolean; headSha: string };
 
-const pullRequestFilesSchema = z.array(z.object({ filename: z.string() }));
+const pullRequestFilesSchema = z.array(z.object({ filename: z.string(), previous_filename: z.string().optional() }));
+
+const openPullRequestsSchema = z.array(
+  z.object({
+    number: z.number(),
+    html_url: z.string(),
+    title: z.string(),
+    draft: z.boolean(),
+    labels: z.array(z.object({ name: z.string() })),
+    head: z.object({ sha: z.string(), ref: z.string(), repo: z.object({ full_name: z.string() }).nullable() }),
+  }),
+);
+export type GitHubOpenPullRequest = {
+  number: number;
+  html_url: string;
+  title: string;
+  draft: boolean;
+  labels: string[];
+  headSha: string;
+  headBranch: string;
+  /** Null when the fork it came from was deleted. */
+  headRepository: string | null;
+};
+
+const issueEventsSchema = z.array(
+  z.object({
+    id: z.number(),
+    event: z.string(),
+    created_at: z.string(),
+    actor: z.object({ login: z.string() }).nullable(),
+    label: z.object({ name: z.string() }).optional(),
+    performed_via_github_app: z.object({ slug: z.string().optional() }).nullish(),
+  }),
+);
+type GitHubIssueEvent = { id: number; event: string; at: string; actor: string | null; label: string | null; viaApp: boolean };
+
+const branchActivitySchema = z.array(z.object({ after: z.string(), timestamp: z.string() }));
+
+const commitDetailSchema = z.object({ message: z.string(), committer: z.object({ date: z.string() }) });
 
 const gitObjectSchema = z.object({ sha: z.string() });
 const gitCommitSchema = z.object({ sha: z.string(), tree: gitObjectSchema });
@@ -257,6 +295,80 @@ export class GitHubRepoClient {
     const parsed = pullRequestFilesSchema.safeParse(await response.json());
     if (!parsed.success) throw new GitHubApiError("list pull request files", response.status, "unexpected files payload");
     return parsed.data.map((file) => file.filename);
+  }
+
+  /** Every path the pull request touches, a renamed file under both names, or null when it changes more than one page (100). */
+  async listTouchedPaths(number: number): Promise<string[] | null> {
+    const response = await this.request("list pull request files", `/pulls/${number}/files?per_page=100`);
+    const parsed = pullRequestFilesSchema.safeParse(await response.json());
+    if (!parsed.success) throw new GitHubApiError("list pull request files", response.status, "unexpected files payload");
+    if (parsed.data.length >= 100) return null;
+    return parsed.data.flatMap((file) => (file.previous_filename ? [file.filename, file.previous_filename] : [file.filename]));
+  }
+
+  /** Open pull requests into `base`, oldest first. One page of 100. */
+  async listOpenPullRequests(base: string): Promise<GitHubOpenPullRequest[]> {
+    const response = await this.request(
+      "list pull requests",
+      `/pulls?state=open&base=${encodeURIComponent(base)}&sort=created&direction=asc&per_page=100`,
+    );
+    const parsed = openPullRequestsSchema.safeParse(await response.json());
+    if (!parsed.success) throw new GitHubApiError("list pull requests", response.status, "unexpected pull requests payload");
+    return parsed.data.map(({ number, html_url, title, draft, labels, head }) => ({
+      number,
+      html_url,
+      title,
+      draft,
+      labels: labels.map((label) => label.name),
+      headSha: head.sha,
+      headBranch: head.ref,
+      headRepository: head.repo?.full_name ?? null,
+    }));
+  }
+
+  /** Everything that happened to a pull request, oldest first, or null past 1,000 events. */
+  async listIssueEvents(number: number): Promise<GitHubIssueEvent[] | null> {
+    const events: GitHubIssueEvent[] = [];
+    for (let page = 1; page <= 10; page += 1) {
+      const response = await this.request("list pull request events", `/issues/${number}/events?per_page=100&page=${page}`);
+      const parsed = issueEventsSchema.safeParse(await response.json());
+      if (!parsed.success) throw new GitHubApiError("list pull request events", response.status, "unexpected events payload");
+      events.push(
+        ...parsed.data.map((entry) => ({
+          id: entry.id,
+          event: entry.event,
+          at: entry.created_at,
+          actor: entry.actor?.login ?? null,
+          label: entry.label?.name ?? null,
+          viaApp: Boolean(entry.performed_via_github_app),
+        })),
+      );
+      if (parsed.data.length < 100) return events;
+    }
+    return null;
+  }
+
+  /**
+   * The newest push to a branch and when GitHub received it. A commit's own date is written by
+   * whoever made the commit, so it says nothing about when it arrived; this is GitHub's record.
+   */
+  async getLatestPush(branch: string): Promise<{ sha: string; at: string } | null> {
+    const response = await this.request(
+      "read branch activity",
+      `/activity?ref=${encodeURIComponent(`refs/heads/${branch}`)}&direction=desc&per_page=1`,
+    );
+    const parsed = branchActivitySchema.safeParse(await response.json());
+    if (!parsed.success) throw new GitHubApiError("read branch activity", response.status, "unexpected activity payload");
+    const [latest] = parsed.data;
+    return latest ? { sha: latest.after, at: latest.timestamp } : null;
+  }
+
+  /** A commit's message, and when it was committed: for a merge GitHub made, when it was merged. */
+  async getCommit(sha: string): Promise<{ message: string; committedAt: string }> {
+    const response = await this.request("read commit", `/git/commits/${encodeURIComponent(sha)}`);
+    const parsed = commitDetailSchema.safeParse(await response.json());
+    if (!parsed.success) throw new GitHubApiError("read commit", response.status, "unexpected commit payload");
+    return { message: parsed.data.message, committedAt: parsed.data.committer.date };
   }
 
   async listCheckRuns(ref: string): Promise<GitHubCheckRun[]> {

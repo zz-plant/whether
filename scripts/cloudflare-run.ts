@@ -3,6 +3,7 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 
+import { checkRelease, readBeforeRelease, releaseCheckDeps } from "./release-check.ts";
 import { isWorkerBundleCurrent } from "./worker-bundle.ts";
 
 /**
@@ -99,6 +100,10 @@ async function main() {
     process.exit(runCfDryRun(childEnv));
   }
 
+  /* Only where nobody is watching. A deploy from a workstation is somebody's to check. */
+  const releaseCheck = process.env.WORKERS_CI === "1" ? releaseCheckDeps(childEnv) : null;
+  const before = releaseCheck ? await readBeforeRelease(releaseCheck) : null;
+
   const { status, output } = await runCloudflareDeployCaptured(deployArgs, childEnv);
   if (status !== 0) {
     process.exit(status);
@@ -124,6 +129,15 @@ async function main() {
   }
 
   console.log(`[cloudflare-run] published version ${versionId}`);
+  if (releaseCheck && before) {
+    const verdict = await checkRelease(releaseCheck, {
+      version: versionId,
+      before,
+      undo: process.env.WHETHER_RELEASE_UNDO === "1",
+    });
+    /* A failed build is what the Worker's release watch emails the owner about. */
+    if (verdict === "broken" || verdict === "undone") process.exit(1);
+  }
   process.exit(0);
 }
 

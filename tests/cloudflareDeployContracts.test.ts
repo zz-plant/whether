@@ -53,6 +53,18 @@ describe("Cloudflare deploy contracts", () => {
     assert.match(source, /"previews", "deploy", "--prebuilt", "--mode", "production"/);
   });
 
+  // scripts/release-check.ts judges the release; this is that it is asked, and only there.
+  it("reads the pages before and after a release on Workers Builds, and undoes one only where that is switched on", () => {
+    const beforeRead = source.indexOf("readBeforeRelease(releaseCheck)");
+    const upload = source.indexOf("await runCloudflareDeployCaptured(deployArgs, childEnv)");
+    const check = source.indexOf("await checkRelease(releaseCheck");
+    assert.ok(beforeRead > source.indexOf("if (parsed.dryRun || preview)"), "never on a preview or a dry run");
+    assert.ok(upload > beforeRead && check > upload);
+    assert.match(source, /process\.env\.WORKERS_CI === "1" \? releaseCheckDeps/);
+    assert.match(source, /undo: process\.env\.WHETHER_RELEASE_UNDO === "1"/);
+    assert.match(source, /verdict === "broken" \|\| verdict === "undone"\) process\.exit\(1\)/);
+  });
+
   it("calls a preview deployed only when cf names its https URL", () => {
     const result = JSON.stringify({
       type: "preview",

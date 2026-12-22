@@ -32,6 +32,9 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** Operator-facing names for the step labels `runCronStep` writes. Unknown steps show their raw label. */
 const CRON_STEP_LABELS: Record<string, string> = {
+  /* Never cron-step rows: what lib/delivery/releaseWatch.ts emails the owner about. */
+  release: "Newest release",
+  "routine-merge": "Routine merge",
   "refresh-operating-state": "Signal refresh",
   "email/send-weekly": "Weekly email",
   "slack/deliver-brief": "Slack brief",

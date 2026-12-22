@@ -81,6 +81,9 @@ firings break cadence.
 The weekly run is `0 14 * * MON` (14:00 UTC Monday). Until 2026-10-14 it was `0 14 * * 1`, which
 Cloudflare reads as Sunday; `tests/cronSchedule.test.ts` now refuses a numeric weekday.
 
+A third cron, every ten minutes since 2026-12-22, watches releases and merges pull requests the owner labeled
+`routine` (`docs/cloudflare-deployment-runbook.md`, "Releases nobody is watching"). It sends subscribers nothing.
+
 A run with any failed step mails one summary to the owner at `WHETHER_OPS_EMAIL`
 (`lib/delivery/opsNotice.ts`), and each Workflow does the same when it fails. A clean run sends nothing.
 
