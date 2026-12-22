@@ -1025,7 +1025,7 @@ async function PageContent({
                   <div data-role-formats className="flex flex-wrap items-center gap-x-4 gap-y-1 text-fluid-sm text-[var(--app-text-muted)] [--weather-hit-up:4px]">
                     <span>Share as:</span>
                     {ROLE_FORMAT_LINKS.map((format) =>
-                      format.href === "/share#image-artifacts" ? (
+                      format.href === "/share#board-slide" ? (
                         <BoardSlidePreviewLink
                           key={format.href}
                           href={format.href}

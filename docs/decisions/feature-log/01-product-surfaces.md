@@ -5475,3 +5475,33 @@ profile is never sent. The behavior now matches the promise.
   falls while a company waits. The gap to the floor, in months and dollars, was already in both.
 
 Guarded by `tests/runwayPlanLink.test.ts`, `tests/runwayPlannerPanel.test.tsx` and `tests/runwayPlanner.test.ts`.
+
+### 1.1.119 `/share` asks who it is for (2026-12-22)
+
+The page opened on thirteen formats in four groups, so a reader had to know what a "ticket brief" or a
+"meeting pack" was before they could tell which was theirs. The board slide and the picture sat in a section of
+their own under it, away from the texts they are sent with. A phone showed the thirteen as a native select: one
+name, and none of the choice.
+
+- **One question.** "Who is it for?": your team, your leadership, your board, your investors, your portfolio, the
+  public. Each answer opens on one version, ready to copy or download, with its others beside it under "As".
+  The page still opens on the Slack post, so the most common paste is one press.
+- **Files are versions.** The board's answer is the slide itself (`board-slide`), with "Download PPTX" where the
+  other versions have their copy button. The picture sits beside the Slack post and the social posts.
+- **Every format stays.** No text changed (`tests/briefFormatsPinned.test.ts`). "For your investors" and "For
+  your portfolio" take the names the brief's links and the copy buttons already used.
+- **Old links land.** Each version and each retired anchor is an element at the question, so the browser scrolls
+  there itself. `#image-artifacts` opens the slide. `#board-slide`, which the company pages already linked, had
+  named nothing and opened the Slack post.
+- **"Copy image" copies the picture shown.** It lost the shape and the theme, and copied the standard light card
+  whatever was picked.
+- **A jump to another section keeps the version.** It fell back to the Slack post, because the version was read off
+  the hash the jump had just changed.
+- **The slide no longer says "the stage you picked"** to a reader who has picked none.
+- **The rest is one short sheet**: the embed (with a copy button), the assistants, API and RSS, and the visual library.
+- **File links are plain anchors.** The router fetched each one ahead of a press, a second render of the file.
+
+The shared control's "odd last option spans the row" on a phone counted the group's legend, so it stretched the last of
+four or six and left a hole beside the one before; it now counts the options.
+
+Guarded by `tests/sharePageCurrentBrief.test.tsx` and `tests/briefImageVariants.test.tsx`.

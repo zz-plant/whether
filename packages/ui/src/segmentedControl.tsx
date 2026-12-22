@@ -110,11 +110,13 @@ type SegmentedControlProps<Key extends string> = {
 const CONTAINER = {
   segmented: "weather-segment-track inline-flex flex-wrap items-stretch gap-0.5",
   /* A grid that fills the row: every option the same width, five across where
-     they fit, two on a phone with an odd last one spanning the row. As a
+     they fit, two on a phone with an odd last one spanning the row (`even`,
+     because the legend is the group's first child: `odd` stretched the last of
+     four or six and left a hole beside the one before it). As a
      wrapping flex row the cards stopped two-thirds of the way across and left
      a one-card orphan under the pair. */
   choices:
-    "grid grid-cols-2 gap-2 sm:[grid-template-columns:repeat(auto-fit,minmax(9.5rem,1fr))] max-sm:[&>*:nth-child(odd):last-child]:col-span-2",
+    "grid grid-cols-2 gap-2 sm:[grid-template-columns:repeat(auto-fit,minmax(9.5rem,1fr))] max-sm:[&>*:nth-child(even):last-child]:col-span-2",
 } as const;
 
 /* 44px on touch, dropping to 36px only for a fine pointer (controls.css).

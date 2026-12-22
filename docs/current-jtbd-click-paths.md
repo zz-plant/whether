@@ -30,18 +30,19 @@ Navigation (regrouped 2026-10-08; see `docs/decisions/feature-log/01-product-sur
 **Clicks**
 1. On `/`, click `Copy Brief` under the verdict card. It copies a Slack-formatted brief, or opens the device's share sheet where the browser offers one. The `C` key and `Copy Slack brief` in the command palette press the same button.
 2. Under `Share`, click `Share or embed this →`, or `Use it elsewhere` in the header (`/share`).
-3. On `/share`, pick a format from the list (the `Format` select on a phone), then click its copy button:
-   - Chat: `Copy Slack post`, `Copy full brief`
-   - Social: `Copy LinkedIn post text`, `Copy X post text`, `Copy Bluesky post text`
-   - Meetings: `Copy meeting pack`, `Copy agenda`, `Copy slide text`
-   - Docs and email: `Copy email`, `Copy investor update`, `Copy portfolio note`, `Copy citation`
-   - Tickets: `Copy ticket brief`
-4. On `/share`, the meeting pack and Monday agenda formats add `Add a Monday review to your calendar`, and the feed list beside `RSS` offers each Monday's guidance as a calendar subscription (also `Calendar` in the footer). The header's Share cell, `⇧S` and `Share this page` in the palette open the share panel on any route. `Files and images for a deck or a thread` copies the slide and the brief card to the clipboard and holds the board slide (`Download PPTX`, `Download PDF`, `Open SVG`) and `Open brief card`. `For agents, scripts and feed readers` links the API page and the feed.
+3. On `/share`, answer `Who is it for?`. Each answer opens on one version, with its others under `As`:
+   - Your team: `Copy Slack post`, `Copy full brief`, `Copy ticket brief`
+   - Your leadership: `Copy email`, `Copy agenda`, `Copy meeting pack`
+   - Your board: `Download PPTX` (with `Download PDF`, `Open SVG` and `Copy as a slide` beside it), `Copy slide text`
+   - Your investors: `Copy investor update`
+   - Your portfolio: `Copy portfolio note`
+   - The public: `Copy LinkedIn post text`, `Copy X post text`, `Copy Bluesky post text`, `Copy citation`
+4. The Slack post and the three social posts have the week's picture beside them (`Copy image`, `Download PNG`, `Another shape or theme`). The meeting pack and Monday agenda add `Add next Monday's review` and the calendar feed. `Use it somewhere else` holds the embed, the assistants, the API and RSS, and the visual library. The header's Share cell, `⇧S` and `Share this page` in the palette open the share panel on any route.
 5. `Decide` and `/trust` each end on one `Share or embed this →` link to `/share`.
 
 **Current output**
 - A Slack-formatted brief from `/`
-- Fifteen formats on `/share`, grouped by where they get pasted, and the slide and card on the clipboard
+- Thirteen texts and the board slide on `/share`, by who they are for, and the slide and picture on the clipboard
 - The board slide as PPTX, PDF or SVG, and a PNG brief card
 - A Google Calendar event for next Monday's review
 

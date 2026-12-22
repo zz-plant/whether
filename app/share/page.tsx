@@ -4,10 +4,9 @@ import type { Metadata } from "next";
 import { formatWeekMondayUTC } from "../../lib/formatters";
 import { buildPageMetadata } from "../../lib/seo";
 import { ReportShell, type ReportShellModel } from "../components/reportShell";
-import { ActionLink } from "../components/ui/actionLink";
-import { ReusableVisuals } from "./reusableVisuals";
+import { ActionLink, PlainActionLink } from "../components/ui/actionLink";
+import { CopyTextButton } from "../components/copyTextButton";
 import { SharePageFormats, type ShareFormatOption } from "./sharePageFormats";
-import { ShareImageArtifacts } from "./shareImageArtifacts";
 import { BriefArtifactScript } from "../components/briefArtifactScript";
 import { briefArtifactOf, briefSourceFromReportData, buildBriefDocument } from "../../lib/report/briefDocument";
 import { formatBriefArtifact } from "../../lib/report/briefArtifact";
@@ -192,7 +191,7 @@ const buildCurrentShareArtifact = async () => {
 import { SubscribeForm } from "../components/SubscribeForm";
 
 /**
- * The formats, in the picker's order. The share rail's four formats are built
+ * The versions, by who they are for, the one each audience gets first at the top of its group. The share rail's four formats are built
  * here against the canonical site URL rather than in the browser against the
  * window's origin, so the brief link a reader pastes points at the brief and
  * not at a preview host, and the server can render the preview the page opens on.
@@ -203,10 +202,11 @@ const buildShareOptions = (artifact: Awaited<ReturnType<typeof buildCurrentShare
   return [
     {
       id: "slack-post",
-      group: "Team and tickets",
+      audience: "team",
       label: "Slack post",
       hint: "The guidance and when each area pauses, in a short post people can skim.",
       kind: "text",
+      withPicture: true,
       text: brief("slack"),
       copyLabel: "Copy Slack post",
       commitment: "copied_slack",
@@ -214,7 +214,7 @@ const buildShareOptions = (artifact: Awaited<ReturnType<typeof buildCurrentShare
     },
     {
       id: "full-brief",
-      group: "Team and tickets",
+      audience: "team",
       label: "Full brief",
       hint: "Every area's rule and lines, for a channel that wants the whole week.",
       kind: "text",
@@ -225,7 +225,7 @@ const buildShareOptions = (artifact: Awaited<ReturnType<typeof buildCurrentShare
     },
     {
       id: "ticket-brief",
-      group: "Team and tickets",
+      audience: "team",
       label: "Ticket brief",
       hint: "The guidance in Markdown for a Jira or Linear ticket, or a wiki page.",
       kind: "text",
@@ -234,40 +234,8 @@ const buildShareOptions = (artifact: Awaited<ReturnType<typeof buildCurrentShare
       commitment: "copied_brief",
     },
     {
-      id: "agenda",
-      group: "Leadership and board",
-      label: "Monday agenda",
-      hint: "A three-minute Monday item for Notion, Docs or a meeting doc.",
-      kind: "text",
-      text: brief("agenda"),
-      copyLabel: "Copy agenda",
-      commitment: "copied_meeting",
-      offersCalendar: true,
-    },
-    {
-      id: "slide-text",
-      group: "Leadership and board",
-      label: "Slide text",
-      hint: "A Markdown callout for a deck, Notion or Docs. The slide as a file or a picture is under Files and images, below.",
-      kind: "text",
-      text: brief("slide"),
-      copyLabel: "Copy slide text",
-      commitment: "copied_brief",
-    },
-    {
-      id: "meeting-pack",
-      group: "Leadership and board",
-      label: "Meeting pack",
-      hint: "The brief, the Slack post, the board slide's bullets and the citation, in one paste for a meeting doc.",
-      kind: "text",
-      text: artifact.meetingPack,
-      copyLabel: "Copy meeting pack",
-      commitment: "copied_meeting",
-      offersCalendar: true,
-    },
-    {
       id: "email",
-      group: "Leadership and board",
+      audience: "leadership",
       label: "Email",
       hint: "The full brief with its source and permanent link, for a leadership note.",
       kind: "text",
@@ -277,9 +245,48 @@ const buildShareOptions = (artifact: Awaited<ReturnType<typeof buildCurrentShare
       compose: { label: "Send it to a peer", href: artifact.emailComposeUrl },
     },
     {
+      id: "agenda",
+      audience: "leadership",
+      label: "Monday agenda",
+      hint: "A three-minute Monday item for Notion, Docs or a meeting doc.",
+      kind: "text",
+      text: brief("agenda"),
+      copyLabel: "Copy agenda",
+      commitment: "copied_meeting",
+      offersCalendar: true,
+    },
+    {
+      id: "meeting-pack",
+      audience: "leadership",
+      label: "Meeting pack",
+      hint: "The brief, the Slack post, the board slide's bullets and the citation, in one paste for a meeting doc.",
+      kind: "text",
+      text: artifact.meetingPack,
+      copyLabel: "Copy meeting pack",
+      commitment: "copied_meeting",
+      offersCalendar: true,
+    },
+    {
+      id: "board-slide",
+      audience: "board",
+      label: "Board slide",
+      hint: "The guidance, when it pauses, what would change conditions and both scores, on one slide with every box still editable.",
+      kind: "slide",
+    },
+    {
+      id: "slide-text",
+      audience: "board",
+      label: "Slide text",
+      hint: "A Markdown callout for a deck, Notion or Docs.",
+      kind: "text",
+      text: brief("slide"),
+      copyLabel: "Copy slide text",
+      commitment: "copied_brief",
+    },
+    {
       id: "investor-update",
-      group: "Investors and portfolio",
-      label: "For your investors",
+      audience: "investors",
+      label: "Investor update",
       hint: "Two paragraphs for a monthly letter: the conditions and how they moved since the end of last month, then the guidance and what your runway band means for it.",
       kind: "investor",
       parts: artifact.investorUpdate,
@@ -287,17 +294,32 @@ const buildShareOptions = (artifact: Awaited<ReturnType<typeof buildCurrentShare
     },
     {
       id: "portfolio-note",
-      group: "Investors and portfolio",
-      label: "For your portfolio",
+      audience: "portfolio",
+      label: "Portfolio note",
       hint: "For an investor or accelerator writing to the companies it backs: each area's rule, a note on the week for every runway band, and a link for each company to set its own lines.",
       kind: "text",
       text: artifact.portfolioNote,
       copyLabel: "Copy portfolio note",
       commitment: "copied_brief",
     },
+    ...SOCIAL_FORMATS.map(({ network, label, hint }): ShareFormatOption => {
+      const text = formatSocialPost(artifact.document, network, siteUrl);
+      return {
+        id: `${network}-post`,
+        audience: "public",
+        label,
+        hint,
+        kind: "text",
+        withPicture: true,
+        text,
+        copyLabel: `Copy ${label} text`,
+        commitment: "copied_social",
+        compose: { label: `Open in ${SOCIAL_NETWORK_NAMES[network]}`, href: buildSocialComposeUrl(network, text) },
+      };
+    }),
     {
       id: "citation",
-      group: "Citation and social",
+      audience: "public",
       label: "Citation",
       hint: "A dated reference with a link to the permanent record.",
       kind: "text",
@@ -305,20 +327,6 @@ const buildShareOptions = (artifact: Awaited<ReturnType<typeof buildCurrentShare
       copyLabel: "Copy citation",
       commitment: "copied_brief",
     },
-    ...SOCIAL_FORMATS.map(({ network, label, hint }): ShareFormatOption => {
-      const text = formatSocialPost(artifact.document, network, siteUrl);
-      return {
-        id: `${network}-post`,
-        group: "Citation and social" as const,
-        label,
-        hint,
-        kind: "text",
-        text,
-        copyLabel: `Copy ${label} text`,
-        commitment: "copied_social",
-        compose: { label: `Open in ${SOCIAL_NETWORK_NAMES[network]}`, href: buildSocialComposeUrl(network, text) },
-      };
-    }),
   ];
 };
 
@@ -362,12 +370,12 @@ export default async function SharePage() {
     page: {
       pageTitle: "Share this week's guidance",
       pageSummary:
-        `The week of ${weekLabel}. Pick a format, read exactly what will be pasted, and copy it. Every format carries the same pause and restart lines and names its source.`,
+        `The week of ${weekLabel}. Say who it is for and you get one version ready to send. Every version carries the same pause and restart lines and names its source.`,
       sectionLinks: [
-        { href: "#formats", label: "Copy a format" },
-        { href: "#image-artifacts", label: "Files and images" },
-        { href: "#reusable-visuals", label: "Reusable visuals" },
-        { href: "#share-elsewhere", label: "For agents and feeds" },
+        { href: "#formats", label: "Who it's for" },
+        { href: "#embed", label: "On your site" },
+        { href: "#share-elsewhere", label: "Assistants and feeds" },
+        { href: "#share-subscribe", label: "Every Monday" },
       ],
     },
     trust: {
@@ -397,61 +405,68 @@ export default async function SharePage() {
         }}
       />
 
-      {/* Text formats first, then the same call as a picture or a file. */}
-      <ShareImageArtifacts />
-      <ReusableVisuals />
-      <div className="weather-grid gap-6 [--col-min:24rem] [--grid-max:2]">
-      {/* The embed (2026-12-04). /embed redirects here and the API page's widget
-          note pointed here, but no section answered either, so both landed at the
-          top of the page. The snippet is shared with the API page; its options stay there. */}
-      <section id="embed" aria-labelledby="share-embed-heading" className="weather-section-stack">
-        <h2 id="share-embed-heading" className="type-section">Embed it on your site</h2>
-        <p className="text-sm text-slate-300">
-          A badge with this week&apos;s conditions that updates itself every Monday, for a dashboard, wiki or
-          portfolio page. Paste these two lines where it should appear.
-        </p>
-        <pre className="overflow-x-auto rounded-lg border border-[color:var(--border-subtle)] bg-[var(--bg-nested)] p-3 text-fluid-sm leading-relaxed text-slate-300">
-          {embedSnippet}
-        </pre>
-        <p className="text-sm text-slate-300">
-          <ActionLink href="/api-docs#embed" variant="inline">Stage and ticker options</ActionLink>
-          {" "}are on the API page.
-        </p>
+      {/* What is not a message to someone: a badge that updates itself, the same week for an
+          assistant or a script, and drawings to keep. One sheet, three short blocks. */}
+      <section aria-labelledby="share-more-heading" className="weather-panel weather-section-stack p-0">
+        <h2 id="share-more-heading" className="type-section">Use it somewhere else</h2>
+        <div className="weather-switch gap-x-10 gap-y-8 [--col-min:18rem]">
+          {/* `/embed` redirects here and the API page's widget note points here. The snippet is
+              shared with the API page; its options stay there. */}
+          <section id="embed" aria-labelledby="share-embed-heading" className="space-y-3">
+            <h3 id="share-embed-heading" className="text-fluid-base font-semibold text-slate-100">On your site</h3>
+            <p className="text-fluid-sm leading-relaxed text-slate-300">
+              A badge with this week&apos;s conditions that updates itself every Monday, for a dashboard, wiki or
+              portfolio page. Paste these two lines where it should appear.
+            </p>
+            <pre className="whitespace-pre-wrap break-words rounded-lg border border-[color:var(--border-subtle)] bg-[var(--bg-nested)] p-3 text-fluid-sm leading-relaxed text-slate-300">
+              {embedSnippet}
+            </pre>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+              <CopyTextButton label="Copy the embed" text={embedSnippet} targetId="embed" compact />
+              <ActionLink href="/api-docs#embed" variant="inline">Stage and ticker options</ActionLink>
+            </div>
+          </section>
+          <nav id="share-elsewhere" aria-labelledby="share-elsewhere-heading" className="space-y-3">
+            <h3 id="share-elsewhere-heading" className="text-fluid-base font-semibold text-slate-100">With an assistant, a script or a feed reader</h3>
+            <p className="text-fluid-sm leading-relaxed text-slate-300">
+              Ask an assistant what this week means for your company:{" "}
+              {artifact.assistantLinks.map((link, index) => (
+                <Fragment key={link.name}>
+                  {/* NBSP before the dot, so a wrap never opens a line on "· Perplexity". */}
+                  {index > 0 ? "\u00A0· " : null}
+                  <ActionLink href={link.href} variant="inline" target="_blank" rel="noreferrer">
+                    {link.name}
+                  </ActionLink>
+                </Fragment>
+              ))}
+            </p>
+            <ul className="space-y-3 text-fluid-sm">
+              {apiLink ? (
+                <li>
+                  <ActionLink href={apiLink.href} variant="inline">{apiLink.label}</ActionLink>
+                  <span className="ml-2 text-slate-400">{apiLink.description}</span>
+                </li>
+              ) : null}
+              <li>
+                {/* A file, not a page: the absolute address the feed autodiscovery
+                    link in the layout's <head> names. */}
+                <PlainActionLink href={`${siteUrl}/feed.xml`}>RSS</PlainActionLink>
+                <span className="ml-2 text-slate-400">Each week&apos;s brief in a feed reader</span>
+              </li>
+            </ul>
+          </nav>
+          <section id="reusable-visuals" aria-labelledby="reusable-visuals-heading" className="space-y-3">
+            <h3 id="reusable-visuals-heading" className="text-fluid-base font-semibold text-slate-100">In your own decks and docs</h3>
+            <p className="text-fluid-sm leading-relaxed text-slate-300">
+              Editable light and dark diagrams, charts and slide templates, with labeled placeholder values.
+            </p>
+            <p>
+              {/* A static page of its own, so a plain anchor. */}
+              <PlainActionLink href="/visual-assets/">Browse the visual library</PlainActionLink>
+            </p>
+          </section>
+        </div>
       </section>
-      {/* The rest of "Use it elsewhere": the same reading for an agent, a
-          script or a feed reader. The API page was a header menu item of its
-          own until 2026-10-08. */}
-      <nav id="share-elsewhere" aria-labelledby="share-elsewhere-heading" className="weather-section-stack">
-        <h2 id="share-elsewhere-heading" className="type-section">For agents, scripts and feed readers</h2>
-        <p className="text-sm text-slate-300">
-          Ask an assistant what this week means for your company:{" "}
-          {artifact.assistantLinks.map((link, index) => (
-            <Fragment key={link.name}>
-              {/* NBSP before the dot, so a wrap never opens a line on "· Perplexity". */}
-              {index > 0 ? "\u00A0· " : null}
-              <ActionLink href={link.href} variant="inline" target="_blank" rel="noreferrer">
-                {link.name}
-              </ActionLink>
-            </Fragment>
-          ))}
-        </p>
-        <ul className="flex flex-wrap items-baseline gap-x-6 gap-y-2 text-sm">
-          {apiLink ? (
-            <li>
-              <ActionLink href={apiLink.href} variant="inline">{apiLink.label}</ActionLink>
-              <span className="ml-2 text-xs text-slate-400">{apiLink.description}</span>
-            </li>
-          ) : null}
-          <li>
-            {/* A file, not a page: the absolute address the feed autodiscovery
-                link in the layout's <head> names. */}
-            <a href={`${siteUrl}/feed.xml`} className="weather-hit text-fluid-sm font-semibold text-sky-300 underline decoration-slate-600 underline-offset-4 hover:text-sky-200">RSS</a>
-          </li>
-          {/* The calendar feed's two links stood here too until 2026-11-11; the
-              subscribe form directly below prints the same pair. */}
-        </ul>
-      </nav>
-      </div>
 
       <div id="share-subscribe">
         <SubscribeForm />

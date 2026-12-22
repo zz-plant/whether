@@ -126,7 +126,7 @@ describe("LabeledSegmentedControl", () => {
       "app/components/StagePersonaSelector.tsx",
       "app/components/RunwayPersonaSelector.tsx",
       "app/share/sharePageFormats.tsx",
-      "app/share/shareImageArtifacts.tsx",
+      "app/share/shareFiles.tsx",
     ]) {
       assert.match(source(path), /<LabeledSegmentedControl\b/, `${path} hand-writes the labelled row`);
     }

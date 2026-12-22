@@ -4,7 +4,7 @@ import { describe, it } from "bun:test";
 import { ImageResponse } from "next/og";
 import { isValidElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { buildShareImageArtifacts, ShareImageArtifacts } from "../app/share/shareImageArtifacts";
+import { BriefPicture, buildBriefPictureHref } from "../app/share/shareFiles";
 import { buildScoreReadings } from "../lib/export/scoreReference";
 import { parseBriefImageVariant, renderBriefImage, type BriefImageProps } from "../lib/image/briefImageTemplate";
 import { OG_FONT_BODY, OG_FONT_DISPLAY, OG_FONT_STAMP } from "../lib/image/ogFonts";
@@ -57,26 +57,25 @@ describe("brief image variants", () => {
   });
 
   it("applies the selected stage and supported brief context to the chosen file and preview", () => {
-    const artifacts = buildShareImageArtifacts("series-b", new URLSearchParams("stage=seed&sector=fintech&ticker=acme&month=3&year=2026&utm_source=ignored"), "portrait", "light");
-    const card = artifacts.find((artifact) => artifact.title === "Brief card");
-    assert.ok(card);
-    const url = new URL(card.preview.src, "https://whether.work");
+    const href = buildBriefPictureHref("series-b", new URLSearchParams("stage=seed&sector=fintech&ticker=acme&month=3&year=2026&utm_source=ignored"), "portrait", "light");
+    const url = new URL(href, "https://whether.work");
     assert.equal(url.pathname, "/api/image/brief");
     assert.deepEqual(Object.fromEntries(url.searchParams), {
       month: "3", year: "2026", sector: "fintech", stage: "series-b", ticker: "ACME", layout: "portrait",
     });
-    assert.equal(card.preview.width, 1080);
-    assert.equal(card.preview.height, 1350);
-    assert.ok(card.files.every((file) => file.href === card.preview.src));
   });
 
-  it("offers the shapes and themes around a single brief preview", () => {
-    const html = renderToStaticMarkup(<ShareImageArtifacts />);
-    const card = html.slice(html.indexOf('data-image-artifact="Brief card"'));
-    assert.equal((card.match(/<img /g) ?? []).length, 1);
-    for (const name of ["Card shape", "Card theme", "Landscape", "Square", "Portrait", "Light", "Dark", "Download PNG"]) {
-      assert.ok(card.includes(name), `the picker exposes ${name}`);
+  it("offers the shapes and themes around a single picture, and copies the one it shows", () => {
+    const html = renderToStaticMarkup(<BriefPicture />);
+    assert.equal((html.match(/<img /g) ?? []).length, 1);
+    for (const name of ["Picture shape", "Picture theme", "Landscape", "Square", "Portrait", "Light", "Dark", "Copy image", "Download PNG"]) {
+      assert.ok(html.includes(name), `the picture offers ${name}`);
     }
+    /* The copy button read the shape and theme off the page and then dropped both, so every
+       choice copied the standard light card (until 2026-12-22). It is handed the picture's address. */
+    const source = readFileSync("app/share/shareFiles.tsx", "utf8");
+    assert.match(source, /<CopyImageCardButton imagePath=\{href\} \/>/);
+    assert.match(readFileSync("app/components/CopyImageCardButton.tsx", "utf8"), /return shownImagePath \?\? buildImageBriefApiPath/);
   });
 
   for (const [layout, width, height] of [
