@@ -30,7 +30,7 @@ export const WORKSTREAMS: Record<Workstream["slug"], Workstream> = {
     description: "Enter cash, monthly spend and revenue to work out your runway, a safe runway band, a raise window and a memo sized to this week's guidance.",
     imageAlt: "Whether startup runway calculator",
     pageTitle: "Runway planner",
-    pageSummary: "A startup runway calculator: burn, raise timing and a memo, sized to this week's guidance.",
+    pageSummary: "Enter cash, monthly spend and revenue to see how long it lasts, when to raise and what to spend.",
     applicationCategory: "FinanceApplication",
     alternateName: "Startup runway calculator",
   },

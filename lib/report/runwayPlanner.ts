@@ -198,6 +198,24 @@ export const stageRunwayBand = (regime: RegimeKey, stage: PlannerStage) => {
   return { minMonths, maxMonths };
 };
 
+/**
+ * The planner's own band before any money is entered (2026-12-22): it rests on conditions, stage,
+ * sector and growth, never on cash, so the planner can print the range to hold while it waits for
+ * the figures. `buildSafeBand` itself, so the range does not move when the figures arrive.
+ */
+export const plannerSafeBand = ({
+  regime,
+  stage,
+  sector,
+  growthRate,
+}: Pick<RunwayPlannerInput, "regime" | "stage" | "sector" | "growthRate">) => {
+  const band = buildSafeBand(sanitize({ regime, stage, sector, growthRate, posture: "TRANSITION", runway: 0, burn: 0, revenue: 0 }));
+  return { ...band, summary: describeSafeBand(stage, sector, band) };
+};
+
+const describeSafeBand = (stage: PlannerStage, sector: PlannerSector, band: { minMonths: number; maxMonths: number }) =>
+  `A ${STAGE_LABELS[stage]} ${SECTOR_LABELS[sector]} company should hold ${round(band.minMonths)}–${round(band.maxMonths)} months of runway.`;
+
 const projectRunwayTrajectory = (input: RunwayPlannerInput) => {
   const growth = growthToDecimal(input.growthRate);
   const projectedRevenueInSixMonths = input.revenue * Math.pow(1 + growth, 6);
@@ -348,7 +366,7 @@ export const buildRunwayPlan = (rawInput: RunwayPlannerInput): RunwayPlannerOutp
     safeRunwayBand: {
       minMonths: round(safeBand.minMonths),
       maxMonths: round(safeBand.maxMonths),
-      summary: `A ${STAGE_LABELS[input.stage]} ${SECTOR_LABELS[input.sector]} company should hold ${round(safeBand.minMonths)}–${round(safeBand.maxMonths)} months of runway.`,
+      summary: describeSafeBand(input.stage, input.sector, safeBand),
     },
     raiseTimingWindow: {
       ...raiseWindow,
@@ -379,6 +397,8 @@ export const buildRunwayPlan = (rawInput: RunwayPlannerInput): RunwayPlannerOutp
 };
 
 type RunwayPlanInYourNumbers = {
+  /** The runway the plan was sized on. */
+  runwayMonths: number;
   /** "Cash runs out around Dec 2027 at today's net burn." Null when nothing is being spent down. */
   runsOut: string | null;
   /** The raise window as calendar months. */
@@ -387,6 +407,8 @@ type RunwayPlanInYourNumbers = {
   burnChange: string | null;
   /** How far below the safe band's floor, in cash and in net burn. Null at or above the floor. */
   floorGap: string | null;
+  /** `floorGap`'s second half alone, for the planner, which prints the first beside the figure. */
+  floorClose: string | null;
   /** The company's own runway lines, each with the month it arrives. Empty when none are set. */
   ownLines: string[];
 };
@@ -403,6 +425,20 @@ const OWN_RUNWAY_LINES: ReadonlyArray<{ key: keyof OwnRunwayLines; action: strin
 ];
 
 const roundTenth = (value: number) => Math.round(value * 10) / 10;
+
+/** Where a runway sits against the range to hold, in one short sentence. */
+export const describeRunwayAgainstBand = (
+  runwayMonths: number,
+  { minMonths, maxMonths }: { minMonths: number; maxMonths: number },
+): { standing: "under" | "inside" | "over"; text: string } => {
+  if (runwayMonths < minMonths) {
+    const gap = roundTenth(minMonths - runwayMonths);
+    return { standing: "under", text: `${gap} ${gap === 1 ? "month" : "months"} under the ${minMonths}-month floor.` };
+  }
+  return runwayMonths <= maxMonths
+    ? { standing: "inside", text: `Inside the ${minMonths}–${maxMonths} months to hold.` }
+    : { standing: "over", text: `Above the ${minMonths}–${maxMonths} months to hold.` };
+};
 
 /**
  * The plan in the units a founder plans in: calendar months and dollars.
@@ -454,11 +490,11 @@ export const describeRunwayPlanInYourNumbers = (
   }
 
   const floor = plan.safeRunwayBand.minMonths;
-  const floorGap = netBurn > 0 && request.runway < floor
-    ? `${roundTenth(floor - request.runway)} months under the ${floor}-month floor. About ` +
-      `${formatCommitmentUsd((floor - request.runway) * netBurn)} more cash closes it at today's net burn, or net burn of ` +
+  const floorClose = netBurn > 0 && request.runway < floor
+    ? `About ${formatCommitmentUsd((floor - request.runway) * netBurn)} more cash closes the gap at today's net burn, or net burn of ` +
       `${formatCommitmentUsd(cash / floor)} a month stretches what you have to ${floor} months.`
     : null;
+  const floorGap = floorClose ? `${describeRunwayAgainstBand(request.runway, plan.safeRunwayBand).text} ${floorClose}` : null;
 
   const ownLines = netBurn > 0
     ? OWN_RUNWAY_LINES.flatMap(({ key, action }) => {
@@ -472,7 +508,7 @@ export const describeRunwayPlanInYourNumbers = (
       })
     : [];
 
-  return { runsOut, raiseWindow, burnChange, floorGap, ownLines };
+  return { runwayMonths: roundTenth(request.runway), runsOut, raiseWindow, burnChange, floorGap, floorClose, ownLines };
 };
 
 export const formatRunwayPlanCompactBlock = (
@@ -481,16 +517,11 @@ export const formatRunwayPlanCompactBlock = (
   engineering?: EngineeringPaybackLines | null,
 ) =>
   [
-    "Financial implications:",
-    `• Runway risk: ${plan.runwayRisk.level} at ${plan.runwayRisk.score}/100, rising to ${plan.runwayRisk.macroRiskDownsideFlip}/100 on a downside flip.`,
-    `• Safe runway band: ${plan.safeRunwayBand.minMonths}–${plan.safeRunwayBand.maxMonths} months.`,
-    `• Raise window: month ${plan.raiseTimingWindow.startMonth} to ${plan.raiseTimingWindow.endMonth}, with safe runway ${plan.raiseTimingWindow.timeToSafeRunwayTargetMonths} months out.`,
-    `• Burn adjustment: ${plan.burnAdjustmentRange.recommendedDeltaPercent}%, anywhere between ${plan.burnAdjustmentRange.floorPercent}% and ${plan.burnAdjustmentRange.ceilingPercent}%.`,
-    `• Capital-raising guardrail: ${plan.boundedRules.capitalRaising}`,
-    `• Burn-discipline guardrail: ${plan.boundedRules.burnDiscipline}`,
+    /* The answer first, as the page prints it (2026-12-22): the paste opened on the risk score, with
+       the months, the dates and the dollars under seven lines of the engine's own units. */
     ...(inYourNumbers
       ? [
-          "In dates and dollars:",
+          `Our runway: ${inYourNumbers.runwayMonths} months.`,
           ...[inYourNumbers.runsOut, inYourNumbers.raiseWindow, inYourNumbers.burnChange, inYourNumbers.floorGap]
             .filter((line): line is string => line !== null)
             .map((line) => `• ${line}`),
@@ -499,6 +530,13 @@ export const formatRunwayPlanCompactBlock = (
             : []),
         ]
       : []),
+    "Financial implications:",
+    `• Runway risk: ${plan.runwayRisk.level} at ${plan.runwayRisk.score}/100, rising to ${plan.runwayRisk.macroRiskDownsideFlip}/100 on a downside flip.`,
+    `• Safe runway band: ${plan.safeRunwayBand.minMonths}–${plan.safeRunwayBand.maxMonths} months.`,
+    `• Raise window: month ${plan.raiseTimingWindow.startMonth} to ${plan.raiseTimingWindow.endMonth}, with safe runway ${plan.raiseTimingWindow.timeToSafeRunwayTargetMonths} months out.`,
+    `• Burn adjustment: ${plan.burnAdjustmentRange.recommendedDeltaPercent}%, anywhere between ${plan.burnAdjustmentRange.floorPercent}% and ${plan.burnAdjustmentRange.ceilingPercent}%.`,
+    `• Capital-raising guardrail: ${plan.boundedRules.capitalRaising}`,
+    `• Burn-discipline guardrail: ${plan.boundedRules.burnDiscipline}`,
     ...(engineering
       ? ["Engineering work against the payback bar:", `• ${engineering.bar}`, ...engineering.projects.map((line) => `• ${line}`)]
       : []),

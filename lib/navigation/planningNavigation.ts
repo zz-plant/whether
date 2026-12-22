@@ -42,8 +42,8 @@ export const operationsSectionLinks: {
     { href: "#ops-failure-patterns", label: "Warnings before you approve" },
   ],
   financial: [
-    { href: "#ops-runway-inputs", label: "Financial inputs" },
-    { href: "#ops-runway-risk", label: "Runway analysis" },
+    { href: "#ops-runway-inputs", label: "Your figures" },
+    { href: "#ops-runway-risk", label: "Your runway" },
     /* The SaaS basket, a section here since 2026-11-25 (it was /comps). */
     { href: "#saas-multiples", label: "SaaS multiples" },
     /* No "Board memo" chip. That section is behind a toggle inside the results,
