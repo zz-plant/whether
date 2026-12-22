@@ -47,7 +47,7 @@ export default function CompaniesPage() {
           />
         </div>
       </section>
-      <MondayCallCta lead="Every Monday: these conditions, the action they call for, and a note the day they change." />
+      <MondayCallCta lead="Get this week's conditions and what to do about them every Monday, plus a note the day they change." />
     </ContentPageShell>
   );
 }

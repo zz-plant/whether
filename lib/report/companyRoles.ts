@@ -46,14 +46,14 @@ export const ROLES: readonly CompanyRole[] = [
     areas: ["product-tempo"],
     decisions: [
       "Which project to attach yourself to",
-      "What to propose, and how to size it",
+      "What to propose and how big to make it",
       "How to make the case for reliability or tech-debt work",
     ],
     leadershipQuestion: "If money got tight, which projects would get cut first?",
     askFor: {
-      tight: "Propose work that saves money or protects revenue, and put the payback in your first sentence.",
+      tight: "Propose work that saves money or protects revenue. Put the payback in your first sentence.",
       unsettled: "Propose something small enough to ship before priorities can shift.",
-      open: "This is a good week to propose a longer bet, as long as you can say what it would earn.",
+      open: "This is a good week to propose a longer bet, if you can say what it would earn.",
     },
   },
   {
@@ -64,7 +64,7 @@ export const ROLES: readonly CompanyRole[] = [
     decisions: ["What gets on the roadmap", "How much discovery to fund", "When to adjust pricing"],
     leadershipQuestion: "What would it take to get discovery funded next quarter?",
     askFor: {
-      tight: "Lead with what customers can use this quarter and the revenue it protects. Keep discovery small enough to stop after one round.",
+      tight: "Lead with what customers can use this quarter. Say how much revenue it protects, and keep discovery small enough to stop after one round.",
       unsettled: "Pitch in stages you can stop, and ask only for the first one.",
       open: "Ask to fund more options at once, including discovery that may not pay off this year.",
     },
@@ -77,9 +77,9 @@ export const ROLES: readonly CompanyRole[] = [
     decisions: ["Where capacity goes", "How much to spend on reliability", "Which architecture commitments to make"],
     leadershipQuestion: "If budgets get cut, does reliability work still get done?",
     askFor: {
-      tight: "Protect the reliability budget, and frame new platform work by the cost it removes. Avoid commitments you can't unwind.",
-      unsettled: "Prefer work you can stop or reverse, and put off long architecture commitments until conditions settle.",
-      open: "Make the case for platform work now, while longer payoffs are easier to fund.",
+      tight: "Protect the reliability budget. Pitch new platform work by the cost it takes out, and avoid anything you can't unwind.",
+      unsettled: "Pick work you can stop or reverse. Long architecture commitments can wait until conditions settle.",
+      open: "Make the case for platform work now. Longer payoffs are easier to fund.",
     },
   },
   {
@@ -92,7 +92,7 @@ export const ROLES: readonly CompanyRole[] = [
     askFor: {
       tight: "Tie each proposal to a number the business already tracks, such as conversion or retention. Keep research to what changes a near-term decision.",
       unsettled: "Run quick tests you can act on within weeks.",
-      open: "Ask for the broader research or redesign that tighter periods tend to squeeze.",
+      open: "Ask for the broader research or redesign that usually gets squeezed when money is tight.",
     },
   },
   {
@@ -107,8 +107,8 @@ export const ROLES: readonly CompanyRole[] = [
     ],
     leadershipQuestion: "What are we waiting on data to decide this quarter?",
     askFor: {
-      tight: "Put first the analysis behind a spending or pricing decision being made now, and check which pipelines and models could be retired.",
-      unsettled: "Favor analyses that can answer in days, because the question may change.",
+      tight: "Start with the analysis behind a spending or pricing decision that's being made now. Check which pipelines and models could be retired.",
+      unsettled: "Take on analyses you can finish in days. The question may change.",
       open: "Propose the longer-term models and data work that need a year to pay off.",
     },
   },
@@ -120,9 +120,9 @@ export const ROLES: readonly CompanyRole[] = [
     decisions: ["Which channels to fund", "How fast to run campaigns", "Which claims to make in public"],
     leadershipQuestion: "How much can a customer cost us before we stop spending on that channel?",
     askFor: {
-      tight: "Ask for spend only in channels where the cost per customer is proven, and show the payback.",
+      tight: "Ask for money for channels with a proven cost per customer, and show the payback.",
       unsettled: "Test with small budgets you could pull within a week.",
-      open: "Make the case for more acquisition spend, and keep tracking cost per customer as it grows.",
+      open: "Make the case for more acquisition spend. Keep an eye on cost per customer as it grows.",
     },
   },
   {
@@ -134,8 +134,8 @@ export const ROLES: readonly CompanyRole[] = [
     leadershipQuestion: "How much is up for renewal in the next six months, and which renewals are we worried about?",
     askFor: {
       tight: "Tie each request to revenue you'd otherwise lose. Keeping customers is easier to fund than new work when money is tight.",
-      unsettled: "Flag renewals in doubt early, while budgets can still move.",
-      open: "Make the case for capacity ahead of growth, before support falls behind.",
+      unsettled: "Flag shaky renewals early, while budgets can still move.",
+      open: "Ask for more capacity before growth leaves support behind.",
     },
   },
   {
@@ -146,9 +146,9 @@ export const ROLES: readonly CompanyRole[] = [
     decisions: ["Which roles to open first", "How to plan if hiring pauses", "What to tell candidates about the company's plans"],
     leadershipQuestion: "If we had to stop hiring, which open roles would we still fill?",
     askFor: {
-      tight: "Ask which roles have a payback case behind them and fill those first, and plan for the rest being held.",
-      unsettled: "Keep pipelines warm, and avoid promising start dates the plan may not hold to.",
-      open: "Ask to open roles ahead of demand, while budget is easier to find.",
+      tight: "Ask which roles have a payback case and fill those first. Assume the rest will be held.",
+      unsettled: "Keep pipelines warm, but don't promise start dates that could move.",
+      open: "Ask to open roles ahead of demand. Budget is easier to find now.",
     },
   },
   {
@@ -156,12 +156,12 @@ export const ROLES: readonly CompanyRole[] = [
     label: "finance teams",
     title: "Finance teams",
     areas: ["burn-discipline", "capital-raising"],
-    decisions: ["Which commitments to question", "What to put in the forecast", "How early to raise a cash concern"],
+    decisions: ["Which contracts and hires to question", "What to put in the forecast", "How early to raise a cash concern"],
     leadershipQuestion: "If we miss the revenue plan, what goes first?",
     askFor: {
-      tight: "Question what's hard to reverse, such as multi-year contracts and fixed cost, and run the forecast with revenue below plan.",
-      unsettled: "Keep more than one forecast ready, and agree in advance what would move you between them.",
-      open: "Check that new spending still has a payback, because easier money can hide a weak case.",
+      tight: "Question anything that's hard to reverse, such as multi-year contracts and fixed costs. Run the forecast with revenue below plan.",
+      unsettled: "Keep more than one forecast ready and agree now on what would make you switch.",
+      open: "Check that new spending still pays back. A weak case is easier to miss when money is easy.",
     },
   },
   {
@@ -172,9 +172,9 @@ export const ROLES: readonly CompanyRole[] = [
     decisions: ["Which tools to keep or cut", "How to defend security spending", "What to do with vendor contracts at renewal"],
     leadershipQuestion: "Which security spending do customers or the law require, and which is optional?",
     askFor: {
-      tight: "Go through tools and seats before someone asks, and tie security spending to the risk or obligation it covers. Avoid long contracts.",
-      unsettled: "Renew short where you can, so commitments stay reversible.",
-      open: "Propose the upgrades you've put off, while budget is easier to find.",
+      tight: "Go through tools and seats before someone asks you to. For security spending, name the risk or obligation it covers. Avoid long contracts.",
+      unsettled: "Renew for short terms where you can.",
+      open: "Propose the upgrades you've been putting off.",
     },
   },
 ];
@@ -223,7 +223,7 @@ export const formatRoleBriefText = ({
     paybackBar,
     ...ruleLines.map(
       (rule) =>
-        `- ${rule.areaLabel}: ${rule.action} Pause if ${rule.pauseIf}. Resume when ${rule.resumeWhen}.`,
+        `- ${rule.areaLabel}: ${rule.action} Pause if ${rule.pauseIf}. Restart when ${rule.resumeWhen}.`,
     ),
     `Source: ${permalink}`,
   ].join("\n");

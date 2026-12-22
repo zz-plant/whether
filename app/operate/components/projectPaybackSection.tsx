@@ -233,7 +233,7 @@ export function ProjectPaybackSection({
         <p className="mt-1 text-sm font-semibold text-slate-100">{describePaybackBar(bar, regime)}</p>
         {whatMovesBar ? <p className="mt-1 text-fluid-sm text-slate-300">{whatMovesBar}</p> : null}
         <p className="mt-1 text-fluid-sm text-slate-400">
-          Measures how fast post-launch savings (hours saved and bills cut) recoup build cost.
+          How fast the savings after launch (hours saved and bills cut) pay back the build cost.
         </p>
       </div>
 
@@ -284,7 +284,7 @@ export function ProjectPaybackSection({
       </ul>
       <Fold tone="label" summaryClassName="text-slate-400" summary="Assumptions">
         <p className="mt-1 text-fluid-sm text-slate-400">
-          Payback counts engineer time; runway does not (salaries are already paid). Savings start when work ships,
+          Payback counts engineer time. Runway doesn&apos;t, because salaries are already paid. Savings start when work ships,
           assuming flat revenue. Contractor spend uses the Spending rule&apos;s {SPENDING_PAYBACK_BAR_MONTHS}-month bar.
         </p>
       </Fold>

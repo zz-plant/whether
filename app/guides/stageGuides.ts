@@ -24,7 +24,7 @@ export const stageGuides: readonly StageGuide[] = [
     teamSize: "0–15 people",
     primaryValue: "Timing and explaining a raise",
     summary:
-      "At seed, the reading helps you time a raise and explain it. It should not become a reason to put off product and customer decisions.",
+      "At seed, the reading helps you time a raise and explain it. Keep making product and customer decisions whatever it says.",
     whoBenefitsMost: ["Founders preparing to raise."],
     bestUse: "Quote this week's guidance in investor updates and when an investor asks \"why now\".",
     failureMode: "Blaming the market for problems that are really about the product or the customers.",
@@ -35,10 +35,10 @@ export const stageGuides: readonly StageGuide[] = [
     teamSize: "15–50 people",
     primaryValue: "Hiring and burn limits",
     summary:
-      "At Series A, it sets hiring, spend and roadmap limits for the next six to eight weeks, before habits you can't afford settle in.",
+      "At Series A, use it to set hiring, spending and roadmap limits for the next six to eight weeks, before you get used to a pace you can't afford.",
     whoBenefitsMost: [
       "Founders setting hiring pace and burn.",
-      "A first head of product arguing from limits rather than preference.",
+      "A first head of product who has to say no to things.",
     ],
     bestUse: "Write short-cycle rules with a pause line and a restart line for each.",
   },
@@ -48,13 +48,13 @@ export const stageGuides: readonly StageGuide[] = [
     teamSize: "50–150 people",
     primaryValue: "One baseline for planning",
     summary:
-      "At Series B, product, finance and leadership plan from one reading, so the arguments are about the numbers.",
+      "At Series B, product, finance and leadership can all plan from the same reading and argue about the numbers.",
     whoBenefitsMost: [
       "A CEO and CFO agreeing one set of lines.",
       "A head of product deciding how hard to push the roadmap.",
       "A chief of staff keeping each team's plan consistent with the others.",
     ],
-    bestUse: "Start planning, investor updates and cross-team trade-offs from the weekly reading.",
+    bestUse: "Open planning meetings and investor updates with the weekly reading.",
   },
   {
     slug: "series-c",
@@ -62,13 +62,13 @@ export const stageGuides: readonly StageGuide[] = [
     teamSize: "150–500+ people",
     primaryValue: "Consistent board reporting",
     summary:
-      "At Series C and later, it gives the board and leadership a consistent record of conditions and of the rules the company ran under.",
+      "At Series C and later, the board and leadership get a consistent record of conditions and the rules the company was running under.",
     whoBenefitsMost: [
       "A CFO setting limits and the wording used with the board.",
       "A CEO keeping decisions consistent from quarter to quarter.",
       "A head of product managing commitments that run several quarters.",
     ],
-    bestUse: "Keep the same lines quarter to quarter, and export the reasoning for board packs.",
+    bestUse: "Keep the same lines from one quarter to the next. Export the reasoning for board packs.",
   },
 ] as const;
 

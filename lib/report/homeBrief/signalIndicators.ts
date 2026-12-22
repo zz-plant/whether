@@ -107,7 +107,7 @@ const buildInputInfluenceDescription = ({
   if (typeof rawValue !== "number") {
     return {
       pressureLabel: "Waiting on a fresh read",
-      effectDetail: "This input is not carrying a current directional push into the guidance yet.",
+      effectDetail: "This input has no fresh reading, so it isn't moving the guidance yet.",
       watchLabel: "Refresh pending",
       watchValue: null,
       watchDistanceLabel: "Distance unavailable",
@@ -148,7 +148,7 @@ const buildInputInfluenceDescription = ({
     return gap >= 0
       ? {
           pressureLabel: gap >= 8 ? "Strong defensive pull" : "Defensive pull",
-          effectDetail: `Funding pressure is ${rawValue.toFixed(1)}: ${gap.toFixed(1)} points above ${tightnessLine}, where conditions change. Approvals and fixed-cost tolerance stay tighter.`,
+          effectDetail: `Funding pressure is ${rawValue.toFixed(1)}: ${gap.toFixed(1)} points above ${tightnessLine}, where conditions change. Keep approvals and fixed costs tight.`,
           watchLabel: `Change line ${tightnessLine}`,
           watchValue: threshold,
           watchDistanceLabel: `${gap.toFixed(1)} pts above`,
@@ -159,7 +159,7 @@ const buildInputInfluenceDescription = ({
         }
       : {
           pressureLabel: Math.abs(gap) >= 8 ? "Expansion support" : "Room to loosen",
-          effectDetail: `Funding pressure is ${rawValue.toFixed(1)}: ${Math.abs(gap).toFixed(1)} points below ${tightnessLine}, where conditions change. The guidance has room to loosen if other inputs confirm.`,
+          effectDetail: `Funding pressure is ${rawValue.toFixed(1)}: ${Math.abs(gap).toFixed(1)} points below ${tightnessLine}, where conditions change. The guidance can loosen if the other inputs agree.`,
           watchLabel: `Change line ${tightnessLine}`,
           watchValue: threshold,
           watchDistanceLabel: `${Math.abs(gap).toFixed(1)} pts below`,
@@ -178,7 +178,7 @@ const buildInputInfluenceDescription = ({
     return gap >= 0
       ? {
           pressureLabel: gap >= 8 ? "Strong expansion support" : "Expansion support",
-          effectDetail: `Risk appetite is ${rawValue.toFixed(1)}: ${gap.toFixed(1)} points above ${riskLine}, where conditions change. The guidance can carry larger reversible bets.`,
+          effectDetail: `Risk appetite is ${rawValue.toFixed(1)}: ${gap.toFixed(1)} points above ${riskLine}, where conditions change. That leaves room for bigger bets you can undo.`,
           watchLabel: `Change line ${riskLine}`,
           watchValue: threshold,
           watchDistanceLabel: `${gap.toFixed(1)} pts above`,
@@ -189,7 +189,7 @@ const buildInputInfluenceDescription = ({
         }
       : {
           pressureLabel: Math.abs(gap) >= 8 ? "Risk-off pressure" : "Capping risk-taking",
-          effectDetail: `Risk appetite is ${rawValue.toFixed(1)}: ${Math.abs(gap).toFixed(1)} points below ${riskLine}, where conditions change. Bet size and expansion appetite stay capped.`,
+          effectDetail: `Risk appetite is ${rawValue.toFixed(1)}: ${Math.abs(gap).toFixed(1)} points below ${riskLine}, where conditions change. Keep bets small.`,
           watchLabel: `Change line ${riskLine}`,
           watchValue: threshold,
           watchDistanceLabel: `${Math.abs(gap).toFixed(1)} pts below`,
@@ -213,7 +213,7 @@ const buildInputInfluenceDescription = ({
     if (gap > 0.25) {
       return {
         pressureLabel: "Payback pressure",
-        effectDetail: `${gap.toFixed(1)} pts above the cost-of-money line, so long-payback work needs harder proof.`,
+        effectDetail: `${gap.toFixed(1)} pts above the cost-of-money line, so work with a long payback needs a stronger case.`,
         watchLabel: `Cost-of-money line ${threshold.toFixed(1)}%`,
         watchValue: threshold,
         watchDistanceLabel: `${gap.toFixed(2)}% above`,
@@ -226,7 +226,7 @@ const buildInputInfluenceDescription = ({
     if (gap < -0.25) {
       return {
         pressureLabel: "Rate relief",
-        effectDetail: `${Math.abs(gap).toFixed(1)} pts below the cost-of-money line, so rates are not the main drag on approvals.`,
+        effectDetail: `${Math.abs(gap).toFixed(1)} pts below the cost-of-money line, so rates aren't what's holding approvals back.`,
         watchLabel: `Cost-of-money line ${threshold.toFixed(1)}%`,
         watchValue: threshold,
         watchDistanceLabel: `${Math.abs(gap).toFixed(2)}% below`,
@@ -238,7 +238,7 @@ const buildInputInfluenceDescription = ({
     }
     return {
       pressureLabel: "Neutral rate read",
-      effectDetail: "Rates are near the cost-of-money line, so they are not giving the model a strong directional shove.",
+      effectDetail: "Rates are near the cost-of-money line and aren't pushing the guidance much either way.",
       watchLabel: `Cost-of-money line ${threshold.toFixed(1)}%`,
       watchValue: threshold,
       watchDistanceLabel: `${Math.abs(gap).toFixed(2)}% away`,
@@ -259,7 +259,7 @@ const buildInputInfluenceDescription = ({
   if (rawValue < -0.1) {
     return {
       pressureLabel: "Recession caution",
-      effectDetail: "The curve is still inverted, so expansion confidence stays capped even if other inputs improve.",
+      effectDetail: "The curve is still inverted, which holds the guidance back even if other inputs improve.",
       watchLabel: "Below 0.0% = inversion",
       watchValue: threshold,
       watchDistanceLabel: `${Math.abs(rawValue - threshold).toFixed(2)}% below`,
@@ -284,7 +284,7 @@ const buildInputInfluenceDescription = ({
   }
   return {
     pressureLabel: "Near the line",
-    effectDetail: "The curve is near flat, so it is not giving the model a strong directional push yet.",
+    effectDetail: "The curve is nearly flat and isn't pushing the guidance much either way.",
     watchLabel: "Below 0.0% = inversion",
     watchValue: threshold,
     watchDistanceLabel: `${Math.abs(rawValue - threshold).toFixed(2)}% away`,
@@ -336,8 +336,8 @@ export const buildInputInfluenceItems = ({
       influencePercentLabel: contribution?.normalizedPercentLabel ?? `${influencePercent}%`,
       trendArrow: indicator?.trendArrow ?? "→",
       trendLabel: indicator?.isFallback
-        ? "No fresh weekly delta yet."
-        : indicator?.trendDeltaLabel ?? "Weekly delta unavailable.",
+        ? "No new weekly change yet."
+        : indicator?.trendDeltaLabel ?? "Weekly change unavailable.",
       watchLabel: description.watchLabel,
       watchValue: description.watchValue,
       watchDistanceLabel: description.watchDistanceLabel,

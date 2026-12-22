@@ -67,7 +67,7 @@ describe("a flat operating latitude over a week the guidance changed", () => {
 
     assert.equal(
       buildStandupLine({ regime: "DEFENSIVE", change: summary.guidanceChange, ...source }),
-      "An area paused or restarted; review pace. Conditions change if: Risk appetite falls 4 pts from 54 to 50 or below.",
+      "An area paused or restarted. Review your pace. Conditions change if: Risk appetite falls 4 pts from 54 to 50 or below.",
     );
   });
 
@@ -79,7 +79,7 @@ describe("a flat operating latitude over a week the guidance changed", () => {
     assert.equal(summary.guidanceChange, "conditions");
     assert.equal(
       buildStandupLine({ regime: "DEFENSIVE", change: summary.guidanceChange, ...source }),
-      "Conditions changed to Cloudy; review pace. Conditions change if: Risk appetite falls 4 pts from 54 to 50 or below.",
+      "Conditions changed to Cloudy. Review your pace. Conditions change if: Risk appetite falls 4 pts from 54 to 50 or below.",
     );
   });
 
@@ -94,7 +94,7 @@ describe("a flat operating latitude over a week the guidance changed", () => {
       buildWeeklyOperatorBriefPayload(document, { weeklyLeadershipSummary: model.weeklyLeadershipSummary }),
     );
 
-    assert.match(text, /^Room to move: 51\/100 \(how much you can hire, spend and commit, blended from risk appetite and funding pressure; higher means more room\) · vs Sep 29: no change$/m);
+    assert.match(text, /^Room to move: 51\/100 \(how much you can hire, spend and commit, blended from risk appetite and funding pressure, where higher means more room\) · vs Sep 29: no change$/m);
     assert.doesNotMatch(text, /guidance is (unchanged|holding)|guidance is holding where it was/i);
   });
 });

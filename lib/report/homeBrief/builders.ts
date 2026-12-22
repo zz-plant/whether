@@ -94,10 +94,10 @@ type RevisitDriverSignal = {
 
 const revisitReasonByArea: Record<WeeklyDecisionCardViewModel["decision"]["revisitQueue"][number]["id"], string> = {
   hiring: "Check whether hiring is paused before opening a new role.",
-  "product-tempo": "Look at the roadmap again before assuming last week's pace still holds.",
-  "capital-raising": "If you plan to raise, re-check the timing before assuming the window is unchanged.",
+  "product-tempo": "Look at the roadmap again. Last week's pace may be wrong now.",
+  "capital-raising": "If you plan to raise, re-check the timing.",
   "burn-discipline": "Check the payback on optional spend before committing to new monthly costs.",
-  "expansion-bets": "Re-check new bets before treating them as committed.",
+  "expansion-bets": "Take another look at any new bet you haven't started.",
 };
 
 const signalAreaPriority: Record<RevisitDriverSignal["key"], WeeklyDecisionCardViewModel["decision"]["revisitQueue"][number]["id"][]> = {
@@ -764,7 +764,7 @@ export const buildHomeBriefModelInternal = (
       reportDynamics,
       transitionWatch,
       pendingFlipDetail: regimeFlipState.pendingCandidate
-        ? `A move to ${getRegimePublicLabel(regimeFlipState.pendingCandidate)} is already pending. Conditions hold where they are while the change waits on confirmation. The line that would change where it lands: ${regimeSignalLabel[regimeFlipState.watch.dimension]} ${regimeFlipState.watch.direction === "riseAbove" ? "rising above" : "falling to or below"} ${formatThresholdNumber(regimeFlipState.watch.threshold)}.`
+        ? `A move to ${getRegimePublicLabel(regimeFlipState.pendingCandidate)} is already pending. Conditions stay where they are until it's confirmed. It would land somewhere else if ${regimeSignalLabel[regimeFlipState.watch.dimension].toLowerCase()} ${regimeFlipState.watch.direction === "riseAbove" ? "rises above" : "falls to or below"} ${formatThresholdNumber(regimeFlipState.watch.threshold)}.`
         : undefined,
     }),
   };
@@ -804,7 +804,7 @@ export const buildWeeklyDecisionCardViewModelInternal = ({
     ?? homeBriefModel.actionNowShort?.trim()
     ?? (homeBriefModel.revisitDecisions
       ? "Revise hiring and roadmap plans now."
-      : "Hold last week's operating rules.");
+      : "Keep last week's rules.");
   const readThisCardItems = buildReadThisCardItems({
     decisionShiftSummary: homeBriefModel.decisionShiftHeadline,
     immediateDecision,

@@ -133,7 +133,7 @@ describe("the basis on every surface", () => {
     assert.match(html, /id="record-basis"/);
     assert.match(html, /Count only what the record can test\./);
     assert.match(html, /Interest rates, the yield curve, the pace of rate rises, stock-market volatility \(the VIX\) and the Chicago Fed financial conditions index move the scores\./);
-    assert.match(html, /The high-yield credit spread has public history only from October 2023; the venture funding pace and the tech-layoff trend are curated snapshots with no history to test\. We score and show each of them, but none of them moves the scores\./);
+    assert.match(html, /The high-yield credit spread has public history only from October 2023\. The venture funding pace and the tech-layoff trend are curated snapshots with no history to test\. We score and show them, but they don(?:&#x27;|')t move the scores\./);
     assert.match(html, /This week they would put risk appetite at 41, where the published score is 52\./);
   });
 

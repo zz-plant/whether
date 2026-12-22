@@ -38,7 +38,7 @@ export async function POST(request: Request) {
               type: "section",
               text: {
                 type: "mrkdwn",
-                text: `This channel${channelName ? ` (${channelName})` : ""} is now connected to Whether. Expect the weekly brief every Monday, plus an alert if conditions change mid-week.\n\n*What each brief carries:*\n• This week's guidance and what changed\n• What to do now, with the pause and restart lines for each area\n• What would change the guidance\n\nTo stop delivery, delete this webhook in your Slack admin. Whether removes it automatically.`,
+                text: `This channel${channelName ? ` (${channelName})` : ""} is now connected to Whether. Expect the weekly brief every Monday, plus an alert if conditions change mid-week.\n\n*What's in each brief:*\n• This week's guidance and what changed\n• What to do now, with the pause and restart lines for each area\n• What would change the guidance\n\nTo stop delivery, delete this webhook in your Slack admin. Whether removes it automatically.`,
               },
             },
           {
@@ -46,7 +46,7 @@ export async function POST(request: Request) {
             elements: [
               {
                 type: "mrkdwn",
-                text: "Visit <https://whether.work|whether.work> for full formulas and evidence.",
+                text: "The formulas and sources are on <https://whether.work|whether.work>.",
               },
             ],
           },
@@ -58,7 +58,7 @@ export async function POST(request: Request) {
       return NextResponse.json(
         {
           ok: false,
-          error: `Slack rejected the webhook verification (HTTP ${pingResponse.status}). Please verify the webhook URL.`,
+          error: `Slack rejected the webhook verification (HTTP ${pingResponse.status}). Check the webhook URL.`,
         },
         { status: 400 },
       );
@@ -69,7 +69,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json({
       ok: true,
-      message: `Connected successfully${channelName ? ` to ${channelName}` : ""}. A test ping has been delivered.`,
+      message: `Connected${channelName ? ` to ${channelName}` : ""}. We posted a test message to the channel.`,
       channelName: subscription.channelName,
     });
   } catch (error) {

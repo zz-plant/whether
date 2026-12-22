@@ -13,7 +13,7 @@ describe("live data fallback alert", () => {
   it("opens on the same saved-copy sentence the homepage banner prints, with the hold", () => {
     const headline = describeSavedCopyBanner({ recordDate: "2026-03-07", now, guidanceHeld: false });
     assert.ok(html.includes(headline.replace(/'/g, "&#x27;")));
-    assert.match(headline, /^Live data is late, so this is the Mar 7, 2026 reading, 3 days old\. Keep your current plan;/);
+    assert.match(headline, /^Live data is late, so this is the Mar 7, 2026 reading, 3 days old\. Keep your current plan, and hold/);
   });
 
   it("falls back to the undated sentence when the record date is unknown", () => {

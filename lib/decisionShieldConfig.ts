@@ -99,15 +99,15 @@ export const DECISION_ACTION_AREA: Record<DecisionAction, DecisionArea | null> =
 
 export const DECISION_GUARDRAILS: Record<DecisionAction, string> = {
   HIRE: "Hire in 30-day tranches. Each cohort must start paying back within 120 days, in booked revenue or verified cost savings.",
-  REWRITE: "Ship rewrite milestones every 45 days and continue only while release throughput trends at least 1.5x above baseline.",
-  LAUNCH: "Launch behind staged rollouts (10%→50%→100%) and continue only while churn and revenue per account stay at or above pre-launch trend over the first 60 days.",
-  DISCOUNT: "Use discount windows capped at 30 days and pair each concession with annual prepay, multi-year term, or measurable expansion rights.",
-  EXPAND: "Expand in waves and hold each wave unless support response times, retention, and margin stay within 5% of baseline for two consecutive monthly reads.",
-  ACQUIRE: "Advance only with an integration plan that shows a lift in the numbers that lead revenue inside 90 days and a clear payback inside 12 months at current burn.",
+  REWRITE: "Ship rewrite milestones every 45 days. Keep going only while release throughput trends at least 1.5x above baseline.",
+  LAUNCH: "Roll out in stages (10%→50%→100%). Stop if churn or revenue per account gets worse than its pre-launch trend in the first 60 days.",
+  DISCOUNT: "Cap discount windows at 30 days and get something back each time: annual prepay, a multi-year term or measurable expansion rights.",
+  EXPAND: "Expand in waves. Hold the next one until support response times, retention and margin have stayed within 5% of baseline for two monthly reads in a row.",
+  ACQUIRE: "Don't go ahead without an integration plan that shows a lift in the numbers that lead revenue inside 90 days and a clear payback inside 12 months at current burn.",
   DIVEST: "Name a signed-off owner for each handover and check service every 30 days until revenue retention holds steady.",
-  INFRA_SPEND: "Release infrastructure spend in milestones and continue only when unit-cost or response-time gains are visible within the first 90 days.",
-  REGIONAL_EXPANSION: "Open regions in pilot mode first; scale only after two consecutive monthly cohorts hit demand, activation, and support readiness thresholds.",
-  RESTRUCTURE: "Restructure in phases, and continue only while runway grows by at least a quarter without missing delivery commitments.",
+  INFRA_SPEND: "Release infrastructure spend in milestones. If neither unit cost nor response time has visibly improved within the first 90 days, stop.",
+  REGIONAL_EXPANSION: "Pilot each region first. Scale it once two monthly cohorts in a row hit the demand, activation and support readiness thresholds.",
+  RESTRUCTURE: "Restructure in phases. Move to the next one only if runway is growing by at least a quarter and you haven't missed delivery commitments.",
 };
 
 export const DECISION_ACTION_LABELS: Record<DecisionAction, string> = {

@@ -126,7 +126,7 @@ export const deliverAlertToSubscriber = async (
          the sentences the brief prints under the same labels. */
       template = decisionVerdictEmail({
         headline: `CONDITIONS TURNED ${getRegimePublicLabel(conditions.regime).toUpperCase()}`,
-        why: `Conditions are now ${describeConditions(conditions.regime)}. Last week's plan rested on the previous conditions.`,
+        why: `Conditions are now ${describeConditions(conditions.regime)}. Last week's plan was made for the previous conditions.`,
         actionNow: conditions.actionNow,
         reversal: conditions.callChangesIf,
         unsubscribeToken,

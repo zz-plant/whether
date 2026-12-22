@@ -38,7 +38,7 @@ type DataCurrencyReason = (typeof DATA_CURRENCY_REASONS)[number];
  * lives here rather than being reworded in each of the three components.
  */
 export const DATA_CURRENCY_ACTION =
-  "Check the source dates before acting on anything you cannot reverse.";
+  "Check the source dates before you do anything you can't undo.";
 
 /** Where that check happens: the source board, not the page the reader is on. */
 export const DATA_CURRENCY_ACTION_HREF = "/trust#source-board";
@@ -47,13 +47,13 @@ const summaryFor = (reason: DataCurrencyReason, recordDateLabel?: string): strin
   const dated = recordDateLabel ? ` The reading is from ${recordDateLabel}.` : "";
   switch (reason) {
     case "fallback-snapshot":
-      return `This is the last saved snapshot rather than a live reading.${dated}`;
+      return `No live reading came through, so this is the last saved copy.${dated}`;
     case "provenance-missing-or-degraded":
-      return `The source behind this reading is not currently reporting live.${dated}`;
+      return `The source for this reading isn't reporting live right now.${dated}`;
     case "freshness-stale":
-      return `The data behind this reading has not refreshed in the last few days.${dated}`;
+      return `This data hasn't refreshed in the last few days.${dated}`;
     case "freshness-unknown":
-      return "How recently the data behind this reading refreshed could not be confirmed.";
+      return "We couldn't confirm when this data last refreshed.";
   }
 };
 

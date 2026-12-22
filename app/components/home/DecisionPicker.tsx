@@ -217,7 +217,7 @@ export function DecisionPicker({
           </button>
           {active.answer ? (
             <ActionLink href={active.answer.href} variant="inline">
-              Read the citable defense →
+              Read the full answer →
             </ActionLink>
           ) : null}
         </div>

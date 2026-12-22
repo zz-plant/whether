@@ -74,7 +74,7 @@ export const formatConditionsChangeLine = (assessment: RegimeAssessment) =>
  * named no line. One sentence for both, so they cannot drift apart again.
  */
 export const SHOCK_CROSSING_CUE =
-  "A score moved so far in a single reading that conditions changed without the second reading that normally confirms a change. Treat the change as unconfirmed until the next reading.";
+  "A score moved so far in a single reading that conditions changed right away. Changes normally wait for a second reading, so treat this one as unconfirmed until the next reading.";
 
 type SourceLineInput = {
   sourceLabel: string;

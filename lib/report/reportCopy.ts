@@ -39,7 +39,7 @@ type TermDefinition = {
 // which still said "Re-open when" on /brief, /decisions and every answer page,
 // reads it now instead of spelling a third name.
 /** The threshold slot when no rule supplied one. Was retyped in five modules. */
-export const FALLBACK_PAUSE_THRESHOLD = "Pause if thresholds weaken";
+export const FALLBACK_PAUSE_THRESHOLD = "Pause if the scores get worse";
 
 /**
  * The one display name for the 0-100 composite scalar (`boldnessScore`:
@@ -57,7 +57,7 @@ export const OPERATING_LATITUDE_LABEL = "Room to move";
  * only inside the hero's collapsed "Why this call" panel and on /glossary, so
  * the largest figure on the homepage arrived with no scale above the fold.
  */
-export const OPERATING_LATITUDE_GLOSS = "how much you can hire, spend and commit, blended from risk appetite and funding pressure; higher means more room";
+export const OPERATING_LATITUDE_GLOSS = "how much you can hire, spend and commit, blended from risk appetite and funding pressure, where higher means more room";
 
 /**
  * The claim that leads the homepage's "What would change our mind" section.
@@ -182,7 +182,7 @@ export const POLICY_OVERRIDE_CALL = {
     actionNow:
       "Keep your current plan, and hold anything you can't undo until the signals line up.",
     pauseIf: HELD_PAUSE_IF,
-    callChangesIf: "The signals line up on a later reading; until then the guidance won't change.",
+    callChangesIf: "The signals line up on a later reading. Until then, the guidance won't change.",
     holdsUntil: "the signals line up",
     whyCouldBeWrong: "The signals are spread too far apart, so this week's direction can't be read clearly.",
   },
@@ -193,7 +193,7 @@ export const POLICY_OVERRIDE_CALL = {
     actionNow:
       "Keep your current plan, and hold anything you can't undo until the missing inputs return.",
     pauseIf: HELD_PAUSE_IF,
-    callChangesIf: "The missing inputs return in a live reading; until then the guidance won't change.",
+    callChangesIf: "The missing inputs return in a live reading. Until then, the guidance won't change.",
     holdsUntil: "the missing inputs return",
     whyCouldBeWrong: "Too many inputs are missing, so this week's direction can't be read clearly.",
   },
@@ -208,7 +208,7 @@ export const POLICY_OVERRIDE_CALL_UNNAMED = {
   currentCall: "The guidance is on hold, so it is not changing this week.",
   actionNow: "Keep your current plan, and hold anything you can't undo until the hold lifts.",
   pauseIf: HELD_PAUSE_IF,
-  callChangesIf: "The hold lifts on a later reading; until then the guidance won't change.",
+  callChangesIf: "The hold lifts on a later reading. Until then, the guidance won't change.",
   holdsUntil: "the hold lifts",
   whyCouldBeWrong: "The guidance is on hold, so this week's direction can't be read clearly.",
 } as const satisfies PolicyHoldCall;
@@ -224,8 +224,8 @@ export const POLICY_OVERRIDE_CALL_UNNAMED = {
  */
 export const NO_LIVE_READING_CALL = {
   currentCall: "No live reading this week. Keep your current plan.",
-  pauseIf: "No pause line this week. Hold anything you can't undo; the rest can go ahead.",
-  callChangesIf: "A live reading lands; until then the guidance won't change.",
+  pauseIf: "No pause line this week. Hold anything you can't undo. The rest can go ahead.",
+  callChangesIf: "A live reading comes in. Until then, the guidance won't change.",
 } as const;
 
 /**
@@ -239,7 +239,7 @@ export const NO_LIVE_READING_CALL = {
 
 
 export const PRIMARY_AUDIENCE_SUMMARY =
-  "The guidance is decision support, not an authority. It starts from U.S. rates, inflation, labor, credit, and funding conditions.";
+  "The guidance is one input to your decision. It starts from U.S. rates, inflation, labor, credit, and funding conditions.";
 
 /**
  * Definitions for machine readers, not a page.
@@ -299,12 +299,12 @@ export const TERM_DEFINITIONS: readonly TermDefinition[] = [
   {
     value: "resume-line",
     term: DECISION_CONTRACT_LABELS.reversal.resumeWhen,
-    summary: "The reading at which paused decisions re-open. It sits past the pause line, so conditions have to improve beyond where they worsened, not merely back to it.",
+    summary: "The reading at which paused decisions restart. It sits past the pause line, so conditions have to get better than they were when the pause began.",
   },
   {
     value: "posture-flip",
     term: DECISION_CONTRACT_LABELS.watch.postureFlips,
-    summary: "The reading at which conditions themselves change, and the weekly guidance with them, rather than pausing a decision inside the current ones.",
+    summary: "The reading at which conditions themselves change, and the weekly guidance with them.",
   },
   {
     value: "confidence",
@@ -314,7 +314,7 @@ export const TERM_DEFINITIONS: readonly TermDefinition[] = [
   {
     value: "fallback-mode",
     term: "Saved copy",
-    summary: "When a live source does not answer, the brief uses the last reading it saved and says so with the date. Fine for reversible decisions; wait for live data before irreversible ones.",
+    summary: "When a live source does not answer, the brief uses the last reading it saved and says so with the date. That's fine for decisions you can undo. Wait for live data on the rest.",
   },
   {
     value: "yield-curve",
@@ -348,7 +348,7 @@ export const TERM_DEFINITIONS: readonly TermDefinition[] = [
     value: "financial-conditions-index",
     term: "Chicago Fed financial conditions index",
     summary:
-      "A Federal Reserve summary of how easy or hard overall borrowing is. Zero is average; above zero is tighter than average.",
+      "A Federal Reserve summary of how easy or hard overall borrowing is. Zero is average, and above zero is tighter than average.",
   },
   {
     value: "fred-series",

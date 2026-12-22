@@ -86,8 +86,8 @@ describe("White-label board deck and 2-page pre-read memo", () => {
       brandLabel: "Northstar Partners",
     });
     assert.ok(md.includes("Northstar Partners — Board Pre-Read Memo"));
-    assert.ok(md.includes("Page 1 — Executive Call & Reversal Lines"));
-    assert.ok(md.includes("Page 2 — Bounded Operating Rules by Area"));
+    assert.ok(md.includes("Page 1 — This week's guidance"));
+    assert.ok(md.includes("Page 2 — Rules by area"));
     assert.ok(!md.includes("whether.work"));
     assert.equal(boardMemoFileName("2026-12-14", "pdf", true), "board-pre-read-memo-2026-12-14.pdf");
 

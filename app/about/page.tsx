@@ -72,10 +72,10 @@ export default function AboutPage() {
         {/* One section under the h1 (2026-11-11): "How it works" was an h2 directly
             under "How Whether works", the same heading twice in a row. */}
         <p className="text-base text-slate-300">
-          Hiring, Roadmap, Fundraising, Spending and New bets each get an action, a score at which to pause and a score at which to restart. The two are set apart, so a small move back does not undo a pause or a restart.
+          Hiring, Roadmap, Fundraising, Spending and New bets each get an action, a score at which to pause and a score at which to restart. The two are set apart so a small move back doesn&apos;t undo a pause or a restart.
         </p>
         <p className="text-base text-slate-300">
-          Every published brief stays on record: see the{" "}
+          Every published brief stays on record. See the{" "}
           <Link href="/history#track-record" className={inlineLinkClass}>
             track record
           </Link>
@@ -97,7 +97,7 @@ export default function AboutPage() {
         <h2 className="type-section">Where it fits and where it does not</h2>
         <p className="text-base text-slate-300">
           {record ? <>{describeRecordCadence(record)} </> : null}
-          Set your own pause and restart lines and get an email the day one crosses.
+          Set your own pause and restart lines and get an email the day one is crossed.
         </p>
         {/* Two blocks, one per list: together they ran 862px, taller than a phone
             screen, so no screenshot held the answer to "does this fit us" whole. */}
@@ -105,13 +105,13 @@ export default function AboutPage() {
           <p className="text-base font-semibold text-slate-100">It fits</p>
           <ul className="list-disc space-y-1.5 pl-5 text-base text-slate-300">
             <li>
-              Multi-quarter, hard-to-unwind commitments: hiring plans, leases, multi-year contracts, and runway buffers.
+              Plans that run for several quarters and are hard to unwind: hiring plans, leases, multi-year contracts and runway buffers.
             </li>
             <li>
-              Pre-agreed budgets and runway floors you do not want to re-argue every month.
+              Budgets and runway floors you don&apos;t want to re-argue every month.
             </li>
             <li>
-              Companies with 1–2 years of runway whose next raise prices off U.S. rates (by raise currency, not headquarters).
+              Companies with 1–2 years of runway whose next raise prices off U.S. rates. What counts is the currency you raise in, wherever you&apos;re based.
             </li>
             <li>
               Investors and accelerators sending one reading across a portfolio via the{" "}
@@ -126,16 +126,16 @@ export default function AboutPage() {
           <p className="text-base font-semibold text-slate-100">It does not fit</p>
           <ul className="list-disc space-y-1.5 pl-5 text-base text-slate-300">
             <li>
-              A single hire or purchase: the rules set a policy for a kind of decision, not an answer for one.
+              A single hire or purchase. The rules set a policy for each kind of decision.
             </li>
             <li>
-              Under six months of runway, where cash overrides market conditions.
+              Under six months of runway. By then cash matters more than market conditions.
             </li>
             <li>
-              Funding outside U.S. rates (local-currency rounds or isolated sector booms).
+              Funding that doesn&apos;t follow U.S. rates, like a local-currency round or a boom in one sector.
             </li>
             <li>
-              Product prioritization: rates limit how much slow-payback work to take on, not which product to build.
+              Choosing which product to build. Rates only tell you how much slow-payback work to take on.
             </li>
           </ul>
         </div>
@@ -183,8 +183,8 @@ export default function AboutPage() {
       <section className="weather-panel space-y-3 px-6 max-sm:px-0 py-6">
         <h2 className="type-section">Corrections and questions</h2>
         <p className="text-base text-slate-300">
-          Whether publishes dated records that will not change after the fact. If a published brief is wrong, say so
-          and it gets a correction note rather than a silent edit.
+          Published briefs are dated and don&apos;t change after the fact. If one is wrong, say so and it gets a
+          correction note.
         </p>
         <div className="flex flex-wrap gap-2 pt-1">
           <ActionLink href={publisherContactPath} variant="primary">

@@ -112,7 +112,7 @@ describe("a change of conditions, by the way they moved", () => {
     const change = { directionLabel: "mixed" as const, regimeChanged: true, previousRegime: "SCARCITY" as const, regime: "DEFENSIVE" as const };
     assert.equal(resolveWeeklyTone(change), "easing");
     assert.equal(resolveWeeklyTone({ ...change, pauseApplies: true }), "holding");
-    assert.equal(buildActionNowShort(change), "Conditions are easing. Resume paused work with clear milestones.");
+    assert.equal(buildActionNowShort(change), "Conditions are easing. Restart paused work, with a milestone for each piece.");
     // Without the earlier conditions the old rule stands: a change reads as tightening.
     assert.equal(resolveWeeklyTone({ directionLabel: "mixed", regimeChanged: true, regime: "DEFENSIVE" }), "tightening");
   });

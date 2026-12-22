@@ -185,7 +185,7 @@ export const loadHomeSharePreview = async (
     normalizeSentence(
       weeklyDecisionCardModel.decision.flipThreshold
       ?? weeklyDecisionCardModel.decision.reversalTrigger
-      ?? "Re-check where the scores sit against their lines before acting",
+      ?? "Check the scores against their lines before acting",
     ),
     130,
   );

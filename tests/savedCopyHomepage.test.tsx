@@ -173,7 +173,7 @@ describe("the age of a saved reading", () => {
     );
     assert.match(
       describeSavedCopyBanner({ recordDate: "2026-06-17", now, guidanceHeld: false }),
-      /4 months old\. Keep your current plan; hold new hires, spend and vendor contracts until live data returns\.$/,
+      /4 months old\. Keep your current plan, and hold new hires, spend and vendor contracts until live data returns\.$/,
     );
   });
 });

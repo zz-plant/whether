@@ -117,7 +117,7 @@ export default async function MethodPage({
             here, under the room it grades (2026-11-11): it was a section of its own,
             a heading and a sentence over one link. */}
         <p className="mt-6 text-sm text-slate-300">
-          How often conditions held at each room before a change, across the whole archive:{" "}
+          How often conditions held at each distance, across the whole archive:{" "}
           <ActionLink href="/history#confidence-record" variant="inline">
             read the calibration study
           </ActionLink>
@@ -130,7 +130,7 @@ export default async function MethodPage({
           <div className="space-y-2">
             <h3 className="text-sm font-semibold text-slate-100">Active warnings</h3>
             {warnings.length === 0 ? (
-              <p className="text-sm text-slate-300">No warning is active. Act on the guidance; the pause line still applies.</p>
+              <p className="text-sm text-slate-300">No warning is active. Act on the guidance. The pause line still applies.</p>
             ) : (
               <ul className="space-y-4 text-sm text-slate-200">
                 {warnings.map((warning) => (
@@ -191,11 +191,11 @@ export default async function MethodPage({
             className="border-t border-[var(--border-subtle)] py-6"
           >
             <h2 id="trust-counterevidence-heading" className="text-base font-semibold text-slate-100">
-              What could weaken this call
+              What could weaken this guidance
             </h2>
             {packet.challenges.length === 0 ? (
               <p className="mt-2 text-sm text-slate-300">
-                Counterevidence review ran for {latestPublishedBrief.slug} and found no source-supported challenges that overturn the standing call.
+                We looked for evidence against the {latestPublishedBrief.slug} brief and found nothing sourced that overturns its guidance.
               </p>
             ) : (
               <ul className="mt-3 space-y-3 text-sm text-slate-200">

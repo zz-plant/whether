@@ -162,7 +162,7 @@ describe("agent handoff contract", () => {
         "Summarize the regime in plain English.",
         "State what changed this week and what decisions should change now.",
         "Call out constraints that block or enable new initiatives.",
-        "Track the change lines before making irreversible commitments.",
+        "Check the change lines before committing to anything that can't be undone.",
         "List open questions for the product manager.",
       ],
     });
@@ -284,7 +284,7 @@ describe("flip watch under a held call", () => {
       pending_count: 1,
       reason: "Risk appetite crossed below 50. Transition pending confidence gate (1/2).",
     });
-    assert.match(payload.flip_watch?.summary ?? "", /^Flip to Freezing is pending confirmation; conditions hold at Sunny/);
+    assert.match(payload.flip_watch?.summary ?? "", /^Flip to Freezing is pending confirmation\. Conditions hold at Sunny/);
     assert.match(payload.flip_watch?.summary ?? "", /Transition watch is OFF/);
   });
 

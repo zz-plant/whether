@@ -48,7 +48,7 @@ import { regimeSignalLabel } from "./signalTranslations";
 
 const REGIME_PROFILES: Record<RegimeKey, { description: string; constraints: string[] }> = {
   SCARCITY: {
-    description: "Money is expensive and lenders are pulling back. Survive first, grow later.",
+    description: "Money is expensive and lenders are pulling back. Protect cash before you grow.",
     constraints: [
       "Only spend on things that pay back fast, and hold on to cash.",
       "Put off speculative hires and big rewrites.",
@@ -74,8 +74,8 @@ const REGIME_PROFILES: Record<RegimeKey, { description: string; constraints: str
   EXPANSION: {
     description: "Money is easy to get and investors are keen. The weekly guidance sets how fast to go.",
     constraints: [
-      "Get things out and learn fast rather than polishing.",
-      "Spend with clear guardrails, even if some experiments fail.",
+      "Get things out early and learn from them.",
+      "Set a spending limit, and accept that some experiments will fail.",
       "Hire ahead of demand only where the early signs stay strong.",
     ],
   },
@@ -104,10 +104,10 @@ const buildTightnessExplanation = (thresholds: RegimeThresholds) =>
  * published vocabulary — but the explanation now says what drives it.
  */
 const RISK_APPETITE_EXPLANATION =
-  `Risk-appetite score is a financing-conditions proxy: it maps the 10Y-2Y slope from ` +
+  `The risk-appetite score maps the 10Y-2Y slope from ` +
   `${RISK_APPETITE_MIN_SLOPE}% (capital pulling back) to ${RISK_APPETITE_MAX_SLOPE}% (capital leaning in), scaled to 0-100. ` +
-  `The slope is a monetary-expectations read, not observed market appetite — ` +
-  `volatility and credit stress enter through separate adjustments.`;
+  `The slope shows what markets expect from the Fed. ` +
+  `Volatility and credit stress enter through separate adjustments.`;
 
 /**
  * What the base rate reading actually is, in the reader's words.
@@ -239,8 +239,8 @@ const MACRO_CONTRIBUTOR_COPY: Record<MacroContributorCode, string> = {
   "high-yield-stress": "High-yield bond market stress",
   "financial-conditions-tightening": "Financial conditions are tightening",
   "equity-volatility": "Stock market volatility is high",
-  "market-stress-veto": "Market stress veto — posture cannot read better than transitional",
-  "market-stress-unwind": "Market stress unwinding — expansion tempo capped",
+  "market-stress-veto": "Market stress is capping how good conditions can read",
+  "market-stress-unwind": "Market stress is easing, but still limits how fast to expand",
   "vc-funding-slowdown": "VC funding slowdown",
   "tech-layoff-pressure": "Tech layoff pressure",
 };
@@ -248,15 +248,15 @@ const MACRO_CONTRIBUTOR_COPY: Record<MacroContributorCode, string> = {
 const describeRegimeWarning = (warning: RegimeWarning): string => {
   switch (warning.code) {
     case "base-rate-missing":
-      return "Base rate missing; defaulted to threshold for conservative scoring.";
+      return "Base rate missing. Scored at the threshold, to be cautious.";
     case "curve-slope-missing":
-      return "Curve slope missing; defaulted to cautious floor for scoring.";
+      return "Curve slope missing. Scored at the cautious floor.";
     case "tightening-speed":
       return `Tightening-speed term active: the base rate moved ${warning.delta.toFixed(2)}% over its trailing window, contributing ${warning.points} tightness points.`;
     case "market-stress-veto":
-      return "Market stress veto is capping the risk-appetite score: realized volatility, not the curve, is setting the ceiling.";
+      return "Market stress is capping the risk-appetite score. Realized volatility sets the ceiling this week.";
     case "shock-crossing":
-      return "Shock crossing: the published reversal condition did not fire, so this flip is unconfirmed until the next read.";
+      return "A score jumped past its line in one step, so this change is unconfirmed until the next read.";
   }
 };
 
@@ -322,17 +322,17 @@ const describeLineCrossing = ({ axis, direction, threshold }: RegimeLineCrossing
 
 const describeTransitionReason = (cause: RegimeTransitionCause): string => {
   if (cause.outcome === "held") {
-    return "No threshold crossing changed the committed state.";
+    return "No score crossed a line, so conditions didn't change.";
   }
   const crossing = cause.crossings.length > 0
     ? `${cause.crossings.map(describeLineCrossing).join("; ")}.`
-    : "Evidence moved into a different regime quadrant.";
+    : "The scores moved into different conditions.";
   if (cause.outcome === "pending") {
-    return `${crossing} Transition pending confidence gate (${cause.pendingCount}/${cause.confirmationGate}).`;
+    return `${crossing} The change is waiting to be confirmed (${cause.pendingCount}/${cause.confirmationGate}).`;
   }
   return cause.shock
-    ? `${crossing} Committed as a shock crossing — the one-step move bypassed the near-band, so no published reversal condition fired.`
-    : `${crossing} Transition committed.`;
+    ? `${crossing} The score jumped past the line in one step, with no reading close to it first.`
+    : `${crossing} The change is confirmed.`;
 };
 
 /**

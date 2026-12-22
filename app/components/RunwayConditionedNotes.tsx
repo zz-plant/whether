@@ -173,8 +173,7 @@ export function RunwayConditionedNotes({
         </p>
       ) : null}
       <p className="text-fluid-nano text-slate-500">
-        Your figures stay in this browser. These notes translate the guidance; the thresholds above are
-        unchanged.{" "}
+        Your figures stay in this browser. These notes apply the guidance to your runway and don&rsquo;t change any pause or restart line.{" "}
         <Link href="/operate/financial#ops-runway-inputs" className="text-slate-400 underline decoration-slate-600 underline-offset-4 hover:text-slate-200">
           {runway.runwayIsExact || figuresGiven ? "Change your cash, spend and revenue" : "Enter your cash, spend and revenue"}
         </Link>

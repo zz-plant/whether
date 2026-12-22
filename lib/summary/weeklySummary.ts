@@ -86,12 +86,12 @@ const weeklyOutputTemplates: Record<RegimeAssessment["regime"], WeeklyOutputTemp
     climateLabel: climateLabelFor("SCARCITY"),
     climateSummary: [
       "Capital is expensive and risk tolerance is down.",
-      "Assume slower approvals, tighter scrutiny, and low patience for long-horizon bets.",
+      "Expect slower approvals and little patience for long bets.",
     ],
     productMeaning: [
       "Build the roadmap around runway and near-term return",
       "Cut bets that need investor mood to improve",
-      "Use reversible releases and staged commitments by default",
+      "Release and spend in stages you can undo",
     ],
     safeBets: [
       "Retention, expansion, and monetization for existing users",
@@ -104,12 +104,12 @@ const weeklyOutputTemplates: Record<RegimeAssessment["regime"], WeeklyOutputTemp
       "Running experiments that weaken short-term cash flow",
     ],
     planningQuote:
-      "“Prioritize short-payback, reversible work and stop new bets that raise burn or depend on a rebound in risk appetite.”",
+      "“Do the work that pays back fast and can be undone. Stop new bets that raise burn or need risk appetite to recover.”",
   },
   DEFENSIVE: {
     climateLabel: climateLabelFor("DEFENSIVE"),
     climateSummary: [
-      "Capital is expensive, but risk appetite is selective rather than frozen.",
+      "Capital is expensive, and investors are picky about risk.",
       "Expect a higher bar for return, and efficiency ahead of growth.",
     ],
     productMeaning: [
@@ -134,12 +134,12 @@ const weeklyOutputTemplates: Record<RegimeAssessment["regime"], WeeklyOutputTemp
     climateLabel: climateLabelFor("VOLATILE"),
     climateSummary: [
       "Capital is available, but risk appetite is low.",
-      "Expect buyers to favor reliability and proof over novelty.",
+      "Expect buyers to pick what is reliable and proven.",
     ],
     productMeaning: [
       "Put reliability and trust work at the top of the roadmap",
       "Avoid disruptive changes that unsettle cautious buyers",
-      "Launch in reversible stages with clear rollback paths",
+      "Launch in stages you can roll back",
     ],
     safeBets: [
       "Reliability, security, and trust improvements",
@@ -152,7 +152,7 @@ const weeklyOutputTemplates: Record<RegimeAssessment["regime"], WeeklyOutputTemp
       "Running experiments that put near-term revenue at risk",
     ],
     planningQuote:
-      "“Lead with reliability and evidence, and keep launches reversible until buyer confidence strengthens.”",
+      "“Lead with reliability and proof, and keep launches easy to undo until buyers are more confident.”",
   },
   EXPANSION: {
     climateLabel: climateLabelFor("EXPANSION"),
@@ -161,9 +161,9 @@ const weeklyOutputTemplates: Record<RegimeAssessment["regime"], WeeklyOutputTemp
       "Expect faster approvals and higher tolerance for bold bets.",
     ],
     productMeaning: [
-      "Prioritize speed and distribution over perfection",
+      "Put speed and distribution first",
       "Scale proven growth channels and widen market coverage",
-      "Move fast, and hold each bet to a payback bar",
+      "Move fast on bets with a clear payback",
     ],
     safeBets: [
       "Growth experiments with clear scaling paths",
@@ -176,7 +176,7 @@ const weeklyOutputTemplates: Record<RegimeAssessment["regime"], WeeklyOutputTemp
       "Under-investing in capacity while demand is strong",
     ],
     planningQuote:
-      "“Move quickly on growth bets, hold each to a payback bar, and agree when you would stop before scaling spend.”",
+      "“Move quickly on growth bets with a clear payback, and agree when you would stop before scaling spend.”",
   },
 };
 
@@ -192,7 +192,7 @@ const weeklyOutputTemplatesSaturatedFinancing: Record<RegimeAssessment["regime"]
     ...weeklyOutputTemplates.EXPANSION,
     climateSummary: [
       ...weeklyOutputTemplates.EXPANSION.climateSummary.slice(0, 1),
-      "Conditions are late-cycle, so approvals stay fast only where demand is proven.",
+      "Conditions are late-cycle. Approvals stay fast only where demand is proven.",
     ],
     productMeaning: [
       "Scale where demand is proven before widening coverage",
@@ -268,7 +268,7 @@ export const buildWeeklySummary = ({
   const financingSaturated = assessment.scores.tightnessSaturated === true;
   const guidance = getWeeklyActionGuidance(assessment.regime, { financingSaturated });
   const transitionCue = assessment.diagnostics.transitionWatch
-    ? "A score is close to changing conditions, so check again before expanding any commitment."
+    ? "A score is close to changing conditions. Check again before expanding any commitment."
     : "";
   const shockCue = assessment.diagnostics.shockCrossing ? SHOCK_CROSSING_CUE : "";
   /* This led with "A policy override is holding the posture in place" and closed

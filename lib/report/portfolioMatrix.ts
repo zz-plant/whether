@@ -127,10 +127,10 @@ export const evaluatePortfolioHealth = (
 
     const action =
       riskBand === "CRITICAL"
-        ? "Immediate burn review & raise-window check: cut non-essential fixed spend and extend runway past 18 months."
+        ? "Review burn and raise timing now. Cut non-essential fixed spend and extend runway past 18 months."
         : riskBand === "WATCH"
-          ? overlay?.actionNow ?? "Hold net-new fixed commitments and monitor payback/runway monthly."
-          : overlay?.actionNow ?? "Healthy buffer for current conditions; keep commitments reversible.";
+          ? overlay?.actionNow ?? "Hold new fixed costs, and check payback and runway monthly."
+          : overlay?.actionNow ?? "Healthy buffer for current conditions. Stick to commitments you can undo.";
 
     return {
       name: company.name,

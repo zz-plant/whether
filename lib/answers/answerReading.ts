@@ -91,7 +91,7 @@ const rates = ({ assessment, recordDateLabel }: ReadingInputs): AnswerReading | 
   if (scores.baseRateUsed !== "MISSING") {
     lines.push(
       `${BASE_RATE_SOURCE_LABELS[scores.baseRateUsed]} yields ${percent(scores.baseRate)} as of ${recordDateLabel}. ` +
-        `It is the cost of money in the funding-pressure score, which adds pressure once it is above ${percent(thresholds.baseRateTightness)}.`,
+        `The funding pressure score uses it as the cost of money and adds pressure when it is above ${percent(thresholds.baseRateTightness)}.`,
     );
   }
   if (twoYear !== null && tenYear !== null) {
@@ -101,7 +101,7 @@ const rates = ({ assessment, recordDateLabel }: ReadingInputs): AnswerReading | 
       : `the 10-year is ${points(gap)} below the 2-year, so the curve is inverted`;
     lines.push(
       `The 2-year Treasury yields ${percent(twoYear)} and the 10-year ${percent(tenYear)}, so ${shape}. ` +
-        "That gap feeds the risk-appetite score: the wider it is, the more investors are leaning into risk.",
+        "That gap feeds the risk appetite score. A wider gap means investors are more willing to take risk.",
     );
   }
   if (lines.length === 0) return null;

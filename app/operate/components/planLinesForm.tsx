@@ -161,14 +161,13 @@ export function PlanLinesForm({
       {/* The step's own line already says these start at the published lines and
           that a crossing sends one email; this says how to use them. */}
       <p className="max-w-[60ch] text-sm text-slate-300">
-        For example, release the second half of a hiring plan only once funding pressure falls below 60. Untick
+        For example, release the second half of a hiring plan once funding pressure falls below 60. Untick
         any area you are not planning.
       </p>
       {/* The small charts' domain, once for the five (§XV), as the rules table states it. */}
       {reading ? (
         <p className="max-w-[60ch] text-xs leading-5 text-slate-400" data-rule-map-key="">
-          Each chart runs risk appetite 0–100 across and funding pressure 0–100 down. Our rule is shaded; yours is
-          drawn dashed once you move a number. The dot is this week&apos;s reading.
+          Each chart runs risk appetite 0–100 across and funding pressure 0–100 down. Our rule is shaded. Yours is drawn dashed once you move a number. The dot is this week&apos;s reading.
         </p>
       ) : null}
 
@@ -302,7 +301,7 @@ export function PlanLinesForm({
             <p id="plan-lines-message" role="alert" className="text-xs text-rose-300">{message}</p>
           ) : null}
           <p className="max-w-[60ch] text-xs text-slate-400">
-            Stores only your email, selected lines, and optional runway band (never a figure); resending updates them once confirmed.{" "}
+            We store only your email, the lines you picked and, if you include it, your runway band (never a figure). Send again to update them, then confirm.{" "}
             <Link href="/privacy" className="weather-hit underline decoration-slate-600 underline-offset-4 hover:text-white">
               What is stored
             </Link>

@@ -230,7 +230,7 @@ describe("stressTestDecisionPlan — a plan of several commitments", () => {
     assert.equal(plan.totalAnnualUsd, 1_390_000);
     assert.equal(plan.verdict, "DANGEROUS");
     assert.equal(plan.verdictDriver, "SIZE");
-    assert.equal(plan.headline, "This plan: hold this week at this size, not on Cloudy conditions alone.");
+    assert.equal(plan.headline, "This plan: hold this week because of its size.");
     assert.equal(at(plan.commitments, 1).verdict, "RISKY", "the hire alone stays where conditions put it");
   });
 

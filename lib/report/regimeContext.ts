@@ -230,7 +230,7 @@ export function projectRegimeFromPace({
     projectedRegime: null,
     velocityLabel: closing
       ? "Moving slowly. No change in conditions expected soon."
-      : "Moving away from a change in conditions; none expected soon.",
+      : "Moving away from a change in conditions. None expected soon.",
     sitsIn,
   };
 }

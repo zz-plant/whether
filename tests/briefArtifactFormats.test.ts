@@ -106,7 +106,7 @@ describe("brief artifact formats", () => {
     // not the edge one.
     const citation = formatBriefArtifact(artifact, "citation", origin);
     assert.equal(resolveBriefUrl(artifact, origin), `${origin}/`);
-    assert.match(citation, /re-renders each week/);
+    assert.match(citation, /It changes each week, and no permanent copy was published/);
     assert.ok(!citation.includes("Permanent record."));
   });
 

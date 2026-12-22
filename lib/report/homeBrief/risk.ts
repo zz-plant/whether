@@ -36,7 +36,7 @@ export const buildPrimaryRiskLabel = ({
   }
 
   if (!dominantSignal || dominantSignal.delta === 0) {
-    return "Neutral: nothing moved far enough this week to set the dominant risk.";
+    return "Neutral: nothing moved far this week.";
   }
 
   const move = signalMoveCopy[dominantSignal.key];

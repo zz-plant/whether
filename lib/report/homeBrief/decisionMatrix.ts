@@ -52,15 +52,15 @@ export const buildDecisionMatrixPayload = ({
 
   const rows: DecisionMatrixRow[] = matrixRowConfig.map(({ key, label, area, flipConditionIndex }) => {
     const rule = rulesByArea.get(area);
-    const fallbackApprove = "Stage approvals on short-cycle proof";
-    const fallbackDelay = "Delay irreversible commitments";
+    const fallbackApprove = "Approve in stages, as short tests pay off";
+    const fallbackDelay = "Delay anything you can't undo";
     const structuredFlipCondition = joinFlipConditions(
       rule?.flipConditions
       .map((condition) => condition.label.trim())
       .filter((condition) => condition.length > 0)
       ?? [],
     );
-    const fallbackFlipCondition = lockCommitment.flipConditions[flipConditionIndex] ?? lockCommitment.flipConditions[0] ?? "Recheck thresholds on next refresh.";
+    const fallbackFlipCondition = lockCommitment.flipConditions[flipConditionIndex] ?? lockCommitment.flipConditions[0] ?? "Check the scores again at the next reading.";
     const flipSummary = structuredFlipCondition || rule?.resumeTrigger || fallbackFlipCondition;
     const flipDetail = [rule?.resumeTrigger, structuredFlipCondition, !rule ? fallbackFlipCondition : ""]
       .filter((entry): entry is string => Boolean(entry && entry.trim().length > 0))
@@ -76,21 +76,21 @@ export const buildDecisionMatrixPayload = ({
           detail: rule?.rationale ?? "Use the current guidance until the data improves.",
           action: rule ? formatBoundedDecisionAction(rule) : fallbackApprove,
           threshold: rule ? formatBoundedDecisionThreshold(rule) : FALLBACK_PAUSE_THRESHOLD,
-          reversal: rule ? formatBoundedDecisionReverse(rule) : "Restart only after conditions recover",
+          reversal: rule ? formatBoundedDecisionReverse(rule) : "Restart once conditions recover",
         },
         delay: {
           text: compactMatrixText(rule?.avoidNow[0] ?? "", fallbackDelay),
           detail: rule?.pauseTrigger ?? "Pause if a score nears a change in conditions.",
           action: compactMatrixText(rule?.avoidNow[0] ?? "", fallbackDelay),
           threshold: rule ? formatBoundedDecisionThreshold(rule) : FALLBACK_PAUSE_THRESHOLD,
-          reversal: rule ? formatBoundedDecisionReverse(rule) : "Restart only after conditions recover",
+          reversal: rule ? formatBoundedDecisionReverse(rule) : "Restart once conditions recover",
         },
         flip: {
-          text: compactMatrixText(flipSummary, "Restart only after the scores recover"),
-          detail: flipDetail || "Restart only once the scores recover and stay there.",
+          text: compactMatrixText(flipSummary, "Restart once the scores recover"),
+          detail: flipDetail || "Restart once the scores recover and stay there.",
           action: rule ? formatBoundedDecisionAction(rule) : fallbackApprove,
           threshold: rule ? formatBoundedDecisionThreshold(rule) : fallbackFlipCondition,
-          reversal: compactMatrixText(flipSummary, "Restart only after the scores recover"),
+          reversal: compactMatrixText(flipSummary, "Restart once the scores recover"),
         },
       },
     };

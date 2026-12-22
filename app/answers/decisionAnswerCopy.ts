@@ -34,12 +34,13 @@ export const buildDecisionAnswerContextSummary = ({
     : null;
   const movement = describeScoresMovement(reportDynamics);
   const basis = comparisonBasis(reportDynamics.comparedWith);
-  const standing = `${revisitDecisionPhrase(revisitDecisions, basis)}.`;
+  const phrase = `${revisitDecisionPhrase(revisitDecisions, basis)}.`;
+  const standing = `${phrase.charAt(0).toUpperCase()}${phrase.slice(1)}`;
 
   return {
     summaryLine: movement
-      ? `Conditions are ${displayLabel} and ${movement} ${basis.since}; ${standing}`
-      : `Conditions are ${displayLabel}; no comparison with last week is available, so ${standing}`,
+      ? `Conditions are ${displayLabel} and ${movement} ${basis.since}. ${standing}`
+      : `Conditions are ${displayLabel}. There is no comparison with last week, so ${phrase}`,
     classificationLine,
   };
 };

@@ -331,7 +331,7 @@ describe("signalOps", () => {
     const change = payload.reasons.find((reason) => reason.code === "regime-change");
     assert.equal(
       change?.message,
-      "RECONSIDER THE GUIDANCE. Conditions changed from Sunny to Freezing; reread last week's plan. Conditions change if: Funding pressure falls 20 pts from 90 to 70 or below, or risk appetite rises 2 pts from 48 to clear 50.",
+      "RECONSIDER THE GUIDANCE. Conditions changed from Sunny to Freezing. Reread last week's plan. Conditions change if: Funding pressure falls 20 pts from 90 to 70 or below, or risk appetite rises 2 pts from 48 to clear 50.",
     );
     for (const reason of payload.reasons) {
       assert.doesNotMatch(reason.message, /Trigger|\d\.\d\d|\b0\.00\b|The line where conditions change/);
@@ -348,7 +348,7 @@ describe("signalOps", () => {
     const digest = buildWeeklyDigest([event], { now: Date.parse("2026-10-06T00:00:00.000Z") });
     assert.equal(digest.summary, "Conditions are Freezing as of Oct 5, 2026.");
     assert.deepEqual(digest.bullets.slice(0, 2), ["Funding pressure 90.", "Risk appetite 48."]);
-    assert.ok(digest.bullets.some((bullet) => bullet.includes("reread last week's plan. Conditions change if: Funding pressure")));
+    assert.ok(digest.bullets.some((bullet) => bullet.includes("Reread last week's plan. Conditions change if: Funding pressure")));
     assert.ok(digest.bullets.every((bullet) => !bullet.includes("Reversal: Conditions change if")));
 
     const earlier: RegimeAlertEvent = {

@@ -15,7 +15,7 @@ export const revalidate = 900;
 export const metadata: Metadata = buildPageMetadata({
   title: INPUTS_PAGE_TITLE,
   description:
-    "Every input behind the weekly guidance with the date of its newest figure, where it came from and whether it is stale, and each move this week with what it did to the two scores.",
+    "Each input behind the weekly guidance, with the date of its newest figure, its source and a flag if it's stale. Then each move this week and its effect on the two scores.",
   path: INPUTS_PAGE_PATH,
   imageAlt: "Whether input freshness and this week's moves",
   imageParams: { template: "method", eyebrow: "Trust" },
@@ -189,7 +189,7 @@ export default async function InputsPage() {
               Each day&rsquo;s readings scored the way the brief scores them, from{" "}
               {moves.baselineLabel ?? "the first reading"} to {moves.latestLabel ?? "the newest reading"}. A move is
               credited with what it did on its own, with every other input held where it was. The published conditions
-              are {getRegimePublicLabel(publishedRegime)}; they change only once a reading has held past a change line.
+              are {getRegimePublicLabel(publishedRegime)}. They change once a reading has held past a change line.
               {moves.fundingPressureAtCeiling
                 ? " Funding pressure is at its ceiling, so a rise in rates cannot push it higher."
                 : null}

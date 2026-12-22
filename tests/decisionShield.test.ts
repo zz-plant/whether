@@ -152,7 +152,7 @@ describe("stress test — sizing the plan against available cash", () => {
     const result = grade("hire 40 senior engineers at $250k each", { companyProfile: { runwayMonths: 18 } });
     assert.equal(result.runwayShare, null);
     assert.equal(result.verdict, "SAFE");
-    assert.match(result.sizingNote, /sizing it needs your cash, or your runway and monthly spend/);
+    assert.match(result.sizingNote, /To size it, add your cash, or your runway and monthly spend/);
   });
 
   it("shows net burn as spend less revenue when the operator's revenue went into it", () => {
@@ -172,7 +172,7 @@ describe("stress test — sizing the plan against available cash", () => {
     assert.equal(result.runwayShare, null);
     assert.equal(
       result.sizingNote,
-      "Read $540k for the first year. Revenue covers your spending, so there is no burn to size it against: sizing it needs your cash in the bank, and without it the verdict rests on conditions alone.",
+      "Read $540k for the first year. Revenue covers your spending, so there is no burn to size it against. Add your cash in the bank to size it. For now the verdict is based on conditions alone.",
     );
 
     // With the cash in, it is sized against the cash.
@@ -275,7 +275,7 @@ describe("stress test — detection confidence", () => {
   it("compares nothing when a plan has no verdict", () => {
     const comparison = compareDecisionPlans(buildExpansionAssessment(), "Quit my contract work", "Hire 1 engineer at $150k");
     assert.equal(comparison.preferredPlan, null);
-    assert.equal(comparison.comparativeRecommendation, "Plan A could not be graded, so there is nothing to compare yet.");
+    assert.equal(comparison.comparativeRecommendation, "Plan A could not be graded. There is nothing to compare yet.");
   });
 
   it("reports a real keyword match as matched", () => {
@@ -339,7 +339,7 @@ describe("stress test — the headline names what actually decided", () => {
     assert.equal(sizeDriven.verdictDriver, "SIZE");
     assert.equal(
       sizeDriven.headline,
-      "Hire: hold this week at this size, not on Sunny conditions alone.",
+      "Hire: hold this week because of its size.",
     );
   });
 
@@ -399,14 +399,14 @@ describe("stress test — the fallback assumption matches the scores", () => {
     });
     assert.ok(!result.fragileAssumptions.some((a) => a.includes("Funding is loose")));
     assert.deepEqual(result.fragileAssumptions, [
-      "Assumes customer revenue keeps paying for this: funding is tight now, so a shortfall would be costly to raise.",
+      "Assumes customer revenue keeps paying for this. Funding is tight now, and raising to cover a shortfall would be costly.",
     ]);
   });
 
   it("keeps the loose-funding line when the scores are loose", () => {
     const result = grade("hire 2 engineers", { companyProfile: { runwayMonths: 18, businessModel: "BOOTSTRAPPED" } });
     assert.deepEqual(result.fragileAssumptions, [
-      "Funding is loose now; watch for the short-term borrowing rate moving above 3.20%.",
+      "Funding is loose now. Watch for the short-term borrowing rate moving above 3.20%.",
     ]);
   });
 });

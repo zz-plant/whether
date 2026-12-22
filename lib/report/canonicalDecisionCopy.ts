@@ -31,8 +31,8 @@ export const buildFlipConditionsWithoutTriggerDuplication = ({
 
 type HomeBriefModel = ReturnType<typeof buildHomeBriefModel>;
 
-const FALLBACK_DO_NOW_LINE = "Hold last week's rules until thresholds move.";
-const FALLBACK_FLIP_TRIGGER = "Recheck thresholds on next refresh.";
+const FALLBACK_DO_NOW_LINE = "Keep last week's rules until the scores move.";
+const FALLBACK_FLIP_TRIGGER = "Check the scores again at the next reading.";
 
 export const buildCanonicalDecisionCopy = ({
   homeBriefModel,

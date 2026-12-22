@@ -116,7 +116,7 @@ export const buildTrustWarnings = ({
   if (staleSignal) {
     warnings.push({
       id: "stale-cached",
-      warning: "No live reading: this is a cached snapshot.",
+      warning: "No live reading. This is a saved copy.",
       mitigationCheck: "Wait for the next live update before committing to anything you can't undo.",
     });
   }
@@ -190,11 +190,11 @@ export const buildCompactTrustSummary = ({
   const normalizedFreshness = normalizeFreshnessLabel(freshnessLabel);
 
   if (isHistoricalSelection) {
-    return `Historical snapshot (${normalizedFreshness}). A past week, not this one; do not treat it like this week's.`;
+    return `Historical snapshot (${normalizedFreshness}). This is a past week. Check this week's guidance before you act.`;
   }
 
   if (isFallbackSnapshot) {
-    return `Saved copy (${normalizedFreshness}). Live data is late; hold anything you can't undo until it lands.`;
+    return `Saved copy (${normalizedFreshness}). Live data is late. Hold anything you can't undo until it arrives.`;
   }
 
   if (confidenceLabel !== "HIGH") {
@@ -225,7 +225,7 @@ const DATA_STATUS_LABELS = {
 type DataStatusKey = keyof typeof DATA_STATUS_LABELS;
 
 /** What a saved copy holds, on every surface that states the saved-copy state. */
-const SAVED_COPY_HOLD = "Keep your current plan; hold new hires, spend and vendor contracts until live data returns.";
+const SAVED_COPY_HOLD = "Keep your current plan, and hold new hires, spend and vendor contracts until live data returns.";
 
 /**
  * What each data state means for approvals, in one sentence each. The homepage
@@ -367,7 +367,7 @@ export const buildDecisionReadinessState = ({
     return {
       label: "Hold",
       tone: "historical",
-      detail: "Historical snapshot. A past week, not this one.",
+      detail: "Historical snapshot of a past week.",
     };
   }
 
@@ -375,7 +375,7 @@ export const buildDecisionReadinessState = ({
     return {
       label: "Hold",
       tone: "warning",
-      detail: "Live data is late. Keep your current plan; anything you can't undo can wait for it.",
+      detail: "Live data is late. Keep your current plan, and leave anything you can't undo until it arrives.",
     };
   }
 
@@ -386,7 +386,7 @@ export const buildDecisionReadinessState = ({
     return {
       label: "Hold",
       tone: "warning",
-      detail: `${policyHold ? policyHold.currentCall : "Conditions are close to changing."} Keep your current plan; anything you can't undo can wait for a clearer reading.`,
+      detail: `${policyHold ? policyHold.currentCall : "Conditions are close to changing."} Keep your current plan, and leave anything you can't undo for a clearer reading.`,
     };
   }
 
@@ -406,8 +406,8 @@ export const buildDecisionReadinessState = ({
       label: "Act with caution",
       tone: "warning",
       detail: isFallbackSnapshot
-        ? "Cached reading. Act on moves you can undo; hold the rest until live data returns."
-        : "The scores are within reach of a change. Act on moves you can undo; hold the rest until there is more room.",
+        ? "Saved copy. Go ahead with moves you can undo, and hold the rest until live data returns."
+        : "The scores are within reach of a change. Go ahead with moves you can undo, and hold the rest until there is more room.",
     };
   }
 
@@ -482,15 +482,15 @@ export const buildTrustStatus = ({
      point in different directions" for every hold, then appended the stored
      reason, so a week held for missing inputs said both. */
   const detail = historicalSelection
-    ? `A past week, not this one. Not for live decisions.${historicalMacroCoverageDetail}`
+    ? `This is a past week. Don't use it for live decisions.${historicalMacroCoverageDetail}`
     : isFallback
-      ? `Live data is late; this is a cached reading. Keep your current plan and hold anything you can't undo until it returns.${fallbackReason ? ` (${fallbackReason})` : ""}`
+      ? `Live data is late, so this is a saved copy. Keep your current plan and hold anything you can't undo until it returns.${fallbackReason ? ` (${fallbackReason})` : ""}`
       : policyHold
         ? `${policyHold.currentCall} Hold new commitments.`
       /* About the data, not the decision: "nothing here argues for holding
          back" read as this week's action in a week whose guidance was to
          freeze new commitments. */
-      : "Every source answered, so this week's guidance rests on current data.";
+      : "Every source answered, so this week's guidance uses current data.";
 
   const action = historicalSelection
     ? `${historicalAction} Switch to current live data before changing spending pace.`

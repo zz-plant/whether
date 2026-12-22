@@ -77,7 +77,7 @@ const describeTrustAnswer = ({
 export const SCORES_QUESTION: TrustQuestion = {
   question: "How are the scores worked out?",
   answer:
-    "From public U.S. market data: interest rates set most of each score, market reads adjust it, and each lands between 0 and 100.",
+    "From public U.S. market data. Interest rates set most of each score and other market readings adjust it. Both run from 0 to 100.",
 };
 
 /** The limits fold's summary: the question it answers and this week's answer, the change line in words. */

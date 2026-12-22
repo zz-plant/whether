@@ -157,7 +157,7 @@ describe("where a published week's rates can be checked", () => {
     );
     assert.match(html, /href="\/brief\/2026-w51\/source\/treasury-daily-rates-2026\.csv"/);
     assert.ok(html.includes(sha256));
-    assert.match(html, /linked, not copied/);
+    assert.match(html, /belong to their publishers\. These links go to the originals/);
   });
 });
 

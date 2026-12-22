@@ -10,7 +10,7 @@ import type { CompanyRole } from "./companyRoles";
 import { RUNWAY_BAND_OPTIONS, runwayBandPhrase, type RunwayBand } from "./operatorRunway";
 
 const BAND_MEANINGS: Record<RunwayBand, string> = {
-  critical: "the rules put cash first and hold new commitments, regardless of this week's guidance.",
+  critical: "the rules put cash first and hold new commitments, whatever this week's guidance says.",
   tight: `the rules require every new hire and campaign to pay back inside ${TIGHT_RUNWAY_PAYBACK_BAR_MONTHS} months.`,
   balanced: "the rules follow this week's guidance.",
   abundant: "the rules leave room to move against the cycle, at the same payback bar.",
@@ -24,7 +24,7 @@ export const runwayAnswers = (): string[] => [
     const phrase = runwayBandPhrase(band.key);
     return `${phrase.charAt(0).toUpperCase()}${phrase.slice(1)}: ${BAND_MEANINGS[band.key]}`;
   }),
-  "Revenue covers spending: no runway is counting down, so budgets and priorities matter more than cash.",
+  "Revenue covers spending: budgets and priorities matter more than cash.",
 ];
 
 const SHARED_QUESTIONS = [

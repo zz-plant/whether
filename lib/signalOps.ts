@@ -125,7 +125,7 @@ export const buildSignalAlertPayload = (
             delta.reversal,
           ),
         }))
-      : payload.reasons ?? [{ code: "signals-updated", message: "Signal values updated; no score crossed a line." }];
+      : payload.reasons ?? [{ code: "signals-updated", message: "Signal values updated. No score crossed a line." }];
 
   return {
     ...payload,
@@ -228,7 +228,7 @@ export const buildWeeklyDigest = (
     return {
       summary: "No alerts this week.",
       bullets: [
-        "Evidence updated; no score crossed a line.",
+        "Evidence updated. No score crossed a line.",
         ...(lastRecorded ? [`Last recorded alert: conditions were ${conditionsOf(lastRecorded)}.`] : []),
       ],
     };

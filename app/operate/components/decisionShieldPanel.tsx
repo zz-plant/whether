@@ -216,7 +216,7 @@ export const DecisionShieldPanel = ({
                   </div>
                   <p className="mt-3 type-data text-slate-200 break-words">{output.summary}</p>
                   <p className="mt-3 text-xs text-slate-400">
-                    A summary you can paste. It says what the reading was, not what will happen.
+                    A summary you can paste. It describes this week&apos;s reading and isn&apos;t a forecast.
                   </p>
                 </div>
                 <div className="weather-surface p-4">

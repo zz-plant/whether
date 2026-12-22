@@ -34,7 +34,7 @@ export async function POST(request: Request) {
     // Post a welcome card, which both proves the workflow is on and tells the channel what to expect.
     const welcome = teamsAlertMessage(
       "Whether weekly brief connected",
-      `This channel${channelName ? ` (${channelName})` : ""} is now connected to Whether. Expect the weekly brief every Monday, plus an alert if conditions change mid-week.\n\n*What each brief carries:*\n• This week's guidance and what changed\n• What to do now, with the pause and restart lines for each area\n• What would change the guidance\n\nTo stop delivery, turn off or delete this workflow in Teams. Whether removes it automatically.`,
+      `This channel${channelName ? ` (${channelName})` : ""} is now connected to Whether. Expect the weekly brief every Monday, plus an alert if conditions change mid-week.\n\n*What's in each brief:*\n• This week's guidance and what changed\n• What to do now, with the pause and restart lines for each area\n• What would change the guidance\n\nTo stop delivery, turn off or delete this workflow in Teams. Whether removes it automatically.`,
     );
     const pingResponse = await fetchWithTimeout(fetch, webhookUrl, {
       method: "POST",
@@ -57,7 +57,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json({
       ok: true,
-      message: `Connected successfully${channelName ? ` to ${channelName}` : ""}. A welcome card is on its way to the channel.`,
+      message: `Connected${channelName ? ` to ${channelName}` : ""}. A welcome card is on its way to the channel.`,
       channelName: subscription.channelName,
     });
   } catch (error) {

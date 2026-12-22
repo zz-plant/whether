@@ -23,7 +23,7 @@ describe("bounded decision rule formatting", () => {
 
     const [rule] = rules;
     assert.ok(rule);
-    assert.match(rule.scope, /current funding pressure 0\.9 and risk appetite 56\.?0?/i);
+    assert.match(rule.scope, /funding pressure is 0\.9 and risk appetite is 56\.?0?/i);
     assert.match(rule.pauseTrigger, /funding pressure rises above 6\.4/i);
   });
 
@@ -126,7 +126,7 @@ it("builds scoped variant adjustments with reversal discipline", () => {
   assert.ok(adjustment.doNowAdjustments.length > 0);
   assert.ok(adjustment.avoidAdjustments.length > 0);
   assert.ok(adjustment.watchAdjustments.length > 0);
-  assert.match(adjustment.reversalTriggerDiscipline, /Reverse/i);
+  assert.match(adjustment.reversalTriggerDiscipline, /Lift the hold/i);
 });
 
 
@@ -135,9 +135,9 @@ it("watches each stage's published pause line, never today's distance from the c
      line", with today's gap as the number: true the moment it printed. */
   const freezing = { thresholds: { tightnessRegime: 70, riskAppetiteRegime: 50 }, scores: { tightness: 90, riskAppetite: 48 } };
   const seed = buildScopedVariantDecisionAdjustment({ mode: "seed", ...freezing });
-  assert.equal(seed.watchAdjustments[0], "Runway: tighten if funding pressure is above 76 for 2 readings in a row. Funding pressure is 90 now.");
+  assert.equal(seed.watchAdjustments[0], "Tighten spending if funding pressure is above 76 for 2 readings in a row. Funding pressure is 90 now.");
   const seriesA = buildScopedVariantDecisionAdjustment({ mode: "series-a", ...freezing });
-  assert.equal(seriesA.watchAdjustments[0], "Payback trigger: revisit the plan if risk appetite falls below 44.");
+  assert.equal(seriesA.watchAdjustments[0], "Revisit the payback plan if risk appetite falls below 44.");
   const bootstrapped = buildScopedVariantDecisionAdjustment({ mode: "bootstrapped", ...freezing });
   assert.match(bootstrapped.watchAdjustments[0] ?? "", /funding pressure is above 76 or risk appetite falls below 44\. Funding pressure is 90 now\./);
   for (const mode of ["seed", "series-a", "series-b", "growth", "public", "bootstrapped"] as const) {
@@ -165,7 +165,7 @@ it("builds growth and public stage adjustments", () => {
   });
 
   assert.equal(publicAdjustment.mode, "public");
-  assert.match(publicAdjustment.thresholdEmphasis, /earnings durability/i);
+  assert.match(publicAdjustment.thresholdEmphasis, /cash conversion and hitting guidance ahead of growth/i);
 });
 
 describe("shared flip corridor", () => {

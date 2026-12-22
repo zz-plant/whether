@@ -124,8 +124,7 @@ function MarginReliabilityChart({ rows }: { rows: readonly BandRow[] }) {
         <text textAnchor="middle" transform={`translate(10 ${(pad.t + H - pad.b) / 2}) rotate(-90)`} fontSize="11" fill="currentColor" opacity="0.7">Held % →</text>
       </svg>
       <figcaption className="max-w-[36rem] text-fluid-sm text-slate-400">
-        Each dot is a band of the table below, sized by its months. Above the dashed line, the band held more
-        often than its published percent; below it, less often.
+        Each dot is a band of the table below, sized by its months. Dots above the dashed line held more often than their published percent. Dots below it held less often.
       </figcaption>
       <ScreenshotCaption />
     </figure>
@@ -325,8 +324,7 @@ function RecentYearParagraph() {
   return (
     <p className="text-sm text-slate-200">
       The most recent twelve month-end readings break the pattern above:{" "}
-      {listClauses(drift.bands.filter((band) => !band.percentUnderstates).map(clause))}. The
-      finding describes the archive, not this year.
+      {listClauses(drift.bands.filter((band) => !band.percentUnderstates).map(clause))}. The finding covers the whole record and doesn&rsquo;t hold for this year.
     </p>
   );
 }

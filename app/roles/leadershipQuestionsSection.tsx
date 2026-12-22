@@ -13,7 +13,7 @@ export function LeadershipQuestionsSection({
   return (
     <section className="weather-panel space-y-3 px-6 max-sm:px-0 py-6" data-testid="leadership-questions">
       <h2 className="text-lg font-semibold text-slate-100">Questions to ask at your next all-hands</h2>
-      <p className="text-sm text-slate-300">A private company files nothing public, so asking is the way to find out where it stands.</p>
+      <p className="text-sm text-slate-300">Private companies don&apos;t publish filings. To find out where yours stands, ask.</p>
       <ul className="list-disc space-y-1 pl-5 text-sm text-slate-200">
         {leadershipQuestions(role).map((question) => (
           <li key={question}>{question}</li>

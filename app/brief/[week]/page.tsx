@@ -502,8 +502,7 @@ export default async function PublishedBriefPage({ params }: { params: Promise<P
               ))}
             </div>
             <p className="text-xs text-slate-400">
-              Worked from the figures in hand when this week was published. A figure that arrives later for the same day changes
-              the live page, not this record.
+              Worked from the figures in hand when this week was published. If a figure for that day is revised later, the live page changes and this record stays as it was.
             </p>
             <BriefSourceNote brief={brief} />
           </section>
@@ -543,7 +542,7 @@ export default async function PublishedBriefPage({ params }: { params: Promise<P
           {/* "This record is frozen." opened this line until 2026-10-09; the header
               says it to every arrival, so the footer keeps only the corrections rule. */}
           <p className="text-xs text-slate-400">
-            Corrections are published as a note on this record rather than a silent edit.
+            If something here needs correcting, we add a note to this record.
           </p>
         </footer>
       </article>

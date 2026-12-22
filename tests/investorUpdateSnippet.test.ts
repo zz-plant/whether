@@ -61,7 +61,7 @@ describe("investor update snippet", () => {
     // The weather word carries what it means for money, for an investor who has never seen the site.
     assert.match(parts.conditions, /\. Money is [a-z ,]+\. /);
     assert.match(parts.conditions, /Conditions are (well clear of|within reach of|close to) a change\./);
-    assert.match(parts.response, /^Our operating response this month: Hold net-new hiring/);
+    assert.match(parts.response, /^What we're doing this month: Hold net-new hiring/);
     assert.doesNotMatch(parts.response, /Freeze new commitments/, "one action: the headline's, not the action it stopped leading with");
     // The page's slot names, and the rule's own verb dropped under a label that already says it.
     assert.match(parts.response, /Pause if: Funding pressure crosses 66\./);
@@ -86,7 +86,7 @@ describe("investor update snippet", () => {
   it("reports no move when the archive month has no scores, and none at all with no prior month", () => {
     const assessment = evaluateRegime(treasury);
     const scoreless = buildInvestorUpdateSnippetParts(documentFor(), [{ record_date: "2026-08-31", regime: assessment.regime }]);
-    assert.match(scoreless.conditions, /Funding pressure sits at \d+ of 100: [a-z ]+\. Risk appetite sits at \d+ of 100: [a-z ]+\./);
+    assert.match(scoreless.conditions, /Funding pressure is \d+ of 100: [a-z ]+\. Risk appetite is \d+ of 100: [a-z ]+\./);
     assert.doesNotMatch(scoreless.conditions, /over the month/i);
 
     const first = buildInvestorUpdateSnippetParts(documentFor(), []);
@@ -96,7 +96,7 @@ describe("investor update snippet", () => {
   it("adds the runway sentence for a known band and leaves the paragraph alone otherwise", () => {
     const parts = { conditions: "C.", response: "R.", source: "S." };
     assert.equal(formatInvestorUpdateSnippet(parts, undefined), "C.\n\nR.\n\nS.");
-    assert.match(formatInvestorUpdateSnippet(parts, "critical"), /^C\.\n\nR\. With under six months of runway, cash comes before/);
+    assert.match(formatInvestorUpdateSnippet(parts, "critical"), /^C\.\n\nR\. With under six months of runway, cash comes first/);
     assert.match(formatInvestorUpdateSnippet(parts, "tight"), /pay back inside \[n\] months/);
     assert.match(formatInvestorUpdateSnippet(parts, "balanced"), /the weekly guidance sets our pace/);
     assert.match(formatInvestorUpdateSnippet(parts, "abundant"), /without loosening the payback bar/);

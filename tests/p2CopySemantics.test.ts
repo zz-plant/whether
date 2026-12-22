@@ -20,7 +20,7 @@ describe("P2 beginner copy semantics", () => {
 
     assert.equal(
       summary.summaryLine,
-      "Conditions are Guarded Expansion and worsening since last week; revisit last week's decisions.",
+      "Conditions are Guarded Expansion and worsening since last week. Revisit last week's decisions.",
     );
     assert.equal(summary.classificationLine, "On the scores alone, it's Sunny.");
     assert.doesNotMatch(summary.summaryLine, /posture|momentum|YES|NO\b/);
@@ -33,7 +33,7 @@ describe("P2 beginner copy semantics", () => {
     });
     assert.equal(
       noComparison.summaryLine,
-      "Conditions are Cloudy; no comparison with last week is available, so last week's decisions stand.",
+      "Conditions are Cloudy. There is no comparison with last week, so last week's decisions stand.",
     );
     assert.equal(noComparison.classificationLine, null);
   });
@@ -66,7 +66,7 @@ describe("P2 beginner copy semantics", () => {
 
     assert.equal(
       summary.summaryLine,
-      "Conditions are Freezing and worsening since Aug 31; revisit decisions made on the Aug 31 reading.",
+      "Conditions are Freezing and worsening since Aug 31. Revisit decisions made on the Aug 31 reading.",
     );
     assert.doesNotMatch(summary.summaryLine, /mixed|last week/);
   });
@@ -84,7 +84,7 @@ describe("P2 beginner copy semantics", () => {
       },
       revisitDecisions: true,
     });
-    assert.match(split.summaryLine, /^Conditions are Cloudy and mixed since Aug 31;/);
+    assert.match(split.summaryLine, /^Conditions are Cloudy and mixed since Aug 31\./);
 
     const flat = buildDecisionAnswerContextSummary({
       displayLabel: "Cloudy",
@@ -94,7 +94,7 @@ describe("P2 beginner copy semantics", () => {
     });
     assert.equal(
       flat.summaryLine,
-      "Conditions are Cloudy and holding since Aug 31; decisions made on the Aug 31 reading stand.",
+      "Conditions are Cloudy and holding since Aug 31. Decisions made on the Aug 31 reading stand.",
     );
   });
 

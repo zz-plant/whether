@@ -45,7 +45,7 @@ describe("the governance guides", () => {
         paragraphs(html).every((text) => !/^[,.'’"]+$/.test(text)),
         "no paragraph is a stray punctuation mark",
       );
-      assert.match(html, /Conditions are [^;<]+;/, "the header states this week's conditions");
+      assert.match(html, /Conditions are [^.;<]+\. [^<]*(?:[Rr]evisit|stand)/, "the header states this week's conditions");
       assert.match(html, /href="\/"[^>]*>Open this week&#x27;s brief/, "and links back to the brief");
       assert.doesNotMatch(html, /Back to top/);
 

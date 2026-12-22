@@ -53,10 +53,10 @@ describe("buildDecisionMovement", () => {
     ]);
     assert.equal(
       result.sentence,
-      "Since Aug 31, conditions changed from Sunny to Freezing. The pause now applies to every area, because funding pressure rose above 76 and risk appetite fell below 44.",
+      "Since Aug 31, conditions changed from Sunny to Freezing. Every area paused, because funding pressure rose above 76 and risk appetite fell below 44.",
     );
     // A link preview and a card have room for the consequence and not the evidence.
-    assert.equal(result.headline, "Since Aug 31, conditions changed from Sunny to Freezing and the pause now applies to every area.");
+    assert.equal(result.headline, "Since Aug 31, conditions changed from Sunny to Freezing, and every area paused.");
   });
 
   it("gives each area only the lines its own rule states", () => {
@@ -92,7 +92,7 @@ describe("buildDecisionMovement", () => {
     );
     /* Each area names the side of its lines it held on: printed alone, "No line crossed" sat
        beside "Pause if Funding pressure > 76 · crossed" and read as the row contradicting itself. */
-    assert.ok(result.areas.every((entry) => entry.kind === "held" && entry.text === "Pause still applies; no change since Sep 15."));
+    assert.ok(result.areas.every((entry) => entry.kind === "held" && entry.text === "Pause still applies. No change since Sep 15."));
     assert.equal(result.headline, result.sentence, "a week that crossed nothing has no evidence to leave out");
   });
 
@@ -113,7 +113,7 @@ describe("buildDecisionMovement", () => {
     assert.deepEqual(result.moved.map((entry) => entry.area), ["hiring", "capital-raising", "burn-discipline", "expansion-bets"]);
     assert.equal(
       result.sentence,
-      "Since Aug 31, the pause now applies to Hiring, Fundraising, Spending and New bets, because funding pressure rose above 76.",
+      "Since Aug 31, Hiring, Fundraising, Spending and New bets paused, because funding pressure rose above 76.",
     );
     // A reading that only touches the line has not crossed it.
     const touching = movement({ from: { tightness: 70, riskAppetite: 60 }, to: { tightness: 76, riskAppetite: 60 }, regime: "DEFENSIVE" });
@@ -180,7 +180,7 @@ describe("buildDecisionMovement", () => {
     assert.ok(behind);
     assert.equal(behind.conditions, null);
     assert.doesNotMatch(behind.sentence, /conditions changed/i);
-    assert.match(behind.sentence, /^Since Aug 31, the pause now applies to every area, because /);
+    assert.match(behind.sentence, /^Since Aug 31, every area paused, because /);
   });
 
   it("does not say conditions held steady in a week whose comparison found them changed", () => {
@@ -271,18 +271,18 @@ describe("fitMovementHeadline", () => {
     assert.ok(result);
     assert.equal(
       result.headline,
-      "Since Aug 31, conditions changed from Sunny to Freezing and the pause now applies to Hiring, Fundraising, Spending and New bets; the restart condition no longer holds for Roadmap.",
+      "Since Aug 31, conditions changed from Sunny to Freezing, and Hiring, Fundraising, Spending and New bets paused. The restart condition no longer holds for Roadmap.",
     );
 
     // The card prints the conditions now in its own label, so that clause goes first.
     assert.equal(
       fitMovementHeadline(result, 140),
-      "Since Aug 31, the pause now applies to Hiring, Fundraising, Spending and New bets; the restart condition no longer holds for Roadmap.",
+      "Since Aug 31, Hiring, Fundraising, Spending and New bets paused. The restart condition no longer holds for Roadmap.",
     );
     // Then the areas go to a count, still a whole sentence.
     assert.equal(
       fitMovementHeadline(result, 110),
-      "Since Aug 31, conditions changed from Sunny to Freezing and every area paused or restarted.",
+      "Since Aug 31, conditions changed from Sunny to Freezing, and every area paused or restarted.",
     );
     // Room for all of it, all of it.
     assert.equal(fitMovementHeadline(result, 210), result.headline);
@@ -324,7 +324,7 @@ describe("describeMovementCause", () => {
     const cause = describeMovementCause(moved);
     assert.match(cause, /^Funding pressure rose above \d+/);
     assert.match(cause, /risk appetite fell below \d+\.$/);
-    assert.doesNotMatch(cause, /Pause now applies|can (now|no longer) restart/);
+    assert.doesNotMatch(cause, /\bpaused\b|Pause now applies|can (now|no longer) restart/);
   });
 
   it("says no area changed, dated by the comparison, on a week that held", () => {

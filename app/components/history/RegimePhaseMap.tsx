@@ -174,7 +174,7 @@ export function RegimePhaseMap({ series, activeSpan, spanHref, totalMonths, open
         <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
           <div className="min-w-0">
             <p className="max-w-prose text-sm text-slate-300">
-              Each point pairs funding pressure and risk appetite; its quadrant sets the conditions (cut at {thresholds.tightness} and{" "}
+              Each point is one month&rsquo;s funding pressure and risk appetite. The quadrant it lands in sets the conditions (cut at {thresholds.tightness} and{" "}
               {thresholds.riskAppetite}).
             </p>
           </div>
@@ -417,8 +417,7 @@ export function RegimePhaseMap({ series, activeSpan, spanHref, totalMonths, open
               {model.saturatedMonths > 0 ? (
                 <>
                   {" "}
-                  The broken top edge is the score ceiling: funding pressure stops separating expensive
-                  money from very expensive money there, and {model.saturatedMonths}{" "}
+                  The broken top edge is the score ceiling. Past it, funding pressure can&rsquo;t tell expensive money from very expensive money, and {model.saturatedMonths}{" "}
                   {model.saturatedMonths === 1 ? "month sits" : "months sit"} pinned against it.
                 </>
               ) : null}
@@ -486,8 +485,7 @@ export function RegimePhaseMap({ series, activeSpan, spanHref, totalMonths, open
                   : describePhaseGap(gaps.riskAppetite)}
               </p>
               <p className="text-fluid-nano text-slate-500">
-                Every point here is a month-end reading, so this is the last completed
-                month rather than{" "}
+                Every point here is a month-end reading, up to the last completed month. The brief has{" "}
                 <Link href="/" className="text-sky-300">
                   this week&rsquo;s guidance
                 </Link>
@@ -526,7 +524,7 @@ export function RegimePhaseMap({ series, activeSpan, spanHref, totalMonths, open
               <p className="mt-2 text-fluid-nano text-slate-500">
                 {model.offQuadrantMonths === 0
                   ? "These are the conditions we published each month. Here they also match the quadrant every dot sits in."
-                  : `These are the conditions we published each month, not the quadrant each dot sits in: the two differ in ${model.offQuadrantMonths.toLocaleString("en-US")} of these ${model.points.length.toLocaleString("en-US")} months.`}
+                  : `These are the conditions we published each month. They differ from the quadrant the dot sits in for ${model.offQuadrantMonths.toLocaleString("en-US")} of these ${model.points.length.toLocaleString("en-US")} months.`}
               </p>
             </div>
           </div>

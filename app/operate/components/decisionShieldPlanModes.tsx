@@ -136,8 +136,7 @@ export function PlanStressTestMode({
       {engaged ? (
         <div className="space-y-2">
           <p className="text-fluid-sm text-slate-400">
-            Runway and monthly spend are optional. With both, the verdict is sized against the cash they imply, at
-            spend less any revenue you entered on the runway planner.
+            Runway and monthly spend are optional. Enter both and the plan is sized against the cash they imply, after any revenue you entered on the runway planner.
           </p>
           <div className="weather-switch gap-3 [--col-min:10rem]">
             {/* The runway every surface reads: worked out from cash where the
@@ -338,7 +337,7 @@ export function ComparePlansMode({
             {/* No heading: the mode switch directly above already reads "Compare two plans". */}
             <div>
               <p className="text-fluid-sm text-slate-400">
-                Describe two plans. The one that holds up better in this week&apos;s conditions is named below.
+                Describe two plans to see which one fits this week&apos;s conditions better.
               </p>
               <div className="flex flex-wrap items-center gap-2 pt-2">
                 <span className="basis-full text-fluid-nano text-slate-400 sm:basis-auto">Compare common tradeoffs:</span>

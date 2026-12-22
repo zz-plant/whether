@@ -312,7 +312,7 @@ const judge = ({ observedDate, readAt, staleAfterMs, observationLagDays, origin,
   if (origin === "bundled") {
     return {
       status: "bundled" as const,
-      detail: `The live read did not answer, so the brief uses the copy shipped with the site, read ${formatDateUTC(readAt)}.`,
+      detail: `The live source didn't answer. The brief uses the copy shipped with the site, read ${formatDateUTC(readAt)}.`,
       windowUsed,
     };
   }
@@ -322,7 +322,7 @@ const judge = ({ observedDate, readAt, staleAfterMs, observationLagDays, origin,
       detail:
         origin === "curated"
           ? `This snapshot is updated by hand, last on ${formatDateUTC(readAt)}, and is more than ${window} old.`
-          : `The site last read this on ${formatTimestampUTC(readAt)}; it should read it at least every ${window}.`,
+          : `The site last read this on ${formatTimestampUTC(readAt)}. It should read it at least every ${window}.`,
       windowUsed,
     };
   }
@@ -464,7 +464,7 @@ const summarize = (rows: readonly InputFreshnessRow[], counts: Record<InputFresh
       : scoring === 1
         ? "1 of them counts in the scores"
         : `${scoring} of them count in the scores`;
-  return `${rows.length - flagged - counts.bundled} of ${rows.length} inputs are current; ${parts.join(", ")}, and ${scoringClause}.`;
+  return `${rows.length - flagged - counts.bundled} of ${rows.length} inputs are current. The rest: ${parts.join(", ")}, and ${scoringClause}.`;
 };
 
 export const buildInputFreshness = ({ treasury, macroSeries, materializedSignals, now }: BuildArgs): InputFreshnessModel => {

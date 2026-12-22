@@ -55,14 +55,14 @@ export const MCP_SERVER_INSTRUCTIONS =
   `${AGENT_START_TOOL} is one small answer: the conditions, the margin, whether the data is live and current ` +
   "(when automation.ready is false, do not act on it without a person looking), " +
   "where each score sits against its pause, resume and change lines, what moved each score, and the guidance. " +
-  "The call is the same for every company; what it means for one depends on its runway and stage, so apply it to those " +
+  "The call is the same for every company. What it means for one depends on its runway and stage, so apply it to those " +
   "when the user gives them. " +
   "get_brief is the full weekly brief (about 22KB), for its wording, provenance and the other cadences. " +
-  "get_changes_since says whether the published call changed since a week you name; a scheduled agent passes the nextSince it got last time and acts only when changed is true. " +
+  "get_changes_since says whether the published call changed since a week you name. A scheduled agent passes the nextSince it got last time and acts only when changed is true. " +
   "get_standup_line is the daily standup line with guidance movement and flip conditions. " +
   "get_decision_rules gives the bounded rules behind the guidance. " +
-  "get_answer pulls one decision answer — hiring, raising capital, burn — with its current standing and the rules in force. " +
-  "get_context and get_projection place today's conditions in history and estimate how soon they change; both default to today's reading. " +
+  "get_answer pulls one decision answer (hiring, raising capital, burn) with its current standing and the rules in force. " +
+  "get_context and get_projection place today's conditions in history and estimate how soon they change. Both default to today's reading. " +
   "get_record is the month-end record as tables: each change in conditions with the months either side of it, and each score split by input. " +
   "get_recent_history gives one signal's trailing window, get_comps the SaaS valuation multiples, " +
   "check_decision_staleness checks whether a recorded decision's macro and company assumptions still hold, " +

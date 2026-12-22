@@ -43,7 +43,7 @@ export function BriefSourceNote({ brief }: { brief: PublishedBrief }) {
         ))}
       </ul>
       <p>
-        The VIX and the Chicago Fed index belong to their publishers, so they are linked, not copied:{" "}
+        The VIX and the Chicago Fed index belong to their publishers. These links go to the originals:{" "}
         <a href="https://fred.stlouisfed.org/series/VIXCLS" target="_blank" rel="noreferrer" className={linkClass}>
           VIX
         </a>

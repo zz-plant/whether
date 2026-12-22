@@ -219,15 +219,15 @@ export const buildWhyThisCall = ({
       detail:
         changedSignal
           ? `${regimeSignalLabelByKey[changedSignal.key]} ${describeSignalDirection(changedSignal)}, and ${overallDirectionCopy[reportDynamics?.directionLabel ?? "stable"]}.`
-          : "Nothing moved much. This week's guidance comes from where the scores already sit.",
+          : "Nothing moved much. This week's guidance comes from where the scores already were.",
     },
     {
       key: "signal-reliability",
       label: "Change watch",
       detail:
         transitionWatch === "ON"
-          ? "On. Hold net-new headcount, multi-quarter vendors, and irreversible roadmap expansion until next week's live reading confirms the guidance."
-          : "Off. Use this live read for this week's approvals and apply the thresholds in the current guidance.",
+          ? "On. Hold new headcount, multi-quarter vendor contracts and roadmap work you can't undo until next week's live reading confirms the guidance."
+          : "Off. You can use this reading for this week's approvals, with the pause lines in the current guidance.",
     },
   ];
 };
@@ -262,7 +262,7 @@ export const buildFlipRiskMeterState = (
     return {
       progressPercent,
       urgencyLabel: "High",
-      detailLabel: "Conditions are close to changing. Recheck major commitments before locking spend.",
+      detailLabel: "Conditions are close to changing. Take another look at big commitments before you lock in the spend.",
       triggerLabel,
     };
   }
@@ -271,7 +271,7 @@ export const buildFlipRiskMeterState = (
     return {
       progressPercent,
       urgencyLabel: "Medium",
-      detailLabel: "Conditions could change within weeks. Keep new commitments reversible and review weekly.",
+      detailLabel: "Conditions could change within weeks. Only commit to what you can undo, and check back weekly.",
       triggerLabel,
     };
   }
@@ -279,7 +279,7 @@ export const buildFlipRiskMeterState = (
   return {
     progressPercent,
     urgencyLabel: "Low",
-    detailLabel: "Conditions have room before they change. Keep this week’s pace unless signals turn.",
+    detailLabel: "Conditions have room before they change. Keep this week’s pace unless the scores turn.",
     triggerLabel,
   };
 };
@@ -316,7 +316,7 @@ export const buildStartRouteDeltaBlock = ({
       isReturningUser: false,
       hasMeaningfulDelta: false,
       fallbackCopy:
-        "First review this cycle. Start with this week's guidance, then set your first operating decision.",
+        "First review this cycle. Read this week's guidance, then make your first decision from it.",
       items: [],
     };
   }
@@ -350,7 +350,7 @@ export const buildStartRouteDeltaBlock = ({
   if (topDriver) {
     items.push({
       id: "top-driver" as const,
-      label: "Top driver change",
+      label: "What moved most",
       detail: joinSentences(
         `${regimeSignalLabelByKey[topDriver.key]} ${describeSignalDirection(topDriver)}`,
         topDriverEvidence?.immediateImplication
@@ -363,7 +363,7 @@ export const buildStartRouteDeltaBlock = ({
 
   items.push({
     id: "trigger-risk" as const,
-    label: "Trigger / risk change",
+    label: "What could pause or change it",
     detail: joinSentences(
       topFailureMode,
       `The pause line: ${guardrail}`,

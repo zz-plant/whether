@@ -129,7 +129,7 @@ export default async function RolePage({ params }: { params: Promise<Params> }) 
           ) : null}
         </div>
       </section>
-      <MondayCallCta lead="Every Monday: these conditions, the action they call for in each area, and a note the day they change." />
+      <MondayCallCta lead="Get these conditions and what they mean for each area every Monday, plus a note the day they change." />
     </ContentPageShell>
   );
 }

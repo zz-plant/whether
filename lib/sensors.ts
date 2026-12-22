@@ -24,22 +24,22 @@ const sensorGroups = [
   {
     id: "Rates",
     label: "Rates",
-    description: "Policy stance, curve health, and funding rates.",
+    description: "What borrowing costs, short and long term.",
   },
   {
     id: "Labor",
     label: "Labor",
-    description: "Employment resilience, wage pressure, and hiring breadth.",
+    description: "Jobs, wages and hiring.",
   },
   {
     id: "Inflation",
     label: "Inflation",
-    description: "Price stability, demand pressure, and purchasing power.",
+    description: "How fast consumer prices are rising.",
   },
   {
     id: "Credit",
     label: "Credit",
-    description: "Funding spreads, liquidity stress, and risk appetite.",
+    description: "How much extra riskier borrowers pay, and how willing lenders are.",
   },
 ] as const satisfies SensorGroupMeta[];
 

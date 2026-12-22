@@ -252,7 +252,7 @@ describe("every change shares one drawing, lined up at the month it happened", (
   it("says what the drawing bears out, from the same traces", () => {
     const alignment = buildChangeAlignment(walk, { monthsEachSide: 2 });
     assert.deepEqual(alignment?.sentences, [
-      "Risk appetite crossed its line in 1 change; none had advance warning. Funding pressure crossed its line in 1 change; 1 had advance warning.",
+      "Risk appetite crossed its line in 1 change. None had advance warning. Funding pressure crossed its line in 1 change. 1 had advance warning.",
       "2 months after a change, the score that crossed was still past its line in the 1 change with 2 months on record.",
     ]);
     assert.equal(alignment?.panels[1]?.traces[0]?.label, "Mar 2025 · Sunny → Cloudy · within 5 pts of its line 1 mo before · 2 mo later, 20 pts past its line");

@@ -144,9 +144,9 @@ function buildFinding() {
     evidence: [
       `From the decade below funding pressure's line to the months above it, the share telling founders to expand moved ${signed(expandDelta)} points and the share telling them to conserve moved ${signed(conserveDelta)}.`,
       `Before July 2022, ${pct(below.expand)} told founders to expand and ${pct(below.conserve)} to conserve. In the ${monthsBetween(above.from, above.to)} months funding pressure then stayed above its line, the shares were ${pct(above.expand)} and ${pct(above.conserve)}.`,
-      "What moved instead was the scoreboard: efficiency measures entered the vocabulary in 2022 while the advice kept pointing the same way.",
+      "What did change was the vocabulary. Efficiency measures entered it in 2022 while the advice kept pointing the same way.",
     ],
-    limit: `The study predicted the opposite in advance, and its registered tests count the result against that prediction. The labels are a local model's, agreeing with a careful reader on about two posts in three (kappa ${STANCE_KAPPA}, below the 0.6 the study set itself). One crossing cannot separate funding pressure from everything else that changed that year.`,
+    limit: `The study predicted the opposite in advance, and its registered tests count the result against that prediction. A local model did the labelling and agreed with a careful reader on about two posts in three (kappa ${STANCE_KAPPA}, below the 0.6 the study set itself). Funding pressure crossed its line once, and one crossing can't separate it from everything else that changed that year.`,
   };
 }
 
@@ -344,8 +344,8 @@ export function AdviceCorpusSection() {
           source={{ label: "The results", href: RESULTS_URL, note: "Sections 3 and 4" }}
         />
         <p className="mt-2 max-w-prose text-fluid-nano text-slate-400">
-          What would change this: a second crossing with more posts after it, or labels that clear the study&apos;s
-          agreement bar. The corpus is dated, so a later run can.
+          A second crossing with more posts after it could change this, and so could labels that clear the study&apos;s
+          agreement bar. The corpus is dated, so the study can be run again later.
         </p>
       </div>
       <figure className="mt-4 space-y-3" data-advice-corpus-chart>

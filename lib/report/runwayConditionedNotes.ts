@@ -125,13 +125,13 @@ const criticalCashNote = ({
 }): string => {
   if (selfFunded) {
     return tooLateToRaise
-      ? `With ${runway} of runway and revenue as your funding, what can land in time is what customers owe or would pay early. If that falls short, the decision is a sale or closing in good order.`
-      : `With ${runway} of runway and revenue as your funding, the cash that can land first is what customers owe or would pay early.`;
+      ? `With ${runway} of runway and revenue as your funding, the money that can arrive in time is what customers owe you or would pay early. If that isn't enough, you're choosing between a sale and closing in good order.`
+      : `With ${runway} of runway and revenue as your funding, the fastest cash is what customers owe you or would pay early.`;
   }
   if (tooLateToRaise) {
-    return `With ${runway} of runway, a new raise process is unlikely to close in time. What can land in time is money from those who already know the company. If that falls short, the decision is a sale or closing in good order.`;
+    return `With ${runway} of runway, a new raise is unlikely to close in time. Money from people who already know the company is the realistic option. If that falls short, you're choosing between a sale and closing in good order.`;
   }
-  return `With ${runway} of runway, a raise process started this quarter can land cash before runway ends. Under about three months, one is unlikely to close in time. Waiting compresses that margin.${isExpansion ? " A favorable window argues for starting earlier, not later." : ""}`;
+  return `With ${runway} of runway, a raise started this quarter can still bring in cash before you run out. Under about three months, one is unlikely to close in time.${isExpansion ? " Conditions are good for raising now, which is a reason to start early." : ""}`;
 };
 
 /** What the panel says for a company revenue covers but the figures do not cushion: it has no runway to translate. */
@@ -163,8 +163,8 @@ export const buildRunwayConditionedNotes = ({
       {
         area: "burn-discipline",
         note: burn
-          ? `With ${runway} of runway and ${formatCommitmentUsd(burn)}/month of net burn, ${burnCut(burn)}. Burn is the lever that moves runway fastest this week.`
-          : `With ${runway} of runway, cash is what limits you this week, and burn is the lever that moves it fastest.`,
+          ? `With ${runway} of runway and ${formatCommitmentUsd(burn)}/month of net burn, ${burnCut(burn)}. Nothing else moves runway faster this week.`
+          : `With ${runway} of runway, cash is what limits you this week. Cutting burn is the fastest way to stretch it.`,
       },
       {
         area: "capital-raising",
@@ -172,7 +172,7 @@ export const buildRunwayConditionedNotes = ({
       },
       {
         area: "hiring",
-        note: `With ${runway} of runway, the hiring pause is what protects the runway every other rule assumes. Reversing it spends that runway.`,
+        note: `With ${runway} of runway, the hiring pause protects the cash every other rule depends on.`,
       },
     ];
     return notes;
@@ -183,12 +183,12 @@ export const buildRunwayConditionedNotes = ({
       {
         area: "capital-raising",
         note: selfFunded
-          ? `With ${runway} of runway and revenue as your funding, the slack comes from how early customers pay, not from a raise.`
-          : `With ${runway} of runway, raise planning has the least slack: if you plan to raise, the process has to finish inside the runway you have${isExpansion ? ", and a favorable window widens it" : ""}.`,
+          ? `With ${runway} of runway and revenue as your funding, your slack comes from how early customers pay.`
+          : `With ${runway} of runway, raise planning has the least slack. If you plan to raise, the process has to finish before the cash does${isExpansion ? ", though good conditions help" : ""}.`,
       },
       {
         area: "hiring",
-        note: `With ${runway} of runway, each net-new role commits fixed cost against months you cannot extend, so its payback proof carries that weight.`,
+        note: `With ${runway} of runway, each new role adds fixed cost and leaves you fewer months, so its payback has to be clear.`,
       },
     ];
     if (burn) {
@@ -205,14 +205,14 @@ export const buildRunwayConditionedNotes = ({
       {
         area: "burn-discipline",
         note: debtLimitsRunway && runwayMonths >= LONG_RUNWAY_MONTHS
-          ? `With ${runway} of runway before the debt on file, you can act on the printed guidance.`
-          : `With ${runway} of runway you can act on the printed guidance. No emergency cuts are needed while spending is not paused.`,
+          ? `With ${runway} of runway before the debt on file, you can follow the guidance as written.`
+          : `With ${runway} of runway you can follow the guidance as written. You don't need emergency cuts while spending isn't paused.`,
       },
     ];
     if (isExpansion && !debtLimitsRunway) {
       notes.push({
         area: "expansion-bets",
-        note: "With over a year of runway, the spare goes furthest in the reversible bets the guidance allows.",
+        note: "With over a year of runway, the best use of the extra is on bets you can undo.",
       });
     }
     return notes;
@@ -221,13 +221,13 @@ export const buildRunwayConditionedNotes = ({
   const notes: RunwayConditionedNote[] = [
     {
       area: "burn-discipline",
-      note: `With ${runway} of runway, runway is not what limits you this week. The pauses are.`,
+      note: `With ${runway} of runway, the pauses limit you more than cash does this week.`,
     },
   ];
   if (isTightening && !selfFunded) {
     notes.push({
       area: "capital-raising",
-      note: "The exception: with money this expensive, the question is when to raise, not whether. Long runway lets you choose.",
+      note: "Money is expensive right now, but a runway this long lets you pick when to raise.",
     });
   }
   return notes;
@@ -387,13 +387,13 @@ export const buildCommitmentImpact = ({
 export const describeProfileRunway = (runway: ProfileRunway, now: Date): string => {
   if (runway.basis === "cash-flow-positive") {
     return runway.surplusUsd > 0
-      ? `Revenue covers spending, with ${formatCommitmentUsd(runway.surplusUsd)} a month left over: cash is not running down.`
-      : "Revenue covers spending exactly: cash is holding level, not running down.";
+      ? `Revenue covers spending, with ${formatCommitmentUsd(runway.surplusUsd)} a month left over, so cash isn't running down.`
+      : "Revenue covers spending exactly, so cash is holding level.";
   }
   const runsOut = formatMonthAfter(now, runway.months);
   if (runway.basis === "entered") {
     return `${runway.months} months of runway lasts to about ${runsOut}.`;
   }
-  const lasts = runway.months > DECADE_MONTHS ? `lasts ${BEYOND_A_DECADE}.` : `lasts about ${runway.months} months: to about ${runsOut}.`;
+  const lasts = runway.months > DECADE_MONTHS ? `lasts ${BEYOND_A_DECADE}.` : `lasts about ${runway.months} months, to about ${runsOut}.`;
   return `Net burn is ${formatCommitmentUsd(runway.netBurnUsd)} a month (spend less revenue), so ${formatCommitmentUsd(runway.cashUsd)} ${lasts}`;
 };

@@ -32,7 +32,7 @@ export const publicDecisionLabels = {
 const boundedDecisionPhraseFallbacks: DecisionPhraseTriplet = {
   action: "Stage approvals",
   threshold: FALLBACK_PAUSE_THRESHOLD,
-  reversal: "Resume only after conditions recover",
+  reversal: "Restart once conditions recover",
 };
 
 /** The one table, re-exported under the name this module's callers already use. */
@@ -81,7 +81,7 @@ export const buildRegimeAlert = (
     reasons.push(
       `Funding pressure moved ${formatScoreValue(previous.scores.tightness)} → ${formatScoreValue(current.scores.tightness)} ` +
         `and risk appetite moved ${formatScoreValue(previous.scores.riskAppetite)} → ${formatScoreValue(current.scores.riskAppetite)}, ` +
-        "carrying conditions across a change line."
+        "enough to change conditions."
     );
   }
 

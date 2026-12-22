@@ -254,8 +254,7 @@ export const buildSignalClusterReading = (
        * a reader would take a pinned ceiling for a calm week.
        */
       caveat: scores.tightnessSaturated
-        ? "This score is at its ceiling, so the weekly move reads as zero even when pressure is still building. "
-          + "Read it as \"at or above the top of the scale\" rather than as a flat week."
+        ? "This score is at its ceiling, so the weekly move shows zero even if pressure is still building."
         : null,
       implication:
         "The higher it runs, the sooner a new commitment has to pay back.",
@@ -296,10 +295,10 @@ export const buildSignalClusterReading = (
        * to change.
        */
       caveat:
-        "Risk appetite is derived from the recession warning gauge, and the gauge also feeds funding pressure. "
-        + "A move in the gauge shows up on both watches at once, so treat them as one reading rather than two confirmations.",
+        "Risk appetite is worked out from the recession warning gauge, and the gauge also feeds funding pressure. "
+        + "One move in the gauge shows up on both watches, so count it once.",
       implication:
-        "The lower it runs, the more of any new hire or growth spend should be reversible within the quarter.",
+        "When it's low, keep new hires and growth spend to things you could undo within the quarter.",
       unavailableReason: null,
     };
   }
@@ -343,15 +342,15 @@ export const buildSignalClusterReading = (
       formatInput(reportData, "ten-year", "10-year rate"),
     ].filter((input): input is SignalReadingInput => input !== null),
     caveat: slope !== null && slope < 0
-      ? "Long-term rates are below short-term rates now (an inverted curve). This is the condition the watch exists for, not a warning that one is approaching."
+      ? "Long-term rates are below short-term rates now (an inverted curve). That is the recession warning this gauge watches for."
       : null,
     implication:
-      "The closer this runs to zero, the more a new commitment needs a written way out before it is signed.",
+      "As this gets close to zero, write down how you'd get out of a new commitment before you sign it.",
     /* An empty state that says what is missing and what still holds, rather than
        a dash. The slope is nullable whenever either leg fails to resolve. */
     unavailableReason: slope === null
-      ? "The 2-year or 10-year rate did not resolve this week, so the gap between them cannot be computed. "
-        + "The guidance below still stands on the other rates."
+      ? "The 2-year or 10-year rate didn't come through this week, so there's no gap to show. "
+        + "The guidance below still uses the other rates."
       : null,
   };
 };

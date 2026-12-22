@@ -140,7 +140,7 @@ export function CompanyCalibration({
         <summary className="weather-hit cursor-pointer list-none text-fluid-sm text-slate-300 [&::-webkit-details-marker]:hidden">
           {/* One span: the site's summary rule lays its children out as a flex row, which spread the sentence's words across the line. */}
           <span>
-            Same weather, your rules: a <span className="font-semibold text-slate-100">{stageLabel}</span> company with{" "}
+            Your rules: a <span className="font-semibold text-slate-100">{stageLabel}</span> company with{" "}
             <span className="font-semibold text-slate-100">{runwayBandPhrase(activeRunway ?? DEFAULT_RUNWAY_BAND)}</span> of runway
             {horizon ? (
               <>

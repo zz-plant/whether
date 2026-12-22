@@ -73,7 +73,7 @@ export const buildPortfolioNote = (document: BriefDocument, areas: readonly Port
     `For the companies we back: this week's funding climate, from Whether (week of ${formatWeekMondayUTC(document.provenance.recordDate)}).`,
     "",
     `Conditions: ${document.conditions.line}. ${confidence}.`,
-    `Funding pressure is ${formatThresholdNumber(tightness)} of 100 (${signalReadingMeaning("tightness", tightness)}); risk appetite is ${formatThresholdNumber(riskAppetite)} of 100 (${signalReadingMeaning("riskAppetite", riskAppetite)}).`,
+    `Funding pressure is ${formatThresholdNumber(tightness)} of 100 (${signalReadingMeaning("tightness", tightness)}), and risk appetite is ${formatThresholdNumber(riskAppetite)} of 100 (${signalReadingMeaning("riskAppetite", riskAppetite)}).`,
     "",
     "The rule for each area:",
     ...areas.map(formatArea),

@@ -83,7 +83,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
     return {
       ...buildPageMetadata({
         title: "Governance resource moved",
-        description: "This resource has been retired. The remaining guides are on the Guides page.",
+        description: "This resource has been retired. The other guides are on the Guides page.",
         path: "/resources",
         imageAlt: "Whether guides",
       }),
@@ -291,7 +291,7 @@ export default async function ResourcePillarPage({ params }: { params: Promise<P
           mid-page, which on the parent guide put it inside the reference. */}
       <PillarCtaBlock
         title="Use the board-ready template in your next operating review"
-        body="Turn these standards into one document: reviewed weekly by the team, read monthly by the board."
+        body="Put these standards in one document. The team reviews it weekly and the board reads it monthly."
         keyword={page.keyword}
         sourceSlug={page.slug}
         downloadLabel={page.midpointCtaLabel}

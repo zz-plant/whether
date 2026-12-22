@@ -18,9 +18,10 @@ export const loadPostureLine = async (route: string) => {
   const basis = comparisonBasis(reportData.reportDynamics.comparedWith);
   const direction =
     movement === null ? ", with no comparison to last week available" : ` and ${movement} ${basis.since}`;
+  const standing = revisitDecisionPhrase(homeBriefModel.revisitDecisions, basis);
   return {
     reportData,
     snapshot,
-    postureSummary: `Conditions are ${displayRegime.label}${direction}; ${revisitDecisionPhrase(homeBriefModel.revisitDecisions, basis)}.`,
+    postureSummary: `Conditions are ${displayRegime.label}${direction}. ${standing.charAt(0).toUpperCase()}${standing.slice(1)}.`,
   };
 };

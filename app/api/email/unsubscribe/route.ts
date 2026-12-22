@@ -44,7 +44,7 @@ export async function POST(request: Request) {
     if (!left) return actionPage("Link not recognised", actionParagraph(UNKNOWN_LINK) + ACTION_HOME_LINK, 404);
     return actionPage(
       "Unsubscribed",
-      actionParagraph("Whether will not email this address again. To start again, subscribe from whether.work; this inbox will be asked to confirm.")
+      actionParagraph("Whether will not email this address again. To start again, subscribe from whether.work and confirm from this inbox.")
         + ACTION_HOME_LINK,
     );
   } catch {

@@ -170,8 +170,8 @@ describe("standup line", () => {
   const callChange = buildCallChangeLine(source);
 
   it("says whether the guidance moved, then what would change it", () => {
-    assert.equal(buildStandupLine({ regime: "EXPANSION", change: "held", ...source }), `Guidance unchanged; no pace change. ${callChange}`);
-    assert.equal(buildStandupLine({ regime: "DEFENSIVE", change: "conditions", ...source }), `Conditions changed to Cloudy; review pace. ${callChange}`);
+    assert.equal(buildStandupLine({ regime: "EXPANSION", change: "held", ...source }), `Guidance unchanged. Keep your current pace. ${callChange}`);
+    assert.equal(buildStandupLine({ regime: "DEFENSIVE", change: "conditions", ...source }), `Conditions changed to Cloudy. Review your pace. ${callChange}`);
   });
 
   /* The line read the operating latitude's move: a flat latitude over a crossed
@@ -181,7 +181,7 @@ describe("standup line", () => {
   it("says the guidance changed at a line when the conditions did not, and claims nothing without a comparison", () => {
     assert.equal(
       buildStandupLine({ regime: "DEFENSIVE", change: "lines", ...source }),
-      `An area paused or restarted; review pace. ${callChange}`,
+      `An area paused or restarted. Review your pace. ${callChange}`,
     );
     assert.equal(buildStandupLine({ regime: "DEFENSIVE", change: null, ...source }), `No earlier reading to compare with. ${callChange}`);
   });
@@ -193,7 +193,7 @@ describe("standup line", () => {
     for (const change of ["held", "conditions", "lines", null] as const) {
       assert.equal(
         buildStandupLine({ regime: held.regime, change, weeklyCall: callOf(held), assessment: held }),
-        `Guidance on hold this week; no pace change. Conditions change if: ${hold.callChangesIf}`,
+        `Guidance on hold this week. Keep your current pace. Conditions change if: ${hold.callChangesIf}`,
       );
     }
   });

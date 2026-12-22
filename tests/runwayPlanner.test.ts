@@ -201,7 +201,7 @@ describe("runway planner in dates and dollars", () => {
     // 10 months now, falling a month a month: 6 months arrives 4 calendar months out.
     assert.deepEqual(own.ownLines, [
       "Start raising at 6 months of runway: around Feb 2027.",
-      "Pause hiring at 12 months of runway: that line is here now, with 10 months left.",
+      "Pause hiring at 12 months of runway: you're there now, with 10 months left.",
     ]);
     assert.deepEqual(numbers.ownLines, [], "no lines set, none printed");
     assert.match(formatRunwayPlanCompactBlock(plan, own), /Our own runway lines:\n• Start raising at 6 months of runway: around Feb 2027\./);
@@ -232,7 +232,7 @@ describe("runway planner: one runway, and no window after the cash", () => {
     const plan = buildRunwayPlan({ ...request, regime: "EXPANSION", posture: "RISK_ON" });
     assert.ok(plan.raiseTimingWindow.endMonth <= request.runway, JSON.stringify(plan.raiseTimingWindow));
     const numbers = describeRunwayPlanInYourNumbers(plan, request, now);
-    assert.equal(numbers.raiseWindow, "Start the raise now; the window closes around Nov 2026.");
+    assert.equal(numbers.raiseWindow, "Start the raise now. The window closes around Nov 2026.");
     assert.equal(numbers.runsOut, "Cash runs out around Nov 2026 at today's net burn.");
   });
 

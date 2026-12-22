@@ -88,7 +88,7 @@ export async function buildTrustPageModel() {
     {
       label: "How you'd know a warning cleared",
       detail: isFallback
-        ? "One live refresh has landed from every source."
+        ? "Every source has refreshed live once."
         : "The scores are clear of a change and conditions have held for a second reading.",
       href: "#source-board",
       linkLabel: "Check source dates",

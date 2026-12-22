@@ -167,7 +167,7 @@ export const navigationPages: readonly NavigationPage[] = [
     group: "this-week",
     href: "/",
     label: "This week",
-    description: "See this week's guidance, the move it calls for, and a brief you can share.",
+    description: "This week's guidance, with a brief you can share.",
     placement: "tab",
   },
   {
@@ -218,7 +218,7 @@ export const navigationPages: readonly NavigationPage[] = [
     group: "guides",
     href: "/resources",
     label: "Guides",
-    description: "Direct answers and long-form guides for each decision area, and the governance frameworks behind them.",
+    description: "Short answers and longer guides for each decision area, and the frameworks behind them.",
     placement: "tab",
   },
   {

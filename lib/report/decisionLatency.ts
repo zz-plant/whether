@@ -19,27 +19,27 @@ export type DecisionLatency = {
 
 export const decisionLatencyByArea: Record<DecisionArea, DecisionLatency> = {
   hiring: {
-    effectLandsLabel: "Headcount from a decision this week lands in 4–6 weeks",
-    reversalLabel: "unwinding costs 2–4 weeks of runway",
+    effectLandsLabel: "Someone you decide to hire this week starts in 4–6 weeks",
+    reversalLabel: "Undoing it costs 2–4 weeks of runway",
   },
   "product-tempo": {
-    effectLandsLabel: "Tempo shifts are felt within 1–2 sprints",
-    reversalLabel: "unwinding is a re-scope, not a cost",
+    effectLandsLabel: "You'd feel a change of pace within 1–2 sprints",
+    reversalLabel: "Undoing it means re-scoping, with no direct cost",
   },
   "capital-raising": {
-    effectLandsLabel: "Cash from a process started this week lands in 8–12 weeks",
-    reversalLabel: "unwinding costs process momentum, not cash",
+    effectLandsLabel: "A raise started this week brings in cash in 8–12 weeks",
+    reversalLabel: "Stopping costs you momentum, not cash",
   },
   "burn-discipline": {
     effectLandsLabel: "Burn changes this month",
-    reversalLabel: "unwinding is immediate",
+    reversalLabel: "You can undo it right away",
   },
   "expansion-bets": {
-    effectLandsLabel: "Effects land over 1–2 quarters",
-    reversalLabel: "unwinding is capped by the current tranche",
+    effectLandsLabel: "Results show up over 1–2 quarters",
+    reversalLabel: "Undoing it costs at most the current tranche",
   },
 };
 
 /** The one line a surface prints under an area: what acting commits you to. */
 export const formatDecisionLatencyLine = (latency: DecisionLatency): string =>
-  `${latency.effectLandsLabel}; ${latency.reversalLabel}.`;
+  `${latency.effectLandsLabel}. ${latency.reversalLabel}.`;

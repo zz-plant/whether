@@ -176,8 +176,8 @@ describe("CadenceCallCard", () => {
     // they are also the same direction, which is the whole point of flipping it.
     const html = render("monthly", false, { tightness: 50, riskAppetite: 59 }, midRange);
 
-    assert.match(railFor(html, "tightness"), /Rose from 50, moving toward the trigger/);
-    assert.match(railFor(html, "riskAppetite"), /Fell from 59, moving toward the trigger/);
+    assert.match(railFor(html, "tightness"), /Rose from 50, moving toward the pause line/);
+    assert.match(railFor(html, "riskAppetite"), /Fell from 59, moving toward the pause line/);
   });
 
   it("says what each score means beside the number, not only which end is which", () => {

@@ -177,7 +177,7 @@ describe("board slide route handler", () => {
     const { NextRequest } = await import("next/server");
     const res = await getBoardSlide(new NextRequest("https://whether.work/api/export/board-slide?week=2026-w41&stage=seed&format=pptx"));
     assert.equal(res.status, 400);
-    assert.match(await res.text(), /stage applies to the live week only/);
+    assert.match(await res.text(), /applies to the live week only/);
   });
 
   it("prints no scores for a brief archived before scores were stored, instead of inventing 50/50", async () => {

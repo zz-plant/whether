@@ -164,7 +164,7 @@ describe("buildSlackBrief", () => {
     /* The contract's sentence, which reads the margin: this clear week is
        not told it sits near a line. */
     assert.doesNotMatch(brief, /The scores sit near a line|close enough that a small move could change conditions/);
-    assert.match(brief, /• The scores are clear of a change, but a signal can still reverse/);
+    assert.match(brief, /• The scores are clear of a change, but they could still turn/);
   });
 
   it("carries each area's timing line into the per-area rows", () => {
@@ -175,7 +175,7 @@ describe("buildSlackBrief", () => {
     const timingLines = brief.match(/^  Timing: .+$/gm) ?? [];
     assert.equal(timingLines.length, 5, `expected five Timing lines, got ${timingLines.length}`);
     // Hiring leads the order, and its clock is headcount's, not spending's.
-    assert.match(timingLines[0], /Headcount from a decision this week/);
+    assert.match(timingLines[0], /Someone you decide to hire this week/);
     assert.ok(timingLines.some((line) => /Burn changes this month/.test(line)), "spending keeps its own clock");
   });
 
@@ -203,7 +203,7 @@ describe("buildSlackBrief", () => {
     assert.match(lines[changed + 2] ?? "", /^Funding pressure 12 of 100 /);
 
     const uncompared = buildSlackBrief(fixtureBriefDocument());
-    assert.doesNotMatch(uncompared, /an area paused or restarted|restart condition now holds|pause now applies/);
+    assert.doesNotMatch(uncompared, /an area paused or restarted|restart condition now holds|(?:every area|New bets|Roadmap) paused/);
   });
 
   it("keeps citation-ready source lines in exported briefs", () => {

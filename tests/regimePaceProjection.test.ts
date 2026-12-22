@@ -25,7 +25,7 @@ describe("projectRegimeFromPace", () => {
     assert.equal(deeper.sitsIn, "SCARCITY");
     assert.equal(deeper.weeksToFlip, null);
     assert.equal(deeper.projectedRegime, null);
-    assert.equal(deeper.velocityLabel, "Moving away from a change in conditions; none expected soon.");
+    assert.equal(deeper.velocityLabel, "Moving away from a change in conditions. None expected soon.");
   });
 
   it("names the week and the regime when a score is closing on its line", () => {

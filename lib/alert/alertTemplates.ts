@@ -126,7 +126,7 @@ const describeLineCrossing = (line: PublishedLine, value: number): string => {
   if (line.kind === "pause") {
     return nowHolds
       ? "Every area that pauses at this score pauses now. Read this week's guidance before acting on last week's plan."
-      : "That pause no longer applies. Held work restarts only once each area's restart condition is met.";
+      : "That pause no longer applies. Held work restarts once its area's restart condition is met.";
   }
   return nowHolds
     ? "Work held here can restart once every restart condition for its area is met."

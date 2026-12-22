@@ -233,7 +233,7 @@ export const describeAgainstToday = (record: LastTimeCallChanged): { alike: bool
     const meaningThen = signalReadingMeaning(key, then);
     const meaningNow = signalReadingMeaning(key, now);
     return meaningThen === meaningNow
-      ? `${label} was ${then} then and is ${now} now; at both readings, ${meaningThen}.`
+      ? `${label} was ${then} then and is ${now} now. At both readings, ${meaningThen}.`
       : `${label} was ${then} then (${meaningThen}) and is ${now} now (${meaningNow}).`;
   };
   const then = formatMonthLabel(changedAt.year, changedAt.month);
@@ -243,8 +243,8 @@ export const describeAgainstToday = (record: LastTimeCallChanged): { alike: bool
   const lead = samePair
     ? `The same change: ${then} also went ${thenPair}.`
     : lastTimeVerb(record) === thisWeek
-      ? `${thisWeek === "tightened" ? "Tightened" : "Eased"} both times: ${then} went ${thenPair}; this week went ${nowPair}.`
-      : `The other way: ${then} ${lastTimeVerb(record)} from ${thenPair}; this week ${thisWeek} from ${nowPair}.`;
+      ? `${thisWeek === "tightened" ? "Tightened" : "Eased"} both times: ${then} went ${thenPair}, and this week went ${nowPair}.`
+      : `The other way: ${then} ${lastTimeVerb(record)} from ${thenPair}, and this week ${thisWeek} from ${nowPair}.`;
   const sentences = [
     lead,
     scoreSentence("tightness", "Funding pressure", record.tightness.atChange, today.tightness),
@@ -643,7 +643,7 @@ export const describePastHolds = ({
   }
   const sorted = [...lengths].sort((a, b) => a - b);
   const median = sorted.at(Math.floor((sorted.length - 1) / 2)) ?? 0;
-  return `${lead}The ${holds.length} earlier times, it took ${sorted.at(0)} to ${monthEnds(sorted.at(-1) ?? 0)} to thaw; half took ${monthEnds(median)} or fewer.`;
+  return `${lead}The ${holds.length} earlier times, it took ${sorted.at(0)} to ${monthEnds(sorted.at(-1) ?? 0)} to thaw. Half took ${monthEnds(median)} or fewer.`;
 };
 
 /**

@@ -16,7 +16,7 @@ import { publisherContactPath } from "../../lib/publisher";
 export const metadata: Metadata = {
   ...buildPageMetadata({
     title: "API and agent tools",
-    description: "The weekly brief, the monthly record, SaaS multiples and the decision rules, programmatically: an MCP server, REST endpoints, a CLI and an embeddable widget.",
+    description: "Read the weekly brief, the monthly record, SaaS multiples and the decision rules from code: an MCP server, REST endpoints, a CLI and an embeddable widget.",
     path: "/api-docs",
     imageAlt: "Whether API and agent tools",
   }),
@@ -85,7 +85,7 @@ export default function ApiDocsPage() {
         <header className="space-y-2">
           <h1 className="text-fluid-2xl font-semibold text-slate-100">API and agent tools</h1>
           <p className="text-fluid-base text-slate-300">
-            Free, no-auth access to this week&apos;s guidance, scores, and pause/restart lines via MCP, REST, CLI, or an embeddable widget.
+            Read this week&apos;s guidance, the scores, and the pause and restart lines over MCP, REST or the command line. You can embed them as a widget too. It&apos;s free, with no account or key.
           </p>
         </header>
 
@@ -95,7 +95,7 @@ export default function ApiDocsPage() {
             <span className="text-fluid-nano font-mono text-emerald-400">Streamable HTTP • No auth required</span>
           </div>
           <p className="text-xs text-slate-300">
-            Connect any MCP client to <span className="font-semibold text-slate-100">{siteUrl}/api/mcp</span> so your model can query current guidance, score margins, and scenarios directly.
+            Point any MCP client at <span className="font-semibold text-slate-100">{siteUrl}/api/mcp</span>. Your model can then read the current guidance and score margins, and run scenarios.
           </p>
           <div className="flex flex-wrap items-center gap-2" aria-label="Install the MCP server">
             <a href={cursorInstallHref} className="weather-button inline-flex items-center text-fluid-sm">
@@ -137,22 +137,22 @@ export default function ApiDocsPage() {
             . Local/CI stdio: <span className="font-mono text-slate-100">bun run mcp:whether</span>.
           </p>
           <p className="text-xs text-slate-300">
-            Conditions accept Freezing, Cloudy, Stormy, or Sunny (case-insensitive); invalid arguments return the allowed values.
+            Conditions accept Freezing, Cloudy, Stormy, or Sunny, in any case. An invalid argument returns the values that are allowed.
           </p>
           <div className="space-y-1.5">
             <p className="text-fluid-nano text-slate-400">Once it is connected, try asking:</p>
             <ul className="list-disc space-y-1 pl-5 text-xs text-slate-300">
               <li>Should we hire two more engineers this quarter, or wait?</li>
               <li>Is it a good time to raise our Series A?</li>
-              <li>We have 14 months of runway. Does signing a three-year office lease hold up?</li>
+              <li>We have 14 months of runway. Should we sign a three-year office lease?</li>
             </ul>
           </div>
           <p className="text-xs text-slate-300">
-            The server only reads, needs no account and keeps none of the questions, plans or figures sent to it; the{" "}
+            The server only reads, and it doesn&apos;t keep the questions, plans or figures sent to it. The{" "}
             <Link href="/privacy" className="text-sky-300 underline-offset-2 hover:underline">
               privacy page
             </Link>{" "}
-            lists what it does keep. Questions and problems go through the{" "}
+            lists what it does keep. For questions or problems, use the{" "}
             <Link href={publisherContactPath} className="text-sky-300 underline-offset-2 hover:underline">
               contact page
             </Link>
@@ -163,7 +163,7 @@ export default function ApiDocsPage() {
         <section className="space-y-4">
           <h2 className="type-section">MCP tools over plain HTTP</h2>
           <p className="text-xs text-slate-300">
-            Every MCP tool also answers a plain GET, for agents without an MCP client.
+            An agent without an MCP client can call every tool with a plain GET.
           </p>
           <div className="space-y-3">
             <Endpoint
@@ -171,7 +171,7 @@ export default function ApiDocsPage() {
               tryHref="/api/mcp?tool=get_actions"
               tryLabel="Try it"
             >
-              Discovery. Lists every available tool with its parameters.
+              Lists every tool with its parameters.
             </Endpoint>
             <Endpoint signature="GET /api/mcp?tool=get_brief">
               A summary: current conditions, action, room before a change (the <code className="font-mono">confidence</code> field), record date. Optional weekly, monthly, quarterly or
@@ -182,16 +182,16 @@ export default function ApiDocsPage() {
               conditions given it uses today&apos;s.
             </Endpoint>
             <Endpoint signature="GET /api/mcp?tool=get_projection&amp;regime=DEFENSIVE&amp;tightness=74&amp;riskAppetite=32">
-              Weeks until a score crosses its change line at a pace you give, or, with no arguments, at today&apos;s scores and pace.
+              Weeks until a score crosses its change line at a pace you give. With no arguments it uses today&apos;s scores and pace.
             </Endpoint>
             <Endpoint signature="GET /api/mcp?tool=get_signals">
-              Coverage map of which months have signal history available.
+              Which months have signal history.
             </Endpoint>
           </div>
           {/* get_state and get_comps had entries here too (until 2026-11-11): the first
               is /api/agent?view=state below, the second /api/comps. */}
           <p className="text-xs text-slate-300">
-            The rest take the same form; <code className="font-mono">get_actions</code> lists each with its
+            The rest take the same form. <code className="font-mono">get_actions</code> lists each with its
             arguments and a call that works.
           </p>
         </section>
@@ -204,16 +204,16 @@ export default function ApiDocsPage() {
               tryHref={WHETHER_AGENT_MANIFEST_PATH}
               tryLabel="Try it"
             >
-              Discovery manifest. Where an agent starts, the agent endpoints and MCP tools, the
-              supported cadences, and the revisable-delegation conformance level with the
-              third-party verifier that can check it. Start here if you are wiring up an agent.
+              Start here if you are wiring up an agent. The manifest lists the agent endpoints, the MCP tools
+              and the supported cadences. It also gives the revisable-delegation conformance level and
+              the third-party verifier that can check it.
             </Endpoint>
             <Endpoint
               signature="GET /api/posture/current"
               tryHref="/api/posture/current"
               tryLabel="Try it"
             >
-              Stable JSON endpoint for the current guidance. Returns the conditions, funding pressure, direction,
+              The current guidance in a stable JSON shape: the conditions, funding pressure, direction,
               room before a change (<code className="font-mono">confidence</code>), week, summary, url, and version. Type contract at lib/types.ts.
             </Endpoint>
             <Endpoint
@@ -221,7 +221,7 @@ export default function ApiDocsPage() {
               tryHref="/api/agent?view=state"
               tryLabel="Try it"
             >
-              The state to decide from, about a tenth the size of the full brief: the conditions and the room before they change, the data's freshness (<code className="font-mono">automation.ready</code>), each score against its pause, restart and change lines with the moves behind it, and the guidance. Weekly only. Check{" "}
+              Everything needed to decide, at about a tenth the size of the full brief: the conditions and the room before they change, the data's freshness (<code className="font-mono">automation.ready</code>), each score against its pause, restart and change lines with the moves behind it, and the guidance. Weekly only. Check{" "}
               <code className="font-mono">automation.ready</code> before acting without a person looking.
             </Endpoint>
             <Endpoint
@@ -269,7 +269,7 @@ export default function ApiDocsPage() {
               the request yourself. Jev answers whether the plan goes against the guidance, which decision it
               touches, how hard it is to undo, and whether it is safer after conditions change. Whether
               never sees the plan. Check <code className="font-mono">automationReady</code> before you
-              act on an answer: it is false when this week&apos;s reading is not live or not current.
+              act on an answer. It is false when this week&apos;s reading is not live or not current.
             </Endpoint>
             <Endpoint
               signature="GET /api/decision"
@@ -292,12 +292,12 @@ export default function ApiDocsPage() {
               tryHref="/api/cadence"
               tryLabel="Try it"
             >
-              Weekly and monthly summaries side by side, with an alignment status naming any
-              constraints where the two cadences disagree.
+              Weekly and monthly summaries side by side, with an alignment status that names the
+              constraints they disagree on.
             </Endpoint>
             <Endpoint signature="GET /api/company-filing?ticker=DOCU">
               One US-listed company&apos;s latest figures from its SEC filings: cash, long-term investments, debt,
-              trailing revenue, operating cash flow and capital spending, and the period they cover. Numbers only, with no reading of them.
+              trailing revenue, operating cash flow and capital spending, and the period they cover. It returns the numbers without interpreting them.
             </Endpoint>
             <Endpoint
               signature="GET /api/comps"
@@ -305,14 +305,14 @@ export default function ApiDocsPage() {
               tryLabel="Try it"
             >
               SaaS valuation multiples, with the source that answered. Returns 503 when no market
-              data source answers, rather than an empty basket.
+              data source answers.
             </Endpoint>
             <Endpoint
               signature="GET /api/regime-alerts"
               tryHref="/api/regime-alerts"
               tryLabel="Try it"
             >
-              Paginated history of alerts sent when conditions changed. Read access is open; only the Monday run writes.
+              Paginated history of alerts sent when conditions changed. Anyone can read it. Only the Monday run writes to it.
             </Endpoint>
             <Endpoint
               signature="GET /api/integrations/weekly-mandate?target=slack|notion|linear"
@@ -320,7 +320,7 @@ export default function ApiDocsPage() {
               tryLabel="Try it"
             >
               This week&apos;s guidance shaped for one tool: Slack blocks (the default), a Notion page, or a
-              Linear issue. The Slack channel and the Notion database it names are placeholders; set your
+              Linear issue. The Slack channel and the Notion database it names are placeholders. Set your
               own before you send it.
             </Endpoint>
           </div>
@@ -335,7 +335,7 @@ export default function ApiDocsPage() {
               tryLabel="Try it"
             >
               The week&apos;s guidance preformatted for Slack: action, pause line, restart line.
-              Post it to a channel without reformatting.
+              Paste it into a channel as is.
             </Endpoint>
             <Endpoint
               signature="GET /api/image/brief?layout=landscape|square|portrait&theme=light"
@@ -351,14 +351,14 @@ export default function ApiDocsPage() {
               <code className="font-mono">stage</code> (<code className="font-mono">seed</code>,{" "}
               <code className="font-mono">series-a</code>, <code className="font-mono">series-b</code> or{" "}
               <code className="font-mono">bootstrapped</code>) calibrates the action to a company stage.{" "}
-              <code className="font-mono">ticker</code> and <code className="font-mono">sector</code> add a label
-              and leave the reading unchanged.
+              <code className="font-mono">ticker</code> and <code className="font-mono">sector</code> only add a
+              label.
             </Endpoint>
             <Endpoint signature="GET /api/image/brief-screenshot?date=YYYY-MM-DD|latest">
               The screenshot of the homepage&apos;s guidance taken each Monday, as a PNG.{" "}
               <code className="font-mono">date</code> is a reading&apos;s date, and{" "}
               <code className="font-mono">latest</code>, the default, is the newest. Each is kept about two
-              months; a date with none stored answers 404.
+              months. A date with none stored answers 404.
             </Endpoint>
             <Endpoint
               signature="GET /api/image/slide?stage=seed"
@@ -366,8 +366,8 @@ export default function ApiDocsPage() {
               tryLabel="View slide"
               tryAriaLabel="View slide: the guidance as a meeting slide"
             >
-              The guidance as a widescreen meeting slide. It is hand-written SVG, so it stays sharp at projector
-              size and the labels are still editable text in Figma or Keynote. Accepts seed,
+              The guidance as a widescreen meeting slide. It is an SVG, sharp at projector size, and the labels
+              stay editable as text in Figma or Keynote. Accepts seed,
               series-a, series-b, or growth.
             </Endpoint>
             <Endpoint
@@ -413,7 +413,7 @@ export default function ApiDocsPage() {
               tryLabel="View llms.txt"
               tryAriaLabel="View llms.txt: the agent discovery document"
             >
-              Agent discovery document, for an agent that reads URLs. It lists every answer page against the
+              For an agent that reads URLs. It lists every answer page against the
               question it answers and states how current the reading is. Linked from &lt;link
               rel=&quot;llm&quot;&gt; in the page head.
             </Endpoint>
@@ -459,7 +459,7 @@ export default function ApiDocsPage() {
         <section className="space-y-4">
           <h2 className="type-section">Command line</h2>
           <p className="text-xs text-slate-300">
-            The CLI&apos;s commands read public endpoints, so a script can make the same requests without it:
+            The CLI reads public endpoints, and a script can call them directly:
           </p>
           <pre className="overflow-x-auto rounded-lg border border-[color:var(--border-subtle)] bg-[var(--bg-nested)] p-3 text-fluid-sm leading-relaxed text-slate-300">
             curl {siteUrl}/api/cli/status
@@ -471,7 +471,7 @@ export default function ApiDocsPage() {
               tryLabel="Try it"
             >
               What <code className="font-mono">whether status</code> reads. <code className="font-mono">asOf</code>{" "}
-              reads a past month; <code className="font-mono">view=expanded</code> adds what would change the
+              reads a past month, and <code className="font-mono">view=expanded</code> adds what would change the
               guidance and the signals that moved.
             </Endpoint>
             <Endpoint
@@ -479,8 +479,8 @@ export default function ApiDocsPage() {
               tryHref="/api/cli/history"
               tryLabel="Try it"
             >
-              One row per month-end, newest first, going back <code className="font-mono">weeks</code> weeks (at
-              most 52, the default). Each row carries that month-end&apos;s own trend and room before a change.
+              One row per month-end, newest first, for the last <code className="font-mono">weeks</code> weeks (at
+              most 52, the default). Each row has that month-end&apos;s own trend and room before a change.
             </Endpoint>
             <Endpoint
               signature="GET /api/cli/scenario?tightness=74&risk-appetite=32"
@@ -498,8 +498,8 @@ export default function ApiDocsPage() {
           </div>
           <p className="text-xs text-slate-300">
             The <code className="font-mono text-slate-100">whether</code> CLI ships with the Whether source, and{" "}
-            <code className="font-mono text-slate-100">--api-base-url {siteUrl}</code> makes it read this site
-            rather than a local server.
+            <code className="font-mono text-slate-100">--api-base-url {siteUrl}</code> points it at this site.
+            Without it, the CLI reads a local server.
           </p>
           <div className="space-y-3">
             <Endpoint signature="whether status">
@@ -511,7 +511,7 @@ export default function ApiDocsPage() {
               <code className="font-mono">/api/agent?view=state</code> gives.
             </Endpoint>
             <Endpoint signature="whether brief slack | exec | board | investor">
-              The same week rewritten for a specific audience.
+              The same week written for one audience.
             </Endpoint>
             <Endpoint signature="whether export pdf --output brief.pdf">
               Export the brief to json, csv, markdown, pdf, or a full briefing pack.
@@ -520,7 +520,7 @@ export default function ApiDocsPage() {
               Poll for a change in the guidance and print only what changed.
             </Endpoint>
             <Endpoint signature="whether scenario --tightness 74 --risk-appetite 32">
-              Model a hypothetical and see which guidance it produces.
+              Try a pair of scores and see which guidance they give.
             </Endpoint>
             <Endpoint signature="whether explain flip">
               What would have to move, and by how much, to change this week&apos;s guidance.

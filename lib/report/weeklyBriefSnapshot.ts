@@ -48,9 +48,9 @@ type BuildWeeklyBriefSnapshotArgs = {
 
 const defaultTrustStatusCopy = {
   historicalAction:
-    "Use for retrospectives only; avoid live planning decisions until you return to current data.",
+    "Use this to look back only. Switch to current data before you plan anything live.",
   fallbackAction:
-    "Pause irreversible decisions until the live feed returns or you confirm the cache.",
+    "Hold anything you can't undo until live data returns or you've checked the saved copy.",
   /* Printed under `DATA_CAVEAT_LABEL`. "Safe to use for near-term planning;
      proceed with normal approval flow" was printed under "Action" in a week
      whose guidance was to freeze new commitments. Live data adds no caveat; the

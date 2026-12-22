@@ -44,12 +44,12 @@ const ACTION_NOW_BY_REGIME: Record<RegimeKey, Record<WeeklyTone, string>> = {
   },
   DEFENSIVE: {
     tightening: "Conditions are tightening. Freeze new commitments and keep spend flexible.",
-    easing: "Conditions are easing. Resume paused work with clear milestones.",
+    easing: "Conditions are easing. Restart paused work, with a milestone for each piece.",
     holding: "Conditions are holding. Continue at the current pace, with a number on each outcome.",
   },
   SCARCITY: {
     tightening: "Conditions are tightening. Freeze new commitments and protect runway.",
-    easing: "Conditions are easing. Resume paused work with clear milestones.",
+    easing: "Conditions are easing. Restart paused work, with a milestone for each piece.",
     holding: `Conditions are holding. Keep spend flat and require paybacks inside ${SPENDING_PAYBACK_BAR_MONTHS} months.`,
   },
 };
@@ -538,8 +538,8 @@ const evidenceLineBySignal: Record<ReportDynamics["changedSignals"][number]["key
    the bar, which is nothing. */
 const curveSlopeImplication = (delta: number): string =>
   delta > 0
-    ? `Keep the ${SPENDING_PAYBACK_BAR_MONTHS}-month payback bar on new spend; a rising gauge should not lengthen it.`
-    : `Keep the ${SPENDING_PAYBACK_BAR_MONTHS}-month payback bar on new spend; a falling gauge is a reason to hold it, not stretch it.`;
+    ? `Keep the ${SPENDING_PAYBACK_BAR_MONTHS}-month payback bar on new spend, even with a rising gauge.`
+    : `Keep the ${SPENDING_PAYBACK_BAR_MONTHS}-month payback bar on new spend. A falling gauge is no time to stretch it.`;
 
 /* For a rate the earlier reading did not record (`ReportDynamics.notCompared`). */
 const NOT_COMPARED_BULLET = "Not compared: the earlier reading did not record it.";
@@ -550,25 +550,25 @@ const signalImmediateImplication = (
   delta: number,
 ) => {
   if (delta === 0) {
-    return "No material operating change this week.";
+    return "Nothing to change this week.";
   }
 
   if (key === "tightness") {
     return delta > 0
-      ? "Tighten approvals and protect runway for fixed-cost commitments."
-      : "Release selective approvals while keeping commitments reversible.";
+      ? "Be stricter about anything that adds fixed cost, and protect runway."
+      : "Say yes to a few more things, as long as you can undo them.";
   }
 
   if (key === "riskAppetite") {
     return delta > 0
-      ? "Increase reversible experiments where payback stays visible."
-      : "Bias toward proof-first launches and smaller bet sizes.";
+      ? "Run more experiments you can undo, where you can see the payback."
+      : "Launch where you already have proof, and keep bets smaller.";
   }
 
   if (key === "baseRate") {
     return delta > 0
-      ? "Shorten payback windows before approving net-new spend."
-      : "Maintain discipline while testing selective long-payback upside.";
+      ? "Ask for a faster payback before you approve new spend."
+      : "You can test a few longer-payback ideas. Keep the rest of spending as it is.";
   }
 
   return curveSlopeImplication(delta);
@@ -613,8 +613,8 @@ export const buildReportEvidenceItems = ({
       !compared
         ? NOT_COMPARED_BULLET
         : delta === 0
-        ? "No measurable move against the prior snapshot."
-        : `Moved ${delta > 0 ? "+" : ""}${delta.toFixed(1)} against the prior snapshot, ${directionLabel.toLowerCase()} the read.`,
+        ? "No measurable move since the earlier reading."
+        : `Moved ${delta > 0 ? "+" : ""}${delta.toFixed(1)} since the earlier reading (${directionLabel.toLowerCase()}).`,
       thresholdDistance === null
         ? `${signalLabels[key]} feeds this week's guidance but has no line of its own that changes it.`
         : formatBoundaryDistance({

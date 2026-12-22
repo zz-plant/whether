@@ -52,7 +52,7 @@ export const buildPlanQuestions = ({
     areas: {
       question: "When does each area pause or restart?",
       answer:
-        "At two different scores: each area pauses at one and restarts at another, set apart so one noisy week can't reverse a decision.",
+        "At two different scores. They're set apart so one noisy week can't reverse a decision.",
     },
     playbook: {
       question: "What should we stop, start and keep small?",
@@ -71,7 +71,7 @@ export const buildPlanQuestions = ({
     },
     finance: {
       question: "How much runway should we keep?",
-      answer: runwayAnswer ?? "Enough to hold this week's plan through the quarter; the runway planner sizes it against your figures.",
+      answer: runwayAnswer ?? "Enough to hold this week's plan through the quarter. The runway planner works it out from your figures.",
     },
   } satisfies Record<string, PlanQuestion>;
 };

@@ -95,12 +95,12 @@ export function MethodSection() {
       <Fold tone="section" className="group" summary="Agree on them in advance">
         <div className="mt-4 space-y-4">
           <p className="text-base text-slate-300 leading-relaxed">
-            Write down when you would pause and when you would restart before committing cash. When either
-            happens, review the decision against the condition you agreed on.
+            Before you commit cash, write down when you would pause and when you would restart. When either
+            happens, go back to the decision and check it against what you agreed.
           </p>
           <p className="text-base text-slate-300 leading-relaxed">
-            They give you a reason to review a decision. They cannot establish that it is right or safe;
-            check your cash position and the costs of stopping or restarting.
+            The lines tell you when to look again. Before you decide, check your cash position and what
+            stopping or restarting would cost.
           </p>
         </div>
       </Fold>
@@ -111,7 +111,7 @@ export function MethodSection() {
       <Fold id="template" tone="section" className="group" summary="Decision template to print or copy">
         <div className="mt-4 space-y-4">
           <p className="text-base text-slate-300 leading-relaxed">
-            Complete this before committing cash.
+            Fill this in before you commit cash.
           </p>
 
           <div className="border border-dashed border-slate-600 rounded-xl p-6 space-y-6 print:border-black print:border-solid">

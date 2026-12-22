@@ -148,7 +148,7 @@ describe("calendar feed agenda", () => {
     assert.deepEqual(buildWeekAgenda(frozen("2026-w46")), [
       MONDAY_AGENDA_TITLE,
       "What changed",
-      "• Guidance unchanged; no pace change.",
+      "• Guidance unchanged. Keep your current pace.",
       "• No area paused or restarted since Nov 3.",
       "Check what is paused",
       "• On hold: Hiring, Fundraising, Spending and New bets.",
@@ -160,7 +160,7 @@ describe("calendar feed agenda", () => {
   it("asks about the area that moved, with the line that moved it", () => {
     assert.deepEqual(buildWeekAgenda(frozen("2026-w44")).slice(1), [
       "What changed",
-      "• An area paused or restarted; review pace.",
+      "• An area paused or restarted. Review your pace.",
       "• Risk appetite fell below 54.",
       "Check what is paused",
       "• On hold: Hiring, Fundraising, Spending and New bets.",
@@ -170,7 +170,7 @@ describe("calendar feed agenda", () => {
   });
 
   it("names a change of conditions in the standup status", () => {
-    assert.ok(buildWeekAgenda(frozen("2026-w41")).includes("• Conditions changed to Freezing; review pace."));
+    assert.ok(buildWeekAgenda(frozen("2026-w41")).includes("• Conditions changed to Freezing. Review your pace."));
   });
 
   it("asks about the score that moved furthest when no area moved", () => {
@@ -180,7 +180,7 @@ describe("calendar feed agenda", () => {
     const base = frozen("2026-w46");
     assert.ok(base.scores);
     const eased = buildWeekAgenda({ ...base, scores: { ...base.scores, tightness: 88, tightnessDelta: -2 } });
-    assert.ok(eased.includes("• Guidance unchanged; no pace change."), "a two-point move crosses no line");
+    assert.ok(eased.includes("• Guidance unchanged. Keep your current pace."), "a two-point move crosses no line");
     assert.equal(eased.at(-1), "• Funding pressure fell 2 pts since Nov 3. Which decision held back for conditions would you reopen if it keeps falling?");
   });
 
@@ -194,13 +194,13 @@ describe("calendar feed agenda", () => {
   it("says a held week is held", () => {
     const base = frozen("2026-w46");
     const agenda = buildWeekAgenda({ ...base, summary: POLICY_OVERRIDE_CALL_UNNAMED.currentCall });
-    assert.equal(agenda[2], "• Guidance on hold this week; no pace change.");
+    assert.equal(agenda[2], "• Guidance on hold this week. Keep your current pace.");
   });
 
   it("escapes the agenda's commas, semicolons and newlines, and folds it at 75 octets", () => {
     const ics = buildBriefCalendarFeed([frozen("2026-w44")], now);
     const { raw } = eventDescription(ics, "2026-w44@whether.work");
-    assert.ok(raw.includes("\\nMonday guidance review\\nWhat changed\\n• An area paused or restarted\\; review pace."));
+    assert.ok(raw.includes("\\nMonday guidance review\\nWhat changed\\n• An area paused or restarted. Review your pace."));
     assert.ok(raw.includes("• On hold: Hiring\\, Fundraising\\, Spending and New bets."));
     assert.doesNotMatch(raw, /[^\\][,;]/, "every comma and semicolon is escaped");
     const physical = ics.split("\r\n");

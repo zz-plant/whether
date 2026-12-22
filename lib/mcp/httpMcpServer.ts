@@ -57,7 +57,7 @@ export const handleMcpRequest = async (request: Request): Promise<Response> => {
   }
   if (Array.isArray(message)) {
     // JSON-RPC batching was removed in protocol revision 2025-06-18.
-    return jsonErrorResponse(400, -32600, "Batch requests are not supported; send one message per POST.");
+    return jsonErrorResponse(400, -32600, "Batch requests are not supported. Send one message per POST.");
   }
 
   // Stateless mode: no session id is issued and each request gets a fresh

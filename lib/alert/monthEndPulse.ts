@@ -83,7 +83,8 @@ const describeMonthChange = (
 
   /* "Call moved" only when the conditions did; a score moving inside the same conditions is a change, not a new call. */
   const lead = regimeChanged ? "Conditions changed since last month-end" : "Changed since last month-end";
-  return { changed: true, headline: `${lead}: ${parts.join("; ")}.` };
+  const moves = parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts.at(-1) ?? ""}` : parts.join("");
+  return { changed: true, headline: `${lead}: ${moves}.` };
 };
 
 /** The month-end evaluation, pure and testable. */

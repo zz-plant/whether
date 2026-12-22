@@ -15,45 +15,45 @@ export const insightDatabase = {
     rows: [
       {
         domain: "Infrastructure",
-        lowRateArtifact: "Microservices sprawl and heavy coordination",
-        highRateArtifact: "Consolidated monoliths and fewer moving parts",
+        lowRateArtifact: "Dozens of microservices that need constant coordination",
+        highRateArtifact: "One consolidated codebase and fewer moving parts",
         insight:
-          "Coordination tax is a headcount tax. Cheap money pays for it; expensive money forces simplification.",
+          "Every extra service needs people to coordinate it. That's easy to pay for when money is cheap and hard when it isn't.",
       },
       {
         domain: "Support",
-        lowRateArtifact: "Live chat, phone support, and concierge workflows",
+        lowRateArtifact: "Live chat, phone support and a concierge for customers",
         highRateArtifact: "Self-serve help centers and AI deflection",
         insight:
-          "In growth climates, users are assets to retain. In tight climates, support is a cost to control.",
+          "When everyone is growing, support is how you keep users. When money is tight, it gets treated as a cost.",
       },
       {
         domain: "Data",
         lowRateArtifact: "Store everything, keep logs forever",
         highRateArtifact: "Retention policies with hard delete windows",
         insight:
-          "Data is only an asset when you can afford to mine it. Otherwise it is a storage bill.",
+          "Data is worth keeping if you can afford to analyze it. Otherwise it's a storage bill.",
       },
       {
         domain: "Pricing",
         lowRateArtifact: "Free tiers optimized for reach",
         highRateArtifact: "Reverse trials that convert to paid quickly",
         insight:
-          "Free users are marketing spend. Tight capital means you cut marketing and protect cash flow.",
+          "Free users are a marketing cost. When capital is tight, you cut marketing to protect cash flow.",
       },
       {
         domain: "Org chart",
         lowRateArtifact: "Thick middle management layers",
         highRateArtifact: "Player-coaches with wider spans",
         insight:
-          "Management layers help retain talent in a tight labor market. In slack markets, output beats retention.",
+          "Extra layers of management help keep people when hiring is competitive. When it isn't, output matters more.",
       },
       {
         domain: "Roadmap",
-        lowRateArtifact: "Moonshots and optionality bets",
-        highRateArtifact: "Table-stakes parity investments",
+        lowRateArtifact: "Moonshots and bets that keep options open",
+        highRateArtifact: "Catching up on the features buyers already expect",
         insight:
-          "Optionality is a luxury good. You buy lottery tickets only when cash is plentiful.",
+          "Long shots are easy to fund when there's plenty of cash. When there isn't, they wait.",
       },
     ],
   },
@@ -66,12 +66,12 @@ export const insightDatabase = {
         tone: "High rates, investors pulling back",
         mandate: "Don't die.",
         insight:
-          "Money is scarce and slow to come back. Favour work that pays back in weeks, not quarters.",
+          "Money is scarce and slow to come back. Pick work that pays back within weeks.",
         leadershipPhrases: {
           more: [
             "We need payback in 90 days or less.",
-            "Runway is the priority; cash beats optionality.",
-            "Fund what earns, pause what doesn't.",
+            "Runway comes first. Keep the cash.",
+            "If it doesn't earn its keep, pause it.",
           ],
           less: [
             "We'll figure out monetization later.",
@@ -87,7 +87,7 @@ export const insightDatabase = {
         start: [
           "Founder-led sales and customer recovery",
           "Discounts for paying a year up front",
-          "Onboarding customers by hand instead of building new tools",
+          "Onboarding customers by hand before building new tools",
         ],
         metric: "Cash conversion cycle (how fast $1 spent becomes $1 earned)",
       },
@@ -99,9 +99,9 @@ export const insightDatabase = {
           "New customers cost more to win now. Get more from the ones you already have.",
         leadershipPhrases: {
           more: [
-            "Protect margin and retention before chasing new logos.",
-            "Every hire must be accretive to unit economics.",
-            "Win rate and expansion matter more than top-line noise.",
+            "Protect margin and retention before chasing new customers.",
+            "Every hire has to improve our unit economics.",
+            "I care more about win rate and expansion than the top line.",
           ],
           less: [
             "Let's open three new markets at once.",
@@ -126,11 +126,11 @@ export const insightDatabase = {
         tone: "Low rates, investors pulling back",
         mandate: "Safety first.",
         insight:
-          "Money is cheap, but buyers are nervous. They pay for reliability, not for experiments.",
+          "Money is cheap, but buyers are nervous. They'll pay for reliability and pass on experiments.",
         leadershipPhrases: {
           more: [
-            "Trust and reliability beat novelty.",
-            "De-risk the roadmap; protect the core.",
+            "Being reliable matters more than being new right now.",
+            "Take risk out of the roadmap and protect the core product.",
             "Make the safe choice easy for buyers.",
           ],
           less: [
@@ -161,7 +161,7 @@ export const insightDatabase = {
           more: [
             "Take share while money is cheap.",
             "Hire ahead of demand where the pipeline is already there.",
-            "Ship and measure; don't wait for perfect data.",
+            "Ship it, measure it, and don't wait for perfect data.",
           ],
           less: [
             "Wait for certainty before we hire.",
@@ -363,8 +363,8 @@ export const insightDatabase = {
       {
         key: "SCARCITY",
         runwayPosture: "Aim for 24+ months of runway, and freeze spending you don't need.",
-        hiringThrottle: "Only roles that pay back in under 90 days or keep key customers.",
-        budgetFocus: ["Cash conversion wins", "Vendor consolidation", "Runway extensions"],
+        hiringThrottle: "Hire for roles that pay back in under 90 days or keep key customers. Skip the rest.",
+        budgetFocus: ["Getting paid faster", "Fewer vendors", "Extending runway"],
         watchSignals: [
           "Curve inversion deepening",
           "Base rates holding above neutral range",
@@ -374,8 +374,8 @@ export const insightDatabase = {
       {
         key: "DEFENSIVE",
         runwayPosture: "Keep 18–24 months of runway, and keep side bets small.",
-        hiringThrottle: "Only add people where existing customers will clearly pay for it.",
-        budgetFocus: ["Gross margin lift", "Retention defenses", "Pricing cleanup"],
+        hiringThrottle: "Add people where existing customers will clearly pay for it, and nowhere else.",
+        budgetFocus: ["Gross margin", "Keeping customers", "Pricing cleanup"],
         watchSignals: ["Curve stabilizing", "Base rate plateau", "Inflation cooling"],
       },
       {
@@ -383,11 +383,11 @@ export const insightDatabase = {
         runwayPosture: "Keep 18 months of runway, with cash set aside.",
         hiringThrottle: "Hire for reliability and customer trust before growth.",
         budgetFocus: ["Risk controls", "Security/compliance", "Resilience spending"],
-        watchSignals: ["Risk appetite suppressed", "Flat curve", "Demand hesitancy"],
+        watchSignals: ["Risk appetite suppressed", "Flat curve", "Buyers hesitating"],
       },
       {
         key: "EXPANSION",
-        runwayPosture: "12–18 months of runway is fine if growth has guardrails.",
+        runwayPosture: "12–18 months of runway is fine if growth has limits you've agreed.",
         hiringThrottle: "Hire ahead of demand in sales and product.",
         budgetFocus: ["Market capture", "Sales capacity", "Product expansion bets"],
         watchSignals: ["Curve steepening", "Base rates easing", "Risk-on funding"],

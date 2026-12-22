@@ -227,8 +227,8 @@ describe("signal cluster reading", () => {
     );
 
     assert.equal(reading.value, null);
-    assert.match(reading.unavailableReason ?? "", /did not resolve/);
-    assert.match(reading.unavailableReason ?? "", /guidance below still stands/);
+    assert.match(reading.unavailableReason ?? "", /didn't come through this week/);
+    assert.match(reading.unavailableReason ?? "", /guidance below still uses the other rates/);
   });
 
   it("builds the reading from the inputs each signal actually uses", () => {

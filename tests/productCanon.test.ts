@@ -175,7 +175,7 @@ describe("product canon: lag and which score", () => {
     const [change, , pressure] = describeCapitalAdviceLag(lag);
     assert.ok(change);
     assert.ok(pressure);
-    assert.match(change, /across 2 of the 3 capital texts; the other 1 came out before the record's first change\./);
+    assert.match(change, /across 2 of the 3 capital texts\. The other 1 came out before the record's first change\./);
     assert.match(pressure, /none of the 3 capital texts came after its first crossing\./);
   });
 
