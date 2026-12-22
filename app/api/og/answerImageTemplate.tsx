@@ -1,5 +1,7 @@
 import type { CSSProperties, ReactElement } from "react";
-import { GlyphMotif, OG_ACCENT, OG_BG, OG_FONT_BODY, OG_FONT_DISPLAY, OG_PANEL, OG_TEXT, OG_TEXT_MUTED, OG_TEXT_SECONDARY, OG_BORDER } from "./ogTheme";
+import type { RegimeKey } from "../../../lib/regimeEngine";
+import { getRegimePublicLabel } from "../../../lib/regimePresentation";
+import { CARD_PAPER, GlyphMotif, OG_FONT_BODY, OG_FONT_DISPLAY, cardSky } from "./ogTheme";
 
 /**
  * The social card for an answer page.
@@ -15,6 +17,10 @@ import { GlyphMotif, OG_ACCENT, OG_BG, OG_FONT_BODY, OG_FONT_DISPLAY, OG_PANEL, 
  * sits under it, and the panel carries this week's call and the action it
  * implies — the two lines someone scrolling a channel needs to decide whether
  * to open the link.
+ *
+ * It opens on the week's sky, as the page does (2026-12-22), with the call on a sheet
+ * of paper that names the condition in words. A card with no condition (a stale
+ * reading, an older cached URL) is the plain paper.
  */
 const frameStyle: CSSProperties = {
   display: "flex",
@@ -22,8 +28,6 @@ const frameStyle: CSSProperties = {
   width: "100%",
   height: "100%",
   padding: "60px 64px",
-  background: OG_BG,
-  color: OG_TEXT,
   fontFamily: `${OG_FONT_BODY}, ui-sans-serif, system-ui, sans-serif`,
 };
 
@@ -33,56 +37,61 @@ export const renderAnswerOgImage = ({
   call,
   action,
   kicker,
+  regime,
 }: {
   question: string;
   shortAnswer: string;
   call: string;
   action: string;
   kicker: string;
-}): ReactElement => (
-  <div style={frameStyle}>
-    <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-      <GlyphMotif tone={OG_ACCENT} size={34} />
-      <div style={{ display: "flex", fontSize: 24, fontWeight: 600, letterSpacing: "0.16em", color: OG_TEXT_MUTED }}>
-        OPERATOR ANSWER
+  regime?: RegimeKey;
+}): ReactElement => {
+  const ground = regime ? cardSky(regime) : { ground: CARD_PAPER.ground, ink: CARD_PAPER.text, muted: CARD_PAPER.muted };
+  return (
+    <div style={{ ...frameStyle, background: ground.ground, color: ground.ink }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
+        <GlyphMotif tone={ground.ink} size={34} />
+        <div style={{ display: "flex", fontSize: 24, fontWeight: 600, letterSpacing: "0.16em", color: ground.muted }}>
+          OPERATOR ANSWER
+        </div>
       </div>
+
+      <div style={{ display: "flex", height: 3, background: ground.ink, marginTop: 20 }} />
+
+      <div style={{ display: "flex", flex: 1, gap: 40, marginTop: 36 }}>
+        <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>
+          <div style={{ display: "flex", fontSize: 54, fontWeight: 700, lineHeight: 1.08, fontFamily: `${OG_FONT_DISPLAY}, ui-sans-serif, system-ui, sans-serif`, color: ground.ink }}>
+            {question}
+          </div>
+          <div style={{ display: "flex", fontSize: 27, lineHeight: 1.35, color: ground.ink, marginTop: 22 }}>
+            {shortAnswer}
+          </div>
+        </div>
+
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            width: 380,
+            padding: "28px 30px",
+            borderRadius: 4,
+            border: `1px solid ${CARD_PAPER.border}`,
+            background: CARD_PAPER.panel,
+          }}
+        >
+          <div style={{ display: "flex", fontSize: 20, fontWeight: 600, letterSpacing: "0.12em", color: CARD_PAPER.muted }}>
+            {regime ? `THIS WEEK · ${getRegimePublicLabel(regime).toUpperCase()}` : "THIS WEEK"}
+          </div>
+          <div style={{ display: "flex", fontSize: call.length > 100 ? 23 : call.length > 70 ? 25 : 28, fontWeight: 700, lineHeight: 1.2, color: CARD_PAPER.text, marginTop: 14 }}>
+            {call}
+          </div>
+          <div style={{ display: "flex", fontSize: 21, lineHeight: 1.4, color: CARD_PAPER.muted, marginTop: 14 }}>
+            {action}
+          </div>
+        </div>
+      </div>
+
+      <div style={{ display: "flex", fontSize: 22, color: ground.muted, marginTop: 28 }}>{kicker}</div>
     </div>
-
-    <div style={{ display: "flex", height: 3, background: OG_ACCENT, opacity: 0.5, marginTop: 20 }} />
-
-    <div style={{ display: "flex", flex: 1, gap: 40, marginTop: 36 }}>
-      <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>
-        <div style={{ display: "flex", fontSize: 54, fontWeight: 700, lineHeight: 1.08, fontFamily: `${OG_FONT_DISPLAY}, ui-sans-serif, system-ui, sans-serif`, color: OG_TEXT }}>
-          {question}
-        </div>
-        <div style={{ display: "flex", fontSize: 27, lineHeight: 1.35, color: OG_TEXT_SECONDARY, marginTop: 22 }}>
-          {shortAnswer}
-        </div>
-      </div>
-
-      <div
-        style={{
-          display: "flex",
-          flexDirection: "column",
-          width: 380,
-          padding: "28px 30px",
-          borderRadius: 8,
-          border: `1px solid ${OG_BORDER}`,
-          background: OG_PANEL,
-        }}
-      >
-        <div style={{ display: "flex", fontSize: 20, fontWeight: 600, letterSpacing: "0.12em", color: OG_TEXT_MUTED }}>
-          THIS WEEK
-        </div>
-        <div style={{ display: "flex", fontSize: call.length > 100 ? 23 : call.length > 70 ? 25 : 28, fontWeight: 700, lineHeight: 1.2, color: OG_TEXT, marginTop: 14 }}>
-          {call}
-        </div>
-        <div style={{ display: "flex", fontSize: 21, lineHeight: 1.4, color: OG_TEXT_MUTED, marginTop: 14 }}>
-          {action}
-        </div>
-      </div>
-    </div>
-
-    <div style={{ display: "flex", fontSize: 22, color: OG_TEXT_MUTED, marginTop: 28 }}>{kicker}</div>
-  </div>
-);
+  );
+};

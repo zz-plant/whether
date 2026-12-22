@@ -1,10 +1,12 @@
 /**
  * The palette for every surface that cannot read the CSS tokens: the generated
  * images (/api/og, /api/image/brief), the meeting slide, the board deck and the
- * emails. Mirrors the dark theme in app/styles/tokens.css: Forecast's night
- * slate (2026-11-12, .impeccable/surfaces/app-page-tsx.md), which replaced
- * Covenant's green-black. The site's default is the light theme; these formats
- * are still drawn dark. They are set in the site's two voices (lib/image/ogFonts.ts).
+ * emails. These first constants mirror the dark theme in app/styles/tokens.css,
+ * Forecast's night slate (2026-11-12, .impeccable/surfaces/app-page-tsx.md); the
+ * emails and the dark brief card still use them. The link-preview cards
+ * (/api/og) are drawn in the light theme since 2026-12-22, like the slide and the
+ * deck: `OG_BG_LIGHT`, `OG_SKY.light` and `OG_SKY_PAPER.light`, below. Every format
+ * is set in the site's two voices (lib/image/ogFonts.ts).
  *
  * Colour means one of two things here, as on the site. A condition takes its
  * fill from REGIME_HEX_COLORS (lib/regimePhaseSpace.ts); a line takes its state,
@@ -16,14 +18,12 @@ import type { RegimeKey } from "../types";
 export const OG_BG = "#10141c";
 export const OG_PANEL = "#161b26";
 export const OG_BORDER = "rgba(232, 236, 244, 0.13)";
-export const OG_BORDER_STRONG = "rgba(232, 236, 244, 0.20)";
+const OG_BORDER_STRONG = "rgba(232, 236, 244, 0.20)";
 /** OG_BORDER_STRONG as a solid colour on the panel, for formats that take no alpha (the slide, the deck). */
 export const OG_RULE = "#40454f";
 export const OG_TEXT = "#e8ecf4";
 export const OG_TEXT_SECONDARY = "#b8c2d4";
 export const OG_TEXT_MUTED = "#9aa8c0";
-/** The action colour, which is the ink: a card's motif and eyebrow when it names no condition. */
-export const OG_ACCENT = OG_TEXT;
 /** A pause line crossed or close: the front red as text, as a mark, and as a box's fill. */
 export const OG_LINE_CROSSED = "#f0666a";
 export const OG_LINE_CROSSED_MARK = "#e5484d";
@@ -50,8 +50,7 @@ export const OG_BG_LIGHT = "#f6f8fb";
  * The board slide, the deck files and the pasted slide block in the site's
  * light theme (2026-12-02): the paper sheet a reader crops from the page, not
  * the old dark dashboard. The card is white on the page ground, its rule a
- * hairline, and the pause line the front red the light theme uses. The dark
- * constants above still serve the OG images the social cards are drawn from.
+ * hairline, and the pause line the front red the light theme uses.
  */
 export const OG_SLIDE = {
   background: OG_BG_LIGHT,

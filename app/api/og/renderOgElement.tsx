@@ -137,6 +137,7 @@ export const renderOgElement = async (searchParams: URLSearchParams): Promise<Re
         call: readParam(searchParams, "call", "This week's guidance", 130),
         action: readParam(searchParams, "action", "", 120),
         kicker: readParam(searchParams, "kicker", DEFAULT_KICKER, 72),
+        regime: readRegime(searchParams) ?? undefined,
       }),
     );
   }
