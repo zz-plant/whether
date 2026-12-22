@@ -36,34 +36,36 @@ const headingsInOrder = (html: string) =>
   });
 
 describe("/history leads with the record's answer", () => {
-  /* The order follows the page summary's two questions: what the guidance said
-     (the strip, then the published weeks), then how it held up (the tiles and
-     the confidence record). The published weeks used to close the page, under
-     the phase map, though they are the record a reader cites. */
-  it("draws the strip, then the published weeks, then the track record, then the phase map", async () => {
+  /* The page's own question opens it (2026-12-22), with its evidence change by change under
+     it, then what a reader checks it against: the briefs as published, every month as scored
+     today, the study, the map and the table. The month grid and the briefs led until then,
+     and the answer sat about three screens down on a laptop and four on a phone. */
+  it("answers its question first, then the graded changes, the briefs, the months, the map and the table", async () => {
     const page = await import("../app/history/page");
     const html = renderToStaticMarkup(await page.default({ searchParams: Promise.resolve({}) }));
     const headings = headingsInOrder(html);
-
-    const strip = headings.indexOf("Conditions by month");
-    /* The Track record section asks the page title's question (2026-11-25). */
-    const record = headings.indexOf("Has it been right?");
-    const confidence = headings.indexOf("Advance warning");
-    const map = headings.indexOf("How the two scores set conditions");
-    const table = headings.indexOf("Monthly readings");
-    const briefs = headings.indexOf("Published weekly briefs");
-
-    assert.ok(strip !== -1 && record !== -1 && map !== -1 && table !== -1, `headings: ${headings.join(" | ")}`);
-    assert.ok(strip < record, "the month strip opens the page");
-    assert.ok(briefs === -1 || (strip < briefs && briefs < record), "the published weeks follow the strip");
-    assert.ok(record < confidence && confidence < map, "the confidence record sits with the track record, before the phase map");
-    assert.ok(map < table, "the month-by-month table is evidence, after the map");
+    const order = [
+      "History",
+      "Has it been right?",
+      "Advance warning",
+      "Did the changes last?",
+      "Was money harder to raise?",
+      "What did we say at the time?",
+      "How has it done in the last five years?",
+      "Published weekly briefs",
+      "Conditions by month",
+      "How often conditions held near a change",
+      "How the two scores set conditions",
+      "Monthly readings",
+    ];
+    assert.deepEqual(headings.filter((heading) => order.includes(heading)), order, `headings: ${headings.join(" | ")}`);
+    assert.equal(headings[1], "Has it been right?", "nothing sits between the title and the question");
 
     assert.equal((html.match(/data-conditions-by-year/g) ?? []).length, 1);
     assert.ok(html.indexOf("data-conditions-by-year") < html.indexOf('id="phase-map-heading"'));
     assert.doesNotMatch(html, /Where this month sits/);
-    /* The calibration study is a section of this page since 2026-11-25; the tiles state
-       the rule, and the study's footnote no longer repeats it. */
+    /* The calibration study is a section of this page since 2026-11-25; the month
+       grid's facts state the rule, and the study's footnote no longer repeats it. */
     assert.equal(html.split(CALL_CHANGE_RULE).length - 1, 1, "the change rule is stated once on /history");
   });
 
@@ -98,7 +100,7 @@ describe("/history leads with the record's answer", () => {
     const html = renderToStaticMarkup(await page.default({ searchParams: Promise.resolve({}) }));
     const rail = [...html.matchAll(/href="#(call-by-month|track-record|regime-map|monthly-calls|published-briefs)"/g)].map(([, id]) => id);
     const firstOfEach = [...new Set(rail)];
-    assert.deepEqual(firstOfEach, ["call-by-month", "published-briefs", "track-record", "regime-map", "monthly-calls"]);
+    assert.deepEqual(firstOfEach, ["track-record", "published-briefs", "call-by-month", "regime-map", "monthly-calls"]);
   });
 
   it("folds the phase map until asked, and opens it for a window link", async () => {
@@ -170,7 +172,7 @@ describe("/history marks its sections", () => {
     return /class="([^"]*)"/.exec(`${tag[1] ?? ""}${tag[2] ?? ""}`)?.[1] ?? "";
   };
 
-  it("heads each section with a heading, and keeps the record export in the Track record header", async () => {
+  it("heads each section with a heading, and keeps the record export beside the facts it copies", async () => {
     const page = await import("../app/history/page");
     const html = renderToStaticMarkup(await page.default({ searchParams: Promise.resolve({}) }));
 
@@ -180,9 +182,10 @@ describe("/history marks its sections", () => {
       assert.doesNotMatch(className ?? "", /type-eyebrow/, `${id} is a heading, not a label`);
     }
 
-    const trackRecord = /<section[^>]*aria-labelledby="track-record-heading"[^>]*>([\s\S]*?)<\/section>/.exec(html);
-    assert.ok(trackRecord, "the track record section renders");
-    assert.match(trackRecord[1] ?? "", /Copy the record summary/, "the export sits in the section it copies");
-    assert.ok(html.indexOf("Copy the record summary") > html.indexOf('id="call-by-month-heading"'), "and not above the first section");
+    /* The copy holds the current conditions, how long they have held and the record's length:
+       the month grid's facts, not the answer to "Has it been right?" (2026-12-22). */
+    const months = /<section[^>]*id="call-by-month"[^>]*>([\s\S]*?)<\/section>/.exec(html);
+    assert.ok(months, "the month section renders");
+    assert.match(months[1] ?? "", /Months on record[\s\S]*Copy the record summary/, "the export sits with the facts it copies");
   });
 });

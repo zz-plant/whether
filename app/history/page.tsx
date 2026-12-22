@@ -8,10 +8,10 @@ import { RegimePhaseMap } from "../components/history/RegimePhaseMap";
 import { ConditionsByYear } from "../components/history/conditionsByYear";
 import { PublishedWeeks } from "../components/history/publishedWeeks";
 import { RecordPlateCanvas } from "./recordPlateCanvas";
-import { findRecordDifferences } from "../../lib/report/recordBand";
-import { TrackRecordTable, TrackRecordTiles } from "../components/history/TrackRecord";
-import { TrackRecordSection } from "../components/history/TrackRecordSection";
-import { ConfidenceRecordSummary } from "../components/history/confidenceRecord";
+import { countPublishedAgainstRecord, findRecordDifferences } from "../../lib/report/recordBand";
+import { TrackRecordFacts, TrackRecordTable } from "../components/history/TrackRecord";
+import { RECENT_RECORD_ANCHOR, TrackRecordSection } from "../components/history/TrackRecordSection";
+import { CHANGES_ANCHOR, CHANGES_QUERY_KEY, RecordAnswer } from "../components/history/recordAnswer";
 import { ReportShell } from "../components/reportShell";
 import { getTimeMachineRegimeSeries } from "../../lib/timeMachine/timeMachineCache";
 import { buildPostureArchivePath, postureArchiveYears } from "../../lib/summary/postureArchiveYears";
@@ -23,13 +23,12 @@ import { resolvePhaseSpan } from "../../lib/regimePhaseSpace";
 import { formatDateUTC } from "../../lib/formatters";
 import { getRegimePublicLabel } from "../../lib/regimePresentation";
 import { ConditionWord } from "../components/ui/conceptIcons";
-import { ExportBoardAnnexButton } from "../components/history/ExportBoardAnnexButton";
 import { AdviceStudyTeaser } from "../components/history/AdviceStudyTeaser";
 import { CALIBRATION_STUDY_ANCHOR, CalibrationStudy } from "../components/history/calibrationStudy";
-import { buildRecentRecordQuestion, describeTrackRecordAnswer } from "../components/history/historyQuestions";
+import { buildRecentRecordQuestion, buildRecordChecks, describeTrackRecordAnswer } from "../components/history/historyQuestions";
 import { BriefWeekTime, BriefRunLabel } from "../components/history/briefWeekTime";
 import { buildAdvanceWarningMarks, buildChangeAlignment } from "../../lib/report/advanceWarning";
-import { ChangeAlignmentFigure } from "../components/history/changeAlignment";
+import { loadPremiseTestBacktestModel } from "../../lib/research/premiseBacktestModel";
 import { HistoryExplorer } from "./historyExplorer";
 import type { Metadata } from "next";
 import { buildPageMetadata } from "../../lib/seo";
@@ -54,7 +53,16 @@ export const metadata: Metadata = buildPageMetadata({
   imageParams: { template: "record", eyebrow: "History" },
 });
 
-type HistorySearchParams = { month?: string; year?: string; span?: string; explore?: string; months?: string; map?: string };
+type HistorySearchParams = {
+  month?: string;
+  year?: string;
+  span?: string;
+  explore?: string;
+  months?: string;
+  map?: string;
+  years?: string;
+  changes?: string;
+};
 
 /** "Sep and Oct 2026", or "Dec 2025 and Jan 2026" across a year's end. */
 const formatMonthList = (months: readonly string[]) => {
@@ -71,17 +79,23 @@ const formatMonthList = (months: readonly string[]) => {
   return labels.length <= 1 ? (labels[0] ?? "") : `${labels.slice(0, -1).join(", ")} and ${labels.at(-1) ?? ""}`;
 };
 
-/** The phase map's window rides in the URL, so its links have to preserve the
- *  other params on the page — a reader who has the raw-conditions disclosure open
- *  and the year picker set should not lose either by changing the window. */
-const buildSpanHref = (params: HistorySearchParams | undefined, span: string) => {
+const KEPT_PARAMS = ["month", "year", "span", "explore", "months", "map", "years", "changes"] as const;
+
+/** A link back to this page that sets one parameter and keeps the rest: a reader who has a
+ *  fold open and the year picker set should not lose either by pressing it. */
+const buildHistoryHref = (params: HistorySearchParams | undefined, key: (typeof KEPT_PARAMS)[number], value: string, anchor: string) => {
   const query = new URLSearchParams();
-  if (params?.month) query.set("month", params.month);
-  if (params?.year) query.set("year", params.year);
-  if (params?.explore) query.set("explore", params.explore);
-  query.set("span", span);
-  return `/history?${query.toString()}#phase-map-heading`;
+  for (const kept of KEPT_PARAMS) {
+    const current = params?.[kept];
+    if (current) query.set(kept, current);
+  }
+  query.set(key, value);
+  return `/history?${query.toString()}#${anchor}`;
 };
+
+/** The phase map's window rides in the URL. */
+const buildSpanHref = (params: HistorySearchParams | undefined, span: string) =>
+  buildHistoryHref(params, "span", span, "phase-map-heading");
 
 export default async function HistoryPage({
   searchParams,
@@ -114,6 +128,18 @@ export default async function HistoryPage({
   const changeAlignment = buildChangeAlignment(fullSeries);
   const recordQuestion = trackRecord ? describeTrackRecordAnswer(advanceWarnings, fullSeries[0]?.recordDate) : null;
   const recentQuestion = buildRecentRecordQuestion(statsSeries);
+  const oldestBrief = publishedBriefs.reduce<(typeof publishedBriefs)[number] | undefined>(
+    (oldest, brief) => (!oldest || brief.recordDate < oldest.recordDate ? brief : oldest),
+    undefined,
+  );
+  const firstBriefWeek = oldestBrief ? publishedBriefWeekLabel(oldestBrief) : null;
+  /* The other things a reader means by "right", each from the model the page draws lower down. */
+  const recordChecks = buildRecordChecks({
+    alignment: changeAlignment,
+    premise: loadPremiseTestBacktestModel(),
+    published: firstBriefWeek ? { ...countPublishedAgainstRecord(fullSeries, publishedBriefs), firstWeek: firstBriefWeek } : null,
+    changesHref: buildHistoryHref(resolvedSearchParams, CHANGES_QUERY_KEY, "1", CHANGES_ANCHOR),
+  });
   const phaseSpan = resolvePhaseSpan(resolvedSearchParams?.span);
   const phaseSeries = fullSeries.slice(-phaseSpan.months);
   /* The month strip ends at the last month-end, and its "held since" line was
@@ -128,17 +154,16 @@ export default async function HistoryPage({
   const weekAfterRecord =
     latestWeek && trackRecord && latestWeek.recordDate > trackRecord.latestRecordDate ? latestWeek : undefined;
 
-  /* The two questions the page summary names, in that order: what the
-     guidance said (the month strip with its years, then the published weeks),
-     then how it held up (the tiles and their grading). The method (the phase
-     map) and the lookup tables follow, closed. The published weeks sat fifth,
-     under the phase map, though they are the record a reader cites. The rail
-     follows the page. */
+  /* The answer first (2026-12-22): whether it has been right, with the last five years graded
+     row by row under it, then what a reader checks it against, nearest to the claim first:
+     what was published at the time, every month as scored today, the calibration study, how
+     the scores work, and the lookup tables. Until then the page opened on the month grid and
+     the briefs, and its own question sat third. The rail follows the page. */
   const historySectionLinks = [
-    ...(fullSeries.length > 0 ? [{ href: "#call-by-month", label: "Conditions by month" }] : []),
-    ...(publishedBriefs.length > 0 ? [{ href: "#published-briefs", label: "Published briefs" }] : []),
-    /* The section's question, which the page title asked too from 2026-11-25 to 2026-12-02. */
     ...(recordQuestion ? [{ href: "#track-record", label: recordQuestion.question }] : []),
+    ...(recentQuestion ? [{ href: `#${RECENT_RECORD_ANCHOR}`, label: recentQuestion.question }] : []),
+    ...(publishedBriefs.length > 0 ? [{ href: "#published-briefs", label: "Published briefs" }] : []),
+    ...(fullSeries.length > 0 ? [{ href: "#call-by-month", label: "Conditions by month" }] : []),
     /* The calibration study, a section here since 2026-11-25 (it was /calibration). */
     { href: `#${CALIBRATION_STUDY_ANCHOR}`, label: "How often it held near a change" },
     { href: "#regime-map", label: "How the two scores set conditions" },
@@ -203,15 +228,9 @@ export default async function HistoryPage({
            header tab, the sub-tab and the breadcrumb all name it so. */
         page: {
           pageTitle: "History",
-          /* The page is the product's one unfalsifiable asset, and the summary
-             said what you could look up rather than what the record claims. It
-             names the two things a competitor cannot copy: every brief shipped
-             with the line that would have changed it, and none edited after
-             publication. "Has it been right?" opened it until 2026-11-25; the
-             section that answers it asks it now, once, and "The record is
-             published below." went with it, the page narrating its layout. */
-          pageSummary:
-            "Every brief records what would have changed the guidance, and none has been edited since.",
+          /* No summary (2026-12-22): the first section is the page's answer, and a sentence
+             here pushed it down the first screen. What it said, that every brief records what
+             would have changed the guidance and none has been edited, heads the briefs. */
           sectionLinks: historySectionLinks,
           currentPath: "/history",
         },
@@ -220,59 +239,28 @@ export default async function HistoryPage({
         payloads: { structuredData },
       }}
     >
-      {/* The record's answer, legible in a second: every month coloured by the
-          call, the changes marked, the current run named. The page used to open
-          with the phase map, which a first-time reader has to learn before it
-          says anything; the map is drawn below, as the explanation. */}
-      {/* The record band above this page opens into its main figure here, and the
-          canvas redraws its engraving denser (docs/design/rebuild-covenant.md). */}
+      {/* The record band above this page is redrawn denser here (docs/design/rebuild-covenant.md). */}
       <RecordPlateCanvas />
-      {fullSeries.length > 0 ? (
-        <section
-          id="call-by-month"
-          data-page-section="call-by-month"
-          tabIndex={-1}
-          aria-labelledby="call-by-month-heading"
-          className="weather-panel space-y-4 px-5 max-sm:px-0 py-5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sky-400"
-        >
-          <h2 id="call-by-month-heading" className="type-section">Conditions by month</h2>
-          {weekAfterRecord ? (
-            <p className="text-sm text-slate-300">
-              Since the last month-end, the week of <BriefWeekTime brief={weekAfterRecord} /> was published as{" "}
-              <ConditionWord regime={weekAfterRecord.regime} className="font-semibold">{publishedBriefDisplay(weekAfterRecord).conditions}</ConditionWord>.{" "}
-              {/* Inline with vertical padding, not the 44px inline-flex box: on a
-                  phone the box wrapped onto its own line and opened the paragraph
-                  to twice its leading. */}
-              <Link
-                href={buildPublishedBriefPath(weekAfterRecord.slug)}
-                className="weather-hit py-3 font-semibold text-sky-300 underline decoration-sky-700 underline-offset-4 hover:text-sky-200"
-              >
-                Read that week's brief
-              </Link>
-            </p>
-          ) : null}
-          {/* The months by calendar (2026-11-18): a row per year, a cell per month-end.
-              It replaced the key above a missing strip (the band at the top of the page
-              is that strip) and a line of one word per year, which hid every change
-              inside a year; its key carries the count under each condition, and each
-              row's year still opens that year's page. */}
-          {recordCalendar ? (
-            <ConditionsByYear
-              calendar={recordCalendar}
-              yearHref={archiveYearHref}
-              visibleYears={10}
-              olderYearsOpen={isDisclosureOpenInParams(resolvedSearchParams, "years")}
-            />
-          ) : null}
-          {/* No pointer to the briefs below and no "Prepare a board decision note" link
-              (2026-11-11): the briefs are the next section, and the record's export is the
-              Track record's "Copy the record summary". */}
-          <p className="max-w-prose text-sm text-slate-300">
-            These months are scored with today&rsquo;s formula. They don&rsquo;t show what we said at
-            the time or what any company did.
-          </p>
-        </section>
+
+      {recordQuestion ? (
+        <RecordAnswer
+          question={recordQuestion}
+          firstWeek={firstBriefWeek}
+          warnings={advanceWarnings}
+          alignment={changeAlignment}
+          checks={recordChecks}
+          changesOpen={isDisclosureOpenInParams(resolvedSearchParams, CHANGES_QUERY_KEY)}
+        />
       ) : null}
+
+      {/* The answer's evidence, change by change: which of the last five years' changes were
+          visible in the near band beforehand, and which were not. */}
+      <TrackRecordSection
+        series={statsSeries}
+        history={fullSeries}
+        recordChanges={trackRecord?.regimeChanges}
+        question={recentQuestion}
+      />
 
       {publishedBriefs.length > 0 ? (
         <section
@@ -293,7 +281,9 @@ export default async function HistoryPage({
                 second time ("177 month-end readings, Jan 2012 to Sep 2026"). The count of
                 briefs went too (2026-11-11): the record band above prints it, and the rows
                 below list them. */}
-            <p className="text-sm text-slate-300">We never edit a brief after it&rsquo;s published.</p>
+            <p className="text-sm text-slate-300">
+              Every brief records what would have changed the guidance. We never edit one after it&rsquo;s published.
+            </p>
           </div>
           <PublishedWeeks briefs={publishedBriefs} />
           {/* Where the two records name different conditions for one month: both facts,
@@ -363,59 +353,53 @@ export default async function HistoryPage({
         </section>
       ) : null}
 
-      {/* The tiles, with the confidence record's headline beside them: "how often
-          did the call hold" and "how often was the margin right" are the same
-          question asked twice. The study itself, table and all, follows the grading
-          below (it was /calibration's from 2026-10-09 to 2026-11-25). */}
-      <div id="track-record" data-page-section="track-record" tabIndex={-1} className="focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sky-400">
-        {/* The export copies the track record, so it sits in that section's
-            header. It had a row of its own between the page intro and the
-            first section, belonging to neither. */}
-        <TrackRecordTiles
-          record={trackRecord}
-          question={recordQuestion ?? undefined}
-          action={trackRecord ? <ExportBoardAnnexButton record={trackRecord} /> : null}
-          figure={
-            changeAlignment ? (
-              <div className="space-y-3 border-t border-[color:var(--border-subtle)] pt-4" data-change-alignment-block>
-                <h3 className="type-eyebrow">Each change, {changeAlignment.monthsEachSide} months either side</h3>
-                {changeAlignment.sentences.map((sentence) => (
-                  <p key={sentence} className="max-w-prose text-sm text-slate-200">
-                    {sentence}
-                  </p>
-                ))}
-                <ChangeAlignmentFigure alignment={changeAlignment} />
-              </div>
-            ) : null
-          }
-          aside={
-            <div className="space-y-3">
-              {/* Named for what the summary counts (2026-11-10). It carried the margin
-                  study's title, "How often conditions held near a change", over a count of changes
-                  that had advance warning; the study keeps that title, further down this page. */}
-              <h3 className="type-eyebrow">Advance warning</h3>
-              <ConfidenceRecordSummary warnings={advanceWarnings} countsPrinted={Boolean(recordQuestion)} />
-              <p className="text-fluid-sm text-slate-400">
-                <a href={`#${CALIBRATION_STUDY_ANCHOR}`} className="weather-hit underline decoration-slate-600 underline-offset-4 hover:text-slate-200">
-                  Read the calibration study
-                </a>
-              </p>
-            </div>
-          }
-        />
-      </div>
+      {fullSeries.length > 0 ? (
+        <section
+          id="call-by-month"
+          data-page-section="call-by-month"
+          tabIndex={-1}
+          aria-labelledby="call-by-month-heading"
+          className="weather-panel space-y-4 px-5 max-sm:px-0 py-5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sky-400"
+        >
+          <h2 id="call-by-month-heading" className="type-section">Conditions by month</h2>
+          {weekAfterRecord ? (
+            <p className="text-sm text-slate-300">
+              Since the last month-end, the week of <BriefWeekTime brief={weekAfterRecord} /> was published as{" "}
+              <ConditionWord regime={weekAfterRecord.regime} className="font-semibold">{publishedBriefDisplay(weekAfterRecord).conditions}</ConditionWord>.{" "}
+              {/* Inline with vertical padding, not the 44px inline-flex box: on a
+                  phone the box wrapped onto its own line and opened the paragraph
+                  to twice its leading. */}
+              <Link
+                href={buildPublishedBriefPath(weekAfterRecord.slug)}
+                className="weather-hit py-3 font-semibold text-sky-300 underline decoration-sky-700 underline-offset-4 hover:text-sky-200"
+              >
+                Read that week's brief
+              </Link>
+            </p>
+          ) : null}
+          {/* The months by calendar (2026-11-18): a row per year, a cell per month-end.
+              It replaced the key above a missing strip (the band at the top of the page
+              is that strip) and a line of one word per year, which hid every change
+              inside a year; its key carries the count under each condition, and each
+              row's year still opens that year's page. */}
+          {recordCalendar ? (
+            <ConditionsByYear
+              calendar={recordCalendar}
+              yearHref={archiveYearHref}
+              visibleYears={10}
+              olderYearsOpen={isDisclosureOpenInParams(resolvedSearchParams, "years")}
+            />
+          ) : null}
+          <p className="max-w-prose text-sm text-slate-300">
+            These months are scored with today&rsquo;s formula. They don&rsquo;t show what we said at
+            the time or what any company did.
+          </p>
+          <TrackRecordFacts record={trackRecord} />
+        </section>
+      ) : null}
 
-      {/* Grades the record above: which regime changes were visible in the near band
-          beforehand, and which were not. */}
-      <TrackRecordSection
-        series={statsSeries}
-        history={fullSeries}
-        recordChanges={trackRecord?.regimeChanges}
-        question={recentQuestion}
-      />
-
-      {/* The calibration study grades the room before a change the way the section above
-          grades the calls (2026-11-25). */}
+      {/* The calibration study grades the room before a change the way the first sections
+          grade the calls (2026-11-25). */}
       <CalibrationStudy />
 
       <div id="regime-map" data-page-section="regime-map" tabIndex={-1} className="focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sky-400">

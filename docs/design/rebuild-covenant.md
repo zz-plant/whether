@@ -54,7 +54,7 @@ As of 2026-11-10, on every route unless a line says otherwise:
   word, area names and score figures. The condition word is a word in its ink, not a placard.
 - **The record band,** under the navigation: fields, the two line bundles with a pattern per
   condition, a mark for each published brief, a yearly axis, and the month readout with keyboard
-  and touch. On History it opens to the page's figure and a canvas redraws it denser.
+  and touch. On History a canvas redraws it denser (at 300px until 2026-12-22, 150px since).
 - **This week.** The guidance block without its card, and the week's statement on one screen:
   at 1440 by 900, 1280 by 800 and on a 390 by 844 phone, the guidance, both scores and all five
   areas, first visit and returning. The week line with the brief's number heads the margin from
@@ -67,7 +67,8 @@ As of 2026-11-10, on every route unless a line says otherwise:
   with no box around the intro. Caveat and line bands have a ruled top edge.
 - **Controls.** Pills, buttons, fields, keys and the segmented well cast no shadow
   (2026-11-10); a control is its border and fill, a 1px rise and a 1px press.
-- **History.** The band opens to the page's figure with each stretch named in its field. A cell
+- **History.** "Has it been right?" opens the page (2026-12-22), under the band with each stretch
+  named in its field. A cell
   for each week since the first brief, patterned by condition and empty where none was
   published; a note of both facts where a brief and its month-end name different conditions.
   Briefs as ruled rows, years as a line of links, misses in the caveat's ink.
@@ -257,8 +258,8 @@ others keep its category line alone, `RecordBandRouteGate`.)
   today's formula. Published briefs are separate marks under the band, one per brief, starting
   at a dashed line where publication began. A week with no brief stays empty. The caption names
   both counts.
-- **Sizes.** 150px tall on desktop, 84px on a phone, 300px on History, where it opens into the
-  page's main figure with field labels and a yearly axis.
+- **Sizes.** 150px tall on desktop, 84px on a phone, with field labels and a yearly axis on
+  History (300px there until 2026-12-22).
 - **Interaction.** Moving along the band reads out that month in the caption row and links to
   its period. It is a slider with arrow keys, scrolls vertically under touch, and clears on
   cancel. Reuse the pointer handling in `app/components/TimelineBar.tsx`, the one complete drag
@@ -313,7 +314,7 @@ The reader should feel that someone kept the books.
 | Surface | What changes |
 | --- | --- |
 | `/` | As drawn. First screen: band, guidance, five rows, two scores, one freshness fact. |
-| `/history` | The band opens into the 300px figure. Published briefs and month-end readings sit side by side under their own names and counts, with a note where they differ. The change log prints its misses. |
+| `/history` | "Has it been right?" first, misses beside hits, then what to check it against. Published briefs and month-end readings sit side by side under their own names and counts, with a note where they differ. The change log prints its misses. |
 | `/trust` | States its answer first. Sources become a table with cadence and last fetch. The formula is set as numbered definitions with its constants. |
 | `/operate` | The reader's own lines in the same row form, with stage and runway as the one control. Board slide, investor update and portfolio note render in the same world. |
 | `/brief/[week]` | The frozen brief. Its band ends at that week. Correction notes stay in place. |

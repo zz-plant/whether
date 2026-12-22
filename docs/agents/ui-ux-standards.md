@@ -1146,11 +1146,10 @@ the frame.
   back on every way the reading ends. The guidance on the sky does not change; the card names the
   month the sky shows.
 - The drawn strip is 4.25rem tall where the band is narrower than 46rem and 9.375rem from there.
-  On `/history` it opens to `clamp(9rem, 21vw, 18.75rem)`: `RecordPlateCanvas` renders the
-  `data-record-plate` marker
-  the stylesheet keys on, so the height is in the first paint, then lays a canvas over the same
-  fields with a denser engraving that opens under the pointer. The canvas stays out below 736px
-  and draws one still frame under reduced motion.
+  `/history` keeps that height (it opened to 300px until 2026-12-22, over the page's answer).
+  There `RecordPlateCanvas` renders the `data-record-plate` marker the stylesheet names each
+  stretch by, then lays a canvas over the same fields with a denser engraving that opens under
+  the pointer. The canvas stays out below 736px and draws one still frame under reduced motion.
 
 ## Golden component references (copy these patterns)
 

@@ -1,4 +1,3 @@
-import type { ReactNode } from "react";
 import Link from "next/link";
 import type {
   TrackRecord as TrackRecordModel,
@@ -21,7 +20,7 @@ import {
 import { ConditionWord } from "../ui/conceptIcons";
 import { buildLatitudeChart } from "../../../lib/report/latitudeChart";
 import { LatitudeChart } from "./latitudeChart";
-import type { HistoryQuestion } from "./historyQuestions";
+import { ExportBoardAnnexButton } from "./ExportBoardAnnexButton";
 import { MONTH_END_RECORD_CSV_PATH, MONTH_END_RECORD_JSON_PATH } from "../../../lib/report/monthEndRecordPaths";
 import { publishedDataLicenseUrl } from "../../../lib/publisher";
 
@@ -36,10 +35,9 @@ import { publishedDataLicenseUrl } from "../../../lib/publisher";
  * showing its work, which is what the numbers below say.
  *
  * Two pieces, because /history reads in the order a reader asks: the record's
- * answer (the tiles, with the confidence record beside them) comes before the
- * phase map that explains the mechanism, and the month-by-month table — the
- * evidence for the tiles — comes after it. One component rendered them as one
- * block, which put the mechanism either above the answer or below its evidence.
+ * size sits with the months it counts, before the phase map that explains the
+ * mechanism, and the month-by-month table comes after it. The answer to "Has it
+ * been right?" is `RecordAnswer`, the page's first section.
  */
 const renderDelta = (delta: number | null) => {
   if (delta === null) {
@@ -126,37 +124,19 @@ const RecordTable = ({ rows, caption }: { rows: TrackRecordRow[]; caption: strin
 );
 
 /**
- * The record's answer: three facts and the rule that makes a change rare, with
- * room beside them for the confidence record (`aside`), which grades the same
- * months on the other question a reader asks of a record. The facts are a
- * definition list in the text's own size, beside the rule they qualify; they
- * were three bordered tiles with a bold figure each (2026-10-09).
+ * How much record there is, beside the months it counts (`#call-by-month`): three facts, the
+ * rule that makes a change rare, and the copy of the same facts (`ExportBoardAnnexButton`).
  *
- * Each fact once (2026-10-09). A "Record starts" tile printed the date the two
- * count tiles already carry as their window, and a sentence under the tiles
- * ("Through Sep 30, 2026, month-end conditions had been Cloudy since Sep 30,
- * 2026") restated the held tile and the page intro's stamp.
+ * They sat inside "Has it been right?" until 2026-12-22, between the question and the marks
+ * that answer it. None of them says whether the guidance was right: they are the month
+ * record's size and its latest run, so they sit with it.
+ *
+ * Each fact once (2026-10-09). A "Record starts" tile printed the date the two count tiles
+ * already carry as their window, and a sentence under the tiles ("Through Sep 30, 2026,
+ * month-end conditions had been Cloudy since Sep 30, 2026") restated the held tile and the
+ * page intro's stamp.
  */
-export function TrackRecordTiles({
-  record,
-  aside,
-  action,
-  question,
-  figure,
-}: {
-  record: TrackRecordModel | null;
-  aside?: ReactNode;
-  /** A drawing that bears the answer out, under the facts and across the section's width: /history's changes laid over each other. */
-  figure?: ReactNode;
-  /** A control for the record as a whole — /history's "Copy the record summary" — drawn beside the heading. */
-  action?: ReactNode;
-  /**
-   * The question the section answers and its answer (`describeTrackRecordAnswer`), the heading
-   * and the lead under it; the page's markup carries the same words. Without one the section
-   * is headed "Track record", as it was before 2026-11-25.
-   */
-  question?: HistoryQuestion;
-}) {
+export function TrackRecordFacts({ record }: { record: TrackRecordModel | null }) {
   if (!record) {
     return null;
   }
@@ -171,47 +151,26 @@ export function TrackRecordTiles({
     : since;
 
   return (
-    <section className="weather-panel space-y-4 px-5 max-sm:px-0 py-5" aria-labelledby="track-record-heading">
-      <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
-        {/* The question the page's title asks, asked once, here (2026-11-25): the intro opened
-            on it too. An intro said the readings are scored with the published formula until
-            2026-11-11, which /history's first section and the record band say. */}
-        <h2 className="type-section" id="track-record-heading">{question?.question ?? "Track record"}</h2>
-        {action}
-      </div>
-      {/* The answer first, the facts and the marks that bear it out after it. */}
-      {question ? (
-        <p className="max-w-prose text-sm text-slate-200" data-section-answer>
-          {question.answer}
-        </p>
-      ) : null}
-
-      <div className={aside ? "weather-switch gap-6 [--col-min:20rem]" : ""}>
-        <div className="space-y-3">
-          <FactList>
-            <Fact label="Months on record" value={record.monthsCovered.toLocaleString("en-US")} unit={since} />
-            <Fact
-              label="Current conditions held"
-              value={record.currentHoldMonths.toLocaleString("en-US")}
-              unit="mo"
-            />
-            <Fact label="Changes in conditions" value={record.regimeChanges.toLocaleString("en-US")} unit={changeRate} />
-          </FactList>
-
-          {/* The rule alone (2026-11-11): "One noisy month can't change them" said it again,
-              and "most months nothing changes" is the yearly rate beside it. */}
-          <p className="text-fluid-sm text-slate-400">{CALL_CHANGE_RULE}</p>
-        </div>
-
-        {aside ? <div className="min-w-0">{aside}</div> : null}
-      </div>
-      {figure}
-    </section>
+    <div className="space-y-3" data-track-record-facts>
+      <FactList>
+        <Fact label="Months on record" value={record.monthsCovered.toLocaleString("en-US")} unit={since} />
+        <Fact
+          label="Current conditions held"
+          value={record.currentHoldMonths.toLocaleString("en-US")}
+          unit="mo"
+        />
+        <Fact label="Changes in conditions" value={record.regimeChanges.toLocaleString("en-US")} unit={changeRate} />
+      </FactList>
+      {/* The rule alone (2026-11-11): "One noisy month can't change them" said it again,
+          and "most months nothing changes" is the yearly rate beside it. */}
+      <p className="max-w-prose text-fluid-sm text-slate-400">{CALL_CHANGE_RULE}</p>
+      <ExportBoardAnnexButton record={record} />
+    </div>
   );
 }
 
 /**
- * The evidence for the tiles: every monthly call, one disclosure away. Leading
+ * The evidence: every monthly call, one disclosure away. Leading
  * with twelve rows of the same word pushed the phase map — the graphic that
  * shows where the call sits — under a screen of table. URL-carried per §XII.
  */

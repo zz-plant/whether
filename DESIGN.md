@@ -162,8 +162,6 @@ components:
     height: "68px"
   record-band-wide:
     height: "150px"
-  record-band-history:
-    height: "300px"
   caveat-band:
     backgroundColor: "{colors.paper-raised}"
     textColor: "{colors.ink}"
@@ -571,9 +569,10 @@ image needs no script.
   (four-thirds of a month), a zigzag for Freezing (two months). The band reads in greyscale.
 - **Sizes.** 68px on a phone, drawn with four plain lines a bundle and no pattern, which would
   alias at 2px a month. From a 46rem container, 150px with five patterned lines a bundle, the
-  two bundles named in place in the first field, and a longer caption. On History the band is
-  the page's figure, `clamp(9rem, 21vw, 18.75rem)` (capped at 300px), with each long stretch
-  named in its own field ("Freezing · 32 months").
+  two bundles named in place in the first field, and a longer caption. From 64rem each long
+  stretch is named in its own field ("Sunny · 83 months"), above the funding-pressure lines where they run
+  along its foot. On History the band opened to 300px until 2026-12-22, which put the page's
+  answer below the first screen.
 - **Under the band.** A year axis (every fourth year on a phone, every second from 46rem, every
   year from 80rem) and one 2px ink mark per published brief; a week with no brief has no mark.
   The caption counts both records by name: month-end readings "scored with today's formula",

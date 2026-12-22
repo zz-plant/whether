@@ -51,7 +51,7 @@ describe("question markup mirrors the page", () => {
     const docs = jsonLdIn(html);
     const questions = assertQuestionsVisible(docs, html, { atLeast: 2 });
     assert.equal(questions[0]?.name, "Has it been right?");
-    assert.match(questions[0]?.acceptedAnswer.text ?? "", /^\d+ of \d+ changes since [A-Z][a-z]{2} \d{4} had advance warning\./);
+    assert.match(questions[0]?.acceptedAnswer.text ?? "", /^[A-Z][^.]+\. Conditions have changed \d+ times since [A-Z][a-z]{2} \d{4}: \d+ with advance warning and \d+ without\.$/);
     assert.match(questions[1]?.name ?? "", /^How has it done in the last /);
     /* Asked once: the page summary no longer opens on the question its section asks. */
     assert.equal((visibleTextOf(html).match(/Has it been right\?/g) ?? []).length, 2, "the heading and the index, not the intro too");

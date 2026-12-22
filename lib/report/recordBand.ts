@@ -176,3 +176,21 @@ export const findRecordDifferences = (
   }
   return differences;
 };
+
+/**
+ * The published briefs against the month-end record, counted once for `/history`'s first
+ * section: how many there are, how many fall in a month the record holds, and how many of
+ * those named other conditions than that month-end reads. The same comparison
+ * `findRecordDifferences` lists beside the briefs, so the two cannot disagree.
+ */
+export const countPublishedAgainstRecord = (
+  entries: readonly Pick<RecordBandEntry, "recordDate" | "regime">[],
+  briefs: readonly Pick<RecordBandBrief, "recordDate" | "regime">[],
+): { briefs: number; compared: number; differed: number } => {
+  const months = new Set(entries.map((entry) => entry.recordDate.slice(0, 7)));
+  return {
+    briefs: briefs.length,
+    compared: briefs.filter((brief) => months.has(brief.recordDate.slice(0, 7))).length,
+    differed: findRecordDifferences(entries, briefs).reduce((sum, difference) => sum + difference.briefs, 0),
+  };
+};

@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
 import { buildBriefMarkdown } from "../app/brief.md/route";
 import { MethodSection } from "../app/about/methodSection";
-import { TrackRecordTable, TrackRecordTiles } from "../app/components/history/TrackRecord";
+import { TrackRecordFacts, TrackRecordTable } from "../app/components/history/TrackRecord";
 import { RegimePhaseMap } from "../app/components/history/RegimePhaseMap";
 import type { RegimeKey } from "../lib/types";
 import { TrustStrip } from "../app/components/trustStrip";
@@ -107,7 +107,7 @@ describe("/history dates what it is showing", () => {
   assert.ok(record, "expected the fixture window to be long enough for a record");
 
   it("does not present a month-end reading as the current conditions", () => {
-    const html = renderToStaticMarkup(<TrackRecordTiles record={record} />);
+    const html = renderToStaticMarkup(<TrackRecordFacts record={record} />);
 
     assert.doesNotMatch(html, /Reading now/i);
     assert.doesNotMatch(
@@ -121,7 +121,7 @@ describe("/history dates what it is showing", () => {
      not a sentence under the tiles restating the held tile (2026-10-09). The tiles
      carry their window, and the held figure prints once. */
   it("leaves the period to the intro's stamp and prints the held months once", () => {
-    const html = renderToStaticMarkup(<TrackRecordTiles record={record} />);
+    const html = renderToStaticMarkup(<TrackRecordFacts record={record} />);
 
     assert.doesNotMatch(html, /Through |month-end conditions had been/i);
     assert.doesNotMatch(html, /Record starts/, "the start date is the count tiles' window");
