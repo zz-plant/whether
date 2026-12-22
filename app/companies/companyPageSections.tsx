@@ -14,8 +14,12 @@ import {
   type BoundedDecisionRule,
 } from "../../lib/report/boundedDecisionRules";
 import type { CompanySituation } from "../../lib/report/companySituation";
+import type { RegimeKey } from "../../lib/types";
+import { ConditionIcon } from "../components/ui/conceptIcons";
 
 export type WeekConditions = {
+  /** The condition itself, for its glyph; the label is its word. */
+  regime?: RegimeKey;
   /** The weather word: Sunny, Cloudy, Stormy, Freezing. */
   label: string;
   rationale: string;
@@ -43,8 +47,15 @@ export function WeekConditionsLines({ conditions }: { conditions: WeekConditions
           {conditions.savedCopyNotice}
         </p>
       ) : null}
-      <p className="text-sm text-slate-300">
-        <span className="font-semibold text-slate-100">This week&apos;s conditions: {conditions.label}.</span> {conditions.rationale}
+      {/* The condition at the size the brief gives it (2026-12-22). It was bold body text, so
+          the one word that changes week to week was the hardest thing on the page to find. */}
+      <p className="flex max-w-none flex-wrap items-baseline gap-x-2.5 gap-y-1 text-fluid-base text-slate-200" data-week-condition>
+        <span className="sr-only">This week&apos;s conditions: </span>
+        <span className="type-stamp weather-tag-placard inline-flex items-center gap-2 text-[1.75rem] leading-none sm:text-[2.125rem]">
+          {conditions.regime ? <ConditionIcon regime={conditions.regime} /> : null}
+          {conditions.label}
+        </span>
+        <span>{conditions.rationale}</span>
       </p>
       <p className="text-sm text-slate-200">
         {/* For startups, by name: the page sits under a company that may fund itself from
@@ -65,11 +76,13 @@ export function CompanyPositionSection({ company, situation }: { company: Compan
   return (
     <section className={panel}>
       <h2 className="text-lg font-semibold text-slate-100">{company.name}&apos;s position</h2>
-      <dl className="weather-grid gap-x-6 gap-y-2 text-sm [--col-min:15rem]">
+      {/* The figures are what the page has that no other page does, so they take the figure
+          face on one ruled sheet (2026-12-22); at body size they read as captions. */}
+      <dl className="weather-figure-sheet">
         {situation.rows.map((row) => (
-          <div key={row.label} className="flex flex-col">
+          <div key={row.label}>
             <dt className="text-xs text-slate-400">{row.label}</dt>
-            <dd className="font-medium text-slate-100">{row.value}</dd>
+            <dd className="type-figure text-slate-100">{row.value}</dd>
           </div>
         ))}
       </dl>

@@ -67,47 +67,47 @@
   color: var(--regime-sky);
 }
 
-/* Observatory architectural zenith sheen + faint barometric grid lines on the sky,
-   differentiated by condition so each weather regime carries its own atmospheric motif
-   before a word is read (zero literal colours; ink contrast unchanged). */
+/* Each condition's motif, drawn over its gradient in every sky: a sheen at the zenith and
+   the condition's own line pattern, so it reads in shape as well as in hue. One token per
+   condition, so the homepage's sky and a page's opening sky cannot draw it differently. */
+[data-regime] {
+  --regime-sky-motif:
+    radial-gradient(ellipse 90% 55% at 85% -12%, color-mix(in oklab, var(--regime-sky-cloud) 80%, transparent), transparent 65%),
+    repeating-linear-gradient(90deg, color-mix(in oklab, var(--regime-sky-ink) 5%, transparent) 0 1px, transparent 1px 72px);
+}
+/* Sunny: warm solar arc + concentric horizon rings from top-right zenith. */
+[data-regime="EXPANSION"] {
+  --regime-sky-motif:
+    radial-gradient(circle at 92% -10%, color-mix(in oklab, var(--regime-sky-cloud) 90%, transparent) 0%, transparent 48%),
+    repeating-radial-gradient(circle at 92% -10%, transparent 0 44px, color-mix(in oklab, var(--regime-sky-ink) 5.5%, transparent) 44px 45px);
+}
+/* Cloudy: layered horizontal cirrus strata + faint barometric meridian grid. */
+[data-regime="DEFENSIVE"] {
+  --regime-sky-motif:
+    linear-gradient(180deg, color-mix(in oklab, var(--regime-sky-cloud) 65%, transparent) 0%, transparent 42%, color-mix(in oklab, var(--regime-sky-cloud) 35%, transparent) 72%, transparent 100%),
+    repeating-linear-gradient(90deg, color-mix(in oklab, var(--regime-sky-ink) 4.5%, transparent) 0 1px, transparent 1px 72px);
+}
+/* Stormy: crisp diagonal weather-front lines + concentrated zenith sheen. */
+[data-regime="VOLATILE"] {
+  --regime-sky-motif:
+    radial-gradient(ellipse 85% 50% at 80% -15%, color-mix(in oklab, var(--regime-sky-cloud) 70%, transparent), transparent 62%),
+    repeating-linear-gradient(-28deg, color-mix(in oklab, var(--regime-sky-ink) 7%, transparent) 0 1px, transparent 1px 26px);
+}
+/* Freezing: fine barometric cross-grid contour lines + crisp frost horizon sheen. */
+[data-regime="SCARCITY"] {
+  --regime-sky-motif:
+    radial-gradient(ellipse 90% 50% at 50% -18%, color-mix(in oklab, var(--regime-sky-cloud) 82%, transparent), transparent 60%),
+    repeating-linear-gradient(90deg, color-mix(in oklab, var(--regime-sky-ink) 5%, transparent) 0 1px, transparent 1px 56px),
+    repeating-linear-gradient(0deg, color-mix(in oklab, var(--regime-sky-ink) 4%, transparent) 0 1px, transparent 1px 56px);
+}
+
 .weather-hero-sky::before {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background:
-    radial-gradient(ellipse 90% 55% at 85% -12%, color-mix(in oklab, var(--regime-sky-cloud) 80%, transparent), transparent 65%),
-    repeating-linear-gradient(90deg, color-mix(in oklab, var(--regime-sky-ink) 5%, transparent) 0 1px, transparent 1px 72px);
-}
-
-/* Sunny: warm solar arc + concentric horizon rings from top-right zenith. */
-.weather-hero-card[data-regime="EXPANSION"] .weather-hero-sky::before {
-  background:
-    radial-gradient(circle at 92% -10%, color-mix(in oklab, var(--regime-sky-cloud) 90%, transparent) 0%, transparent 48%),
-    repeating-radial-gradient(circle at 92% -10%, transparent 0 44px, color-mix(in oklab, var(--regime-sky-ink) 5.5%, transparent) 44px 45px);
-}
-
-/* Cloudy: layered horizontal cirrus strata + faint barometric meridian grid. */
-.weather-hero-card[data-regime="DEFENSIVE"] .weather-hero-sky::before {
-  background:
-    linear-gradient(180deg, color-mix(in oklab, var(--regime-sky-cloud) 65%, transparent) 0%, transparent 42%, color-mix(in oklab, var(--regime-sky-cloud) 35%, transparent) 72%, transparent 100%),
-    repeating-linear-gradient(90deg, color-mix(in oklab, var(--regime-sky-ink) 4.5%, transparent) 0 1px, transparent 1px 72px);
-}
-
-/* Stormy: crisp diagonal weather-front lines + concentrated zenith sheen. */
-.weather-hero-card[data-regime="VOLATILE"] .weather-hero-sky::before {
-  background:
-    radial-gradient(ellipse 85% 50% at 80% -15%, color-mix(in oklab, var(--regime-sky-cloud) 70%, transparent), transparent 62%),
-    repeating-linear-gradient(-28deg, color-mix(in oklab, var(--regime-sky-ink) 7%, transparent) 0 1px, transparent 1px 26px);
-}
-
-/* Freezing: fine barometric cross-grid contour lines + crisp frost horizon sheen. */
-.weather-hero-card[data-regime="SCARCITY"] .weather-hero-sky::before {
-  background:
-    radial-gradient(ellipse 90% 50% at 50% -18%, color-mix(in oklab, var(--regime-sky-cloud) 82%, transparent), transparent 60%),
-    repeating-linear-gradient(90deg, color-mix(in oklab, var(--regime-sky-ink) 5%, transparent) 0 1px, transparent 1px 56px),
-    repeating-linear-gradient(0deg, color-mix(in oklab, var(--regime-sky-ink) 4%, transparent) 0 1px, transparent 1px 56px);
+  background: var(--regime-sky-motif);
 }
 
 @media (min-width: 768px) {
@@ -205,29 +205,69 @@
 .weather-hero-card .weather-hero-aside > div:first-child {
   padding: 1.25rem 1.35rem;
 }
-.weather-hero-card .weather-hero-aside [data-hero-scores] > * + * {
-  border-top: 1px solid var(--border-subtle);
-  margin-top: 0.75rem;
-  padding-top: 1rem;
-}
 .weather-hero-card [data-area-strip].weather-hero-sheet {
   border-top: 2px solid var(--app-text);
 }
 
-/* Answer pages, signal clusters, and archived weekly briefs render DecisionHero without
-   a right margin; give them the same sharp broadsheet header plate as report routes. */
+/* The opening sky (2026-12-22): every page that reads the week opens on the week's sky,
+   the homepage's, at the height of that page's own heading. Until then the homepage and
+   History carried the site's colour and every other route was grey paper: the report
+   routes had a quarter-strength wash behind the title, and a company, role or answer page
+   had none, so "this week's conditions: Freezing" printed in the ink of the prose beside it.
+
+   Three openings take it: a report route's intro (.weather-report-banner), the guidance
+   block where it has no margin (answer pages, published briefs), and a reading page's
+   lead (.weather-page-sky). The condition comes from the nearest data-regime. With none
+   (/history, whose band is the colour), the sky's tokens fall back to the paper and the
+   opening is a plain sheet.
+
+   It is one leaf: text, links and buttons, never a sheet of paper inside it. The inks are
+   the sky's, as on the homepage, and a filled button inverts to them, because the page's
+   ink on Stormy's dark sky is dark on dark. */
+.weather-report-banner,
+.weather-page-sky,
 .weather-hero-card:not(:has(.weather-hero-sky)) {
+  position: relative;
+  isolation: isolate;
   overflow: clip;
   border-radius: var(--radius-sm);
-  border: 1px solid var(--border-default);
-  border-top-color: color-mix(in oklab, var(--regime-accent) 62%, var(--border-subtle));
-  background: linear-gradient(180deg, color-mix(in oklab, var(--regime-sky-top) 24%, var(--bg-panel)) 0%, var(--bg-panel) 65%);
-  padding: 1.35rem 1.4rem;
+  border: 1px solid color-mix(in oklab, var(--regime-sky-ink) 22%, transparent);
+  border-top: 2px solid var(--regime-sky-ink);
+  border-bottom: 2px solid var(--regime-sky-ink);
+  background: var(--regime-sky-motif, none), linear-gradient(180deg, var(--regime-sky-top), var(--regime-sky));
+  color: var(--regime-sky-ink);
+  padding: 1.35rem 1.35rem 1.45rem;
   box-shadow: none;
+  --app-text: var(--regime-sky-ink);
+  --app-text-secondary: var(--regime-sky-ink);
+  --app-text-muted: var(--regime-sky-muted);
+  --regime-ink: var(--regime-sky-ink);
+  --accent-action: var(--regime-sky-ink);
+  --color-caveat-fg: var(--regime-sky-ink);
+  --color-caveat-border: var(--regime-sky-muted);
+  --cta-fill: var(--regime-sky-ink);
+  --cta-ink: var(--regime-sky-top);
+  --cta-border: var(--regime-sky-ink);
+  --border-faint: color-mix(in srgb, var(--regime-sky-ink) 12%, transparent);
+  --border-subtle: color-mix(in srgb, var(--regime-sky-ink) 22%, transparent);
+  --border-default: color-mix(in srgb, var(--regime-sky-ink) 32%, transparent);
+  --border-strong: color-mix(in srgb, var(--regime-sky-ink) 55%, transparent);
+  --focus-halo: 0 0 0 calc(4 * var(--sh)) color-mix(in srgb, var(--regime-sky-ink) 22%, transparent);
+}
+/* On a sky the condition word takes the sky's ink. /history names a past month's condition
+   on an intro with no regime of its own, so there is no sky and the word keeps its ink. */
+:is([data-regime] .weather-report-banner, .weather-page-sky, .weather-hero-card:not(:has(.weather-hero-sky))) :is(.weather-tag-placard, .weather-tag-placard [data-regime]) {
+  --regime-ink: var(--app-text);
+}
+:is(.weather-report-banner, .weather-page-sky, .weather-hero-card:not(:has(.weather-hero-sky))) ::selection {
+  background: var(--regime-sky-ink);
+  color: var(--regime-sky);
 }
 @media (min-width: 640px) {
+  .weather-report-banner,
+  .weather-page-sky,
   .weather-hero-card:not(:has(.weather-hero-sky)) {
-    padding: 1.65rem 1.85rem;
+    padding: 1.65rem 1.85rem 1.75rem;
   }
 }
 
@@ -252,25 +292,6 @@ main#main-content > section.weather-panel + section.weather-panel,
 main#main-content > article > section.weather-panel + section.weather-panel,
 main#main-content > article > section.weather-panel + footer.weather-panel {
   border-top: 1px solid var(--border-faint);
-}
-
-/* Unified Observatory × Horizon banner for inner report routes (/signals, /operate,
-   /trust, /history). Carries a calm top condition rule and subtle sky zenith wash over
-   elevated paper so every route shares the meteorological world of `/`. */
-.weather-report-banner {
-  position: relative;
-  overflow: clip;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border-default);
-  border-top-color: color-mix(in oklab, var(--regime-accent) 62%, var(--border-subtle));
-  background: linear-gradient(180deg, color-mix(in oklab, var(--regime-sky-top) 26%, var(--bg-panel)) 0%, var(--bg-panel) 72%);
-  padding: 1.25rem 1.35rem;
-  box-shadow: none;
-}
-@media (min-width: 640px) {
-  .weather-report-banner {
-    padding: 1.5rem 1.75rem;
-  }
 }
 
 /* Full width from inside the brief's measure, while the sky was the page's ground.

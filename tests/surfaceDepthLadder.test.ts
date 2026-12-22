@@ -32,6 +32,8 @@ const NOT_CONTAINERS = new Set([
   // The line-state band (2026-10-31): the same shape of leaf as the caveat band,
   // stating a crossed or close line above the call. It holds a sentence, no container.
   "weather-line-band",
+  // A company's figures (2026-12-22): one ruled sheet of terms and numbers, no container in it.
+  "weather-figure-sheet",
 ]);
 
 const isPrefixedNonContainer = (name: string) => name.startsWith("weather-tag-");

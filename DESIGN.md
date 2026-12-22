@@ -2,7 +2,7 @@
 name: Whether
 description: Weekly operating guidance for startup leaders, set as the week's weather report: the condition is the sky, and the brief is filed on paper beneath it
 colors:
-  paper: "#eef1f6"
+  paper: "#f6f8fb"
   paper-sheet: "#ffffff"
   paper-raised: "#ffffff"
   paper-nested: "#e5eaf1"
@@ -211,9 +211,9 @@ The direction contract is `.impeccable/surfaces/app-page-tsx.md`.
 
 **Key Characteristics:**
 
-- Colour commits at page scale in two places: the record band, and the homepage's sky.
-  The sky is the call's contained block; the band folds under its summary.
-  Everything else is ink on paper.
+- Colour commits at page scale in two forms: the record band, and the sky a page opens on.
+  The homepage's sky holds the call; every other page that reads the week opens on the same
+  sky at the height of its heading. Everything under an opening is ink on paper.
 - Two voices: Bricolage Grotesque binds, Source Sans 3 explains.
 - Ruled lists and lifted sheets: hairlines and a 2px ink rule over a list; a card or a button
   carries a layered three-step shadow, and nothing nested repeats it.
@@ -292,11 +292,22 @@ red reads there as it does everywhere else. Four soft cloud masses drift inside 
 `transform` only, and hold still under reduced motion. A page with no condition gets the plain
 paper.
 
+**The opening sky (2026-12-22).** Every page that reads the week opens on it, drawn from the same
+tokens and the same motif (`--regime-sky-motif`) by one rule in `forecast.css`: a report route's
+intro (`.weather-report-banner`), the guidance block where it has no margin (answer pages,
+published briefs), and the lead of a company or role page (`.weather-page-sky`). It holds the
+title, the condition word and the facts, and never a sheet of paper. A filled button on it inverts
+to the sky's ink. History carries no regime of its own, so its intro stays paper under the band.
+Until then the site's colour stopped at the homepage: a company page printed "Freezing" in bold
+body ink on grey paper.
+
 ### Tertiary: a crossed line
 
 - **Front red** (`crossed` as a mark, `crossed-ink` as text, `crossed-tint` as a band's ground;
   `night-` trio): a pause line crossed or close. A cleared line, or a restart line met, prints
   in the ink and lets the play glyph say "clear". Red always travels with a glyph and a word.
+  A crossed line is a filled stamp (`--line-crossed-fill`) and a close one an outline
+  (2026-12-22), so "On hold" and "Close to pausing" differ before they are read.
 
 ### Neutral
 
@@ -322,10 +333,10 @@ an outlined diamond, never red: shape carries the state where hue cannot.
 **The Ink Is the Action Rule.** Links, buttons, focus rings, the selected pill and the caret are
 the ink in every week. A condition's colour means the condition and nothing else.
 
-**The Two Fields Rule.** Colour commits at page scale in two places: the record band on
-History, and the sky on the homepage's first screen. Both draw the four conditions and nothing
-else. The regime atmosphere wash is off everywhere else (`--atmosphere-*: transparent`), so
-the paper below the sky, and every other route, stays paper.
+**The Two Fields Rule.** Colour commits at page scale in two forms: the record band on History,
+and the sky a page opens on. Both draw the four conditions and nothing else. Until 2026-12-22 the
+sky was the homepage's alone. A page that does not read the week (about, contact, the legal pages,
+the API docs, the indexes) has no sky, and nothing below an opening is washed in the condition.
 
 ## Typography
 
@@ -470,7 +481,8 @@ things, and each is drawn one way on both themes:
 
 | Kind | What it is | Chrome |
 | --- | --- | --- |
-| Sheet | a page's hero or report banner, a homepage section, the area ledger, a hub section | panel fill, 1px `--border-subtle`, `2xl` radius, `--elev-card` |
+| Opening | the sky a page that reads the week opens on | the condition's sky, 2px sky-ink rules top and bottom, `sm` radius, no shadow |
+| Sheet | the area ledger, a report route's sections, a hub section, an index of links, a company's figures | panel fill, 1px `--border-default`, `sm` radius, no shadow (2026-12-22; `2xl` and lifted before) |
 | Tile | an item in a grid or list: `.weather-card`, `.weather-hub-card`, a link tile | panel fill, 1px `--border-subtle`, `xl` radius, no shadow; a link tile's hairline darkens to `--border-strong` on hover and does not move |
 | Inset | a note set apart inside a sheet: `.weather-inset` | `--bg-nested-light` tint, `lg` radius, no edge, no shadow |
 | Section | a reading page's sections under the hero (company, brief, about) | no box: flush with the hero's text, a `--border-faint` hairline between sections |
@@ -511,13 +523,14 @@ corners: they are print, not furniture.
 ### Chips and tags
 
 - **Style:** sentence case, 12–13px semibold, 2px radius, a hairline border.
-- **Line states:** crossed tags take the red at 8% under a red hairline; clear tags the ink.
+- **Line states:** a crossed stamp is the filled red with a white label, a close one a red
+  outline, a clear one the ink.
   There is no action-colour tag: a tag is a display.
 - **Condition:** no box. The word in Bricolage Grotesque and its condition ink is the whole mark.
 
 ### Inputs / Fields
 
-- **Style:** the sheet on paper (the nested tier on night), a strong border, 4px radius, 44px
+- **Style:** `--field-ground`, the sheet on paper (the nested tier on night), a strong border, 4px radius, 44px
   tall, 16px text so a phone does not zoom.
 - **Focus:** the shared ink outline and halo.
 
@@ -640,7 +653,8 @@ side up or to the right. Time-series line charts keep the natural axis and say
 
 `app/components/report-shell/CommandCenterNavBlock.tsx`: the page title leads, then a line of
 facts with the condition word in its ink and the date, then the summary and the trust strip.
-No kicker above the title, no hue on the block.
+No kicker above the title. The block is the page's opening sky (2026-12-22); it carried a
+quarter-strength wash before that.
 
 ### Caveat and line bands
 
@@ -718,7 +732,7 @@ and opacity only, under two seconds, still under reduced motion, print and scree
   sheet with a rule that does not mean a list, a condition or a caveat.
 - **Don't** draw a zero-offset shadow or a glow.
 - **Don't** use a condition's colour for a control or a section label, or wash a page in it
-  outside the homepage's sky.
+  below its opening sky.
 - **Don't** add a hue that is neither a condition nor a crossed line; a caveat is ink with a
   diamond.
 - **Don't** add a legend where a label in place will do.

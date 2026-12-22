@@ -44,7 +44,7 @@ export const OG_CONDITION_INK: Record<RegimeKey, string> = {
 };
 
 /** The light theme's ground and condition inks (tokens.css `html[data-theme="light"]`), for the formats drawn in both themes. */
-export const OG_BG_LIGHT = "#eef1f6";
+export const OG_BG_LIGHT = "#f6f8fb";
 
 /**
  * The board slide, the deck files and the pasted slide block in the site's

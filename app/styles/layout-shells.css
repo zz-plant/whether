@@ -257,10 +257,11 @@
 .weather-report-sections {
   display: flex;
   flex-direction: column;
-  border-radius: var(--radius-2xl);
-  border: 1px solid var(--border-subtle);
+  /* The homepage's plate (2026-12-22): square, ruled, unlifted. A 12px sheet with a shadow
+     sat directly under the square-cornered intro on every report route. */
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-default);
   background: var(--bg-panel);
-  box-shadow: var(--elev-card);
   overflow: clip;
 }
 .weather-report-section-row {
@@ -350,10 +351,9 @@ html[data-focus-mode] [data-home-shell-main] {
   display: grid;
   gap: 1rem;
   padding: clamp(1.15rem, 0.95rem + 0.75vw, 1.75rem);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-2xl);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
   background: var(--bg-surface);
-  box-shadow: var(--elev-card);
 }
 
 .weather-hub-card {
@@ -368,7 +368,7 @@ html[data-focus-mode] [data-home-shell-main] {
   position: relative;
   overflow: clip;
   border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-sm);
   background: var(--bg-surface);
 }
 

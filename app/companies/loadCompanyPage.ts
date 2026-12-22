@@ -20,6 +20,7 @@ export const loadWeekConditions = async () => {
     isFallbackSnapshot: degraded || !reportData.treasury.isLive,
   });
   const conditions: WeekConditions = {
+    regime,
     label: getRegimePublicLabel(regime),
     rationale: getRegimeWeatherRationale(regime),
     guidance: weeklyCall.currentCall,

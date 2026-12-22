@@ -7,6 +7,7 @@ import { JsonLdScript } from "../components/jsonLdScript";
 import { MondayCallCta } from "../components/mondayCallCta";
 import { SectionTabs } from "../components/sectionTabs";
 import { ContentPageShell } from "../components/ui/contentPageShell";
+import { LinkTileList } from "../components/ui/linkTileList";
 
 const title = "What public tech companies have filed";
 const description = "What 50 public tech companies have filed, and this week's conditions beside the figures.";
@@ -39,17 +40,12 @@ export default function CompaniesPage() {
           </Link>
           .
         </p>
-        {/* One company a row on a phone; each reaches up only across the row gap
-            (`--weather-hit-up`, controls.css), not into the name above it. */}
-        <ul className="weather-grid gap-x-4 gap-y-2 text-sm [--col-min:10rem] [--weather-hit-up:8px]">
-          {COMPANIES.map((company) => (
-            <li key={company.slug}>
-              <Link href={`/companies/${company.slug}`} className="weather-hit text-[var(--accent-action)] underline underline-offset-4">
-                {company.name}
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <div className="pt-3">
+          <LinkTileList
+            links={COMPANIES.map((company) => ({ href: `/companies/${company.slug}`, label: company.name, note: company.ticker }))}
+            minWidth="11rem"
+          />
+        </div>
       </section>
       <MondayCallCta lead="Every Monday: these conditions, the action they call for, and a note the day they change." />
     </ContentPageShell>

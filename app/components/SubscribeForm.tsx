@@ -163,7 +163,7 @@ export function SubscribeForm({
             disabled={status === "loading"}
             aria-invalid={status === "error" ? true : undefined}
             aria-describedby={message ? messageId : undefined}
-            className="min-h-11 min-w-0 grow-[999] basis-56 rounded-lg border border-[color:var(--border-strong)] bg-[var(--bg-nested)] px-3 py-2 text-base sm:text-sm text-[var(--app-text)] transition-colors placeholder:text-[var(--app-text-secondary)] disabled:opacity-50 weather-focus-ring"
+            className="min-h-11 min-w-0 grow-[999] basis-56 rounded-lg border border-[color:var(--border-strong)] bg-[var(--field-ground)] px-3 py-2 text-base sm:text-sm text-[var(--app-text)] transition-colors placeholder:text-[var(--app-text-secondary)] disabled:opacity-50 weather-focus-ring"
           />
           <button
             type="submit"
@@ -302,7 +302,7 @@ export function SubscribeForm({
               disabled={status === "loading"}
               aria-invalid={status === "error" ? true : undefined}
               aria-describedby={message ? "subscribe-message" : undefined}
-              className="min-h-11 min-w-0 grow-[999] basis-56 rounded-lg border border-[color:var(--border-strong)] bg-[var(--bg-nested)] px-3 py-2 text-base sm:text-xs text-slate-100 transition-colors placeholder:text-slate-500 disabled:opacity-50 weather-focus-ring weather-press-scale"
+              className="min-h-11 min-w-0 grow-[999] basis-56 rounded-lg border border-[color:var(--border-strong)] bg-[var(--field-ground)] px-3 py-2 text-base sm:text-xs text-slate-100 transition-colors placeholder:text-slate-500 disabled:opacity-50 weather-focus-ring weather-press-scale"
             />
             <button
               type="submit"
@@ -330,7 +330,7 @@ export function SubscribeForm({
               disabled={status === "loading"}
               aria-invalid={status === "error" ? true : undefined}
               aria-describedby={message ? "subscribe-message" : undefined}
-              className="min-h-11 min-w-0 grow-[999] basis-56 rounded-lg border border-[color:var(--border-strong)] bg-[var(--bg-nested)] px-3 py-2 text-base sm:text-xs text-slate-100 transition-colors placeholder:text-slate-500 disabled:opacity-50 weather-focus-ring weather-press-scale"
+              className="min-h-11 min-w-0 grow-[999] basis-56 rounded-lg border border-[color:var(--border-strong)] bg-[var(--field-ground)] px-3 py-2 text-base sm:text-xs text-slate-100 transition-colors placeholder:text-slate-500 disabled:opacity-50 weather-focus-ring weather-press-scale"
             />
             <label htmlFor={chatCopy(channel).channelId} className="sr-only">Channel name</label>
             <input
@@ -341,7 +341,7 @@ export function SubscribeForm({
               onChange={(e) => setChannelName(e.target.value)}
               placeholder={chatCopy(channel).channelPlaceholder}
               disabled={status === "loading"}
-              className="min-h-11 min-w-0 grow basis-36 rounded-lg border border-[color:var(--border-strong)] bg-[var(--bg-nested)] px-3 py-2 text-base sm:text-xs text-slate-100 transition-colors placeholder:text-slate-500 disabled:opacity-50 weather-focus-ring"
+              className="min-h-11 min-w-0 grow basis-36 rounded-lg border border-[color:var(--border-strong)] bg-[var(--field-ground)] px-3 py-2 text-base sm:text-xs text-slate-100 transition-colors placeholder:text-slate-500 disabled:opacity-50 weather-focus-ring"
             />
             <button
               type="submit"
