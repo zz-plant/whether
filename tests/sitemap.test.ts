@@ -1,6 +1,7 @@
 import { ROLES } from "../lib/report/companyRoles";
 import assert from "node:assert/strict";
-import { describe, it } from "bun:test";
+import { afterEach, beforeEach, describe, it, setSystemTime } from "bun:test";
+import bundledFilings from "../data/company_filings.json";
 import sitemap, { generateSitemaps } from "../app/sitemap";
 import { findResourcePillarBySlug } from "../lib/resourcesContent";
 import { snapshotData } from "../lib/snapshot";
@@ -188,6 +189,15 @@ describe("sitemap", () => {
 });
 
 describe("segmented sitemaps", () => {
+  /* The site lists a company only while its filing is recent, and the suite has the bundled
+     filings, which nothing refreshes. Judged on the day they were read, not today. */
+  beforeEach(() => {
+    setSystemTime(new Date(bundledFilings.generatedAt));
+  });
+  afterEach(() => {
+    setSystemTime();
+  });
+
   it("splits the corpus into one child per content type", async () => {
     const segments = await generateSitemaps();
     assert.deepEqual(segments.map((segment) => segment.id), ["pages", "answers", "signals", "companies", "roles", "history", "briefs"]);

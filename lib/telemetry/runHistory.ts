@@ -57,6 +57,13 @@ const CRON_STEP_LABELS: Record<string, string> = {
   "brief-source-file": "Brief source file saved",
   /* Written by the regime-history Workflow itself, for the same reason as `brief-freeze`. */
   "regime-history": "Regime archive rebuild outcome",
+  /* Tuesdays: what can stop without any step failing (lib/delivery/upkeepChecks.ts,
+     lib/delivery/weeklyClaimsCheck.ts). */
+  "upkeep/claims-agree": "Weekly claims check",
+  "upkeep/week-published": "Last week's brief published",
+  "upkeep/month-end-archive": "Month-end archive up to date",
+  "upkeep/github-token": "GitHub access",
+  "scheduled-run-overdue": "Scheduled run missing",
   /* Whether the owner was told about the run's failures (lib/delivery/opsNotice.ts). */
   "ops-notice": "Failure notice",
 };

@@ -3,8 +3,11 @@ import { describe, it } from "bun:test";
 
 import rawArchive from "../data/summary_archive.json";
 import { getMonthlyRegimeHistory } from "../lib/summary/monthlyRegimeHistory";
+import { monthEndsMissing } from "../lib/summary/monthEndLag";
 import { getWeeklyPostureHistory } from "../lib/summary/weeklyPostureHistory";
 import { getTimeMachineSnapshots } from "../lib/timeMachine/timeMachineCache";
+import { isDeployGate } from "../scripts/deploy-gate";
+import { isClockMoved } from "../scripts/test-clock";
 
 const byAsOfAscending = (left: { asOf: string }, right: { asOf: string }) =>
   new Date(left.asOf).getTime() - new Date(right.asOf).getTime();
@@ -69,44 +72,28 @@ describe("derived summary history artifacts", () => {
    * backfill a completed month). That makes wall-clock staleness a data defect this suite
    * has to be able to see.
    *
-   * The grace window exists because the refresh runs weekly, on Mondays. The latest a
-   * month's first Monday can fall is day 7 (month ends, next day is a Tuesday), so
-   * enforcing past day 8 always gives the routine one scheduled attempt and never fires
-   * before it has had one. Set to 10 first, which would not have caught the outage that
-   * motivated this test — July-only data on 2026-09-09 still passed.
+   * The day it is due from is `monthEndsMissing`'s. The deploy gate leaves this out
+   * (2026-12-22): it is the one test whose answer changes with the date alone, and there a
+   * late month-end stopped every deploy, Monday's brief included, and a week not published
+   * is never filled in. In production the site asks the same question each Tuesday and
+   * emails its owner (`lib/delivery/upkeepChecks.ts`).
    */
-  it("does not let the monthly archive fall behind the last completed month", () => {
-    const now = new Date();
-    const GRACE_DAY_OF_MONTH = 8;
-
-    const latestMonthly = rawArchive
-      .filter((entry) => entry.cadence === "monthly")
-      .sort(byAsOfAscending)
-      .at(-1);
-    assert.ok(latestMonthly, "expected at least one monthly archive record");
-
-    // The month before the current one, in UTC — the newest month that can be complete.
-    const lastCompleted = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, 1));
-    const monthIndex = (year: number, month: number) => year * 12 + month;
-    // From `record_date`, which is always present, rather than the archive's optional
-    // `year`/`month` fields — this reads the same value without a non-null assertion.
-    const newestDate = new Date(`${latestMonthly.record_date}T00:00:00Z`);
-    assert.ok(!Number.isNaN(newestDate.valueOf()), `unparseable record_date: ${latestMonthly.record_date}`);
-    const newestHave = monthIndex(newestDate.getUTCFullYear(), newestDate.getUTCMonth() + 1);
-    const newestWant = monthIndex(lastCompleted.getUTCFullYear(), lastCompleted.getUTCMonth() + 1);
-    const monthsBehind = newestWant - newestHave;
-
-    if (monthsBehind > 0 && now.getUTCDate() > GRACE_DAY_OF_MONTH) {
-      assert.fail(
-        `The monthly archive is ${monthsBehind} month(s) behind: newest record is ` +
-          `${latestMonthly.record_date}, but ${lastCompleted.toISOString().slice(0, 7)} has completed. ` +
-          "The weekly regime-history routine has not delivered. Regenerate with " +
-          "`bun scripts/generateMonthlySummaries.ts && bun scripts/generateQuarterlyYearlySummaries.ts`; " +
-          "if that fails on a FRED 403 (`connect_rejected`), the routine's egress allowlist is the " +
-          "real problem — see docs/agents/lessons/automation-and-deploy-gate.md, \"Scheduled automation\".",
+  if (!isDeployGate() && !isClockMoved()) {
+    it("does not let the monthly archive fall behind the last completed month", () => {
+      const latestMonthly = rawArchive
+        .filter((entry) => entry.cadence === "monthly")
+        .sort(byAsOfAscending)
+        .at(-1);
+      assert.ok(latestMonthly, "expected at least one monthly archive record");
+      assert.equal(
+        monthEndsMissing(latestMonthly.record_date, new Date()),
+        0,
+        `The monthly archive stops at ${latestMonthly.record_date}. The site's daily rebuild has not delivered: ` +
+          "check the whether-regime-history-refresh Workflow in Cloudflare, or run " +
+          "`bun scripts/generateMonthlySummaries.ts && bun scripts/generateQuarterlyYearlySummaries.ts`.",
       );
-    }
-  });
+    });
+  }
 
   it("keeps quarterly and yearly archive coverage aligned to the latest completed periods", () => {
     const latestMonthly = rawArchive

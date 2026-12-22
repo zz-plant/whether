@@ -83,6 +83,8 @@ Cloudflare reads as Sunday; `tests/cronSchedule.test.ts` now refuses a numeric w
 
 A run with any failed step mails one summary to the owner at `WHETHER_OPS_EMAIL`
 (`lib/delivery/opsNotice.ts`), and each Workflow does the same when it fails. A clean run sends nothing.
+Since 2026-12-22 Tuesday's daily run also checks the claims, last week's brief, the month-end archive and the
+GitHub token, and a scheduled run that stops running sends one email of its own.
 
 ### 6.9 One state, one tool registry (2026-09-29)
 Agents met the product through four surfaces that disagreed about what Whether says and how to ask.

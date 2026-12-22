@@ -24,6 +24,9 @@ import { refreshMonthlyRegimeHistory } from "../lib/summary/refreshMonthlyRegime
 import { recordActivationFunnel } from "../lib/telemetry/recordActivationFunnel";
 import { sendOpsFailureNotice, type FailedStep } from "../lib/delivery/opsNotice";
 import { recordRunOutcome } from "../lib/delivery/runOutcomes";
+import { checkGitHubToken, checkMonthEndArchive, checkWeekPublished } from "../lib/delivery/upkeepChecks";
+import { checkWeeklyClaims } from "../lib/delivery/weeklyClaimsCheck";
+import { siteUrl } from "../lib/siteUrl";
 import { API_CATALOG_PATH, WHETHER_AGENT_MANIFEST_PATH } from "../lib/agent/discovery";
 import { agentCatalogResponse } from "../lib/agent/aiCatalog";
 import { apiCatalogResponse } from "../lib/agent/apiCatalog";
@@ -276,6 +279,22 @@ export default {
         const result = await runScheduledAlertDelivery({ snapshot, weeklyCall, previousSnapshot });
         return { ok: result.errors === 0, error: result.errors > 0 ? `${result.errors} delivery errors` : undefined };
       });
+    }
+
+    /* Tuesday's daily run, twelve hours after Monday's brief: what can stop without any step
+       above failing. The claims are read from the app's own handler, in this isolate, so the
+       check sees what a visitor is served and nothing crosses the public edge. */
+    if (isDailyIngestion && new Date(event.scheduledTime).getUTCDay() === 2) {
+      await step("upkeep/claims-agree", () =>
+        checkWeeklyClaims((path) =>
+          runWithRequestContext({ assetFetcher: (assetRequest) => env.ASSETS.fetch(assetRequest) }, () =>
+            handler.fetch(new Request(new URL(path, siteUrl)), env, ctx),
+          ),
+        ),
+      );
+      await step("upkeep/week-published", async () => checkWeekPublished());
+      await step("upkeep/month-end-archive", async () => checkMonthEndArchive());
+      await step("upkeep/github-token", () => checkGitHubToken());
     }
 
     /* What /api/health reads back: this run's failed steps, or none, and how long it took. */
