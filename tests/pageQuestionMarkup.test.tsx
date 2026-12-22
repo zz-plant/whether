@@ -75,8 +75,16 @@ describe("question markup mirrors the page", () => {
     const { CalibrationStudy } = await import("../app/components/history/calibrationStudy");
     const html = renderToStaticMarkup(CalibrationStudy());
     const questions = assertQuestionsVisible(jsonLdIn(html), html, { atLeast: 1 });
-    assert.equal(questions[0]?.name, "What happened to venture fundraising when funding pressure was above 70?");
+    assert.equal(questions[0]?.name, "What happened to venture fundraising after tight quarters?");
     assert.match(questions[0]?.acceptedAnswer.text ?? "", /^It (grew more slowly|grew at least as fast|shrank): /);
+    /* Only 9 of the 20 were above 70: neither the answer nor the chart's key says all were. */
+    assert.match(questions[0]?.acceptedAnswer.text ?? "", /Tight means the test read the quarter as Stormy or Freezing, or its funding pressure as above 70\.$/);
+    assert.match(html, /Tight \(Stormy, Freezing, or funding pressure above 70\) median:/);
+    /* Every dot stays above the column names (the plot ends 36 units up from the bottom of 240). */
+    const dots = [...html.matchAll(/<circle cx="[\d.]+" cy="([\d.]+)" r="3"/g)].map((match) => Number(match[1]));
+    assert.equal(dots.length, 51);
+    assert.ok(dots.every((cy) => cy >= 20 && cy <= 204), String(dots));
+    assert.doesNotMatch(html, /quarters above 70|funding pressure (&gt;|&le;|≤|>) 70/);
   });
 
   it("/brief/[week]: \"What happened next?\" on a superseded week, answered first, and none on the latest", async () => {
