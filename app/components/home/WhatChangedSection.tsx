@@ -130,7 +130,7 @@ function InputHistoryGrid({ series }: { series: readonly { key: string; label: s
       <p className="mb-2 text-fluid-sm font-medium text-slate-300">Inputs over the last ~90 days</p>
       <ul className="weather-grid gap-x-4 gap-y-3 [--col-min:10rem]">
         {usable.map((entry) => (
-          <li key={entry.key} className="min-w-0">
+          <li key={entry.key} className="min-w-0" data-signal={entry.key}>
             <div className="flex items-baseline justify-between gap-2">
               <span className="truncate text-fluid-nano text-slate-300" title={entry.term}>
                 {entry.label}

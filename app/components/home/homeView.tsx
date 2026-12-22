@@ -147,7 +147,7 @@ export const useAreaLinks = ({ areas, listening = true, onOpen }: {
       recordDecision(area);
     };
     const handleClick = (event: globalThis.MouseEvent) => {
-      const link = event.target instanceof Element ? event.target.closest("a[href^='#area-']") : null;
+      const link = event.target instanceof Element ? event.target.closest("a[href^='#area-']:not([data-area-card-link])") : null;
       if (link) open(link.getAttribute("href") ?? "");
     };
     const handleHash = () => open(window.location.hash);

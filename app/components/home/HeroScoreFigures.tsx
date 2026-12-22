@@ -3,6 +3,8 @@ import type { RuleConditionMetric } from "../../../lib/report/boundedDecisionRul
 import type { ScoreCheck } from "../../../lib/report/scoreCheck";
 import { ScoreCheckNote } from "../ui/scoreCheckNote";
 import { ScoreLadder } from "../ui/scoreLadder";
+import type { FigureFacts } from "../../../lib/report/figureSources";
+import { FigureSources } from "./FigureSources";
 
 type LadderProps = ComponentProps<typeof ScoreLadder>;
 type Figure = Pick<LadderProps, "label" | "value" | "lines" | "standing" | "distribution"> & { metric: RuleConditionMetric };
@@ -13,7 +15,7 @@ type Figure = Pick<LadderProps, "label" | "value" | "lines" | "standing" | "dist
  * number can be checked from the place it is read. One copy for every width: a phone had a
  * shorter pair of its own, printed beside this one in every page and hidden by width.
  */
-export function HeroScoreFigures({ figures, checks }: { figures: readonly Figure[]; checks: readonly ScoreCheck[] }) {
+export function HeroScoreFigures({ figures, checks, facts }: { figures: readonly Figure[]; checks: readonly ScoreCheck[]; /** What the page answers when a number is pointed at. */ facts?: FigureFacts }) {
   return (
     <div className="space-y-10" data-hero-scores>
       {figures.map(({ metric, ...figure }) => {
@@ -25,6 +27,7 @@ export function HeroScoreFigures({ figures, checks }: { figures: readonly Figure
           </div>
         );
       })}
+      {facts ? <FigureSources facts={facts} /> : null}
     </div>
   );
 }

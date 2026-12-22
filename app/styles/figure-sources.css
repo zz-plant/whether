@@ -1,0 +1,30 @@
+/*
+ * The source of the figure under the pointer (2026-12-22, app/components/home/FigureSources.tsx):
+ * a small card over it, in the page's paper and ink, and the figure itself marked.
+ */
+::highlight(figure-source) { background-color: color-mix(in srgb, var(--app-text) 20%, transparent); }
+
+[data-figure-card] {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: var(--z-overlay);
+  display: grid;
+  gap: 0.125rem;
+  width: max-content;
+  max-width: min(20rem, calc(100vw - 1rem));
+  padding: 0.75rem 0.875rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--bg-body);
+  color: var(--app-text);
+  font-size: var(--fs-sm);
+  line-height: 1.35;
+  animation: figure-source-in 140ms var(--ease-out);
+}
+[data-figure-card] [data-figure-value] { font-family: var(--font-display); font-size: 1.5rem; font-weight: 700; line-height: 1; letter-spacing: -0.02em; }
+[data-figure-card] [data-figure-what] { font-weight: 600; }
+[data-figure-card] a { text-decoration: underline; text-underline-offset: 0.2em; }
+@keyframes figure-source-in { from { opacity: 0; transform: translateY(4px); } }
+@media (prefers-reduced-motion: reduce) { [data-figure-card] { animation: none; } }
+@media print { [data-figure-card] { display: none; } }

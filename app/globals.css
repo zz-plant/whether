@@ -7,5 +7,7 @@
 @import './styles/ask-decision.css';
 @import './styles/tool-runner.css';
 @import './styles/brief-cover.css';
+@import './styles/area-cards.css';
+@import './styles/figure-sources.css';
 /* DO NOT add `layer(components)` to forecast.css — ContentPageShell rules rely on being unlayered (tests/cssLayerContracts.test.ts).
  * ALWAYS run `bun run test tests/cssLayerContracts.test.ts tests/unlayeredClassUtilities.test.ts` after editing imports here. */

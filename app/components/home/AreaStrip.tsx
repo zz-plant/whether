@@ -1,13 +1,13 @@
 "use client";
 
 import { ChevronDown } from "../../../packages/ui/src/icons";
-import type { CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { decisionAreaLabel, type DecisionArea } from "../../../lib/report/boundedDecisionRules";
 import type { AreaDecision } from "../../../lib/report/home/areaDecision";
 import { AREA_ROWS_ID, HOME_DECISION_PARAM, parseHomeDecision, type AreaStripModel } from "../../../lib/report/home/homeSectionModel";
 import type { WeekMove } from "../../../lib/report/home/weekMove";
 import type { RegimeKey } from "../../../lib/regimeEngine";
-import { LineStateIcon } from "../ui/conceptIcons";
+import { AreaIcon, LineStateIcon } from "../ui/conceptIcons";
 import { AreaDecisionPanel } from "./AreaDecisionPanel";
 import { isPlainClick, recordDecision, useAreaLinks, useHomeView } from "./homeView";
 
@@ -27,6 +27,10 @@ import { isPlainClick, recordDecision, useAreaLinks, useHomeView } from "./homeV
  *
  * Rows and no boxes: a card inside the block is a list (§XXV). Numbered in the one order
  * the areas are always given, so "area 3" can be cited.
+ *
+ * On a phone the same rows are cards (2026-12-22, area-cards.css): one area fills the screen,
+ * a swipe brings the next, and the row of five icons above keeps every standing in view. The
+ * markup is one list at every width, so a screen reader and a print read what they always did.
  */
 const STATE_INK = (state: AreaStripModel["cells"][number]["state"]) =>
   state === "clear" ? "text-line-clear-fg" : "text-line-crossed-fg";
@@ -63,9 +67,45 @@ export function AreaStrip({
   const selected = parseHomeDecision(useHomeView(HOME_DECISION_PARAM, initialSelected ?? null) ?? undefined);
   useAreaLinks({ areas: model.cells.map((cell) => cell.area) });
   const movedAreas = model.cells.filter((cell) => earlier?.[cell.area]).map((cell) => cell.area);
+  const list = useRef<HTMLOListElement>(null);
+  const [shown, setShown] = useState(0);
+  /* The cards open on the area the reader has open: a link to it, or their last visit's. */
+  const openAt = model.cells.findIndex((cell) => cell.area === selected);
+  useEffect(() => {
+    if (openAt > 0) showCard(list.current, openAt, "instant");
+  }, [openAt]);
   return (
     <div id={AREA_ROWS_ID} data-area-strip className="weather-hero-sheet">
-      <ol className="space-y-3 sm:space-y-4">
+      <ul data-area-pager aria-label="Areas">
+        {model.cells.map((cell, index) => (
+          <li key={cell.area}>
+            <a
+              href={`#area-${cell.area}`}
+              data-area-card-link
+              data-line-state={cell.state}
+              aria-label={`${decisionAreaLabel(cell.area)}: ${cell.label}`}
+              aria-current={index === shown ? "true" : undefined}
+              onClick={(event) => {
+                if (!isPlainClick(event)) return;
+                event.preventDefault();
+                showCard(list.current, index, "smooth");
+              }}
+            >
+              <AreaIcon area={cell.area} />
+            </a>
+          </li>
+        ))}
+      </ul>
+      <ol
+        ref={list}
+        data-area-cards
+        data-regime={regime}
+        className="space-y-3 sm:space-y-4"
+        onScroll={(event) => {
+          const pane = event.currentTarget;
+          setShown(Math.round((pane.scrollLeft / Math.max(1, pane.scrollWidth)) * model.cells.length));
+        }}
+      >
         {model.cells.map((cell, index) => {
           const decision = decisions.find((entry) => entry.area === cell.area);
           const open = Boolean(decision) && selected === cell.area;
@@ -84,13 +124,14 @@ export function AreaStrip({
               }}
               className="group grid min-h-11 grid-cols-[1.5rem_minmax(0,1fr)_auto] items-baseline gap-x-3 gap-y-1.5 rounded-xl py-3 text-fluid-sm leading-snug no-underline transition-colors duration-150 hover:bg-[var(--bg-nested)]/55 active:bg-[var(--bg-nested)]/80 motion-reduce:transition-none sm:-mx-4 sm:px-4 @[44rem]:grid-cols-[1.5rem_7.25rem_8.5rem_minmax(0,1fr)_auto] @[44rem]:gap-x-4"
             >
-              <span aria-hidden="true" className="mono col-start-1 row-start-1 text-xs tabular-nums text-[var(--app-text-muted)]">
+              <AreaIcon area={cell.area} data-area-emblem />
+              <span aria-hidden="true" data-area-number className="mono col-start-1 row-start-1 text-xs tabular-nums text-[var(--app-text-muted)]">
                 {String(index + 1).padStart(2, "0")}
               </span>
-              <span className="col-start-2 row-start-1 font-[family-name:var(--font-display)] text-[1.25rem] font-bold leading-none tracking-[-0.015em] text-[var(--app-text)] group-hover:underline group-hover:underline-offset-4">
+              <span data-area-name className="col-start-2 row-start-1 font-[family-name:var(--font-display)] text-[1.25rem] font-bold leading-none tracking-[-0.015em] text-[var(--app-text)] group-hover:underline group-hover:underline-offset-4">
                 {decisionAreaLabel(cell.area)}
               </span>
-              <span className="col-start-3 row-start-1 justify-self-end @[44rem]:col-start-3 @[44rem]:justify-self-start">
+              <span data-area-standing className="col-start-3 row-start-1 justify-self-end @[44rem]:col-start-3 @[44rem]:justify-self-start">
                 <AreaStanding cell={cell} was={earlier?.[cell.area]} order={movedAreas.indexOf(cell.area)} />
               </span>
               <span
@@ -113,7 +154,7 @@ export function AreaStrip({
                 ) : null}
               </span>
               {decision ? (
-                <span className="col-start-3 row-start-2 inline-flex items-center gap-1 justify-self-end text-fluid-sm font-semibold text-[var(--app-text-secondary)] transition-colors duration-150 group-hover:text-[var(--app-text)] motion-reduce:transition-none @[44rem]:col-start-5 @[44rem]:row-start-1">
+                <span data-area-more className="col-start-3 row-start-2 inline-flex items-center gap-1 justify-self-end text-fluid-sm font-semibold text-[var(--app-text-secondary)] transition-colors duration-150 group-hover:text-[var(--app-text)] motion-reduce:transition-none @[44rem]:col-start-5 @[44rem]:row-start-1">
                   <span className="sr-only @[44rem]:not-sr-only">{open ? "Close" : "What to do"}</span>
                   <ChevronDown aria-hidden="true" className={`size-4 transition-transform duration-150 motion-reduce:transition-none ${open ? "rotate-180" : ""}`} />
                 </span>
@@ -131,6 +172,14 @@ export function AreaStrip({
     </div>
   );
 }
+
+/* A phone's cards sit side by side in one scrolling list; the wide rows have nothing to scroll. */
+const showCard = (list: HTMLOListElement | null, index: number, how: "instant" | "smooth") => {
+  const card = list?.children[index];
+  if (!list || !(card instanceof HTMLElement) || list.scrollWidth <= list.clientWidth) return;
+  const still = how === "instant" || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  list.scrollTo({ left: card.offsetLeft - list.offsetLeft, behavior: still ? "instant" : "smooth" });
+};
 
 /* An area's standing. On a week it moved, the earlier standing sits over it until its
    turn, printed from an attribute so the cell's text is this week's alone. */

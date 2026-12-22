@@ -525,9 +525,10 @@ async function PageContent({
      "hold new hires, spend and vendor contracts" (2026-11-02). */
   const areaStripModel = historicalSelection || savedCopy ? null : buildAreaStrip(decisionPickerOptions);
   /* What opens in each row, and each score as a sum with its public source (2026-12-22). */
-  const { areaDecisions, scoreChecks } = buildHomeChecks({
+  const { areaDecisions, scoreChecks, figureFacts } = buildHomeChecks({
     reportData, scores: { tightness, riskAppetite }, areaRows: areaStripModel ? decisionPickerOptions : [],
     rules: homepage.weeklyDecisionCardModel.decision.decisionRules ?? [], published: citableBrief,
+    previous: { scores: previousScores, when: basis.label },
   });
   /* The two figures' sentences name the area whose lines they draw, the first rule's
      (hiring): "Hiring paused above 76." A held area's restart is said once (2026-11-25,
@@ -796,7 +797,7 @@ async function PageContent({
                    mind", where the change lines are the subject. */
                 aside={
                   <HeroScoreFigures
-                    checks={scoreChecks}
+                    checks={scoreChecks} facts={figureFacts}
                     figures={scoreLadders.map((ladder) => ({
                       ...ladder,
                       standing: figureStanding(ladder.metric),
