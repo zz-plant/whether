@@ -19,6 +19,12 @@ export const API_CATALOG_PATH = "/.well-known/api-catalog";
 export const OPENAPI_PATH = "/openapi.json";
 export const API_DOCS_PATH = "/api-docs";
 
+/* What an agent reads before it connects: the AI Catalog, the MCP server's card at the location
+   SEP-2127 reserves for it, and the Agent Skills index. Served by the Worker (`lib/agent/aiCatalog.ts`). */
+export const AI_CATALOG_PATH = "/.well-known/ai-catalog.json";
+export const MCP_SERVER_CARD_PATH = "/api/mcp/server-card";
+export const AGENT_SKILLS_INDEX_PATH = "/.well-known/agent-skills/index.json";
+
 /* `full` is the whole brief and stays the default; `state` is the compact answer an agent
    decides from (`lib/agentState.ts`), about a tenth the size; `changes` is whether the
    published call changed since a week the caller names (`lib/agent/publishedChanges.ts`). */

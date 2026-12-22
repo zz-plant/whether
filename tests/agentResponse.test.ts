@@ -68,6 +68,7 @@ describe("discovery Link headers", () => {
     assert.ok(link.includes(`<${siteUrl}/.well-known/whether-agent.json>; rel="describedby"`), link);
     assert.ok(link.includes(`<${siteUrl}/llms.txt>; rel="describedby"`), link);
     assert.ok(link.includes(`<${siteUrl}/.well-known/api-catalog>; rel="api-catalog"`), link);
+    assert.ok(link.includes(`<${siteUrl}/.well-known/ai-catalog.json>; rel="ai-catalog"`), link);
     assert.ok(link.includes(`<${siteUrl}/brief.md>; rel="alternate"; type="text/markdown"`), link);
   });
 

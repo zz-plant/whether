@@ -21,6 +21,14 @@ export const MCP_SERVER_INFO = {
   version: "1.1.0",
 } as const;
 
+/* The server as the official MCP Registry lists it (`server.json`), read by the server card.
+   `tests/aiCatalog.test.ts` holds the two together. */
+export const MCP_SERVER_REGISTRY = {
+  name: "io.github.zz-plant/whether",
+  title: "Whether",
+  description: "This week's call on startup hiring, fundraising and burn, from U.S. rates and credit data.",
+} as const;
+
 /* Read by the client at initialize and usually placed in the model's context, so it says
    which questions Whether answers, where to start and what to check before acting, and leaves
    the per-tool detail to the tool descriptions. A model reaches for a server whose instructions
