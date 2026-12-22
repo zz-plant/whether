@@ -65,7 +65,7 @@ describe("/signals leads with the delta and folds its instruments", () => {
   it("opens on what changed, with no restated call and no second copy of the brief's lines", () => {
     assert.ok(html.indexOf('id="what-changed"') < html.indexOf('id="instruments"'));
     assert.ok(!html.includes('id="call-lines"'));
-    assert.ok(html.includes('href="/#what-would-change"'));
+    assert.ok(html.includes('href="/#weather-map"'));
     assert.doesNotMatch(html, /What this means now|id="decision-summary"/);
     assert.ok(!model.sectionLinks.some((link) => link.href === "#decision-summary"));
   });

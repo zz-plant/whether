@@ -332,7 +332,7 @@ export function FormulaReference({
           same two ladders, pause, change and restart lines and all, until 2026-10-27. What
           follows is how the scores are made. */}
       <p className="mb-3 text-sm text-slate-300">
-        <ActionLink href="/#what-would-change" variant="inline">
+        <ActionLink href="/#weather-map" variant="inline">
           Where this week&rsquo;s scores sit against their lines
         </ActionLink>
         , on the brief.

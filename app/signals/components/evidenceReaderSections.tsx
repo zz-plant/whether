@@ -253,7 +253,7 @@ export const SignalsWhatChangedSection = ({
         <SignalFlowDiagram flow={flow} />
       ) : null}
       <p className="text-fluid-sm text-slate-400">
-        <ActionLink href="/#what-would-change" variant="inline">
+        <ActionLink href="/#weather-map" variant="inline">
           {DECISION_CONTRACT_LABELS.watch.flipWatch}
         </ActionLink>
         : each score&rsquo;s pause and restart lines, on the brief.

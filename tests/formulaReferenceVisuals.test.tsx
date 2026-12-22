@@ -64,9 +64,9 @@ describe("formula reference visuals", () => {
      the same two ladders. It links there, before the quadrant explains the rule. */
   it("links to the brief for where the scores sit, and draws no ladder of its own", () => {
     assert.doesNotMatch(html, /data-score-ladder/);
-    assert.match(html, /href="\/#what-would-change"/);
+    assert.match(html, /href="\/#weather-map"/);
     assert.ok(
-      html.indexOf("/#what-would-change") < html.indexOf("Four conditions, picked by whether funding pressure is above"),
+      html.indexOf("/#weather-map") < html.indexOf("Four conditions, picked by whether funding pressure is above"),
       "the link comes before the quadrant explains the rule",
     );
   });

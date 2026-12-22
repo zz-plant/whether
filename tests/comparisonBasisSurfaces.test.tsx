@@ -186,7 +186,7 @@ describe("the evidence page", () => {
 
     assert.match(text, /Since Aug 31/);
     assert.match(text, /against its line and Aug 31/);
-    assert.match(changed, /href="\/#what-would-change"/);
+    assert.match(changed, /href="\/#weather-map"/);
     assert.doesNotMatch(text, noWords);
   });
 });

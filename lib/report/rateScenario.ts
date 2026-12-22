@@ -27,7 +27,8 @@ import type { MacroSeriesReading, TreasuryData, TreasuryYields } from "../types"
 import type { BoundedDecisionRule } from "./boundedDecisionRules";
 import { describeWholeFedSteps, FED_STEP, formatShortRate } from "./fedSteps";
 import { BASE_RATE_SOURCE_LABELS } from "./regimeDescription";
-import { areaChangesAt, describeAreaChanges, describeConditionsChange, type RuleChartRateMove } from "./ruleRegions";
+import { describeConditionsChange, type RuleChartRateMove } from "./ruleRegions";
+import { areaChangesAt, describeAreaChanges } from "./ruleStates";
 import { buildScoreComposition, type CompositionSource, type ScoreComposition } from "./scoreComposition";
 
 type Evaluate = typeof evaluateRegime;

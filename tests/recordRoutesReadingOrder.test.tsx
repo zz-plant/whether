@@ -156,7 +156,7 @@ describe("/trust carries one trust strip", () => {
     const page = await import("../app/trust/page");
     const html = renderToStaticMarkup(await page.default({}));
     const formula = html.indexOf('id="formula-reference"');
-    const link = html.indexOf('href="/#what-would-change"', formula);
+    const link = html.indexOf('href="/#weather-map"', formula);
     assert.equal((html.match(/data-score-ladder/g) ?? []).length, 0);
     assert.ok(link > formula, "the link sits inside the formula section");
     assert.ok(link < html.indexOf("Four conditions, picked by whether funding pressure is above"), "the quadrant stays, as the rule's explanation, beneath it");

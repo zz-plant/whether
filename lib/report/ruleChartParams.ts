@@ -21,8 +21,8 @@ export const RULE_CHART_DECISION_PARAM = HOME_DECISION_PARAM;
 export const RULE_CHART_READING_PARAM = "reading";
 /** The left-out startup-market inputs counted, before `?reading=` held it: `/?counted=1`. */
 export const RULE_CHART_COUNTED_PARAM = "counted";
-/** The chart's section, where a link to a state of the chart lands. */
-const RULE_CHART_SECTION = "what-would-change";
+/** The map's section, where a link to a state of it lands. */
+const RULE_CHART_SECTION = "weather-map";
 
 /** The readings the chart can plot besides this week's, in the order the choices print. */
 const RULE_CHART_READING_KEYS = ["counted", "cut-1", "cut-2", "cut-3", "hike-1"] as const;

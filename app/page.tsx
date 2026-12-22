@@ -58,6 +58,8 @@ import { ActionLink } from "./components/ui/actionLink";
 import { HomeMoreLinks } from "./components/home/HomeMoreLinks";
 import { SubscribeForm } from "./components/SubscribeForm";
 import { WhatWouldChangeSection } from "./components/home/WhatWouldChangeSection";
+import { RuleChartProvider } from "./components/home/RuleRegionsChart";
+import { WeatherMapSection } from "./components/home/WeatherMapSection";
 import { buildCountedChartHref } from "../lib/report/ruleChartParams";
 import { buildHomeRuleChart } from "./homePageRuleChart";
 import { buildHomeChecks } from "./homePageChecks";
@@ -597,6 +599,9 @@ async function PageContent({
     live: !historicalSelection && !savedCopy,
     searchParams,
     rememberedArea: data.operatorContext.decisionArea,
+    trail: { points: conditionsTrail.year, caveat: conditionsTrail.caveat },
+    record: historicalSelection ? null : recordSeries,
+    readingName: historicalSelection ? periodLabel : "This week",
   });
   /* What the record's months did, drawn around this week: an archived month's reading has no later months to be judged by. */
   const moveRanges = historicalSelection ? null : describeScoreMoveRanges();
@@ -880,7 +885,10 @@ async function PageContent({
                 The prose inside still caps itself at 60–64ch, so the wider sheet buys
                 the tables room, not longer lines. It keeps the call's left edge, so
                 the page reads down one axis. */}
+            <RuleChartProvider defaultArea={ruleChart.defaultArea} initialArea={ruleChart.initialArea} initialReading={ruleChart.initialReading} areas={ruleChart.areas.map((entry) => entry.area)} query={ruleChart.query}>
             <div className="weather-brief-flow w-full">
+              {/* The two scores as a place, open on the page: the year's path, and a point to drag. */}
+              {ruleChart.map ? <WeatherMapSection {...ruleChart.map} /> : null}
 
               {/* Company runway and commitment stress-test promoted ahead of the
                   macro evidence sections on live briefs so a founder can test a
@@ -1019,6 +1027,7 @@ async function PageContent({
                   meant to be used, so it follows everything it watches. */}
               <AlertSection question={homeQuestions.alert ?? undefined} />
             </div>
+            </RuleChartProvider>
 
         </div>
       </div>

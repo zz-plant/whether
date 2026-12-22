@@ -3,6 +3,8 @@ import { describe, it, mock } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
 import * as nextNavigation from "next/navigation";
 
+import { RuleChartProvider } from "../app/components/home/RuleRegionsChart";
+import { WeatherMapSection } from "../app/components/home/WeatherMapSection";
 import { WhatWouldChangeSection } from "../app/components/home/WhatWouldChangeSection";
 import { WhyConditionsSection } from "../app/components/home/WhyConditionsSection";
 import { AreaTable } from "../app/components/ui/areaTable";
@@ -11,7 +13,8 @@ import { AreaStateHistory } from "../app/operate/components/areaStateHistory";
 import { PlanLinesForm } from "../app/operate/components/planLinesForm";
 import { buildAreaRows } from "../app/operate/areaRows";
 import { planLinesFromRules } from "../lib/alert/planLines";
-import { buildCanonicalBoundedDecisionRules } from "../lib/report/boundedDecisionRules";
+import { buildCanonicalBoundedDecisionRules, type DecisionArea } from "../lib/report/boundedDecisionRules";
+import type { RuleChartReadingKey } from "../lib/report/ruleChartParams";
 import { buildActionStripItems } from "../lib/report/operatingCalls";
 import {
   buildAreaStateHistory,
@@ -64,128 +67,156 @@ const model = buildRuleChartModel({
 });
 const text = (html: string) => html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
 
-const section = (ruleChart?: Parameters<typeof WhatWouldChangeSection>[0]["ruleChart"]) =>
+const sectionProps: Parameters<typeof WhatWouldChangeSection>[0] = {
+  ladders: [
+    { metric: "tightness", label: "Funding pressure", value: 90, previous: 90, lines: [{ kind: "callChange", value: 70 }] },
+    { metric: "riskAppetite", label: "Risk appetite", value: 44, previous: 55, lines: [{ kind: "callChange", value: 50 }] },
+  ],
+  flipProximity: [
+    {
+      axis: "tightness",
+      sentence: "Less than one quarter-point Fed cut turns conditions Stormy.",
+      instrument: "That is the 1-month Treasury bill rate falling 0.21 percentage points.",
+      scale: "The 1-month rate moved that far in about 1 month in 10 since 2012.",
+    },
+  ],
+  guardrail: "Funding pressure is above 76. Funding pressure is 90 now.",
+  leadResume: "Funding pressure falls below 66 and risk appetite is above 54",
+  leadHeld: true,
+  reversalTrigger: "Funding pressure falls 20 pts from 90 to 70 or below, or risk appetite rises 6 pts from 44 to clear 50.",
+  callChangeLines: changeLines,
+  regime: "SCARCITY",
+  conditionsTrail: { points: [{ tightness: 63, riskAppetite: 56, label: "Aug 31, 2026", month: "2026-08" }], caption: "Trail: month-ends, Aug 2026.", caveat: null },
+  feelsLike: { regime: "SCARCITY", tightness: 90, riskAppetite: 33 },
+};
+const section = () => renderToStaticMarkup(<WhatWouldChangeSection {...sectionProps} />);
+
+const nearLine = { today: 6, points: 10, near: { changed: 45, total: 183 }, far: { changed: 20, total: 257 }, since: 1990 };
+const map = (chart: { reading?: RuleChartReadingKey; area?: DecisionArea; query?: Record<string, string>; rates?: null } = {}) =>
   renderToStaticMarkup(
-    <WhatWouldChangeSection
-      ladders={[
-        { metric: "tightness", label: "Funding pressure", value: 90, previous: 90, lines: [{ kind: "callChange", value: 70 }] },
-        { metric: "riskAppetite", label: "Risk appetite", value: 44, previous: 55, lines: [{ kind: "callChange", value: 50 }] },
-      ]}
-      flipProximity={[
-        {
-          axis: "tightness",
-          sentence: "Less than one quarter-point Fed cut turns conditions Stormy.",
-          instrument: "That is the 1-month Treasury bill rate falling 0.21 percentage points.",
-          scale: "The 1-month rate moved that far in about 1 month in 10 since 2012.",
-        },
-      ]}
-      guardrail="Funding pressure is above 76. Funding pressure is 90 now."
-      leadResume="Funding pressure falls below 66 and risk appetite is above 54"
-      leadHeld
-      reversalTrigger="Funding pressure falls 20 pts from 90 to 70 or below, or risk appetite rises 6 pts from 44 to clear 50."
-      callChangeLines={changeLines}
-      regime="SCARCITY"
-      ruleChart={ruleChart}
-      conditionsTrail={{ points: [{ tightness: 63, riskAppetite: 56, label: "Aug 31, 2026", month: "2026-08" }], caption: "Trail: month-ends, Aug 2026.", caveat: null }}
-      feelsLike={{ regime: "SCARCITY", tightness: 90, riskAppetite: 33 }}
-    />,
+    <RuleChartProvider defaultArea="hiring" initialArea={chart.area} initialReading={chart.reading ?? null} areas={model.areas.map((entry) => entry.area)} query={chart.query}>
+      <WeatherMapSection
+        scores={week}
+        regime="SCARCITY"
+        lines={changeLines}
+        areas={model.areas}
+        readings={model.readings}
+        trail={[{ tightness: 63, riskAppetite: 56, label: "Aug 31, 2026", month: "2026-08" }]}
+        rates={chart.rates === null ? null : model.fundingPressureRates}
+        nearLine={nearLine}
+        readingName="This week"
+      />
+    </RuleChartProvider>,
   );
+/* What each area says beside its name: "Hiring On hold". */
+const areasOf = (html: string) =>
+  [...(/<ul class="weather-map-areas"[^>]*>([\s\S]*?)<\/ul>/.exec(html)?.[1] ?? "").matchAll(/<li[^>]*>([\s\S]*?)<\/li>/g)].map((match) => text(match[1] ?? "").trim());
 
-describe("the conditions chart's rule layer on the brief", () => {
-  it("opens on the lead rule: its regions shaded, its key, and the sentence beside it unchanged", () => {
-    const html = section({ ...model, initialReading: null, query: { cadence: "weekly" } });
-    assert.match(html, /data-rule-chooser/);
-    assert.match(text(html), /Which area\?/);
-    /* Links to each state, keeping the page's query: no form field on a page whose budget counts them. */
-    assert.equal(html.match(/data-rule-area=/g)?.length, 5, "the five areas");
-    assert.doesNotMatch(html, /<input/);
-    /* No decision chosen: the lead area is current and the other areas' links choose theirs. */
-    assert.match(html, /<a href="\/\?cadence=weekly&amp;decision=hiring#what-would-change"[^>]*aria-current="page"[^>]*data-rule-area="hiring"/);
-    assert.match(html, /<a href="\/\?cadence=weekly&amp;decision=capital-raising#what-would-change"[^>]*data-rule-area="capital-raising"/);
-    assert.match(html, /data-rule-region="pause"/);
-    assert.match(html, /data-rule-region="resume"/);
-    assert.match(text(html), /Hiring pauses restarts between them, nothing changes/);
-    assert.match(html, />Restart when</, "the guidance's own label, as before");
-    assert.match(text(html), /Restart when Funding pressure falls below 66 and risk appetite is above 54/);
-    assert.match(html, /This week&#x27;s reading is where Hiring pauses\./, "the claim is in the figure's text alternative");
-    assert.doesNotMatch(html, /region\b(?!=)/, "no drawing's name in the text a reader meets");
+describe("the weather map on the brief", () => {
+  it("opens on the page with this week's point, its condition and what each area is doing", () => {
+    const html = map({ query: { cadence: "weekly" } });
+    assert.match(html, /<section id="weather-map"/);
+    assert.doesNotMatch(html, /<details/, "nothing of it is folded");
+    assert.match(text(html), /This week Freezing/);
+    assert.deepEqual(areasOf(html), ["Hiring On hold", "Roadmap Close to pausing", "Fundraising On hold", "Spending On hold", "New bets On hold"]);
+    assert.match(html, /<p[^>]*data-reading-answer="true" aria-live="polite"><\/p>/, "nothing is answered before something is asked");
+    /* An area's name draws its lines, and is a link that keeps the page's query. */
+    assert.match(html, /<a href="\/\?cadence=weekly&amp;decision=hiring#weather-map"[^>]*data-rule-area="hiring"[^>]*aria-current="true"/);
+    assert.match(html, /<a href="\/\?cadence=weekly&amp;decision=capital-raising#weather-map"[^>]*data-rule-area="capital-raising"/);
   });
 
-  it("offers each reading as a link, this week's current, with the answer line empty until one is chosen", () => {
-    const html = section({ ...model, initialReading: null, query: { cadence: "weekly" } });
-    assert.match(text(html), /Which reading\? This week&#x27;s Startup-market inputs counted After one Fed cut After two/);
-    assert.match(html, /<a href="\/\?cadence=weekly#what-would-change"[^>]*aria-current="page"[^>]*data-reading="this-week"/);
-    assert.match(html, /<a href="\/\?cadence=weekly&amp;reading=counted#what-would-change"[^>]*>Startup-market inputs counted</);
-    assert.match(html, /<a href="\/\?cadence=weekly&amp;reading=cut-2#what-would-change"[^>]*aria-label="After two quarter-point Fed cuts"[^>]*>After two</);
-    assert.match(html, /data-reading-answer="" aria-live="polite"><\/p>/, "its line is empty until a reading is chosen");
-    /* The counted reading is a choice here, so the chart does not draw it a second time as a glyph. */
-    assert.doesNotMatch(html, /data-feels-like-point|Where it feels like/);
-    /* One button, copying the link to this picture. */
-    assert.match(html, /<button[^>]*aria-label="Copy link to this chart"[^>]*>Copy link<\/button>/);
+  it("gives each score a slider of its own, so the point needs no pointer", () => {
+    const sliders = [...map().matchAll(/<input[^>]*type="range"[^>]*>/g)].map((match) => match[0]);
+    assert.equal(sliders.length, 2);
+    assert.match(sliders[0] ?? "", /value="90"/);
+    assert.match(sliders[0] ?? "", /aria-valuetext="90, as published"/);
+    assert.match(sliders[1] ?? "", /value="44"/);
+    assert.match(map(), /<div aria-hidden="true" class="weather-map-plane"/, "the picture is the sliders' own numbers drawn");
   });
 
-  it("labels the shown area's funding-pressure lines and the change line with the 1-month rate, and drops the bill's line from the fold", () => {
-    const html = section({ ...model, initialReading: null });
-    assert.match(text(html), /66 3\.87% 70 3\.89% 76 3\.92% ← 1-month rate/);
-    assert.doesNotMatch(html, /data-change-line="tightness"/, "the 70 is the column's row");
-    assert.match(html, /1-month rate: funding pressure 70 at 3\.89%, funding pressure 76 at 3\.92%, funding pressure 66 at 3\.87%\./);
-    assert.match(text(html), /Less than one quarter-point Fed cut turns conditions Stormy\. The 1-month rate moved that far/);
-    assert.doesNotMatch(html, /Treasury bill/);
-    /* Without the rates, nothing is labelled and the fold keeps its line. */
-    const plain = section({ ...model, fundingPressureRates: null, initialReading: null });
-    assert.doesNotMatch(plain, /data-rate-ticks/);
-    assert.match(plain, /data-change-line="tightness"/);
-    assert.match(plain, /That is the 1-month Treasury bill rate falling 0\.21 percentage points\./);
+  it("offers each reading as a link, this week's current", () => {
+    const html = map({ query: { cadence: "weekly" } });
+    assert.match(text(html), /Or start from This week Startup-market inputs counted After one Fed cut After two/);
+    assert.match(html, /<a href="\/\?cadence=weekly#weather-map"[^>]*aria-current="page"[^>]*data-reading="this-week"/);
+    assert.match(html, /<a href="\/\?cadence=weekly&amp;reading=counted#weather-map"[^>]*>Startup-market inputs counted</);
+    assert.match(html, /<a href="\/\?cadence=weekly&amp;reading=cut-2#weather-map"[^>]*aria-label="After two quarter-point Fed cuts"[^>]*>After two</);
+    assert.match(html, /<button[^>]*aria-label="Copy link to this map"[^>]*>Copy link<\/button>/);
   });
 
-  it("marks each trail dot with its month, for the page's month cursor", () => {
-    const html = section({ ...model, initialReading: null });
-    assert.match(html, /<g data-month="2026-08"/);
-    assert.match(html, /class="hidden in-data-\[month-active\]:inline"/);
+  it("names each line where it sits, with the 1-month rate it comes at", () => {
+    const names = [...map().matchAll(/class="weather-map-line-name"[^>]*>([^<]*)</g)].map((match) => match[1] ?? "").sort((a, b) => a.localeCompare(b));
+    assert.deepEqual(names, ["pauses at 44", "pauses at 76 (3.92%)", "restarts at 54", "restarts at 66 (3.87%)"]);
+    assert.match(text(map()), /In brackets, the 1-month rate/);
+    assert.doesNotMatch(map({ rates: null }), /\(3\.\d+%\)|In brackets/);
   });
 
-  it("shades a chosen area, prints its own side under its name, and its undrawn condition", () => {
-    const html = section({ ...model, initialArea: "product-tempo", initialReading: null });
-    assert.match(html, /aria-current="page"[^>]*data-rule-area="product-tempo"/);
-    /* Roadmap is not paused at risk appetite 44 (not below 44), so its pause side is the one that can change it. */
-    assert.match(text(html), /Roadmap pauses if Risk appetite falls below 44 or two weekly readings in a row come in weaker/);
-    assert.doesNotMatch(html, />Restart when</);
-    assert.match(html, /data-rule-note/);
+  it("marks each month of the path, for the page's month cursor", () => {
+    assert.match(map(), /class="weather-map-month" data-month="2026-08"/);
+  });
+
+  it("draws a chosen area's lines, and says the condition no line can draw", () => {
+    const html = map({ area: "product-tempo" });
+    assert.match(html, /data-rule-area="product-tempo"[^>]*aria-current="true"/);
     assert.match(text(html), /Not drawn: Roadmap also pauses if two weekly readings in a row come in weaker/);
-    /* Roadmap is not on hold, so there is no restart to email about. */
-    assert.doesNotMatch(html, /data-restart-email/);
   });
 
   it("points an area on hold to the page's one email, which says when it restarts", () => {
-    const html = section({ ...model, initialArea: "capital-raising", initialReading: null });
-    assert.match(html, /<a[^>]*href="#email-monday"[^>]*>Monday’s call emails you when Fundraising restarts<\/a>/);
+    assert.match(map({ area: "capital-raising" }), /<a[^>]*href="#email-monday"[^>]*>Monday’s call emails you when Fundraising restarts<\/a>/);
+    assert.doesNotMatch(map({ area: "product-tempo" }), /data-restart-email/, "Roadmap is not on hold, so there is no restart to email about");
   });
 
-  it("plots a chosen reading as the dot, this week's hollow, and answers first under the chart", () => {
-    const counted = section({ ...model, initialReading: "counted" });
+  it("answers a chosen reading: the condition it lands in, what each area would do, and this week still drawn", () => {
+    const counted = map({ reading: "counted" });
     assert.match(counted, /aria-current="page"[^>]*data-reading="counted"/);
-    assert.match(counted, /<a href="\/#what-would-change"[^>]*data-reading="this-week"/, "and this week's is a link back");
-    assert.match(text(counted), /Startup-market inputs counted: Funding pressure 90 · Risk appetite 33/);
+    assert.match(text(counted), /If the scores were here Freezing/);
     assert.match(text(counted), /Roadmap would pause\. With startup-market inputs counted, risk appetite would be 33\./);
-    /* This week's reading stays on the chart, hollow and named. */
-    assert.match(text(counted), /This week&#x27;s reading 90 44/);
-    /* The published guidance does not change. */
-    assert.match(text(counted), /Restart when Funding pressure falls below 66 and risk appetite is above 54/);
+    assert.ok(areasOf(counted).includes("Roadmap Would pause"));
+    assert.match(counted, /class="weather-map-today"/, "this week's place stays on the map");
+    assert.match(counted, /aria-valuetext="33, published at 44"/);
 
-    const cut = section({ ...model, initialReading: "cut-1" });
-    assert.match(text(cut), /After one Fed cut: Funding pressure 63 · Risk appetite 44/);
-    assert.match(text(cut), /Spending would restart\. Conditions would turn Stormy\. One quarter-point Fed cut would take the 1-month rate to 3\.85% and funding pressure to 63, with everything else as this week\./);
-    assert.match(cut, /After one quarter-point Fed cut is between the two, where nothing changes\./);
-    assert.match(text(cut), /Restart when Funding pressure falls below 66 and risk appetite is above 54/);
+    const cut = map({ reading: "cut-1" });
+    assert.match(text(cut), /If the scores were here Stormy/);
+    assert.deepEqual(areasOf(cut), ["Hiring Still on hold", "Roadmap Close to pausing", "Fundraising Still on hold", "Spending Would restart", "New bets Still on hold"]);
+    assert.match(text(cut), /Spending would restart\. Conditions would turn Stormy\. One quarter-point Fed cut would take the 1-month rate to 3\.85%/);
   });
 
-  it("leaves the chart as it was for a caller without the layer", () => {
+  it("counts past months this close to a line beside the rest, and says it is a count", () => {
+    const html = text(map());
+    assert.match(html, /Within 10 points of a line 45 of 183 months Farther away 20 of 257 months/);
+    assert.match(html, /Month-ends since 1990, scored with today’s formula\. This week is 6 points from a line\. The count is of past months and predicts nothing about this one\./);
+  });
+});
+
+describe("the lines in 'What would change our mind?'", () => {
+  const withArea = (area?: DecisionArea) =>
+    renderToStaticMarkup(
+      <RuleChartProvider defaultArea="hiring" initialArea={area} initialReading={null} areas={model.areas.map((entry) => entry.area)}>
+        <WhatWouldChangeSection {...sectionProps} ruleChart={model} />
+      </RuleChartProvider>,
+    );
+
+  it("prints the guidance's own line, and an area's own side under its name once one is chosen on the map", () => {
+    assert.match(text(withArea()), /Restart when Funding pressure falls below 66 and risk appetite is above 54/);
+    const roadmap = withArea("product-tempo");
+    /* Roadmap is not paused at risk appetite 44 (not below 44), so its pause side is the one that can change it. */
+    assert.match(text(roadmap), /Roadmap pauses if Risk appetite falls below 44 or two weekly readings in a row come in weaker/);
+    assert.doesNotMatch(roadmap, />Restart when</);
+  });
+
+  it("draws no second map, and leaves the bill's rate to the map's lines", () => {
+    const html = withArea();
+    assert.doesNotMatch(html, /Conditions map:|Explore the chart/);
+    assert.doesNotMatch(html, /Treasury bill/);
+    assert.match(text(html), /Less than one quarter-point Fed cut turns conditions Stormy\. The 1-month rate moved that far/);
+  });
+
+  it("keeps its small chart for a read with no rules to draw", () => {
     const html = section();
-    assert.doesNotMatch(html, /data-rule-chooser|data-rule-region|data-reading-choices|Copy link/);
+    assert.match(html, /Conditions map:/);
     assert.match(html, />Restart when</);
   });
 
-  it("links the boxed note in 'Why conditions are' to the chart, counted", () => {
+  it("links the boxed note in 'Why conditions are' to the map, counted", () => {
     const html = renderToStaticMarkup(
       <WhyConditionsSection
         regime="SCARCITY"
@@ -194,10 +225,10 @@ describe("the conditions chart's rule layer on the brief", () => {
         changeLines={changeLines}
         notCounted={[{ metric: "riskAppetite", label: "startup-market inputs", score: 33, published: 44, line: "44" }]}
         warning={null}
-        chartHref="/?reading=counted#what-would-change"
+        chartHref="/?reading=counted#weather-map"
       />,
     );
-    assert.match(html, /<a href="\/\?reading=counted#what-would-change"[^>]*data-counted-chart-link/);
+    assert.match(html, /<a href="\/\?reading=counted#weather-map"[^>]*data-counted-chart-link/);
     assert.match(text(html), /See it charted/);
   });
 });
