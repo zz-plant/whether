@@ -5458,6 +5458,9 @@ profile is never sent. The behavior now matches the promise.
   (`#plan&cash=…`), which browsers do not send. An edit to an opened link rewrites its fragment in place.
 - **Older links still open.** Their query is moved behind the `#` on arrival, and the tabs are built without
   it. Opening one still sends its figures once: the address was written before this change.
+- **An opened plan is held by the planner, not re-read from the address** (`followOpenedPlan`). A section link
+  uses the same `#`, and dropped the sender's plan for the reader's own figures; Clear left an older link's
+  figures on screen. Both were found on the live page after the change and fixed the same day.
 - **`/privacy` says what is sent.** The band a typed runway falls in goes in the runway cookie. 2.4 had named
   only a picked band.
 - **The past-conditions chart runs out when the runway does.** Typed months were turned into cash at total
