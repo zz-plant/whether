@@ -25,8 +25,8 @@ const NOMINAL_GAP = 19;
 const MIN_WIDTH = 736;
 
 /**
- * History's plate (docs/design/rebuild-covenant.md): the record band, opened to the
- * page's main figure, with its engraving redrawn at nearly three times the line count
+ * History's plate (docs/design/rebuild-covenant.md): the record band, with its
+ * engraving redrawn at nearly three times the line count
  * and opening like a lens under the pointer, so a month's two readings part from their
  * neighbours where the reader looks.
  *
@@ -37,7 +37,8 @@ const MIN_WIDTH = 736;
  * the band or the lens is closing.
  *
  * The element it renders is the marker record-band.css keys on (`data-record-plate`)
- * to give the band its height on this route, so the height is in the first paint.
+ * to name each stretch in its field on this route. The band keeps the frame's height
+ * (2026-12-22): at 300px it held the first screen, and the page's answer sat under it.
  *
  * A month read elsewhere on the page (the year grid, the room-to-move chart, `[` and
  * `]`) opens the plate at that month, as the pointer would, and lets it close when the
@@ -51,7 +52,7 @@ export function RecordPlateCanvas() {
     const overlay = band?.querySelector<HTMLElement>("[data-record-band-overlay]");
     if (!band || !plate || !overlay) return;
 
-    /* The band arrives open: it is drawn on History only, as the page's lead figure
+    /* The band arrives open: it is drawn on History only, above the page's answer
        (recordBand.tsx). It was opened here, after hydration, until 2026-11-26, which
        pushed the page down 356px a moment after it painted (a layout shift of 0.22). */
 

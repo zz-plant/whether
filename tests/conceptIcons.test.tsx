@@ -308,7 +308,7 @@ describe("a glyph sits beside its words and is hidden from assistive tech", () =
     assert.doesNotMatch(pages["/resources"], /Governance Pillars|viewBox="0 0 48 48"/, "the Guides emblem is gone");
     /* The band is the frame's since 2026-11-10 (app/components/recordBand.tsx), where each
        stretch is told by its line pattern; /history marks itself so the band opens there. */
-    assert.match(pages["/history"], /data-record-plate/, "/history opens the record band into its main figure");
+    assert.match(pages["/history"], /data-record-plate/, "/history names each stretch in the record band");
   });
 });
 

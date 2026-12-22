@@ -245,6 +245,8 @@ export type ChangeAlignment = {
   panels: ChangeAlignmentPanel[];
   /** What the drawing bears out, as the sentences beside it: which score crossed and how often with warning, then where it stood at the end. */
   sentences: string[];
+  /** The counts in the second sentence: changes with every month after them on record, and how many still had the score past its line at the end. */
+  settled: { followed: number; past: number };
   /** "Jan 2012 – Oct 2026". */
   rangeLabel: string;
 };
@@ -369,6 +371,7 @@ export const buildChangeAlignment = (
     total: traces.length,
     panels,
     sentences: [crossed.join(" "), ...(after ? [after] : [])],
+    settled: { followed: settled.length, past: settled.length - back.length },
     rangeLabel: `${formatMonthYearShortFromValue(firstMonth.recordDate)} – ${formatMonthYearShortFromValue(lastMonth.recordDate)}`,
   };
 };

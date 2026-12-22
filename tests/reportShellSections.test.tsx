@@ -233,14 +233,10 @@ describe("report route page summaries", () => {
     assert.doesNotMatch(signals, /pageSummary: "What moved/);
 
     const history = await readFile("app/history/page.tsx", "utf8");
-    // The summary states the record's claim (what would have changed each call,
-    // and that none was edited), not the outline of sections beneath it. The question
-    // it opened on is the Track record section's heading now, asked once (2026-11-25).
-    assert.match(
-      history,
-      /pageSummary:\s*"Every brief records what would have changed the guidance, and none has been edited since\."/,
-    );
-    assert.doesNotMatch(history, /pageSummary:\s*"Has it been right\?/);
+    // No summary (2026-12-22): the page's first section is its answer, and a sentence in the
+    // intro pushed it down the first screen. What the summary claimed heads the briefs.
+    assert.doesNotMatch(history, /pageSummary:/);
+    assert.match(history, /Every brief records what would have changed the guidance\. We never edit one after it&rsquo;s published\./);
     assert.doesNotMatch(history, /Look up the guidance for any past month/);
     assert.doesNotMatch(history, /Historical conditions and the weekly briefs/);
 

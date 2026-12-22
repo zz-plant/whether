@@ -24,6 +24,9 @@ import {
 import { ChangeApproachDrawing } from "./changeApproach";
 import type { HistoryQuestion } from "./historyQuestions";
 
+/** The section's address, for the page index. */
+export const RECENT_RECORD_ANCHOR = "recent-record";
+
 /**
  * The page above this calls itself the permanent record cited in board
  * documents. This section is the part that grades that record: every regime
@@ -79,6 +82,7 @@ export function TrackRecordSection({
 
   return (
     <section
+      id={RECENT_RECORD_ANCHOR}
       data-page-section="track-record-grading"
       tabIndex={-1}
       className="weather-panel space-y-4 px-5 max-sm:px-0 py-5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sky-400"
@@ -174,13 +178,8 @@ export function TrackRecordSection({
         </p>
       ) : null}
 
-      {/* Defines the column's own words (2026-11-10). It glossed "Signaled", which
-          nothing on the page printed, under a column headed "Advance signal". */}
-      <p className="max-w-prose text-fluid-nano leading-relaxed text-slate-400">
-        &ldquo;Advance warning&rdquo; means the score that crossed was within {record.nearBandPts} pts of its line, on
-        either side, for at least a month first. Changes with no warning are listed too.
-      </p>
-      {/* The drawings' domain, stated once for all of them (§XV). */}
+      {/* The drawings' domain, stated once for all of them (§XV). The column's own words are
+          defined where the page first uses them, beside the marks in `RecordAnswer`. */}
       <p className="max-w-prose text-fluid-nano leading-relaxed text-slate-400" data-change-approach-key>
         Each drawing is that score over the {CHANGE_APPROACH_MONTHS_BEFORE} month-ends before the change and the change
         month, at the right: its distance from its line (dashed), with the side it left up. The shaded band is within{" "}

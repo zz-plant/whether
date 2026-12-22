@@ -29,3 +29,23 @@ export const describePremiseAnswer = (
       : "That gap did not pass the test registered in advance.";
   return { question: PREMISE_QUESTION, answer: `${sentence} ${test}` };
 };
+
+/** What the registered test counts as a tight quarter (docs/research/premise-test-preregistration.md, section 3). */
+const TIGHT_QUARTERS = "tight quarters (Stormy, Freezing, or funding pressure above 70)";
+
+/**
+ * The same finding in one line, for the page's first section (2026-12-22): what happened, and
+ * whether it passed the test. The medians stay with the chart that draws them
+ * (`describePremiseAnswer`). It names the tight quarters as the registration defines them: 11 of
+ * the 20 are Stormy quarters with funding pressure at or under 70.
+ */
+export const describePremiseVerdict = (
+  model: Pick<PremiseTestBacktestModel, "tightDistribution" | "calmDistribution" | "verdict">,
+): string => {
+  const tight = model.tightDistribution.medianForwardValue;
+  if (tight >= model.calmDistribution.medianForwardValue) return `No. Venture deal value grew at least as fast after ${TIGHT_QUARTERS} as after the rest.`;
+  const finding = `Venture deal value ${tight < 0 ? "shrank" : "grew more slowly"} after ${TIGHT_QUARTERS}`;
+  return model.verdict === "supported"
+    ? `Yes. ${finding}, and the gap passed the test registered in advance.`
+    : `Not proven. ${finding}, but the gap did not pass the test registered in advance.`;
+};

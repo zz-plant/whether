@@ -5510,3 +5510,32 @@ The shared control's "odd last option spans the row" on a phone counted the grou
 four or six and left a hole beside the one before; it now counts the options.
 
 Guarded by `tests/sharePageCurrentBrief.test.tsx` and `tests/briefImageVariants.test.tsx`.
+
+### 1.1.120 `/history` opens with "Has it been right?" (2026-12-22)
+
+The question a skeptical reader brings sat third, under a grid of every month and the list of published briefs: about
+three screens down on a laptop and four on a phone. Under it, the first figures were the record's size.
+
+- **The answer first.** "Half the time. Conditions have changed 24 times since Jan 1990: 12 with advance warning and 12
+  without." The lead is true at every count (`shareLead`), and the misses are in the same sentence as the hits.
+- **What it is about, straight after it.** Past months scored with today's formula, not calls made at the time, and
+  when the first brief was published. A rescored month must not read as a prediction.
+- **Three other meanings of "right"**, each with its own answer and a link to what it rests on: did the changes last
+  (the score still past its line six months on), was money harder to raise (the registered premise test, not passed),
+  and what was said at the time (the briefs, and how many named other conditions than today's formula gives).
+- **"Conditions were the same a month later" stays in the study.** It is true of nearly every month because conditions
+  rarely change, so at the top it would read as accuracy.
+- **No cause given for the misses.** The answer said they "came from a single month's move". Most did. In Mar 2022 risk
+  appetite had crossed its line the month before.
+- **Then what a reader checks it against:** the last five years change by change, the briefs, every month, the study,
+  the map, the table. Every old anchor and query key holds. "Every change, 6 months either side" is a fold
+  (`?changes=1`), and a map-window link now keeps the other open folds.
+- **The record's size, its rule and "Copy the record summary"** sit with the month grid they count.
+- **The band keeps its 150px** (68px on a phone) and the intro drops its summary, so the answer is on the first screen
+  at 1440 by 900 and 390 by 844.
+
+No figure, definition or score changed. Known and left: "What happened to venture fundraising when funding pressure was
+above 70?" describes its 20 quarters as "above 70", and 11 of them are Stormy quarters at or under 70, which the
+registered test counts as tight. The first section names them as the registration does.
+
+Guarded by `tests/historyRecordAnswer.test.tsx` and `tests/recordRoutesReadingOrder.test.tsx`.

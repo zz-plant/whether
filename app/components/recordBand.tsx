@@ -205,7 +205,12 @@ export function RecordBand() {
             <span
               key={run.start}
               aria-hidden="true"
-              className={`record-band-field-label ${isLightField(run.regime) ? "is-light" : "is-dense"}`}
+              className={[
+                "record-band-field-label",
+                isLightField(run.regime) ? "is-light" : "is-dense",
+                /* Above the funding-pressure lines where they run along the foot of the field. */
+                run.regime === "SCARCITY" || run.regime === "DEFENSIVE" ? "is-raised" : "",
+              ].filter(Boolean).join(" ")}
               style={{ left: `${(run.start / model.months) * 100}%` }}
             >
               {REGIME_LABELS[run.regime]}

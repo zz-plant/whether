@@ -194,19 +194,23 @@ describe("/history prints each record fact once", () => {
     assert.ok(!visible.includes(`${readings} month-end readings`), "the reading count is its tile's");
     assert.doesNotMatch(visible, /Record starts|Fixed historical snapshot/);
 
-    /* The count answers the section's question, once, under it; the marks beside the
-       tiles no longer print it again (2026-11-25). */
+    /* The count answers the page's question, once, under it, with the misses in the same
+       sentence; the marks beside it do not print it again (2026-12-22). */
     const printed = text(html.replace(/<script\b[\s\S]*?<\/script>/g, " "));
-    assert.match(printed, /Has it been right\? (Copy the record summary )?\d+ of \d+ changes since [A-Z][a-z]{2} \d{4} had advance warning\./);
-    /* The whole record's count, once; the five-year section answers with its own window's count. */
-    const [, warned, total] = /(\d+) of (\d+) changes since [A-Z][a-z]{2} \d{4} had advance warning/.exec(printed) ?? [];
+    const answer = /Has it been right\? [^.]+\. Conditions have changed (\d+) times since [A-Z][a-z]{2} \d{4}: (\d+) with advance warning and (\d+) without\./;
+    const [sentence, total, warned, missed] = answer.exec(printed) ?? [];
+    assert.ok(sentence, "the question, then its answer");
+    assert.equal(Number(warned) + Number(missed), Number(total), "every change is counted as one or the other");
     assert.ok(!visible.includes(`${total} changes in conditions`), "the change count is its tile's");
-    assert.equal((printed.match(new RegExp(`\\b${warned} of ${total} changes`, "g")) ?? []).length, 1, "the count prints once");
+    assert.equal(printed.split(`Conditions have changed ${total} times`).length - 1, 1, "the count prints once");
     assert.ok(printed.indexOf("Has it been right?") < printed.indexOf("Advance warning"), "the answer leads, the marks follow");
+    /* What the answer is about, before any other count: a rescored month is not a call. */
+    const basis = printed.indexOf("These are past months scored with today’s formula, not calls we made at the time.");
+    assert.ok(basis > printed.indexOf(sentence) && basis < printed.indexOf("Advance warning"), "the basis follows the answer");
     /* The calibration study is a section of /history since 2026-11-25: its band table
-       prints once, after the tiles that link to it. */
+       prints once, after the section that links to it. */
     assert.equal((html.match(/Points from the line/g) ?? []).length, 1, "the band table prints once");
-    assert.ok(printed.indexOf("Advance warning") < printed.indexOf("Points from the line"), "the tiles lead, the study follows");
+    assert.ok(printed.indexOf("Advance warning") < printed.indexOf("Points from the line"), "the answer leads, the study follows");
     assert.match(html, /href="#confidence-record"/);
   });
 });

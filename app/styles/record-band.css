@@ -96,11 +96,6 @@
   .record-band-plate { height: 9.375rem; }
 }
 
-/* History opens the band into the page's main figure (app/history/page.tsx marks itself). */
-body:has([data-record-plate]) .record-band-plate {
-  height: clamp(9rem, 21vw, 18.75rem);
-}
-
 .record-band-art {
   position: absolute;
   inset: 0;
@@ -186,7 +181,7 @@ body:has([data-record-plate]) .record-band-plate {
   .record-band-label { display: block; }
 }
 
-/* A field's own name, on History only, where the band is tall enough to carry it. */
+/* A field's own name, on History only. */
 .record-band-field-label {
   position: absolute;
   bottom: 0.625rem;
@@ -198,9 +193,12 @@ body:has([data-record-plate]) .record-band-plate {
   pointer-events: none;
   display: none;
 }
+/* High funding pressure draws its lines along the foot of the field, where the name would sit. */
+.record-band-field-label.is-raised { bottom: 2.75rem; }
 .record-band-field-label.is-light { color: var(--band-line-on-light); }
 .record-band-field-label.is-dense { color: var(--band-line-on-dense); }
-@container (min-width: 46rem) {
+/* From 64rem: narrower, a four-year stretch is shorter than its own name. */
+@container (min-width: 64rem) {
   body:has([data-record-plate]) .record-band-field-label { display: block; }
 }
 
