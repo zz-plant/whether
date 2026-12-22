@@ -18,14 +18,12 @@ import type { RegimeKey } from "../types";
 export const OG_BG = "#10141c";
 export const OG_PANEL = "#161b26";
 export const OG_BORDER = "rgba(232, 236, 244, 0.13)";
-export const OG_BORDER_STRONG = "rgba(232, 236, 244, 0.20)";
+const OG_BORDER_STRONG = "rgba(232, 236, 244, 0.20)";
 /** OG_BORDER_STRONG as a solid colour on the panel, for formats that take no alpha (the slide, the deck). */
 export const OG_RULE = "#40454f";
 export const OG_TEXT = "#e8ecf4";
 export const OG_TEXT_SECONDARY = "#b8c2d4";
 export const OG_TEXT_MUTED = "#9aa8c0";
-/** The action colour, which is the ink: a card's motif and eyebrow when it names no condition. */
-export const OG_ACCENT = OG_TEXT;
 /** A pause line crossed or close: the front red as text, as a mark, and as a box's fill. */
 export const OG_LINE_CROSSED = "#f0666a";
 export const OG_LINE_CROSSED_MARK = "#e5484d";
