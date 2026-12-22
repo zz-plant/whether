@@ -13,6 +13,8 @@ import type { LineStateBandModel } from "../../lib/report/home/homeSectionModel"
 import type { WeekMove } from "../../lib/report/home/weekMove";
 import type { HeroConfidence } from "../../lib/report/home/heroConfidence";
 import { DatedText, type KnownDate } from "./ui/datedText";
+import { LivingSky } from "./home/livingSky";
+import { SKY_KEY, type SkyWeather } from "../../lib/report/home/skyWeather";
 
 type Props = {
   /**
@@ -146,13 +148,6 @@ type Props = {
   /** The lines this answer is bounded by, under the call: pause, resume, where the call changes. */
   lines?: ReadonlyArray<{ label: string; value: string }>;
   /**
-   * The two scores as compact figures, on a phone only, under the areas (2026-11-10):
-   * the number and where it stands against its pause line. From `md` the margin
-   * draws both on their ruled lines (`aside`). It was the nearer score's ladder
-   * alone (2026-10-27), so the score holding four areas could be the one left out.
-   */
-  phoneFigure?: ReactNode;
-  /**
    * The week's move, on a week the conditions changed or an area changed standing
    * (`buildWeekMove`): the card replays it once on arrival, and the stamp line carries
    * the control that plays it again. The stamp turns here; the map, the ladder and the
@@ -169,6 +164,17 @@ type Props = {
    * Plan on every screen. Hidden in print; the shared image is drawn server-side.
    */
   nextStep?: ReactNode;
+  /**
+   * What the sky draws this week (`buildSkyWeather`): the sun at risk appetite, the contour
+   * lines at funding pressure. Without it the sky is the stylesheet's gradient and motif.
+   */
+  weather?: SkyWeather;
+  /** The two scores as the sky's own figures, at its foot (`SkyScores`). */
+  skyScores?: ReactNode;
+  /** Where the page goes next, at the foot of the sky: how many areas are on hold, and the way to them. */
+  skyNext?: { label: string; href: string };
+  /** Caveats about which reading this is (an archived month, late data, no network), over the call they qualify. */
+  notices?: ReactNode;
 };
 
 /**
@@ -232,11 +238,14 @@ export function DecisionHero({
   areaStrip,
   feelsLike,
   reading,
-  phoneFigure,
   move,
   notice,
   dates,
   nextStep,
+  weather,
+  skyScores,
+  skyNext,
+  notices,
 }: Props) {
   const regimeDisplay = getRegimePublicLabel(regime);
   const regimeKey = isRegimeKey(regime) ? regime : undefined;
@@ -293,6 +302,46 @@ export function DecisionHero({
     />
   ) : null;
 
+  /* A full sky with the scores at its foot: the homepage's (2026-12-22). */
+  const fullSky = Boolean(aside);
+
+  /* Since when, which way, and what these conditions were. On the full sky only a change of
+     conditions is said beside the word (the week's news); the rest is the first note under it. */
+  const deltaLine = (
+    <>
+        {since || direction || earlier ? (
+          <span data-hero-delta className="text-fluid-sm font-semibold leading-snug text-[var(--app-text)]">
+            {since && !earlier ? (
+              <span data-conditions-since>
+                <DatedText text={since} dates={dates} />
+                {direction ? " · " : null}
+              </span>
+            ) : null}
+            {direction}
+            {earlier ? (
+              <span className="font-semibold" style={{ color: "var(--regime-ink)" }} data-earlier-conditions>
+                {/* The separator stays on the line before; a wrapped line must not open with "·". */}
+                {direction ? " · " : null}<span className="whitespace-nowrap"><DatedText text={earlier} dates={dates} /></span>
+              </span>
+            ) : null}
+            {/* In the sentence, not beside it: as a flex item it took a row of its
+                own on a phone, above the call. "Feels like" too (2026-11-10), with a
+                non-breaking space so a wrapped line never opens with the separator.
+                The caveat's diamond is drawn turned, so its corner reaches into the
+                space before it: a plain space left the dot and the diamond touching
+                ("·◇") on the first screen. The padding rides on the separator, so a
+                wrapped line still opens flush. */}
+            {move ? <> <ReplayMoveButton since={move.since} /></> : null}
+            {feelsLike ? <><span className="pe-[0.3em]">{"\u00a0·"}</span> {feelsLikeLink}</> : null}
+          </span>
+        ) : null}
+
+        {feelsLike && !(since || direction || earlier) ? feelsLikeLink : null}
+
+        {move && !(since || direction || earlier) ? <ReplayMoveButton since={move.since} /> : null}
+    </>
+  );
+
   /* The block's parts, laid out two ways below: on the sky with the scores in its margin
      (the homepage), or as one column (the answer pages, which pass no margin). */
   const conditionRow = (
@@ -341,36 +390,7 @@ export function DecisionHero({
         ) : null}
         </span>
 
-        {since || direction || earlier ? (
-          <span data-hero-delta className="text-fluid-sm font-semibold leading-snug text-[var(--app-text)]">
-            {since && !earlier ? (
-              <span data-conditions-since>
-                <DatedText text={since} dates={dates} />
-                {direction ? " · " : null}
-              </span>
-            ) : null}
-            {direction}
-            {earlier ? (
-              <span className="font-semibold" style={{ color: "var(--regime-ink)" }} data-earlier-conditions>
-                {/* The separator stays on the line before; a wrapped line must not open with "·". */}
-                {direction ? " · " : null}<span className="whitespace-nowrap"><DatedText text={earlier} dates={dates} /></span>
-              </span>
-            ) : null}
-            {/* In the sentence, not beside it: as a flex item it took a row of its
-                own on a phone, above the call. "Feels like" too (2026-11-10), with a
-                non-breaking space so a wrapped line never opens with the separator.
-                The caveat's diamond is drawn turned, so its corner reaches into the
-                space before it: a plain space left the dot and the diamond touching
-                ("·◇") on the first screen. The padding rides on the separator, so a
-                wrapped line still opens flush. */}
-            {move ? <> <ReplayMoveButton since={move.since} /></> : null}
-            {feelsLike ? <><span className="pe-[0.3em]">{"\u00a0·"}</span> {feelsLikeLink}</> : null}
-          </span>
-        ) : null}
-
-        {feelsLike && !(since || direction || earlier) ? feelsLikeLink : null}
-
-        {move && !(since || direction || earlier) ? <ReplayMoveButton since={move.since} /> : null}
+        {fullSky ? null : deltaLine}
       </div>
     </>
   );
@@ -429,18 +449,8 @@ export function DecisionHero({
 
   const phoneScoresAndFacts = (
     <>
-      {/* On a phone the two scores follow the guidance as figures, the number and where it
-          stands. On the homepage the margin carries them from `md` up, and the rail's "Why
-          this call" carries the link the facts line used to: printing the numbers under the
-          call as well said one fact twice on the same screen (2026-11-21). */}
-      {phoneFigure ? (
-        <div className={aside ? "weather-hero-sky-panel md:hidden" : "md:hidden"} data-hero-phone-figure>
-          {phoneFigure}
-        </div>
-      ) : null}
-
       {regimeKey && !aside ? (
-        <p className={`max-w-xl text-pretty text-fluid-base leading-snug text-[var(--app-text-secondary)] ${phoneFigure ? "max-md:hidden" : ""}`.trim()} data-regime-meaning>
+        <p className="max-w-xl text-pretty text-fluid-base leading-snug text-[var(--app-text-secondary)]" data-regime-meaning>
           {reading?.facts ? null : REGIME_WEATHER_RATIONALES[regimeKey]}
           {reading ? (
             <>
@@ -505,9 +515,7 @@ export function DecisionHero({
       ) : null}
 
       {detail ? (
-        <div className="max-w-xl border-l-2 border-[color:var(--border-strong)] pl-3 py-0.5">
-          <p className="text-sm leading-relaxed text-[var(--app-text-secondary)]"><DatedText text={detail} dates={dates} /></p>
-        </div>
+        <p className="max-w-xl text-sm leading-relaxed text-[var(--app-text-secondary)]"><DatedText text={detail} dates={dates} /></p>
       ) : null}
 
     </>
@@ -531,49 +539,47 @@ export function DecisionHero({
       <div className="relative z-10 min-w-0 space-y-3">
         {aside ? (
           <>
-            {/* The brief's two columns (2026-11-21, the approved one-page comp): one
-                reading column on the left, one quiet evidence rail on the right. The
-                week's statement sits on its condition in a contained block, not across
-                the page: the sky is the call's ground, and the scores are the rail's,
-                drawn on the page's own paper. The clouds are drawn, never read. */}
-            <div className="md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,21.5rem)] md:items-start md:gap-x-6 lg:gap-x-8">
-              <div className="min-w-0">
-                <div className="weather-hero-sky" data-hero-sky>
-                  <span aria-hidden="true" className="weather-hero-sky-clouds">
-                    <span />
-                    <span />
-                    <span />
-                    <span />
-                  </span>
-                  <div className="@container flex min-w-0 flex-col gap-2 sm:gap-3">
-                    {weekLine}
-                    {conditionRow}
-                    {heading}
-                    {confidenceLine}
-                    {notice ? <LineStateBand model={notice} /> : null}
-                    {/* The one link to the basis, under the call it explains, at every width
-                        (2026-12-08). It was printed twice, in the phone's score panel and in
-                        the rail from `md` up, one copy hidden at each width; once here, the
-                        rail has room for the plan button without the brief growing. */}
-                    {whyLink && !confidenceLine ? <span className="self-start">{whyLink}</span> : null}
-                  </div>
+            {/* The first screen is the sky, edge to edge and the height of the window
+                (2026-12-22): the week, its condition, the call and the two scores, and nothing
+                else. What qualifies them starts on the paper under it. The drawing is behind
+                the words and never read. */}
+            <div className="weather-hero-sky" data-hero-sky data-call-length={call.length > 88 ? "long" : undefined}>
+              {weather ? <LivingSky weather={weather} /> : null}
+              <div className="weather-sky-frame @container">
+                {weekLine}
+                {notices ? <div className="weather-sky-notices">{notices}</div> : null}
+                <div className="weather-sky-call">
+                  {conditionRow}
+                  {earlier ? <p className="text-fluid-base font-semibold text-[var(--app-text)]" data-sky-news>{deltaLine}</p> : null}
+                  {heading}
                 </div>
-                <div className="@container mt-4 flex min-w-0 flex-col gap-3 sm:mt-5">
-                  {bodyItems}
-                  {/* The phone's two scores after the areas (2026-12-08): the first screen is
-                      the call, what is on hold and when it restarts; the scores are the
-                      evidence for it, under "Why" and here, a scroll below. */}
-                  {phoneFigure ? (
-                    <div className="weather-hero-sheet p-4 md:hidden" data-hero-phone-figure>
-                      {phoneFigure}
-                    </div>
+                <div className="weather-sky-foot">
+                  {skyScores}
+                  {skyNext ? (
+                    <a href={skyNext.href} className="weather-sky-next weather-hit" data-sky-next data-print-hide>
+                      {skyNext.label}
+                      <span aria-hidden="true"> ↓</span>
+                    </a>
                   ) : null}
                 </div>
               </div>
-              <aside className="weather-hero-aside mt-4 flex min-w-0 flex-col gap-4 md:mt-0">
-                <div className="max-md:hidden">{aside}</div>
+            </div>
+            <div className="weather-hero-notes md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,20rem)] md:items-start md:gap-x-12 lg:gap-x-20">
+              <div className="min-w-0">
+                <div className="flex min-w-0 flex-col gap-3" data-hero-notes>
+                  {earlier || !(since || direction || feelsLike || move) ? null : <p className="text-fluid-base">{deltaLine}</p>}
+                  {confidenceLine}
+                  {notice ? <LineStateBand model={notice} /> : null}
+                  {whyLink && !confidenceLine ? <span className="self-start">{whyLink}</span> : null}
+                </div>
+                <div className="@container mt-8 flex min-w-0 flex-col gap-4 sm:mt-12">
+                  {bodyItems}
+                </div>
+              </div>
+              <aside className="weather-hero-aside mt-10 flex min-w-0 flex-col gap-10 md:mt-0">
+                <div>{aside}</div>
                 {trust || reading ? (
-                  <div className="weather-hero-sheet flex flex-col gap-3 p-4 sm:p-5">
+                  <div className="weather-hero-sheet flex flex-col gap-3">
                     {trust ? (
                       <TrustStrip
                         {...trust}
@@ -584,7 +590,7 @@ export function DecisionHero({
                       />
                     ) : null}
                     {reading ? (
-                      <nav aria-label="Why this reading" className={`weather-hero-rail-links flex flex-wrap gap-x-5 gap-y-1 text-sm ${trust ? "border-t border-[color:var(--border-faint)] pt-3" : ""}`.trim()}>
+                      <nav aria-label="Why this reading" className="weather-hero-rail-links flex flex-wrap gap-x-5 gap-y-1 text-sm">
                         {/* "Why Freezing?" is the sky's now, under the call at every width (2026-12-08). */}
                         <Link href="/history" className="weather-hit font-semibold text-[var(--app-text)] underline decoration-[var(--border-strong)] underline-offset-4 hover:text-[var(--app-text-secondary)]">
                           History
@@ -598,6 +604,7 @@ export function DecisionHero({
                     {nextStep}
                   </div>
                 ) : null}
+                {weather ? <p className="text-fluid-sm leading-snug text-[var(--app-text-muted)]" data-sky-key>{SKY_KEY}</p> : null}
               </aside>
             </div>
           </>
@@ -619,7 +626,7 @@ export function DecisionHero({
             own source inside its border. */}
         <ScreenshotCaption
           detail={captionDetail}
-          className="mt-1 border-t border-[color:var(--border-faint)] pt-2.5"
+          className="mt-6"
         />
       </div>
     </section>

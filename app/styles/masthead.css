@@ -21,6 +21,26 @@
   box-shadow: var(--elev-control);
 }
 
+/* Over a full sky (2026-12-22) the masthead is type on it: no ground, no rule, and the sky's
+   ink. That ink is the page's in every week but one, Stormy's on the light theme, whose sky is
+   dark. The bar takes its paper back once the page has moved. */
+body:has(.weather-hero-sky) .site-masthead:not([data-scrolled="true"]) {
+  background: transparent;
+  border-bottom-color: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  --app-text-muted: var(--app-text);
+  --bg-nested: color-mix(in srgb, var(--app-text) 12%, transparent);
+  --border-subtle: color-mix(in srgb, var(--app-text) 28%, transparent);
+}
+body:has(.weather-hero-sky) .site-masthead:not([data-scrolled="true"]) .weather-kbd {
+  background: transparent;
+  color: var(--app-text);
+}
+html[data-theme="light"] body:has(.weather-hero-card[data-regime="VOLATILE"] .weather-hero-sky) .site-masthead:not([data-scrolled="true"]) {
+  --app-text: #eef2f9;
+}
+
 /* Under a live reading in reading mode, the masthead carries a 2px rule in the week's
    condition colour so screenshots at any scroll depth name the weather by colour too. */
 .site-masthead[data-masthead-mode="reading"][data-regime] {

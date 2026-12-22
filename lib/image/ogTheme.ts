@@ -81,10 +81,10 @@ type OgSky = { top: string; base: string; ink: string; muted: string };
 
 export const OG_SKY: Record<"dark" | "light", Record<RegimeKey, OgSky>> = {
   dark: {
-    EXPANSION: { top: "#523d0e", base: "#342608", ink: "#faedd0", muted: "#d9c28e" },
-    DEFENSIVE: { top: "#273545", base: "#19232f", ink: "#e6eef6", muted: "#aec0d4" },
-    VOLATILE: { top: "#262f54", base: "#161c34", ink: "#edf0fa", muted: "#b4bfdc" },
-    SCARCITY: { top: "#1a3856", base: "#102438", ink: "#e6f2ff", muted: "#a5c8e8" },
+    EXPANSION: { top: "#12101f", base: "#6b430f", ink: "#faedd0", muted: "#dcc794" },
+    DEFENSIVE: { top: "#0b1118", base: "#26394d", ink: "#e6eef6", muted: "#b4c5d8" },
+    VOLATILE: { top: "#090a1b", base: "#262f5c", ink: "#edf0fa", muted: "#b7c1de" },
+    SCARCITY: { top: "#07101f", base: "#17405f", ink: "#e6f2ff", muted: "#abcdec" },
   },
   light: {
     EXPANSION: { top: "#fae08c", base: "#e8b133", ink: "#1b1404", muted: "#47350c" },

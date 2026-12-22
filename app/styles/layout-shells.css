@@ -134,34 +134,46 @@
   gap: 1.25rem;
   min-width: 0;
 }
-/* Below the call, sections alternate surfaces by role to prevent stacked-card
-   monotony (2026-12-07): editorial/explanatory sections sit directly on the
-   paper ground under a hairline rule (`open`), while dense data tables and
-   interactive workbenches lift as paper sheets (`sheet`). */
-.weather-home-section {
-  border-top: 1px solid var(--border-default);
-  padding: 1.5rem 0.25rem 0.5rem;
+/* Below the call, space and one heading size set the sections apart (2026-12-22). They were
+   ruled off with hairlines until then, which drew a table's lines around prose. A workbench
+   a reader types into still lifts as a sheet of paper (`sheet`). */
+.weather-brief-flow > .weather-brief-flow {
+  gap: 3rem;
+  margin-top: 2.5rem;
 }
-.weather-brief-flow > .weather-home-section:first-child:not([data-section-surface="sheet"]) {
-  border-top: 0;
-  padding-top: 0.5rem;
+.weather-home-section {
+  padding: 0;
 }
 .weather-home-section[data-section-surface="sheet"] {
-  border: 1px solid var(--border-subtle);
   border-radius: var(--radius-2xl);
   background: var(--bg-panel);
   box-shadow: var(--elev-card);
   padding: 1.15rem 1.25rem;
 }
+/* A fold that stands for a whole section takes the section heading's voice, so the page
+   reads down one column of headings whether a section is open or shut. */
+.weather-home-fold {
+  display: flex;
+  min-height: 2.75rem;
+  cursor: pointer;
+  list-style: none;
+  align-items: center;
+  gap: 0.75rem;
+  font-family: var(--font-display);
+  font-size: var(--fs-xl);
+  font-stretch: var(--font-stretch-display);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.012em;
+  color: var(--app-text);
+}
 @media (min-width: 640px) {
   .weather-brief-flow {
     gap: 1.75rem;
   }
-  .weather-home-section {
-    padding: 2rem 0.25rem 0.75rem;
-  }
-  .weather-brief-flow > .weather-home-section:first-child:not([data-section-surface="sheet"]) {
-    padding-top: 0.75rem;
+  .weather-brief-flow > .weather-brief-flow {
+    gap: 4.5rem;
+    margin-top: 3.5rem;
   }
   .weather-home-section[data-section-surface="sheet"] {
     padding: 1.5rem 1.75rem;
@@ -695,13 +707,13 @@ a.weather-hub-link-card:hover {
 /* A phone sets the guidance a step smaller, so the week's statement, the two scores and the
    five areas share one screen (docs/design/rebuild-covenant.md). Still four lines at 390px. */
 @media (max-width: 767px) {
-  .weather-editorial-hero .text-display {
+  .weather-editorial-hero:not(:has(.weather-hero-sky)) .text-display {
     font-size: var(--text-fluid-2xl);
   }
 }
 
 @media (min-width: 768px) {
-  .weather-editorial-hero .text-display {
+  .weather-editorial-hero:not(:has(.weather-hero-sky)) .text-display {
     font-size: var(--text-display);
     font-weight: 800;
     line-height: 1.03;
@@ -743,7 +755,7 @@ a.weather-hub-link-card:hover {
 @media (max-width: 767px) {
   /* The display floor, 28px. At 24px the call sat 1.09x above a 22px section heading,
      on the phone layout that is the primary one. */
-  .weather-editorial-hero .text-display {
+  .weather-editorial-hero:not(:has(.weather-hero-sky)) .text-display {
     line-height: 1.06;
   }
 }

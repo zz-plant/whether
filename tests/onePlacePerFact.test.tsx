@@ -67,15 +67,15 @@ describe("/ draws the two scores once at each width", () => {
     <WhatWouldChangeSection ladders={ladders} flipProximity={[]} callChangeLines={lines} regime="SCARCITY" conditionsTrail={trail} />,
   );
 
-  it("on the guidance block's two ladders from md up, and on the changes table's below md", () => {
-    assert.match(hero, /<aside class="weather-hero-aside [^"]*"><div class="max-md:hidden"><div data-hero-scores="true">[\s\S]*?data-ladder-figure[\s\S]*?>90<[\s\S]*?data-ladder-figure[\s\S]*?>49</);
+  it("on the guidance block's two ladders, at every width", () => {
+    assert.match(hero, /<aside class="weather-hero-aside [^"]*"><div><div data-hero-scores="true">[\s\S]*?data-ladder-figure[\s\S]*?>90<[\s\S]*?data-ladder-figure[\s\S]*?>49</);
     assert.match(route, /<WhatChangedSection[\s\S]*?drawnAbove/, "the changes table is told the block draws the two scores");
     /* Since 2026-12-02 a score row spans the table from md up and its reading cell
        is hidden there: the rail already draws the ladder, so the row does not
        reserve an empty "Where it stands" column beside it. */
     const changedSource = readFileSync("app/components/home/WhatChangedSection.tsx", "utf8");
     assert.match(changedSource, /const merged = drawnAbove && isScore/, "a score row merges its cells when the block draws it");
-    assert.match(changedSource, /merged \? "md:hidden" : ""/, "and gives its ladder up from md");
+    assert.match(changedSource, /merged \? null : <DataTableCell/, "and draws no ladder of its own");
   });
 
   it("with the conditions map in 'What would change our mind' at every width, and none beside the guidance", () => {

@@ -716,6 +716,18 @@ export const describeScoreFigureStanding = ({
  * every other area on its pause line. The label is the contract's own ("Pause if" /
  * "Restart when"), so the row reads as the same rule the sections below print.
  */
+/** The five area rows under the sky, where its last line goes (`describeSkyNext`). */
+export const AREA_ROWS_ID = "areas-this-week";
+
+/** The sky's last line: how many areas are on hold, on the way to them. Null where the page draws no rows. */
+export const describeSkyNext = (strip: { cells: readonly { state: LineState }[] } | null): { label: string; href: string } | null => {
+  if (!strip || strip.cells.length === 0) return null;
+  const held = strip.cells.filter((cell) => cell.state === "crossed").length;
+  const total = strip.cells.length;
+  const label = held === 0 ? "No area is on hold" : held === total ? `All ${total} areas are on hold` : `${held} of ${total} areas ${held === 1 ? "is" : "are"} on hold`;
+  return { label, href: `#${AREA_ROWS_ID}` };
+};
+
 export type AreaStripModel = {
   cells: {
     area: DecisionArea;

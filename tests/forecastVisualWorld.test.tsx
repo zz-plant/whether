@@ -10,12 +10,12 @@ import type { RegimeKey } from "../lib/types";
 /*
  * The Forecast visual world (2026-11-12; .impeccable/surfaces/app-page-tsx.md).
  *
- * The homepage's first screen sits on a sky tinted by the week's condition, full width,
- * with the two scores on a panel of paper; cards and buttons carry a layered depth. The
+ * The homepage's first screen is a sky tinted by the week's condition, edge to edge, with
+ * the two scores as type at its foot (2026-12-22); cards and buttons carry a layered depth. The
  * palette and the two voices are the token layer itself (tokens.css, fonts.css), held by
  * tests/regimeColourContract.test.tsx and tests/fontAssets.test.ts. These hold the sky:
- * where it is drawn, that every condition has one in both themes that the text can be
- * read on, and that the panel puts back every ink the sky changes.
+ * where it is drawn, what is on it, and that every condition has one in both themes that the
+ * text can be read on. What the sky draws from the scores is tests/skyWeather.test.tsx.
  */
 
 const tokens = readFileSync("app/styles/tokens.css", "utf8");
@@ -63,24 +63,28 @@ const sky = (theme: "dark" | "light", regime: RegimeKey) => {
 
 describe("the sky is drawn where the hero has a margin", () => {
   const hero = (aside?: React.ReactNode) =>
-    renderToStaticMarkup(<DecisionHero weeklyCall="Hold." regime="VOLATILE" phoneFigure={<p>the ladder</p>} aside={aside} />);
+    renderToStaticMarkup(<DecisionHero weeklyCall="Hold." regime="VOLATILE" skyScores={<dl data-test-scores />} notices={<p>archived</p>} skyNext={{ label: "4 of 5 areas are on hold", href: "#areas-this-week" }} aside={aside} />);
 
-  it("puts the week, the condition and the guidance on the sky, and the scores in the rail beside it", () => {
+  it("puts the condition, the call and the two scores on the sky, and what qualifies them under it", () => {
     const html = hero(<p>the scores</p>);
     const skyAt = html.indexOf('<div class="weather-hero-sky" data-hero-sky="true">');
     assert.ok(skyAt >= 0, "the homepage hero draws the sky");
     assert.ok(skyAt < html.indexOf('id="weekly-call-title"'), "the guidance is on the sky");
-    assert.match(html, /<aside class="weather-hero-aside [^"]*"><div class="max-md:hidden"><p>the scores<\/p>/);
-    assert.match(html, /<div class="weather-hero-sheet p-4 md:hidden" data-hero-phone-figure="true"><p>the ladder<\/p>/, "on a phone the scores follow the areas, on a sheet of their own");
-    assert.ok(html.indexOf("data-hero-phone-figure") > html.indexOf("</h1>"), "the call comes before the scores on a phone");
+    const order = ["archived", 'id="weekly-call-title"', "data-test-scores", "4 of 5 areas are on hold", "weather-hero-notes", "<aside"].map((mark) => html.indexOf(mark));
+    assert.ok(order.every((at) => at > skyAt), "each part is drawn");
+    assert.deepEqual(order, [...order].sort((a, b) => a - b), "a caveat, the call, the scores, the way down, then the notes");
+    assert.match(html, /<aside class="weather-hero-aside [^"]*"><div><p>the scores<\/p>/, "the ladders are one copy at every width");
   });
 
-  it("draws the clouds as decoration nobody reads", () => {
-    assert.match(hero(<p>the scores</p>), /<span aria-hidden="true" class="weather-hero-sky-clouds">(<span><\/span>){4}<\/span>/);
+  it("fills the first screen edge to edge, and leaves a strip of the page under it", () => {
+    const body = ruleBody(forecast, ".weather-hero-sky");
+    assert.match(body, /margin-inline: calc\(50% - 50vw\)/);
+    assert.match(body, /min-height: calc\(100svh - var\(--sky-peek/);
+    assert.doesNotMatch(body, /^\s*(?:border|box-shadow|border-radius):/m, "the sky is no box");
   });
 
-  it("leaves the answer pages, which pass no margin, in one column with no clouds or panel", () => {
-    assert.doesNotMatch(hero(), /data-hero-sky|weather-hero-sky-panel/);
+  it("draws nothing over the paper of a page with no margin", () => {
+    assert.doesNotMatch(hero(), /weather-hero-sky|data-test-scores/);
   });
 });
 
@@ -128,7 +132,9 @@ describe("every page that reads the week opens on its sky (2026-12-22)", () => {
 
   it("changes every ink the homepage's sky changes, so nothing keeps a page ink on Stormy's dark sky", () => {
     for (const [name, value] of declarations(ruleBody(forecast, ".weather-hero-sky"))) {
-      assert.equal(values.get(name), value, name);
+      /* The living sky moves behind its small text, so it takes no muted ink; an opening is still. */
+      if (name === "--app-text-muted") assert.deepEqual([value, values.get(name)], ["var(--regime-sky-ink)", "var(--regime-sky-muted)"]);
+      else assert.equal(values.get(name), value, name);
     }
     assert.equal(values.get("--cta-fill"), "var(--regime-sky-ink)");
     assert.equal(values.get("--cta-ink"), "var(--regime-sky-top)");
@@ -146,42 +152,9 @@ describe("a crossed line is a filled stamp, a close one an outline", () => {
   });
 });
 
-describe("the sky changes the inks and the panel puts every one back", () => {
-  const captured = declarations(ruleBody(forecast, ".weather-hero-card"));
-  const onSky = declarations(ruleBody(forecast, ".weather-hero-sky"));
-  const restored = declarations(ruleBody(forecast, ".weather-hero-sky .weather-hero-sky-panel"));
-
-  /* --page-text holds var(--app-text): which page ink each capture holds, by the ink. */
-  const captureOf = new Map([...captured].map(([page, value]) => [value.replace(/^var\((--[\w-]+)\)$/, "$1"), page]));
-
-  it("captures each ink the sky overrides, on the block, before the sky overrides it", () => {
-    assert.ok(onSky.size >= 10);
-    for (const name of onSky.keys()) {
-      assert.match(captureOf.get(name) ?? "", /^--page-/, `${name} is captured on the block`);
-    }
-  });
-
-  it("restores each one on the panel, so the ladders' red and ink read there as everywhere else", () => {
-    for (const name of onSky.keys()) {
-      assert.equal(restored.get(name), `var(${captureOf.get(name)})`, `${name} is restored on the panel`);
-    }
-  });
-
+describe("everything on the sky takes the sky's inks", () => {
   it("gives the condition's glyph and an earlier week's stamp the sky's ink, not their own condition's", () => {
     assert.match(forecast, /\.weather-hero-sky :is\(\.weather-tag-placard, \.weather-tag-placard \[data-regime\]\) \{\s*--regime-ink: var\(--app-text\);/);
-  });
-
-  it("holds the clouds still for a reader who asks for less motion", () => {
-    assert.match(forecast, /@media \(prefers-reduced-motion: reduce\) \{\s*\.weather-hero-sky-clouds > span \{ animation: none; \}/);
-    /* Only transform moves, so the blur is drawn once and the compositor carries the rest. */
-    const driftAt = forecast.indexOf("@keyframes weather-sky-drift");
-    const drift = forecast.slice(driftAt, forecast.indexOf("@media", driftAt));
-    assert.match(drift, /transform:/);
-    assert.doesNotMatch(drift, /opacity|filter|width|height|top|left/);
-  });
-
-  it("de-escalates the panel like any other container (surfaces.css)", () => {
-    assert.match(surfaces, /\.weather-hero-sky-panel/);
   });
 
   it("loads after the tokens it reads", () => {
@@ -248,9 +221,8 @@ describe("cards and buttons carry a layered depth", () => {
     assert.match(tokens, /--cta-shadow: var\(--elev-control\);\s*--cta-shadow-hover: var\(--elev-card\);/);
   });
 
-  it("frames the sky exception on a frosted paper ledge and elevates the split telemetry rail", () => {
-    assert.match(forecast, /\.weather-hero-sky \.weather-line-band-call \{[^}]*background: color-mix\(/);
-    assert.match(forecast, /\.weather-hero-card \.weather-hero-aside > div:first-child \{[^}]*border-top: 2px solid var\(--app-text\)/);
+  it("sets the notes under the sky as type, with no frame round the rail", () => {
+    assert.doesNotMatch(forecast, /\.weather-hero-aside > div:first-child|\.weather-hero-sheet \{/);
     const html = renderToStaticMarkup(
       <DecisionHero
         weeklyCall="Hold."

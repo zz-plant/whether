@@ -20,7 +20,7 @@ export function RunwayFold({
   trackingContext?: CommitmentTrackingContext;
 }) {
   return (
-    <Fold className="group" data-runway-fold open={!isHistorical || undefined} tone="section" summary="Test a decision against your runway">
+    <Fold className="group" data-runway-fold open={!isHistorical || undefined} summaryClassName="weather-home-fold" summary="Test a decision against your runway">
       <div className="mt-4 space-y-4">
         {/* Under a summary that asks the question, the notes open on the answer and drop
             the label that restated it (2026-11-18, ui-ux-standards §XI). */}

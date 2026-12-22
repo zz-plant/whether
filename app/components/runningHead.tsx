@@ -90,7 +90,9 @@ export function useMastheadReading(pathname: string): MastheadReadingState {
       const nextFacts = readFrameFacts(source, title);
       setFacts((previous) => (previous && sameFrameFacts(previous, nextFacts) ? previous : nextFacts));
 
-      const anchor = source ?? document.querySelector("main h1");
+      /* On a page that opens on a full sky the hero ends where the sky does, not where the
+         block that names the week begins, which is under the masthead from the first pixel. */
+      const anchor = document.querySelector("[data-hero-notes]") ?? source ?? document.querySelector("main h1");
       setPastHero(
         isPastHero({
           scrollY: window.scrollY,

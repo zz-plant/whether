@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { describe, it } from "bun:test";
+import { describe, it, mock } from "bun:test";
+import * as nextNavigation from "next/navigation";
 
 import { describePremiseVerdict } from "../app/components/history/calibrationQuestions";
 import { buildRecordChecks, describeTrackRecordAnswer } from "../app/components/history/historyQuestions";
@@ -8,6 +9,14 @@ import { getPublishedBriefs } from "../lib/report/publishedBriefs";
 import { countPublishedAgainstRecord, findRecordDifferences } from "../lib/report/recordBand";
 import { loadPremiseTestBacktestModel } from "../lib/research/premiseBacktestModel";
 import { getTimeMachineRegimeSeries } from "../lib/timeMachine/timeMachineCache";
+
+/* `HistoryExplorer` calls `useRouter`, which `renderToStaticMarkup` does not mount. Until
+   2026-12-22 this file passed only in a run where another suite had mocked it first. */
+const mockAny: any = mock;
+mockAny.module("next/navigation", () => ({
+  ...nextNavigation,
+  useRouter: () => ({ push: () => {}, replace: () => {}, prefetch: () => {} }),
+}));
 
 /*
  * /history's first section (2026-12-22): "Has it been right?" and the three other things a

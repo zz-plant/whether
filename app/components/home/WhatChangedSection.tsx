@@ -174,7 +174,7 @@ export function WhatChangedSection({
   query,
   dates,
 }: {
-  /** The guidance block above draws both scores on their ladders from `md` up; this table keeps its ladders for a phone, where the block draws one. */
+  /** The guidance block above draws both scores on their ladders, so their rows here draw none. */
   drawnAbove?: boolean;
   /**
    * On `/` (2026-11-18), the rows follow the area open on the brief: a row that moves it
@@ -303,7 +303,7 @@ export function WhatChangedSection({
                  score and this table's ladder is gone. */
               const saturationNote = row.saturatedPressure !== undefined ? (
                 <p
-                  className={`weather-caveat-mark max-w-[48ch] text-xs text-caveat-fg ${merged ? "max-md:hidden" : ""}`.trim()}
+                  className="weather-caveat-mark max-w-[48ch] text-xs text-caveat-fg"
                 >
                   {/* The meaning beside it already says the score is at its top when it
                       held there (2026-11-11), so the note gives only the uncapped number. */}
@@ -420,7 +420,7 @@ export function WhatChangedSection({
                     {merged ? saturationNote : null}
                   </div>
                 </DataTableRowHeader>
-                <DataTableCell className={`py-2.5 max-md:p-0 md:min-w-[14rem] ${merged ? "md:hidden" : ""}`.trim()}>
+                {merged ? null : <DataTableCell className="py-2.5 max-md:p-0 md:min-w-[14rem]">
                   {row.lines && typeof row.value === "number" ? (
                     <div className="space-y-2">
                       {/* The ladder opens what the name beside it opens (2026-11-03): a
@@ -491,7 +491,7 @@ export function WhatChangedSection({
                     </div>
                   )}
                   {!compact ? <MonthEndHistory points={history?.[row.key]} label={row.label} /> : null}
-                </DataTableCell>
+                </DataTableCell>}
               </DataTableRow>
               );
             })}

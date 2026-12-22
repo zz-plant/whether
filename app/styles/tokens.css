@@ -749,6 +749,7 @@ html[data-theme="light"] {
 @property --regime-sky-ink { syntax: "<color>"; inherits: true; initial-value: #000; }
 @property --regime-sky-muted { syntax: "<color>"; inherits: true; initial-value: #000; }
 @property --regime-sky-cloud { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --regime-sky-light { syntax: "<color>"; inherits: true; initial-value: #fff; }
 
 /* The sky (Forecast, 2026-11-12; .impeccable/surfaces/app-page-tsx.md): the
    homepage's first screen sits on its condition, so a storm week and a sunny
@@ -764,17 +765,18 @@ html[data-theme="light"] {
   --regime-sky-muted: var(--app-text-secondary);
   /* The clouds on it: white, faint at night, a touch more by day, least on a storm. */
   --regime-sky-cloud: rgba(255, 255, 255, 0.05);
+  --regime-sky-light: #ffffff;
 }
 html[data-theme="light"] { --regime-sky-cloud: rgba(255, 255, 255, 0.32); }
 html[data-theme="light"] [data-regime="VOLATILE"] { --regime-sky-cloud: rgba(255, 255, 255, 0.08); }
-[data-regime="EXPANSION"] { --regime-sky-top: #523d0e; --regime-sky: #342608; --regime-sky-ink: #faedd0; --regime-sky-muted: #d9c28e; }
-[data-regime="DEFENSIVE"] { --regime-sky-top: #273545; --regime-sky: #19232f; --regime-sky-ink: #e6eef6; --regime-sky-muted: #aec0d4; }
-[data-regime="VOLATILE"] { --regime-sky-top: #262f54; --regime-sky: #161c34; --regime-sky-ink: #edf0fa; --regime-sky-muted: #b4bfdc; }
-[data-regime="SCARCITY"] { --regime-sky-top: #1a3856; --regime-sky: #102438; --regime-sky-ink: #e6f2ff; --regime-sky-muted: #a5c8e8; }
-html[data-theme="light"] [data-regime="EXPANSION"] { --regime-sky-top: #fae08c; --regime-sky: #e8b133; --regime-sky-ink: #1b1404; --regime-sky-muted: #47350c; }
-html[data-theme="light"] [data-regime="DEFENSIVE"] { --regime-sky-top: #c0ceda; --regime-sky: #97acc0; --regime-sky-ink: #0e1620; --regime-sky-muted: #26384b; }
-html[data-theme="light"] [data-regime="VOLATILE"] { --regime-sky-top: #36426e; --regime-sky: #222a49; --regime-sky-ink: #eef2f9; --regime-sky-muted: #c4cde3; }
-html[data-theme="light"] [data-regime="SCARCITY"] { --regime-sky-top: #cde6f8; --regime-sky: #9acbec; --regime-sky-ink: #0a1b34; --regime-sky-muted: #203f64; }
+[data-regime="EXPANSION"] { --regime-sky-top: #12101f; --regime-sky: #6b430f; --regime-sky-ink: #faedd0; --regime-sky-muted: #dcc794; --regime-sky-light: #ffe6a8; }
+[data-regime="DEFENSIVE"] { --regime-sky-top: #0b1118; --regime-sky: #26394d; --regime-sky-ink: #e6eef6; --regime-sky-muted: #b4c5d8; --regime-sky-light: #cfdcea; }
+[data-regime="VOLATILE"] { --regime-sky-top: #090a1b; --regime-sky: #262f5c; --regime-sky-ink: #edf0fa; --regime-sky-muted: #b7c1de; --regime-sky-light: #b9c4f0; }
+[data-regime="SCARCITY"] { --regime-sky-top: #07101f; --regime-sky: #17405f; --regime-sky-ink: #e6f2ff; --regime-sky-muted: #abcdec; --regime-sky-light: #d6ecff; }
+html[data-theme="light"] [data-regime="EXPANSION"] { --regime-sky-top: #fae08c; --regime-sky: #e8b133; --regime-sky-ink: #1b1404; --regime-sky-muted: #47350c; --regime-sky-light: #fffbe6; }
+html[data-theme="light"] [data-regime="DEFENSIVE"] { --regime-sky-top: #c0ceda; --regime-sky: #97acc0; --regime-sky-ink: #0e1620; --regime-sky-muted: #26384b; --regime-sky-light: #f4f8fb; }
+html[data-theme="light"] [data-regime="VOLATILE"] { --regime-sky-top: #36426e; --regime-sky: #222a49; --regime-sky-ink: #eef2f9; --regime-sky-muted: #c4cde3; --regime-sky-light: #8b97c4; }
+html[data-theme="light"] [data-regime="SCARCITY"] { --regime-sky-top: #cde6f8; --regime-sky: #9acbec; --regime-sky-ink: #0a1b34; --regime-sky-muted: #203f64; --regime-sky-light: #ffffff; }
 
 /* The action colour is the ink, in every week (Covenant, 2026-11-10). From
    2026-10-14 a shell that knew its regime drew links, buttons and focus rings

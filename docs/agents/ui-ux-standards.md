@@ -256,9 +256,7 @@ Scope: every element that draws a box — a border, a fill, or a lift — under 
 - MUST: tell a surface from the page by its hairline and a step of tone, and let its lift say it
   is a sheet. Since 2026-11-12 (Forecast; `.impeccable/surfaces/app-page-tsx.md`) `.weather-surface`
   and `.weather-card` carry `--elev-card`: three layers, a contact edge, a short lift and a wide
-  soft fall, each offset downward (`app/styles/tokens.css`, `app/styles/surfaces.css`). The
-  homepage sky's panel of paper (`.weather-hero-sky-panel`, `app/styles/forecast.css`) carries the
-  same. `.weather-surface-secondary`, the hub section and the hub link card stay flat. From
+  soft fall, each offset downward (`app/styles/tokens.css`, `app/styles/surfaces.css`). `.weather-surface-secondary`, the hub section and the hub link card stay flat. From
   2026-11-10 to 2026-11-12 (Covenant) no surface cast a shadow; before that each cast a step of the
   `--elev-*` ladder. What floats over the page casts `--elev-1` to `--elev-4`: a menu, a dialog,
   the toast, the sticky strip. A button carries `--elev-control`, the card's layers at a third of
@@ -507,12 +505,15 @@ bootstrap script in `app/layout.tsx`, `app/components/themeToggleButton.tsx`).
   theme in `app/styles/tokens.css` (DESIGN.md "The sky" lists them). Each ink clears 4.5:1 at both
   ends of its gradient, and on the light theme Stormy's is the one dark sky
   (`tests/forecastVisualWorld.test.tsx`). Text on the sky takes the sky's inks through the
-  overrides on `.weather-hero-sky`, the condition word and its glyph included; a panel of paper on
-  it (`.weather-hero-sky-panel`) puts every page ink back from the `--page-*` captures on
-  `.weather-hero-card`. A custom property resolves where it is declared, so an element on the sky
+  overrides on `.weather-hero-sky`, the condition word and its glyph included, and no paper sits on
+  it. A custom property resolves where it is declared, so an element on the sky
   that carries its own `data-regime` re-declares `--regime-ink` from the map: the glyph did, and
   drew Stormy's dark ink on the light theme's Stormy sky until `forecast.css` gave it the sky's.
-  `DecisionHero` draws the clouds and the panel only where it has a margin (the homepage). Since
+  `DecisionHero` draws the full sky only where it has a margin (the homepage), edge to edge and the
+  height of the window (2026-12-22). Its living layer (`app/components/home/livingSky.tsx`) draws
+  the two scores, so a new mark needs a reading behind it. It loads on idle, stops off screen, gives
+  up pixels and then motion on a slow device, holds still under reduced motion and for a data saver,
+  and has a pause button, because it moves for more than five seconds (WCAG 2.2.2). Since
   2026-12-22 every page that reads the week opens on the same sky, through one rule in
   `forecast.css`: `.weather-report-banner`, `.weather-page-sky`, and the guidance block without a
   margin. An opening is a leaf: never put a sheet of paper in it. The sky's colours are
@@ -1081,8 +1082,8 @@ width it is given:
 
 Added 2026-11-10 with the Covenant rebuild (`docs/design/rebuild-covenant.md`). The record band is
 the strip under History's header: every month-end reading since the record began, drawn once. It
-sat under the header of every route until 2026-11-25; every other route now prints its category
-line alone (`CategoryLine`, chosen by `RecordBandRouteGate`, `showsRecordBand`). With the homepage's sky, it is one of the two places colour commits at page scale (§XVI,
+sat under the header of every route until 2026-11-25; the others printed its category
+line alone until 2026-12-22 and print nothing there now (`RecordBandRouteGate`, `showsRecordBand`). With the homepage's sky, it is one of the two places colour commits at page scale (§XVI,
 §XXV). Since 2026-11-12 it is the Forecast's weather strip: each field is a small sky, and the
 readout shows the month as a card with its scores as large figures.
 
