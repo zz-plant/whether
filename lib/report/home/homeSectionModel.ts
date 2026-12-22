@@ -264,10 +264,10 @@ export const buildHomeQuestions = (answers: {
   alert: { id: HOME_SECTIONS.alert.id, question: HOME_SECTIONS.alert.heading, answer: answers.alert },
 });
 
-/** `/share` opens on the format its hash names; the slide is in the files section under it. */
+/** `/share` opens on the version its hash names. */
 export const ROLE_FORMAT_LINKS = [
   { href: "/share#investor-update", label: "Investor update" },
-  { href: "/share#image-artifacts", label: "Board slide" },
+  { href: "/share#board-slide", label: "Board slide" },
   { href: "/share#portfolio-note", label: "Portfolio note" },
 ] as const;
 

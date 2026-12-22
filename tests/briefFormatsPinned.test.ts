@@ -144,7 +144,7 @@ const collectShare = async (out: Record<string, string>) => {
   for (const option of formats.options) {
     if (option.kind === "text") {
       out[`share: ${option.id}`] = option.text;
-    } else {
+    } else if (option.kind === "investor") {
       for (const band of BANDS) out[`share: investor-update (${band ?? "no band"})`] = formatInvestorUpdateSnippet(option.parts, band);
     }
   }

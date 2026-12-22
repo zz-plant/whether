@@ -74,9 +74,9 @@ describe("/share holds what the other pages stopped carrying", () => {
     };
     walk(await page.default());
     assert.ok(optionIds.includes("citation"), "the citation is a format");
-    const files = readFileSync("app/share/shareImageArtifacts.tsx", "utf8");
+    const files = readFileSync("app/share/shareFiles.tsx", "utf8");
     assert.match(files, /<CopyMeetingSlideButton \/>/);
-    assert.match(files, /<CopyImageCardButton \/>/);
+    assert.match(files, /<CopyImageCardButton imagePath=\{href\} \/>/);
   });
 
   it("links the API, MCP and RSS from /share", async () => {

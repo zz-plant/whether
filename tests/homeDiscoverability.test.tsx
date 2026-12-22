@@ -73,12 +73,11 @@ describe("the stress test's one-click examples", () => {
 });
 
 describe("the formats a role came for", () => {
-  it("point at formats and a section /share has", () => {
+  it("point at versions /share has", () => {
     const share = readFileSync("app/share/page.tsx", "utf8");
-    const files = readFileSync("app/share/shareImageArtifacts.tsx", "utf8");
     for (const { href } of ROLE_FORMAT_LINKS) {
       const hash = href.split("#")[1] ?? "";
-      assert.ok(share.includes(`id: "${hash}"`) || files.includes(`id="${hash}"`), `${href} opens nothing on /share`);
+      assert.ok(share.includes(`id: "${hash}"`), `${href} opens nothing on /share`);
     }
   });
 });
@@ -101,7 +100,7 @@ describe("the buried craft has a visible door", () => {
 
   it("labels the board slide and loads no preview bytes until interest", () => {
     const html = renderToStaticMarkup(
-      <BoardSlidePreviewLink href="/share#image-artifacts" label="Board slide" stage="Series B" />,
+      <BoardSlidePreviewLink href="/share#board-slide" label="Board slide" stage="Series B" />,
     );
     assert.match(html, />Board slide</);
     assert.match(html, /popover="hint"/);

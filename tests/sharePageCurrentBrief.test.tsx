@@ -53,6 +53,8 @@ const shareOptions = async () => {
   return { options, textOf };
 };
 
+const calendar = { title: "Monday review", details: "Weekly check", feedUrl: "/calendar.ics" };
+
 describe("/share current weekly artifact", () => {
   it("opens on the Slack post, built from the persisted call", async () => {
     const html = renderToStaticMarkup(await SharePage());
@@ -90,25 +92,25 @@ describe("/share current weekly artifact", () => {
     assert.notEqual(textOf("slack-post"), fullBrief);
     const labels = options.map((option) => option.label);
     assert.equal(new Set(labels).size, labels.length, "no two formats share a name");
-    for (const label of ["Slack post", "Full brief", "Meeting pack", "For your investors", "For your portfolio", "Ticket brief", "Email"]) {
+    for (const label of ["Slack post", "Full brief", "Meeting pack", "Board slide", "Investor update", "Portfolio note", "Ticket brief", "Email"]) {
       assert.ok(labels.includes(label), `offers ${label}`);
     }
   });
 
-  it("offers the board slide as a file beside the images, and the investor update beside the copy formats", async () => {
-    const html = renderToStaticMarkup(await SharePage());
+  it("answers the board with the slide itself, and says what each copy action copies", async () => {
     const { options } = await shareOptions();
-
-    assert.match(html, /href="\/api\/export\/board-slide\?format=pptx&amp;stage=series-a"/);
-    assert.match(html, /href="\/api\/export\/board-slide\?format=pdf&amp;stage=series-a"/);
-    assert.match(html, /Download PPTX/);
-    assert.match(html, /Download PDF/);
-    // Every format is named in the picker the server renders, and each copy action says what it copies.
-    assert.match(html, />For your investors</);
-    assert.match(html, />For your portfolio</);
+    const slide = options.filter((option) => option.audience === "board")[0];
+    assert.equal(slide?.id, "board-slide", "the board's first version is the slide, not a text about it");
+    assert.equal(slide?.kind, "slide");
+    const html = renderToStaticMarkup(<SharePageFormats options={slide ? [slide] : []} calendar={calendar} />);
+    for (const format of ["pptx", "pdf"]) {
+      assert.ok(html.includes(`href="/api/export/board-slide?format=${format}&amp;stage=series-a"`), `the ${format} is one press away`);
+    }
+    for (const label of ["Download PPTX", "Download PDF", "Open SVG", "Copy as a slide"]) assert.ok(html.includes(label), label);
+    assert.match(html, /Pick your own stage on the brief/, "a reader who picked no stage is not told they did");
     const copyLabel = (id: string) => {
       const option = options.find((candidate) => candidate.id === id);
-      return option?.copyLabel ?? "";
+      return option && option.kind !== "slide" ? option.copyLabel : "";
     };
     assert.equal(copyLabel("investor-update"), "Copy investor update");
     assert.equal(copyLabel("portfolio-note"), "Copy portfolio note");
@@ -150,61 +152,58 @@ describe("/share current weekly artifact", () => {
     assert.match(html, /<strong[^>]*>Hi<\/strong>/);
   });
 
-  /* The four file cards described a slide and a card and showed neither. The three slide files
-     draw one slide, so they are one card with one picture; the brief card has its own. */
-  it("shows each picture once, sized before it loads", async () => {
+  /* The picture goes where it is attached: beside the Slack post and the social posts, and
+     beside nothing a ticket or a letter would not carry it with. */
+  it("puts the picture beside the posts it goes with, sized before it loads", async () => {
     const html = renderToStaticMarkup(await SharePage());
+    const { options } = await shareOptions();
     const images = [...html.matchAll(/<img [^>]*>/g)].map(([tag]) => tag);
-
-    assert.equal(images.length, 2, "one picture per distinct image");
-    for (const tag of images) {
-      assert.match(tag, /src="\/api\/image\/(slide|brief)\?stage=series-a"/);
-      assert.match(tag, /width="1200"/);
-      assert.match(tag, /height="(675|800)"/);
-      assert.match(tag, /loading="lazy"/);
-      assert.match(tag, /alt="[^"]{20,}"/, "the alt says what the picture shows");
-    }
-    for (const label of ["Download PPTX", "Download PDF", "Open SVG", "Open brief card"]) assert.match(html, new RegExp(label));
+    assert.equal(images.length, 1, "the page opens on the Slack post and its picture");
+    const tag = images[0] ?? "";
+    assert.match(tag, /src="\/api\/image\/brief\?stage=series-a"/);
+    assert.match(tag, /width="1200" height="800"|height="800" width="1200"/);
+    assert.match(tag, /loading="lazy"/);
+    assert.match(tag, /alt="[^"]{20,}"/, "the alt says what the picture shows");
+    const pictured = options.filter((option) => option.kind === "text" && option.withPicture).map((option) => option.id);
+    assert.deepEqual(pictured, ["slack-post", "linkedin-post", "x-post", "bluesky-post"]);
   });
 
-  /* DD-041: the formats were stacked sections, about 5,700px on desktop with the Slack text drawn
-     three times. One picker now, under one heading; the files and the embed keep their own. */
-  it("groups the formats by who receives them, in one reading order", async () => {
+  /* Until 2026-12-22 the page opened on a list of thirteen formats and asked nothing. */
+  it("asks who it is for, and gives each audience one version first", async () => {
     const { options } = await shareOptions();
-    const groups = [...new Set(options.map((option) => option.group))];
-    assert.deepEqual(groups, [
-      "Team and tickets",
-      "Leadership and board",
-      "Investors and portfolio",
-      "Citation and social",
-    ]);
-    for (const group of groups) {
-      assert.ok(options.some((option) => option.group === group), `${group} carries a format`);
-    }
+    const byAudience: Record<string, string[]> = {};
+    for (const option of options) (byAudience[option.audience] ??= []).push(option.id);
+    assert.deepEqual(byAudience, {
+      team: ["slack-post", "full-brief", "ticket-brief"],
+      leadership: ["email", "agenda", "meeting-pack"],
+      board: ["board-slide", "slide-text"],
+      investors: ["investor-update"],
+      portfolio: ["portfolio-note"],
+      public: ["linkedin-post", "x-post", "bluesky-post", "citation"],
+    });
     const html = renderToStaticMarkup(await SharePage());
-    const positions = groups.map((group) => html.indexOf(group));
-    assert.deepEqual([...positions].sort((a, b) => a - b), positions, "the picker lists the groups in that order");
+    const positions = ["Your team", "Your leadership", "Your board", "Your investors", "Your portfolio", "The public"].map((label) => html.indexOf(`>${label}<`));
+    assert.ok(positions.every((position) => position > 0), "every audience is named before anything is pressed");
+    assert.deepEqual([...positions].sort((a, b) => a - b), positions, "in the order the versions run");
   });
 
-  it("draws one picker under one heading, and keeps the anchors other pages land on", async () => {
+  it("draws one version under one question, and keeps the anchors other pages land on", async () => {
     const html = renderToStaticMarkup(await SharePage());
-    const { options } = await shareOptions();
-
-    for (const id of ["copy-call-heading", "share-files-heading"]) {
-      const heading = new RegExp(`<h2 id="${id}" class="([^"]*)"`).exec(html);
-      assert.ok(heading, `${id} renders as an h2`);
-      assert.doesNotMatch(heading[1] ?? "", /type-eyebrow/, `${id} is a heading, not a label`);
-    }
+    const heading = /<h2 id="copy-call-heading" class="([^"]*)">([^<]*)</.exec(html);
+    assert.equal(heading?.[2], "Who is it for?");
+    assert.doesNotMatch(heading?.[1] ?? "", /type-eyebrow/, "a heading, not a label");
     assert.equal((html.match(/data-chat-preview/g) ?? []).length, 1, "one preview");
-    assert.doesNotMatch(html, /Ready to paste/);
     const copy = html.indexOf("Copy Slack post");
     const preview = html.indexOf("data-chat-preview");
     const readings = html.indexOf("This week&#x27;s scores");
-    assert.ok(copy > 0 && copy < preview && preview < readings, "copy is beside the preview heading, with readings below the preview");
-    for (const id of ["formats", "image-artifacts"]) assert.match(html, new RegExp(`id="${id}"`));
-    // The stacked page's anchors, and the formats folded on 2026-11-03, open the format that carries them.
-    for (const id of ["slack-post", "ticket-brief", "agenda", "email"]) {
-      assert.ok(options.some((option) => option.id === id), `${id} is still a format`);
+    assert.ok(copy > 0 && copy < preview && preview < readings, "copy comes before the preview, with readings below it");
+
+    /* Every version's own link, the stacked page's anchors, the formats folded on 2026-11-03,
+       and the files' old section: each is an element, so the browser lands there unaided. */
+    const { options } = await shareOptions();
+    const retired = ["meeting-slack", "tickets-kanban", "standup", "meeting-snippet", "work-item-tags", "pull-policies", "role-memos", "image-artifacts"];
+    for (const id of [...options.map((option) => option.id), ...retired, "formats", "embed", "share-elsewhere", "reusable-visuals", "share-subscribe", "subscribe-email"]) {
+      assert.equal(html.split(` id="${id}"`).length - 1, 1, `#${id} lands on exactly one element`);
     }
   });
 
@@ -215,7 +214,7 @@ describe("/share current weekly artifact", () => {
     const html = renderToStaticMarkup(
       <SharePageFormats
         options={[investorOption]}
-        calendar={{ title: "Monday review", details: "Weekly check", feedUrl: "/calendar.ics" }}
+        calendar={calendar}
       />,
     );
     assert.match(html, /data-share-runway-picker/);

@@ -322,7 +322,7 @@ take the other's job.
   | Dashed ring (`CircleDashed`) | a score close to its line | the line-state "close" glyph (§XXIV) |
   | Pause and play | a pause line crossed; clear of it, or a restart line met | the line states (§XXIV) |
   | Outlined diamond (`.weather-caveat-mark`) | read this reading with care | cached sources, a scoring note, an archived week, guidance held back |
-  | Numeral in a bordered square (`OrdinalMarker`) | the item's position in a fixed list | the area table, the signals table, the share formats, the presets, the scenario rules |
+  | Numeral in a bordered square (`OrdinalMarker`) | the item's position in a fixed list | the area table, the signals table, the presets, the scenario rules |
 
   The diamond is the one mark that is not round: it is a warning sign's shape, not a data marker,
   and its colour is the caveat ink, never the crossed red. A new kind of mark gets a row here
@@ -652,7 +652,7 @@ Added 2026-09-24 with DD-033 (`docs/design-debt-prioritized.md`).
 - Unboxed report and secondary-page sections align with the page column. The report row owns boundary padding; do not add another inset on its top-level `weather-panel`. Nested cards retain their insets.
 - A control shelf aligns label columns and option groups. On phones, omit a shelf whose controls already live in the header unless it has a current constraint to show.
 - Check rendered section edges and distances on mobile and desktop. A uniform search-and-replace of every gap loses the distinction between a label, a content group and a new section.
-- Share groups use a centered 72rem column; the shared format picker caps its preview at 48rem and aligns the tab grid to that width. Keep the subscription and return link on the same page edge.
+- `/share` asks who the week is for and shows one version at a time, with the picture beside the posts it goes with; the share panel's format picker caps its preview at 48rem and aligns the tab grid to that width. Keep the subscription and return link on the same page edge.
 - Timeline month and zoom buttons and the draggable track keep 44px touch targets. Compact sizes apply only from `sm` with a fine pointer and hover support.
 
 ## XXII. What the font files draw (type as material)
