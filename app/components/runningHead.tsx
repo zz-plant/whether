@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useId, useRef, useState } from "react";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown } from "../../packages/ui/src/icons";
 import {
   isPastHero,
   readFrameFacts,

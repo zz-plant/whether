@@ -405,5 +405,5 @@ If a build (local, or the Workers Builds log) reports a new warning class, treat
 
 ## Shared UI import exceptions
 
-- None live today: `app/components/uiIcons.tsx` imports Lucide icons from `lucide-react` directly, and `simple-icons` is not a dependency (the inlined-SVG workaround that `app/components/workAppIcon.tsx` carried is gone with it).
-- If a shared client module ever needs per-icon or third-party brand icons again, treat any deep import path inside shared UI (`lucide-react/dist/esm/icons/*`, `simple-icons/components/*`) as an explicit bundle-cost tradeoff that must be re-measured in `bun run build`.
+- None live today: every icon is drawn in `packages/ui/src/icons.tsx` with no package behind it, and `simple-icons` is not a dependency (the inlined-SVG workaround that `app/components/workAppIcon.tsx` carried is gone with it).
+- If a shared client module ever needs per-icon or third-party brand icons again, treat any deep import path inside shared UI (such as `simple-icons/components/*`) as an explicit bundle-cost tradeoff that must be re-measured in `bun run build`.

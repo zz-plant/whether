@@ -700,6 +700,16 @@ quarter-strength wash before that.
 
 Both are leaves, never containers.
 
+### Icons
+
+whether.work draws its own (`packages/ui/src/icons.tsx`, 2026-12-22), and one rule makes them a
+set: a line, with the one part that matters filled. The sun's disc, the bolt under the cloud, the
+person already hired beside the plus, the sand that has run through. The filled part keeps an icon
+readable at 16px, where an outline alone turns grey. One 24-unit grid, round ends, a 1.8 stroke and
+the ink of the words beside it. Arrows, chevrons, the tick and the cross are lines alone, because
+they point and picture nothing. A new icon is drawn there by the same rule. No icon package is
+installed.
+
 ### The bee (mascot)
 
 One mascot, a honeybee, in four poses read from the week's label: out foraging far from the

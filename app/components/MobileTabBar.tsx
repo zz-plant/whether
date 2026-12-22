@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Drawer } from "@base-ui/react/drawer";
-import { Home, LayoutGrid, Archive, BookOpen, Menu, ChevronUp } from "lucide-react";
+import { Home, LayoutGrid, Archive, BookOpen, Menu, ChevronUp } from "../../packages/ui/src/icons";
 import { pagesInGroup, type NavigationGroupKey } from "../../lib/navigation/informationArchitecture";
 import {
   findActivePage,

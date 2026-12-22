@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Copy } from "lucide-react";
+import { Check, Copy } from "../../packages/ui/src/icons";
 import { getClipboardUiState, useClipboardCopy } from "./useClipboardCopy";
 
 /**

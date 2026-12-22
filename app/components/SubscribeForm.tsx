@@ -2,7 +2,7 @@
 
 import { useId, useState } from "react";
 import { usePathname } from "next/navigation";
-import { Check } from "lucide-react";
+import { Check } from "../../packages/ui/src/icons";
 import { requestSubscription, requestSlackSubscription, requestTeamsSubscription } from "./subscribeRequest";
 import { trackActivationEvent } from "../../lib/activationFunnel";
 import { CalendarReviewActions } from "./CalendarReviewActions";

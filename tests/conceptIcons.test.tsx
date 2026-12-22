@@ -17,7 +17,7 @@ import {
   Sun,
   Users,
   Wallet,
-} from "lucide-react";
+} from "../packages/ui/src/icons";
 
 import { REGIME_ICONS, REGIME_LABELS, REGIME_ORDER, isRegimeKey } from "../lib/regimePresentation";
 import { regimeKeyFromLabel } from "../lib/regimeLabels";
@@ -184,7 +184,7 @@ const assertGlyphsBesideTheirWords = (html: string, surface: string) => {
       assert.ok(words.startsWith(label) || words.startsWith(`mostly ${label}`), `${surface}: ${regime} glyph beside "${following.slice(0, 40)}"`);
     }
     if (concept === "area") {
-      const glyphClass = /lucide lucide-([a-z-]+)/.exec(attributes)?.[1] ?? "";
+      const glyphClass = /icon icon-([a-z-]+)/.exec(attributes)?.[1] ?? "";
       const area: DecisionArea | undefined = areaByGlyphClass[glyphClass];
       assert.ok(area, `${surface}: unknown area glyph ${glyphClass}`);
       assert.ok(following.startsWith(decisionAreaLabel(area)), `${surface}: ${area} glyph beside "${following.slice(0, 40)}"`);
@@ -213,14 +213,14 @@ describe("a glyph sits beside its words and is hidden from assistive tech", () =
     );
     const glyphs = assertGlyphsBesideTheirWords(html, "components");
     assert.equal(glyphs.length, 4 + 5 + 3 + 1 + 6);
-    assert.match(html, /class="lucide [^"]*size-4"/, "16px inline");
+    assert.match(html, /class="icon [^"]*size-4"/, "16px inline");
   });
 
   it("on the hero's stamp, which no longer draws the abstract strokes", () => {
     const html = renderToStaticMarkup(<DecisionHero regime="SCARCITY" weeklyCall="Hold." />);
     const [stamp] = assertGlyphsBesideTheirWords(html, "hero");
     assert.equal(stamp?.concept, "condition");
-    assert.match(html, /lucide-snowflake/);
+    assert.match(html, /icon-snowflake/);
     assert.doesNotMatch(html, /y1="26"/, "the RegimeGlyph horizon is gone");
     const unknown = renderToStaticMarkup(<DecisionHero regime="UNKNOWN" weeklyCall="Hold." />);
     assert.doesNotMatch(unknown, /data-concept-icon/, "an unknown regime prints its word without a borrowed glyph");
@@ -264,8 +264,8 @@ describe("a glyph sits beside its words and is hidden from assistive tech", () =
     );
     assertGlyphsBesideTheirWords(html, "brief and record");
     const key = html.slice(html.indexOf("data-ladder-key"));
-    assert.match(key, /lucide-play[\s\S]*?<\/svg><span[^>]*>Restart<\/span>/, "play beside Restart");
-    assert.match(key, /lucide-pause[\s\S]*?<\/svg><span[^>]*>Pause<\/span>/, "pause beside Pause");
+    assert.match(key, /icon-play[\s\S]*?<\/svg><span[^>]*>Restart<\/span>/, "play beside Restart");
+    assert.match(key, /icon-pause[\s\S]*?<\/svg><span[^>]*>Pause<\/span>/, "pause beside Pause");
     assert.match(key, /<span aria-hidden="true" class="inline-block h-2 w-0.5[^"]*"><\/span><span[^>]*>Change line<\/span>/, "the change line keeps its plain tick");
   });
 
@@ -366,7 +366,7 @@ describe("no page builds its own glyph for these concepts", () => {
     const seen = new Set<string>();
     for (const file of files) {
       const source = code(file);
-      for (const match of source.matchAll(/import\s*(?:type\s*)?\{([^}]*)\}\s*from\s*["']lucide-react["']/g)) {
+      for (const match of source.matchAll(/import\s*(?:type\s*)?\{([^}]*)\}\s*from\s*["'][^"']*packages\/ui\/src\/icons["']/g)) {
         const importList = match[1];
         if (importList === undefined) continue;
         const names = importList
@@ -374,7 +374,7 @@ describe("no page builds its own glyph for these concepts", () => {
           .map((entry) => entry.trim().split(/\s+as\s+/)[0]?.replace(/^type\s+/, ""))
           .filter((name): name is string => Boolean(name));
         for (const name of names.filter((candidate) => CONCEPT_GLYPHS.has(candidate))) {
-          assert.ok(ALLOWED[file]?.includes(name), `${file} imports ${name} from lucide-react; draw it through conceptIcons`);
+          assert.ok(ALLOWED[file]?.includes(name), `${file} imports ${name} from the icon set; draw it through conceptIcons`);
           seen.add(`${file}:${name}`);
         }
       }
@@ -400,7 +400,7 @@ describe("no page builds its own glyph for these concepts", () => {
 });
 
 describe("text that leaves the site carries no glyph", () => {
-  const MARKUP = /<svg|lucide|data-concept-icon|aria-hidden/;
+  const MARKUP = /<svg|class="icon |data-concept-icon|aria-hidden/;
   /*
    * Any emoji, not only the weather and state ones a paste could reach for in
    * place of the glyphs (2026-10-09). The slide paste led its four labels with a
@@ -501,7 +501,7 @@ describe("text that leaves the site carries no glyph", () => {
     it(name, async () => {
       const body = await text();
       assert.ok(body.length > 0, `${name} rendered nothing`);
-      assert.doesNotMatch(body, markup ? /lucide|data-concept-icon/ : MARKUP, `${name} carries icon markup`);
+      assert.doesNotMatch(body, markup ? /class="icon |data-concept-icon/ : MARKUP, `${name} carries icon markup`);
       assert.doesNotMatch(body, PICTOGRAPHS, `${name} carries an emoji`);
     });
   }

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "../../../packages/ui/src/icons";
 import type { ComponentProps } from "react";
 import { TimeMachineCalendarPicker } from "../TimeMachineCalendarPicker";
 

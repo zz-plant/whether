@@ -8,7 +8,7 @@ import {
   useState,
   useTransition,
 } from "react";
-import { ChevronLeft, ChevronRight, ZoomIn } from "lucide-react";
+import { ChevronLeft, ChevronRight, ZoomIn } from "../../packages/ui/src/icons";
 import { scrollRowToItem } from "./scrollRowToItem";
 import {
   getTimeMachineRegimeSeries,

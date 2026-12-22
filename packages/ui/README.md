@@ -51,4 +51,4 @@ A few pieces carry a class whose rules live in the host's CSS (for whether,
 ## Peers
 
 React 19, `@base-ui/react`, `class-variance-authority`, `clsx`,
-`tailwind-merge`, `lucide-react`, and Tailwind v4 in the host.
+`tailwind-merge`, and Tailwind v4 in the host.

@@ -1,6 +1,6 @@
-import type { LucideProps } from "lucide-react";
-
 import {
+  ICON_STROKE_WIDTH,
+  type IconProps,
   ArrowRight,
   Check,
   ChevronDown,
@@ -12,16 +12,12 @@ import {
   Sun,
   TriangleAlert,
   Loader2,
-} from 'lucide-react';
-import { ICON_STROKE_WIDTH } from "../../packages/ui/src/icons";
-
-
-type IconProps = LucideProps & { title?: string };
+} from "../../packages/ui/src/icons";
 
 /** The one stroke weight, shared with the concept icons (`ui/conceptIcons.tsx`) and @whether/ui. */
 export { ICON_STROKE_WIDTH };
 
-const baseProps: LucideProps = {
+const baseProps: IconProps = {
   strokeWidth: ICON_STROKE_WIDTH,
   "aria-hidden": true,
 };

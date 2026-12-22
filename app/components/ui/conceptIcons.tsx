@@ -1,5 +1,5 @@
 import type { HTMLAttributes, ReactNode } from "react";
-import type { LucideProps } from "lucide-react";
+import type { IconProps } from "../../../packages/ui/src/icons";
 import { REGIME_ICONS, REGIME_LABELS } from "../../../lib/regimePresentation";
 import { DECISION_AREA_ICONS, decisionAreaLabel, type DecisionArea } from "../../../lib/report/boundedDecisionRules";
 import { LINE_STATE_ICONS, type LineState } from "../../../lib/report/operatingCalls";
@@ -36,13 +36,13 @@ const SIZE_CLASS: Record<IconSize, string> = {
   card: "size-5",
 };
 
-type ConceptIconProps = Omit<LucideProps, "ref" | "size"> & {
+type ConceptIconProps = Omit<IconProps, "ref" | "size"> & {
   size?: IconSize;
 };
 
 /* A caller that sets the drawing's own width and height (a glyph nested in a
    chart's viewBox) gets no CSS size, which would override the attributes. */
-const sizeClass = (size: IconSize, props: Pick<LucideProps, "width" | "height">) =>
+const sizeClass = (size: IconSize, props: Pick<IconProps, "width" | "height">) =>
   props.width === undefined && props.height === undefined ? SIZE_CLASS[size] : undefined;
 
 /** The condition's weather glyph, in that condition's ink. */
