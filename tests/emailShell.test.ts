@@ -338,13 +338,15 @@ describe("the brief a reader actually gets", () => {
       setSystemTime(new Date("2025-12-01T12:00:00.000Z"));
       const subscriber = await store.subscribe(email, { stage: "seed", runwayBand: "balanced", runwayBandFixed });
       await store.verifyEmail(subscriber.confirmToken ?? "");
-      setSystemTime();
+      /* The send reads the clock to age the band, so it is held at the send too. */
+      setSystemTime(new Date("2026-08-31T12:00:00.000Z"));
       const snapshot = snapshotFor();
       const mail = captureMail();
       try {
         await sendWeeklyBrief({ snapshot, weeklyCall: snapshot.weeklyCall, now: new Date("2026-08-31T12:00:00.000Z") });
       } finally {
         mail.restore();
+        setSystemTime();
       }
       return mail.sent[0];
     };

@@ -1,6 +1,6 @@
 import { spawnSync } from "node:child_process";
 
-import { missingSmokeMarkers, SMOKE_PAGE_CHECKS } from "./smoke-page-checks.mjs";
+import { missingSmokeMarkers, SMOKE_PAGE_CHECKS } from "./smoke-page-checks.ts";
 
 const baseUrl = (process.argv[2] ?? "https://whether.work").replace(/\/$/, "");
 const strictHtmlChecks = process.env.WHETHER_SMOKE_STRICT_HTML === "1";

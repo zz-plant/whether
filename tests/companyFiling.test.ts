@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { afterEach, beforeEach, describe, it } from "bun:test";
+import { afterEach, beforeEach, describe, it, setSystemTime } from "bun:test";
 import { GET } from "../app/api/company-filing/route";
 import { deriveSecCompanyFigures, deriveSecRestructurings, fetchSecCompanyFiling } from "../lib/marketData/secEdgar";
 import { applyCompanyFiling, parseOperatorProfile, resolveProfileRunway, setOperatorProfileField } from "../lib/operatorProfile";
@@ -212,6 +212,7 @@ describe("looking a company up by ticker", () => {
 
   afterEach(() => {
     globalThis.fetch = originalFetch;
+    setSystemTime();
   });
 
   it("reads a ticker as the SEC lists it, and names the company", async () => {
@@ -249,6 +250,8 @@ describe("looking a company up by ticker", () => {
   });
 
   it("answers with filed numbers and no reading of them", async () => {
+    /* The route reads the clock, and refuses a filing over 200 days old. */
+    setSystemTime(NOW);
     const response = await GET(new Request("https://whether.test/api/company-filing?ticker=DOCU"));
     assert.equal(response.status, 200);
     const body = await response.text();

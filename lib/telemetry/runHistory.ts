@@ -32,6 +32,9 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** Operator-facing names for the step labels `runCronStep` writes. Unknown steps show their raw label. */
 const CRON_STEP_LABELS: Record<string, string> = {
+  /* Never cron-step rows: what lib/delivery/releaseWatch.ts emails the owner about. */
+  release: "Newest release",
+  "routine-merge": "Routine merge",
   "refresh-operating-state": "Signal refresh",
   "email/send-weekly": "Weekly email",
   "slack/deliver-brief": "Slack brief",
@@ -57,6 +60,13 @@ const CRON_STEP_LABELS: Record<string, string> = {
   "brief-source-file": "Brief source file saved",
   /* Written by the regime-history Workflow itself, for the same reason as `brief-freeze`. */
   "regime-history": "Regime archive rebuild outcome",
+  /* Tuesdays: what can stop without any step failing (lib/delivery/upkeepChecks.ts,
+     lib/delivery/weeklyClaimsCheck.ts). */
+  "upkeep/claims-agree": "Weekly claims check",
+  "upkeep/week-published": "Last week's brief published",
+  "upkeep/month-end-archive": "Month-end archive up to date",
+  "upkeep/github-token": "GitHub access",
+  "scheduled-run-overdue": "Scheduled run missing",
   /* Whether the owner was told about the run's failures (lib/delivery/opsNotice.ts). */
   "ops-notice": "Failure notice",
 };

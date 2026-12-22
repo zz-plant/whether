@@ -24,8 +24,12 @@ import { refreshMonthlyRegimeHistory } from "../lib/summary/refreshMonthlyRegime
 import { recordActivationFunnel } from "../lib/telemetry/recordActivationFunnel";
 import { sendOpsFailureNotice, type FailedStep } from "../lib/delivery/opsNotice";
 import { recordRunOutcome } from "../lib/delivery/runOutcomes";
+import { checkGitHubToken, checkMonthEndArchive, checkWeekPublished } from "../lib/delivery/upkeepChecks";
+import { checkWeeklyClaims } from "../lib/delivery/weeklyClaimsCheck";
+import { siteUrl } from "../lib/siteUrl";
 import { API_CATALOG_PATH, WHETHER_AGENT_MANIFEST_PATH } from "../lib/agent/discovery";
 import { agentCatalogResponse } from "../lib/agent/aiCatalog";
+import { RELEASE_WATCH_CRON, watchReleases } from "../lib/delivery/releaseWatch";
 import { apiCatalogResponse } from "../lib/agent/apiCatalog";
 import { negotiateMarkdown, withAgentDiscoveryLinks } from "../lib/runtime/agentResponse";
 import {
@@ -90,6 +94,9 @@ interface Env {
 type ScheduledEvent = { cron: string; scheduledTime: number; type: "scheduled" };
 type ExecutionContext = { waitUntil(promise: Promise<unknown>): void; passThroughOnException(): void };
 
+const DAILY_CRON = "0 2 * * *";
+const WEEKLY_CRON = "0 14 * * MON";
+
 const CRON_STEP_TIMEOUT_MS = 60_000;
 
 /**
@@ -133,8 +140,20 @@ export default {
   async scheduled(event: ScheduledEvent, env: Env, ctx: ExecutionContext): Promise<void> {
     return runWithRequestContext({ env, waitUntil: ctx.waitUntil.bind(ctx) }, async () => {
 
+    if (event.cron === RELEASE_WATCH_CRON) {
+      await withDeadline(watchReleases(), CRON_STEP_TIMEOUT_MS, "cron:release-watch").catch((error: unknown) => {
+        console.error("[cron] release-watch failed", error);
+      });
+      return;
+    }
+    /* The weekly run emails every subscriber, so a schedule nobody named here must not be it. */
+    if (event.cron !== DAILY_CRON && event.cron !== WEEKLY_CRON) {
+      console.error("[cron] no run is defined for this schedule", event.cron);
+      return;
+    }
+
     const runStartedAt = Date.now();
-    const isDailyIngestion = event.cron === "0 2 * * *";
+    const isDailyIngestion = event.cron === DAILY_CRON;
 
     /* Every failed step on this run, for the one notice the owner gets at the end of it. */
     const failures: FailedStep[] = [];
@@ -276,6 +295,22 @@ export default {
         const result = await runScheduledAlertDelivery({ snapshot, weeklyCall, previousSnapshot });
         return { ok: result.errors === 0, error: result.errors > 0 ? `${result.errors} delivery errors` : undefined };
       });
+    }
+
+    /* Tuesday's daily run, twelve hours after Monday's brief: what can stop without any step
+       above failing. The claims are read from the app's own handler, in this isolate, so the
+       check sees what a visitor is served and nothing crosses the public edge. */
+    if (isDailyIngestion && new Date(event.scheduledTime).getUTCDay() === 2) {
+      await step("upkeep/claims-agree", () =>
+        checkWeeklyClaims((path) =>
+          runWithRequestContext({ assetFetcher: (assetRequest) => env.ASSETS.fetch(assetRequest) }, () =>
+            handler.fetch(new Request(new URL(path, siteUrl)), env, ctx),
+          ),
+        ),
+      );
+      await step("upkeep/week-published", async () => checkWeekPublished());
+      await step("upkeep/month-end-archive", async () => checkMonthEndArchive());
+      await step("upkeep/github-token", () => checkGitHubToken());
     }
 
     /* What /api/health reads back: this run's failed steps, or none, and how long it took. */

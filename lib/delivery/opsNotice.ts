@@ -21,7 +21,7 @@ export type FailedStep = { step: string; error?: string };
 type OpsNoticeResult = { ok: true; sent: boolean } | { ok: false; error: string };
 
 /** An error is a message, not a log: long ones are stack-shaped and say nothing more past here. */
-const ERROR_PREVIEW_CHARS = 300;
+const ERROR_PREVIEW_CHARS = 600;
 
 const preview = (error: string | undefined) => {
   const text = (error ?? "no reason recorded").trim();
@@ -45,7 +45,10 @@ export const sendOpsFailureNotice = async (
   if (!to) return { ok: false, error: "unconfigured: WHETHER_OPS_EMAIL is not set" };
 
   const lines = failures.map(({ step, error }) => ({ label: cronStepLabel(step), error: preview(error) }));
-  const subject = `Whether: ${failures.length === 1 ? "1 scheduled step" : `${failures.length} scheduled steps`} failed`;
+  /* The step by name: from Dec 2 to Dec 20, 2026 the same "1 scheduled step failed" arrived
+     every night, and nothing in the inbox said which, or that it was always the same one. */
+  const [only] = lines;
+  const subject = lines.length === 1 && only ? `Whether needs a look: ${only.label}` : `Whether: ${lines.length} scheduled steps failed`;
   const listHtml = lines
     .map(({ label, error }) => `<li style="margin:0 0 8px;"><strong>${escapeHtml(label)}</strong> — ${escapeHtml(error)}</li>`)
     .join("");

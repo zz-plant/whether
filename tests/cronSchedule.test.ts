@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
 import { describe, it } from "bun:test";
+import { readFileSync } from "node:fs";
 import { z } from "zod";
 
 import config from "../cloudflare.config";
+import { RELEASE_WATCH_CRON } from "../lib/delivery/releaseWatch";
 
 /*
  * Cloudflare counts weekdays from 1 = Sunday, where most cron dialects count 1 = Monday. The
@@ -32,11 +34,11 @@ describe("cloudflare.config.ts cron triggers", () => {
     assert.deepEqual(cronsFor(true), []);
   });
 
-  it("keeps the daily ingest the scheduled handler tells apart from the weekly send", () => {
-    /* worker/index.ts treats exactly this string as the daily run and every other as Monday's. */
-    const crons = cronsFor(false);
-    assert.ok(crons.includes("0 2 * * *"));
-    assert.ok(crons.includes("0 14 * * MON"));
-    assert.equal(crons.length, 2);
+  it("runs only schedules the scheduled handler names, so none is taken for the weekly send", () => {
+    const worker = readFileSync(new URL("../worker/index.ts", import.meta.url), "utf8");
+    assert.deepEqual(cronsFor(false), ["0 2 * * *", "0 14 * * MON", RELEASE_WATCH_CRON]);
+    assert.match(worker, /const DAILY_CRON = "0 2 \* \* \*";/);
+    assert.match(worker, /const WEEKLY_CRON = "0 14 \* \* MON";/);
+    assert.match(worker, /event\.cron !== DAILY_CRON && event\.cron !== WEEKLY_CRON/);
   });
 });

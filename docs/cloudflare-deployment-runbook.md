@@ -149,7 +149,7 @@ that first reads it.
 | `GITHUB_TOKEN` | `worker/workflows/regimeHistoryRefresh.ts`, `worker/workflows/weeklyBriefFreeze.ts` | Both Workflows fail loudly at their first line rather than skipping, the freeze before it spends a live read and the archive rebuild before it fetches FRED. Production has never had it: every regime-history instance from 2026-10-19 to at least 2026-11-25, and the 2026-11-23 brief freeze, ended "GITHUB_TOKEN is not configured". Each writes a failing `cron-step` row naming the missing secret, so a lane switched on without it says so on `/trust` instead of going quiet. Fine-grained token on this repository only: contents and pull requests, write (metadata, read, comes with it). There is no checks permission to grant: GitHub offers none for fine-grained tokens. The Workflow reads its branch build before merging (`WHETHER_AUTOMERGE_DATA_PRS`) from the check-runs endpoint (`lib/github/repoClient.ts`), which a public repository answers to any token; if the repository goes private, that read needs a GitHub App or a classic token with `repo` (corrected 2026-11-26). |
 | `SLACK_SIGNING_SECRET` | `lib/api/slackSignature.ts` (`requireSlackSignature`), from `app/api/webhooks/slack/actions/route.ts` | Production answers every interactive Slack action with 503 `slack_signing_secret_not_configured`; outside production the route accepts unsigned requests so it can be exercised without a Slack app. With it, the route checks `X-Slack-Signature` (HMAC-SHA256 over `v0:{timestamp}:{raw body}`) and refuses timestamps more than five minutes off, both with 401. Set it on both lanes; the value is the app's signing secret under Basic Information at api.slack.com. |
 | `SLACK_WEBHOOK_URL` | `lib/delivery/slack.ts` (`slackChannel.listTargets`), for the Monday brief, both crons' `check-regime-change` alerts and the month-end pulse | The operator's own channel is not a target. Every post still goes to the channels subscribed through the form (the per-team webhook registry), and the three tripwire alerts — a regime change, a flip window narrowing, and (since 2026-09-17) a flash, an outsized move in the short rate or the curve since the previous read — are still recorded in the step's result and still reach alert subscribers by email through `alert-deliveries`. |
-| `WHETHER_OPS_EMAIL` | `lib/delivery/opsNotice.ts` (`sendOpsFailureNotice`), at the end of each cron run and from both Workflows when they fail | Failures are recorded on `/trust` and reach nobody: every run with a failed step writes a failing `ops-notice` row saying the address is unset. With it, a run where any step failed sends one email to that address through the `EMAIL` binding, naming each failed step and its error; a run where everything succeeded sends nothing. The address is not a secret, but set it with `npx wrangler secret put … --name whether` so it stays out of the repository. |
+| `WHETHER_OPS_EMAIL` | `lib/delivery/opsNotice.ts` (`sendOpsFailureNotice`), at the end of each cron run and from both Workflows when they fail | Failures are recorded on `/trust` and reach nobody: every run with a failed step writes a failing `ops-notice` row saying the address is unset. With it, a run where any step failed sends one email to that address through the `EMAIL` binding, naming each failed step and its error; a run where everything succeeded sends nothing. The coordinator's hourly alarm mails the same address when a scheduled run stops running. The address is not a secret, but set it with `npx wrangler secret put … --name whether` so it stays out of the repository. |
 | `CLOUDFLARE_ACCOUNT_ID` | `lib/telemetry/runHistory.ts`, `lib/export/briefScreenshot.ts` | Both readers below report themselves unconfigured. The account id is not a secret, but it is set the same way so the two tokens cannot be present without it. |
 | `CLOUDFLARE_ANALYTICS_READ_TOKEN` | `lib/telemetry/runHistory.ts` (`loadCronRunHistory`), from `app/trust/trustPageModel.ts` | `/trust` renders no "Scheduled runs" section. With it, the page reads the `cron-step` stream back through the Analytics Engine SQL API and shows runs, failures, and last success per scheduled step for the trailing 30 days, cached 15 minutes per isolate under a 2.5s deadline. Token permission: Account Analytics: Read. |
 | `CLOUDFLARE_BROWSER_RENDERING_TOKEN` | `lib/export/briefScreenshot.ts` (`captureAndStoreBriefScreenshot`), from the Monday cron | The `artifact/brief-screenshot` cron step reports `skipped_unconfigured` and the Slack brief goes out as text blocks. With it, the cron captures the weekly-call block at `/?screenshot=1` through the Browser Rendering screenshot endpoint, stores the PNG in KV under the record date for 60 days, and the Slack post carries it as an image block served from `/api/image/brief-screenshot?date=YYYY-MM-DD`. Token permission: Browser Rendering: Edit. One capture a week sits well inside the free plan's ten minutes of browser time a day. |
@@ -255,6 +255,33 @@ through `/brief/<week>/source/<file>`, which checks each one against the hash in
 Previews bind no bucket, so a freeze there publishes without a file and says so.
 
 Then watch `/trust` → Scheduled runs for a "Brief source file saved" row on the next Monday.
+
+## Releases nobody is watching (2026-12-22)
+
+Everything here runs on Cloudflare. None of it needs GitHub Actions, a new secret, or anyone's session.
+
+**The check after a release.** When Workers Builds releases `main`, `scripts/cloudflare-run.ts` reads the main pages
+(`scripts/smoke-page-checks.ts`) before the upload and again after it (`scripts/release-check.ts`). A page that worked
+before and fails five tries in a row, over more than a minute, makes the release broken and fails its build. With the
+build variable `WHETHER_RELEASE_UNDO=1` (Cloudflare, Workers, whether, Settings, Build), it also puts the version before
+back, using the token the build deploys with. Without the variable it reports and changes nothing. It leaves the release
+alone when the answers say nothing about the site (403, 429, no connection), when another version is live by then, and when
+Cloudflare refuses the rollback, which it does across a Durable Object class change. Undoing starts no build, so it
+cannot loop.
+
+**The release watch.** A cron every ten minutes (`lib/delivery/releaseWatch.ts`) compares the newest commit on `main`, its
+Workers Builds check, and the commit that is running. It sends `WHETHER_OPS_EMAIL` one email per release that failed, was
+undone, or is not live after two hours. While `main` is in that state nothing else reaches production, the weekly brief
+included, so the email says to fix or revert it. If a broken release stops the Worker's cron and undo is off or fails, no
+email can go out.
+
+**Routine merges.** The same cron merges an open pull request the owner labeled `routine`. `lib/github/routineMerge.ts`
+lists the conditions: the owner set the label last, nothing was pushed since (by GitHub's record of the push), it is a branch
+of this repository, every file is on the list in `lib/github/routinePaths.ts`, its Workers Builds check passed, and the
+newest release is live and healthy. It merges one at a time. One it may not merge stays open, and the owner gets one email
+saying why. Create the label to switch this on; delete it to switch it off. The site's `GITHUB_TOKEN` already has the
+permissions it needs. GitHub cannot tell the owner's own click from a tool signed in as the owner, so a tool with that access
+can set the label too.
 
 ## Validating config without deploying
 

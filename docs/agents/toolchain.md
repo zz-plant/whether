@@ -140,7 +140,7 @@ recapture correctly.
 | `bun run telemetry:traffic` | Requests by route and user-agent family over the last 7 days (`-- --days N`, at most 7; `-- --json`), as a shaded grid from the zone's request log, with the agents that made most of a route's requests or spent most of theirs on one route named under it. Needs an analytics read token and `CLOUDFLARE_ZONE_ID`; the wrangler OAuth token reads it but cannot look the zone up by host. A user agent is what the client claimed. |
 | `bun run review:comment-trends` | Summarizes recurring PR review comment patterns from GitHub. |
 | `bun run mcp:whether` | Starts a stdio MCP server (`get_agent_brief`, `list_agent_skills`, `pull_recent_site_info`) — see [docs/agents/agent-interface.md](agent-interface.md). |
-| `bun run smoke:prod` | Runs post-deploy synthetic smoke checks against the production site. The words each page must still say live in `scripts/smoke-page-checks.mjs`, and the landmark audit asks them of the local worker too, so renaming a heading fails the gate instead of every smoke run after the deploy. |
+| `bun run smoke:prod` | Runs post-deploy synthetic smoke checks against the production site. The words each page must still say live in `scripts/smoke-page-checks.ts`, and the landmark audit asks them of the local worker too, so renaming a heading fails the gate instead of every smoke run after the deploy. |
 
 ## Where things live
 
