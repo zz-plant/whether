@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { findFigures, resolveFigure, type FigureFacts, type FigureSource } from "../../../lib/report/figureSources";
 import { DataTable, DataTableBody, DataTableCell, DataTableColumnHeader, DataTableHead, DataTableRow, DataTableRowHeader } from "../../../packages/ui/src/dataTable";
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "../../../packages/ui/src/dialog";
@@ -82,10 +83,10 @@ const figureAt = (x: number, y: number, facts: FigureFacts): Found | null => {
   return found && isOver(found.range, x, y) ? found : null;
 };
 
-/** Every figure on the page with a source, each fact once, in the page's order. */
+/** Every figure on the page with a source, in the page's order; figures with one answer share a row. */
 const listFigures = (facts: FigureFacts) => {
   const main = document.querySelector("main");
-  const rows = new Map<string, { token: string; source: FigureSource }>();
+  const rows = new Map<string, { tokens: Set<string>; source: FigureSource }>();
   if (!main) return [];
   const walker = document.createTreeWalker(main, NodeFilter.SHOW_TEXT);
   while (walker.nextNode()) {
@@ -93,7 +94,10 @@ const listFigures = (facts: FigureFacts) => {
     if (!(node instanceof Text)) continue;
     for (const { start, end } of figuresIn(node)) {
       const found = readFigure(node, start, end, facts);
-      if (found) rows.set(`${found.source.what} ${found.token}`, { token: found.token, source: found.source });
+      if (!found) continue;
+      const key = Object.values(found.source).join("|");
+      const row = rows.get(key) ?? { tokens: new Set<string>(), source: found.source };
+      rows.set(key, { ...row, tokens: row.tokens.add(found.token) });
     }
   }
   return [...rows.values()];
@@ -172,15 +176,15 @@ export function FigureSources({ facts }: { facts: FigureFacts }) {
           <DialogDescription>Point at a number on the page, or tap it on a phone, to see its line here.</DialogDescription>
           <DataTable scroll="both" variant="ledger" caption="Each number on this page, its source and its date">
             <DataTableHead rowClassName="text-fluid-nano">
-              <DataTableColumnHeader className="py-2 pr-3">Number</DataTableColumnHeader>
+              <DataTableColumnHeader className="w-[8.5rem] py-2 pr-3">Number</DataTableColumnHeader>
               <DataTableColumnHeader className="py-2 pr-3">What it is</DataTableColumnHeader>
               <DataTableColumnHeader className="py-2 pr-3">Source</DataTableColumnHeader>
               <DataTableColumnHeader className="py-2">When</DataTableColumnHeader>
             </DataTableHead>
             <DataTableBody>
-              {rows.map(({ token, source }) => (
-                <DataTableRow key={`${source.what} ${token}`} className="border-t border-[color:var(--border-subtle)] align-top">
-                  <DataTableRowHeader className="py-2 pr-3 font-semibold tabular-nums">{token}</DataTableRowHeader>
+              {rows.map(({ tokens, source }) => (
+                <DataTableRow key={Object.values(source).join("|")} className="border-t border-[color:var(--border-subtle)] align-top">
+                  <DataTableRowHeader className="py-2 pr-3 font-semibold tabular-nums">{[...tokens].join(", ")}</DataTableRowHeader>
                   <DataTableCell className="py-2 pr-3">{source.what}</DataTableCell>
                   <DataTableCell className="py-2 pr-3"><SourceName source={source} /></DataTableCell>
                   <DataTableCell className="py-2">{source.when}</DataTableCell>
@@ -190,13 +194,15 @@ export function FigureSources({ facts }: { facts: FigureFacts }) {
           </DataTable>
         </DialogContent>
       </Dialog>
-      {shown ? (
+      {/* On the body: a block of the page that is its own container would shift a fixed box in it. */}
+      {shown ? createPortal(
         <div ref={card} data-figure-card>
           <p data-figure-value>{shown.token}</p>
           <p data-figure-what>{shown.source.what}</p>
           <p><SourceName source={shown.source} /></p>
           <p>{shown.source.when}</p>
-        </div>
+        </div>,
+        document.body,
       ) : null}
     </div>
   );

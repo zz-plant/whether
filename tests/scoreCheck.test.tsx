@@ -140,6 +140,10 @@ describe("an area opened in its row", () => {
     assert.match(html, /href="\/\?decision=hiring#area-hiring"[^>]*aria-expanded="true" aria-controls="area-hiring-detail"/);
     assert.equal(html.match(/data-area-decision=/g)?.length, 1, "one area open at a time");
     assert.match(html, /Copy for Monday’s meeting/);
+    /* A phone's cards: every area's standing in one row over them, each a link to its card. */
+    assert.match(html, /<ul data-area-pager="true" aria-label="Areas">/);
+    assert.match(html, /href="#area-hiring"[^>]*aria-label="Hiring: On hold"/);
+    assert.match(html, /href="#area-product-tempo"[^>]*aria-label="Roadmap: Close to pausing"/);
   });
 });
 

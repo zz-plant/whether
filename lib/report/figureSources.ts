@@ -52,11 +52,11 @@ export type FigurePlace = {
 
 const METRIC_NAME: Record<RuleConditionMetric, string> = { tightness: "Funding pressure", riskAppetite: "Risk appetite" };
 const RULES = { source: "Whether's scoring rules", href: "/trust#formula-reference", when: "The same every week" } as const;
-const RECORD = { source: "Whether's record, month-ends since 1990 scored with today's formula", href: "/history", when: "Updated each month" } as const;
+const RECORD = { source: "Whether's record of past months", href: "/history", when: "Updated each month" } as const;
 
-const FIGURE = /[−-]?\d[\d,]*(?:\.\d+)?%?/g;
+const FIGURE = /[−-]?\d+(?:,\d{3})*(?:\.\d+)?%?/g;
 /* A date, a week's number, a choice of the reader's own and a typed plan are not figures of the site's. */
-const NOT_A_FIGURE = /\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]* \d{1,2}(?:, \d{4})?|\b(?:19|20)\d{2}(?:-W?\d+)*\b|[<]?\d+(?:–\d+|\+)?\s*mo\b|\$[\d,.]+[a-zA-Z]*(?: each)?|\d+[- ](?:month|year|slide)(?:\b(?! (?:moves|readings)))|\bNo\. \S+/g;
+const NOT_A_FIGURE = /\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]* \d{1,2}(?:, \d{4})?|\b(?:19|20)\d{2}(?:-W?\d+)*\b|[<]?\d+(?:–\d+|\+)?\s*mo\b|\$[\d,.]+[a-zA-Z]*(?: each)?|\d+[- ](?:month|year|slide)(?:\b(?! (?:moves|readings)))|\bNo\. \S+|\b0–100\b|\b[Ll]ast ~?\d+ (?:months|days)/g;
 
 const spans = (pattern: RegExp, text: string) => [...text.matchAll(pattern)].map((match) => [match.index, match.index + match[0].length] as const);
 
@@ -114,7 +114,8 @@ export const resolveFigure = (place: FigurePlace, facts: FigureFacts): FigureSou
     const metric: RuleConditionMetric = text.includes("×") && !text.includes("÷") ? "tightness" : "riskAppetite";
     const last = /=\s*$/.test(before) || /capped at\s*$/.test(before);
     if (last && Number(token) === facts.metrics[metric].score) return resolveMetricFigure(metric, token, "", "", facts);
-    return { what: `A step in ${METRIC_NAME[metric].toLowerCase()}'s sum`, ...RULES };
+    const input = facts.inputs.find((entry) => entry.value.replace("%", "") === token && token.includes("."));
+    return input ? ofInput(input) : { what: `A step in ${METRIC_NAME[metric].toLowerCase()}'s sum`, ...RULES };
   }
 
   /* An input's own row: every reading on it is that series'. */
@@ -122,27 +123,36 @@ export const resolveFigure = (place: FigurePlace, facts: FigureFacts): FigureSou
   if (row) {
     if (/\b(?:above|below)\s*$/.test(before)) return { what: `The line ${row.name} is judged against`, ...RULES };
     if (/\brises?\s*$|\bfalls?\s*$/.test(before)) return { what: `The move in ${row.name} that would change conditions`, ...RULES };
-    return ofInput(row, token === row.value.replace("%", "") || token === row.value ? row.name : `An earlier reading of ${row.name}`);
+    if (token === row.value.replace("%", "") || token === row.value) return ofInput(row);
+    /* A whole number on the row counts readings or months; only a decimal is another reading. */
+    return token.includes(".") ? { ...ofInput(row, `Another reading of ${row.name}`), when: `By ${row.when}` } : null;
   }
+
+  if (/^\s*percentage points?\b/.test(after)) return { what: "The move in a rate that would change conditions", ...RULES, when: facts.asOf };
 
   /* A rate: this week's, by its exact value, or the one that meets a line. */
   if (token.endsWith("%")) {
     const matches = facts.inputs.filter((input) => input.value === token);
     const named = matches.find((input) => around.includes(input.name) || text.includes(input.name)) ?? (matches.length === 1 ? matches[0] : undefined);
-    if (named) return ofInput(named, `US ${named.name}`);
+    if (named) return ofInput(named);
+    if (/ceiling|headline number/.test(after)) return { what: "The rate where funding pressure tops out", ...RULES };
     return /\brate|ceiling|starts|[(]$/i.test(before + after) ? { what: "The rate that meets a line", ...RULES } : null;
   }
 
-  const metric = lastMetric(before) ?? (isMetric(signal) ? signal : null) ?? firstMetric(after) ?? lastMetric(around);
-  const candidates = metric ? [metric] : metrics;
-  const found = candidates.flatMap((entry) => resolveMetricFigure(entry, token, before, after, facts) ?? []);
+  /* The score its own words name; a label that names none goes by what surrounds it, and only
+     where a single score has that figure. */
+  const named = lastMetric(before) ?? (isMetric(signal) ? signal : null) ?? firstMetric(after);
+  const readAs = (metric: RuleConditionMetric) => resolveMetricFigure(metric, token, before, after, facts) ?? [];
+  const nearby = lastMetric(around);
+  const either = metrics.flatMap(readAs);
+  const found = named ? [readAs(named)].flat() : either.length === 1 ? either : nearby ? [readAs(nearby)].flat() : [];
   const counts = record || /\bmonths?\b|\btimes\b/i.test(text);
   /* "4 of 5 areas" and "Earlier stretches lasted 47 months": a count that happens to equal a score is a count. */
   if (/^\s*(?:of \d+ )?areas\b/.test(after) || /\d of $/.test(before) && /^\s*areas\b/.test(after)) return { what: "Areas this week's scores put on hold", ...RULES, when: facts.asOf };
   if (counts && /^(?:\s*(?:,|and|to|of)\s*\d+)*\s*(?:of the|months?\b|earlier times|one-month moves)/i.test(after)) return { what: "A count of past months", ...RECORD };
   if (found.length === 1) return found[0] ?? null;
-  if (counts && found.length === 0) return { what: "A count of past months", ...RECORD };
-  if (found.length === 0) {
+  if (counts && found.length === 0 && !token.includes(".")) return { what: "A count of past months", ...RECORD };
+  if (found.length === 0 && /\.\d\d$/.test(token)) {
     const gap = facts.inputs.filter((input) => input.value === token);
     if (gap.length === 1 && gap[0]) return ofInput(gap[0]);
   }

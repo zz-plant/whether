@@ -661,7 +661,25 @@ like" run in as a caveat; "Before you act"; the five area rows; whose rules thes
 guidance and a facts line with both scores and "Why". It names its
 regime with `data-regime`, and the week's move is keyed on it.
 
+### The source of a figure
+
+`app/components/home/FigureSources.tsx`, on the homepage (2026-12-22). Point at a number and a small
+paper card over it says what the figure is, its source as a link and its date, and the figure is
+tinted while it shows. On a touch screen a tap does the same, except on a figure inside a link or a
+button. Escape, a scroll or a press elsewhere closes it. "Every number's source", in the margin,
+lists them all in a dialog for a keyboard and a screen reader. The figure is read from its own
+sentence (`lib/report/figureSources.ts`), so a new number needs no markup. One that fits two facts or
+none shows nothing: a wrong source is worse than none. Ink on paper, no color.
+
 ### Area rows
+
+**On a phone** (under 640px) the rows are cards (2026-12-22, `area-cards.css`): one area fills the
+screen on the condition's own sky, with its icon, its name in Bricolage at up to 56px, the action
+at 24px, its line and "What to do" at the foot. A swipe brings the next, one at a time, with the
+next card's edge showing. Over them a row of five icons, each a 44px link, shows every area's
+standing at once: a red bar for a hold, a dashed one for close, a plain one for clear. This is the
+one place the site scrolls sideways by design. It is the same list at every width, so print, a
+screen reader and a page without script read the rows.
 
 `app/components/home/AreaStrip.tsx`: five numbered rows set apart by space (2026-12-22), each a link
 at least 44px tall whose ground tints on hover. Number, the area name in Bricolage Grotesque, the standing with its

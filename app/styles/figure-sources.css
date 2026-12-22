@@ -2,7 +2,7 @@
  * The source of the figure under the pointer (2026-12-22, app/components/home/FigureSources.tsx):
  * a small card over it, in the page's paper and ink, and the figure itself marked.
  */
-::highlight(figure-source) { background-color: var(--app-text); color: var(--bg-body); }
+::highlight(figure-source) { background-color: color-mix(in srgb, var(--app-text) 20%, transparent); }
 
 [data-figure-card] {
   position: fixed;

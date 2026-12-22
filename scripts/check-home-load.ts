@@ -149,9 +149,13 @@ export const HOME_LOAD_BASELINE: HomeLoadMeasure = {
      the owner asked for by name: a box that answers a typed decision from the week's rules (one
      field, one button, its line and three examples) and a press on either score that shows how it
      is worked out (two buttons, and no words until pressed). */
-  words: 1288,
+  /* 1,288 → 1,291 words, 1,145 → 1,148 before the areas and 12 → 13 buttons (2026-12-22, the
+     source of every number). A deliberate raise, said here and in its PR, for one thing the
+     owner asked for by name: "Every number's source" opens a list of each figure on the page
+     with where it came from and when. Pointing at a figure prints nothing until it is pointed at. */
+  words: 1291,
   numbers: 190,
-  wordsBeforeAreas: 1145,
+  wordsBeforeAreas: 1148,
   folds: 8,
   /* 8 → 11 (2026-11-03): three tap-to-define terms on the card (funding pressure, risk
      appetite, room before a change). A deliberate raise, said here and in its PR.
@@ -172,7 +176,7 @@ export const HOME_LOAD_BASELINE: HomeLoadMeasure = {
      Real buttons rather than the anchors a first pass used: an anchor to a made-up #id is a
      link to nowhere, and the landmark audit rejects it. Deliberate raise, said here and in
      its PR; the same pass cut words 1,289 → 1,281, numbers 227 → 224 and folds 10 → 9. */
-  buttons: 12,
+  buttons: 13,
   fields: 17,
   /* 24 → 18 and 29 → 23 (2026-11-25, distill): lowered to the measure, with the cut
      that stopped the score figures restating the hiring row's restart. */
