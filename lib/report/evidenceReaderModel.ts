@@ -12,6 +12,8 @@ import { describeNotCountedScore, joinSentences, type ScoringBasis } from "./sco
 import type { ScoreUnits } from "../../app/components/ui/scoreCell";
 import type { BaseRateMark, TrustStripProps } from "../../app/components/trustStrip";
 import { couldCallChangeNextWeek, resolveDataStatusLabel } from "./trustStatus";
+import { anyPauseConditionMet, buildCanonicalBoundedDecisionRules, type DecisionArea } from "./boundedDecisionRules";
+import { describeAddedConsequence } from "./home/heroConfidence";
 import { resolveNearestLineMargin, type ConfidenceInputs } from "./confidence";
 import { calibrationForDistance, type CalibrationEntry } from "./confidenceCalibration";
 /* The month href alone, not the time-machine selection module: the picker, a client
@@ -201,6 +203,14 @@ const rowFor = (
   };
 };
 
+/* The areas on hold at these scores, by the published lines. */
+const heldAreasAt = ({ regime, scores, thresholds }: TrustAssessment): DecisionArea[] =>
+  regime && scores && thresholds
+    ? buildCanonicalBoundedDecisionRules({ regime, scores, thresholds })
+        .filter((rule) => anyPauseConditionMet(rule, scores))
+        .map((rule) => rule.area)
+    : [];
+
 /** Every signal, each against the line that governs it. */
 export const buildSignalReferenceRows = (
   assessment: Pick<RegimeAssessment, "scores" | "thresholds">,
@@ -218,6 +228,7 @@ export const buildSignalReferenceRows = (
 };
 
 type TrustAssessment = Parameters<typeof couldCallChangeNextWeek>[0] & {
+  regime?: RegimeAssessment["regime"];
   regimeTransition?: Pick<NonNullable<RegimeAssessment["regimeTransition"]>, "pending"> &
     Partial<Pick<NonNullable<RegimeAssessment["regimeTransition"]>, "nextState" | "candidateState">>;
   scores?: ConfidenceInputs["scores"];
@@ -311,7 +322,17 @@ export const buildTrustStripProps = ({
       degradedSourceCount,
     }),
     confidenceLabel,
-    ...(margin ? { margin } : {}),
+    ...(margin && assessment.scores && assessment.thresholds
+      ? {
+          margin: {
+            ...margin,
+            belowLine:
+              margin.signal === "tightness"
+                ? assessment.scores.tightness < assessment.thresholds.tightnessRegime
+                : assessment.scores.riskAppetite < assessment.thresholds.riskAppetiteRegime,
+          },
+        }
+      : {}),
     ...(calibration && calibration.months >= 5 && !savedCopy
       ? { baseRate: { held: calibration.held, months: calibration.months, marks: calibration.entries.map(describeBaseRateMonth) } }
       : {}),
@@ -323,7 +344,10 @@ export const buildTrustStripProps = ({
       value: scoringBasis?.value ?? "The record's inputs",
       warning: scoringBasis?.warning ?? null,
       warningShort: scoringBasis?.warningShort ?? null,
-      consequence: scoringBasis?.consequence ?? null,
+      /* Areas already on hold are left out (2026-12-22): /operate, /signals and the answer pages
+         said counting the inputs "would pause Hiring, Roadmap, Fundraising and New bets" on a week
+         three of them were paused, while the brief named Roadmap alone. */
+      consequence: describeAddedConsequence(scoringBasis?.consequence, heldAreasAt(assessment)),
       note: basisNote ?? null,
     },
   };

@@ -94,7 +94,7 @@ export function AreaStrip({
                 <AreaStanding cell={cell} was={earlier?.[cell.area]} order={movedAreas.indexOf(cell.area)} />
               </span>
               <span
-                className={`${decision ? "" : "col-span-2 "}col-start-2 row-start-2 space-y-1 @[44rem]:col-span-1 @[44rem]:col-start-4 @[44rem]:row-start-1`}
+                className={`${decision ? "pr-7 @[44rem]:pr-0 " : ""}col-span-2 col-start-2 row-start-2 space-y-1 @[44rem]:col-span-1 @[44rem]:col-start-4 @[44rem]:row-start-1`}
                 data-area-copy
               >
                 {cell.action ? (

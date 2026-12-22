@@ -445,10 +445,10 @@ describe("TrustStrip", () => {
         basis={onRecord}
       />,
     );
-    assert.match(html, />A common risk-appetite move from a change<span[^>]*data-next-week[^>]*>\u00A0·\u00A0Could change next week<\/span>/);
+    assert.match(html, />Risk appetite 1 pt from a change<span[^>]*data-next-week[^>]*>\u00A0·\u00A0Could change next week<\/span>/);
     assert.doesNotMatch(html, />Yes</);
     assert.doesNotMatch(html, /<dt[^>]*>Could change next week<\/dt>/, "no fourth cell");
-    assert.equal((html.match(/common/g) ?? []).length, 1, "the distance prints once");
+    assert.equal((html.match(/1 pt\b/g) ?? []).length, 1, "the distance prints once");
     /* With the regime, the line is named by what is on its other side (2026-10-27). */
     const named = renderToStaticMarkup(
       <TrustStrip
@@ -456,13 +456,13 @@ describe("TrustStrip", () => {
         sourcesLive
         sourcesLabel="All sources live"
         confidenceLabel="LOW"
-        margin={{ signal: "riskAppetite", points: 1 }}
+        margin={{ signal: "riskAppetite", points: 1, belowLine: false }}
         couldChangeNextWeek
         basis={onRecord}
         regime="DEFENSIVE"
       />,
     );
-    assert.match(named, />A common risk-appetite move from Freezing<span[^>]*data-next-week/);
+    assert.match(named, />Freezing if risk appetite falls 1 pt<span[^>]*data-next-week/);
     const waiting = renderToStaticMarkup(
       <TrustStrip recordDateLabel="Oct 5, 2026" sourcesLive sourcesLabel="All sources live" confidenceLabel="MED" margin={{ signal: "tightness", points: 9 }} couldChangeNextWeek changeReason="a change is waiting on a second reading" basis={onRecord} />,
     );

@@ -326,6 +326,13 @@ export const formatPointsToLine = (
   return `${points.toFixed(points % 1 === 0 ? 0 : 1)} ${points === 1 ? "pt" : "pts"} away`;
 };
 
+/** Where an area stands, in the words every surface stamps it with (`LineStateBadge`). */
+export const AREA_STANDING_LABEL: Record<LineState, string> = {
+  crossed: "On hold",
+  near: "Close to pausing",
+  clear: "Clear",
+};
+
 /** A restart line met on an area that is not on hold: there is no hold to lift, so not "already met". */
 export const NOTHING_TO_RESUME = "nothing to restart";
 

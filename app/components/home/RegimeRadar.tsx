@@ -567,7 +567,7 @@ export function RegimeRadar({
           }
         }}
       >
-        <title>{`Funding pressure ${tightness} vs risk appetite ${riskAppetite} (${weatherLabel})`}</title>
+        <title>{`Conditions chart (${weatherLabel})`}</title>
         <defs>
           <clipPath id={`${regionIdPrefix}-plot`}>
             <rect x={PLOT_X} y={PLOT_Y} width={PLOT_SIZE} height={PLOT_SIZE} />

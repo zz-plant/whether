@@ -29,6 +29,13 @@ type AnswerObject = {
    * `shortAnswer`. The rule alone where the page's area has no numbered line.
    */
   leadAnswer: string;
+  /**
+   * The first words of `leadAnswer`, up to the area's standing ("Not this week: fundraising is on
+   * hold."): what the page sets largest under the question. Absent where the area has no numbered line.
+   */
+  verdict?: string;
+  /** The area `verdict` is about: the one the question names, else `leadArea`. */
+  verdictArea?: DecisionArea;
   /** The first of the page's areas the week has a rule for; the lead sentence is about it unless the question names another. */
   leadArea?: DecisionArea;
   directAnswer: string;
@@ -73,7 +80,7 @@ export const buildAnswerObject = ({
   reading?: AnswerReading | null;
 }): AnswerObject => {
   const permalink = buildCanonicalUrl(`/answers/${page.slug}`);
-  const { leadArea, leadAnswer } = buildAnswerLead({ page, mappedRules, scores });
+  const { leadArea, leadAnswer, verdict, verdictArea } = buildAnswerLead({ page, mappedRules, scores });
 
   return {
     slug: page.slug,
@@ -82,6 +89,7 @@ export const buildAnswerObject = ({
     category: page.category,
     shortAnswer: page.shortAnswer,
     leadAnswer,
+    ...(verdict && verdictArea ? { verdict, verdictArea } : {}),
     ...(leadArea ? { leadArea } : {}),
     directAnswer: page.directAnswer,
     audience: page.audience,

@@ -134,7 +134,8 @@ describe("answer pages lead with this week's answer", () => {
     const { DecisionAnswerPageContent } = await import("../app/answers/decisionAnswerPageContent");
     const html = renderToStaticMarkup(await DecisionAnswerPageContent({ slug: "should-we-freeze-or-selectively-hire", route: "/answers/[slug]" }));
     const text = visibleTextOf(html);
-    assert.match(text, /(Yes, this week|No, not this week): hiring is (on hold|open) until (funding pressure|risk appetite) (falls below|rises above) \d+; it is \d+\. Freeze hiring when/);
+    /* The answer to the question first, then the line it waits on beside today's score (2026-12-22). */
+    assert.match(text, /\?(Yes, this week|No, not this week): hiring is (on hold|open)\..*(Funding pressure|Risk appetite) (below|above) \d+ \((met, )?now \d+\).*Freeze hiring when/);
     const faq = questionNodesIn(jsonLdIn(html)).find((question) => question.name === "Should we freeze hiring this week?");
     assert.match(faq?.acceptedAnswer.text ?? "", /^(Yes, this week|No, not this week): hiring is/);
   });

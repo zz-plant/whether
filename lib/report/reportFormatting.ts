@@ -1,5 +1,5 @@
 import { FALLBACK_PAUSE_THRESHOLD } from "./reportCopy";
-import type { RegimeAssessment } from "../regimeEngine";
+import type { RegimeAssessment, RegimeKey } from "../regimeEngine";
 import type { SourceFreshnessStatus } from "./sourceHealth";
 import { formatScoreValue, formatThresholdNumber } from "../formatters";
 import { REGIME_LABELS, getRegimePublicLabel, isRegimeKey } from "../regimePresentation";
@@ -9,7 +9,6 @@ import { DECISION_CONTRACT_LABELS } from "./reportCopy";
    `RegimeSignalKey` from this module with `import type`, which erases, so this
    is not a runtime cycle. */
 import { regimeSignalLabel } from "./signalTranslations";
-import { describeScoreMoveBand } from "./marketMoveScale";
 
 export type RegimeSignalKey = "tightness" | "riskAppetite" | "baseRate" | "curveSlope";
 
@@ -139,44 +138,51 @@ export const formatStripMargin = (confidence: string, points?: number | null): s
 
 const pointsWord = (points: number) => `${points} ${points === 1 ? "pt" : "pts"}`;
 
-/**
- * The margin with the score it is measured on: "A common risk-appetite move from
- * Freezing". With the regime, the line is named by what is on its other side
- * (2026-10-27): "from its change line" left a reader of a screenshot asking what the
- * line changes to, and the answer is the one word that makes the distance matter.
- *
- * The distance is how big a move it takes, against the month-end record
- * (`describeScoreMoveBand`, 2026-11-03). "Risk appetite 3 pts from Freezing" was a
- * size in a unit no reader has a feel for; the band says whether the record makes a
- * move that big most months or almost never. The points stand in where the record
- * cannot say. Screens only; the pastes keep `formatMargin`'s band-and-points sentence.
- */
-export const formatMarginReading = (
-  margin: { signal: "tightness" | "riskAppetite"; points: number },
-  regime?: string,
-): string => {
-  const label = regimeSignalLabel[margin.signal];
-  const across = regime && isRegimeKey(regime) ? getRegimePublicLabel(regimeAcrossLine(regime, margin.signal)) : null;
-  if (margin.points === 0) return across ? `${label} on the edge of ${across}` : `${label} on the edge of a change`;
-  /* "A common risk-appetite move": the score as the move's modifier, so the cell
-     still names the score without growing a word. */
-  const band = describeScoreMoveBand(margin.signal, margin.points, { named: true });
-  if (!band) return `${label} ${pointsWord(margin.points)} from ${across ?? "a change"}`;
-  return `${band.charAt(0).toUpperCase()}${band.slice(1)} from ${across ?? "a change"}`;
+/** The room before a change as a page prints it: the nearer score, its points, and which way it has to move. */
+export type MarginReading = {
+  signal: "tightness" | "riskAppetite";
+  points: number;
+  /** Whether that score sits under its line. Absent where the caller does not know; the move is then left unsaid. */
+  belowLine?: boolean;
 };
 
+/* Which way the score has to go for conditions to leave this regime by that line. */
+const leavesByRising = (regime: RegimeKey, signal: MarginReading["signal"]): boolean =>
+  signal === "tightness" ? regime === "EXPANSION" || regime === "VOLATILE" : regime === "SCARCITY" || regime === "VOLATILE";
+
 /**
- * The nearest change in four words, for the running head: "2 pts from Freezing". The
- * margin's own number, so it matches the trust strip on the same page.
+ * The room before a change as the move that uses it up: "Cloudy if risk appetite rises 3 pts"
+ * (2026-12-22). What conditions would become, on which score, which way and by how much.
+ *
+ * It read "A common risk-appetite move from Cloudy" in the trust strip and "3 pts from Cloudy" in
+ * the running head: the first gave no number and no direction, the second no score, and with two
+ * scores that improve in opposite directions a reader could not tell what to watch.
+ *
+ * Null where the move can't be said: conditions unknown, or a score already over the line while a
+ * change waits for its second reading, which the strip's next-week clause says.
  */
-export const formatNearestChange = (
-  margin: { signal: "tightness" | "riskAppetite"; points: number } | null | undefined,
-  regime: string | undefined,
-): string | null => {
-  if (!margin || !regime || !isRegimeKey(regime)) return null;
+const describeMoveToChange = (margin: MarginReading, regime: string | undefined): string | null => {
+  if (!regime || !isRegimeKey(regime)) return null;
   const across = getRegimePublicLabel(regimeAcrossLine(regime, margin.signal));
-  return margin.points === 0 ? `On the edge of ${across}` : `${pointsWord(margin.points)} from ${across}`;
+  const label = regimeSignalLabel[margin.signal];
+  if (margin.points === 0) return `${label} on the edge of ${across}`;
+  const rises = leavesByRising(regime, margin.signal);
+  if (margin.belowLine === undefined || margin.belowLine !== rises) return null;
+  return `${across} if ${label.toLowerCase()} ${rises ? "rises" : "falls"} ${pointsWord(margin.points)}`;
 };
+
+/** The margin with the score it is measured on, for the trust strip. Without the move, the score and its distance. */
+export const formatMarginReading = (margin: MarginReading, regime?: string): string => {
+  const move = describeMoveToChange(margin, regime);
+  if (move) return move;
+  const label = regimeSignalLabel[margin.signal];
+  const across = regime && isRegimeKey(regime) ? getRegimePublicLabel(regimeAcrossLine(regime, margin.signal)) : "a change";
+  return margin.points === 0 ? `${label} on the edge of ${across}` : `${label} ${pointsWord(margin.points)} from ${across}`;
+};
+
+/** The nearest change for the running head, in the trust strip's own words, so the two match on one page. */
+export const formatNearestChange = (margin: MarginReading | null | undefined, regime: string | undefined): string | null =>
+  margin && regime && isRegimeKey(regime) ? formatMarginReading(margin, regime) : null;
 
 /**
  * The one sentence for "how far is this signal from its line".

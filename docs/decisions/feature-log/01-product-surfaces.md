@@ -5257,6 +5257,39 @@ and redo the sums. The record already carried the figures; nothing carried where
 
 Guarded by `tests/briefSourceData.test.tsx` and `tests/weeklyBriefFreezeReporting.test.ts`.
 
+### 1.1.116 A line stands beside the score it waits on (2026-12-22)
+
+The owner asked, overriding maintenance mode, for better cognitive ergonomics. The live pages were
+walked as a founder on a phone with one decision to make, and as a reader back on a Monday, noting
+each moment that asked for a number to be remembered, a scale converted or a meaning looked up.
+
+- **A line carries today's score.** "Funding pressure < 66 and risk appetite > 54" is now
+  "Funding pressure below 66 (now 90) and risk appetite above 54 (now 47)"
+  (`describeSideFromNow`), on the brief's rows, the plan table, the answer pages, and the company and
+  role pages. The scores sit three screens below the rows on a phone and run in opposite directions,
+  so the bare line needed both looked up. Funding pressure comes first everywhere. A paste, an export
+  and the API keep the rule's own line, which holds after today's score is gone.
+- **One line per area.** Each of those surfaces prints the side that can change the area: the
+  restart of one on hold, the pause of any other (`describeRuleChange`). `/operate` printed all ten
+  lines in the table and again in the alert chips below it; the chips keep them.
+- **An answer page answers first.** The card's largest line is the verdict ("Not this week:
+  fundraising is on hold."), then the line it waits on, then the page's rule. It was the week's general
+  guidance, with the answer in the paragraph under it. `get_answer` and the page's FAQ markup keep the
+  one-sentence lead (`leadAnswer`).
+- **The room before a change names the move.** "Cloudy if risk appetite rises 3 pts", in the trust
+  strip and the running head (`formatMarginReading`), replaces "A common risk-appetite move from
+  Cloudy" and "3 pts from Cloudy", which left out the direction or the score.
+- **Things said wrongly or twice.** Counting the startup inputs no longer "would pause" areas already
+  on hold, on every page and not only the brief. The returning reader's strip on `/signals` prints both
+  scores' numbers and stays away when the reading is the same day's. A company page dates an earnings
+  report within three weeks in days. The brief's figures leave the lines to the rows, and its trust
+  strip leaves out the caveats "Before you act" has just said.
+
+Not changed: the two scores still run in opposite directions. Reversing one on the page alone would
+put a different number on the site from the one in the API, the MCP tools and every published brief.
+
+Guarded by `tests/lineFromToday.test.tsx`.
+
 ### 1.2 Evidence report (/signals)
 The evidence report is the appendix behind the weekly brief. Since 2026-10-27 it has two sections,
 in the order a reader asks:

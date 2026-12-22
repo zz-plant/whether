@@ -51,7 +51,7 @@ describe("running head facts", () => {
       condition: "Freezing",
       date: "Week of Oct 19, 2026",
       title: "This week",
-      tension: "3 pts from Cloudy",
+      tension: "Cloudy if risk appetite rises 3 pts",
       tensionNear: true,
       call: "Freeze new commitments.",
       jump: { href: "#what-it-changes", label: "By area" },
@@ -90,13 +90,13 @@ describe("running head facts", () => {
           sourcesLive: true,
           sourcesLabel: "All sources live",
           confidenceLabel: "LOW",
-          margin: { signal: "riskAppetite", points: 2 },
+          margin: { signal: "riskAppetite", points: 2, belowLine: false },
           couldChangeNextWeek: true,
           basis: { key: "record", value: "The record's inputs", warning: null },
         },
       }),
     );
-    assert.equal(facts["data-frame-tension"], "2 pts from Freezing");
+    assert.equal(facts["data-frame-tension"], "Freezing if risk appetite falls 2 pts");
     assert.equal(facts["data-frame-tension-near"], "");
   });
 

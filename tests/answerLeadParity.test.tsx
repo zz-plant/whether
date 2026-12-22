@@ -108,7 +108,15 @@ describe("an answer page and get_answer open on the same sentence", () => {
       assert.equal(agent.shortAnswer, page.shortAnswer, "and keeps the rule on its own");
       assert.ok(agent.attributionSnippet.endsWith(`"${shared.leadAnswer}"`), "its quotable line quotes the lead");
 
-      assert.ok(visibleTextOf(html).includes(shared.leadAnswer), "the card under the question prints the lead");
+      /* The card prints the same answer in its parts (2026-12-22): the verdict as the largest line,
+         the line it waits on beside today's score, then the page's rule. */
+      const text = visibleTextOf(html);
+      assert.ok(shared.verdict && shared.leadAnswer.startsWith(shared.verdict.replace(/\.$/, "")), "the verdict opens the lead");
+      assert.ok(text.includes(shared.verdict), "the card under the question prints the verdict");
+      const [, line, score] = /(falls below \d+|rises above \d+); it is (\d+)\./.exec(shared.leadAnswer) ?? [];
+      assert.ok(line && score, "the lead names a line and today's score");
+      assert.ok(text.includes(`${line.replace(/^(falls|rises) /, "")} (now ${score})`), "and the card names the same line from the same score");
+      assert.ok(text.includes(page.shortAnswer), "then the page's rule");
       assert.ok(faqLead(html, page.title)?.startsWith(shared.leadAnswer), "the FAQPage answer opens on it");
     });
   }

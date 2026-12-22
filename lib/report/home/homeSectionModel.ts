@@ -3,6 +3,7 @@ import { formatDecisionReversal, formatDecisionThreshold, formatRegimeSignalValu
 import { classifyScoreBand, scoreBandScaleLabel } from "../signalTranslations";
 import { describeInputMovement } from "../inputMovement";
 import {
+  AREA_STANDING_LABEL,
   NOTHING_TO_RESUME,
   formatPointsToLine,
   resolveLineState,
@@ -13,7 +14,7 @@ import {
   type RuleThresholdDistance,
 } from "../operatingCalls";
 import { operatingLeverToDecisionArea } from "../businessAreaMap";
-import { decisionAreaLabel, decisionAreaOrder, formatStandingRuleTriplet, isDecisionArea, isRuleConditionMet, ruleMetricLabel, type BoundedDecisionRule, type DecisionArea, type RuleCondition, type RuleConditionMetric } from "../boundedDecisionRules";
+import { decisionAreaLabel, decisionAreaOrder, describeSideFromNow, formatStandingRuleTriplet, isDecisionArea, isRuleConditionMet, ruleMetricLabel, type BoundedDecisionRule, type DecisionArea, type RuleCondition, type RuleConditionMetric } from "../boundedDecisionRules";
 import type { RegimeSignalIndicator } from "../homeBriefModel";
 import { findSignalDelta, type SignalDynamicsSource } from "../evidenceReaderModel";
 import { comparisonBasis, type ComparisonBasis } from "../comparisonBasis";
@@ -438,6 +439,12 @@ export type HomeAreaRow = {
   rule: string;
   /** Every required restart condition; the distance slot below selects one line for measurement. */
   resumeText?: string;
+  /**
+   * The line that can change this area, beside the score it waits on
+   * (`describeSideFromNow`): the whole restart for an area on hold, the nearest pause line
+   * for any other. Absent where the rule states no numbered line.
+   */
+  changesWhen?: string;
   /** Every pause condition, the rule's own sentence, for a paste: the pause slot measures only the nearest line. */
   pauseText?: string;
   pause?: HomeAreaLineSlot;
@@ -751,12 +758,6 @@ export const formatAreaLineForPaste = (slot: Pick<HomeAreaLineSlot, "line" | "di
     ? `${complete}${slot.distance ? ` (${slot.line}: ${slot.distance})` : ""}`
     : `${slot.line}${slot.distance ? ` (${slot.distance})` : ""}`;
 
-const AREA_STRIP_STATE_LABEL: Record<LineState, string> = {
-  crossed: "On hold",
-  near: "Close to pausing",
-  clear: "Clear",
-};
-
 /**
  * The card's five-area list: where each area stands against its pause line, the action
  * that goes with it, and the one canonical line that can change that standing (2026-11-21).
@@ -764,7 +765,7 @@ const AREA_STRIP_STATE_LABEL: Record<LineState, string> = {
  * by one score would print one distance in every column.
  */
 export const buildAreaStrip = (
-  rows: readonly (Pick<HomeAreaRow, "area" | "pause" | "resume" | "pauseQualifier" | "resumeQualifier" | "resumeText"> & {
+  rows: readonly (Pick<HomeAreaRow, "area" | "pause" | "resume" | "pauseQualifier" | "resumeQualifier" | "resumeText" | "changesWhen"> & {
     rule?: string;
   })[],
 ): AreaStripModel | null => {
@@ -791,14 +792,16 @@ export const buildAreaStrip = (
             held && row.resume
               ? DECISION_CONTRACT_LABELS.reversal.resumeWhen
               : DECISION_CONTRACT_LABELS.threshold.pauseIf,
-          text: completeText ?? (qualifier ? `${slot.line} and ${qualifier}` : slot.line),
+          /* Beside today's score, so the row answers "how far off is that?" where it is asked:
+             the scores sit three screens below the rows on a phone (2026-12-22). */
+          text: row.changesWhen ?? completeText ?? (qualifier ? `${slot.line} and ${qualifier}` : slot.line),
         }
       : undefined;
     return [
       {
         area: row.area,
         state: status.state,
-        label: AREA_STRIP_STATE_LABEL[status.state],
+        label: AREA_STANDING_LABEL[status.state],
         /* The brief with this area open, for a reader without script or a new tab; with
            script the row opens in place (AreaStrip). */
         href: `/?${HOME_DECISION_PARAM}=${row.area}#area-${row.area}`,
@@ -885,6 +888,23 @@ const withIdleRestart = (row: HomeAreaRow): HomeAreaRow =>
     ? { ...row, resume: { ...row.resume, distance: NOTHING_TO_RESUME } }
     : row;
 
+/* The one side of a rule that can change its area today, beside today's scores. A pause fires on
+   any one of its lines, so the nearest stands for it; a restart needs every one. */
+const describeChangesWhen = (
+  rule: { pause: readonly RuleCondition[]; resume: readonly RuleCondition[]; resumeQualifier?: string },
+  scores: { tightness: number; riskAppetite: number },
+): string | undefined => {
+  if (rule.pause.length === 0) return undefined;
+  const held = rule.pause.some((condition) => isRuleConditionMet(condition, scores[condition.metric]));
+  if (held) {
+    return rule.resume.length > 0
+      ? describeSideFromNow({ conditions: rule.resume, qualifier: rule.resumeQualifier }, scores, "resume")
+      : undefined;
+  }
+  const nearest = selectPauseCondition(rule.pause, scores);
+  return nearest ? describeSideFromNow({ conditions: [nearest] }, scores, "pause") : undefined;
+};
+
 /**
  * One row per area, whichever source the week carries. The action strip is
  * the stage-scoped rule set the brief prints; the canonical rules are what it
@@ -930,6 +950,10 @@ export const buildHomeAreaRows = ({
           item.resumeConditions?.length ? resumeLineToShow(distancesFor(item.resumeConditions, scores)) : item.bindingResume,
           "resume",
         ),
+        changesWhen: describeChangesWhen(
+          { pause: item.pauseConditions ?? [], resume: item.resumeConditions ?? [], resumeQualifier: item.resumeQualifier },
+          scores,
+        ),
         ...changedFor(area),
         pauseQualifier: item.pauseQualifier,
         resumeQualifier: item.resumeQualifier,
@@ -946,6 +970,10 @@ export const buildHomeAreaRows = ({
     pauseText: formatStandingRuleTriplet(rule).threshold,
     pause: lineSlot(selectPauseCondition(rule.pause.conditions, scores), "pause"),
     resume: lineSlot(resumeLineToShow(distancesFor(rule.resume.conditions, scores)), "resume"),
+    changesWhen: describeChangesWhen(
+      { pause: rule.pause.conditions, resume: rule.resume.conditions, resumeQualifier: rule.resume.qualifier },
+      scores,
+    ),
     ...changedFor(rule.area),
     pauseQualifier: rule.pause.qualifier,
     resumeQualifier: rule.resume.qualifier,
@@ -1014,12 +1042,6 @@ const showsChange = (row: HomeAreaRow) =>
 
 const STATE_ORDER: readonly LineState[] = ["crossed", "near", "clear"];
 
-const GROUP_STATUS: Record<LineState, string> = {
-  crossed: "On hold",
-  near: "Close to pausing",
-  clear: "Clear",
-};
-
 export const buildAreaGroups = (
   rows: readonly HomeAreaRow[],
   scores: { tightness: number; riskAppetite: number },
@@ -1069,7 +1091,7 @@ export const buildAreaGroups = (
     /* A held group's history reads its pause line too, so areas held by different pause
        lines are different groups even when one restart lifts them. */
     const key = `${state}|${condition ?? ""}|${history ?? ""}`;
-    const group = groups.get(key) ?? { state, status: GROUP_STATUS[state], condition, distance, history, move, areas: [] };
+    const group = groups.get(key) ?? { state, status: AREA_STANDING_LABEL[state], condition, distance, history, move, areas: [] };
     group.areas.push({
       area: row.area,
       label: decisionAreaLabel(row.area),
