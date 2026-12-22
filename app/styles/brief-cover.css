@@ -1,0 +1,29 @@
+/*
+ * A published brief's cover (2026-12-22, app/components/briefCoverArt.tsx): one sky holding the
+ * artwork and, under it, the week's card. Inks and grounds are the condition's own tokens.
+ */
+.brief-cover {
+  overflow: clip;
+  border-radius: var(--radius-2xl);
+  background: linear-gradient(180deg, var(--regime-sky-top), var(--regime-sky));
+}
+.brief-cover > .weather-hero-card:not(:has(.weather-hero-sky)) { border-radius: 0; background: none; }
+.brief-cover-art { display: block; width: 100%; aspect-ratio: 960 / 420; }
+.brief-cover-art path { fill: none; stroke: var(--regime-sky-ink); }
+.brief-cover-contours { opacity: 0.34; stroke-width: 1.6; }
+.brief-cover-sun { fill: var(--regime-sky-light); }
+.brief-cover-art .brief-cover-mark { stroke: var(--regime-sky-light); stroke-linecap: round; stroke-width: 7; }
+.brief-cover-art .brief-cover-mark[data-mark="rain"] { stroke-width: 2.4; }
+.brief-cover-art .brief-cover-mark[data-mark="ray"] { stroke-width: 6; }
+.brief-cover-art .brief-cover-mark[data-mark="cloud"] { stroke-width: 34; }
+/* The hills step back by mixing into the sky, so a nearer week is the darker one and the front
+   one ends on the ground the card starts on. */
+.brief-cover-art .brief-cover-hill { stroke: none; fill: color-mix(in oklab, var(--regime-sky-ink) 13%, transparent); }
+.brief-cover-art .brief-cover-hill[data-own] { fill: color-mix(in oklab, var(--regime-sky-ink) 82%, var(--regime-sky)); }
+.brief-cover-art[data-small] .brief-cover-contours { stroke-width: 4; }
+
+/* A week's cover as a link in the list of briefs. */
+.brief-cover-link { display: grid; gap: 0.35rem; width: 9.5rem; max-width: 100%; }
+.brief-cover-link > .brief-cover { border-radius: var(--radius-xl); transition: transform 200ms var(--ease-out); }
+.brief-cover-link:hover > .brief-cover { transform: translateY(-3px); }
+@media (prefers-reduced-motion: reduce) { .brief-cover-link > .brief-cover { transition: none; } }

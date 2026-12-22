@@ -28,6 +28,7 @@ import {
   findAdjacentPublishedBriefs,
   findPublishedBrief,
   findUnpublishedWeeks,
+  getPublishedBriefs,
   labelForArea,
   latestPublishedBrief,
   publishedBriefDisplay,
@@ -40,9 +41,12 @@ import {
   type PublishedRuleLine,
 } from "../../../lib/report/publishedBriefs";
 import { formatDateUTC } from "../../../lib/formatters";
+import { BriefUnchangedCheck } from "./briefUnchangedCheck";
 import { PublishedBriefCopyControls } from "./publishedBriefCopyControls";
 import { ThresholdLadder } from "../../components/illustrations/ThresholdLadder";
 import { DecisionHero } from "../../components/DecisionHero";
+import { BriefCoverArt } from "../../components/briefCoverArt";
+import { buildBriefCover, describeBriefCover } from "../../../lib/report/briefCover";
 import { RuleLines } from "../../components/boundedRuleLines";
 import {
   buildBoundedConditionRails,
@@ -197,6 +201,7 @@ export default async function PublishedBriefPage({ params }: { params: Promise<P
       ]
     : [];
   const frozenScores = brief.scores;
+  const cover = buildBriefCover(brief, getPublishedBriefs().filter((other) => other.recordDate < brief.recordDate));
   /* The week's two scores as sums, from the rates the record stored: worked out at render,
      so no published field is edited. Empty for a week frozen before rates were stored. */
   const scoreChecks = brief.scores && brief.inputs
@@ -245,29 +250,35 @@ export default async function PublishedBriefPage({ params }: { params: Promise<P
             (2026-10-09). The page's <title> and its structured data keep the
             full title, where there is no stamp. The caption at the card's foot
             carries the margin only, since the heading in the same card dates it. */}
-        <DecisionHero
-          question={`Guidance for the week of ${publishedBriefWeekLabel(brief)}`}
-          /* The week's headline action, from the one source the live brief uses
-             (`weeklyHeadline`): the stored call, with the stored action's direction
-             on the stamp line. The action itself printed as a do-now line here, a
-             second headline for the same week; the per-area do-now lines below
-             are the area lines. */
-          weeklyCall={headline.action}
-          direction={dateDirectionLabel(headline.directionLabel, brief.recordDate, brief.scores?.comparedWith)}
-          /* A correction rides inside the card, under the lines it corrects: the
-             card is the block people crop, and a crop that dropped the note
-             would carry the uncorrected line on its own. */
-          callDetail={brief.correction ? `Correction: ${correctionBody(brief.correction)}` : undefined}
-          regime={brief.regime}
-          lines={[
-            ...(display.pauseIf ? [{ label: DECISION_CONTRACT_LABELS.threshold.pauseIf, value: display.pauseIf }] : []),
-            { label: DECISION_CONTRACT_LABELS.watch.postureFlips, value: display.conditionsChangeIf },
-          ]}
-          trust={null}
-          /* The margin and the basis, inside the card's border: a crop of a cited week
-             keeps which inputs set its scores (2026-10-09). */
-          captionDetail={`${MARGIN_LABEL}: ${display.confidence.toLowerCase()} · ${display.basis.sentence.replace(/\.$/, "")}`}
-        />
+        <div className="space-y-2">
+          <div className="brief-cover" data-regime={brief.regime} data-brief-cover={brief.slug}>
+            <BriefCoverArt cover={cover} />
+            <DecisionHero
+              question={`Guidance for the week of ${publishedBriefWeekLabel(brief)}`}
+              /* The week's headline action, from the one source the live brief uses
+                 (`weeklyHeadline`): the stored call, with the stored action's direction
+                 on the stamp line. The action itself printed as a do-now line here, a
+                 second headline for the same week; the per-area do-now lines below
+                 are the area lines. */
+              weeklyCall={headline.action}
+              direction={dateDirectionLabel(headline.directionLabel, brief.recordDate, brief.scores?.comparedWith)}
+              /* A correction rides inside the card, under the lines it corrects: the
+                 card is the block people crop, and a crop that dropped the note
+                 would carry the uncorrected line on its own. */
+              callDetail={brief.correction ? `Correction: ${correctionBody(brief.correction)}` : undefined}
+              regime={brief.regime}
+              lines={[
+                ...(display.pauseIf ? [{ label: DECISION_CONTRACT_LABELS.threshold.pauseIf, value: display.pauseIf }] : []),
+                { label: DECISION_CONTRACT_LABELS.watch.postureFlips, value: display.conditionsChangeIf },
+              ]}
+              trust={null}
+              /* The margin and the basis, inside the card's border: a crop of a cited week
+                 keeps which inputs set its scores (2026-10-09). */
+              captionDetail={`${MARGIN_LABEL}: ${display.confidence.toLowerCase()} · ${display.basis.sentence.replace(/\.$/, "")}`}
+            />
+          </div>
+          <p className="max-w-[72ch] px-1 text-fluid-nano text-slate-400" data-cover-key>{describeBriefCover(cover)}</p>
+        </div>
 
         <header className="space-y-3">
           <p className="text-xs text-slate-400">
@@ -520,6 +531,11 @@ export default async function PublishedBriefPage({ params }: { params: Promise<P
             </ul>
           </section>
         ) : null}
+
+        <section id="check-this-brief" className="weather-panel space-y-3 px-6 max-sm:px-0 py-6">
+          <h2 className="type-section">Check that this brief hasn&rsquo;t changed</h2>
+          <BriefUnchangedCheck slug={brief.slug} publishedAt={brief.publishedAt} />
+        </section>
 
         <footer className="weather-panel space-y-3 px-6 max-sm:px-0 py-6">
           <h2 className="type-section">Provenance</h2>

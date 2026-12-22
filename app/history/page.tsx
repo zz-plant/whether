@@ -26,6 +26,8 @@ import { ConditionWord } from "../components/ui/conceptIcons";
 import { AdviceStudyTeaser } from "../components/history/AdviceStudyTeaser";
 import { CALIBRATION_STUDY_ANCHOR, CalibrationStudy } from "../components/history/calibrationStudy";
 import { buildRecentRecordQuestion, buildRecordChecks, describeTrackRecordAnswer } from "../components/history/historyQuestions";
+import { BriefCoverArt } from "../components/briefCoverArt";
+import { buildBriefCover } from "../../lib/report/briefCover";
 import { BriefWeekTime, BriefRunLabel } from "../components/history/briefWeekTime";
 import { buildAdvanceWarningMarks, buildChangeAlignment } from "../../lib/report/advanceWarning";
 import { loadPremiseTestBacktestModel } from "../../lib/research/premiseBacktestModel";
@@ -282,7 +284,7 @@ export default async function HistoryPage({
                 briefs went too (2026-11-11): the record band above prints it, and the rows
                 below list them. */}
             <p className="text-sm text-slate-300">
-              Every brief records what would have changed the guidance. We never edit one after it&rsquo;s published.
+              Every brief records what would have changed the guidance. We never edit one after it&rsquo;s published. Each brief&rsquo;s page lets you check that.
             </p>
           </div>
           <PublishedWeeks briefs={publishedBriefs} />
@@ -336,16 +338,19 @@ export default async function HistoryPage({
                     <Tag regime={newest.regime}>{getRegimePublicLabel(newest.regime)}</Tag>
                     <p className="max-w-[64ch] text-fluid-sm leading-snug text-slate-300">{newest.summary}</p>
                   </div>
-                  {run.length > 1 ? (
-                    <p className="mt-1.5 flex flex-wrap gap-x-3 text-fluid-sm text-slate-400" data-brief-run-weeks>
-                      <span>Each week:</span>
-                      {run.map((brief) => (
-                        <Link key={brief.slug} href={buildPublishedBriefPath(brief.slug)} className="weather-hit tabular-nums underline decoration-slate-600 underline-offset-4 hover:text-slate-200">
+                  {/* Every week of the run by its cover, which is drawn from that week's own record. */}
+                  <p className="mt-3 flex max-w-none flex-wrap gap-4" data-brief-run-weeks>
+                    {run.map((brief) => (
+                      <Link key={brief.slug} href={buildPublishedBriefPath(brief.slug)} className="brief-cover-link text-fluid-sm tabular-nums text-slate-400 hover:text-slate-200">
+                        <span className="brief-cover" data-regime={brief.regime}>
+                          <BriefCoverArt small cover={buildBriefCover(brief, publishedBriefs.filter((other) => other.recordDate < brief.recordDate))} />
+                        </span>
+                        <span className="underline decoration-slate-600 underline-offset-4">
                           <BriefWeekTime brief={brief}>{publishedBriefWeekLabel(brief).replace(/, \d{4}$/, "")}</BriefWeekTime>
-                        </Link>
-                      ))}
-                    </p>
-                  ) : null}
+                        </span>
+                      </Link>
+                    ))}
+                  </p>
                 </li>
               );
             })}

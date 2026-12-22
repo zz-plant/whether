@@ -61,6 +61,10 @@ export default function PrivacyPage() {
             tells no third party that you did.
           </li>
           <li>
+            One button is an exception you choose. &ldquo;Compare the two&rdquo; on a published brief has your
+            browser fetch a dated copy from GitHub, which then sees the request as it would for any page you open there.
+          </li>
+          <li>
             No account, key, or email is required to read the weekly guidance, call the API, use the MCP
             endpoint, or embed the brief.
           </li>
