@@ -561,6 +561,16 @@ corners: they are print, not furniture.
   tall, 16px text so a phone does not zoom.
 - **Focus:** the shared ink outline and halo.
 
+**The decision box** (`app/components/home/AskDecision.tsx`, `app/styles/ask-decision.css`, 2026-12-22)
+is the one field set at a heading's size, on a 2px ink rule with no box, because it is the page's
+question to its reader. The answer opens on its call in the line-state ink ("Hold this week"), then
+why, how the figures were read, and the area's own action and line. It runs the plan test's rules in
+the browser. No model reads the text and nothing is sent.
+
+**The tool runner** (`app/api-docs/ToolRunner.tsx`, `app/styles/tool-runner.css`, 2026-12-22): the
+question on the sheet, the answer beside it on a night ground in both themes, in the mono face with
+no syntax colour, since colour means a condition or a crossed line.
+
 ### Navigation
 
 - **Global masthead:** full-bleed sticky Forecast bar (`48px`) on paper ground; over the homepage's sky it has no ground of its own and takes the sky's ink until the page scrolls (2026-12-22). At the top of a page it carries the Bricolage wordmark, the three primary groups (`This week`, `Plan`, `History`) as plain links with a 2px ink active underline (no submenus since 2026-11-25; Guides left the header then and is reached from the footer, the phone's Menu sheet, the palette and search), `About`, and flat ink action controls (`Search` as an icon since 2026-12-22, `Present F` on desktop `/`, a single `Share` button opening `ShareRail`, and `Theme` on `md+`). Past the hero, the same single 48px masthead morphs in place into the reading running head (conditions, nearest change, date, current section jumper popover, site address, and a `Nav` reveal toggle on desktop), so top chrome never stacks into two bars.
@@ -651,6 +661,10 @@ line-state glyph (red and a pause glyph when on hold, ink and a play glyph when 
 
 ### Score figure and ladder
 
+**On the sky** (`app/components/home/SkyScores.tsx`) a press on either score takes it apart under
+the pair: the published rate, each thing done to it, and the score, arriving 420ms apart, once, and
+all at once under reduced motion. The same sum is printed in the margin with its links.
+
 `app/components/ui/scoreLadder.tsx`, two displays of one component.
 
 - **Figure** (`figure`): the number in Bricolage Grotesque 800, the label with "(higher is worse)" or
@@ -733,7 +747,7 @@ top-layer popovers, term definitions, and tooltips) enter with ease-out (`150–
 quicker with ease-in (`100–120ms`, `--ease-in: cubic-bezier(0.4, 0, 1, 1)`), using `@starting-style`,
 `overlay`, `display`, and separate `transition-behavior: allow-discrete`. Disclosures unfurl with a
 160ms compositor-only opacity and translate reveal. Pages cross-fade (100ms out, 220ms in) with the
-title morphing in place. The sky cross-fades to another condition in 300ms (its colours are
+title morphing in place. A pressed score's steps arrive one after another in under two seconds. The sky cross-fades to another condition in 300ms (its colours are
 registered with `@property`, so they interpolate): a week picked in the stepper, or a month read
 off the record band. Nothing animates on scroll, and nothing loops except a GPU-composited loading
 shimmer (`transform` only) and the homepage's living sky, both still under reduced motion. The bee plays once on arrival and settles inside four seconds (wings, a bob, its weather;

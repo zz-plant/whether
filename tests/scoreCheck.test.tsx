@@ -38,6 +38,19 @@ describe("each score as a sum a reader can redo", () => {
     assert.deepEqual(seriesOf(appetite.reading), ["DGS10", "DGS2"], "the gap links the two rates in it, not the 1-month bill");
   });
 
+  it("takes the same sum one step at a time, ending on the score", () => {
+    const [pressure, appetite] = buildScoreChecks({ ...reading, recordDate: "2026-12-18" });
+    assert.ok(pressure && appetite);
+    assert.deepEqual(pressure.steps.map((step) => step.figure), ["4.31%", "0.81", "146", "90"]);
+    assert.deepEqual(appetite.steps.map((step) => step.figure), ["4.98%", "0.17", "1.17", "47"]);
+    for (const brief of getPublishedBriefs()) {
+      if (!brief.inputs || !brief.scores) continue;
+      for (const check of buildScoreChecks({ scores: brief.scores, yields: brief.inputs.yields, baseRateLine, recordDate: brief.recordDate })) {
+        assert.equal(check.steps.at(-1)?.figure, String(brief.scores[check.metric]), `${brief.slug} ${check.metric}`);
+      }
+    }
+  });
+
   it("prints nothing for a rate it does not have", () => {
     const checks = buildScoreChecks({ scores, yields: { oneMonth: null, twoYear: null, tenYear: 4.98 }, baseRateLine, recordDate: "2026-12-18" });
     assert.deepEqual(checks, []);
