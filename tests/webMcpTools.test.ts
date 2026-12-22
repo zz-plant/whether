@@ -46,7 +46,7 @@ const servePageRequests = (answer = (init?: RequestInit) => handleMcpRequest(new
   globalThis.fetch = Object.assign(
     async (input: RequestInfo | URL, init?: RequestInit) => {
       if (input !== "/api/mcp") return upstream(input, init);
-      requests.push(String(init?.body));
+      requests.push(typeof init?.body === "string" ? init.body : "");
       return answer(init);
     },
     { preconnect: () => {} },
