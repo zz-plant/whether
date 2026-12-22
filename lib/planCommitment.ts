@@ -59,6 +59,14 @@ const SUFFIX_MULTIPLIERS: Record<string, number> = { k: 1e3, m: 1e6, b: 1e9 };
 const MONEY_PATTERN =
   /\$\s?(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)\s*([kKmMbB])?|\b(\d+(?:\.\d+)?)\s*([kKmMbB])\b|\b(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)\s+(?:dollars?|usd|bucks)\b/gi;
 
+/* "Hire two engineers at $180k each" names a count as plainly as "2" does. */
+const SPELLED_NUMBERS = ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
+
+const readCount = (raw: string): number => {
+  const spelled = SPELLED_NUMBERS.indexOf(raw.toLowerCase());
+  return spelled >= 0 ? spelled + 1 : Number.parseInt(raw, 10);
+};
+
 const PEOPLE_NOUNS =
   "engineers?|developers?|designers?|architects?|leads?|principals?|hires?|reps?|sdrs?|aes?|contractors?|managers?|analysts?|people|persons?|heads?|ftes?|roles?|seats?|reqs?|requisitions?|positions?|headcount";
 
@@ -67,8 +75,8 @@ const PEOPLE_NOUNS =
  * adjectives may sit between, so "3 senior backend engineers" still reads as 3,
  * and the quantifier is lazy so the nearest noun wins.
  */
-const HEADCOUNT_BEFORE_NOUN = new RegExp(`\\b(\\d{1,4})\\s+(?:[a-z][a-z-]*\\s+){0,3}?(?:${PEOPLE_NOUNS})\\b`, "i");
-const HEADCOUNT_AFTER_VERB = /\b(?:hire|hiring|add|adding|recruit|recruiting|open|poach)\s+(\d{1,4})\b/i;
+const HEADCOUNT_BEFORE_NOUN = new RegExp(`\\b(\\d{1,4}|${SPELLED_NUMBERS.join("|")})\\s+(?:[a-z][a-z-]*\\s+){0,3}?(?:${PEOPLE_NOUNS})\\b`, "i");
+const HEADCOUNT_AFTER_VERB = new RegExp(`\\b(?:hire|hiring|add|adding|recruit|recruiting|open|poach)\\s+(\\d{1,4}|${SPELLED_NUMBERS.join("|")})\\b`, "i");
 
 /*
  * Only an explicit per-unit marker licenses multiplying the amount by the
@@ -95,13 +103,7 @@ const TERM_MONTHS = /\b(?:(?:for|over)\s+(\d{1,2}|[a-z]+)\s+months?|(\d{1,2}|[a-
 /* The same term in weeks, which bills as the months it touches: six weeks of a monthly fee is two months of it. */
 const TERM_WEEKS = /\b(?:(?:for|over)\s+(\d{1,2}|[a-z]+)\s+weeks?|(\d{1,2}|[a-z]+)[- ]week\b)/i;
 
-const SPELLED_NUMBERS = ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
-
-const readTermCount = (match: RegExpExecArray | null): number => {
-  const raw = (match?.[1] ?? match?.[2] ?? "").toLowerCase();
-  const spelled = SPELLED_NUMBERS.indexOf(raw);
-  return spelled >= 0 ? spelled + 1 : Number.parseInt(raw, 10);
-};
+const readTermCount = (match: RegExpExecArray | null): number => readCount(match?.[1] ?? match?.[2] ?? "");
 
 const usdFormatter = new Intl.NumberFormat("en-US", {
   style: "currency",
@@ -152,7 +154,7 @@ const readHeadcount = (text: string): number | null => {
   const afterVerb = HEADCOUNT_AFTER_VERB.exec(text);
   const raw = beforeNoun?.[1] ?? afterVerb?.[1];
   if (!raw) return null;
-  const count = Number.parseInt(raw, 10);
+  const count = readCount(raw);
   return Number.isFinite(count) && count > 0 ? count : null;
 };
 

@@ -28,22 +28,3 @@ export function HeroScoreFigures({ figures, checks }: { figures: readonly Figure
     </div>
   );
 }
-
-/**
- * The two scores as the sky's own figures (2026-12-22): the number at the size of a headline,
- * its name and which way is better. Their lines and sums are the notes' under the sky.
- */
-export function SkyScores({ scores }: { scores: readonly { label: string; value: number; better: "higher" | "lower" }[] }) {
-  return (
-    <dl className="weather-sky-scores" data-sky-scores>
-      {scores.map(({ label, value, better }) => (
-        <div key={label}>
-          <dt>
-            {label} <span className="block">{better} is better</span>
-          </dt>
-          <dd className="type-figure">{Math.round(value)}</dd>
-        </div>
-      ))}
-    </dl>
-  );
-}

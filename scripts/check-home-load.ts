@@ -144,9 +144,14 @@ export const HOME_LOAD_BASELINE: HomeLoadMeasure = {
      what would restart. Each score's slider is the keyboard's and a screen reader's way to move
      the point. The map replaced the folded chart, which with the full
      sky before it cut 1,323 → 1,254 words, 239 → 190 numbers and 9 → 8 folds. */
-  words: 1254,
+  /* 1,254 → 1,288 words, 1,111 → 1,145 before the areas, 16 → 17 fields and 9 → 12 buttons
+     (2026-12-22, the decision box). A deliberate raise, said here and in its PR, for two things
+     the owner asked for by name: a box that answers a typed decision from the week's rules (one
+     field, one button, its line and three examples) and a press on either score that shows how it
+     is worked out (two buttons, and no words until pressed). */
+  words: 1288,
   numbers: 190,
-  wordsBeforeAreas: 1111,
+  wordsBeforeAreas: 1145,
   folds: 8,
   /* 8 → 11 (2026-11-03): three tap-to-define terms on the card (funding pressure, risk
      appetite, room before a change). A deliberate raise, said here and in its PR.
@@ -167,8 +172,8 @@ export const HOME_LOAD_BASELINE: HomeLoadMeasure = {
      Real buttons rather than the anchors a first pass used: an anchor to a made-up #id is a
      link to nowhere, and the landmark audit rejects it. Deliberate raise, said here and in
      its PR; the same pass cut words 1,289 → 1,281, numbers 227 → 224 and folds 10 → 9. */
-  buttons: 9,
-  fields: 16,
+  buttons: 12,
+  fields: 17,
   /* 24 → 18 and 29 → 23 (2026-11-25, distill): lowered to the measure, with the cut
      that stopped the score figures restating the hiring row's restart. */
   fundingPressure: 11,

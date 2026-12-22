@@ -59,11 +59,13 @@ import { HomeMoreLinks } from "./components/home/HomeMoreLinks";
 import { SubscribeForm } from "./components/SubscribeForm";
 import { WhatWouldChangeSection } from "./components/home/WhatWouldChangeSection";
 import { RuleChartProvider } from "./components/home/RuleRegionsChart";
+import { AskDecision } from "./components/home/AskDecision";
 import { WeatherMapSection } from "./components/home/WeatherMapSection";
 import { buildCountedChartHref } from "../lib/report/ruleChartParams";
 import { buildHomeRuleChart } from "./homePageRuleChart";
 import { buildHomeChecks } from "./homePageChecks";
-import { HeroScoreFigures, SkyScores } from "./components/home/HeroScoreFigures";
+import { HeroScoreFigures } from "./components/home/HeroScoreFigures";
+import { SkyScores } from "./components/home/SkyScores";
 import { ShareBriefButton } from "./components/shareBriefButton";
 import { CopyImageCardButton } from "./components/CopyImageCardButton";
 import {
@@ -755,9 +757,10 @@ async function PageContent({
                 skyScores={
                   <SkyScores
                     scores={[
-                      { label: ruleMetricLabel.tightness, value: tightness, better: "lower" },
-                      { label: ruleMetricLabel.riskAppetite, value: riskAppetite, better: "higher" },
+                      { metric: "tightness", label: ruleMetricLabel.tightness, value: tightness, better: "lower" },
+                      { metric: "riskAppetite", label: ruleMetricLabel.riskAppetite, value: riskAppetite, better: "higher" },
                     ]}
+                    checks={scoreChecks}
                   />
                 }
                 skyNext={describeSkyNext(areaStripModel) ?? undefined}
@@ -887,6 +890,9 @@ async function PageContent({
                 the page reads down one axis. */}
             <RuleChartProvider defaultArea={ruleChart.defaultArea} initialArea={ruleChart.initialArea} initialReading={ruleChart.initialReading} areas={ruleChart.areas.map((entry) => entry.area)} query={ruleChart.query}>
             <div className="weather-brief-flow w-full">
+              {/* The reader's own decision, answered by the rules above it. */}
+              {areaStripModel ? <AskDecision assessment={reportData.assessment} areas={areaStripModel.cells} decisions={areaDecisions} /> : null}
+
               {/* The two scores as a place, open on the page: the year's path, and a point to drag. */}
               {ruleChart.map ? <WeatherMapSection {...ruleChart.map} /> : null}
 

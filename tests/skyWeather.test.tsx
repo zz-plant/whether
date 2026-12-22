@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
 
 import { DecisionHero } from "../app/components/DecisionHero";
-import { SkyScores } from "../app/components/home/HeroScoreFigures";
+import { SkyScores } from "../app/components/home/SkyScores";
 import { describeSkyNext, AREA_ROWS_ID } from "../lib/report/home/homeSectionModel";
 import { buildSkyWeather, SKY_KEY } from "../lib/report/home/skyWeather";
 import type { LineState } from "../lib/report/operatingCalls";
@@ -74,7 +74,7 @@ describe("nothing waits for the sky, and nobody is made to watch it", () => {
 describe("the two scores at the foot of the sky", () => {
   it("prints each number with its name and which way is better", () => {
     const html = renderToStaticMarkup(
-      <SkyScores scores={[{ label: "Funding pressure", value: 90, better: "lower" }, { label: "Risk appetite", value: 46.6, better: "higher" }]} />,
+      <SkyScores scores={[{ metric: "tightness", label: "Funding pressure", value: 90, better: "lower" }, { metric: "riskAppetite", label: "Risk appetite", value: 46.6, better: "higher" }]} checks={[]} />,
     );
     const text = html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
     assert.equal(text, "Funding pressure lower is better 90 Risk appetite higher is better 47");

@@ -1,0 +1,74 @@
+/*
+ * The decision box on the brief (2026-12-22, app/components/home/AskDecision.tsx). One line
+ * to type on, at the size of a heading, ruled underneath: the page's one question back to
+ * its reader. The answer's call takes the line-state ink, as every standing does.
+ */
+.ask-decision { display: grid; gap: 1.25rem; }
+.ask-decision-form {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  border-bottom: 2px solid var(--app-text);
+  max-width: 56rem;
+}
+.ask-decision-form:focus-within { box-shadow: 0 3px 0 0 var(--accent-action); }
+.ask-decision-form input, .ask-decision-form input:focus-visible {
+  flex: 1;
+  min-width: 0;
+  padding: 0.6rem 0;
+  border: 0;
+  background: transparent;
+  color: var(--app-text);
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 0.9rem + 1.6vw, 2.25rem);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+  outline: none;
+  box-shadow: none;
+}
+.ask-decision-form input::placeholder { color: var(--app-text-muted); opacity: 1; font-weight: 500; }
+.ask-decision-form button {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  background: var(--app-text);
+  color: var(--bg-body);
+  cursor: pointer;
+  transition: transform 150ms var(--ease-out);
+}
+.ask-decision-form button:hover { transform: translateX(2px); }
+.ask-decision-form button svg { width: 1.25rem; height: 1.25rem; }
+.ask-decision-examples { display: flex; flex-wrap: wrap; gap: 0.5rem 1.1rem; max-width: none; }
+.ask-decision-examples a { color: var(--app-text-secondary); }
+
+.ask-decision-answer { display: grid; gap: 1.25rem 3.5rem; padding-block: 0.5rem; animation: ask-answer 260ms var(--ease-out); }
+.ask-decision-answer > div:first-child { display: grid; gap: 0.6rem; align-content: start; }
+.ask-decision-call {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  max-width: none;
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 1.3rem + 1.9vw, 2.75rem);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.05;
+}
+.ask-decision-call svg { width: 0.85em; height: 0.85em; flex: none; }
+.ask-decision-call:is([data-line-state="crossed"], [data-line-state="near"]) { color: var(--line-crossed-ink); }
+.ask-decision-answer dl { display: grid; gap: 0.9rem; align-content: start; max-width: 60ch; }
+.ask-decision-answer dt { display: flex; align-items: center; gap: 0.4rem; font-size: var(--fs-sm); color: var(--app-text-muted); }
+.ask-decision-answer dd { font-size: var(--fs-base); line-height: 1.45; font-variant-numeric: tabular-nums; }
+.ask-decision-next { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; max-width: none; grid-column: 1 / -1; }
+@media (min-width: 1024px) {
+  .ask-decision-answer { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); }
+}
+@keyframes ask-answer { from { opacity: 0; transform: translateY(6px); } }
+@media (prefers-reduced-motion: reduce) {
+  .ask-decision-answer { animation: none; }
+  .ask-decision-form button { transition: none; }
+}

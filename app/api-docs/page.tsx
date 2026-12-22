@@ -5,6 +5,7 @@ import { ContentPageShell } from "../components/ui/contentPageShell";
 import { JsonLdScript } from "../components/jsonLdScript";
 import { WHETHER_AGENT_MANIFEST_PATH } from "../../lib/agent/discovery";
 import { describeAgentTools } from "../../lib/agent/tools";
+import { ToolRunner } from "./ToolRunner";
 import { siteUrl } from "../../lib/siteUrl";
 import { embedSnippet } from "../../lib/export/embedSnippet";
 import { buildApiDocsStructuredData } from "../../lib/seo/pageStructuredData";
@@ -34,7 +35,7 @@ type EndpointProps = {
 function Endpoint({ signature, children, tryHref, tryLabel, tryAriaLabel }: EndpointProps) {
   return (
     <div className="weather-surface px-4 py-3 space-y-1">
-      <code className="block text-fluid-sm font-semibold text-slate-100">{signature}</code>
+      <code className="block text-fluid-sm font-semibold text-slate-100 [overflow-wrap:anywhere]">{signature}</code>
       <p className="text-fluid-sm text-slate-300">{children}</p>
       {tryHref ? (
         <a
@@ -77,7 +78,12 @@ const claudeCodeCommand = `claude mcp add --transport http whether ${mcpUrl}`;
 
 export default function ApiDocsPage() {
   // Named from the definitions the servers run, so a tool cannot be served and missing from this page.
-  const toolNames = describeAgentTools("http").map((tool) => tool.name);
+  const tools = describeAgentTools("http");
+  const toolNames = tools.map((tool) => tool.name);
+  /* A tool that takes a list has no plain-text field to type it in, so it is left to a client. */
+  const runnable = tools
+    .filter((tool) => !tool.arguments.some((argument) => argument.type === "array"))
+    .map(({ name, title, description, arguments: args, example }) => ({ name, title, description, arguments: args.map(({ name: argument, required, type, values }) => ({ name: argument, required, type, values })), example }));
   return (
     <ContentPageShell measure="content">
       <JsonLdScript data={buildApiDocsStructuredData()} />
@@ -88,6 +94,14 @@ export default function ApiDocsPage() {
             Read this week&apos;s guidance, the scores, and the pause and restart lines over MCP, REST or the command line. You can embed them as a widget too. It&apos;s free, with no account or key.
           </p>
         </header>
+
+        <section id="run" className="space-y-4">
+          <h2 className="type-section">Run a tool</h2>
+          <p className="text-fluid-base text-slate-300">
+            Pick one, change what it asks, and read the live answer. {runnable.length} of the {tools.length} tools run here, and the rest need an MCP client.
+          </p>
+          <ToolRunner tools={runnable} />
+        </section>
 
         <section id="mcp" className="space-y-4">
           <div className="flex flex-wrap items-baseline justify-between gap-2">

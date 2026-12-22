@@ -170,6 +170,41 @@ html[data-theme="light"] .weather-hero-sky { --sky-zenith: 0%; }
 .weather-sky-scores dt { font-size: var(--fs-sm); font-weight: 600; line-height: 1.3; }
 .weather-sky-scores dt span { font-weight: 400; }
 .weather-sky-scores dd { margin: 0; font-size: clamp(3.75rem, min(8vw, 13svh), 7rem); }
+/* A press on a score takes it apart: the rate, each step, the score (2026-12-22,
+   app/components/home/SkyScores.tsx). The steps arrive one after another, once. */
+.weather-sky-scores button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.12em;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+}
+.weather-sky-scores button::after { content: ""; position: absolute; inset: -0.25rem -0.5rem -3rem; }
+.weather-sky-scores button svg { width: max(0.24em, 1.125rem); height: max(0.24em, 1.125rem); stroke-width: 3; transition: transform 200ms var(--ease-out); }
+.weather-sky-scores button[aria-expanded="true"] svg { transform: rotate(180deg); }
+.weather-sky-math { order: 1; flex-basis: 100%; }
+.weather-sky-math[hidden] { display: none; }
+.weather-sky-math ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem clamp(1.5rem, 4vw, 3.5rem);
+  margin: 0;
+  padding-block: 0.75rem 0.25rem;
+  border-top: 1px solid color-mix(in srgb, var(--regime-sky-ink) 35%, transparent);
+  list-style: none;
+}
+.weather-sky-math li { display: grid; align-content: start; gap: 0.15rem; font-size: var(--fs-sm); line-height: 1.3; animation: sky-math-step 360ms var(--ease-out) both; }
+.weather-sky-math li > :first-child { font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.75rem); line-height: 1; }
+.weather-sky-math li > :last-child { max-width: 20ch; }
+.weather-sky-math li:not(:last-child) > :first-child { font-weight: 500; }
+@keyframes sky-math-step { from { opacity: 0; transform: translateX(-0.75rem); } }
+@media (prefers-reduced-motion: reduce) {
+  .weather-sky-math li { animation: none; }
+  .weather-sky-scores button svg { transition: none; }
+}
 .weather-sky-next {
   font-size: var(--fs-base);
   font-weight: 600;

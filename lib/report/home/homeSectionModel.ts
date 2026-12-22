@@ -133,6 +133,7 @@ export const HOME_SECTIONS = {
   call: { id: "weekly-call" },
   areas: { id: "what-it-changes", heading: "What’s on hold?", fallback: "Your decisions this week" },
   calibration: { id: "company-calibration" },
+  ask: { id: "ask-decision", heading: "Check a decision", lead: "Type it the way you’d say it. This week’s rules answer in your browser, and nothing is sent." },
   map: { id: "weather-map", heading: "This week on the map", lead: "Drag the point, or pull either score, to see what would pause and what would restart." },
   diagnosis: { id: "why-conditions" },
   changed: { id: "what-changed", heading: "What’s changed since last week?" },

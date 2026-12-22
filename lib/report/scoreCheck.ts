@@ -34,8 +34,13 @@ export type ScoreCheckPart = {
   href?: string;
 };
 
+/** One figure on the way to a score, and what was just done to get it. */
+type ScoreStep = { figure: string; note: string };
+
 export type ScoreCheck = {
   metric: RuleConditionMetric;
+  /** The same sum taken one step at a time, from the published rate to the score. */
+  steps: ScoreStep[];
   /** "US 1-month rate 4.31% on Dec 18.", the rate linked to its series. */
   reading: ScoreCheckPart[];
   /** "(4.31 − 3.5) × 180 = 146, capped at 90." */
@@ -95,6 +100,12 @@ const describeRest = (metric: RuleConditionMetric, rest: number): ScoreCheckPart
     : [{ text: lead }, { text: "stock-market volatility", href: fredSeries("VIXCLS") }, { text: "." }];
 };
 
+/* The last step, where anything beyond the rate is in the score. */
+const stepForRest = (metric: RuleConditionMetric, rest: number, score: number): ScoreStep[] =>
+  rest === 0
+    ? []
+    : [{ figure: String(score), note: `${rest < 0 ? "less" : "plus"} ${Math.abs(rest)} for ${metric === "tightness" ? "the smaller inputs" : "stock-market volatility"}` }];
+
 export const buildScoreCheck = (metric: RuleConditionMetric, inputs: CheckInputs): ScoreCheck | null => {
   const input = scoreInput(metric, inputs);
   if (!input) return null;
@@ -106,6 +117,13 @@ export const buildScoreCheck = (metric: RuleConditionMetric, inputs: CheckInputs
     const bound = raw > TIGHTNESS_BASE_RATE_POINTS ? `, capped at ${own}` : raw < 0 ? `, so ${own}` : "";
     return {
       metric,
+      steps: [
+        { figure: formatShortRate(input.value), note: `US ${input.rate.label}${on}` },
+        { figure: signed(round2(input.value - inputs.baseRateLine)), note: `less ${inputs.baseRateLine}%, where pressure starts` },
+        { figure: String(raw).replace("-", "−"), note: `times ${BASE_RATE_TIGHTNESS_MULTIPLIER}` },
+        ...(own === raw ? [] : [{ figure: String(own), note: raw < 0 ? "never below 0" : `capped at ${own}` }]),
+        ...stepForRest(metric, input.rest, inputs.scores.tightness),
+      ],
       reading: [
         { text: "US " },
         { text: input.rate.label, href: input.rate.href },
@@ -121,6 +139,13 @@ export const buildScoreCheck = (metric: RuleConditionMetric, inputs: CheckInputs
   const { tenYear, twoYear } = inputs.yields;
   return {
     metric,
+    steps: [
+      { figure: formatShortRate(tenYear ?? 0), note: `US 10-year rate${on}` },
+      { figure: signed(input.value), note: `less the 2-year rate, ${formatShortRate(twoYear ?? 0)}` },
+      { figure: signed(round2(input.value - RISK_APPETITE_MIN_SLOPE)), note: `plus ${Math.abs(RISK_APPETITE_MIN_SLOPE)}` },
+      { figure: String(own), note: `as a percentage of ${range}` },
+      ...stepForRest(metric, input.rest, inputs.scores.riskAppetite),
+    ],
     reading: [
       { text: "US " },
       { text: RATE_SERIES.tenYear.label, href: RATE_SERIES.tenYear.href },
