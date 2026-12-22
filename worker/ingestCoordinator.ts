@@ -9,6 +9,7 @@
 import { DurableObject } from "cloudflare:workers";
 import { COORDINATOR_ROUTES, type CoordinatorStatus, type RefreshResponse } from "../lib/ingestion/coordinatorProtocol";
 import { DurableStorageIngestionStore, type CoordinatorStorage } from "../lib/ingestion/durableStorageStore";
+import { noticeOverdueRuns } from "../lib/delivery/overdueRuns";
 import { ingestCanonicalSignals, resolveSignalFamiliesToRefresh } from "../lib/ingestion/materialized";
 import type { MaterializedSignalReadModel, SignalEntitySnapshot } from "../lib/ingestion/types";
 import { runWithRequestContext } from "../lib/runtime/requestContext";
@@ -177,10 +178,14 @@ export class IngestCoordinator extends DurableObject {
     });
   }
 
-  /** The alarm is the object's own schedule: refresh what is due, then arm the next check. */
+  /**
+   * The alarm is the object's own schedule: refresh what is due, then arm the next check. It
+   * also watches the cron triggers, which cannot report their own absence.
+   */
   async alarm(): Promise<void> {
     return this.withEnv(async () => {
       try {
+        await noticeOverdueRuns();
         await this.refreshDueFamilies();
       } finally {
         await this.coordinatorState.storage.setAlarm(Date.now() + REFRESH_ALARM_INTERVAL_MS);

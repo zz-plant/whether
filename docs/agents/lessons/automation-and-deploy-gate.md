@@ -11,7 +11,7 @@ the same scripts the old workflow did, opens a PR, and never merges it.
 | --- | --- | --- | --- |
 | Whether — regime history refresh | `trig_016331bnhHUZx2SWjWew2z5m` | Tue 12:00 | `data/summary_archive.json`, `summary_monthly_regime_history.json`, `time_machine_cache.json`, `confidence_record_months.json`, `summary_memory_rail_weekly.json`, `posture_archive_index.json`, `posture_archive_years.json` (once the owner pastes the prompt; see below). Superseded by the Worker's rebuild since 2026-11-03 ("The rebuild moved into the Worker"); disable it once that has landed a pull request |
 | Whether — weekly brief freeze | `trig_01WrbhhT73Ve4bsFK83UNyu9` | Thu 13:00 | current week appended to `data/published_briefs.json` |
-| Whether — claims read-through (Tue, after the Monday send) | `trig_011EVxtoaiNMXk6CnKUPdfnZ` | Tue 02:13 | nothing committed: a read-only report, pushed to the owner's phone, comparing each claim in `docs/claims-ledger.md` across the live surfaces, and whether the weekly and month-end comparison bases are current |
+| Whether — claims read-through (Tue, after the Monday send) | `trig_011EVxtoaiNMXk6CnKUPdfnZ` | Tue 02:13 | nothing committed: a read-only report, pushed to the owner's phone, comparing each claim in `docs/claims-ledger.md` across the live surfaces, and whether the weekly and month-end comparison bases are current. Superseded by the Worker's Tuesday checks since 2026-12-22 ("What stops without failing") |
 
 A third, "Whether — weekly Slack brief refresh" (`trig_017b1YkXqvsje8pseMXcUftp`, disabled),
 regenerated `docs/briefs/latest-weekly-slack-brief.md`. That file was deleted on 2026-10-06. Nothing
@@ -36,6 +36,25 @@ Once switched on, it runs inside Cloudflare, where FRED is reachable, so the egr
 is not in its way; it shares the record builder with `brief:freeze` and opens the same
 `automation/weekly-brief-freeze-<slug>` branch, so it and the routine cannot both freeze a week
 differently. Details: `docs/cloudflare-deployment-runbook.md` ("Trial infrastructure").
+
+**What stops without failing (2026-12-22).** Every step reports its own failure, so what was left
+unwatched is work that stops with nothing failing. The Worker watches it now, with no routine and no
+GitHub Actions minutes. On Tuesdays the daily run adds four steps: the week's claims agree on every
+surface (`lib/delivery/weeklyClaimsCheck.ts`), last week's brief is in the deployed archive, the
+month-end archive is current, and the GitHub token is accepted and has more than three weeks left
+(`lib/delivery/upkeepChecks.ts`). A failure goes out in the ordinary failure email. The ingest
+coordinator's hourly alarm, which does not depend on the cron triggers, sends one email when a
+scheduled run stops running (`lib/delivery/overdueRuns.ts`). These do the claims read-through
+routine's whole job.
+
+**A test that expires stops every deploy and every brief (2026-12-22).** Workers Builds runs the
+suite on every push, and the site publishes by pushing. Three test files passed only until a date,
+the first until 2027-01-17, when a fixture filing would have turned 200 days old. From then on every
+release and every weekly brief would have failed with nobody having changed anything.
+`bun run test:ahead` runs the suite with the clock six months on; run it before merging a test that
+reads the clock, and pin the clock where it fails. The month-end staleness test runs on a
+workstation only now, for the same reason: the Worker's Tuesday check says it by email instead of
+blocking the deploy that would fix it.
 
 **`publishedAt` is the freeze, not the record date (2026-11-05).** A news sitemap may list only
 articles from the last two days. A record stored its record date as `publishedAt` and the routine

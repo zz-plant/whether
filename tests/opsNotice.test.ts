@@ -36,6 +36,13 @@ describe("sendOpsFailureNotice", () => {
     assert.equal(sent.length, 0);
   });
 
+  it("names a lone failed step in the subject, so a week of them can be told apart in an inbox", async () => {
+    Reflect.set(globalThis, "WHETHER_OPS_EMAIL", "owner@example.com");
+    const { sent, adapter } = capture();
+    await sendOpsFailureNotice({ run: "Daily run", failures: [{ step: "upkeep/github-token", error: "expires soon" }] }, adapter);
+    assert.equal(sent[0]?.subject, "Whether needs a look: GitHub access");
+  });
+
   it("sends one email naming each failed step by its operator label", async () => {
     Reflect.set(globalThis, "WHETHER_OPS_EMAIL", "owner@example.com");
     const { sent, adapter } = capture();

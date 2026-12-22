@@ -4,6 +4,7 @@ import { isValidElement, type ReactNode } from "react";
 import type { unstable_cache } from "next/cache";
 import { buildBriefImagePayload } from "../app/api/image/brief/route";
 import { buildBriefMarkdown } from "../app/brief.md/route";
+import { checkWeeklyClaims } from "../lib/delivery/weeklyClaimsCheck";
 import SharePage from "../app/share/page";
 import { SharePageFormats } from "../app/share/sharePageFormats";
 import { formatInvestorUpdateSnippet } from "../lib/export/investorUpdateSnippet";
@@ -161,6 +162,22 @@ describe("one week, one set of claims, every surface", () => {
       it("is the week it says it is", async () => {
         const { reportData } = await render(week);
         assert.equal(reportData.assessment.policyAssessment.refusal.refused, week.held);
+      });
+
+      /* The site asks production the same question each Tuesday (lib/delivery/weeklyClaimsCheck.ts).
+         A surface reshaped so that check cannot read it fails here, not in the owner's inbox. */
+      it("satisfies the check the live site runs on itself", async () => {
+        const { reportData, home, markdown, agent, cli, memo } = await render(week);
+        const { tightness, riskAppetite } = reportData.assessment.scores;
+        const served: Record<string, string> = {
+          "/api/agent?view=state": JSON.stringify(agent),
+          "/api/cli/status": JSON.stringify(cli),
+          "/api/decision": JSON.stringify(memo),
+          "/api/scores": JSON.stringify({ tightness, riskAppetite, confidence: agent.confidence.label, recordDate: reportData.recordDateLabel }),
+          "/brief.md": markdown,
+          "/": `<h1>${weeklyHeadline(home.weeklyCall).action.replaceAll("'", "&#x27;")}</h1>`,
+        };
+        assert.deepEqual(await checkWeeklyClaims(async (path) => new Response(served[path]), { wait: async () => {} }), { ok: true });
       });
 
       it("names the same conditions everywhere", async () => {
