@@ -1,24 +1,25 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { COMPANIES } from "../../../lib/companies/companyRegistry";
 import { ClipboardActionRow } from "../../components/clipboardActionRow";
 import { OperatorProfileNumberField } from "../../components/operatorProfileFields";
 import { getClipboardUiState, useClipboardCopy } from "../../components/useClipboardCopy";
 import { useOperatorProfile } from "../../components/useOperatorProfile";
 import { useOperatorStage } from "../../components/useOperatorStage";
-import { useHydrated } from "../../components/browserSource";
+import { locationHashSource, useBrowserSource, useHydrated } from "../../components/browserSource";
 import { applyCompanyFiling, isPlannerSector, resolveProfileRunway, setOperatorProfileField } from "../../../lib/operatorProfile";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import {
   buildSharedRunwayPlanQuery,
-  plannerEditStands,
+  planFragment,
+  readPlanFragment,
   readSharedRunwayPlan,
   resolveSharedRunwayProfile,
+  splitPlanFromQuery,
 } from "./runwayPlanLink";
 import { buildBudgetMemoMarkdown } from "./budgetMemo";
-import { toRoute } from "../../../lib/navigation/routeType";
 import {
   isOperatorStage,
   OPERATOR_STAGE_OPTIONS,
@@ -75,6 +76,12 @@ const STAGE_PRESETS: ReadonlyArray<{
   { stage: "series-b", label: "Series B+", figures: "$8.5M cash, $450k spend and $200k revenue a month", cashUsd: 8_500_000, monthlyBurnUsd: 450_000, monthlyRevenueUsd: 200_000 },
 ];
 
+/** Puts a plan in the fragment without a navigation, so nothing is requested and no history entry is added. */
+const showPlanInFragment = (planQuery: string, search = window.location.search) => {
+  window.history.replaceState(window.history.state, "", `${window.location.pathname}${search}${planFragment(planQuery)}`);
+  locationHashSource.refresh();
+};
+
 /** The figures one press clears: the ones an example or a filing fills. */
 const COMPANY_FIGURES = ["cashUsd", "runwayMonths", "monthlyBurnUsd", "monthlyRevenueUsd", "monthlyGrowthPct"] as const;
 
@@ -120,9 +127,8 @@ export function RunwayPlannerPanel({
 }) {
   const { profile: storedProfile, setProfileField, setProfileFromFiling } = useOperatorProfile();
   const { stage: storedStage, setStage } = useOperatorStage();
-  const router = useRouter();
-  const pathname = usePathname();
   const searchParams = useSearchParams();
+  const hash = useBrowserSource(locationHashSource);
 
   /*
    * Precedence stated once, in render, rather than resolved by whichever effect
@@ -130,53 +136,34 @@ export function RunwayPlannerPanel({
    * speaks and the stored profile fills the rest, so following someone's plan
    * shows their figures without overwriting yours.
    */
-  const shared = useMemo(() => readSharedRunwayPlan(searchParams), [searchParams]);
-  const linkedProfile = useMemo(() => resolveSharedRunwayProfile(storedProfile, shared.profile), [storedProfile, shared.profile]);
+  const linkedPlan = useMemo(() => readPlanFragment(hash), [hash]);
+  const shared = useMemo(() => readSharedRunwayPlan(linkedPlan ?? searchParams), [linkedPlan, searchParams]);
+  const profile = useMemo(() => resolveSharedRunwayProfile(storedProfile, shared.profile), [storedProfile, shared.profile]);
+  const stage = shared.stage ?? storedStage;
 
-  /*
-   * The plan as last edited here, until the address bar catches up with it.
-   * `router.replace` lands a server round trip after the edit, and until then
-   * the link still holds the plan before it. Read back as "the link wins", that
-   * older link was the base the next edit was built on, so a second field typed
-   * inside the round trip wrote the first one back to its old value — in the
-   * stored profile's place, permanently, because the link wins (2026-10-13,
-   * found when a project row's fields went missing one after another).
-   *
-   * `plannerEditStands` says when the address bar has caught up, or been
-   * replaced by someone else's link.
-   */
-  const currentQuery = searchParams?.toString() ?? "";
-  const [ownEdit, setOwnEdit] = useState<{
-    profile: typeof linkedProfile;
-    stage: typeof storedStage;
-    queries: readonly string[];
-  } | null>(null);
-  if (ownEdit && !plannerEditStands(ownEdit.queries, currentQuery)) setOwnEdit(null);
-  const profile = ownEdit?.profile ?? linkedProfile;
-  const stage = ownEdit ? ownEdit.stage : shared.stage ?? storedStage;
+  /* A link from before 2026-12-22 has its plan in the query. It is moved behind the `#` once
+     read, or the tabs, a refresh and the reader's next edit would each send it again. */
+  useEffect(() => {
+    const { plan, rest } = splitPlanFromQuery(searchParams?.toString() ?? "");
+    if (plan) showPlanInFragment(plan, rest ? `?${rest}` : "");
+  }, [searchParams]);
 
-  /* Every edit writes both, so the address bar is always the plan on screen and
-     "copy link" needs no separate button to keep in sync. */
-  const syncPlanLink = useCallback(
+  /* An edit is saved in this browser and goes nowhere else. The one address it touches is a link
+     already open here, which wins over the saved figures and so has to say what was typed. */
+  const keepLinkCurrent = useCallback(
     (nextProfile: typeof profile, nextStage: typeof stage) => {
-      const query = buildSharedRunwayPlanQuery(nextProfile, nextStage);
-      setOwnEdit((previous) => ({
-        profile: nextProfile,
-        stage: nextStage,
-        queries: [...(previous?.queries ?? [currentQuery]), query],
-      }));
-      router.replace(toRoute(query ? `${pathname}?${query}` : pathname), { scroll: false });
+      if (linkedPlan) showPlanInFragment(buildSharedRunwayPlanQuery(nextProfile, nextStage));
     },
-    [currentQuery, pathname, router, setOwnEdit],
+    [linkedPlan],
   );
 
   const commitProfileField = useCallback(
     <K extends keyof typeof profile>(key: K, value: (typeof profile)[K] | undefined) => {
       setProfileField(key, value);
       // Through the profile's own setter, so cash and a typed runway replace each other in the link too.
-      syncPlanLink(setOperatorProfileField(profile, key, value), stage);
+      keepLinkCurrent(setOperatorProfileField(profile, key, value), stage);
     },
-    [profile, setProfileField, stage, syncPlanLink],
+    [profile, setProfileField, stage, keepLinkCurrent],
   );
 
   const applyPreset = useCallback(
@@ -188,9 +175,9 @@ export function RunwayPlannerPanel({
       let next = setOperatorProfileField(profile, "cashUsd", preset.cashUsd);
       next = setOperatorProfileField(next, "monthlyBurnUsd", preset.monthlyBurnUsd);
       next = setOperatorProfileField(next, "monthlyRevenueUsd", preset.monthlyRevenueUsd);
-      syncPlanLink(next, preset.stage);
+      keepLinkCurrent(next, preset.stage);
     },
-    [profile, setProfileField, setStage, syncPlanLink],
+    [profile, setProfileField, setStage, keepLinkCurrent],
   );
 
   const clearFigures = useCallback(() => {
@@ -199,17 +186,17 @@ export function RunwayPlannerPanel({
       setProfileField(key, undefined);
       next = setOperatorProfileField(next, key, undefined);
     }
-    syncPlanLink(next, stage);
-  }, [profile, setProfileField, stage, syncPlanLink]);
+    keepLinkCurrent(next, stage);
+  }, [profile, setProfileField, stage, keepLinkCurrent]);
 
   /* Series B+ is the nearest of the four stages to a listed company (`operatorStage.ts`). */
   const applyFiling = useCallback(
     (filing: Parameters<typeof setProfileFromFiling>[0]) => {
       setProfileFromFiling(filing);
       setStage("series-b");
-      syncPlanLink(applyCompanyFiling(profile, filing), "series-b");
+      keepLinkCurrent(applyCompanyFiling(profile, filing), "series-b");
     },
-    [profile, setProfileFromFiling, setStage, syncPlanLink],
+    [profile, setProfileFromFiling, setStage, keepLinkCurrent],
   );
 
   const resolution = useMemo(() => resolveRunwayPlannerRequest(profile, stage), [profile, stage]);
@@ -222,11 +209,11 @@ export function RunwayPlannerPanel({
 
   const macroFanModel = useMemo(() => {
     if (!resolution.ready) return null;
-    const initialCash =
-      typeof profile.cashUsd === "number" && profile.cashUsd > 0
-        ? profile.cashUsd
-        : resolution.request.runway * resolution.request.burn;
     const netBurn = resolution.request.burn - resolution.request.revenue;
+    // Cash falls by net burn, so typed months stand for that many months of it. Counted in total
+    // spend until 2026-12-22, 26 typed months were drawn running out at 34.
+    const initialCash =
+      typeof profile.cashUsd === "number" && profile.cashUsd > 0 ? profile.cashUsd : resolution.request.runway * netBurn;
     const series = getTimeMachineRegimeSeries(Number.MAX_SAFE_INTEGER);
 
     return buildRunwayMacroFanModel({
@@ -289,6 +276,7 @@ export function RunwayPlannerPanel({
   );
   const { status, error, activeTarget, copiedTarget, copyToClipboard } = useClipboardCopy({ commitment: "copied_brief" });
   const clipboardState = getClipboardUiState("runway-plan", { status, error, activeTarget, copiedTarget });
+  const linkClipboardState = getClipboardUiState("plan-link", { status, error, activeTarget, copiedTarget });
   const memoClipboardState = getClipboardUiState("budget-memo", { status, error, activeTarget, copiedTarget });
   const memoMarkdown = useMemo(() => {
     if (!output || !resolution.ready) return "";
@@ -523,7 +511,15 @@ export function RunwayPlannerPanel({
                       void copyToClipboard(shareBlock, "runway-plan");
                     }}
                   />
-                  <p className="text-fluid-sm text-slate-400">For Slack or a note.</p>
+                  <ClipboardActionRow
+                    label="Copy link to this plan"
+                    state={linkClipboardState}
+                    onClick={() => {
+                      const { origin, pathname } = window.location;
+                      void copyToClipboard(`${origin}${pathname}${planFragment(buildSharedRunwayPlanQuery(profile, stage))}`, "plan-link");
+                    }}
+                  />
+                  <p className="basis-full text-fluid-sm text-slate-400">Both carry your figures, so whoever you send them to sees them.</p>
                 </div>
               </>
             ) : null}
@@ -553,7 +549,7 @@ export function RunwayPlannerPanel({
                       onChange={(event) => {
                         const next = isOperatorStage(event.target.value) ? event.target.value : null;
                         setStage(next);
-                        syncPlanLink(profile, next);
+                        keepLinkCurrent(profile, next);
                       }}
                     >
                       <option value="">Not set · defaults to Series A</option>
@@ -600,7 +596,7 @@ export function RunwayPlannerPanel({
                 </div>
               </Fold>
             </div>
-            <p className="text-fluid-sm text-slate-400">Your figures are saved in this browser, for the plan stress test too, and in this page&apos;s address, so its link opens the same plan.</p>
+            <p className="text-fluid-sm text-slate-400">Your figures stay in this browser, where the plan stress test uses them too. We see only the range your runway falls in, such as 12–24 months.</p>
           </div>
         </div>
       </div>
@@ -645,7 +641,7 @@ export function RunwayPlannerPanel({
             <div className="max-w-2xl space-y-3 pb-3">
               <p className="text-fluid-sm text-slate-300">
                 Agree them now, while nothing is urgent. The answer above then shows the month you&apos;d hit each one at
-                today&apos;s net burn, and so do the link and the memo.
+                today&apos;s net burn, and so do the memo and a copied link.
               </p>
               <div className="weather-switch gap-3 [--col-min:13rem]">
                 <OperatorProfileNumberField

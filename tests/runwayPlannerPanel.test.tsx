@@ -78,6 +78,13 @@ describe("runway planner panel", () => {
     assert.doesNotMatch(answer, /under the \d+-month floor/, "no verdict on a figure that can only grow");
   });
 
+  it("draws the cash running out when the runway does, typed in months or worked out from cash", () => {
+    // 26 typed months ran out at 34: cash was counted in total spend and drawn falling at net burn.
+    for (const search of ["runway=26&burn=180000&revenue=40000", "cash=3640000&burn=180000&revenue=40000"]) {
+      assert.match(text(render(search)), /Cash-out: month 26\b/, search);
+    }
+  });
+
   it("shows no runway for a company whose revenue covers its spending", () => {
     const answer = text(section(render("cash=2100000&burn=180000&revenue=200000"), "ops-runway-risk"));
     assert.match(answer, /Revenue covers your spending/);

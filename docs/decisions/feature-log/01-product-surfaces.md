@@ -4018,7 +4018,8 @@ payback bar the published rules already set. It does not add a bar of its own
   - They travel with the plan link as `engWeek` and one `project=weeks_engineers_hours_hourly_other_name`
     per row (`app/operate/components/runwayPlanLink.ts`).
   - The bar sentence and each project's sentence go into the copy block and the budget memo.
-- **Edits stand until the address bar catches up.**
+- **Edits stand until the address bar catches up** (superseded 2026-12-22, §1.1.118: edits no longer
+  reach the address).
   - The panel reads its plan back from the link, and `router.replace` lands a server round trip
     after each edit. A second field typed inside that trip was built on the older link and wrote
     the first field back to its old value.
@@ -5445,3 +5446,23 @@ Report-shell route intros are now compressed more aggressively on mobile so the 
 
 Trust readiness language is now stricter on trust and planning surfaces: cached or medium-reliability states stay in staged-approval language (`use with caution` / `approvals staged`) instead of presenting as fully ready-to-use.
 Trust/readiness computation now consumes structured freshness state (`fresh` / `stale` / `unknown` plus `live` / `cached` / `historical`) instead of relying on rendered freshness labels, so stale-but-present timestamps no longer pass as ready-to-use.
+
+### 1.1.118 Runway figures stay in the browser, and two planner readings are put right (2026-12-22)
+
+Every edit in the planner was written into the page's query with `router.replace`, so each figure typed was
+a request to the server, and the tabs fetched ahead with the same query. `/privacy` said the operator
+profile is never sent. The behavior now matches the promise.
+
+- **Typing leaves the address alone.** Edits go to the operator profile in local storage and nowhere else.
+- **A link exists when someone copies one** (`Copy link to this plan`), with the plan after the `#`
+  (`#plan&cash=…`), which browsers do not send. An edit to an opened link rewrites its fragment in place.
+- **Older links still open.** Their query is moved behind the `#` on arrival, and the tabs are built without
+  it. Opening one still sends its figures once: the address was written before this change.
+- **`/privacy` says what is sent.** The band a typed runway falls in goes in the runway cookie. 2.4 had named
+  only a picked band.
+- **The past-conditions chart runs out when the runway does.** Typed months were turned into cash at total
+  spend and drawn falling at net burn, so 26 months ran out at 34.
+- **"Safe runway is N months out" is gone** from the summary and the memo. It read as a wait, and runway only
+  falls while a company waits. The gap to the floor, in months and dollars, was already in both.
+
+Guarded by `tests/runwayPlanLink.test.ts`, `tests/runwayPlannerPanel.test.tsx` and `tests/runwayPlanner.test.ts`.

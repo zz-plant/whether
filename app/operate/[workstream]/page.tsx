@@ -6,6 +6,7 @@ import { buildWorkstreamStructuredData, graph } from "../../../lib/seo/pageStruc
 import { ReportShell } from "../../components/reportShell";
 import { loadWeeklyBriefSnapshot } from "../../../lib/report/weeklyBriefSnapshot";
 import { RunwayPlannerPanel } from "../components/runwayPlannerPanel";
+import { splitPlanFromQuery } from "../components/runwayPlanLink";
 import { SaasMultiplesSection } from "../components/saasMultiplesSection";
 import { operationsSectionLinks } from "../../../lib/navigation/planningNavigation";
 import { buildGroupBreadcrumbs } from "../../../lib/navigation/breadcrumbs";
@@ -61,9 +62,12 @@ export default async function OperateWorkstreamPage({
           pageSummary: entry.pageSummary,
           sectionLinks: operationsSectionLinks[entry.slug] ?? operationsSectionLinks.plan,
           currentPath,
-          tabsQuery: new URLSearchParams(
-            Object.entries(resolvedSearchParams ?? {}).flatMap(([key, value]) => (value ? [[key, value]] : [])),
-          ).toString() || undefined,
+          // Without a plan's figures: the browser fetches the tabs ahead, which would send an old link's again.
+          tabsQuery: splitPlanFromQuery(
+            new URLSearchParams(
+              Object.entries(resolvedSearchParams ?? {}).flatMap(([key, value]) => (value ? [[key, value]] : [])),
+            ).toString(),
+          ).rest || undefined,
         },
         trust: {
           trustStatusTone,

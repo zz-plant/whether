@@ -252,8 +252,16 @@ describe("runway planner: one runway, and no window after the cash", () => {
     const request = { runway: 0.3, burn: 300_000, revenue: 0, growthRate: 0, sector: "b2b-saas" as const, stage: "seed" as const };
     const plan = buildRunwayPlan({ ...request, regime: "SCARCITY", posture: "SAFETY_MODE" });
     assert.ok(plan.raiseTimingWindow.endMonth <= 0.3, JSON.stringify(plan.raiseTimingWindow));
-    // The window and the cash-out line read the same 0.3 months, not one month and 0.3.
-    assert.equal(plan.raiseTimingWindow.timeToSafeRunwayTargetMonths, Math.round((plan.safeRunwayBand.minMonths - 0.3) * 10) / 10);
     assert.equal(describeRunwayPlanInYourNumbers(plan, request, now).runsOut, "Cash runs out around Oct 2026 at today's net burn.");
+  });
+
+  it("never tells a company under the floor that safe runway is some months out", () => {
+    // It read as a wait. Runway falls a month a month; cash raised or burn cut is what closes the gap.
+    const request = { runway: 15, burn: 180_000, revenue: 40_000, growthRate: 0, sector: "b2b-saas" as const, stage: "series-a" as const };
+    const plan = buildRunwayPlan({ ...request, regime: "SCARCITY", posture: "SAFETY_MODE" });
+    const paste = formatRunwayPlanCompactBlock(plan, describeRunwayPlanInYourNumbers(plan, request, now));
+    assert.doesNotMatch(`${paste}\n${plan.raiseTimingWindow.summary}`, /months out/);
+    assert.match(paste, /• Raise window: month \d+(\.\d+)? to \d+(\.\d+)?\./);
+    assert.match(paste, /more cash closes the gap/);
   });
 });

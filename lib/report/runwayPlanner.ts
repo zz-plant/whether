@@ -30,7 +30,6 @@ type RunwayPlannerActionOutput = {
   raiseTimingRecommendation: {
     startMonth: number;
     endMonth: number;
-    timeToSafeRunwayTargetMonths: number;
     summary: string;
   };
   burnAdjustment: {
@@ -323,11 +322,6 @@ export const buildRunwayPlan = (rawInput: RunwayPlannerInput): RunwayPlannerOutp
   const riskLevel = inferRiskLevel(macroRiskBase);
 
   const raiseWindow = capRaiseWindowToRunway(deriveRaiseWindow(riskLevel, runwayGap, input.runway, safeBand.minMonths), input.runway);
-  const netBurnForTarget = Math.max(input.burn - input.revenue, 0);
-  const timeToSafeRunwayTargetMonths =
-    netBurnForTarget === 0
-      ? 0
-      : round(Math.max(0, ((safeBand.minMonths - input.runway) * netBurnForTarget) / Math.max(input.burn, 1)));
 
   const baseBurnRange = BURN_RANGE_BY_REGIME[input.regime];
   const riskTightening = riskLevel === "critical" ? -8 : riskLevel === "high" ? -5 : riskLevel === "moderate" ? -2 : 0;
@@ -370,8 +364,7 @@ export const buildRunwayPlan = (rawInput: RunwayPlannerInput): RunwayPlannerOutp
     },
     raiseTimingWindow: {
       ...raiseWindow,
-      timeToSafeRunwayTargetMonths,
-      summary: `Open the raise between month ${raiseWindow.startMonth} and ${raiseWindow.endMonth}. Safe runway is ${timeToSafeRunwayTargetMonths} months out, with decisions moving at a ${knobLevelWords(approvalVelocity.label)} pace.`,
+      summary: `Open the raise between month ${raiseWindow.startMonth} and ${raiseWindow.endMonth}, with decisions moving at a ${knobLevelWords(approvalVelocity.label)} pace.`,
     },
     burnAdjustmentRange: {
       recommendedDeltaPercent,
@@ -533,7 +526,7 @@ export const formatRunwayPlanCompactBlock = (
     "Financial implications:",
     `• Runway risk: ${plan.runwayRisk.level} at ${plan.runwayRisk.score}/100, rising to ${plan.runwayRisk.macroRiskDownsideFlip}/100 on a downside flip.`,
     `• Safe runway band: ${plan.safeRunwayBand.minMonths}–${plan.safeRunwayBand.maxMonths} months.`,
-    `• Raise window: month ${plan.raiseTimingWindow.startMonth} to ${plan.raiseTimingWindow.endMonth}, with safe runway ${plan.raiseTimingWindow.timeToSafeRunwayTargetMonths} months out.`,
+    `• Raise window: month ${plan.raiseTimingWindow.startMonth} to ${plan.raiseTimingWindow.endMonth}.`,
     `• Burn adjustment: ${plan.burnAdjustmentRange.recommendedDeltaPercent}%, anywhere between ${plan.burnAdjustmentRange.floorPercent}% and ${plan.burnAdjustmentRange.ceilingPercent}%.`,
     `• Capital-raising guardrail: ${plan.boundedRules.capitalRaising}`,
     `• Burn-discipline guardrail: ${plan.boundedRules.burnDiscipline}`,

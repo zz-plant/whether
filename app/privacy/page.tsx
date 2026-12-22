@@ -38,7 +38,7 @@ const subheading = "text-lg font-semibold text-slate-100";
 
 export default function PrivacyPage() {
   return (
-    <LegalPageShell title="Privacy" effectiveDate="12/08/2026">
+    <LegalPageShell title="Privacy" effectiveDate="12/22/2026">
       <section className="space-y-4">
         <p className={paragraph}>
           The guidance is built on public macroeconomic data, and reading it needs no account. Neither do
@@ -135,15 +135,21 @@ export default function PrivacyPage() {
               written into the link, so whoever opens it sends that text to this site. There it can appear in
               the request logs described in 2.6.
             </p>
+            <p className={paragraph}>
+              A runway plan link you copy holds its figures after a # sign, a part of the address that browsers
+              do not send. Whoever opens it sees the plan, and this site does not. Runway links copied before
+              December 22, 2026 hold the figures in the part that is sent, so opening one sends them here once.
+            </p>
           </div>
 
           <div className="space-y-2">
             <h3 className={subheading}>2.4 Three cookies, set only by a choice you make</h3>
             <p className={paragraph}>
               Picking a company stage writes a cookie so the panels on a page agree with each other
-              and the guidance is calibrated the same way everywhere. Picking a cash runway band writes a
-              second one for the same reason, with the day you picked it, which lets the guidance allow for the
-              months since. Each holds only the choice you made, never a cash figure.
+              and the guidance is calibrated the same way everywhere. Picking a cash runway band, or typing
+              figures that put you in one, writes a second for the same reason, with the day you did, which lets
+              the guidance allow for the months since. It holds the band, such as 12–24 months, never a figure
+              you typed.
               Picking a decision under &ldquo;What are you deciding?&rdquo; writes a third, holding only
               that area&rsquo;s name, so your next visit opens on the same answer. Each is read only by
               this site and set by no other action.
