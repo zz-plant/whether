@@ -54,10 +54,10 @@ describe("cloudflare.config.ts", () => {
     assert.deepEqual(shared, []);
   });
 
-  it("gives a preview no Workflow, no mail and no schedule", () => {
+  it("gives a preview no Workflow, no mail, no source-file bucket and no schedule", () => {
     const preview = shape(true);
     assert.deepEqual(
-      Object.entries(preview.env).filter(([, binding]) => binding.type === "workflow" || binding.type === "send-email"),
+      Object.entries(preview.env).filter(([, binding]) => ["workflow", "send-email", "r2"].includes(binding.type)),
       [],
     );
     assert.deepEqual(Object.values(preview.exports).filter((entry) => entry.type === "workflow"), []);
@@ -70,6 +70,7 @@ describe("cloudflare.config.ts", () => {
     assert.equal(production.env.REGIME_HISTORY_WORKFLOW?.type, "workflow");
     assert.equal(production.env.BRIEF_FREEZE_WORKFLOW?.type, "workflow");
     assert.equal(production.env.EMAIL?.type, "send-email");
+    assert.deepEqual(production.env.WHETHER_SOURCE_DATA, { type: "r2", name: "whether-source-data" });
     assert.deepEqual(production.env.WHETHER_AUTOMERGE_DATA_PRS, { type: "text", value: "1" });
     assert.equal(production.env.WHETHER_ENABLE_MOCKUPS, undefined);
     assert.equal(production.env.WHETHER_TELEMETRY_DATASET, undefined);

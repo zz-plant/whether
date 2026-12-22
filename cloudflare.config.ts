@@ -88,6 +88,11 @@ const buildWorker = (shape: Shape): WorkerConfig => {
             // "0" hands the merge back to a person without a code change.
             WHETHER_AUTOMERGE_DATA_PRS: bindings.text("1"),
             EMAIL: bindings.sendEmail({}),
+            // Treasury's rates file for each published week (lib/report/briefSourceData.ts). The
+            // bucket and its lock rule are made by hand before the first deploy that binds it
+            // (docs/cloudflare-deployment-runbook.md, "Source files"); this only names it. Previews
+            // get none, so branch code cannot write to it.
+            WHETHER_SOURCE_DATA: bindings.r2({ name: "whether-source-data" }),
             // A Preview's Workflow binding would start the production Workflow, which runs
             // production's code against production's bindings; previews get none.
             REGIME_HISTORY_WORKFLOW: bindings.workflow({

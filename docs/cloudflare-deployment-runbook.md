@@ -237,6 +237,25 @@ coordinator's promotion criterion, so it is a decision and not a drift: two cons
 the preview lane in which its `GET /status` reports a model and a scheduled alarm on every check,
 and the `refresh-operating-state` row on the preview `/trust` run history shows no failures.
 
+### Source files for published weeks (`WHETHER_SOURCE_DATA`)
+
+Production binds the R2 bucket `whether-source-data`, where the Monday freeze keeps Treasury's rates
+file for the week (`docs/agents/data-and-platform.md`, "Source files for a published week"). The
+binding names the bucket, so **create the bucket before the first deploy that carries the binding**:
+
+```bash
+npx wrangler r2 bucket create whether-source-data
+npx wrangler r2 bucket lock add whether-source-data keep-published-weeks weeks/ --retention-indefinite
+npx wrangler r2 bucket lock list whether-source-data
+```
+
+The rule stops anything under `weeks/` from being overwritten or deleted for as long as the rule is
+there. Whoever owns the account can remove it. Leave the bucket private: the site serves the files
+through `/brief/<week>/source/<file>`, which checks each one against the hash in its record. Worker
+Previews bind no bucket, so a freeze there publishes without a file and says so.
+
+Then watch `/trust` → Scheduled runs for a "Brief source file saved" row on the next Monday.
+
 ## Validating config without deploying
 
 `bun run test tests/cloudflareConfig.test.ts tests/cronSchedule.test.ts` evaluates
@@ -318,11 +337,12 @@ To deploy one from a workstation, `npx cf auth login` first.
 
 ## Runtime bindings
 
-`cloudflare.config.ts` declares the following bindings on both lanes:
+`cloudflare.config.ts` declares the following bindings, on both lanes unless one says otherwise:
 
 - `ASSETS` — Workers Static Assets binding for vinext output.
 - `IMAGES` — Workers Images binding used by the `/_vinext/image` worker route.
 - `WHETHER_SUBSCRIBE_RATE_LIMITER` and `WHETHER_PUBLIC_WRITE_RATE_LIMITER` — Workers [rate limiting](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/) bindings (`bindings.rateLimit`), read through `lib/runtime/rateLimit.ts`. The first fronts every path that sends a verification email (`/api/email/subscribe`, `/api/subscribe`, `/api/mcp?tool=subscribe`, all through `subscribeAndSendVerification`) at 5 a minute per connecting address; the second fronts the browser telemetry intake at 60 a minute. A refused request answers 429 with `Retry-After`. Counters are per Cloudflare location and eventually consistent, so this is abuse control, not accounting. The namespace is account-wide and shared counters follow it, which is why the preview lane declares its own. Absent (tests, `bun run dev`), every check allows.
+- `WHETHER_SOURCE_DATA` — R2 bucket `whether-source-data`, on production only; see "Source files for published weeks" above.
 - `CF_VERSION_METADATA` — Workers [Version Metadata](https://developers.cloudflare.com/workers/runtime-apis/bindings/version-metadata/) binding. Surfaces `id`, `tag`, and `timestamp` for the live deploy. `app/api/health/route.ts` reads `globalThis.CF_VERSION_METADATA.id` to populate the `commitSha` field, replacing the previous Pages-only `CF_PAGES_COMMIT_SHA` lookup.
 - `ANALYTICS` — Workers [Analytics Engine](https://developers.cloudflare.com/analytics/analytics-engine/) dataset (`whether_telemetry` on production, `whether_telemetry_preview` on the preview lane). All three first-party telemetry routes (`/api/telemetry/web-vitals`, `/api/telemetry/operator-workflow`, `/api/telemetry/content-measurement`) write through `lib/telemetry/analyticsEngine.ts`. Schema: `index1 = stream`, `blob1 = stream`, `blob2 = JSON event payload`, with optional typed `doubles` (e.g. web-vitals `value` and `delta`). Datasets auto-create on first write — no extra provisioning needed. When the binding is absent (local dev / tests) the helper falls back to a tagged `console.info` line so behavior matches the previous black-hole path without throwing. **Querying**: the Analytics Engine binding only supports `writeDataPoint` from Workers; to read the data, use the [Cloudflare GraphQL Analytics API](https://developers.cloudflare.com/analytics/graphql-api/) with an API token that has `Workers Analytics Engine` read permissions. Filter on `dataset = 'whether_telemetry'` and extract fields from the JSON blob in `blob2`. `lib/telemetry/runHistory.ts` does this from the Worker for the `cron-step` stream so `/trust` can show what the scheduled jobs did (see `CLOUDFLARE_ANALYTICS_READ_TOKEN` above); `WHETHER_TELEMETRY_DATASET` names the lane's dataset for that read, and is set on the preview lane only.
 

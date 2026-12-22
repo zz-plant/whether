@@ -1,7 +1,11 @@
 import assert from "node:assert/strict";
 import { afterEach, describe, it, mock } from "bun:test";
 import { z } from "zod";
-import { PublishedBriefSchema, type PublishedBrief } from "../lib/report/publishedBriefs";
+import { readFileSync } from "node:fs";
+import { PUBLISHED_BRIEFS_FILE_PATH } from "../lib/report/publishedBriefPullRequest";
+import { PublishedBriefIndexSchema, PublishedBriefSchema, findPublishedBrief, getPublishedBriefs, type PublishedBrief } from "../lib/report/publishedBriefs";
+import { FakeGitHub } from "./fixtures/fakeGitHub";
+import { MemoryBucket } from "./fixtures/memoryBucket";
 
 /* bun's typings omit `mock.module`; the hero suites take the same escape hatch. */
 const mockAny: any = mock;
@@ -137,10 +141,13 @@ const publishedBriefFixture: PublishedBrief = PublishedBriefSchema.parse({
   freshnessLabel: "Fresh",
 });
 
+const originalFetch = globalThis.fetch;
+
 afterEach(() => {
   Reflect.deleteProperty(globalThis, "ANALYTICS");
   Reflect.deleteProperty(globalThis, "EMAIL");
   Reflect.deleteProperty(globalThis, "WHETHER_OPS_EMAIL");
+  globalThis.fetch = originalFetch;
 });
 
 describe("weekly brief freeze reporting", () => {
@@ -206,5 +213,81 @@ describe("weekly brief freeze reporting", () => {
     assert.ok(message);
     assert.equal(message.to, "owner@example.com");
     assert.match(message.text, /Brief freeze outcome: GITHUB_TOKEN is not configured/);
+  });
+});
+
+describe("the week's source file at the freeze", () => {
+  const week = findPublishedBrief("2026-w51");
+  if (!week) throw new Error("expected the 2026-w51 brief");
+  const treasuryFile = readFileSync("tests/fixtures/treasuryDailyRates2026.csv", "utf8");
+
+  /** The freeze of a week that is or is not on main yet, with Treasury answering as told. */
+  const freeze = async ({ onMain, treasury, bucket }: { onMain: boolean; treasury: () => Response; bucket: MemoryBucket | null }) => {
+    const rows = installAnalyticsCapture();
+    const main = getPublishedBriefs().filter(({ slug }) => onMain || slug !== week.slug);
+    const github = new FakeGitHub(`${JSON.stringify(main, null, 2)}\n`);
+    let treasuryReads = 0;
+    globalThis.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
+      const { hostname } = new URL(input instanceof Request ? input.url : input);
+      if (hostname === "api.github.com") return github.fetcher(input, init);
+      assert.equal(hostname, "home.treasury.gov");
+      treasuryReads += 1;
+      return treasury();
+    };
+    const mail: string[] = [];
+    const workflow = await freezeWorkflow(
+      {
+        GITHUB_TOKEN: "t",
+        WHETHER_SOURCE_DATA: bucket,
+        WHETHER_OPS_EMAIL: "owner@example.com",
+        EMAIL: { send: async (message: { text: string }) => mail.push(message.text) },
+      },
+      async () => ({ ok: true, slug: week.slug, recordDate: week.recordDate, record: week }),
+    );
+    const result = await runFreeze(workflow);
+    const branchFile = [...github.files].find(([key]) => key.startsWith("automation/") && key.endsWith(PUBLISHED_BRIEFS_FILE_PATH));
+    const recorded = branchFile
+      ? PublishedBriefIndexSchema.parse(JSON.parse(branchFile[1].content)).find(({ slug }) => slug === week.slug)
+      : undefined;
+    return { result, recorded, mail, treasuryReads, steps: cronSteps(rows) };
+  };
+
+  it("saves Treasury's file and names it in the record the pull request adds", async () => {
+    const bucket = new MemoryBucket();
+    const { result, recorded, steps, mail } = await freeze({ onMain: false, treasury: () => new Response(treasuryFile), bucket });
+    assert.equal(result.opened, true);
+    const [file] = recorded?.sourceFiles ?? [];
+    assert.ok(file);
+    assert.deepEqual(bucket.puts, [`weeks/${week.slug}/${file.sha256}.csv`]);
+    assert.equal(steps.find(({ step }) => step === "brief-source-file")?.ok, true);
+    assert.deepEqual(mail, []);
+  });
+
+  it("publishes the week without its file, and says so, when the file cannot be kept", async () => {
+    const cases: Array<[() => Response, MemoryBucket | null, RegExp]> = [
+      [() => new Response("", { status: 503 }), new MemoryBucket(), /HTTP 503/],
+      [() => new Response(treasuryFile), null, /WHETHER_SOURCE_DATA is not bound/],
+    ];
+    for (const [treasury, bucket, reason] of cases) {
+      const { result, recorded, steps, mail } = await freeze({ onMain: false, treasury, bucket });
+      assert.equal(result.opened, true);
+      assert.ok(recorded, "the week is in the pull request");
+      assert.equal(recorded.sourceFiles, undefined);
+      const outcome = steps.find(({ step }) => step === "brief-source-file");
+      assert.equal(outcome?.ok, false);
+      assert.match(outcome?.error ?? "", reason);
+      assert.equal(steps.find(({ step }) => step === "brief-freeze")?.ok, true);
+      assert.equal(mail.length, 1);
+      assert.match(mail[0] ?? "", reason);
+    }
+  });
+
+  it("fetches and saves nothing for a week already published", async () => {
+    const bucket = new MemoryBucket();
+    const { result, treasuryReads, steps } = await freeze({ onMain: true, treasury: () => new Response(treasuryFile), bucket });
+    assert.equal(result.opened, false);
+    assert.equal(treasuryReads, 0);
+    assert.deepEqual(bucket.puts, []);
+    assert.equal(steps.some(({ step }) => step === "brief-source-file"), false);
   });
 });

@@ -114,6 +114,25 @@ const PublishedBriefInputsSchema = z.object({
   vixCloses: z.array(z.number()).optional(),
 });
 
+/**
+ * The publisher's own file for the rates the week was scored on, saved when the brief was
+ * published (`lib/report/briefSourceData.ts`). The hash lives here, in the public
+ * repository, so a reader can tell a changed copy without trusting the store it came from.
+ * Absent on records frozen before 2026-12-22, and on a week whose file could not be saved or
+ * did not hold the week's rates. Never added later: a file fetched after the fact is not the
+ * one the week was published with.
+ */
+const PublishedBriefSourceFileSchema = z.object({
+  name: z.string(),
+  /** The calendar year of rates the file holds. */
+  year: z.number(),
+  /** Where it was fetched from. */
+  url: z.string(),
+  retrievedAt: z.string(),
+  sha256: z.string().regex(/^[0-9a-f]{64}$/),
+  bytes: z.number(),
+});
+
 const PublishedBriefEvidenceSchema = z.object({
   title: z.string(),
   detail: z.string(),
@@ -145,6 +164,8 @@ export const PublishedBriefSchema = z.object({
   scores: PublishedBriefScoresSchema.optional(),
   /** The inputs `scores` and `regime` were scored from. Absent on records frozen before they were stored. */
   inputs: PublishedBriefInputsSchema.optional(),
+  /** The source files behind the rates in `inputs`, as saved at the freeze. */
+  sourceFiles: z.array(PublishedBriefSourceFileSchema).min(1).optional(),
   evidence: z.array(PublishedBriefEvidenceSchema),
   sourceLabel: z.string(),
   sourceUrl: z.string().optional(),
@@ -183,6 +204,7 @@ export const PublishedBriefSchema = z.object({
 export const PublishedBriefIndexSchema = z.array(PublishedBriefSchema);
 
 export type PublishedBrief = z.infer<typeof PublishedBriefSchema>;
+export type PublishedBriefSourceFile = z.infer<typeof PublishedBriefSourceFileSchema>;
 export type PublishedRuleLine = z.infer<typeof PublishedRuleLineSchema>;
 
 /** The earlier reading from a stored move; null where the record carries none. */

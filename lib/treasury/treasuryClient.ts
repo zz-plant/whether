@@ -7,34 +7,13 @@ import { findTimeMachineSnapshot } from "../timeMachine/timeMachineCache";
 import { fetchWithTimeout } from "../fetchWithTimeout";
 import { FRED_BASE_URL, FRED_FETCH_HEADERS, parseFredCsvSeries } from "../fred";
 import { isTestRuntime, withRetry } from "../runtime/retry";
-
-/**
- * For home.treasury.gov only. FRED's requests send `FRED_FETCH_HEADERS`, the headers every other
- * FRED read in this repo sends: FRED's edge answers this browser-style agent with HTTP 520. In the
- * week to 2026-11-25 it did so for 42,897 of 43,482 yield-curve requests, so every read made eight
- * failed calls before the Treasury file below answered, and a failure is never cached.
- */
-const TREASURY_FETCH_HEADERS = {
-  accept: "text/csv,application/csv;q=0.9,application/json;q=0.8,*/*;q=0.7",
-  "user-agent": "Mozilla/5.0 (compatible; WhetherApp/1.0)",
-} as const;
+import { buildTreasuryRatesEndpoint, parseTreasuryDailyRates, TREASURY_FETCH_HEADERS } from "./treasuryDailyRates";
 
 const PRIMARY_FETCH_TIMEOUT_MS = 1_500;
 const RETRY_FETCH_TIMEOUT_MS = 2_500;
 const MAX_SERIES_FETCH_ATTEMPTS = 2;
 // Zero under the suite, where stubbed upstreams fail at once (see isTestRuntime).
 const RETRY_BACKOFF_MS = isTestRuntime() ? 0 : 250;
-/**
- * Year-scoped rather than `/current/all`: that path answers 200 with a
- * zero-byte body -- an empty object cached at the CDN, not an error -- so the
- * client fell through to FRED, which was refusing these requests (for their
- * user agent, it turned out: see TREASURY_FETCH_HEADERS), and production served
- * a June snapshot into late August. The year file carries the
- * same columns and the same current row, and is served normally.
- */
-const buildTreasuryRatesEndpoint = (year: number) =>
-  `https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/${year}/all` +
-  `?type=daily_treasury_yield_curve&field_tdr_date_value=${year}&_format=csv`;
 /*
  * A `fedFunds` entry (DFF) sat here from the commit that introduced this object until 2026-09-03
  * and was never added to the `endpoints` the client builds below, so it never produced a request.
@@ -67,66 +46,6 @@ const buildFallbackSnapshot = (snapshot: TreasuryData, reason: string): Treasury
   };
 };
 
-const parseTreasuryCsvNumber = (value: string | undefined): number | null => {
-  if (!value) {
-    return null;
-  }
-
-  const trimmed = value.trim();
-  if (!trimmed || trimmed === ".") {
-    return null;
-  }
-
-  const parsed = Number(trimmed);
-  return Number.isFinite(parsed) ? parsed : null;
-};
-
-const parseTreasuryCsvDate = (value: string | undefined): string | null => {
-  if (!value) {
-    return null;
-  }
-
-  const trimmed = value.trim();
-  const match = trimmed.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
-  if (!match) {
-    return null;
-  }
-
-  const [, month, day, year] = match;
-  return `${year}-${month}-${day}`;
-};
-
-const parseCsvRow = (row: string) => {
-  const values: string[] = [];
-  let currentValue = "";
-  let inQuotes = false;
-
-  for (let index = 0; index < row.length; index += 1) {
-    const character = row[index];
-
-    if (character === '"') {
-      if (inQuotes && row[index + 1] === '"') {
-        currentValue += '"';
-        index += 1;
-      } else {
-        inQuotes = !inQuotes;
-      }
-      continue;
-    }
-
-    if (character === "," && !inQuotes) {
-      values.push(currentValue);
-      currentValue = "";
-      continue;
-    }
-
-    currentValue += character;
-  }
-
-  values.push(currentValue);
-  return values;
-};
-
 const fetchTreasuryYearCsv = async (fetcher: typeof fetch, fetchedAt: string, year: number) => {
   const response = await fetchWithTimeout(
     fetcher,
@@ -138,51 +57,21 @@ const fetchTreasuryYearCsv = async (fetcher: typeof fetch, fetchedAt: string, ye
     throw new Error(`Treasury daily rates CSV fetch error: ${response.status}`);
   }
 
-  const csv = await response.text();
-  const [header, ...rows] = csv.trim().split(/\r?\n/);
-  if (!header || !rows.length) {
-    throw new Error("Treasury daily rates CSV returned no data.");
-  }
-
-  const columns = parseCsvRow(header).map((column) => column.trim());
-  const getColumnValue = (rowValues: string[], column: string) => {
-    const index = columns.indexOf(column);
-    if (index === -1) {
-      return undefined;
-    }
-
-    return rowValues[index];
-  };
-
   let latestValidRow: TreasuryData | null = null;
 
-  for (const row of rows) {
-    const rowValues = parseCsvRow(row);
-    const recordDate = parseTreasuryCsvDate(getColumnValue(rowValues, "Date"));
-    const oneMonth = parseTreasuryCsvNumber(getColumnValue(rowValues, "1 Mo"));
-    const threeMonth = parseTreasuryCsvNumber(getColumnValue(rowValues, "3 Mo"));
-    const twoYear = parseTreasuryCsvNumber(getColumnValue(rowValues, "2 Yr"));
-    const tenYear = parseTreasuryCsvNumber(getColumnValue(rowValues, "10 Yr"));
-
-    if (!recordDate || [oneMonth, threeMonth, twoYear, tenYear].some((value) => value === null)) {
+  for (const { date, ...yields } of parseTreasuryDailyRates(await response.text())) {
+    if (Object.values(yields).some((value) => value === null)) {
       continue;
     }
 
-    const parsedRow = {
-      source: "https://home.treasury.gov",
-      record_date: recordDate,
-      fetched_at: fetchedAt,
-      isLive: true,
-      yields: {
-        oneMonth,
-        threeMonth,
-        twoYear,
-        tenYear,
-      },
-    } satisfies TreasuryData;
-
-    if (!latestValidRow || parsedRow.record_date > latestValidRow.record_date) {
-      latestValidRow = parsedRow;
+    if (!latestValidRow || date > latestValidRow.record_date) {
+      latestValidRow = {
+        source: "https://home.treasury.gov",
+        record_date: date,
+        fetched_at: fetchedAt,
+        isLive: true,
+        yields,
+      };
     }
   }
 
