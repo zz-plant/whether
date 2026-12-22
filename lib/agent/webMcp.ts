@@ -11,8 +11,8 @@
  * the names, descriptions and schemas are the ones `/api/mcp` serves, and each call goes to it.
  *
  * The API has two shapes. The 2026-12-18 draft registers on `window.toolManager`, with what an
- * agent reads under `naturalLanguageProperties`. Chrome, whose trial of it runs to version 162,
- * registers a flat object on `document.modelContext`.
+ * agent reads under `naturalLanguageProperties`. Chrome, where it is still a trial, registers a
+ * flat object on `document.modelContext`.
  * https://webmachinelearning.github.io/webmcp/ and https://developer.chrome.com/docs/ai/webmcp
  */
 

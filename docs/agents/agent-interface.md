@@ -313,8 +313,8 @@ it asks `/api/mcp` for `tools/list`, registers each tool that only reads, and se
 `/api/mcp`. There is no second list to keep, and `?tool=subscribe` is not a tool, so it is never offered.
 
 - It registers on `window.toolManager` (the draft of 2026-12-18) where there is one, and otherwise on
-  `document.modelContext` with the flat shape Chrome takes. Chrome's trial of the API runs to version 162.
-  Outside it a reader needs Chrome's experimental web platform flag, unless the site joins the trial and
+  `document.modelContext` with the flat shape Chrome takes. The API is still an origin trial in Chrome:
+  a reader needs Chrome's experimental web platform flag, unless the site joins the trial and
   serves its token, which it does not.
 - A browser without WebMCP gets no request and no object in its place. Until 2026-12-22 the page put its own
   object at `document.modelContext` and `window.modelContext` and never called `registerTool`, so no browser
