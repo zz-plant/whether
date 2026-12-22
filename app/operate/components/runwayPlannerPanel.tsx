@@ -13,8 +13,11 @@ import { applyCompanyFiling, isPlannerSector, resolveProfileRunway, setOperatorP
 import { useSearchParams } from "next/navigation";
 import {
   buildSharedRunwayPlanQuery,
+  EMPTIED_PLAN_FRAGMENT,
   followOpenedPlan,
+  linkHoldsFigures,
   planFragment,
+  readPlanFragment,
   readSharedRunwayPlan,
   resolveSharedRunwayProfile,
   splitPlanFromQuery,
@@ -78,8 +81,8 @@ const STAGE_PRESETS: ReadonlyArray<{
 ];
 
 /** Puts a plan in the fragment without a navigation, so nothing is requested and no history entry is added. */
-const showPlanInFragment = (planQuery: string, search = window.location.search) => {
-  window.history.replaceState(window.history.state, "", `${window.location.pathname}${search}${planFragment(planQuery)}`);
+const showPlanInFragment = (fragment: string, search = window.location.search) => {
+  window.history.replaceState(window.history.state, "", `${window.location.pathname}${search}${fragment}`);
   locationHashSource.refresh();
 };
 
@@ -133,9 +136,8 @@ export function RunwayPlannerPanel({
 
   /*
    * Precedence stated once, in render, rather than resolved by whichever effect
-   * runs last — the rule `thresholdsPanel` paid for. The link wins where it
-   * speaks and the stored profile fills the rest, so following someone's plan
-   * shows their figures without overwriting yours.
+   * runs last — the rule `thresholdsPanel` paid for. A link's plan stands alone,
+   * so following one neither overwrites your figures nor borrows them.
    */
   const query = searchParams?.toString() ?? "";
 
@@ -144,68 +146,90 @@ export function RunwayPlannerPanel({
   if (opened.hash !== hash || opened.query !== query) setOpened(followOpenedPlan(opened, { hash, query }));
   const linkedPlan = opened.plan;
   const shared = useMemo(() => readSharedRunwayPlan(new URLSearchParams(linkedPlan)), [linkedPlan]);
-  const profile = useMemo(() => resolveSharedRunwayProfile(storedProfile, shared.profile), [storedProfile, shared.profile]);
-  const stage = shared.stage ?? storedStage;
+  const edited = opened.edited;
+  const profile = useMemo(
+    () => edited?.profile ?? resolveSharedRunwayProfile(storedProfile, shared.profile),
+    [edited, storedProfile, shared.profile],
+  );
+  const holdsFigures = linkHoldsFigures(shared.profile);
+  const stage = edited ? edited.stage : holdsFigures ? shared.stage : shared.stage ?? storedStage;
+  /* Your own link, opened where the same figures are saved, is your plan and not someone else's. */
+  const fromLink =
+    edited !== undefined
+    || (holdsFigures && buildSharedRunwayPlanQuery(profile, stage) !== buildSharedRunwayPlanQuery(storedProfile, storedStage));
 
   /* A link from before 2026-12-22 has its plan in the query. It is moved behind the `#` once
      read, or the tabs, a refresh and the reader's next edit would each send it again. */
   useEffect(() => {
     const { plan, rest } = splitPlanFromQuery(query);
-    if (plan) showPlanInFragment(plan, rest ? `?${rest}` : "");
+    if (plan) showPlanInFragment(planFragment(plan), rest ? `?${rest}` : "");
   }, [query]);
 
-  /* An edit is saved in this browser and goes nowhere else. The one address it touches is a link
-     already open here, which wins over the saved figures and so has to say what was typed. */
-  const keepLinkCurrent = useCallback(
-    (nextProfile: typeof profile, nextStage: typeof stage) => {
-      if (!linkedPlan) return;
-      const plan = buildSharedRunwayPlanQuery(nextProfile, nextStage);
-      setOpened((previous) => ({ ...previous, plan }));
-      showPlanInFragment(plan);
+  /** Lets the opened plan go, which puts the reader's own figures back. */
+  const closePlan = useCallback(() => {
+    setOpened((previous) => ({ hash: previous.hash, query: previous.query, plan: "" }));
+    if (readPlanFragment(window.location.hash)) showPlanInFragment("");
+  }, []);
+
+  /* Every edit goes through here. Your own figures are saved in this browser and go nowhere else.
+     A plan from a link changes in its link alone: your saved figures, stage and runway band are
+     what the rest of the site reads, and none of them is about someone else's company. */
+  const commit = useCallback(
+    (next: { profile: typeof profile; stage: typeof stage }, saveAsOwn: () => void) => {
+      if (fromLink) {
+        const plan = buildSharedRunwayPlanQuery(next.profile, next.stage);
+        setOpened((previous) => ({ ...previous, plan, edited: next }));
+        showPlanInFragment(planFragment(plan) || EMPTIED_PLAN_FRAGMENT);
+        return;
+      }
+      saveAsOwn();
+      // The link would still win over what was just saved, where it says something else.
+      const settingChanged = next.stage !== stage || next.profile.sector !== profile.sector;
+      if (linkedPlan && (holdsFigures || settingChanged)) closePlan();
     },
-    [linkedPlan],
+    [fromLink, linkedPlan, holdsFigures, stage, profile.sector, closePlan],
   );
 
   const commitProfileField = useCallback(
     <K extends keyof typeof profile>(key: K, value: (typeof profile)[K] | undefined) => {
-      setProfileField(key, value);
-      // Through the profile's own setter, so cash and a typed runway replace each other in the link too.
-      keepLinkCurrent(setOperatorProfileField(profile, key, value), stage);
+      // Through the profile's own setter, so cash and a typed runway replace each other in a link too.
+      commit({ profile: setOperatorProfileField(profile, key, value), stage }, () => setProfileField(key, value));
     },
-    [profile, setProfileField, stage, keepLinkCurrent],
+    [profile, setProfileField, stage, commit],
   );
 
   const applyPreset = useCallback(
     (preset: (typeof STAGE_PRESETS)[number]) => {
-      setProfileField("cashUsd", preset.cashUsd);
-      setProfileField("monthlyBurnUsd", preset.monthlyBurnUsd);
-      setProfileField("monthlyRevenueUsd", preset.monthlyRevenueUsd);
-      setStage(preset.stage);
       let next = setOperatorProfileField(profile, "cashUsd", preset.cashUsd);
       next = setOperatorProfileField(next, "monthlyBurnUsd", preset.monthlyBurnUsd);
       next = setOperatorProfileField(next, "monthlyRevenueUsd", preset.monthlyRevenueUsd);
-      keepLinkCurrent(next, preset.stage);
+      commit({ profile: next, stage: preset.stage }, () => {
+        setProfileField("cashUsd", preset.cashUsd);
+        setProfileField("monthlyBurnUsd", preset.monthlyBurnUsd);
+        setProfileField("monthlyRevenueUsd", preset.monthlyRevenueUsd);
+        setStage(preset.stage);
+      });
     },
-    [profile, setProfileField, setStage, keepLinkCurrent],
+    [profile, setProfileField, setStage, commit],
   );
 
   const clearFigures = useCallback(() => {
     let next = profile;
-    for (const key of COMPANY_FIGURES) {
-      setProfileField(key, undefined);
-      next = setOperatorProfileField(next, key, undefined);
-    }
-    keepLinkCurrent(next, stage);
-  }, [profile, setProfileField, stage, keepLinkCurrent]);
+    for (const key of COMPANY_FIGURES) next = setOperatorProfileField(next, key, undefined);
+    commit({ profile: next, stage }, () => {
+      for (const key of COMPANY_FIGURES) setProfileField(key, undefined);
+    });
+  }, [profile, setProfileField, stage, commit]);
 
   /* Series B+ is the nearest of the four stages to a listed company (`operatorStage.ts`). */
   const applyFiling = useCallback(
     (filing: Parameters<typeof setProfileFromFiling>[0]) => {
-      setProfileFromFiling(filing);
-      setStage("series-b");
-      keepLinkCurrent(applyCompanyFiling(profile, filing), "series-b");
+      commit({ profile: applyCompanyFiling(profile, filing), stage: "series-b" }, () => {
+        setProfileFromFiling(filing);
+        setStage("series-b");
+      });
     },
-    [profile, setProfileFromFiling, setStage, keepLinkCurrent],
+    [profile, setProfileFromFiling, setStage, commit],
   );
 
   const resolution = useMemo(() => resolveRunwayPlannerRequest(profile, stage), [profile, stage]);
@@ -337,6 +361,7 @@ export function RunwayPlannerPanel({
   const asksMonths =
     (askFor ?? (profile.runwayMonths !== undefined && profile.cashUsd === undefined ? "months" : "cash")) === "months";
   const months = runway && runway.basis !== "cash-flow-positive" ? runway.months : undefined;
+  const ownFigures = COMPANY_FIGURES.some((key) => storedProfile[key] !== undefined);
   const hasFigures = COMPANY_FIGURES.some((key) => profile[key] !== undefined);
   const example = STAGE_PRESETS.find(
     (preset) =>
@@ -424,6 +449,16 @@ export function RunwayPlannerPanel({
             {/* An example writes over the figures, so it is offered only where there are none, and
                 named as one for as long as it is what the page shows. */}
             <div className="flex flex-wrap items-center gap-x-4 gap-y-6 text-fluid-sm text-slate-400" data-figure-shortcuts>
+              {fromLink ? (
+                <>
+                  <span className="basis-full font-semibold text-slate-200" data-plan-from-link>
+                    This plan came from a link. Changes stay in the link, and your own figures are left alone.
+                  </span>
+                  <button type="button" onClick={closePlan} className={quietButtonClassName}>
+                    {ownFigures ? "Back to your own figures" : "Close this plan"}
+                  </button>
+                </>
+              ) : null}
               {hasFigures ? (
                 <>
                   {example ? <span className="font-semibold text-slate-200">Example {example.label} figures, not yours.</span> : null}
@@ -528,7 +563,7 @@ export function RunwayPlannerPanel({
                       void copyToClipboard(`${origin}${pathname}${planFragment(buildSharedRunwayPlanQuery(profile, stage))}`, "plan-link");
                     }}
                   />
-                  <p className="basis-full text-fluid-sm text-slate-400">Both carry your figures, so whoever you send them to sees them.</p>
+                  <p className="basis-full text-fluid-sm text-slate-400">Both carry these figures, so whoever you send them to sees them.</p>
                 </div>
               </>
             ) : null}
@@ -557,8 +592,7 @@ export function RunwayPlannerPanel({
                       value={stage ?? ""}
                       onChange={(event) => {
                         const next = isOperatorStage(event.target.value) ? event.target.value : null;
-                        setStage(next);
-                        keepLinkCurrent(profile, next);
+                        commit({ profile, stage: next }, () => setStage(next));
                       }}
                     >
                       <option value="">Not set · defaults to Series A</option>
@@ -568,7 +602,7 @@ export function RunwayPlannerPanel({
                         </option>
                       ))}
                     </select>
-                    <span className="mt-1 block text-fluid-nano text-slate-500">Same stage as the weekly guidance.</span>
+                    {fromLink ? null : <span className="mt-1 block text-fluid-nano text-slate-500">Same stage as the weekly guidance.</span>}
                   </label>
                   <label className="block text-sm text-slate-200">
                     Sector
@@ -605,7 +639,7 @@ export function RunwayPlannerPanel({
                 </div>
               </Fold>
             </div>
-            <p className="text-fluid-sm text-slate-400">Your figures stay in this browser, where the plan stress test uses them too. We see only the range your runway falls in, such as 12–24 months.</p>
+            {fromLink ? null : <p className="text-fluid-sm text-slate-400">Your figures stay in this browser, where the plan stress test uses them too. We see only the range your runway falls in, such as 12–24 months.</p>}
           </div>
         </div>
       </div>

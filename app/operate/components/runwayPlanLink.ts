@@ -12,9 +12,12 @@
  * the tool that was left out.
  *
  * Precedence is stated once, in render, rather than resolved by whichever
- * effect runs last — the rule `thresholdsPanel` paid for: **the link wins where
- * it speaks, and the stored profile fills the rest.** A link therefore shows
- * the sender's plan without overwriting the recipient's saved figures.
+ * effect runs last — the rule `thresholdsPanel` paid for: **a link with figures
+ * is a whole plan, and the reader's saved figures are neither read into it nor
+ * written from it.** Until 2026-12-22 the saved profile filled what a link left
+ * out, so the sender's plan was sized at the reader's stage and growth, and an
+ * edit, an example, a filing or Clear on it overwrote the reader's own figures.
+ * A link with only a stage or a sector is no one's plan, and sits over them.
  *
  * The plan travels after the `#`, which a browser never sends (2026-12-22). Until
  * then every edit was written into the query with `router.replace`, so each figure
@@ -25,6 +28,7 @@
  * are moved behind the `#` on arrival, so no later request repeats them.
  */
 import {
+  EMPTY_OPERATOR_PROFILE,
   isPlannerSector,
   MAX_PAYBACK_PROJECTS,
   FILED_FIGURES,
@@ -197,20 +201,22 @@ export const buildSharedRunwayPlanQuery = (profile: OperatorProfile, stage: Oper
   return params.toString();
 };
 
+/** Whether a link holds a plan, not only the stage or sector to read one at. */
+export const linkHoldsFigures = (shared: Partial<OperatorProfile>): boolean =>
+  NUMBER_KEYS.some((key) => shared[key] !== undefined) || shared.paybackProjects !== undefined;
+
 /**
- * The link's figures over the stored ones, with neither mutating the other.
- *
- * Cash and runway are one answer given two ways, so a link that speaks to
- * either replaces both: a sender's runway beside the recipient's own cash
- * would size the plan on the recipient's balance under the sender's name.
+ * What the planner shows for a link: its plan alone where it holds one, else its
+ * sector over the stored profile. A sender's runway beside the reader's own spend
+ * would size one company on another's figures, under the sender's name.
  */
 export const resolveSharedRunwayProfile = (
   stored: OperatorProfile,
   shared: Partial<OperatorProfile>,
 ): OperatorProfile => {
-  const linkSetsRunway = shared.cashUsd !== undefined || shared.runwayMonths !== undefined;
-  const base: OperatorProfile = linkSetsRunway ? { ...stored, cashUsd: undefined, runwayMonths: undefined } : stored;
-  const merged: OperatorProfile = { ...base, ...shared };
+  const merged: OperatorProfile = linkHoldsFigures(shared)
+    ? { ...EMPTY_OPERATOR_PROFILE, ...shared, filing: stored.filing }
+    : { ...stored, ...shared };
   /* A filing vouches for the figures it filled and no others: a link's figures would otherwise
      read as that company's, with its debt warning beside them. The reader's own link, written
      when the filing filled the plan, carries the same figures and keeps the name. */
@@ -227,6 +233,9 @@ export const readPlanFragment = (hash: string): URLSearchParams | null => {
   params.delete(PLAN_FRAGMENT_KEY);
   return params;
 };
+
+/** An opened plan with every figure cleared: still a link's, so the reader's own figures don't fill it. */
+export const EMPTIED_PLAN_FRAGMENT = `#${PLAN_FRAGMENT_KEY}`;
 
 /** The fragment that carries a plan, `#` included, or nothing for a plan with nothing in it. */
 export const planFragment = (planQuery: string): string => (planQuery ? `#${PLAN_FRAGMENT_KEY}&${planQuery}` : "");
@@ -249,7 +258,13 @@ export const splitPlanFromQuery = (query: string): { plan: string; rest: string 
 };
 
 /** The plan a link opened, beside the address it was last read against. An empty plan is no link's. */
-export type OpenedPlan = { hash: string; query: string; plan: string };
+export type OpenedPlan = {
+  hash: string;
+  query: string;
+  plan: string;
+  /** The plan as edited here: what its link can't hold (a filing's name, every figure cleared) stays on screen. */
+  edited?: { profile: OperatorProfile; stage: OperatorStage | null };
+};
 
 /**
  * The opened plan after the address moves.
@@ -261,10 +276,10 @@ export type OpenedPlan = { hash: string; query: string; plan: string };
  * keeps the one open, and a fragment that goes away takes its plan with it.
  */
 export const followOpenedPlan = (opened: OpenedPlan | null, address: { hash: string; query: string }): OpenedPlan => {
+  const moved = opened !== null && address.hash !== opened.hash;
+  if (moved && !address.hash) return { ...address, plan: "" };
   const keep = opened?.plan ?? "";
-  if (opened && address.hash !== opened.hash) {
-    const plan = readPlanFragment(address.hash)?.toString();
-    return { ...address, plan: plan ?? (address.hash ? keep : "") };
-  }
-  return { ...address, plan: splitPlanFromQuery(address.query).plan || keep };
+  const inAddress = moved ? readPlanFragment(address.hash)?.toString() : splitPlanFromQuery(address.query).plan || undefined;
+  const plan = inAddress ?? keep;
+  return { ...address, plan, ...(plan === keep && opened?.edited ? { edited: opened.edited } : {}) };
 };

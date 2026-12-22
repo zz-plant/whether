@@ -3,6 +3,7 @@ import { describe, it } from "bun:test";
 import { readFile } from "node:fs/promises";
 import {
   buildSharedRunwayPlanQuery,
+  EMPTIED_PLAN_FRAGMENT,
   followOpenedPlan,
   planFragment,
   readPlanFragment,
@@ -108,8 +109,7 @@ describe("shared runway plan link", () => {
 
   /*
    * Following a link shows the sender's plan and leaves the recipient's saved
-   * figures alone. Merging in this direction is what makes that true, and it is
-   * also what lets a link carry one figure without blanking the rest.
+   * figures alone, in both directions: they are not written, and not read into it.
    */
   it("names a filing only for the figures it filled", () => {
     const filing = { ticker: "BYND", name: "Fixture Foods", periodEnd: "2026-06-30", debtUsd: 500, longTermInvestmentsUsd: 0 };
@@ -124,27 +124,23 @@ describe("shared runway plan link", () => {
     assert.equal(resolveProfileRunway(resolveSharedRunwayProfile(stored, { cashUsd: 90 }))?.debtLimitsRunway, undefined);
   });
 
-  it("lets the link win where it speaks and the stored profile fill the rest", () => {
-    const stored = { ...EMPTY_OPERATOR_PROFILE, runwayMonths: 30, monthlyBurnUsd: 10000 };
-    const merged = resolveSharedRunwayProfile(stored, { runwayMonths: 6 });
-
-    assert.equal(merged.runwayMonths, 6);
-    assert.equal(merged.monthlyBurnUsd, 10000, "a link that says nothing about burn must not blank it");
-    assert.equal(stored.runwayMonths, 30, "and the stored profile is not written by being read");
+  it("shows a link's plan alone, so the sender's company is never sized on the reader's figures", () => {
+    const stored = {
+      ...EMPTY_OPERATOR_PROFILE, cashUsd: 900_000, monthlyBurnUsd: 10_000, monthlyGrowthPct: 8, raiseAtRunwayMonths: 12, sector: "consumer" as const,
+    };
+    const opened = resolveSharedRunwayProfile(stored, { runwayMonths: 6 });
+    assert.equal(opened.runwayMonths, 6);
+    for (const key of ["cashUsd", "monthlyBurnUsd", "monthlyGrowthPct", "raiseAtRunwayMonths", "sector"] as const) {
+      assert.equal(opened[key], undefined, `${key} is the reader's, and the sender left it out`);
+    }
+    assert.equal(stored.cashUsd, 900_000, "and the stored profile is not written by being read");
   });
 
-  it("lets a link's runway or cash replace both of the recipient's, so one company's figures are never mixed with another's", () => {
-    const storedCash = { ...EMPTY_OPERATOR_PROFILE, cashUsd: 900_000, monthlyBurnUsd: 10000 };
-    const fromRunwayLink = resolveSharedRunwayProfile(storedCash, { runwayMonths: 6 });
-    assert.equal(fromRunwayLink.runwayMonths, 6);
-    assert.equal(fromRunwayLink.cashUsd, undefined, "the recipient's cash would otherwise outrank the sender's runway");
-
-    const storedRunway = { ...EMPTY_OPERATOR_PROFILE, runwayMonths: 30 };
-    const fromCashLink = resolveSharedRunwayProfile(storedRunway, { cashUsd: 400_000 });
-    assert.equal(fromCashLink.cashUsd, 400_000);
-    assert.equal(fromCashLink.runwayMonths, undefined);
-
-    assert.equal(resolveSharedRunwayProfile(storedCash, { monthlyRevenueUsd: 5 }).cashUsd, 900_000);
+  it("lays a link with only a sector over the reader's own figures", () => {
+    const stored = { ...EMPTY_OPERATOR_PROFILE, cashUsd: 900_000 };
+    const merged = resolveSharedRunwayProfile(stored, { sector: "consumer" });
+    assert.equal(merged.cashUsd, 900_000);
+    assert.equal(merged.sector, "consumer");
   });
 
   it("carries the company's own runway lines, so the people it is sent to see the lines agreed", () => {
@@ -237,9 +233,19 @@ describe("shared runway plan link", () => {
     assert.equal(followOpenedPlan(fromQuery, { hash: "", query: "" }).plan, plan, "the query going first loses nothing");
   });
 
+  it("keeps what was edited in an opened plan, even emptied, until another plan or none is there", () => {
+    const edited = { profile: EMPTY_OPERATOR_PROFILE, stage: null };
+    const emptied = { hash: "plan&cash=5", query: "", plan: "", edited };
+    const inPlace = followOpenedPlan(emptied, { hash: EMPTIED_PLAN_FRAGMENT.slice(1), query: "" });
+    assert.equal(inPlace.edited, edited, "its own fragment");
+    assert.equal(followOpenedPlan(inPlace, { hash: "saas-multiples", query: "" }).edited, edited, "a section link");
+    assert.equal(followOpenedPlan(inPlace, { hash: "plan&cash=9", query: "" }).edited, undefined, "another link");
+    assert.equal(followOpenedPlan(inPlace, { hash: "", query: "" }).edited, undefined, "closed");
+  });
+
   it("asks the server for nothing when a figure is typed", async () => {
     const panel = await readFile("app/operate/components/runwayPlannerPanel.tsx", "utf8");
     assert.doesNotMatch(panel, /useRouter|router\.|fetch\(/, "a navigation would send the figures");
-    assert.match(panel, /if \(!linkedPlan\) return;[\s\S]{0,200}showPlanInFragment\(plan\)/, "typing touches the address only where a plan link is already open");
+    assert.match(panel, /if \(fromLink\) \{[\s\S]{0,260}return;\s+\}\s+saveAsOwn\(\);/, "a link's plan is edited in its link, and only your own figures are saved");
   });
 });

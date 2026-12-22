@@ -131,7 +131,11 @@ export function usePersistedQuerySelections<TState extends Record<string, unknow
   /* The URL is where a selection is shareable, so state is published to it —
      which is also how a restored selection reaches the rest of the page. It
      settles in one step: once the URL carries the selection, `baseline` reads
-     it back unchanged and this produces the same search string. */
+     it back unchanged and this produces the same search string.
+
+     Replaced, not pushed. This runs on arrival, so a pushed entry left the bare
+     address under it, and Back landed there and was sent straight forward again:
+     no reader could go back from `/operate` (fixed 2026-12-22). */
   useEffect(() => {
     const nextParams = new URLSearchParams(searchParams.toString());
     for (const key in fields) {
@@ -146,7 +150,7 @@ export function usePersistedQuerySelections<TState extends Record<string, unknow
     const nextSearch = nextParams.toString();
     if (nextSearch === searchParams.toString()) return;
 
-    router.push(toRoute(`${pathname}?${nextSearch}`), { scroll: false });
+    router.replace(toRoute(`${pathname}?${nextSearch}`), { scroll: false });
   }, [fields, pathname, router, searchParams, state]);
 
   return { state, setField };
