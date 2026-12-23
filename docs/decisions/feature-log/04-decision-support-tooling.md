@@ -143,3 +143,19 @@ Guarded by `tests/askDecision.test.tsx` (a sweep across conditions) and `tests/p
   asks for the `commands` scope and nothing that reads messages. Not built: a custom unfurl. It
   needs a bot token, an events endpoint and permission to read links in every channel, and a pasted
   link already shows the page's card. (`tests/slackPlanCheck.test.ts`)
+
+### 4.6 The falling cash leads the runway planner (2026-12-23)
+
+The owner asked which charts needed work and took all five suggestions; this was the first. The chart of cash falling to
+zero sat in a fold, "Will it outlast these conditions?", with past conditions shaded behind it and no raise window. The
+answer above drew the range to hold on a scale of its own.
+
+`RunwayCashChart` (`app/operate/components/runwayCashChart.tsx`) is in the answer, straight under the months: the cash,
+the month it runs out, the raise window, and the range to hold under the same months. The label on the window says when
+fundraising is on hold. Until all three figures are in, the plain scale stands there as before. A runway more than twice
+the range to hold runs off the plot, because fitting it would squeeze the raise window to a hairline.
+
+What went: the fold, and the median past stretch drawn on the chart. How long past stretches lasted is a sentence beside
+the range to hold. The second cash line, for a decision's cost, was never drawn on this page and is gone with it.
+
+Guarded by `tests/runwayCashChart.test.tsx` and `tests/runwayPlannerPanel.test.tsx`.

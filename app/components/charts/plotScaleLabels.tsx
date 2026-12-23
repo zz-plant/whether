@@ -21,7 +21,7 @@ export function PlotScaleLabels({
   /** Defaults to the value itself. */
   label?: (value: number) => ReactNode;
   /** The gutter's width, as a Tailwind class: room for the longest label. */
-  width?: "w-7" | "w-8";
+  width?: "w-7" | "w-8" | "w-10";
 }) {
   return (
     <div aria-hidden="true" className={`absolute inset-y-0 right-full mr-1.5 ${width} text-right text-fluid-nano tabular-nums leading-none text-slate-400`}>
