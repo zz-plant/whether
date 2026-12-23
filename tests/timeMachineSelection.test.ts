@@ -4,6 +4,7 @@ import {
   buildTimeMachineHref,
   getAdjacentTimeMachineRequest,
   parseTimeMachineRequest,
+  resolveTimeMachineSelection,
 } from "../lib/timeMachine/timeMachineSelection";
 
 describe("time machine selection helpers", () => {
@@ -16,8 +17,13 @@ describe("time machine selection helpers", () => {
 
   it("returns null for invalid month/year inputs", () => {
     assert.equal(parseTimeMachineRequest({ month: "13", year: "2024" }), null);
-    assert.equal(parseTimeMachineRequest({ month: "5", year: "1999" }), null);
+    assert.equal(parseTimeMachineRequest({ month: "5", year: "1989" }), null);
     assert.equal(parseTimeMachineRequest({ month: "foo", year: "2024" }), null);
+  });
+
+  it("opens every month on the record, from January 1990", () => {
+    assert.deepEqual(parseTimeMachineRequest({ month: "1", year: "1990" }), { month: 1, year: 1990 });
+    assert.ok(resolveTimeMachineSelection({ month: "11", year: "1999" }));
   });
 
   it("appends month/year params to handoff links", () => {

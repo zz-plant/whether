@@ -153,9 +153,13 @@ export const HOME_LOAD_BASELINE: HomeLoadMeasure = {
      source of every number). A deliberate raise, said here and in its PR, for one thing the
      owner asked for by name: "Every number's source" opens a list of each figure on the page
      with where it came from and when. Pointing at a figure prints nothing until it is pointed at. */
-  words: 1291,
-  numbers: 190,
-  wordsBeforeAreas: 1148,
+  /* 1,291 → 1,294 words, 1,148 → 1,151 before the areas, 190 → 191 numbers and 17 → 18 fields
+     (2026-12-22, the drag back to 1990): one slider at the foot of the sky and the names of its
+     two ends, "1990" and "This week". What it shows is drawn only once a reader drags it. A raise,
+     and the owner asked for the slider. */
+  words: 1294,
+  numbers: 191,
+  wordsBeforeAreas: 1151,
   folds: 8,
   /* 8 → 11 (2026-11-03): three tap-to-define terms on the card (funding pressure, risk
      appetite, room before a change). A deliberate raise, said here and in its PR.
@@ -177,7 +181,7 @@ export const HOME_LOAD_BASELINE: HomeLoadMeasure = {
      link to nowhere, and the landmark audit rejects it. Deliberate raise, said here and in
      its PR; the same pass cut words 1,289 → 1,281, numbers 227 → 224 and folds 10 → 9. */
   buttons: 13,
-  fields: 17,
+  fields: 18,
   /* 24 → 18 and 29 → 23 (2026-11-25, distill): lowered to the measure, with the cut
      that stopped the score figures restating the hiring row's restart. */
   fundingPressure: 11,

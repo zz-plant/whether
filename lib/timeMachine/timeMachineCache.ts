@@ -7,6 +7,7 @@ import type { SeriesHistoryPoint, TreasuryData } from "../types";
 import { TreasuryDataSchema } from "../treasury/treasurySchema";
 import type { RegimeAssessment, RegimeKey, RegimeThresholds } from "../regimeEngine";
 import rawCache from "../../data/time_machine_cache.json";
+import { DEFAULT_THRESHOLDS } from "../regimeEngineCore";
 import { snapshotData } from "../snapshot";
 import { buildReplayChicagoFciReading, buildReplayVixReading, replayRegimeWalk } from "./regimeReplay";
 
@@ -279,6 +280,21 @@ const buildRegimeSeriesCacheKey = (
   ].join(":");
 };
 
+/**
+ * The overrides that change a line, or none. The report loader hands over the thresholds in
+ * force, which are the published ones unless a reader set their own, and a what-if walk leaves
+ * out the weekly record (`buildThreadedRegimeWalk`). Until 2026-12-22 the published lines were
+ * read as a what-if, so five month-ends' own pages (Dec 2020 to Feb 2021, Aug 2022, Nov 2026)
+ * named other conditions than /history did.
+ */
+const changedThresholds = (overrides?: Partial<RegimeThresholds>) =>
+  overrides
+  && (["baseRateTightness", "tightnessRegime", "riskAppetiteRegime"] as const).some(
+    (key) => (overrides[key] ?? DEFAULT_THRESHOLDS[key]) !== DEFAULT_THRESHOLDS[key],
+  )
+    ? overrides
+    : undefined;
+
 /** Overrides serialization for the full-walk memo: an asOf only selects a slice
  *  of the same walk, so the walk is memoized per threshold set, not per window. */
 const buildRegimeWalkCacheKey = (overrides?: Partial<RegimeThresholds>) =>
@@ -408,8 +424,9 @@ const buildThreadedRegimeWalk = (overrides?: Partial<RegimeThresholds>): TimeMac
  */
 export const findTimeMachineGovernedAssessment = (
   recordDate: string,
-  overrides?: Partial<RegimeThresholds>,
+  thresholds?: Partial<RegimeThresholds>,
 ): RegimeAssessment | null => {
+  const overrides = changedThresholds(thresholds);
   const walkKey = buildRegimeWalkCacheKey(overrides);
   let assessments = regimeAssessmentMemo.get(walkKey);
   if (!assessments) {
@@ -421,9 +438,10 @@ export const findTimeMachineGovernedAssessment = (
 
 export const getTimeMachineRegimeSeries = (
   months = DEFAULT_REGIME_SERIES_MONTHS,
-  overrides?: Partial<RegimeThresholds>,
+  thresholds?: Partial<RegimeThresholds>,
   asOf?: string
 ): TimeMachineRegimeEntry[] => {
+  const overrides = changedThresholds(thresholds);
   const cacheKey = buildRegimeSeriesCacheKey(months, overrides, asOf);
   const cached = timeMachineRegimeSeriesCache.get(cacheKey);
   if (cached) {

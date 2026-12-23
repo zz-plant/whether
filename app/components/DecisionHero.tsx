@@ -13,7 +13,8 @@ import type { LineStateBandModel } from "../../lib/report/home/homeSectionModel"
 import type { WeekMove } from "../../lib/report/home/weekMove";
 import type { HeroConfidence } from "../../lib/report/home/heroConfidence";
 import { DatedText, type KnownDate } from "./ui/datedText";
-import { LivingSky } from "./home/livingSky";
+import { HeroSky } from "./home/HeroSky";
+import type { SkyTravelRecord } from "../../lib/report/home/skyTravel";
 import { SKY_KEY, type SkyWeather } from "../../lib/report/home/skyWeather";
 
 type Props = {
@@ -173,6 +174,8 @@ type Props = {
   skyScores?: ReactNode;
   /** Where the page goes next, at the foot of the sky: how many areas are on hold, and the way to them. */
   skyNext?: { label: string; href: string };
+  /** Every month on the record, for the drag back from this week (`HeroSky`). */
+  skyTravel?: SkyTravelRecord;
   /** Caveats about which reading this is (an archived month, late data, no network), over the call they qualify. */
   notices?: ReactNode;
 };
@@ -245,6 +248,7 @@ export function DecisionHero({
   weather,
   skyScores,
   skyNext,
+  skyTravel,
   notices,
 }: Props) {
   const regimeDisplay = getRegimePublicLabel(regime);
@@ -543,27 +547,27 @@ export function DecisionHero({
                 (2026-12-22): the week, its condition, the call and the two scores, and nothing
                 else. What qualifies them starts on the paper under it. The drawing is behind
                 the words and never read. */}
-            <div className="weather-hero-sky" data-hero-sky data-call-length={call.length > 88 ? "long" : undefined}>
-              {weather ? <LivingSky weather={weather} /> : null}
-              <div className="weather-sky-frame @container">
-                {weekLine}
-                {notices ? <div className="weather-sky-notices">{notices}</div> : null}
-                <div className="weather-sky-call">
+            <HeroSky
+              weather={weather}
+              travel={skyTravel}
+              callLength={call.length}
+              period={weekLine}
+              notices={notices}
+              call={
+                <>
                   {conditionRow}
                   {earlier ? <p className="text-fluid-base font-semibold text-[var(--app-text)]" data-sky-news>{deltaLine}</p> : null}
                   {heading}
-                </div>
-                <div className="weather-sky-foot">
-                  {skyScores}
-                  {skyNext ? (
-                    <a href={skyNext.href} className="weather-sky-next weather-hit" data-sky-next data-print-hide>
-                      {skyNext.label}
-                      <span aria-hidden="true"> ↓</span>
-                    </a>
-                  ) : null}
-                </div>
-              </div>
-            </div>
+                </>
+              }
+              scores={skyScores}
+              next={skyNext ? (
+                <a href={skyNext.href} className="weather-sky-link weather-sky-next weather-hit" data-sky-next data-print-hide>
+                  {skyNext.label}
+                  <span aria-hidden="true"> ↓</span>
+                </a>
+              ) : null}
+            />
             <div className="weather-hero-notes md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,20rem)] md:items-start md:gap-x-12 lg:gap-x-20">
               <div className="min-w-0">
                 <div className="flex min-w-0 flex-col gap-3" data-hero-notes>
