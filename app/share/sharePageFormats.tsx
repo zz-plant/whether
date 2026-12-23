@@ -6,6 +6,13 @@ import {
   formatInvestorUpdateSnippet,
   type InvestorUpdateSnippetParts,
 } from "../../lib/export/investorUpdateSnippet";
+import {
+  describeVendorTerms,
+  EMPTY_PRIVATE_ARTIFACT_INPUT,
+  formatPrivateArtifact,
+  type PrivateArtifactKind,
+  type PrivateArtifactWeek,
+} from "../../lib/export/privateArtifacts";
 import { RUNWAY_BAND_OPTIONS } from "../../lib/report/operatorRunway";
 import { BriefPreview } from "../components/briefFormatPicker";
 import { ChatPreview } from "./chatPreview";
@@ -14,9 +21,11 @@ import { ClipboardActionRow } from "../components/clipboardActionRow";
 import { ActionLink } from "../components/ui/actionLink";
 import { LabeledSegmentedControl, SegmentedControl, type SegmentedOption } from "../components/ui/segmentedControl";
 import { getClipboardUiState, useClipboardCopy } from "../components/useClipboardCopy";
+import { useOperatorProfile } from "../components/useOperatorProfile";
 import { useOperatorRunway } from "../components/useOperatorRunway";
 import { CalendarReviewActions } from "../components/CalendarReviewActions";
 import { Fold } from "../components/ui/fold";
+import { PrivateArtifactFields } from "./privateArtifactFields";
 import { BoardSlidePrimaryAction, BoardSlideVersion, BriefPicture } from "./shareFiles";
 
 /**
@@ -47,13 +56,18 @@ import { BoardSlidePrimaryAction, BoardSlideVersion, BriefPicture } from "./shar
  * (`/share#investor-update`) and the page's old section anchors still land.
  */
 const SHARE_AUDIENCES = [
-  { key: "team", label: "Your team", sublabel: "Slack post, full brief or ticket" },
+  { key: "team", label: "Your team", sublabel: "Slack post, brief, ticket or a note" },
   { key: "leadership", label: "Your leadership", sublabel: "Email, Monday agenda or meeting pack" },
-  { key: "board", label: "Your board", sublabel: "One slide, as a file or text" },
+  { key: "board", label: "Your board", sublabel: "A slide, or a memo with your figures" },
   { key: "investors", label: "Your investors", sublabel: "Two paragraphs for your update" },
   { key: "portfolio", label: "Your portfolio", sublabel: "One note to every company you back" },
+  { key: "vendors", label: "Your vendors", sublabel: "Contract terms tied to the lines" },
   { key: "public", label: "The public", sublabel: "LinkedIn, X, Bluesky or a citation" },
 ] as const satisfies readonly SegmentedOption<string>[];
+
+/** At most four keys across, so seven fill two rows, with the last one two wide. */
+const AUDIENCE_KEYS_CLASS =
+  "[&_.weather-segment-option]:text-fluid-sm [grid-template-columns:repeat(auto-fit,minmax(max(8rem,20%+1px),1fr))]! [&>*:last-child]:col-span-2";
 
 type ShareAudience = (typeof SHARE_AUDIENCES)[number]["key"];
 
@@ -91,6 +105,8 @@ export type ShareFormatOption = ShareFormatBase &
       }
     /** Composed in the browser: its last paragraph reads the reader's runway band, and the page is cached. */
     | { kind: "investor"; parts: InvestorUpdateSnippetParts; copyLabel: string }
+    /** Written around the reader's own figures, in the browser and nowhere else. */
+    | { kind: "private"; artifact: PrivateArtifactKind; week: PrivateArtifactWeek; copyLabel: string }
     /** A file, not a text: drawn and offered for download by `BoardSlideVersion`. */
     | { kind: "slide" }
   );
@@ -130,6 +146,9 @@ export function SharePageFormats({
   if (named && named.id !== lastNamed) setLastNamed(named.id);
   const selected = named ?? options.find((option) => option.id === lastNamed) ?? options[0];
   const { runwayBand, setRunwayBand } = useOperatorRunway();
+  const { profile, setProfileField } = useOperatorProfile();
+  /* Kept for the visit, so switching from the memo to the team note keeps the lists. */
+  const [privateInput, setPrivateInput] = useState(EMPTY_PRIVATE_ARTIFACT_INPUT);
   const { status, error, activeTarget, copiedTarget, copyToClipboard } = useClipboardCopy({
     commitment: (target) => {
       const option = options.find((candidate) => candidate.id === target);
@@ -160,7 +179,12 @@ export function SharePageFormats({
       ? selected.text
       : selected.kind === "investor"
         ? formatInvestorUpdateSnippet(selected.parts, runwayBand)
-        : "";
+        : selected.kind === "private"
+          ? formatPrivateArtifact(selected.artifact, { week: selected.week, input: privateInput, profile, now: new Date() })
+          : "";
+  const vendorNotes = selected.kind === "private" && selected.artifact === "vendor-terms"
+    ? describeVendorTerms(selected.week, privateInput, new Date())
+    : [];
   const hint =
     selected.kind === "investor" && !runwayBand
       ? `${selected.hint} Pick your runway band below to add what it means for your cash.`
@@ -190,7 +214,7 @@ export function SharePageFormats({
       <SegmentedControl
         ariaLabel="Who is it for?"
         layout="choices"
-        className="[&_.weather-segment-option]:text-fluid-sm"
+        className={AUDIENCE_KEYS_CLASS}
         options={audiences}
         value={selected.audience}
         onSelect={(audience) => {
@@ -254,6 +278,16 @@ export function SharePageFormats({
             />
           </div>
         ) : null}
+        {selected.kind === "private" ? (
+          <PrivateArtifactFields
+            artifact={selected.artifact}
+            input={privateInput}
+            onInput={(change) => setPrivateInput((current) => ({ ...current, ...change }))}
+            profile={profile}
+            onProfile={setProfileField}
+          />
+        ) : null}
+        {vendorNotes.map((note) => <p key={note} className="max-w-3xl text-fluid-sm leading-relaxed text-slate-300">{note}</p>)}
         {error ? (
           <p className="text-xs text-amber-200">Clipboard access failed. Select the preview text and copy it manually.</p>
         ) : null}

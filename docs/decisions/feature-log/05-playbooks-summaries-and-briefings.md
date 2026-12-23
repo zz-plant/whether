@@ -161,6 +161,22 @@ document's source footer and the permanent link instead: the picker's citation p
 call (the do-now line) as "Guidance", under the brief's own "Guidance". `buildBriefPermalinkLine`
 went with its last caller.
 
+**Three versions carry the reader's own figures (2026-12-23).** `/share` offers a board memo
+(`#board-memo`), a note to the team (`#team-note`) and terms to ask a vendor for (`#vendor-terms`).
+`lib/export/privateArtifactWeek.ts` builds the public half on the server: the call, the scores and the
+five areas' rules and lines. `lib/export/privateArtifacts.ts` adds the reader's half in the browser.
+
+- Nothing typed is sent. Cash, spend and revenue are the figures the plan page already keeps in the
+  browser. The lists, dates and vendor last for the visit.
+- They are templates. No model writes them, so each "Action now", "Pause if" and "Restart when" is the
+  rule's own text, and anything the reader hasn't said is a bracketed blank.
+- The team note leaves cash out. The vendor terms leave out what the reader pays, which the page shows
+  beside them instead with what the terms would save.
+- The terms name the month-end record as it reads on the fifth business day, because the record is
+  scored again when the formula or its sources change. They open by saying a lawyer should review them.
+
+`tests/privateArtifacts.test.tsx` holds the wording to the rules.
+
 ### 5.4 Structured summary contract (weekly/monthly)
 Weekly/monthly summaries use a structured-first contract and render raw copy from that structure.
 

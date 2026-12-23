@@ -174,17 +174,32 @@ describe("/share current weekly artifact", () => {
     const byAudience: Record<string, string[]> = {};
     for (const option of options) (byAudience[option.audience] ??= []).push(option.id);
     assert.deepEqual(byAudience, {
-      team: ["slack-post", "full-brief", "ticket-brief"],
+      team: ["slack-post", "full-brief", "ticket-brief", "team-note"],
       leadership: ["email", "agenda", "meeting-pack"],
-      board: ["board-slide", "slide-text"],
+      board: ["board-slide", "slide-text", "board-memo"],
+      vendors: ["vendor-terms"],
       investors: ["investor-update"],
       portfolio: ["portfolio-note"],
       public: ["linkedin-post", "x-post", "bluesky-post", "citation"],
     });
     const html = renderToStaticMarkup(await SharePage());
-    const positions = ["Your team", "Your leadership", "Your board", "Your investors", "Your portfolio", "The public"].map((label) => html.indexOf(`>${label}<`));
+    const positions = ["Your team", "Your leadership", "Your board", "Your investors", "Your portfolio", "Your vendors", "The public"].map((label) => html.indexOf(`>${label}<`));
     assert.ok(positions.every((position) => position > 0), "every audience is named before anything is pressed");
     assert.deepEqual([...positions].sort((a, b) => a - b), positions, "in the order the versions run");
+  });
+
+  it("hands the browser this week's own lines for the versions with the reader's figures", async () => {
+    const { options } = await shareOptions();
+    const weeks = options.flatMap((option) => (option.kind === "private" ? [option.week] : []));
+    assert.equal(weeks.length, 3);
+    for (const week of weeks) {
+      assert.equal(week.call, "Share the persisted call exactly.");
+      assert.equal(week.areas.length, 5);
+      const spending = week.areas.find(({ label }) => label === "Spending");
+      assert.equal(spending?.pauseIf, `Funding pressure > ${week.spendingLines.pause}`);
+      assert.match(spending?.restartWhen ?? "", new RegExp(`^Funding pressure < ${week.spendingLines.restart}\\b`));
+      assert.equal(spending?.onHold, week.spendingLines.reading > week.spendingLines.pause);
+    }
   });
 
   it("draws one version under one question, and keeps the anchors other pages land on", async () => {

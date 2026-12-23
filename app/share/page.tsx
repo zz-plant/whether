@@ -12,6 +12,8 @@ import { briefArtifactOf, briefSourceFromReportData, buildBriefDocument } from "
 import { formatBriefArtifact } from "../../lib/report/briefArtifact";
 import { briefReadingLines, buildBoardSlideBullets } from "../../lib/export/briefBuilders";
 import { buildAreaRows } from "../operate/areaRows";
+import { buildPrivateArtifactWeek } from "../../lib/export/privateArtifactWeek";
+import { MONTH_END_RECORD_CSV_PATH } from "../../lib/report/monthEndRecordPaths";
 import { buildPortfolioNote } from "../../lib/export/portfolioNote";
 import { buildIssueTrackerMarkdownBrief } from "../../lib/export/issueTrackerBrief";
 import {
@@ -100,6 +102,7 @@ const buildCurrentShareArtifact = async () => {
   /* One sender to many companies, so every runway band rather than the reader's:
      the investor update above runs the other way. */
   const portfolioNote = buildPortfolioNote(document, areaRows);
+  const privateWeek = buildPrivateArtifactWeek(document, areaRows, `${siteUrl}${MONTH_END_RECORD_CSV_PATH}`);
   const meetingPack = [
     "WEEKLY BRIEF",
     weeklyOperatorBrief,
@@ -178,6 +181,7 @@ const buildCurrentShareArtifact = async () => {
     issueTrackerBrief,
     investorUpdate,
     portfolioNote,
+    privateWeek,
     calendarDetails: [
       "Read this week's Whether guidance.",
       "",
@@ -234,6 +238,16 @@ const buildShareOptions = (artifact: Awaited<ReturnType<typeof buildCurrentShare
       commitment: "copied_brief",
     },
     {
+      id: "team-note",
+      audience: "team",
+      label: "Why we paused",
+      hint: "A note for a channel or a standup: what is paused, what is going ahead, and the lines that restart it. It leaves your cash out.",
+      kind: "private",
+      artifact: "team-note",
+      week: artifact.privateWeek,
+      copyLabel: "Copy team note",
+    },
+    {
       id: "email",
       audience: "leadership",
       label: "Email",
@@ -284,6 +298,16 @@ const buildShareOptions = (artifact: Awaited<ReturnType<typeof buildCurrentShare
       commitment: "copied_brief",
     },
     {
+      id: "board-memo",
+      audience: "board",
+      label: "Memo with your figures",
+      hint: "Conditions, your runway on the day of the meeting, what you paused and every rule you are holding to.",
+      kind: "private",
+      artifact: "board-memo",
+      week: artifact.privateWeek,
+      copyLabel: "Copy board memo",
+    },
+    {
       id: "investor-update",
       audience: "investors",
       label: "Investor update",
@@ -301,6 +325,16 @@ const buildShareOptions = (artifact: Awaited<ReturnType<typeof buildCurrentShare
       text: artifact.portfolioNote,
       copyLabel: "Copy portfolio note",
       commitment: "copied_brief",
+    },
+    {
+      id: "vendor-terms",
+      audience: "vendors",
+      label: "Contract terms",
+      hint: "Terms that let you end or shrink a contract when funding pressure crosses the spending line. A lawyer should read them first.",
+      kind: "private",
+      artifact: "vendor-terms",
+      week: artifact.privateWeek,
+      copyLabel: "Copy terms",
     },
     ...SOCIAL_FORMATS.map(({ network, label, hint }): ShareFormatOption => {
       const text = formatSocialPost(artifact.document, network, siteUrl);
