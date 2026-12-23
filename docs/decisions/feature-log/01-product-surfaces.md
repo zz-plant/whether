@@ -1535,7 +1535,14 @@ the brief; these reach people who have not, and each carries the link back.
   furthest, else the standing revisit prompt. It is rebuilt from the frozen record, since the feed
   serves past weeks that no live reading or `BriefDocument` covers. Editing a reader's own recurring
   invite through the Google or Microsoft calendar APIs needs OAuth and stored secrets, and was not
-  built; there is no per-week `.ics` download for a meeting pack to carry.
+  built. Since 2026-12-23 the reader's own Google account does it instead: a script they paste into
+  Apps Script (`docs/developer/calendar/whether-agenda.gs`) writes the week's agenda into that day's
+  meeting, between two marker lines, and sends Whether nothing. It reads `GET /api/brief/agenda`,
+  which builds the week's record from the live reading, because the frozen one lands on Thursday,
+  after the meeting; a reading that could not be published is refused and the invite stays as it
+  was. `/monday-review.ics` is the repeating review as a file for Outlook and Apple Calendar, which
+  had only the Google link. No calendar app lets a file edit an existing series, so there is no
+  "meeting pack" download (`tests/meetingAgendaScript.test.ts`, `tests/calendarFeed.test.ts`).
 - *Frames and oEmbed.* `/api/embed` and `/api/oembed` were removed with the low-use surfaces on
   2026-11-15 (#1833) and the frame came back on 2026-11-25 (#1785) as `/embed/call-strip`
   (`lib/export/callStripEmbed.ts`): a route handler, so none of the root layout's chrome, that

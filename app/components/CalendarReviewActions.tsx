@@ -3,7 +3,10 @@
 import { useHydrated } from "./browserSource";
 import { buildMondayAgendaDescription, buildMondayCalendarUrl } from "./calendarButton";
 import { siteUrl } from "../../lib/siteUrl";
-import { CALENDAR_FEED_PATH } from "../../lib/export/calendarFeed";
+import { CALENDAR_FEED_PATH, MONDAY_REVIEW_FILE_PATH } from "../../lib/export/calendarFeed";
+
+/** How to keep the agenda in a meeting the reader already has. A script in their own account, so its steps live with it. */
+const OWN_MEETING_GUIDE_URL = "https://github.com/zz-plant/whether/blob/main/docs/developer/calendar/README.md#google-calendar";
 
 function formatReviewTimeInReaderZone(utcHour = 13, utcMinute = 0): string {
   const d = new Date();
@@ -102,6 +105,10 @@ export function CalendarReviewActions({
           Schedule a weekly review (Mondays at {timeLabel})
         </a>
         <span aria-hidden="true" className="text-slate-600">·</span>
+        <a href={MONDAY_REVIEW_FILE_PATH} download className={linkClass}>
+          The same for Outlook or Apple
+        </a>
+        <span aria-hidden="true" className="text-slate-600">·</span>
         <span className="inline-flex items-center gap-1 text-slate-400">
           <span>Each week&rsquo;s guidance as a calendar feed:</span>
           <a href={webcal} className={linkClass}>
@@ -118,6 +125,13 @@ export function CalendarReviewActions({
           </a>
         </span>
       </div>
+      <p className="text-slate-400">
+        Already have a Monday meeting?{" "}
+        <a href={OWN_MEETING_GUIDE_URL} target="_blank" rel="noreferrer" className={linkClass}>
+          Put each week&rsquo;s agenda in its own invite
+        </a>
+        , with a short script for Google Calendar.
+      </p>
     </div>
   );
 }
