@@ -12,7 +12,10 @@ import { loadReportDataSafe } from "../../../lib/report/reportData";
 import { isCallStaleForIndexing, isStaleForIndexing } from "../../../lib/seo/freshnessIndexation";
 import { findSignalsCluster, isSignalsClusterSlug, signalScenarioTitle, signalsClusterStaticParams } from "../clusterRoutes";
 import { ContentPageShell } from "../../components/ui/contentPageShell";
+import { RatesHistoryChart } from "../components/ratesHistoryChart";
 import { SignalReadingPanel } from "../components/signalReadingPanel";
+import { buildRatesHistory } from "../../../lib/report/ratesHistory";
+import { getTimeMachineYieldCurveSeries } from "../../../lib/timeMachine/timeMachineCache";
 import { buildSignalClusterReading, isSignalClusterSlug } from "../../../lib/report/signalClusterReading";
 import { Breadcrumbs } from "../../components/ui/breadcrumbs";
 import { buildGroupBreadcrumbs, toVisibleBreadcrumbs } from "../../../lib/navigation/breadcrumbs";
@@ -112,6 +115,10 @@ export default async function SignalsClusterPage({ params }: { params: Promise<P
   const reportData = reportResult.ok ? reportResult.data : reportResult.fallback;
   const reading = isSignalClusterSlug(cluster) ? buildSignalClusterReading(cluster, reportData) : null;
 
+  const ratesHistory = cluster === "yield-curve-flip-watch"
+    ? buildRatesHistory(getTimeMachineYieldCurveSeries(Number.MAX_SAFE_INTEGER), reportData.treasury)
+    : null;
+
   return (
     <ContentPageShell>
       <JsonLdScript
@@ -155,6 +162,14 @@ export default async function SignalsClusterPage({ params }: { params: Promise<P
         })}
       />
       {reading ? <SignalReadingPanel reading={reading} /> : null}
+      {ratesHistory ? (
+        <section className="weather-panel space-y-4 px-6 max-sm:px-0 py-6" aria-labelledby="rates-history-heading" id="rates-since-1990">
+          <h2 id="rates-history-heading" className="text-lg font-semibold text-slate-100">
+            Long and short rates since {ratesHistory.points[0]?.date.slice(0, 4)}
+          </h2>
+          <RatesHistoryChart history={ratesHistory} />
+        </section>
+      ) : null}
       {/* The five decision pages under this signal. They were in the sitemap
           and linked from nowhere on the site, so the only path to them was the
           sitemap itself — and this page, whose metadata comment calls them its
