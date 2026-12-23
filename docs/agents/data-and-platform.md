@@ -89,7 +89,7 @@ and its history download now serves a JavaScript proof-of-work page, so it is no
 
 **`/api/health` reports degraded feeds (2026-10-13).** It used to ask only whether a report
 loaded, and a report built from stale inputs loads: it said "ok" while `/trust` read
-"Treasury · Stale · 14h old". It now lists every live source `/trust` counts as degraded
+"Treasury · Stale · 14h old". It now lists every live source `/signals` counts as degraded
 (`listDegradedLiveSources`, `lib/report/sourceHealth.ts`) under `degradedSources`, each with a
 `state`: `stale` (past its window), `unconfirmed` (no fetch on record) or `cached` (a fallback
 inside its window). `staleSources` is the `stale` subset. Any entry makes the overall status
@@ -112,7 +112,7 @@ Friday fetch read "fresh" on Monday with three runs missed.
 active `ingestionStore` (backend, `sqlite`/`kv` storage mode, model and snapshot state, next alarm,
 and whether a legacy KV model was migrated), `decisionEventLog` (backend and latest index),
 `runOutcomes` for every scheduled lane (`ok` / `failing` / `overdue` / `never`, with duration and
-age), and the last `homePageCache` observation (strategy, outcome, cache key). `/trust`'s scheduled
+age), and the last `homePageCache` observation (strategy, outcome, cache key). `/signals`' scheduled
 runs section falls back to the KV-backed latest outcomes when the Analytics Engine read is not
 configured or unavailable, so automation stays observable without a telemetry token.
 
@@ -191,7 +191,7 @@ files cannot change; the hash in the repository is what a reader can hold the fi
 
 The Analytics Engine binding is write-only from a Worker. `lib/telemetry/runHistory.ts` reads the
 `cron-step` stream through the SQL API with `CLOUDFLARE_ACCOUNT_ID` and
-`CLOUDFLARE_ANALYTICS_READ_TOKEN`, and `/trust` renders it as "Scheduled runs": one row per cron
+`CLOUDFLARE_ANALYTICS_READ_TOKEN`, and `/signals` renders it as "When the data jobs last ran": one row per cron
 step with runs, failures, and last success over 30 days. Unconfigured renders nothing; a failed
 read renders its reason. Every scheduled step writes that stream, including the signal refresh
 itself since 2026-09-14, so an empty window means the cron did not fire, not that nothing was
@@ -199,7 +199,7 @@ measured.
 
 The activation funnel is the second read. `lib/telemetry/activationFunnelReport.ts` counts the
 `activation` stream's four steps per completed ISO week — never the week in flight — and the
-Monday cron records the result to KV (`lib/telemetry/recordActivationFunnel.ts`) so `/trust` can
+Monday cron records the result to KV (`lib/telemetry/recordActivationFunnel.ts`) so `/signals` can
 render "Reader returns" from one KV get instead of a paged SQL query on the render path. An
 unconfigured or failed read writes nothing, so absent credentials never overwrite last week's
 counts with zeros.

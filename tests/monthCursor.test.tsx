@@ -26,7 +26,6 @@ import { TrackRecordSection } from "../app/components/history/TrackRecordSection
 import { TrackRecordTable } from "../app/components/history/TrackRecord";
 import { SpellLengthPlot } from "../app/components/home/SpellLengthPlot";
 import { TrustStrip } from "../app/components/trustStrip";
-import { MonthReadoutStrip } from "../app/signals/components/monthReadoutStrip";
 import { ConditionCellsPreview } from "../app/signals/components/instrumentPreviews";
 
 /*
@@ -154,7 +153,7 @@ describe("each drawing's marks name the month they open", () => {
     assert.equal(ordered.at(-1)?.to, record.at(-1)?.recordDate.slice(0, 7));
   });
 
-  it("the base-rate squares on /trust", () => {
+  it("the base-rate squares in the status strip", () => {
     const marks = [
       { asOf: "2019-02-28", held: true, label: "Feb 2019: Stormy, held the next month", href: "/?month=2&year=2019" },
       { asOf: "2022-08-31", held: false, label: "Aug 2022: Stormy, changed to Freezing the next month", href: "/?month=8&year=2022" },
@@ -177,25 +176,7 @@ describe("each drawing's marks name the month they open", () => {
     ]);
   });
 
-  it("the month rows and previews on /signals, whatever the row is keyed by", () => {
-    const html = renderToStaticMarkup(
-      <MonthReadoutStrip
-        label="Months"
-        caption="caption"
-        months={[
-          { key: "2026-03", label: "Mar 2026", shortLabel: "Mar", yearLabel: "2026", readout: "a", href: "/signals?month=3&year=2026" },
-          { key: "2026-04-30", label: "Apr 2026", shortLabel: "Apr", yearLabel: null, readout: "b", href: "/signals?month=4&year=2026" },
-          { key: "May 2026", label: "May 2026", shortLabel: "May", yearLabel: null, readout: "c", href: "/signals?month=5&year=2026" },
-          { key: "Jun 2026", label: "Jun 2026", shortLabel: "Jun", yearLabel: null, readout: "d", href: null },
-        ]}
-      />,
-    );
-    assert.deepEqual(monthsWithLinks(html).map(({ month, opens }) => [month, opens]), [
-      ["2026-03", "2026-03"],
-      ["2026-04", "2026-04"],
-      ["2026-05", "2026-05"],
-    ]);
-    assert.match(html, /<span data-month="2026-06"/, "a month with no link still stands for its month");
+  it("the preview of past conditions on /signals", () => {
     const cells = renderToStaticMarkup(<ConditionCellsPreview series={[{ year: 2026, month: 9, regime: "DEFENSIVE" }]} />);
     assert.match(cells, /data-month="2026-09"/);
   });

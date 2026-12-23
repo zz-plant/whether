@@ -14,8 +14,7 @@ const names = (trail: Array<{ name: string }>) => trail.map((item) => item.name)
 
 describe("breadcrumbs follow the groups", () => {
   it("start a grouped page's trail at its group", () => {
-    assert.deepEqual(names(buildGroupBreadcrumbs("/signals")), ["This week", "Why it changed"]);
-    assert.deepEqual(names(buildGroupBreadcrumbs("/trust")), ["This week", "Can I trust this?"]);
+    assert.deepEqual(names(buildGroupBreadcrumbs("/signals")), ["This week", "Why this guidance?"]);
     assert.deepEqual(names(buildGroupBreadcrumbs("/operate/financial")), ["Plan", "Runway planner"]);
     assert.deepEqual(names(buildGroupBreadcrumbs("/research/advice-vs-market")), ["Guides", "Advice vs. market"]);
     assert.deepEqual(names(buildGroupBreadcrumbs("/roles")), ["Guides", "Roles"]);
@@ -48,7 +47,7 @@ describe("breadcrumbs follow the groups", () => {
       ]),
       [
         { name: "This week", path: "/" },
-        { name: "Why it changed", path: "/signals" },
+        { name: "Why this guidance?", path: "/signals" },
         { name: "Capital tightness watch", path: "/signals/capital-tightness-watch" },
       ],
     );
@@ -79,7 +78,7 @@ describe("breadcrumbs follow the groups", () => {
   });
 
   it("never name a retired tab", () => {
-    for (const path of ["/signals", "/operate", "/operate/scenarios", "/trust", "/history", "/history/compare", "/resources"] as const) {
+    for (const path of ["/signals", "/operate", "/operate/scenarios", "/history", "/history/compare", "/resources"] as const) {
       for (const name of names(buildGroupBreadcrumbs(path))) {
         assert.ok(!["Evidence", "Decide", "Record", "Resolve", "Trust", "Resources"].includes(name), `${path} still says "${name}"`);
       }
@@ -115,7 +114,7 @@ describe("every drawn breadcrumb reads its trail from the groups", () => {
 describe("explicit trails for the pages outside the groups", () => {
   it("keeps Home as the root label and names pages from the IA", () => {
     assert.equal(getBreadcrumbLabel("/"), "Home");
-    assert.equal(getBreadcrumbLabel("/signals"), "Why it changed");
+    assert.equal(getBreadcrumbLabel("/signals"), "Why this guidance?");
     assert.deepEqual(createBreadcrumbTrail([{ path: "/" }, { path: "/about", label: "About" }]), [
       { name: "Home", path: "/" },
       { name: "About", path: "/about" },

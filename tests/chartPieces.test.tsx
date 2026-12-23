@@ -5,12 +5,10 @@ import { renderToStaticMarkup } from "react-dom/server";
 
 import { AxisTicks } from "../app/components/charts/axisTicks";
 import { ChartFrame } from "../app/components/charts/chartFrame";
-import { paddedExtent } from "../app/components/charts/extent";
 import { linePath } from "../app/components/charts/linePath";
 import { PlotScaleLabels } from "../app/components/charts/plotScaleLabels";
 import { HRule, ThresholdBand } from "../app/components/charts/rules";
 import { PlaneChangeLines, planeQuadrants, scorePlane } from "../app/components/charts/scorePlane";
-import { GapColumns, SeriesPaths } from "../app/components/charts/series";
 
 /*
  * The drawing pieces the hand-drawn charts share. Each chart moved onto them had to draw
@@ -33,20 +31,6 @@ describe("linePath", () => {
   it("breaks the line at a missing reading and starts the next run with M", () => {
     assert.equal(linePath([[0, 0], null, [2, 2], [3, 3], null], { digits: 0 }), "M0 0 M2 2 L3 3");
     assert.equal(linePath([]), "");
-  });
-});
-
-describe("paddedExtent", () => {
-  it("pads the readings' range at both ends and skips missing ones", () => {
-    assert.deepEqual(paddedExtent([0.2, null, 0.6, undefined], { pad: 0.1, fallback: [0, 1] }), [0.1, 0.7]);
-  });
-
-  it("keeps zero inside the domain when asked", () => {
-    assert.deepEqual(paddedExtent([1, 2], { pad: 0.5, includeZero: true, fallback: [0, 1] }), [-0.5, 2.5]);
-  });
-
-  it("falls back when there is nothing to scale", () => {
-    assert.deepEqual(paddedExtent([null], { pad: 0.1, fallback: [-0.5, 0.5] }), [-0.5, 0.5]);
   });
 });
 
@@ -145,15 +129,5 @@ describe("the conditions plane", () => {
       svg(<PlaneChangeLines box={plane} boundaryX={60} boundaryY={70} />),
       '<svg><line x1="60" y1="20" x2="60" y2="120" stroke="var(--phase-boundary)" stroke-width="1.5"></line><line x1="10" y1="70" x2="110" y2="70" stroke="var(--phase-boundary)" stroke-width="1.5"></line></svg>',
     );
-  });
-});
-
-describe("a series with holes", () => {
-  it("draws each unbroken run and shades each missing reading", () => {
-    assert.equal(
-      svg(<SeriesPaths paths={["M0 0L1 1", "M3 3L4 4"]} stroke="var(--ink)" dash="4 2" />),
-      '<svg><path d="M0 0L1 1" fill="none" stroke="var(--ink)" stroke-dasharray="4 2" stroke-width="2"></path><path d="M3 3L4 4" fill="none" stroke="var(--ink)" stroke-dasharray="4 2" stroke-width="2"></path></svg>',
-    );
-    assert.equal(svg(<GapColumns columns={[{ x: 1, width: 2 }]} height="100" />), '<svg><rect x="1" y="0" width="2" height="100" fill="var(--border-subtle)"></rect></svg>');
   });
 });

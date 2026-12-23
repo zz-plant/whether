@@ -88,7 +88,7 @@ describe("reportFormatting regime signal helpers", () => {
     assert.equal(live.freshnessBadge, "Freshness fresh");
     assert.equal(live.confidenceBadge, "Plenty");
     assert.equal(live.provenanceBadge, "Sources 4");
-    assert.equal(live.provenanceHref, "/trust");
+    assert.equal(live.provenanceHref, "/signals");
     assert.equal(live.warningCopy, null);
     assert.equal(live.commitmentLabel, "Decision ready");
 

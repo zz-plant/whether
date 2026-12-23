@@ -13,7 +13,7 @@ Take:
 - a fix for something broken: a failing build or check, a page error, a dead link or source, a deploy that stopped;
 - security updates and the monthly dependency pull request;
 - the weekly brief freeze and the regime-history refresh, and what the weekly claims read-through finds;
-- a failing `cron-step` row on `/trust`, and data that stopped refreshing.
+- a failing `cron-step` row on `/signals`, and data that stopped refreshing.
 
 The weekly email and the Monday check keep running; a missed week is a fix, not a feature.
 

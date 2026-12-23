@@ -31,7 +31,7 @@
  * Usage:
  *   bun run dev   # in another shell
  *   bun run audit:jev-copy
- *   bun run audit:jev-copy -- --routes /,/trust --threshold 0.7
+ *   bun run audit:jev-copy -- --routes /,/signals --threshold 0.7
  *   bun run audit:jev-copy -- --model jev,clef-flash
  *   bun run brief:weekly:artifact && bun run audit:jev-copy -- --mode brief
  */
@@ -41,7 +41,7 @@ import { isDecisionModel, runJev, type DecisionModel, type JevQuestion, type Jev
 import { getRegimePublicLabel } from "../lib/regimePresentation";
 import { runArtifactAudit } from "./jev-artifact-audit";
 
-export const DEFAULT_ROUTES = ["/", "/trust", "/history", "/signals", "/share", "/operate", "/resources"];
+export const DEFAULT_ROUTES = ["/", "/history", "/signals", "/share", "/operate", "/resources"];
 const DEFAULT_THRESHOLD = 0.8;
 const CONCURRENCY = 4;
 const REPORT_DIR = "artifacts/jev";

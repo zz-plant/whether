@@ -206,7 +206,7 @@ export function TrackRecordTable({
         <p className="max-w-prose text-sm text-slate-300">
           {OPERATING_LATITUDE_LABEL} (0–100): {Math.round(OPERATING_LATITUDE_RISK_WEIGHT * 100)}% risk appetite +{" "}
           {Math.round((1 - OPERATING_LATITUDE_RISK_WEIGHT) * 100)}% inverse funding pressure. Higher means more room to commit.{" "}
-          <Link href="/trust#formula-reference" className="text-sky-300 underline decoration-sky-700 underline-offset-4 hover:text-sky-200">
+          <Link href="/signals#formula-reference" className="text-sky-300 underline decoration-sky-700 underline-offset-4 hover:text-sky-200">
             How the scores are worked out
           </Link>
         </p>

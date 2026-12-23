@@ -254,7 +254,7 @@ export default async function InputsPage() {
       </ReportSection>
 
       <p className="text-sm text-slate-300">
-        <Link href="/trust#source-board" className={linkClass}>
+        <Link href="/signals#source-board" className={linkClass}>
           Back to the source summary
         </Link>{" "}
         and how the two scores are worked out.

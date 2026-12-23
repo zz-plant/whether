@@ -24,7 +24,7 @@ describe("live data fallback alert", () => {
   it("prints readable dates and points at the source board", () => {
     assert.match(html, /Last checked Mar 10, 2026, 8:00 PM UTC\./);
     assert.doesNotMatch(html, /Rates are as of/, "the headline names the reading's date");
-    assert.match(html, /href="\/trust#source-board"/);
+    assert.match(html, /href="\/signals#source-board"/);
   });
 
   it("prints no feed URL or raw ISO timestamp", () => {

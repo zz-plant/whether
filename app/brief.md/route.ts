@@ -48,7 +48,7 @@ export function buildBriefMarkdown(homepage: HomePage): string {
        It is `couldCallChangeNextWeek`, the rule the homepage trust strip reads, so the two agree. */
     transitionWatch: homepage.weeklyDecisionCardModel.status.transitionWatch,
   });
-  /* The home model's verdict, the one /trust reads (`buildDecisionReadinessState`
+  /* The home model's verdict, the one /share reads (`buildDecisionReadinessState`
      runs once, in the home brief builder). The brief printed the margin and a
      "Data caveat: None." on a week close to a line, and never the Hold that
      verdict gives; the caveat stays about the data. */

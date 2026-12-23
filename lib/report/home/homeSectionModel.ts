@@ -483,16 +483,6 @@ const lineSlot =(distance: RuleThresholdDistance | undefined, kind: "pause" | "r
 export const formatPoints = (points: number) =>
   `${points.toFixed(points % 1 === 0 ? 0 : 1)} ${points === 1 ? "pt" : "pts"}`;
 
-/**
- * How far a slot's score is from its line, in words a reader can judge (2026-11-03):
- * "a rare move", from how often the month-end record moved that score that far in one
- * month (`describeScoreMoveBand`). "11 pts from pausing" was a distance in a unit no
- * reader has a feel for; the ladder under the picker keeps the points beside the band.
- * The points, where the record cannot say.
- */
-const describeSlotDistance = (slot: Pick<HomeAreaLineSlot, "metric" | "points">): string =>
-  describeScoreMoveBand(slot.metric, slot.points) ?? formatPoints(slot.points);
-
 /** Points as a sentence says them: "1 point", "4 points", "10.5 points". */
 const formatPointsInWords = (points: number) =>
   `${points.toFixed(points % 1 === 0 ? 0 : 1)} ${points === 1 ? "point" : "points"}`;
@@ -533,24 +523,19 @@ const describeNearPause = (row: Pick<HomeAreaRow, "area" | "pauseAction">, pause
   return `${action} It is ${Math.round(score)} now.`;
 };
 
-const capitalize = (text: string) => `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
-
 /**
- * Where an area stands against its pause line, short enough to sit under the
- * decision's name in the picker: the answer before the click. "On hold", or how
- * big a move would pause it ("An unusual move from pausing"). Undefined for an
- * area whose rule states no pause line.
+ * Where an area stands against its pause line, in the words every page stamps it with
+ * (`AREA_STANDING_LABEL`): "On hold", "Close to pausing" or "Clear". Guides said "A common move
+ * from pausing" beside a week whose home page said "Close to pausing" until 2026-12-23. The size
+ * of the move is in the area's group (`describeSlotGap`). Undefined for an area whose rule states
+ * no pause line.
  */
 export const describeAreaPauseStatus = (
   row: Pick<HomeAreaRow, "pause">,
 ): { text: string; crossed: boolean; state: LineState } | undefined => {
   if (!row.pause) return undefined;
-  /* The badge's state, from the same distance the words below describe. */
   const state = resolveLineState(row.pause.points, "pause", row.pause.met) ?? "clear";
-  if (row.pause.met) return { text: "On hold", crossed: true, state };
-  /* The verb, not the line (2026-11-03): "At its pause line" explained the mechanism. */
-  if (row.pause.points === 0) return { text: "On the edge of pausing", crossed: false, state };
-  return { text: `${capitalize(describeSlotDistance(row.pause))} from pausing`, crossed: false, state };
+  return { text: AREA_STANDING_LABEL[state], crossed: row.pause.met, state };
 };
 
 /**

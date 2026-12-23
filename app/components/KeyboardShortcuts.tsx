@@ -62,9 +62,8 @@ export const isShareRailShortcut = (
 /**
  * What J and K move between, on any page.
  *
- * Sections are the intended stops, but only some routes declare them: `/` and `/trust`
- * carry six and eight, while `/signals` and `/resolve` render most of theirs inside
- * disclosures and expose one apiece. The help dialog lists J and K on *every* page
+ * Sections are the intended stops, but only some routes declare them: `/` and `/signals`
+ * carry several, while other routes render most of theirs inside disclosures. The help dialog lists J and K on *every* page
  * regardless, so on those routes the app advertised a key that did nothing — the same
  * defect this shortcut was fixed for in the first place.
  *

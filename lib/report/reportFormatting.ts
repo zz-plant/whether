@@ -455,7 +455,7 @@ type TrustStripDisplay = {
   freshnessBadge: string;
   confidenceBadge: string;
   provenanceBadge: string;
-  provenanceHref: "/trust";
+  provenanceHref: "/signals";
   fallbackBadge: string | null;
   warningCopy: string | null;
   commitmentLabel: "Decision ready" | "Review before commitment";
@@ -555,7 +555,7 @@ export const formatTrustStripDisplay = ({
     freshnessBadge,
     confidenceBadge,
     provenanceBadge,
-    provenanceHref: "/trust",
+    provenanceHref: "/signals",
     fallbackBadge: degraded ? "Fallback active" : null,
     warningCopy: degraded ? "Some inputs are degraded. Check them before you commit." : null,
     commitmentLabel: degraded ? "Review before commitment" : "Decision ready",

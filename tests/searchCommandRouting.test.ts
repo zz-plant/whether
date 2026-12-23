@@ -14,8 +14,8 @@ describe("search command routing", () => {
   });
 
   it("routes trust and risk queries into canonical trust anchors", () => {
-    assert.equal(resolveSearchCommandHref("confidence", searchIndex("confidence")), "/trust#trust-snapshot");
-    assert.equal(resolveSearchCommandHref("failure mode", searchIndex("failure mode")), "/trust#revisit-call");
+    assert.equal(resolveSearchCommandHref("confidence", searchIndex("confidence")), "/signals#source-board");
+    assert.equal(resolveSearchCommandHref("failure mode", searchIndex("failure mode")), "/signals#revisit-call");
   });
 });
 

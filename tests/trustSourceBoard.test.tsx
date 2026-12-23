@@ -7,9 +7,8 @@ import { serveUnreachableUpstreams } from "./fixtures/unreachableUpstreams";
 serveUnreachableUpstreams();
 
 /*
- * /trust opened on a method essay and a blank five-prompt form, while the
- * sources were folded at its foot. The source board now leads the formula
- * reference, with the method available from its own link.
+ * The sources were folded at the foot of /trust, then led it. /signals holds them now
+ * (2026-12-23), open, right after how the scores are worked out.
  */
 
 /** True when `index` sits inside an open-tag-to-close-tag span of some <details>. */
@@ -18,21 +17,21 @@ const insideDetails = (html: string, index: number) => {
   return (before.match(/<details/g) ?? []).length > (before.match(/<\/details>/g) ?? []).length;
 };
 
-const renderTrust = async () => {
-  const page = await import("../app/trust/page");
+const renderPage = async () => {
+  const page = await import("../app/signals/page");
   return renderToStaticMarkup(await page.default({}));
 };
 
-describe("/trust leads with its open source board", () => {
-  it("puts one row per source before the formula and anything folded", async () => {
-    const html = await renderTrust();
+describe("/signals shows its open source board", () => {
+  it("puts one row per source after how the scores are worked out, outside any fold", async () => {
+    const html = await renderPage();
     const formula = html.indexOf('id="formula-reference"');
     const board = html.indexOf('id="source-board"');
     const method = html.indexOf('href="/about#method"');
 
-    assert.ok(board !== -1 && board < formula, "the sources lead the score derivation");
+    assert.ok(formula !== -1 && formula < board, "the sources follow the score derivation");
     assert.ok(board < html.lastIndexOf('href="/about#method"'), "and comes before the one-line link to the method");
-    assert.ok(method !== -1, "/trust links to the method on /about");
+    assert.ok(method !== -1, "/signals links to the method on /about");
     assert.doesNotMatch(html, /id="framework"/, "the method itself lives on /about");
     assert.equal(insideDetails(html, board), false, "the board is not behind a disclosure");
     assert.equal((html.match(/data-source-row=/g) ?? []).length, 5, "every source has a row");
@@ -44,10 +43,10 @@ describe("/trust leads with its open source board", () => {
   });
 
   it("lists the rail in the order the page draws its sections", async () => {
-    const { buildTrustPageModel } = await import("../app/trust/trustPageModel");
-    const { reportShellModel } = await buildTrustPageModel();
-    const html = await renderTrust();
-    const positions = reportShellModel.page.sectionLinks.map((link) => ({
+    const { buildSignalsPageModel } = await import("../app/signals/evidencePageModel");
+    const { sectionLinks } = await buildSignalsPageModel();
+    const html = await renderPage();
+    const positions = sectionLinks.map((link) => ({
       label: link.label,
       at: html.indexOf(`id="${link.href.slice(1)}"`),
     }));

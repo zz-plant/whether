@@ -72,7 +72,7 @@ describe("the basis on every surface", () => {
           scoringBasis: reportData.scoringBasis,
         })}
         phoneLayout="line"
-        href="/trust"
+        href="/signals#source-board"
       />,
     );
     /* A strip that links to /trust leads with what counting them would change
@@ -94,14 +94,13 @@ describe("the basis on every surface", () => {
       scoringBasis: reportData.scoringBasis,
     });
     const onCard = renderToStaticMarkup(
-      <TrustStrip {...props} basis={{ ...props.basis, consequenceOnCard: true }} phoneLayout="line" href="/trust" />,
+      <TrustStrip {...props} basis={{ ...props.basis, consequenceOnCard: true }} phoneLayout="line" href="/signals#source-board" />,
     );
     assert.match(onCard, /Startup-market inputs left out/);
     assert.doesNotMatch(onCard, /(With them counted|Counting them), conditions would be/);
 
     for (const path of [
       "app/page.tsx",
-      "app/trust/trustPageModel.ts",
       "app/signals/evidencePageModel.ts",
       "app/signals/[cluster]/page.tsx",
       "app/operate/planningPageModel.ts",

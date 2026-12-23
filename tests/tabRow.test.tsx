@@ -23,7 +23,7 @@ describe("the underline row", () => {
         { href: "/operate", label: "Plan", current: true },
         { href: "/operate/financial", label: "Runway planner", current: false },
       ]}
-      secondary={[{ href: "/trust#sources", label: "Sources", current: false }]}
+      secondary={[{ href: "/signals#sources", label: "Sources", current: false }]}
     />,
   );
 
@@ -52,7 +52,7 @@ describe("the underline row", () => {
   it("sets secondary tabs after a rule, a size down and at the regular weight", () => {
     const rule = /<span class="flex shrink-0 items-center gap-4 border-l[^"]*">([\s\S]*?)<\/span>/.exec(html);
     assert.ok(rule, "the rule renders");
-    assert.match(rule[1] ?? "", /href="\/trust#sources"/);
+    assert.match(rule[1] ?? "", /href="\/signals#sources"/);
     assert.match(rule[1] ?? "", /text-fluid-sm/);
     assert.doesNotMatch(rule[1] ?? "", /font-medium/);
     assert.match(links(html)[1] ?? "", /text-sm[^"]*font-medium/, "a primary tab not shown keeps its medium weight");

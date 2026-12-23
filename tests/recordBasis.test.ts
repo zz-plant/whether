@@ -34,7 +34,7 @@ const macro = (id: MacroSeriesId, value: number, history: { date: string; value:
   explanation: "",
   sourceLabel: "FRED",
   sourceUrl: "https://fred.stlouisfed.org/",
-  formulaUrl: "/trust#formula-reference",
+  formulaUrl: "/signals#formula-reference",
   record_date: "2026-10-07",
   fetched_at: "2026-10-08T02:00:00.000Z",
   isLive: true,

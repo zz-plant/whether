@@ -26,7 +26,7 @@
  *   bun run audit:near-duplicates
  *   bun run audit:near-duplicates -- --threshold 0.9 --limit 40 --model embeddinggemma-2:270m
  *   bun run dev   # in another shell, then:
- *   bun run audit:near-duplicates -- --copy [--base-url http://localhost:3000] [--routes /,/trust]
+ *   bun run audit:near-duplicates -- --copy [--base-url http://localhost:3000] [--routes /,/signals]
  */
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";

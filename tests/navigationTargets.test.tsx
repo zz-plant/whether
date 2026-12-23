@@ -69,7 +69,7 @@ const decideIds = async () => {
   walk(children);
   return ids;
 };
-const renderTrust = async () => renderToStaticMarkup(await (await import("../app/trust/page")).default({}));
+const renderWhy = async () => renderToStaticMarkup(await (await import("../app/signals/page")).default({}));
 const firstAnswerPage = () => {
   const [first] = answerPages;
   if (!first) throw new Error("expected at least one answer page");
@@ -91,9 +91,9 @@ const capture = (match: RegExpMatchArray, index: number) => {
 
 const idsIn = (html: string) => new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((match) => capture(match, 1)));
 
-/** Every `/resources#…`, `/operate#…` and `/trust#…` href in the markup, query string allowed. */
+/** Every `/resources#…`, `/operate#…` and `/signals#…` href in the markup, query string allowed. */
 const anchoredHrefsIn = (html: string) =>
-  [...html.matchAll(/href="(\/(?:resources|operate|trust)(?:\?[^"#]*)?#[^"]+)"/g)].map((match) => capture(match, 1).replace(/&amp;/g, "&"));
+  [...html.matchAll(/href="(\/(?:resources|operate|signals)(?:\?[^"#]*)?#[^"]+)"/g)].map((match) => capture(match, 1).replace(/&amp;/g, "&"));
 
 /** Every link in the markup, as its href and the words it shows. */
 const linksIn = (html: string) =>
@@ -105,17 +105,17 @@ const linksIn = (html: string) =>
 /* /resolve folded into Decide and Guides on 2026-10-08; the anchors it owned are Guides'
    (#answers, #more-tools, #guided-translation, #toolkit-library) and Decide's
    (#ops-decision-shield). */
-describe("links into Guides, Decide and /trust land on a section the page draws", () => {
+describe("links into Guides, Decide and /signals land on a section the page draws", () => {
   it("names only ids the target page renders, from the redirects, the answer pages, the toolkit search and /search", async () => {
     const renderedIds: Record<string, Set<string>> = {
       "/resources": idsIn(await renderGuides()),
       "/operate": await decideIds(),
-      "/trust": idsIn(await renderTrust()),
+      "/signals": idsIn(await renderWhy()),
     };
 
     const links: Array<{ from: string; href: string }> = [
       ...redirectPairs
-        .filter(([, destination]) => /^\/(resources|operate|trust)(\?|#)/.test(destination) && destination.includes("#"))
+        .filter(([, destination]) => /^\/(resources|operate|signals)(\?|#)/.test(destination) && destination.includes("#"))
         .map(([source, destination]) => ({ from: `redirect ${source}`, href: destination })),
       ...anchoredHrefsIn(await renderAnswer()).map((href) => ({ from: "an answer page", href })),
       // A query nothing matches: the panel's empty state is where the dead chip was.
@@ -125,7 +125,7 @@ describe("links into Guides, Decide and /trust land on a section the page draws"
       })),
       ...SEARCH_JOB_ORDER.flatMap((job) => {
         const href = resolveSearchCommandHref("zzqx", [], job);
-        return href && /^\/(resources|operate|trust)[?#]/.test(href) ? [{ from: `/search "go straight there" (${job})`, href }] : [];
+        return href && /^\/(resources|operate|signals)[?#]/.test(href) ? [{ from: `/search "go straight there" (${job})`, href }] : [];
       }),
     ];
 
@@ -144,10 +144,10 @@ describe("links into Guides, Decide and /trust land on a section the page draws"
 
   it("sends /sources to the list of sources, not to the citation block", async () => {
     const destination = redirectPairs.find(([source]) => source === "/sources")?.[1] ?? "";
-    assert.ok(destination.startsWith("/trust#"), `/sources goes to a /trust section (got "${destination}")`);
+    assert.ok(destination.startsWith("/signals#"), `/sources goes to a /signals section (got "${destination}")`);
 
-    const html = await renderTrust();
-    const start = html.indexOf(`id="${destination.slice("/trust#".length)}"`);
+    const html = await renderWhy();
+    const start = html.indexOf(`id="${destination.slice("/signals#".length)}"`);
     const next = html.indexOf("<section", start + 1);
     const section = html.slice(start, next === -1 ? undefined : next);
     assert.match(section, /data-source-row=/, "the section /sources lands on lists each source");
@@ -162,8 +162,7 @@ describe("links into Plan and Resolve use the names the header prints", () => {
     { path: "/operate", name: /^Decide$/ },
     { path: "/history", name: /^Record$/ },
     { path: "/resolve", name: /\bDecision Tools\b/ },
-    { path: "/signals", name: /^Evidence$/ },
-    { path: "/trust", name: /^Trust$/ },
+    { path: "/signals", name: /^(Evidence|Why it changed|Trust|Can I trust this\?)$/ },
   ];
 
   it("on the 404 page, an answer page, the resource pages, and the search dead end", async () => {

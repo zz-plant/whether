@@ -5,7 +5,7 @@ Scope: Shipped UI flows in `app/` as implemented on 2026-10-06.
 
 Validation note: checked on 2026-10-06 against the code at `bc520ac3`. Each quoted label, heading and nav name was matched in `app/` and `lib/`, each route in `app/**/page.tsx`, and each redirect in `next.config.js`. `<…>` marks text filled in at runtime. The flows were not walked in a browser.
 
-Navigation (regrouped 2026-10-08; see `docs/decisions/feature-log/01-product-surfaces.md` §1.0a): the header tabs are `This week` (`/`) · `Decide` (`/operate`) · `Record` (`/history`) · `Guides` (`/resources`), followed by the text links `Use it elsewhere` (`/share`) and `About`, then search (⌘K). There is no `More` menu on a wide screen. Each group's pages sit in a tab row above the page intro: `This week` · `Why it changed` (`/signals`) · `How much to trust this week` (`/trust`); `Decide` · `Runway planner` · `Scenarios` · `SaaS multiples` (`/comps`); `Record` · `Compare periods` · `Calibration`, then `Product writing`, `Sources` and `How the scores are built`. A phone shows the four groups and `More` in a bottom bar; `More` opens search, every group's pages and the utility links. Since 2026-10-23 the utility links are Use it elsewhere, API & MCP, About, Contact and Search — `/contact` had no inbound link before, so it joins the footer brand row, the phone's More sheet, the palette and `/llms.txt` from the one `utilityLinks` array — and a failed search now offers the four groups by the names the header prints (`/search`'s empty state hand-listed `Evidence`, `Plan`, `Toolkit library` and `Trust` before the regroup renamed them). Most report pages index their sections under `On this page` on a wide screen and as a chip row on a narrow one.
+Navigation (regrouped 2026-10-08; see `docs/decisions/feature-log/01-product-surfaces.md` §1.0a): the header tabs are `This week` (`/`) · `Decide` (`/operate`) · `Record` (`/history`) · `Guides` (`/resources`), followed by the text links `Use it elsewhere` (`/share`) and `About`, then search (⌘K). There is no `More` menu on a wide screen. Each group's pages sit in a tab row above the page intro: `This week` · `Why this guidance?` (`/signals`); `Decide` · `Runway planner` · `Scenarios` · `SaaS multiples` (`/comps`); `Record` · `Compare periods` · `Calibration`, then `Product writing`, `Sources` and `How the scores are built`. A phone shows the four groups and `More` in a bottom bar; `More` opens search, every group's pages and the utility links. Since 2026-10-23 the utility links are Use it elsewhere, API & MCP, About, Contact and Search — `/contact` had no inbound link before, so it joins the footer brand row, the phone's More sheet, the palette and `/llms.txt` from the one `utilityLinks` array — and a failed search now offers the four groups by the names the header prints (`/search`'s empty state hand-listed `Evidence`, `Plan`, `Toolkit library` and `Trust` before the regroup renamed them). Most report pages index their sections under `On this page` on a wide screen and as a chip row on a narrow one.
 
 ## 1. Get this week’s operating call fast
 
@@ -21,7 +21,7 @@ Navigation (regrouped 2026-10-08; see `docs/decisions/feature-log/01-product-sur
 - Conditions and the operating call
 - Each area's rule, with the line that pauses it and the line that resumes it
 - What would change the guidance, drawn against both scores' lines
-- Freshness and confidence on the trust strip; `How this is judged` opens `/trust`
+- Freshness and confidence on the trust strip; it links to the sources on `/signals`
 
 ## 2. Share a meeting-ready artifact without rewriting it
 
@@ -38,7 +38,7 @@ Navigation (regrouped 2026-10-08; see `docs/decisions/feature-log/01-product-sur
    - Your portfolio: `Copy portfolio note`
    - The public: `Copy LinkedIn post text`, `Copy X post text`, `Copy Bluesky post text`, `Copy citation`
 4. The Slack post and the three social posts have the week's picture beside them (`Copy image`, `Download PNG`, `Another shape or theme`). The meeting pack and Monday agenda add `Add next Monday's review` and the calendar feed. `Use it somewhere else` holds the embed, the assistants, the API and RSS, and the visual library. The header's Share cell, `⇧S` and `Share this page` in the palette open the share panel on any route.
-5. `Decide` and `/trust` each end on one `Share or embed this →` link to `/share`.
+5. `Decide` ends on one `Share or embed this →` link to `/share`.
 
 **Current output**
 - A Slack-formatted brief from `/`
@@ -51,11 +51,11 @@ Navigation (regrouped 2026-10-08; see `docs/decisions/feature-log/01-product-sur
 **JTBD:** When someone challenges the weekly call, show me the evidence, freshness, and trust status fast.
 
 **Clicks**
-1. Click `Why it changed` in the `This week` tab row (`/signals`), or follow the link from `What changed this week` on `/`.
-2. Read `What changed` and `What would change our mind`.
-3. Under `Deeper evidence`, open the question you need, such as `What are interest rates doing?`, `How have the two scores moved this year?` or `What would conditions be with different lines or inputs?` (which inputs count, as well as the lines).
-4. For provenance, click `How much to trust this week` in the tab row, or `How this is judged` on the call card.
-5. On `/trust`, read `How the scores are built` and `Sources and last update`. In a week with live data and no active warning, `Limits, and what would change the guidance` folds `Margin and reliability limits` and `What would make this recommendation wrong?`; in any other week they render open. The citation and the meeting snippet are `/share` formats.
+1. Click `Why this guidance?` in the `This week` tab row (`/signals`), or follow the link from `What changed this week` on `/`.
+2. Read `What changed`.
+3. Under `How are the scores worked out?`, open the week's scores input by input, or the method.
+4. Read `Is the data current?`, one row per source, and `What would make this guidance wrong?`.
+5. Under `Try it yourself`, change the lines or inputs, or open an earlier month. The citation and the meeting snippet are `/share` formats.
 
 **Current output**
 - Each signal against its earlier reading and its lines
@@ -70,7 +70,7 @@ Navigation (regrouped 2026-10-08; see `docs/decisions/feature-log/01-product-sur
 **Clicks**
 1. On `/`, click the week title (`Week of <date>`) between the `Previous week` and `Next week` arrows. Pick a month under `Past weeks` or a period under `Replay a known period`; `Back to this week` returns to the live brief.
 2. On `Record` (`/history`), `Conditions by month` shows every month's conditions. The pills under `Each closed year` open `/history/<year>`, and each card under `Published weekly briefs` opens that frozen week at `/brief/<week>`.
-3. On `Why it changed`, open `What did the brief say in an earlier month?` under `Deeper evidence`, choose a month and click `Load month`.
+3. On `Why this guidance?`, open `What was the guidance in an earlier month?` under `Try it yourself`, choose a month and click `Load month`.
 4. To set two months side by side, click `Compare funding conditions across periods` on `/history` or `Compare periods` in the `Record` tab row (`/history/compare`), then choose `Period A` and `Period B`.
 
 **Current output**

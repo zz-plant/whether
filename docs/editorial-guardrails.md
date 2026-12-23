@@ -254,7 +254,7 @@ message. The register above says where the question comes from; this says how it
   what would change it, so a sentence says the area's verb ("Hiring — a rare move from restarting",
   "No area paused or restarted since Sep 30") or the number ("risk appetite is 55, above 50"). "Pause
   line", "Restart line" and "Change line" stay as labels beside a number (a ladder tick, a
-  table header in exports, a chart), and the method sections (/about#method, /trust) are where
+  table header in exports, a chart), and the method sections (/about#method, /signals) are where
   the lines are explained. A new sentence that needs "line" to make sense is a sign the number
   or the verb is missing from it.
 - **A distance says how big a move it takes** (2026-11-03). The two scores are 0–100 numbers no
@@ -312,7 +312,7 @@ inventory of every heading in `app/`):
   say…", "Whether serves the guidance through…": cut the announcement and print the content, with
   the subject (the guidance, the reading, the record) as the subject. A status line drops the
   narrator too: "Showing Mar 2020", not "This page is showing Mar 2020". Still fine: the publisher
-  speaking for its own practice on `/about`, `/trust`, `/calibration` and `/history` ("We re-scored
+  speaking for its own practice on `/about`, `/signals`, `/calibration` and `/history` ("We re-scored
   the record…"), "this site" as the party the privacy policy is about, and a pointer that carries
   information ("the table below has every value"). `tests/readerClauseShapes.test.tsx` holds the
   announcing verbs (found 2026-11-09).

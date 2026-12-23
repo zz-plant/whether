@@ -218,7 +218,7 @@ Implementation guardrails:
 - The weekly call and the score that grades it must share the first viewport at 375px. The hero orders call → score → supporting detail when stacked, and restores the two-column grid at `sm` and above.
 - Above the fold, trust and rationale copy must stay compressed: keep posture, action now, confidence, flip risk, and the bounded call visible; move trajectory, continuity, and longer explanation into disclosure content below the primary scan path.
 - "Could change next week" is one flag, `couldCallChangeNextWeek` (`lib/report/trustStatus.ts`): a score inside the engine's near band, or a change held for its confirming reading. The trust strip reads it, and the home model's `transitionWatch` is computed from it for `/brief.md`'s trust line, the memo lines, the change-watch row and the exports. No surface derives its own (`docs/decisions/feature-log/01-product-surfaces.md` §1.1.31a).
-- `/brief.md` prints the `Decision readiness` verdict directly under its trust line: the home model's `decisionReadiness`, label then detail. `buildDecisionReadinessState` runs once, in the home brief builder, and `/trust` reads the same value. The provenance `Data caveat` stays about the data, so a live week close to a line reads `Hold` above a caveat of `None.` (`docs/decisions/feature-log/01-product-surfaces.md` §1.1.77). As of 2026-10-14 the homepage card does not draw the verdict that the rule above asks of it.
+- `/brief.md` prints the `Decision readiness` verdict directly under its trust line: the home model's `decisionReadiness`, label then detail. `buildDecisionReadinessState` runs once, in the home brief builder, and `/share` reads the same value. The provenance `Data caveat` stays about the data, so a live week close to a line reads `Hold` above a caveat of `None.` (`docs/decisions/feature-log/01-product-surfaces.md` §1.1.77). As of 2026-10-14 the homepage card does not draw the verdict that the rule above asks of it.
 - Trust on `/` should remain compact: keep one inline verdict in the action lane and avoid duplicating trust as a separate summary card.
 - On `/`, the first scan should read as one dominant weekly decision card. Detailed per-area rules should stay available, but behind a closed-by-default disclosure instead of an always-open matrix.
 - On `/`, the share rail should default to one recommended artifact path first. Alternate artifact modes, shorter variants, and heavier packaging should live behind secondary disclosure UI.
@@ -614,7 +614,7 @@ Four counts the brief already printed are drawn beside the sentence that states 
 sentences stay, and each drawing reads the model its sentence comes from.
 
 - **The base rate.** "Past conditions held 7 of 10 months at this distance" (the trust strip's
-  room cell, `/trust`) leads with one square per month-end in that band, oldest first, filled
+  room cell, `/signals`) leads with one square per month-end in that band, oldest first, filled
   where conditions held a month later (`calibrationBuckets` entries through
   `buildTrustStripProps`). Each square names its month and opens it in the time machine.
 - **How long conditions last.** "Has this happened before?" plots every stretch by its length

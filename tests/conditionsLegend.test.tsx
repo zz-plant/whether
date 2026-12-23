@@ -39,7 +39,7 @@ describe("conditions legend", () => {
     const html = render();
     assert.equal((html.match(/<p[\s>]/g) ?? []).length, 1, "one line, one paragraph");
     assert.doesNotMatch(html, /<details|<h[1-6]/, "nothing folded and no heading above the verdict");
-    assert.match(html, /href="\/trust#formula-reference"/, "the method is one click away");
+    assert.match(html, /href="\/signals#formula-reference"/, "the method is one click away");
   });
 
   /* The sides must be the engine's: a reading that the legend calls Freezing is one

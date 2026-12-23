@@ -52,7 +52,7 @@ describe("/trust says each thing once", () => {
   });
 });
 
-describe("/trust's section rail names the sections it points at", () => {
+describe("/signals' section rail names the sections it points at", () => {
   /*
    * The rail offered "Sources" and "Sources & freshness" as neighbours, and the
    * second went to a section headed "Cite this call" — a label naming neither
@@ -64,7 +64,7 @@ describe("/trust's section rail names the sections it points at", () => {
      good short name for a long heading. A test that fails on a correct label is
      answering a different question from the one in its name. */
   it("gives no two rail entries the same opening word", () => {
-    const model = repoFile("app/trust/trustPageModel.ts");
+    const model = repoFile("app/signals/evidencePageModel.ts");
     const labels = [...model.matchAll(/\{ href: "#[a-z-]+", label: "([^"]+)" \}/g)].map((match) => {
       const label = match[1];
       assert.ok(label !== undefined);

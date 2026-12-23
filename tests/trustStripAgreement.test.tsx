@@ -214,12 +214,11 @@ const uncached: typeof unstable_cache = (load) => load;
 const BAND = { HIGH: "plenty", MED: "some", LOW: "little" } as const;
 
 describe("one reading's margin across routes and exports", () => {
-  it("is the published band on /, /signals, /operate, /trust, the API posture state and every /share paste", async () => {
+  it("is the published band on /, /signals, /operate, the API posture state and every /share paste", async () => {
     const [
       { assembleHomePage },
       { buildSignalsPageModel },
       { buildPlanningPageModel },
-      { buildTrustPageModel },
       { default: SharePage },
       { SharePageFormats },
       { BriefArtifactScript },
@@ -229,7 +228,6 @@ describe("one reading's margin across routes and exports", () => {
       import("../lib/report/homePageAssembler"),
       import("../app/signals/evidencePageModel"),
       import("../app/operate/planningPageModel"),
-      import("../app/trust/trustPageModel"),
       import("../app/share/page"),
       import("../app/share/sharePageFormats"),
       import("../app/components/briefArtifactScript"),
@@ -250,7 +248,6 @@ describe("one reading's margin across routes and exports", () => {
         home: home.weeklyDecisionCardModel.status.confidenceLabel,
         signals: (await buildSignalsPageModel()).trustStrip.confidenceLabel,
         operate: operate.reportShellModel.trust.strip?.confidenceLabel,
-        trust: await buildTrustPageModel(),
         pastes: propsHandedTo(share, SharePageFormats)[0]?.options,
         shareArtifact: propsHandedTo(share, BriefArtifactScript)[0]?.artifact,
       };
@@ -273,7 +270,6 @@ describe("one reading's margin across routes and exports", () => {
     assert.equal(surfaces.home, published.label, "/ (hero strip and chip)");
     assert.equal(surfaces.signals, published.label, "/signals");
     assert.equal(surfaces.operate, published.label, "/operate");
-    assert.equal(surfaces.trust.trustStrip.confidenceLabel, published.label, "/trust strip");
     assert.equal(surfaces.postureState?.currentState.confidenceLabel, published.label, "posture state (/api/weekly, /api/monthly, MCP)");
     assert.equal(surfaces.postureState?.currentState.confidencePercent, published.percent, "posture state percent");
     assert.equal(surfaces.shareArtifact?.confidenceLabel, published.label, "/share copy picker");

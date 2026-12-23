@@ -14,7 +14,7 @@ Use this guide when editing the home route shell, workspace bands, route handoff
 ## What this directory must not own
 
 - The canonical weekly-guidance semantics themselves
-- Deep evidence/trust workflows that belong on `/signals` or `/trust`
+- Deep evidence/trust workflows that belong on `/signals`
 - Export payload semantics that belong in `lib/report/*` or `/planning`
 - Standalone surfaces that duplicate the weekly brief loop
 

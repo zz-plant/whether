@@ -6,7 +6,7 @@ const baseUrl = (process.argv[2] ?? "https://whether.work").replace(/\/$/, "");
 const strictHtmlChecks = process.env.WHETHER_SMOKE_STRICT_HTML === "1";
 
 const redirectChecks = [
-  { from: "/learn", to: "/trust" },
+  { from: "/learn", to: "/signals" },
   { from: "/planning", to: "/operate" },
   { from: "/resolve", to: "/operate" },
   { from: "/answers", to: "/resources" },

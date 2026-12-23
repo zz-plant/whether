@@ -255,7 +255,7 @@ describe("reader copy carries no stapled wh-clause, no repeated gloss and no pag
       ["/api-docs", async () => textOf(renderToStaticMarkup((await import("../app/api-docs/page")).default()))],
       ["/contact", async () => textOf(renderToStaticMarkup((await import("../app/contact/page")).default()))],
       ["/resources", async () => textOf(renderToStaticMarkup(await (await import("../app/resources/page")).default({})))],
-      ["/trust", async () => textOf(renderToStaticMarkup(await (await import("../app/trust/page")).default({})))],
+      ["/signals", async () => textOf(renderToStaticMarkup(await (await import("../app/signals/page")).default({})))],
       [
         "/history",
         async () => textOf(renderToStaticMarkup(await (await import("../app/history/page")).default({ searchParams: Promise.resolve({}) }))),
@@ -285,7 +285,6 @@ describe("reader copy carries no stapled wh-clause, no repeated gloss and no pag
         import("../app/research/advice-vs-market/page"),
         import("../app/api-docs/page"),
         import("../app/resources/page"),
-        import("../app/trust/page"),
         import("../app/signals/page"),
         import("../app/share/page"),
         import("../app/operate/page"),

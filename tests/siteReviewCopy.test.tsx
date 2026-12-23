@@ -29,7 +29,7 @@ describe("site review copy fixes", () => {
      ("Loading evidence: Checking what changed…") was the first text a crawler
      indexed there. The fallbacks keep their names in attributes. */
   it("streams no loading sentence in a route's server fallback", async () => {
-    const routes = ["", "answers/", "companies/", "history/", "operate/", "resources/", "roles/", "search/", "share/", "signals/", "trust/"];
+    const routes = ["", "answers/", "companies/", "history/", "operate/", "resources/", "roles/", "search/", "share/", "signals/", "trust/inputs/"];
     for (const route of routes) {
       const { default: Loading } = await import(`../app/${route}loading`);
       const html = renderToStaticMarkup(<Loading />);

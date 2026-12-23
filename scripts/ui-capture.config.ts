@@ -86,11 +86,10 @@ const DESKTOP = { width: 1600, height: 1400 };
  */
 const liveRoutes = [
   { slug: "home", label: "Weekly brief (/)", path: "/" },
-  { slug: "evidence", label: "Why it changed", path: "/signals" },
+  { slug: "evidence", label: "Why this guidance?", path: "/signals" },
   { slug: "planning", label: "Decide", path: "/operate" },
   // Guides took Resolve's direct answers on 2026-10-08; /resolve redirects.
   { slug: "guides", label: "Guides", path: "/resources" },
-  { slug: "trust", label: "How much to trust this week", path: "/trust" },
   // Added 2026-08-29. These were never captured, so the UI facelift that reviewed
   // the five above could not have seen them, and two are on the path a launch
   // visitor actually walks: /brief is where every shared artifact links, and

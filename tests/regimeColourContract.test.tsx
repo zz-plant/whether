@@ -230,7 +230,6 @@ describe("regime colour contract", () => {
       "app/signals/page.tsx",
       "app/operate/planningPageModel.ts",
       "app/operate/[workstream]/page.tsx",
-      "app/trust/trustPageModel.ts",
     ];
     for (const path of callers) {
       const source = readRepoFile(path);

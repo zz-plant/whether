@@ -17,8 +17,8 @@ import {
 } from "./pageStructuredData";
 
 /**
- * JSON-LD for the three report routes that ask their sections as questions: `/signals`, `/trust`
- * and `/operate` (2026-11-25). Each page node carries the questions its headings ask, with the
+ * JSON-LD for the two report routes that ask their sections as questions: `/signals` and
+ * `/operate` (2026-11-25). Each page node carries the questions its headings ask, with the
  * sentence under each as the accepted answer, read from the same object the page renders
  * (docs/seo/quality-gates.md, "Structured data mirrors what is visible"). Split from
  * `pageStructuredData.ts`, whose helpers these share, to keep that file under the line cap.
@@ -28,8 +28,8 @@ type JsonLdGraph = ReturnType<typeof graph>;
 const FRED_TOPIC = wikipediaTopic("Federal Reserve Economic Data", "Federal_Reserve_Economic_Data");
 
 /**
- * `/signals`: the page, the questions it asks (its h1 and each closed instrument, with the answer
- * each prints) and this week's reading as a `Dataset` that names what it measures. The node was
+ * `/signals`: the page, the questions it asks (its h1, the sections and the closed instrument,
+ * each with the answer it prints) and this week's reading as a `Dataset` that names what it measures. The node was
  * a "Macro signal evidence feed" with no variables, coverage or download until 2026-11-25, and
  * the page restated the `Organization` node `graph` already references.
  */
@@ -64,8 +64,9 @@ export const buildSignalsStructuredData = ({
         MARKET_TOPICS.yieldCurve,
         MARKET_TOPICS.fedFundsRate,
         MARKET_TOPICS.riskAversion,
+        FRED_TOPIC,
       ],
-      mentions: siteTerms("funding-pressure", "risk-appetite", ...CONDITION_TERMS),
+      mentions: siteTerms("funding-pressure", "risk-appetite", "room-to-move", "room-before-a-change", ...CONDITION_TERMS),
     },
     {
       "@type": "Dataset",
@@ -86,46 +87,6 @@ export const buildSignalsStructuredData = ({
       distribution: [dataDownload("/api/scores", "application/json"), dataDownload("/brief.md", "text/markdown")],
     },
     buildBreadcrumbList(buildGroupBreadcrumbs("/signals")),
-  ]);
-};
-
-/**
- * `/trust`: the page and the questions it asks, each with the sentence under it
- * (app/trust/trustQuestions.ts). It carried a breadcrumb and nothing else until 2026-11-25, so
- * the page that says whether to act on the week declared neither what it is about nor what it
- * answers.
- */
-export const buildTrustStructuredData = ({
-  questions,
-  recordDateIso,
-}: {
-  questions: readonly VisibleQuestion[];
-  /** The record date of the reading the page judges. */
-  recordDateIso: string;
-}): JsonLdGraph => {
-  const url = buildCanonicalUrl("/trust");
-  const recordDate = isoDate(recordDateIso);
-  return graph([
-    {
-      "@type": "WebPage",
-      "@id": `${url}#webpage`,
-      name: questions[0]?.question ?? "Can we trust this week's guidance?",
-      url,
-      description: questions[0]?.answer,
-      inLanguage: "en",
-      isPartOf: isPartOfSite,
-      publisher: buildPublisherSchema(organizationName),
-      ...(recordDate ? { dateModified: recordDate } : {}),
-      hasPart: questionNodes(questions),
-      about: [
-        MARKET_TOPICS.interestRate,
-        MARKET_TOPICS.treasury,
-        MARKET_TOPICS.yieldCurve,
-        FRED_TOPIC,
-      ],
-      mentions: siteTerms("funding-pressure", "risk-appetite", "room-to-move", "room-before-a-change", ...CONDITION_TERMS),
-    },
-    buildBreadcrumbList(buildGroupBreadcrumbs("/trust")),
   ]);
 };
 

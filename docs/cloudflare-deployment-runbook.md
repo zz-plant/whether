@@ -149,9 +149,9 @@ that first reads it.
 | `GITHUB_TOKEN` | `worker/workflows/regimeHistoryRefresh.ts`, `worker/workflows/weeklyBriefFreeze.ts` | Both Workflows fail loudly at their first line rather than skipping, the freeze before it spends a live read and the archive rebuild before it fetches FRED. Production has never had it: every regime-history instance from 2026-10-19 to at least 2026-11-25, and the 2026-11-23 brief freeze, ended "GITHUB_TOKEN is not configured". Each writes a failing `cron-step` row naming the missing secret, so a lane switched on without it says so on `/trust` instead of going quiet. Fine-grained token on this repository only: contents and pull requests, write (metadata, read, comes with it). There is no checks permission to grant: GitHub offers none for fine-grained tokens. The Workflow reads its branch build before merging (`WHETHER_AUTOMERGE_DATA_PRS`) from the check-runs endpoint (`lib/github/repoClient.ts`), which a public repository answers to any token; if the repository goes private, that read needs a GitHub App or a classic token with `repo` (corrected 2026-11-26). |
 | `SLACK_SIGNING_SECRET` | `lib/api/slackSignature.ts` (`requireSlackSignature`), from `app/api/webhooks/slack/actions/route.ts` | Production answers every interactive Slack action with 503 `slack_signing_secret_not_configured`; outside production the route accepts unsigned requests so it can be exercised without a Slack app. With it, the route checks `X-Slack-Signature` (HMAC-SHA256 over `v0:{timestamp}:{raw body}`) and refuses timestamps more than five minutes off, both with 401. Set it on both lanes; the value is the app's signing secret under Basic Information at api.slack.com. |
 | `SLACK_WEBHOOK_URL` | `lib/delivery/slack.ts` (`slackChannel.listTargets`), for the Monday brief, both crons' `check-regime-change` alerts and the month-end pulse | The operator's own channel is not a target. Every post still goes to the channels subscribed through the form (the per-team webhook registry), and the three tripwire alerts — a regime change, a flip window narrowing, and (since 2026-09-17) a flash, an outsized move in the short rate or the curve since the previous read — are still recorded in the step's result and still reach alert subscribers by email through `alert-deliveries`. |
-| `WHETHER_OPS_EMAIL` | `lib/delivery/opsNotice.ts` (`sendOpsFailureNotice`), at the end of each cron run and from both Workflows when they fail | Failures are recorded on `/trust` and reach nobody: every run with a failed step writes a failing `ops-notice` row saying the address is unset. With it, a run where any step failed sends one email to that address through the `EMAIL` binding, naming each failed step and its error; a run where everything succeeded sends nothing. The coordinator's hourly alarm mails the same address when a scheduled run stops running. The address is not a secret, but set it with `npx wrangler secret put … --name whether` so it stays out of the repository. |
+| `WHETHER_OPS_EMAIL` | `lib/delivery/opsNotice.ts` (`sendOpsFailureNotice`), at the end of each cron run and from both Workflows when they fail | Failures are recorded on `/signals` and reach nobody: every run with a failed step writes a failing `ops-notice` row saying the address is unset. With it, a run where any step failed sends one email to that address through the `EMAIL` binding, naming each failed step and its error; a run where everything succeeded sends nothing. The coordinator's hourly alarm mails the same address when a scheduled run stops running. The address is not a secret, but set it with `npx wrangler secret put … --name whether` so it stays out of the repository. |
 | `CLOUDFLARE_ACCOUNT_ID` | `lib/telemetry/runHistory.ts`, `lib/export/briefScreenshot.ts` | Both readers below report themselves unconfigured. The account id is not a secret, but it is set the same way so the two tokens cannot be present without it. |
-| `CLOUDFLARE_ANALYTICS_READ_TOKEN` | `lib/telemetry/runHistory.ts` (`loadCronRunHistory`), from `app/trust/trustPageModel.ts` | `/trust` renders no "Scheduled runs" section. With it, the page reads the `cron-step` stream back through the Analytics Engine SQL API and shows runs, failures, and last success per scheduled step for the trailing 30 days, cached 15 minutes per isolate under a 2.5s deadline. Token permission: Account Analytics: Read. |
+| `CLOUDFLARE_ANALYTICS_READ_TOKEN` | `lib/telemetry/runHistory.ts` (`loadCronRunHistory`), from `app/signals/evidencePageModel.ts` | `/signals` renders no "When the data jobs last ran" section. With it, the page reads the `cron-step` stream back through the Analytics Engine SQL API and shows runs, failures, and last success per scheduled step for the trailing 30 days, cached 15 minutes per isolate under a 2.5s deadline. Token permission: Account Analytics: Read. |
 | `CLOUDFLARE_BROWSER_RENDERING_TOKEN` | `lib/export/briefScreenshot.ts` (`captureAndStoreBriefScreenshot`), from the Monday cron | The `artifact/brief-screenshot` cron step reports `skipped_unconfigured` and the Slack brief goes out as text blocks. With it, the cron captures the weekly-call block at `/?screenshot=1` through the Browser Rendering screenshot endpoint, stores the PNG in KV under the record date for 60 days, and the Slack post carries it as an image block served from `/api/image/brief-screenshot?date=YYYY-MM-DD`. Token permission: Browser Rendering: Edit. One capture a week sits well inside the free plan's ten minutes of browser time a day. |
 
 The FRED key is free and allows 120 requests a minute. Alpha Vantage's free tier allows 25 requests
@@ -213,7 +213,7 @@ secret refuses in seconds and names the secret in its `brief-freeze` row rather 
    `GITHUB_REPOSITORY` only restates `DEFAULT_GITHUB_REPOSITORY`, but a lane that writes to a
    repository should say which one rather than inherit it from a constant two modules away.
 
-Then watch `/trust` → Scheduled runs for a `Brief freeze outcome` row on the next Monday, and
+Then watch `/signals` → When the data jobs last ran for a `Brief freeze outcome` row on the next Monday, and
 `automation/weekly-brief-freeze-<slug>` for the pull request.
 
 ### Data pull requests merge themselves (2026-10-14)
@@ -222,7 +222,7 @@ With `WHETHER_AUTOMERGE_DATA_PRS` set to `"1"` on the production lane, both data
 
 The branch build is a real gate only because its deploy command became `bun run deploy:cloudflare:branch-check` on 2026-10-14 ("Branch builds" below). Under `npx wrangler preview`, every branch build failed after the gate passed, so a Workflow would never have merged anything. If that command changes again, check that a green branch build still means the deploy gate passed.
 
-A pull request the Workflow may not merge stays open, and the run fails with the reason. That puts it on `/trust` as a failing outcome row and, where `WHETHER_OPS_EMAIL` is set, in the owner's failure email. Set the var to `"0"` to hand merging back to a person.
+A pull request the Workflow may not merge stays open, and the run fails with the reason. That puts it on `/signals` as a failing outcome row and, where `WHETHER_OPS_EMAIL` is set, in the owner's failure email. Set the var to `"0"` to hand merging back to a person.
 
 Why not wait for a longer preview trial: `data/published_briefs.json` is deliberately never
 backfilled, so every week spent proving this is a week the record can never honestly claim. The
@@ -235,7 +235,7 @@ Wrangler's ordered `migrations` list, so the declaration is the class's whole li
 `tests/cloudflareConfig.test.ts` holds it to SQLite on both lanes until someone means otherwise. The
 coordinator's promotion criterion, so it is a decision and not a drift: two consecutive weeks on
 the preview lane in which its `GET /status` reports a model and a scheduled alarm on every check,
-and the `refresh-operating-state` row on the preview `/trust` run history shows no failures.
+and the `refresh-operating-state` row on the preview `/signals` run history shows no failures.
 
 ### Source files for published weeks (`WHETHER_SOURCE_DATA`)
 
@@ -254,7 +254,7 @@ there. Whoever owns the account can remove it. Leave the bucket private: the sit
 through `/brief/<week>/source/<file>`, which checks each one against the hash in its record. Worker
 Previews bind no bucket, so a freeze there publishes without a file and says so.
 
-Then watch `/trust` → Scheduled runs for a "Brief source file saved" row on the next Monday.
+Then watch `/signals` → When the data jobs last ran for a "Brief source file saved" row on the next Monday.
 
 ## Releases nobody is watching (2026-12-22)
 

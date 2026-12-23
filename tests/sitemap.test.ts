@@ -80,9 +80,9 @@ describe("sitemap", () => {
 
     // A page nothing dates makes no lastmod claim, rather than one constant
     // that predated most of the pages it was stamped on.
-    const method = entries.find((entry) => entry.url === `${siteUrl}/trust`);
-    assert.ok(method);
-    assert.equal(method?.lastModified, undefined);
+    const about = entries.find((entry) => entry.url === `${siteUrl}/about`);
+    assert.ok(about);
+    assert.equal(about?.lastModified, undefined);
 
     // A resource carries the date its own copy last changed.
     const firstAuthorityResource = entries.find(

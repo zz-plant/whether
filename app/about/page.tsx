@@ -174,7 +174,7 @@ export default function AboutPage() {
           </li>
         </ul>
         <div className="flex flex-wrap gap-2 pt-1">
-          <ActionLink href="/trust" variant="pill">
+          <ActionLink href="/signals#source-board" variant="pill">
             Sources and formulas
           </ActionLink>
         </div>

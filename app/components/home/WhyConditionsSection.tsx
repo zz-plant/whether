@@ -151,7 +151,7 @@ export function WhyConditionsSection({
       </div>
 
       <p className="mt-4 text-fluid-sm text-slate-400">
-        <Link href="/trust#formula-reference" className="weather-hit underline decoration-slate-600 underline-offset-4 hover:text-slate-200">
+        <Link href="/signals#formula-reference" className="weather-hit underline decoration-slate-600 underline-offset-4 hover:text-slate-200">
           How scores are set
         </Link>
         {" · "}

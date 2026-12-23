@@ -164,7 +164,7 @@ export const renderEmailShell = ({
     `<hr style="border:none;border-top:1px solid ${OG_RULE};margin-top:24px;" />`,
     `<table role="presentation" style="width:100%;border-collapse:collapse;"><tr>`,
     `<td style="font-size:0.7rem;color:${OG_TEXT_MUTED};padding-top:12px;">`,
-    `<a href="${baseUrl}/trust" style="color:${OG_TEXT_MUTED};text-decoration:underline;">Methodology</a>`,
+    `<a href="${baseUrl}/signals#formula-reference" style="color:${OG_TEXT_MUTED};text-decoration:underline;">Methodology</a>`,
     ` · `,
     `<a href="${baseUrl}/share" style="color:${OG_TEXT_MUTED};text-decoration:underline;">Share</a>`,
     ` · `,

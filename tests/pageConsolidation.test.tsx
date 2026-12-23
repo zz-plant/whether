@@ -58,7 +58,7 @@ describe("/glossary retired", () => {
     const hrefs: readonly string[] = utilityLinks.map((link) => link.href);
     assert.equal(hrefs.includes("/glossary"), false);
     const config = readFileSync(new URL("../next.config.js", import.meta.url).pathname, "utf8");
-    assert.match(config, /\["\/glossary", "\/trust#formula-reference"\]/);
+    assert.match(config, /\["\/glossary", "\/signals#formula-reference"\]/);
   });
 });
 

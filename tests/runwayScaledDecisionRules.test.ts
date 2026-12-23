@@ -42,7 +42,7 @@ const macroSeries: MacroSeriesReading[] = (
   explanation: "",
   sourceLabel: "FRED",
   sourceUrl: "https://fred.stlouisfed.org/",
-  formulaUrl: "/trust#formula-reference",
+  formulaUrl: "/signals#formula-reference",
   record_date: "2026-08-01",
   fetched_at: "2026-08-02T00:00:00Z",
   isLive: true,

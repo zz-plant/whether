@@ -247,7 +247,7 @@ describe("in-page anchor targets", () => {
   });
 
   it("says nothing about a link to another route's anchor", () => {
-    assert.deepEqual(inspectInPageAnchors('<a href="/trust#beginner-glossary">glossary</a>').anchors, []);
+    assert.deepEqual(inspectInPageAnchors('<a href="/signals#beginner-glossary">glossary</a>').anchors, []);
   });
 });
 

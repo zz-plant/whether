@@ -721,7 +721,7 @@ pressure, which is worse higher, is drawn high to low.
 
 A quadrant plane with a monthly trail, washed in the four fills at a fifth to a third of their
 strength. Funding pressure rises downward, so up and right are both the easier side: Sunny top
-right, Freezing bottom left. The same orientation on `/`, `/history`, `/trust` and `/research/advice-vs-market`.
+right, Freezing bottom left. The same orientation on `/`, `/history`, `/signals` and `/research/advice-vs-market`.
 
 **The weather map** (`app/components/home/WeatherMap.tsx`, `app/styles/weather-map.css`, 2026-12-22)
 is this drawing at the size of the page on `/`, open, in a section of its own. Each corner is its

@@ -3,27 +3,22 @@ import type { SignalsPageModel, SignalsPageSearchParams } from "../evidencePageM
 import type { FocusTab } from "../evidenceQueryState";
 import { SignalsWhatChangedSection } from "./evidenceReaderSections";
 import { SignalsInstrumentsSection } from "./evidenceInstruments";
+import { GuidancePageFoot, guidanceCheckSections } from "./guidanceChecks";
 
 /**
- * The evidence page's three sections, in the order a reader answers their
- * questions: what changed, what would change the guidance, and the
- * instruments to check the method with. It opened on "What this means now",
- * the brief's call restated under the shell's own stamp; the page leads with
- * the delta now (Hard rule 1), and the call stays on the brief.
+ * "Why this guidance?", in the order a reader asks: what changed, how the scores that moved are
+ * worked out, whether the data behind them is current, what would make the guidance wrong, and
+ * the two instruments for trying it with other lines or another month.
  *
- * Returned as an array, and called rather than rendered. `ReportShell` wraps
- * each child in a divided, padded row, and `Children.toArray` flattens arrays
- * but not a component's output. This used to be a component returning a
- * fragment, on the belief that the fragment's children arrived as siblings;
- * they did not, so every section shared one row and ran into each other
- * with no rule or gap between them.
+ * Returned as an array, and called rather than rendered. `ReportShell` wraps each child in a
+ * divided, padded row, and `Children.toArray` flattens arrays but not a component's output, so a
+ * component returning a fragment put every section in one row.
  */
 export const signalsEvidenceSections = ({
   model,
   focusLabelByTab,
   searchParams,
 }: {
-  /** Carries the score trends with the questions they answer, so the drawing and the answer read one series. */
   model: SignalsPageModel;
   focusLabelByTab: Record<FocusTab, string>;
   searchParams?: SignalsPageSearchParams;
@@ -38,13 +33,11 @@ export const signalsEvidenceSections = ({
     basis={model.basis}
     flow={model.signalFlow}
   />,
+  ...guidanceCheckSections({ model, searchParams }),
   <SignalsInstrumentsSection
     key="instruments"
     assessment={model.assessment}
     treasury={model.treasury}
-    yieldCurveSeries={model.yieldCurveSeries}
-    tightnessTrend={model.tightnessTrend}
-    riskAppetiteTrend={model.riskAppetiteTrend}
     regimeSeries={model.regimeSeries}
     selectedYear={model.selectedYear}
     selectedMonth={model.selectedMonth}
@@ -57,4 +50,5 @@ export const signalsEvidenceSections = ({
     questions={model.instrumentQuestions}
     searchParams={searchParams}
   />,
+  <GuidancePageFoot key="foot" model={model} searchParams={searchParams} />,
 ];

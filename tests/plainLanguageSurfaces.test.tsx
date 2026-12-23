@@ -6,7 +6,6 @@ import * as nextNavigation from "next/navigation";
 import { WhatChangedSection } from "../app/components/home/WhatChangedSection";
 import type { SignalChangeRow } from "../lib/report/home/homeSectionModel";
 
-import { CurveTermsKey } from "../app/signals/components/curveTermsKey";
 import { SignalScaleNote } from "../app/components/ui/plainLanguage";
 import {
   compositeSignalScales,
@@ -127,17 +126,5 @@ describe("the plain-English layer beside the week's readings", () => {
     const html = render();
     assert.ok(html.includes("What it captures:"));
     assert.doesNotMatch(html, /Historical context:|Ask your team:/);
-  });
-});
-
-describe("curve chart shorthand", () => {
-  /* The legends print names since 2026-11-03 ("Recession warning gauge", "2-year");
-     the key keeps the units and names the gauge's instrument once, beside its name. */
-  it("defines the units and names the gauge's instrument, never as its label", () => {
-    const html = renderToStaticMarkup(<CurveTermsKey terms={["spread10Y2Y", "pp", "bp"]} />);
-    assert.match(html, /<dt[^>]*>Recession warning gauge<\/dt><dd>Ten-year rate minus two-year rate\.<\/dd>/);
-    assert.match(html, /one hundredth of a percentage point/);
-    assert.match(html, /Percentage point/);
-    assert.doesNotMatch(html, /10Y|2Y|3M|1M/);
   });
 });

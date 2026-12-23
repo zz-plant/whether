@@ -51,7 +51,7 @@ export type FigurePlace = {
 };
 
 const METRIC_NAME: Record<RuleConditionMetric, string> = { tightness: "Funding pressure", riskAppetite: "Risk appetite" };
-const RULES = { source: "Whether's scoring rules", href: "/trust#formula-reference", when: "The same every week" } as const;
+const RULES = { source: "Whether's scoring rules", href: "/signals#formula-reference", when: "The same every week" } as const;
 const RECORD = { source: "Whether's record of past months", href: "/history", when: "Updated each month" } as const;
 
 const FIGURE = /[−-]?\d+(?:,\d{3})*(?:\.\d+)?%?/g;
@@ -85,7 +85,7 @@ const resolveMetricFigure = (metric: RuleConditionMetric, token: string, before:
   const name = METRIC_NAME[metric];
   const value = Number(token.replace("−", "-").replace(/,/g, ""));
   const line = lines.find((entry) => entry.value === value);
-  const scored = { source: basis ? `Worked out from ${basis}` : "Whether's scoring rules", href: "/trust#formula-reference", when: facts.asOf };
+  const scored = { source: basis ? `Worked out from ${basis}` : "Whether's scoring rules", href: "/signals#formula-reference", when: facts.asOf };
   if (/^\s*(?:pts?|points?)\b/.test(after)) return { what: `Points between ${name.toLowerCase()} and a line`, ...scored };
   if (/\bof\s*$/.test(before) && value === 100) return { what: `The top of ${name.toLowerCase()}'s scale`, ...RULES };
   const asLine = line ? { what: `${name}'s ${line.name}`, ...RULES } : null;

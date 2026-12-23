@@ -116,7 +116,7 @@ export const buildRecordTables = ({ months = false }: { months?: boolean } = {})
     },
     links: {
       changes: buildCanonicalUrl("/history#track-record"),
-      composition: buildCanonicalUrl("/trust?split-record=1#formula-reference"),
+      composition: buildCanonicalUrl("/signals?split-record=1#formula-reference"),
     },
     use: buildUseConstraint(),
   };

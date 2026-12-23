@@ -162,7 +162,7 @@ describe("/brief.md states the decision readiness verdict", () => {
    * this change /trust built a second verdict from the freshness label alone
    * and without the hold.
    */
-  it("is built once, in the home brief builder that /trust reads too", () => {
+  it("is built once, in the home brief builder that /share reads too", () => {
     const root = join(import.meta.dirname ?? __dirname, "..");
     const builders = ["app", "lib"].flatMap((dir) =>
       readdirSync(join(root, dir), { recursive: true, encoding: "utf8" })
@@ -173,9 +173,9 @@ describe("/brief.md states the decision readiness verdict", () => {
 
     assert.deepEqual(builders, [join("lib", "report", "homeBrief", "builders.ts")]);
     assert.match(
-      readFileSync(join(root, "app/trust/trustPageModel.ts"), "utf8"),
+      readFileSync(join(root, "app/share/page.tsx"), "utf8"),
       /homeBriefModel\.decisionReadiness/,
-      "/trust reads the home model's verdict",
+      "/share reads the home model's verdict",
     );
   });
 });

@@ -27,17 +27,17 @@ export const solutionRedirectPairs = [
 
 export const canonicalSurfaceRedirectPairs = [
   // Legacy posture → root
-  ["/startup-macro-posture/index", "/trust#formula-reference"],
+  ["/startup-macro-posture/index", "/signals#formula-reference"],
   ["/startup-macro-posture/:regime", "/"],
   ["/startup-macro-posture", "/"],
   // Posture stub pages (deleted) → root
   ["/posture", "/"],
   ["/posture/:slug", "/"],
   // Legacy methodology → Trust hub
-  ["/methodology", "/trust#formula-reference"],
+  ["/methodology", "/signals#formula-reference"],
   // Consolidated under Trust hub
-  ["/sources", "/trust#source-board"],
-  ["/confidence", "/trust#confidence-limits"],
+  ["/sources", "/signals#source-board"],
+  ["/confidence", "/signals#confidence-limits"],
   // Decision answer root → the answers on Guides, grouped by decision area
   ["/answers", "/resources#answers"],
   /*
@@ -63,21 +63,21 @@ export const canonicalSurfaceRedirectPairs = [
   ["/answer", "/operate#ops-decision-shield"],
   ["/planning", "/operate"],
   // Learn root + failure modes → Trust hub
-  ["/learn", "/trust"],
-  ["/learn/failure-modes", "/trust#revisit-call"],
-  ["/learn/failure-modes/:slug", "/trust#revisit-call"],
+  ["/learn", "/signals"],
+  ["/learn/failure-modes", "/signals#revisit-call"],
+  ["/learn/failure-modes/:slug", "/signals#revisit-call"],
   // Learn's concepts index and the hub's other names: /library and /reference are
   // what the same pages were called between February and March 2026. The table
   // that forwarded them went in d0ddedd6 (2026-03-16) with nothing in its place,
   // so their deep links 404'd. Concept essays land on the one list, failure modes
   // on the revisit triggers, the hubs where /learn does.
   ["/learn/concepts/:path*", "/research/advice-vs-market"],
-  ["/library", "/trust"],
+  ["/library", "/signals"],
   ["/library/canon/:path*", "/research/advice-vs-market"],
-  ["/library/failure-modes/:path*", "/trust#revisit-call"],
-  ["/reference", "/trust"],
+  ["/library/failure-modes/:path*", "/signals#revisit-call"],
+  ["/reference", "/signals"],
   ["/reference/concepts/:path*", "/research/advice-vs-market"],
-  ["/reference/failure-modes/:path*", "/trust#revisit-call"],
+  ["/reference/failure-modes/:path*", "/signals#revisit-call"],
   // /concepts was a page again from 2026-09-23 to 2026-11-25. The first version's
   // detail, focus, audience and conflicts pages are not: one page carries the
   // list, with an anchor per essay. The old `/concepts` -> `/trust` rule was a
@@ -154,6 +154,10 @@ export const canonicalSurfaceRedirectPairs = [
 ];
 
 export const iaConsolidationRedirectPairs = [
+  // "Can I trust this?" merged into "Why this guidance?" (2026-12-23). The old address names no
+  // section, so a browser keeps whichever one the link carried (`/trust#source-board`), and every
+  // section kept its id. /trust/inputs is a page of its own and stays where it is.
+  ["/trust", "/signals"],
   // History surfaces consolidated into /history
   ["/archive", "/history"],
   ["/regime-changes", "/history"],
@@ -164,7 +168,7 @@ export const iaConsolidationRedirectPairs = [
   // talk. It answered 404 (2026-12-01); the form is the homepage's Monday email,
   // whose anchor is HOME_MONDAY_EMAIL_HASH in lib/report/home/homeSectionModel.ts.
   ["/subscribe", "/#email-monday"],
-  // The bounded-decision framework and its blank form are a section of /trust,
+  // The bounded-decision framework and its blank form were a section of /trust,
   // beside the formula the thresholds come from. Both old doors keep an anchor.
   ["/template", "/about#template"],
   ["/threshold", "/about#method"],
@@ -187,7 +191,7 @@ export const iaConsolidationRedirectPairs = [
   // The glossary defined 26 terms the pages used without explaining. Each one
   // now carries its meaning where it appears, and the method terms that only a
   // formula needs are defined on the formula cards, which is where this lands.
-  ["/glossary", "/trust#formula-reference"],
+  ["/glossary", "/signals#formula-reference"],
   // Whether is free. The paid plans /pricing offered were never on sale and were
   // removed on 2026-10-14; /about is the page that says what Whether is.
   ["/pricing", "/about"],

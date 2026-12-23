@@ -60,7 +60,7 @@ describe("screenshot caption", () => {
             confidenceLabel: "MED",
             couldChangeNextWeek: false,
             basis: { key: "record", value: "The record's inputs", warning: null },
-            href: "/trust",
+            href: "/signals#source-board",
           }}
         />,
       );

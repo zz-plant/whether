@@ -54,7 +54,7 @@ describe("navigation groups", () => {
     assert.deepEqual(
       Object.fromEntries(navigationGroups.map((group) => [group.key, pagesInGroup(group.key).map((page) => page.href)])),
       {
-        "this-week": ["/", "/signals", "/trust"],
+        "this-week": ["/", "/signals"],
         decide: ["/operate", "/operate/financial"],
         record: ["/history"],
         guides: ["/resources", "/roles", "/companies", "/research/advice-vs-market"],
@@ -72,9 +72,9 @@ describe("navigation groups", () => {
     }
   });
 
-  it("calls /signals 'Why it changed' and /trust 'Method'", () => {
-    assert.equal(navigationLabelByPath["/signals"], "Why it changed");
-    assert.equal(navigationLabelByPath["/trust"], "Can I trust this?");
+  it("calls /signals 'Why this guidance?', the one page for what the two before it answered", () => {
+    assert.equal(navigationLabelByPath["/signals"], "Why this guidance?");
+    assert.ok(!navigationPages.some((page) => page.href === "/trust"), "/trust redirects here");
   });
 
   /* Under History until 2026-11-25. It studies what others advised, not the product's own
@@ -114,10 +114,10 @@ describe("navigation groups", () => {
     );
   });
 
-  it("reaches the sources and the score derivation on /trust from History", () => {
+  it("reaches the sources and the score derivation on /signals from History", () => {
     assert.deepEqual(
       navigationGroupByKey.record.crossLinks.map((link) => link.href),
-      ["/trust#source-board", "/trust#formula-reference"],
+      ["/signals#source-board", "/signals#formula-reference"],
     );
   });
 

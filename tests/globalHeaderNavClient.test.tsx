@@ -38,7 +38,7 @@ describe("GlobalHeaderNavClient", () => {
       return index;
     });
     assert.deepEqual(positions, [...positions].sort((a, b) => a - b), "tabs keep IA order");
-    for (const retired of ["Brief", "Decide", "Why it changed", "Resolve", "Trust", "Record", "Guides"]) {
+    for (const retired of ["Brief", "Decide", "Why this guidance?", "Resolve", "Trust", "Record", "Guides"]) {
       assert.ok(!bar.includes(`<span>${retired}</span>`), `the top tab row no longer carries ${retired}`);
     }
     assert.ok(utility.includes('href="/about"'), "the utility row links /about");
@@ -69,7 +69,7 @@ describe("GlobalHeaderNavClient", () => {
   /* Guides, which has no tab in the bottom bar, is reached here (2026-11-25). */
   it("lists every group's pages, Guides included, and the utility links in the mobile sheet", () => {
     const html = renderToStaticMarkup(<MobileNavContent currentPathname="/" onClose={() => {}} />);
-    for (const label of ["This week", "Why it changed", "Plan", "Runway planner", "History", "Guides", "Roles", "Advice vs. market", "Share and embed", "API &amp; MCP", "About", "Contact"]) {
+    for (const label of ["This week", "Why this guidance?", "Plan", "Runway planner", "History", "Guides", "Roles", "Advice vs. market", "Share and embed", "API &amp; MCP", "About", "Contact"]) {
       assert.ok(html.includes(label), `the sheet lists ${label}`);
     }
     assert.ok(html.includes("Search or jump to a page"), "the sheet opens search");

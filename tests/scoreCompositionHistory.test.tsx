@@ -128,15 +128,15 @@ describe("the split is drawn under this week's, behind a fold the URL opens", ()
     assert.equal((html.match(/data-composition-history-unsplit/g) ?? []).length, 2, "once on each score's chart");
   });
 
-  it("folds on /trust under a summary that names the record, and opens from the URL's key", () => {
+  it("sits in the method on /signals, which its own query key still opens", () => {
     assert.ok(history);
     assert.equal(COMPOSITION_HISTORY_QUERY_KEY, "split-record");
     const closed = renderToStaticMarkup(<FormulaReference compositionHistory={history} />);
-    assert.ok(textOf(closed).includes(`The same split at every month-end, ${history.rangeLabel}`));
-    assert.match(closed, /data-score-composition-history/, "server-rendered inside the fold, so find-in-page reaches it");
-    const fold = (html: string) => html.slice(html.lastIndexOf("<details", html.indexOf("The same split at every month-end")), html.indexOf("The same split at every month-end"));
-    assert.doesNotMatch(fold(closed), /<details[^>]* open/);
-    assert.match(fold(renderToStaticMarkup(<FormulaReference compositionHistory={history} compositionHistoryOpen />)), /<details[^>]* open/);
+    const at = closed.indexOf("data-score-composition-history");
+    assert.ok(at > closed.indexOf("The method: four steps"), "server-rendered inside the method's fold, so find-in-page reaches it");
+    assert.ok(textOf(closed).includes(history.rangeLabel), "it names the record it covers");
+    assert.doesNotMatch(closed, /<details[^>]*\bopen\b/);
+    assert.match(renderToStaticMarkup(<FormulaReference compositionHistory={history} methodOpen />), /<details[^>]*\bopen\b/);
     assert.doesNotMatch(renderToStaticMarkup(<FormulaReference />), /data-score-composition-history/, "nothing without a record");
   });
 });

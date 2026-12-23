@@ -57,7 +57,7 @@ export function LiveDataFallbackAlert({
           refreshingLabel="Retrying…"
           title="Reload the page to retry a live data check for this brief."
         />
-        <ActionLink href="/trust#source-board" variant="inline" className="underline underline-offset-4">
+        <ActionLink href="/signals#source-board" variant="inline" className="underline underline-offset-4">
           Which sources are late
         </ActionLink>
       </div>

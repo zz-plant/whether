@@ -275,7 +275,7 @@ export default function PrivacyPage() {
           them to be deleted or the browser that owns them is cleared. Cloudflare keeps the request logs
           and traces in 2.6 for up to seven days. Measurement is retained by Cloudflare Analytics Engine on its own schedule and is read back
           only in aggregate, over a trailing window, for the operational history published on{" "}
-          <Link href="/trust" className="text-sky-300 underline-offset-2 hover:underline">
+          <Link href="/signals#source-board" className="text-sky-300 underline-offset-2 hover:underline">
             the trust page
           </Link>
           .

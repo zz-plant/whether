@@ -59,7 +59,7 @@ export const OfflineNotice = ({ recordDateLabel }: { recordDateLabel: string }) 
       <span>
         This is the reading recorded {recordDateLabel}, saved the last time this browser loaded the page.
         Reconnect to see whether the guidance has changed.{" "}
-        <Link href="/trust#source-board" className="font-semibold underline decoration-slate-600 underline-offset-4">
+        <Link href="/signals#source-board" className="font-semibold underline decoration-slate-600 underline-offset-4">
           Check sources
         </Link>
       </span>

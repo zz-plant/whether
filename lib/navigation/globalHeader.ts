@@ -110,7 +110,7 @@ type SectionTabLink = {
  * The sub-tab row for the group a path is on: its pages in order, then its
  * cross-links. Null when that would be one link, or for a path in no group.
  * History has one page since 2026-11-25 (the calibration study is a section of
- * it), and keeps its row for the two cross-links into /trust.
+ * it), and keeps its row for the two cross-links into /signals.
  */
 export const resolveSectionTabs = (pathname: string): { group: NavigationGroup; links: SectionTabLink[] } | null => {
   const group = findActiveGroup(pathname);

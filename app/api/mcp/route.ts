@@ -92,7 +92,7 @@ async function handleGet(request: Request) {
         _links: {
           full_brief: siteUrl,
           history: `${siteUrl}/history`,
-          trust: `${siteUrl}/trust`,
+          trust: `${siteUrl}/signals`,
         },
         mcp: {
           transport: "streamable-http",
@@ -151,7 +151,7 @@ async function handleGet(request: Request) {
       links: {
         full_brief: siteUrl,
         history: `${siteUrl}/history`,
-        trust: `${siteUrl}/trust`,
+        trust: `${siteUrl}/signals`,
         api_docs: `${siteUrl}/api/agent`,
       },
     });
