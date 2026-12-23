@@ -1,9 +1,19 @@
 import assert from "node:assert/strict";
-import { describe, it } from "bun:test";
+import { describe, it, mock } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
+import * as nextNavigation from "next/navigation";
 import { serveUnreachableUpstreams } from "./fixtures/unreachableUpstreams";
 
 serveUnreachableUpstreams();
+
+/* /signals mounts a month picker that reads the router, which renderToStaticMarkup never mounts.
+   Without this the file passed only when a suite that installs the same mock ran first. */
+const mockAny: any = mock;
+mockAny.module("next/navigation", () => ({
+  ...nextNavigation,
+  useRouter: () => ({ push: () => {}, replace: () => {}, prefetch: () => {} }),
+  useSearchParams: () => new URLSearchParams(),
+}));
 
 /*
  * The candidate rate ramps under test are noted once, as a method note under
