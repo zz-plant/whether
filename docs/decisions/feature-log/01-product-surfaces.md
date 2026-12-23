@@ -5627,3 +5627,17 @@ decision"). These are the other three:
 
 Published briefs keep the words they were published with. Guarded by the naming table in `lib/report/AGENTS.md`,
 `tests/briefFormatsPinned.test.ts` and `tests/trustStripAgreement.test.tsx`.
+
+### 1.1.125 Two charts on /history (2026-12-23)
+
+The owner asked which charts needed work and took all five suggestions. Two are here:
+
+- **Monthly readings' years.** The axis printed every year from 40rem and every other year below it, which was laid out
+  for a record from 2012. The record starts in 1990 now, so the years ran together. `yearLabels`
+  (`lib/report/latitudeChart.ts`) prints the closest round step each width has room for: every second year on a wide
+  screen, every fifth below it, and always the newest. "How are the scores worked out?" on `/signals` uses the same axis.
+- **"How often conditions held near a change".** Five dots against a diagonal, beside a table of the same figures, are one
+  table with a bar in each row: how often conditions held, with a mark for the percent the site published. The months are
+  counts ("12 of 14"), and a sentence says how far one month moves the thinnest band.
+
+Guarded by `tests/monthAxisYears.test.tsx` and `tests/heldByDistance.test.tsx`.

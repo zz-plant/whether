@@ -1,4 +1,4 @@
-import type { MonthAxis as MonthAxisModel } from "../../../lib/report/latitudeChart";
+import { yearLabels, type MonthAxis as MonthAxisModel } from "../../../lib/report/latitudeChart";
 
 /**
  * What sits under a plot of the month-end record: each month's conditions as a strip,
@@ -6,8 +6,8 @@ import type { MonthAxis as MonthAxisModel } from "../../../lib/report/latitudeCh
  * (§XXX), then the years. A row of runs rather than placed boxes: the cell class
  * positions itself (record-band.css), and the runs are contiguous anyway.
  *
- * Every year prints from 40rem of its container, every other one under it; the newest
- * sits flush right so its label never runs past the plot. The room-to-move chart on
+ * As many years print as each width has room for (`yearLabels`); the newest sits flush
+ * right so its label never runs past the plot. The room-to-move chart on
  * /history drew this inline until 2026-12-01, when /trust's month-by-month split
  * needed the same axis under a second plot.
  */
@@ -26,25 +26,21 @@ export function MonthAxis({ axis, months }: { axis: MonthAxisModel; months: numb
         ))}
       </div>
       <div aria-hidden="true" className="relative mt-1 h-4 text-fluid-nano leading-none tabular-nums text-slate-400">
-        {axis.years.map(({ year, index }) => {
-          const odd = (lastYear ?? year) % 2 !== year % 2;
-          if (year === lastYear) {
-            return (
-              <span key={year} className="absolute top-0 right-0">
-                {year}
-              </span>
-            );
-          }
-          return (
+        {yearLabels(axis.years, months).map(({ year, index, shownAt: [phone, wide, widest] }) =>
+          year === lastYear ? (
+            <span key={year} className="absolute top-0 right-0">
+              {year}
+            </span>
+          ) : (
             <span
               key={year}
-              className={`absolute top-0 border-l border-current pl-1 ${odd ? "hidden @[40rem]:inline" : ""}`}
+              className={`absolute top-0 border-l border-current pl-1 ${phone ? "" : "hidden"} ${wide ? "@[40rem]:inline" : "@[40rem]:hidden"} ${widest ? "@[64rem]:inline" : "@[64rem]:hidden"}`}
               style={{ left: `${(index / months) * 100}%` }}
             >
               {year}
             </span>
-          );
-        })}
+          ),
+        )}
       </div>
     </>
   );
