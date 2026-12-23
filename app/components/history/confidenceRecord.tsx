@@ -55,8 +55,8 @@ const listClauses = (clauses: string[]) => {
   return `${clauses.slice(0, -1).join(", ")}, and ${clauses.at(-1) ?? ""}`;
 };
 
-/** One band as the table prints it and the chart draws it: one derivation for both (§XV). */
-type BandRow = { from: number; label: string; published: number; held: number; months: number };
+/** One band as its row prints and draws it: one derivation for both (§XV). */
+type BandRow = { from: number; label: string; published: number; held: number; heldMonths: number; months: number };
 
 const toRows = (bands: ReturnType<typeof confidenceCalibration>): BandRow[] =>
   bands.map((band) => ({
@@ -64,72 +64,79 @@ const toRows = (bands: ReturnType<typeof confidenceCalibration>): BandRow[] =>
     label: bandLabel(band.from, band.to),
     published: resolveConfidencePercentFromDistance(band.from, false),
     held: (band.held / band.months) * 100,
+    heldMonths: band.held,
     months: band.months,
   }));
 
 /**
- * The study's finding, drawn: each band's published percent against how often
- * conditions held, one dot per band sized by its months, on the line where the
- * two would be equal. "Every band held more often than the percent published"
- * is every dot above that line, and "the two closest bands run in the wrong
- * order" is the second dot sitting below the first. The paragraph said both and
- * only the table could show them, one number at a time.
+ * The study's finding as the table that states it: a bar a band, from 0 to 100%, for how often
+ * conditions held, and a mark on it for the percent the site published at that distance.
  *
- * It replaces a curve drawn from four hard-coded points, removed on 2026-10-09;
- * this one reads the rows the table prints and draws nothing without them. The
- * dots carry no labels: the table under it names each band, and a dot's title
- * names it on hover.
+ * It was a dot a band on a published-against-held square, beside a table of the same figures
+ * (until 2026-12-23). A reader had to learn what the diagonal meant to see the finding, which is
+ * two plain facts: conditions nearly always held, and every bar runs past its mark. The months
+ * are printed as counts, because the thinnest band is 14 of them.
  */
-function MarginReliabilityChart({ rows }: { rows: readonly BandRow[] }) {
-  const W = 300;
-  const H = 220;
-  const pad = { l: 52, r: 14, t: 14, b: 40 };
-  /* Room inside the frame for the largest dot, so a band at 100% sits inside it (§XVII). */
-  const inset = 12;
-  const lowest = Math.min(...rows.flatMap((row) => [row.published, row.held]));
-  const lo = Math.min(50, Math.floor(lowest / 10) * 10);
-  const x = (value: number) => pad.l + inset + ((value - lo) / (100 - lo)) * (W - pad.l - pad.r - 2 * inset);
-  const y = (value: number) => H - pad.b - inset - ((value - lo) / (100 - lo)) * (H - pad.t - pad.b - 2 * inset);
-  const ticks = [lo, (lo + 100) / 2, 100];
-  const radius = (months: number) => 3 + Math.sqrt(months) * 0.9;
+function HeldByDistanceTable({ rows }: { rows: readonly BandRow[] }) {
+  const share = (value: number) => `${Math.round(value * 10) / 10}%`;
+  /* On a phone each row's bar takes a line of its own under its figures: beside them it had 90px. */
+  const rowGrid = "@max-[32rem]:grid @max-[32rem]:grid-cols-[minmax(0,1fr)_auto_4.5rem] @max-[32rem]:items-baseline";
+  const barCell = "@max-[32rem]:order-last @max-[32rem]:col-span-full";
   return (
-    <figure className="m-0 space-y-2" data-margin-reliability>
-      {/* 289px wide on a 320px phone: 12.5 units draw the labels at 12px (typography.css). */}
-      <svg viewBox={`0 0 ${W} ${H}`} className="weather-data-plot weather-phone-labels block h-auto w-full max-w-[24rem] text-slate-200 [--phone-label:12.5px]" aria-hidden="true">
-        <rect x={pad.l} y={pad.t} width={W - pad.l - pad.r} height={H - pad.t - pad.b} fill="none" stroke="currentColor" strokeOpacity="0.18" />
-        {ticks.map((tick) => (
-          <g key={tick}>
-            <text x={x(tick)} y={H - pad.b + 16} textAnchor="middle" fontSize="11" fill="currentColor" opacity="0.7">{`${tick}%`}</text>
-            <text x={pad.l - 6} y={y(tick)} textAnchor="end" dominantBaseline="middle" fontSize="11" fill="currentColor" opacity="0.7">{`${tick}%`}</text>
-          </g>
-        ))}
-        <line x1={x(lo)} y1={y(lo)} x2={x(100)} y2={y(100)} stroke="currentColor" strokeOpacity="0.5" strokeDasharray="4 4" />
-        {rows.map((row) => (
-          <circle
-            key={row.from}
-            cx={x(row.published)}
-            cy={y(row.held)}
-            r={radius(row.months)}
-            fill="currentColor"
-            fillOpacity="0.85"
-            stroke="var(--bg-body)"
-            strokeWidth="2"
-            data-published={Math.round(row.published)}
-            data-held={Math.round(row.held)}
-          >
-            <title>{`${row.label} points from the line: published ${percentFormat(row.published)}, held ${percentFormat(row.held)} across ${row.months} months`}</title>
-          </circle>
-        ))}
-        <text x={pad.l} y={H - 6} fontSize="11" fill="currentColor" opacity="0.7">Published % →</text>
-        <text textAnchor="middle" transform={`translate(10 ${(pad.t + H - pad.b) / 2}) rotate(-90)`} fontSize="11" fill="currentColor" opacity="0.7">Held % →</text>
-      </svg>
-      <figcaption className="max-w-[36rem] text-fluid-sm text-slate-400">
-        Each dot is a band of the table below, sized by its months. Dots above the dashed line held more often than their published percent. Dots below it held less often.
+    <figure className="@container m-0 max-w-3xl space-y-2 pb-2" data-held-by-distance>
+      <DataTable
+        className="w-full text-sm text-slate-200 @max-[32rem]:block @max-[32rem]:[&>tbody]:block @max-[32rem]:[&>thead]:block"
+        caption="How often conditions held, by distance from the nearest change line"
+      >
+        <DataTableHead rowClassName={`type-eyebrow text-slate-400 ${rowGrid}`}>
+          <DataTableColumnHeader className="w-[1%] whitespace-nowrap py-1 pr-4 text-left font-normal">Points from the line</DataTableColumnHeader>
+          <DataTableColumnHeader className={`py-1 text-left font-normal ${barCell}`}>Held the next month</DataTableColumnHeader>
+          <DataTableColumnHeader align="end" className="w-[1%] py-1 pl-3 font-normal">Months</DataTableColumnHeader>
+          <DataTableColumnHeader align="end" className="w-[1%] py-1 pl-3 font-normal">Published</DataTableColumnHeader>
+        </DataTableHead>
+        <DataTableBody>
+          {rows.map((row) => (
+            <DataTableRow key={row.from} rule="subtle-above" className={`@max-[32rem]:py-2 ${rowGrid}`}>
+              <DataTableRowHeader className="whitespace-nowrap py-2.5 pr-4 text-left font-normal @max-[32rem]:py-0">{row.label}</DataTableRowHeader>
+              <DataTableCell figures="tabular" className={`py-2.5 @max-[32rem]:pb-0.5 @max-[32rem]:pt-2 ${barCell}`}>
+                <span className="flex items-center gap-2">
+                  <span
+                    aria-hidden="true"
+                    className="relative h-4 min-w-0 flex-1 bg-[color:var(--bg-nested)]"
+                    data-held={Math.round(row.held)}
+                    data-published={Math.round(row.published)}
+                  >
+                    <span className="absolute inset-y-0 left-0" style={{ background: "color-mix(in srgb, var(--app-text) 45%, var(--bg-body))", width: share(row.held) }} />
+                    {/* Edged in the ground's colour, so the mark shows over the bar and past it. */}
+                    <span
+                      className="absolute -inset-y-1 w-0.5 -translate-x-1/2 bg-[color:var(--app-text)] outline-1 outline-[color:var(--bg-body)]"
+                      style={{ left: share(row.published) }}
+                    />
+                  </span>
+                  <span className="w-9 shrink-0 text-right font-semibold text-slate-100">{percentFormat(row.held)}</span>
+                </span>
+              </DataTableCell>
+              <DataTableCell align="end" figures="tabular" className="whitespace-nowrap py-2.5 pl-3 text-slate-400 @max-[32rem]:py-0">{row.heldMonths} of {row.months}</DataTableCell>
+              <DataTableCell align="end" figures="tabular" className="py-2.5 pl-3 text-slate-400 @max-[32rem]:py-0">{percentFormat(row.published)}</DataTableCell>
+            </DataTableRow>
+          ))}
+        </DataTableBody>
+      </DataTable>
+      <figcaption className="text-fluid-sm text-slate-400">
+        A full bar is 100%. The upright mark is the percent we published for that distance.
       </figcaption>
       <ScreenshotCaption />
     </figure>
   );
 }
+
+/** How far one month moves the thinnest band, so a reader weighs its bar as the few months it is. */
+const describeThinnestBand = (rows: readonly BandRow[]): string | null => {
+  const thinnest = rows.reduce<BandRow | null>((least, row) => (least === null || row.months < least.months ? row : least), null);
+  return thinnest && thinnest.months < 30
+    ? `The ${thinnest.label} band has only ${thinnest.months} months in it, so a single change is worth ${Math.round(100 / thinnest.months)} points there.`
+    : null;
+};
 
 /** The bands and the base rate, or null when the archive holds nothing to grade. */
 const loadRecord = () => {
@@ -254,40 +261,17 @@ function ConfidenceRecordBody() {
   if (!record) return null;
   const { bands, totals, baseRate } = record;
   const rows = toRows(bands);
+  const thinnest = describeThinnestBand(rows);
 
   return (
     <div className="space-y-3">
       <p className="text-sm text-slate-200">
         <BaseRateSentence totals={totals} baseRate={baseRate} /> Every band below held more often than its
         published percent, and the two closest bands are out of order. Treat room before a change as a
-        distance from the change line, not a probability.
+        distance from the change line, not a probability.{thinnest ? ` ${thinnest}` : null}
       </p>
 
-      <div className="weather-switch items-start gap-8 [--col-min:20rem]">
-        <MarginReliabilityChart rows={rows} />
-
-        <DataTable
-          className="w-full text-sm text-slate-200"
-          caption="How often conditions held, by distance from the nearest change line"
-        >
-          <DataTableHead rowClassName="type-eyebrow text-slate-400">
-            <DataTableColumnHeader className="py-1 text-left font-normal">Points from the line</DataTableColumnHeader>
-            <DataTableColumnHeader align="end" className="py-1 pl-3 font-normal">Published %</DataTableColumnHeader>
-            <DataTableColumnHeader align="end" className="py-1 pl-3 font-normal">Held</DataTableColumnHeader>
-            <DataTableColumnHeader align="end" className="py-1 pl-3 font-normal">Months</DataTableColumnHeader>
-          </DataTableHead>
-          <DataTableBody>
-            {rows.map((row) => (
-              <DataTableRow key={row.from} className="border-t border-slate-800/80">
-                <DataTableRowHeader className="py-1.5 text-left font-normal">{row.label}</DataTableRowHeader>
-                <DataTableCell align="end" figures="tabular" className="py-1.5 pl-3 text-slate-400">{percentFormat(row.published)}</DataTableCell>
-                <DataTableCell align="end" figures="tabular" className="py-1.5 pl-3">{percentFormat(row.held)}</DataTableCell>
-                <DataTableCell align="end" figures="tabular" className="py-1.5 pl-3 text-slate-400">{row.months}</DataTableCell>
-              </DataTableRow>
-            ))}
-          </DataTableBody>
-        </DataTable>
-      </div>
+      <HeldByDistanceTable rows={rows} />
 
       <RecentYearParagraph />
 

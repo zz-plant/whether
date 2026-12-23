@@ -4,7 +4,6 @@ import { describe, it } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
 import { CorridorStrip } from "../app/about/corridorStrip";
 import { CalendarReviewActions } from "../app/components/CalendarReviewActions";
-import { ConfidenceRecordSection } from "../app/components/history/confidenceRecord";
 import { PremiseOutcomeScatterChart } from "../app/components/history/premiseOutcomeScatterChart";
 import { ThresholdLadder } from "../app/components/illustrations/ThresholdLadder";
 import { GovernedAreas } from "../app/components/ui/governedAreas";
@@ -73,7 +72,6 @@ describe("type on a phone", () => {
   const point = { slug: "s", title: "t", published: "2020-01", stance: "expand" as const, regime: "EXPANSION" as const, conditions: "Sunny", fundingPressure: 30, riskAppetite: 60 };
   const charts: Array<{ name: string; html: string; drawnAt320: number }> = [
     { name: "/about line strip", html: renderToStaticMarkup(<CorridorStrip changeLine={70} pauseLine={76} resumeLine={66} />), drawnAt320: 288 },
-    { name: "/calibration reliability chart", html: renderToStaticMarkup(<ConfidenceRecordSection />), drawnAt320: 289 },
     { name: "/calibration scatter", html: renderToStaticMarkup(<PremiseOutcomeScatterChart model={loadPremiseTestBacktestModel()} />), drawnAt320: 256 },
     { name: "/concepts plane", html: renderToStaticMarkup(<AdvicePlane points={[point]} lines={{ fundingPressure: 70, riskAppetite: 50 }} />), drawnAt320: 288 },
     { name: "/trust quadrant", html: renderToStaticMarkup(<FormulaReference />), drawnAt320: 254 },

@@ -111,8 +111,8 @@ The variables the `@whether/ui` pieces read are listed in
   which `Fold` does not carry.
 - The four navigation bars (global header, mobile tab bar, sidebar, running
   head): they are site chrome, not tabs.
-- Ten drawings whose shapes are one-offs (the formula reference charts, the
-  margin reliability chart, change follow-through, the record band, the
+- Nine drawings whose shapes are one-offs (the formula reference charts,
+  change follow-through, the record band, the
   signal flow diagram, the corridor strip, the advice study teaser, the quiet
   week fold, the rule region map and the score ladder), and the social card
   images under `app/api/og`.

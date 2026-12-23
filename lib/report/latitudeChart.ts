@@ -47,6 +47,35 @@ export const buildMonthAxis = (months: readonly { recordDate: string; regime: Re
   return { runs, years };
 };
 
+/** The plot's narrowest width, in px, at each of the axis's three container widths: a 320px phone, 40rem and 64rem. */
+const AXIS_WIDTHS = [256, 608, 992] as const;
+/** The room a printed year takes with a gap after it, at the 12px floor. */
+const YEAR_ROOM = 34;
+const YEAR_STEPS = [1, 2, 5, 10, 20] as const;
+
+type YearLabel = { year: number; index: number; shownAt: readonly [phone: boolean, wide: boolean, widest: boolean] };
+
+/**
+ * Which years print under the plot at each width: the closest round step (every year, every
+ * second, every fifth) that leaves each label its own room, and the newest year always, flush
+ * right. A year that would run into the newest is left out.
+ *
+ * Every year printed from 40rem, and every other one below it, until 2026-12-23. That was laid
+ * out for a record from 2012; once it reached back to 1990, 37 years printed over each other.
+ */
+export const yearLabels = (years: MonthAxis["years"], months: number): YearLabel[] => {
+  const newest = years.at(-1)?.year;
+  const steps = AXIS_WIDTHS.map((width) => YEAR_STEPS.find((step) => ((step * 12) / months) * width >= YEAR_ROOM) ?? 20);
+  return years.flatMap(({ year, index }) => {
+    const shown = AXIS_WIDTHS.map(
+      (width, tier) =>
+        year === newest || (year % (steps[tier] ?? 1) === 0 && ((months - index) / months) * width >= 2 * YEAR_ROOM),
+    );
+    const shownAt = [shown[0] ?? false, shown[1] ?? false, shown[2] ?? false] as const;
+    return shownAt.includes(true) ? [{ year, index, shownAt }] : [];
+  });
+};
+
 export type LatitudeChart = MonthAxis & {
   /** Oldest first. */
   points: LatitudePoint[];
