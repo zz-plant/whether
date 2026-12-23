@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "bun:test";
 import { GET } from "../app/calendar.ics/route";
-import { buildBriefCalendarFeed, buildWeekAgenda } from "../lib/export/calendarFeed";
+import { GET as getMondayReview } from "../app/monday-review.ics/route";
+import { buildBriefCalendarFeed, buildMondayReviewFile, buildWeekAgenda } from "../lib/export/calendarFeed";
 import { MONDAY_AGENDA_STEPS, MONDAY_AGENDA_TITLE } from "../lib/report/briefArtifact";
 import { POLICY_OVERRIDE_CALL_UNNAMED } from "../lib/report/reportCopy";
 import {
@@ -207,5 +208,23 @@ describe("calendar feed agenda", () => {
     assert.ok(physical.some((line) => line.startsWith(" ") && line.includes("•")), "the agenda runs onto folded lines");
     /* The bullet is three octets, so a fold counted in characters would overrun here. */
     for (const line of physical) assert.ok(new TextEncoder().encode(line).length <= 75, `over 75 octets: ${line}`);
+  });
+});
+
+describe("the Monday review as a file", () => {
+  it("repeats every Monday at 9:00 wherever it is opened, starting with the next one", () => {
+    const file = buildMondayReviewFile({ title: "Review, weekly", description: "One\nTwo", now: new Date("2026-12-23T18:00:00Z") });
+    assert.ok(file.includes("\r\nDTSTART:20261228T090000\r\n"), "no zone, so 9:00 is local");
+    assert.ok(file.includes("\r\nRRULE:FREQ=WEEKLY;BYDAY=MO\r\n"));
+    assert.ok(file.includes("\r\nSUMMARY:Review\\, weekly\r\n"));
+    assert.ok(file.includes("\r\nDESCRIPTION:One\\nTwo\r\n"));
+  });
+
+  it("carries the standing agenda and no week's numbers, because it repeats", async () => {
+    const response = getMondayReview();
+    assert.match(response.headers.get("content-disposition") ?? "", /^attachment; filename="whether-monday-review\.ics"$/);
+    const body = unfold(await response.text());
+    for (const step of MONDAY_AGENDA_STEPS) assert.ok(body.includes(step.label), step.label);
+    assert.doesNotMatch(body, /Freezing|Cloudy|Stormy|Sunny/);
   });
 });

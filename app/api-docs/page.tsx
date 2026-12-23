@@ -352,6 +352,14 @@ export default function ApiDocsPage() {
               Paste it into a channel as is.
             </Endpoint>
             <Endpoint
+              signature="GET /api/brief/agenda"
+              tryHref="/api/brief/agenda"
+              tryLabel="Try it"
+            >
+              The week&apos;s meeting agenda as plain text, for a script that keeps a calendar invite up to
+              date. When there is no current reading, <code>ready</code> is false and there is no text.
+            </Endpoint>
+            <Endpoint
               signature="GET /api/image/brief?layout=landscape|square|portrait&theme=light"
               tryHref="/api/image/brief"
               tryLabel="View image"

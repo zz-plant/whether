@@ -154,6 +154,7 @@ export const buildLlmsTxt = (baseUrl: string) => {
     "",
     "### Calendar and full text",
     `- GET ${baseUrl}/calendar.ics — a calendar to subscribe to, with each Monday's guidance on that day.`,
+    `- GET ${baseUrl}/api/brief/agenda — this week's meeting agenda as text, to write into an existing calendar invite.`,
     `- GET ${baseUrl}/llms-full.txt — the answer pages, guides and terms in one Markdown file.`,
     "",
     "### Jev decision request",

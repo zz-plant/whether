@@ -31,6 +31,10 @@ You will get:
 - health and cadence gates
 - alert and delivery flow patterns
 
+### I need each week's agenda in our own meeting invite
+
+Read `calendar/README.md`: a Google Calendar script, a file for Outlook and Apple Calendar, and the agenda as an API.
+
 ### I need this week's lines in a spreadsheet
 
 Read `spreadsheets/README.md`: the `=WHETHER` function for Google Sheets and a Power Query table for Excel.

@@ -29,6 +29,7 @@ Whether exposes read-first JSON endpoints for weekly posture transmission, caden
 | `/api/decision` | GET | The week's guidance as one object: the action, each area's action with its pause and restart lines, decisions to revisit, the lines that would change the guidance. |
 | `/api/weekly` | GET | Weekly summary copy + structured fields + summary hash. |
 | `/api/brief/slack` | GET | Slack-ready plain-text weekly brief payload for automation. |
+| `/api/brief/agenda` | GET | This week's meeting agenda as plain text, from the live reading, for a script that keeps a calendar invite up to date (`calendar/README.md`). `ready` is false and `agenda` null when the reading could not be published. |
 | `/embed/call-strip?theme=<light|dark>` | GET | This week's guidance as a whole document for a frame (Notion, Coda, any iframe): conditions, guidance, each area's action and line, the change line, the reading's date. No site chrome, `noindex`, and the one route `frame-ancestors *` allows. Follows the device setting without `theme`. |
 | `/api/oembed?url=<whether.work URL>&format=json` | GET | oEmbed `rich` response framing `/embed/call-strip`, for `/`, `/share` and the embed itself; honours `maxwidth`/`maxheight`. 400 without a usable `url`, 404 for any other address, 501 for any format but JSON. |
 | `/api/image/brief` | GET | The brief card as a PNG, 1200×800; `layout=landscape|square|portrait`, `theme=light`, `month` + `year` for a past month-end, `stage` to calibrate. `ticker` and `sector` only add a label. |
@@ -36,7 +37,7 @@ Whether exposes read-first JSON endpoints for weekly posture transmission, caden
 | `/api/badge` | GET | The week's conditions as an SVG badge, marked when the reading is a saved copy. |
 | `/api/image/slide?stage=<seed|series-a|series-b|growth>` | GET | The call as a 16:9 meeting slide, hand-written SVG. |
 | `/api/export/board-slide?format=<pptx|pdf>&stage=<mode>` | GET | The same slide as a file: a one-slide native PPTX (default) or a one-page 16:9 PDF, served as an attachment named by ISO week. |
-| `/brief.md`, `/feed.xml`, `/calendar.ics` | GET | The brief in Markdown, the RSS feed, and a subscribable calendar with each Monday's guidance and that week's meeting agenda for the last 26 weeks. |
+| `/brief.md`, `/feed.xml`, `/calendar.ics` | GET | The brief in Markdown, the RSS feed, and a subscribable calendar with each Monday's guidance and that week's meeting agenda for the last 26 weeks. `/monday-review.ics` is a file, not a feed: the repeating Monday review, for Outlook and Apple Calendar. |
 | `/brief/<week>/source/<file>` | GET | Treasury's daily rates CSV as saved when that week was published. The file's name and SHA-256 are in the week's record under `sourceFiles`; a week with none answers 404. |
 | `/history/record.csv`, `/history/record.json` | GET | Every month-end reading since January 2012, oldest first: date, conditions, funding pressure, risk appetite, room to move, and whether conditions changed that month. The record /history draws; CC BY 4.0. |
 
