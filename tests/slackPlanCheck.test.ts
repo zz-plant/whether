@@ -4,6 +4,10 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, it } from "bun:test";
+import { macroSeries } from "../lib/macroSnapshot";
+import { buildOperatingSnapshot } from "../lib/operatingState/snapshot";
+import { resetOperatingSnapshotStore } from "../lib/operatingState/snapshotStore";
+import { snapshotData } from "../lib/snapshot";
 import { z } from "zod";
 import { matchDecisionPage } from "../app/answers/decisionPages";
 import { POST as command } from "../app/api/slack/command/route";
@@ -89,7 +93,9 @@ const until = async (done: () => boolean) => {
   for (let waited = 0; !done() && waited < 4_000; waited += 20) await new Promise((resolve) => setTimeout(resolve, 20));
 };
 
-beforeEach(() => {
+/* The routes read a stored week, so an answer never waits on a data source or leaves one in the store for the next file. */
+beforeEach(async () => {
+  await resetOperatingSnapshotStore().write(buildOperatingSnapshot({ treasury: snapshotData, macroSeries, now: new Date("2026-08-31T12:00:00.000Z") }));
   process.env.SLACK_SIGNING_SECRET = SECRET;
   posted = [];
   const slackOnly = async (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
@@ -102,6 +108,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  resetOperatingSnapshotStore();
   globalThis.fetch = originalFetch;
   if (originalSecret === undefined) delete process.env.SLACK_SIGNING_SECRET;
   else process.env.SLACK_SIGNING_SECRET = originalSecret;
