@@ -40,6 +40,8 @@ import { ContentMeasurementTracker } from "../components/contentMeasurementTrack
 import { PlainEnglishScoreNote, SignalScaleNote } from "../components/ui/plainLanguage";
 import { signalPlainEnglish, type CompositeSignalKey } from "../../lib/report/signalTranslations";
 import { ReportCta } from "../components/reportCta";
+import { SubscribeForm } from "../components/SubscribeForm";
+import { planLinesFromRules } from "../../lib/alert/planLines";
 import { JsonLdScript } from "../components/jsonLdScript";
 import { ContentPageShell } from "../components/ui/contentPageShell";
 import { isSavedCopy } from "../../lib/report/provenanceStatus";
@@ -123,6 +125,10 @@ export async function DecisionAnswerPageContent({
      copied brief keep the whole rule. */
   const verdictRule = mappedRules.find((rule) => rule.area === (answer.verdictArea ?? leadArea));
   const verdictChange = leadsWithAnswer && verdictRule ? describeRuleChange(verdictRule, assessment.scores) : null;
+  /* What the sign-up under the answer watches (2026-12-23): the area the answer is about, on its
+     published lines. A held week or a failed read has no standing, so it offers Monday's email. */
+  const watchLine = verdictChange && verdictRule ? planLinesFromRules([verdictRule])[0] : undefined;
+  const watch = watchLine && verdictChange ? { line: watchLine, onHold: verdictChange.side === "resume" } : undefined;
   const changeLines = verdictChange
     ? [{
         label: verdictChange.side === "resume" ? DECISION_CONTRACT_LABELS.reversal.resumeWhen : DECISION_CONTRACT_LABELS.threshold.pauseIf,
@@ -291,7 +297,12 @@ export async function DecisionAnswerPageContent({
             this button closed a "Copy this answer" section further down; the
             decision note it sat beside is under "What to check at your company"
             now, whose inputs the note asks for (2026-11-11). */}
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-4">
+          {/* A reader from search has the answer, and the next thing they need is to hear when it
+              changes (2026-12-23). It leads the copy button, which is outlined for it. */}
+          <div className="min-w-[min(100%,20rem)] max-w-xl flex-1" data-print-hide>
+            <SubscribeForm inline watch={watch} moreHref="/share#subscribe-email" />
+          </div>
           <ReportCta
             href={pagePath}
             label="Copy decision brief"
@@ -303,7 +314,7 @@ export async function DecisionAnswerPageContent({
               intent: measurement.intent,
               ctaId: "copy_decision_brief_header",
             }}
-            className="weather-button-primary inline-flex min-h-[44px] items-center justify-center px-4 py-2 text-xs font-semibold"
+            className="weather-button inline-flex min-h-[44px] items-center justify-center px-4 py-2 text-fluid-sm font-semibold"
           />
         </div>
 

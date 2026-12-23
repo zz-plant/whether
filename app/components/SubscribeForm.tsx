@@ -9,6 +9,8 @@ import { CalendarReviewActions } from "./CalendarReviewActions";
 import { SegmentedControl, type SegmentedOption } from "./ui/segmentedControl";
 import { useOperatorStage } from "./useOperatorStage";
 import { useOperatorRunway } from "./useOperatorRunway";
+import { MONDAY_EMAIL_LABEL, areaEmailLabel } from "./emailCallLabels";
+import type { PlanLines } from "../../lib/alert/planLines";
 
 type SubscribeChannel = "email" | "slack" | "teams";
 type ChatChannel = Exclude<SubscribeChannel, "email">;
@@ -70,6 +72,10 @@ const FREQUENCY_OPTIONS: readonly SegmentedOption<EmailFrequency>[] = [
  * "What changed" on `/brief/[week]`, and asks nothing else, because every
  * choice between a reader and the email is a reason to leave without it.
  * `moreHref` adds a line linking the full form, for alerts only or Slack.
+ * `watch` (2026-12-23) asks about one area instead, on an answer page: the published
+ * lines go with the address as the reader's own do on `/operate`, so the email that
+ * comes the day one is crossed names that area. It adds no Monday email.
+ * `quiet` outlines the button, on a page whose filled one is something else.
  *
  * The full form, on `/share` and at the foot of `/brief/[week]`, carries both
  * channels (Email to an inbox, Slack to a channel) and both promises: an email
@@ -81,11 +87,17 @@ const FREQUENCY_OPTIONS: readonly SegmentedOption<EmailFrequency>[] = [
 export function SubscribeForm({
   inline = false,
   moreHref,
+  watch,
+  quiet = false,
 }: {
   /** One field and one button for the Monday email; see above. */
   inline?: boolean;
   /** With `inline`: where the full form is, for alerts only or Slack. */
   moreHref?: string;
+  /** With `inline`: the one area to email about, its published lines, and whether it is on hold now. */
+  watch?: { line: PlanLines; onHold: boolean };
+  /** With `inline`: an outlined button, where the page's one filled button is another. */
+  quiet?: boolean;
 } = {}) {
   const pathname = usePathname() ?? "/";
   /* The stage the reader already set for the on-site rules; their brief prints
@@ -120,7 +132,9 @@ export function SubscribeForm({
         trackActivationEvent({ step: "committed", path: pathname, commitment: "subscribed" });
       }
     } else {
-      const result = await requestSubscription(email, { alerts: true, weekly: frequency === "weekly", ...(stage ? { stage } : {}), ...(runwayBand ? { runwayBand, runwayBandFixed } : {}) });
+      const result = await requestSubscription(email, watch
+        ? { alerts: true, planLines: [watch.line], addPlanLines: true }
+        : { alerts: true, weekly: frequency === "weekly", ...(stage ? { stage } : {}), ...(runwayBand ? { runwayBand, runwayBandFixed } : {}) });
       setStatus(result.ok ? "success" : "error");
       setMessage(result.message);
       if (result.ok) {
@@ -143,7 +157,7 @@ export function SubscribeForm({
       );
     }
     return (
-      <form onSubmit={handleSubmit} noValidate className="space-y-2" data-monday-email-inline>
+      <form onSubmit={handleSubmit} noValidate className="space-y-2" data-monday-email-inline={watch ? undefined : ""} data-area-email={watch?.line.area}>
         <div className="flex max-w-xl flex-wrap gap-2">
           {/* Named by `aria-label`, not a hidden label: the button beside it says what
               the field is for, and the homepage's word budget counts hidden text. */}
@@ -168,9 +182,9 @@ export function SubscribeForm({
           <button
             type="submit"
             disabled={status === "loading"}
-            className="weather-button-primary min-h-11 grow px-4 py-2 text-fluid-sm font-semibold disabled:opacity-50 weather-focus-ring weather-press-scale"
+            className={`${quiet ? "weather-button" : "weather-button-primary"} min-h-11 grow px-4 py-2 text-fluid-sm font-semibold disabled:opacity-50 weather-focus-ring weather-press-scale`}
           >
-            {status === "loading" ? "Subscribing…" : "Get Monday’s call"}
+            {status === "loading" ? "Subscribing…" : watch ? areaEmailLabel(watch.line.area, watch.onHold) : MONDAY_EMAIL_LABEL}
           </button>
         </div>
         {message ? (
@@ -178,9 +192,17 @@ export function SubscribeForm({
             {message}
           </p>
         ) : null}
-        {moreHref ? (
+        {moreHref && watch ? (
           <p className="text-fluid-nano text-[var(--app-text-secondary)]">
-            It also emails you the day an area pauses or restarts. Or get{" "}
+            We&rsquo;ll also email you when another area pauses or restarts, or conditions change. Want it every week? Get it{" "}
+            <a href={moreHref} className="underline decoration-[color:var(--border-strong)] underline-offset-4 hover:text-[var(--app-text)]">
+              by email, Slack or Teams
+            </a>
+            .
+          </p>
+        ) : moreHref ? (
+          <p className="text-fluid-nano text-[var(--app-text-secondary)]">
+            It also emails you when an area pauses or restarts. Or get{" "}
             <a href={moreHref} className="underline decoration-[color:var(--border-strong)] underline-offset-4 hover:text-[var(--app-text)]">
               alerts only, Slack or Teams
             </a>
@@ -309,7 +331,7 @@ export function SubscribeForm({
               disabled={status === "loading"}
               className="weather-button-primary min-h-11 grow px-4 py-2 text-fluid-sm font-semibold disabled:opacity-50 weather-focus-ring weather-press-scale"
             >
-              {status === "loading" ? "Subscribing…" : alertsOnly ? "Email me when it changes" : "Subscribe"}
+              {status === "loading" ? "Subscribing…" : alertsOnly ? "Email me when it changes" : MONDAY_EMAIL_LABEL}
             </button>
           </div>
         ) : (

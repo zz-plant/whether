@@ -33,6 +33,8 @@ export async function POST(request: Request) {
         { status: 400 },
       );
     }
+    // An answer page asks about one area, so its line joins the ones already watched.
+    const addPlanLines = body.addPlanLines === true;
 
     // The reader's runway band. It scales the brief (the under-six-months reader
     // gets the cash-first note) and, with plan lines, says what a crossing means
@@ -44,7 +46,7 @@ export async function POST(request: Request) {
     const stage = isOperatorStage(body.stage) ? body.stage : undefined;
     const alertRoles = parseRolePresets(body.alertRoles);
 
-    await subscribeAndSendVerification({ email, alerts, alertRoles, weekly, planLines, runwayBand, runwayBandFixed, stage, request });
+    await subscribeAndSendVerification({ email, alerts, alertRoles, weekly, planLines, addPlanLines, runwayBand, runwayBandFixed, stage, request });
 
     return NextResponse.json({ ok: true, message: "Check your email to confirm." });
   } catch (error) {

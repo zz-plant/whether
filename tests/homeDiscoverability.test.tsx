@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { describe, it } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
 import { SubscribeForm } from "../app/components/SubscribeForm";
+import { ShareBriefButton } from "../app/components/shareBriefButton";
 import { PresentModeButton } from "../app/components/PresentModeButton";
 import { BoardSlidePreviewLink } from "../app/components/home/BoardSlidePreviewLink";
 import { FooterAgentColophon } from "../app/components/footerAgentColophon";
@@ -16,22 +17,36 @@ import { evaluateRegime } from "../lib/regimeEngine";
 describe("the Monday email", () => {
   it("is one field under the call on the homepage, on the anchor its links name", () => {
     const route = readFileSync("app/page.tsx", "utf8");
-    assert.match(route, /<div id=\{HOME_MONDAY_EMAIL_HASH\}[^>]*>\s*<SubscribeForm inline moreHref="\/share#subscribe-email" \/>/);
+    assert.match(route, /<div id=\{HOME_MONDAY_EMAIL_HASH\}[^>]*>\s*<SubscribeForm inline quiet moreHref="\/share#subscribe-email" \/>/);
     assert.ok(route.indexOf("<SubscribeForm inline") < route.indexOf("<DecisionPicker"), "it sits under the call, ahead of the areas");
   });
 
   it("asks for an address and nothing else, and sends Monday's email", () => {
     const html = renderToStaticMarkup(<SubscribeForm inline />);
     assert.equal(html.match(/<input/g)?.length, 1, "no channel or frequency choice");
-    assert.match(html, />Get Monday’s call</);
+    assert.match(html, />Email me every Monday</);
     assert.doesNotMatch(html, /id="subscribe-email"/, "the full form's id stays the full form's");
   });
 
   it("says what else it sends, with alerts only and Slack, in one line under the field", () => {
     const html = renderToStaticMarkup(<SubscribeForm inline moreHref="/share#subscribe-email" />);
-    assert.match(html, /It also emails you the day an area pauses or restarts\./);
+    assert.match(html, /It also emails you when an area pauses or restarts\./);
     assert.match(html, /href="\/share#subscribe-email"[^>]*>\s*alerts only, Slack or Teams/);
     assert.equal(readFileSync("app/page.tsx", "utf8").split("<SubscribeForm").length - 1, 1, "one email field on the page, and no section asking again");
+  });
+
+  it("leaves the plan as the page's one filled button", () => {
+    const form = renderToStaticMarkup(<SubscribeForm inline quiet />);
+    assert.match(form, /<button type="submit" class="weather-button /);
+    assert.doesNotMatch(form, /weather-button-primary/);
+    assert.doesNotMatch(renderToStaticMarkup(<ShareBriefButton text="Hold new hires." showLabel />), /weather-button-primary/);
+    assert.match(readFileSync("app/page.tsx", "utf8"), /nextStep=\{<ActionLink href=\{operateHref\} variant="primary"/);
+  });
+
+  it("goes by one name on the full form too, and alerts only keeps its own", () => {
+    const full = renderToStaticMarkup(<SubscribeForm />);
+    assert.match(full, />Email me every Monday</);
+    assert.doesNotMatch(full, />Subscribe</);
   });
 
   it("is counted apart from the full form", () => {
