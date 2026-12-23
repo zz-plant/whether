@@ -66,7 +66,7 @@ describe("runway planner panel", () => {
     assert.match(answer, /^.*Your runway 15 months/);
     assert.match(answer, /\$2\.1M in the bank, falling \$140k a month\./);
     assert.match(answer, /6 months under the 21-month floor\./);
-    for (const fold of ["Will it outlast these conditions?", "Your own lines for raising and hiring", "How is this worked out?", "Budget memo"]) {
+    for (const fold of ["Your own lines for raising and hiring", "How is this worked out?", "Budget memo"]) {
       assert.ok(answer.includes(fold), fold);
     }
   });
@@ -81,8 +81,24 @@ describe("runway planner panel", () => {
   it("draws the cash running out when the runway does, typed in months or worked out from cash", () => {
     // 26 typed months ran out at 34: cash was counted in total spend and drawn falling at net burn.
     for (const search of ["runway=26&burn=180000&revenue=40000", "cash=3640000&burn=180000&revenue=40000"]) {
-      assert.match(text(render(search)), /Cash-out: month 26\b/, search);
+      assert.match(render(search), /data-runway-cash-chart="true" data-cash-out="26"/, search);
     }
+  });
+
+  it("draws the falling cash in the answer, over the actions, with nothing to open", () => {
+    const answer = section(render("cash=2100000&burn=180000&revenue=40000"), "ops-runway-risk");
+    const chart = answer.indexOf("data-runway-cash-chart");
+    assert.ok(chart > 0 && chart < answer.indexOf("months under the 21-month floor"), "the chart, then where the runway stands");
+    assert.ok(chart < answer.indexOf("<details"), "outside every fold");
+    assert.doesNotMatch(answer, /data-runway-scale/, "the range to hold is drawn once");
+    assert.match(answer, /data-raise-window/);
+    assert.match(text(answer), /Past \w+ stretches lasted \d+ months at the median and \d+ at the longest\./);
+  });
+
+  it("marks no raise for a company that funds itself", () => {
+    const answer = section(render("cash=2100000&burn=180000&revenue=40000&stage=bootstrapped"), "ops-runway-risk");
+    assert.match(answer, /data-runway-cash-chart/);
+    assert.doesNotMatch(answer, /data-raise-window/);
   });
 
   it("shows no runway for a company whose revenue covers its spending", () => {

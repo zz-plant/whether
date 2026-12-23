@@ -51,10 +51,10 @@ import { CompanyFilingLookup } from "./companyFilingLookup";
 import { buildEngineeringPaybackLines, buildProjectPaybacks, resolvePaybackBar } from "../../../lib/report/projectPayback";
 import { runwayBandForMonths } from "../../../lib/report/operatorRunway";
 import { ProjectPaybackSection } from "./projectPaybackSection";
-import { RunwayMacroFanChart } from "./runwayMacroFanChart";
-import { RunwayAction, RunwayHeadline } from "./runwayAnswer";
+import { RunwayCashChart } from "./runwayCashChart";
+import { isAreaHeld, RunwayAction, RunwayHeadline } from "./runwayAnswer";
 import { paybackStrictness, RunwayWorking } from "./runwayWorking";
-import { buildRunwayMacroFanModel } from "../../../lib/report/runwayMacroFan";
+import { buildRunwayCashChart, describePastStretches, pastStretches } from "../../../lib/report/runwayCashChart";
 import { buildCanonicalBoundedDecisionRules } from "../../../lib/report/boundedDecisionRules";
 import { getRegimePublicLabel } from "../../../lib/regimePresentation";
 import { formatCommitmentUsd } from "../../../lib/planCommitment";
@@ -240,24 +240,10 @@ export function RunwayPlannerPanel({
     return filingTicker ? COMPANIES.find((company) => company.ticker.toUpperCase() === filingTicker) : undefined;
   }, [profile.filing]);
 
-  const macroFanModel = useMemo(() => {
-    if (!resolution.ready) return null;
-    const netBurn = resolution.request.burn - resolution.request.revenue;
-    // Cash falls by net burn, so typed months stand for that many months of it. Counted in total
-    // spend until 2026-12-22, 26 typed months were drawn running out at 34.
-    const initialCash =
-      typeof profile.cashUsd === "number" && profile.cashUsd > 0 ? profile.cashUsd : resolution.request.runway * netBurn;
-    const series = getTimeMachineRegimeSeries(Number.MAX_SAFE_INTEGER);
-
-    return buildRunwayMacroFanModel({
-      initialCashUsd: initialCash,
-      netMonthlyBurnUsd: netBurn,
-      newMonthlyCostUsd: 0,
-      maxMonths: 36,
-      macroSeries: series,
-      currentRegime: assessment.regime,
-    });
-  }, [profile.cashUsd, resolution, assessment.regime]);
+  const stretches = useMemo(
+    () => pastStretches(getTimeMachineRegimeSeries(Number.MAX_SAFE_INTEGER), assessment.regime),
+    [assessment.regime],
+  );
 
   const output = useMemo(
     () =>
@@ -286,6 +272,21 @@ export function RunwayPlannerPanel({
         : null,
     [output, resolution, hydrated, profile.raiseAtRunwayMonths, profile.hiringPauseAtRunwayMonths],
   );
+
+  /* Cash falls by net burn, so typed months stand for that many months of it. Counted in total
+     spend until 2026-12-22, 26 typed months were drawn running out at 34. A bootstrapped company
+     has no raise to date. */
+  const cashChart = useMemo(() => {
+    if (!resolution.ready || !output) return null;
+    const { burn, revenue, runway: runwayMonths } = resolution.request;
+    return buildRunwayCashChart({
+      cashUsd: typeof profile.cashUsd === "number" && profile.cashUsd > 0 ? profile.cashUsd : runwayMonths * (burn - revenue),
+      runwayMonths,
+      raiseWindow: stage === "bootstrapped" ? null : output.raiseTimingWindow,
+      hold: output.safeRunwayBand,
+      now: hydrated ? new Date() : null,
+    });
+  }, [profile.cashUsd, resolution, output, stage, hydrated]);
 
   /* The planner's projects against the bar the published rules set for this
      week's conditions and this runway. Net burn is spend less revenue, the
@@ -374,7 +375,6 @@ export function RunwayPlannerPanel({
     profile.raiseAtRunwayMonths === undefined ? null : `raise at ${profile.raiseAtRunwayMonths} months`,
     profile.hiringPauseAtRunwayMonths === undefined ? null : `pause hiring at ${profile.hiringPauseAtRunwayMonths}`,
   ].filter((line): line is string => line !== null).join(", ");
-  const spells = macroFanModel?.benchmark && macroFanModel.benchmark.completedSpellCount > 0 ? macroFanModel.benchmark : null;
   const belowFloor = months !== undefined && months < safeBand.minMonths;
 
   return (
@@ -504,6 +504,15 @@ export function RunwayPlannerPanel({
                     ? `${formatCommitmentUsd(runway.cashUsd)} in the bank, falling ${formatCommitmentUsd(runway.netBurnUsd)} a month.`
                     : null
                 }
+                chart={
+                  cashChart ? (
+                    <RunwayCashChart
+                      chart={cashChart}
+                      raiseOnHold={!belowFloor && isAreaHeld(raiseRule, assessment.scores)}
+                    />
+                  ) : null
+                }
+                pastStretches={cashChart && stretches ? describePastStretches(stretches) : null}
                 missing={resolution.ready ? null : hasFigures ? describeMissingRunwayInputs(resolution.missing) : "Enter three figures to see how long your cash lasts."}
               />
             ) : (
@@ -646,26 +655,6 @@ export function RunwayPlannerPanel({
 
       {resolution.ready && output ? (
         <div className="border-b border-[color:var(--border-subtle)]">
-          {macroFanModel ? (
-            <Fold
-              className={foldClassName}
-              tone="label"
-              summaryClassName={foldSummaryClassName}
-              summary={
-                <span>
-                  Will it outlast these conditions?
-                  {spells ? (
-                    <span className="font-normal text-slate-400">
-                      {" "}Past {spells.regimeLabel} stretches ran {spells.medianPastSpellMonths} months at the median, {spells.longestPastSpellMonths} at the longest
-                    </span>
-                  ) : null}
-                </span>
-              }
-            >
-              <RunwayMacroFanChart model={macroFanModel} className="mb-3 max-w-2xl" />
-            </Fold>
-          ) : null}
-
           {/* The company's own lines on its own runway, agreed before they are needed. The
               published lines say when the market changes the plan; these say when the company's
               cash does, and the month that is. The dates they give print in the answer. */}

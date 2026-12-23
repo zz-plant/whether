@@ -12,9 +12,9 @@ const DECADE_MONTHS = 120;
 type Band = { minMonths: number; maxMonths: number };
 
 /**
- * The runway against the range to hold, drawn once: the range as a block with its two ends named
- * under them, the reader's own runway as a mark named above it. It draws before any figure is in,
- * without the mark, so the answer lands on a scale the reader has already seen.
+ * The runway against the range to hold, until there is a plan to draw: the range as a block with
+ * its two ends named under them, and the reader's runway as a mark once cash and spend give one.
+ * With all three figures in, `RunwayCashChart` draws the range under the falling cash instead.
  */
 function RunwayScale({ band, months }: { band: Band; months?: number }) {
   const max = Math.min(Math.max(band.maxMonths, months ?? 0) + 6, band.maxMonths * 2);
@@ -56,6 +56,10 @@ function RunwayScale({ band, months }: { band: Band; months?: number }) {
   );
 }
 
+/** Whether the week's published line has this area on hold. */
+export const isAreaHeld = (rule?: BoundedDecisionRule, scores?: { tightness: number; riskAppetite: number }) =>
+  Boolean(rule && scores && rule.pause.conditions.some((condition) => isRuleConditionMet(condition, scores[condition.metric])));
+
 /** One thing to do, in the reader's own months and dollars, over the published line for that area. */
 export function RunwayAction({
   label,
@@ -76,7 +80,7 @@ export function RunwayAction({
   /** A row that explains rather than tells: set in the text weight. */
   detail?: boolean;
 }) {
-  const held = Boolean(rule && scores && rule.pause.conditions.some((condition) => isRuleConditionMet(condition, scores[condition.metric])));
+  const held = isAreaHeld(rule, scores);
   return (
     <div className="border-t border-[color:var(--border-subtle)] py-3" data-runway-action={testId}>
       <dt className="text-xs font-semibold text-slate-400">{label}</dt>
@@ -115,6 +119,8 @@ export function RunwayHeadline({
   runsOut,
   basis,
   missing,
+  chart,
+  pastStretches,
 }: {
   band: Band & { summary: string };
   /** The week's conditions, which set the range with the stage and the sector: "Freezing". */
@@ -127,6 +133,10 @@ export function RunwayHeadline({
   basis?: string | null;
   /** What to enter, while something is missing. */
   missing?: string | null;
+  /** The plan drawn over its months; the bare scale stands here until there is one. */
+  chart?: ReactNode;
+  /** How long conditions like this week's have lasted before, beside a plan's runway. */
+  pastStretches?: string | null;
 }) {
   const against = months === undefined ? null : describeRunwayAgainstBand(months, band);
   return (
@@ -150,7 +160,7 @@ export function RunwayHeadline({
         {basis ? <p className="mt-0.5 text-fluid-sm text-slate-400">{basis}</p> : null}
       </div>
       <div>
-        <RunwayScale band={band} months={months} />
+        {chart ?? <RunwayScale band={band} months={months} />}
         <p className="mt-1 text-fluid-sm text-slate-300">
           {against && !atLeast ? (
             <span
@@ -161,6 +171,7 @@ export function RunwayHeadline({
             </span>
           ) : null}
           In {conditions} conditions, {asClause(band.summary)}
+          {pastStretches ? ` ${pastStretches}` : null}
         </p>
       </div>
     </div>
