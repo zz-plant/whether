@@ -62,7 +62,7 @@ const PRODUCTION_SHELL_FOOTER = [
   `<hr style="border:none;border-top:1px solid #40454f;margin-top:24px;" />`,
   `<table role="presentation" style="width:100%;border-collapse:collapse;"><tr>`,
   `<td style="font-size:0.7rem;color:#9aa8c0;padding-top:12px;">`,
-  `<a href="https://whether.work/trust" style="color:#9aa8c0;text-decoration:underline;">Methodology</a>`,
+  `<a href="https://whether.work/signals#formula-reference" style="color:#9aa8c0;text-decoration:underline;">Methodology</a>`,
   ` · `,
   `<a href="https://whether.work/share" style="color:#9aa8c0;text-decoration:underline;">Share</a>`,
   ` · `,

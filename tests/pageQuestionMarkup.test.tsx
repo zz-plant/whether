@@ -23,26 +23,17 @@ mockAny.module("next/navigation", () => ({
  * rendered page prints. /operate's FAQ is held to the same in tests/planPageLead.test.ts.
  */
 describe("question markup mirrors the page", () => {
-  it("/signals: the h1's question and each closed instrument's, with their answers", async () => {
+  it("/signals: the h1's question, the scores', the sources' and each closed instrument's, with their answers", async () => {
     const page = await import("../app/signals/page");
     const html = renderToStaticMarkup(await page.default({}));
     const questions = assertQuestionsVisible(jsonLdIn(html), html, { atLeast: 4 });
-    assert.equal(questions[0]?.name, "Why did the guidance change?");
-    assert.match(questions[0]?.acceptedAnswer.text ?? "", /^It follows two scores/);
-    assert.ok(questions.some((question) => question.name === "Has the recession warning gauge gone below zero in the past year?"));
-    assert.match(html, /<h1[^>]*>Why did the guidance change\?<\/h1>/);
-  });
-
-  it("/trust: the page's question, the source board's and the derivation's, answered first", async () => {
-    const page = await import("../app/trust/page");
-    const html = renderToStaticMarkup(await page.default({}));
-    const questions = assertQuestionsVisible(jsonLdIn(html), html, { atLeast: 3 });
     assert.deepEqual(
       questions.slice(0, 3).map((question) => question.name),
-      ["Can we trust this week's guidance?", "Is the data current?", "How are the scores worked out?"],
+      ["Why this guidance?", "How are the scores worked out?", "Is the data current?"],
     );
-    assert.match(questions[0]?.acceptedAnswer.text ?? "", /^(Yes|Mostly|With care|Not fully)[:,]/);
-    assert.match(questions[1]?.acceptedAnswer.text ?? "", /^(Yes|Mostly|No)[:,]/);
+    assert.match(questions[0]?.acceptedAnswer.text ?? "", /^It follows two scores/);
+    assert.match(questions[2]?.acceptedAnswer.text ?? "", /^(Yes|Mostly|No)[:,]/);
+    assert.match(html, /<h1[^>]*>Why this guidance\?<\/h1>/);
   });
 
   it("/history: the two record questions, with the month-end record as a dataset that says what it holds", async () => {

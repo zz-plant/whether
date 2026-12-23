@@ -96,7 +96,7 @@ export default function ContactPage() {
           <ActionLink href={publisherProfilePath} variant="pill">
             About Whether
           </ActionLink>
-          <ActionLink href="/trust" variant="pill">
+          <ActionLink href="/signals#source-board" variant="pill">
             Sources and formulas
           </ActionLink>
           <ActionLink href="/api-docs" variant="pill">

@@ -64,12 +64,12 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
     : {};
 
   const metadata = buildPageMetadata({
-    /* No "| Evidence" (2026-11-26): the retired name for /signals, which is "Why it changed". */
+    /* No "| Evidence" (2026-11-26): the retired name for /signals, which is "Why this guidance?". */
     title: clusterDefinition.title,
     description: clusterDefinition.summary,
     path: `/signals/${cluster}`,
     imageAlt: clusterDefinition.title,
-    imageParams: { template: "signals", eyebrow: "Why it changed", ...readingPanel },
+    imageParams: { template: "signals", eyebrow: "Why this guidance?", ...readingPanel },
   });
 
   /*

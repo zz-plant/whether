@@ -5577,3 +5577,29 @@ What it costs: the ladders and the distances are one press further away, the map
 side, and the page's markup asks two questions fewer.
 
 Guarded by `tests/onePlacePerFact.test.tsx`, `tests/ruleRegionsRendering.test.tsx` and the home load budget.
+
+### 1.1.123 One page for why the guidance reads as it does (2026-12-23)
+
+The owner picked this with 1.1.122, and the name with it. "Why it changed" (`/signals`) and "Can I trust this?"
+(`/trust`) explained the same two scores from two ends, so a reader checking one number went back and forth. `/signals` is
+"Why this guidance?" now, in the order a reader asks:
+
+- **What changed**, as before, linking to the map for where the scores sit.
+- **How are the scores worked out?** The answer, then two folds: this week's scores input by input, and the method (four
+  steps, the exact arithmetic, the split at every month-end). It was three folds under an open drawing.
+- **Is the data current?** and **What would make this guidance wrong?**, open. A past month leaves both out: today's feeds
+  say nothing about it.
+- **Try it yourself.** Two closed questions, other lines or inputs and an earlier month. There were seven.
+- The data jobs' last runs fold at the foot.
+
+`/trust` redirects here with its query, and every section kept its id, so an old link lands where it did. `/trust/inputs`
+stays.
+
+What it costs: the rate charts, the yield curve's year, the two scores' year, the nearest past cycle, the zero-rate habits
+and the revisit checklist are gone. The gauge's page draws the curve and `/history` has both scores since 1990. The
+one-line verdict that opened `/trust` ("Mostly: …") is gone too; it is still in `/brief.md`.
+
+An area's badge says "On hold", "Close to pausing" or "Clear" wherever it is drawn. Guides printed "A common move from
+pausing" (`describeAreaPauseStatus`).
+
+Guarded by `tests/signalsPageFold.test.tsx`, `tests/trustSourceBoard.test.tsx` and `tests/redirectResolution.test.ts`.

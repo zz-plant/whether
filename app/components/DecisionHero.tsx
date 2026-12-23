@@ -299,7 +299,7 @@ export function DecisionHero({
     <TrustStrip
       {...trust}
       regime={regime}
-      href="/trust"
+      href="/signals#source-board"
       phoneLayout="line"
       compactLabels={Boolean(periodControl)}
       className="border-t border-[color:var(--border-faint)] pt-3 sm:pt-4"
@@ -587,7 +587,7 @@ export function DecisionHero({
                       <TrustStrip
                         {...trust}
                         regime={regime}
-                        href="/trust"
+                        href="/signals#source-board"
                         phoneLayout="line"
                         compactLabels={Boolean(periodControl)}
                       />

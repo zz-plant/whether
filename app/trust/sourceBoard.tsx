@@ -28,7 +28,7 @@ const sourceLinkClass =
  * updates, and when it last answered. Compact on purpose — the strip under the
  * h1 states the verdict ("All sources live"), and this is what it was judged
  * from, not a second verdict. The id stays: `dataCurrencyNotice` sends readers
- * to `/trust#source-board` to check the source dates.
+ * to `/signals#source-board` to check the source dates.
  */
 /*
  * How far a source is through its update window, drawn beside the date it last answered

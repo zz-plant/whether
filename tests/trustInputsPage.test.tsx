@@ -41,6 +41,6 @@ describe("/trust/inputs", () => {
 
   it("links back to the source summary on /trust", async () => {
     const html = await render();
-    assert.match(html, /href="\/trust#source-board"/);
+    assert.match(html, /href="\/signals#source-board"/);
   });
 });

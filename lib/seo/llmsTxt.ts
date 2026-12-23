@@ -83,7 +83,7 @@ export const buildLlmsTxt = (baseUrl: string) => {
     "A reading is safe to quote for two reasons:",
     "",
     "- **It comes with the line that would change it.** Every reading names what would have to move to overturn it.",
-    "- **No brief is edited after publication.** /history holds every one, and /trust shows what would make this week's guidance wrong.",
+    "- **No brief is edited after publication.** /history holds every one, and /signals shows what would make this week's guidance wrong.",
     "",
     "## Start here",
     "",

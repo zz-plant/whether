@@ -48,8 +48,8 @@ describe("no reading page repeats the header's way to /share", () => {
     assert.doesNotMatch(source, /id: "ops-export-briefs"|BriefIslandPicker|SHARE_OR_EMBED/, "the share step and card are gone");
   });
 
-  it("Trust drops the citation and the meeting snippet, and links /share only through the header and footer", async () => {
-    const html = renderToStaticMarkup(await (await import("../app/trust/page")).default({}));
+  it("Why this guidance drops the citation and the meeting snippet, and links /share only through the header and footer", async () => {
+    const html = renderToStaticMarkup(await (await import("../app/signals/page")).default({}));
     assert.ok(!html.includes('id="sources-freshness"'), "no Cite this guidance section");
     assert.ok(!html.includes('id="meeting-snippet"'), "no Meeting snippet section");
     assert.deepEqual(shareLinksIn(html), [], "the header and the footer link /share; the page does not repeat it");

@@ -48,7 +48,7 @@ export default function Error({
           >
             Try again
           </button>
-          <ActionLink href="/trust#source-board" variant="inline">Check data status</ActionLink>
+          <ActionLink href="/signals#source-board" variant="inline">Check data status</ActionLink>
         </div>
       </div>
     </div>

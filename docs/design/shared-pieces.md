@@ -93,9 +93,7 @@ The variables the `@whether/ui` pieces read are listed in
 | `rules.tsx` | `HRule`, `ThresholdBand`: a horizontal rule or a shaded band at a threshold. |
 | `plotScaleLabels.tsx` | `PlotScaleLabels`: a stretched plot's scale as page text in the gutter. |
 | `scorePlane.tsx` | `scorePlane`, `planeQuadrants`, `PlaneChangeLines`: the two-score plane. |
-| `series.tsx` | `SeriesPaths`, `GapColumns`: a series with holes in it. |
 | `linePath.ts` | `linePath`: points to a path's `d`, breaking at gaps. |
-| `extent.ts` | `paddedExtent`: an autoscaled axis's padded domain. |
 
 ## Elsewhere
 

@@ -128,38 +128,32 @@ describe("/history leads with the record's answer", () => {
   });
 });
 
-describe("/trust carries one trust strip", () => {
+describe("/signals carries one trust strip", () => {
   it("renders exactly one TrustStrip, under the h1, and no five-cell status strip", async () => {
-    const page = await import("../app/trust/page");
+    const page = await import("../app/signals/page");
     const html = renderToStaticMarkup(await page.default({}));
 
     assert.equal((html.match(/data-trust-strip/g) ?? []).length, 1);
     const h1 = html.indexOf("<h1");
     const strip = html.indexOf("data-trust-strip");
     assert.ok(h1 !== -1 && h1 < strip, "the strip follows the page title");
-    const firstSectionHeading = html.indexOf('id="section-formula-reference-heading"');
+    const firstSectionHeading = html.indexOf('id="what-changed"');
     assert.ok(strip < firstSectionHeading, "the strip comes before the first explanatory section");
     assert.doesNotMatch(html, /sm:grid-cols-5/, "the five-cell System status strip is gone");
-    // The sub-tab row names /trust as the current page (aria-current); the strip itself must not link here.
-    const withoutTabs = html.replace(/<nav[^>]*data-section-tabs[\s\S]*?<\/nav>/, "");
-    assert.doesNotMatch(withoutTabs, /href="\/trust"/, "on /trust the strip carries no link to itself");
-    for (const cell of ["Data as of", "Sources", "Room before a change"]) assert.match(html, new RegExp(cell));
-    /* The margin's next-week forecast is a live reading's: offline, /trust usually reads the
+    for (const cell of ["Data as of", "Room before a change"]) assert.match(html, new RegExp(cell));
+    /* The margin's next-week forecast is a live reading's: offline, the page usually reads the
        saved copy, which is not this week's and says nothing about next week (2026-11-02). */
     if (/Saved copy/.test(html)) assert.doesNotMatch(html, /change next week/);
     else assert.match(html, /change next week/);
   });
 
-  /* The ladders are the brief's (2026-10-27): this section drew the same two, with the
-     same pause, change and restart lines, and links to them now. */
-  it("opens the formula section on a link to where the scores sit, not a second pair of ladders", async () => {
-    const page = await import("../app/trust/page");
+  /* The ladders are the brief's (2026-10-27): the page links to them where it says what changed. */
+  it("links to where the scores sit, and draws no second pair of ladders", async () => {
+    const page = await import("../app/signals/page");
     const html = renderToStaticMarkup(await page.default({}));
-    const formula = html.indexOf('id="formula-reference"');
-    const link = html.indexOf('href="/#weather-map"', formula);
     assert.equal((html.match(/data-score-ladder/g) ?? []).length, 0);
-    assert.ok(link > formula, "the link sits inside the formula section");
-    assert.ok(link < html.indexOf("Four conditions, picked by whether funding pressure is above"), "the quadrant stays, as the rule's explanation, beneath it");
+    assert.ok(html.includes('href="/#weather-map"'));
+    assert.ok(html.includes("Four conditions, picked by whether funding pressure is above"), "the quadrant stays, as the rule's explanation");
   });
 });
 

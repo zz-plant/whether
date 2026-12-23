@@ -73,8 +73,8 @@ export type TrustStripProps = {
     note?: string | null;
     omitReason?: boolean;
   };
-  /** Where the full explanation lives. Omit on /trust itself. */
-  href?: "/trust";
+  /** Where the full explanation lives. Omit on /signals, which holds it. */
+  href?: "/signals#source-board";
   /** How the strip sits below `sm`. "grid" (the default) is the two-column
    *  grid, label over value. "line" runs the pairs as one wrapped line and,
    *  when the strip links to /trust, leaves out the sources cell while every

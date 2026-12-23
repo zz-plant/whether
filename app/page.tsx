@@ -682,7 +682,7 @@ async function PageContent({
             : resolveDataStatusGuidance({
                 degradedSourceCount: homepage.reportShell.degradedSourceRows?.length ?? 1,
               })}{" "}
-          <Link href="/trust#source-board" className="weather-hit font-semibold underline decoration-slate-600 underline-offset-4">
+          <Link href="/signals#source-board" className="weather-hit font-semibold underline decoration-slate-600 underline-offset-4">
             Check sources
           </Link>
         </p>

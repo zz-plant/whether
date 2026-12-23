@@ -51,8 +51,8 @@ const StartFromAJob = () => (
       <ActionLink href="/signals#what-changed" variant="pill">{searchJobLabels.check}</ActionLink>
       <ActionLink href="/operate" variant="pill">{searchJobLabels.approve}</ActionLink>
       <ActionLink href={buildToolkitLibraryHref()} variant="pill">{searchJobLabels.resolve}</ActionLink>
-      <ActionLink href="/trust#revisit-call" variant="pill">{searchJobLabels.risk}</ActionLink>
-      <ActionLink href="/trust#trust-snapshot" variant="pill">{searchJobLabels.trust}</ActionLink>
+      <ActionLink href="/signals#revisit-call" variant="pill">{searchJobLabels.risk}</ActionLink>
+      <ActionLink href="/signals#source-board" variant="pill">{searchJobLabels.trust}</ActionLink>
     </div>
   </section>
 );

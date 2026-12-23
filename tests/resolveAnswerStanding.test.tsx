@@ -48,7 +48,7 @@ describe("an answer's standing this week", () => {
         areaRows: ROWS,
         conditionsLabel: "Freezing",
       }),
-      { kind: "area", text: "A common move from pausing", crossed: false, state: "near" },
+      { kind: "area", text: "Close to pausing", crossed: false, state: "near" },
     );
   });
 

@@ -51,7 +51,7 @@ const TONE_COLOR = {
   unchanged: "var(--color-semantic-unchanged-border)",
 } as const;
 
-export type SparklineTone = keyof typeof TONE_COLOR;
+type SparklineTone = keyof typeof TONE_COLOR;
 
 type SparklineDomain = readonly [number, number];
 

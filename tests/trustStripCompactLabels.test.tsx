@@ -7,7 +7,7 @@ it("retains every trust fact and label when secondary phone labels are visually 
   const props = {
     recordDateLabel: "Oct 27, 2026", sourcesLive: false, sourcesLabel: "Partly current",
     confidenceLabel: "LOW" as const, margin: { signal: "riskAppetite" as const, points: 2 },
-    couldChangeNextWeek: true, href: "/trust" as const, phoneLayout: "line" as const,
+    couldChangeNextWeek: true, href: "/signals#source-board" as const, phoneLayout: "line" as const,
     basis: { key: "record" as const, value: "The same data we used for past months",
       warning: "Startup-market inputs would put risk appetite below its change line.",
       warningShort: "startup-market inputs left out" },

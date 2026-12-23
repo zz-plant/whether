@@ -1,22 +1,25 @@
-import { loadReportDataSafe } from "../../lib/report/reportData";
+import { loadWeeklyBriefSnapshot, type WeeklyBriefSnapshot } from "../../lib/report/weeklyBriefSnapshot";
 import type { ReportData } from "../../lib/report/reportData";
 import { buildSignalsStructuredData } from "../../lib/seo/reportPageStructuredData";
-import { buildTrustStatus } from "../../lib/report/trustStatus";
-import { formatMonthYearShortFromValue } from "../../lib/formatters";
-import { getMonthlyRegimeHistory } from "../../lib/summary/monthlyRegimeHistory";
+import { buildTrustStatus, buildTrustWarnings } from "../../lib/report/trustStatus";
+import { loadCronRunHistory } from "../../lib/telemetry/runHistory";
+import { readRunOutcomes } from "../../lib/delivery/runOutcomes";
+import { formatActivationFunnelLine, formatLandingPathsLine } from "../../lib/telemetry/activationFunnelReport";
+import { readStoredActivationFunnel } from "../../lib/telemetry/recordActivationFunnel";
+import { buildRateDial } from "../../lib/report/rateScenario";
 import {
+  SCORES_QUESTION,
   SIGNALS_PAGE_QUESTION,
-  answeredInstrumentQuestions,
   buildInstrumentQuestions,
   describeGuidanceChange,
+  describeSourcesAnswer,
 } from "./signalsQuestions";
 import type { RegimeSignalKey } from "../../lib/report/reportFormatting";
 import {
   buildSignalReferenceRows,
   buildTrustStripProps,
 } from "../../lib/report/evidenceReaderModel";
-import { resolvePublishedConfidence } from "../../lib/report/confidence";
-import { buildDegradedSourceRows } from "../../lib/report/sourceHealth";
+import { buildDegradedSourceRows, buildSourceBoardRows } from "../../lib/report/sourceHealth";
 import { comparisonBasis } from "../../lib/report/comparisonBasis";
 import { buildSignalFlow } from "../../lib/report/signalFlow";
 import { evaluateRegime } from "../../lib/regimeEngine";
@@ -67,7 +70,7 @@ const FOCUS_FILTERS: Record<FocusTab, FocusFilter> = {
     notes: { curveSlope: "The earliest read on whether growth is slowing" },
     instruments: [
       { label: "Past changes", why: "How the last few changes in conditions played out", href: "#regime-timeline" },
-      { label: "Raw source data", why: "Check the growth inputs at their source", href: "#signal-diagnostics" },
+      { label: "Source data", why: "Check the growth inputs at their source", href: "#source-board" },
     ],
   },
   inflation: {
@@ -95,7 +98,7 @@ const FOCUS_FILTERS: Record<FocusTab, FocusFilter> = {
       riskAppetite: "How willing investors are to fund risk right now",
     },
     instruments: [
-      { label: "Raw source data", why: "Check the inputs at their source before a move that depends on rates", href: "#signal-diagnostics" },
+      { label: "Source data", why: "Check the inputs at their source before a move that depends on rates", href: "#source-board" },
     ],
   },
 };
@@ -108,26 +111,37 @@ export const focusLabelByTab: Record<FocusTab, string> = {
   financial: "Financial conditions",
 };
 
-/** The page's sections, in the order a reader answers their questions. */
-const signalsSectionLinks = [
+/** The page's sections, in reading order. A past month has no feeds to check and no warnings. */
+const sectionLinksFor = (historical: boolean) => [
   { href: "#what-changed", label: "What changed" },
-  /* The section's own heading: the outline called it "Deeper evidence" over a heading that said this. */
-  { href: "#instruments", label: "Charts, past months and checks" },
+  { href: "#formula-reference", label: "How are the scores worked out?" },
+  ...(historical
+    ? []
+    : [
+        { href: "#source-board", label: "Is the data current?" },
+        { href: "#revisit-call", label: "Could it be wrong?" },
+      ]),
+  { href: "#instruments", label: "Try it yourself" },
 ];
 
-/* Thirteen month-ends, so the move the trends answer prints spans twelve months. It took
-   twelve and printed "-6 over 12 mo" for risk appetite, Sep 2025 to Aug 2026 — eleven
-   months; over twelve (from 66 in Aug 2025) it is -10. */
-const buildScoreTrends = () => {
-  const months = getMonthlyRegimeHistory().slice(-13);
-  const trend = (pick: (entry: (typeof months)[number]) => number | null | undefined) =>
-    months.flatMap((entry) => {
-      const value = pick(entry);
-      return typeof value === "number" ? [{ label: formatMonthYearShortFromValue(entry.record_date), value }] : [];
-    });
+/**
+ * The scheduled runs and the weekly reader count, for the fold at the page's foot. Read beside
+ * the brief, not after it: each has its own deadline and fails soft.
+ */
+const loadPipelineRecord = async () => {
+  const [runHistory, runOutcomes, funnel] = await Promise.all([
+    loadCronRunHistory(),
+    readRunOutcomes().catch(() => []),
+    readStoredActivationFunnel(),
+  ]);
+  const line = funnel ? formatActivationFunnelLine({ status: "ok", weeks: funnel.weeks }) : null;
   return {
-    tightnessTrend: trend((entry) => entry.tightness),
-    riskAppetiteTrend: trend((entry) => entry.riskAppetite),
+    runHistory,
+    runOutcomes,
+    showsRuns: runHistory.status !== "unconfigured" || runOutcomes.some((outcome) => outcome.at !== null) || line !== null,
+    /* Null when no run has written a record or its two weeks held nothing: a measured zero and
+       an unmeasured week must not both read "0 readers". */
+    readerReturns: funnel && line ? { line, pathsLine: formatLandingPathsLine({ status: "ok", weeks: funnel.weeks }), generatedAt: funnel.generatedAt } : null,
   };
 };
 
@@ -136,12 +150,10 @@ const buildScoreTrends = () => {
  * test can build it from a fixture and render the sections in order without
  * serving an upstream.
  */
-type ScoreTrends = ReturnType<typeof buildScoreTrends>;
-
 const deriveSignalsPageModel = (
-  reportData: ReportData,
+  { reportData, snapshot }: { reportData: ReportData; snapshot: WeeklyBriefSnapshot },
+  pipeline: Awaited<ReturnType<typeof loadPipelineRecord>>,
   resolvedSearchParams?: SignalsPageSearchParams,
-  scoreTrends: ScoreTrends = buildScoreTrends(),
 ) => {
   const {
     assessment,
@@ -152,7 +164,6 @@ const deriveSignalsPageModel = (
     invalidHistoricalSelection,
     recordDateLabel,
     regimeSeries,
-    yieldCurveSeries,
     selectedMonth,
     selectedYear,
     statusLabel,
@@ -179,11 +190,7 @@ const deriveSignalsPageModel = (
     isFallback,
     isHistorical: Boolean(historicalSelection),
     degradedSourceCount: buildDegradedSourceRows(reportData.sourceHealth).length,
-    confidenceLabel: resolvePublishedConfidence({
-      assessment,
-      record: treasury,
-      historical: Boolean(historicalSelection),
-    }).label,
+    confidenceLabel: snapshot.homeBriefModel.confidenceLabel,
     assessment,
     scoringBasis: reportData.scoringBasis,
   });
@@ -196,50 +203,79 @@ const deriveSignalsPageModel = (
   const basis = comparisonBasis(reportDynamics.comparedWith);
   /* Every row is in the table only unfiltered, and every node links to its row. */
   const signalFlow = activeFocus === "all" ? buildSignalFlow(signalRows, basis.reference) : null;
-  /* Which inputs count, for the line settings: /trust's arithmetic names the inputs, and the
-     engine answers for the choice the URL names. It changes the sentence in that panel and
-     nothing else on the page. */
+  /* This week's scores split by input: drawn under "How are the scores worked out?", and the
+     inputs the line settings offer to leave out. */
+  const composition = buildScoreComposition({
+    assessment,
+    treasury,
+    macroSeries: reportData.macroSeries,
+    treasurySource: { label: treasuryProvenance.sourceLabel, url: treasuryProvenance.sourceUrl },
+    scoringBasis: reportData.scoringBasis,
+    evaluate: evaluateRegime,
+  });
   const inputChoice = buildInputChoiceModel({
-    composition: buildScoreComposition({
-      assessment,
-      treasury,
-      macroSeries: reportData.macroSeries,
-      treasurySource: { label: treasuryProvenance.sourceLabel, url: treasuryProvenance.sourceUrl },
-      scoringBasis: reportData.scoringBasis,
-      evaluate: evaluateRegime,
-    }),
+    composition,
     assessment,
     treasury,
     macroSeries: reportData.macroSeries,
     evaluate: evaluateRegime,
     choice: parseInputChoice(resolvedSearchParams),
   });
-
-  const { tightnessTrend, riskAppetiteTrend } = scoreTrends;
-  /* The page's question and each instrument's, with the answers the page prints: the h1, the
-     line under it, the closed summaries and the markup all read these. */
-  const pageAnswer = describeGuidanceChange(signalRows, basis);
-  const instrumentQuestions = buildInstrumentQuestions({
-    assessment,
-    treasury,
-    yieldCurveSeries,
-    tightnessTrend,
-    riskAppetiteTrend,
-    regimeSeries,
-    inputChoice,
+  /* Funding pressure at every hundredth of the short rate, for the control on its bar, judged
+     against this week's rules for each area. */
+  const rateDial = composition && !historicalSelection
+    ? buildRateDial({
+        assessment,
+        treasury,
+        macroSeries: reportData.macroSeries,
+        evaluate: evaluateRegime,
+        rules: snapshot.weeklyDecisionCardModel.decision.decisionRules ?? [],
+        changeLines: {
+          tightness: assessment.thresholds.tightnessRegime,
+          riskAppetite: assessment.thresholds.riskAppetiteRegime,
+        },
+        regime: assessment.regime,
+      })
+    : null;
+  const sourceBoardRows = buildSourceBoardRows(reportData.sourceHealth);
+  const warnings = buildTrustWarnings({
+    confidenceLabel: snapshot.homeBriefModel.confidenceLabel,
+    transitionWatch: snapshot.homeBriefModel.transitionWatch,
+    freshnessLabel: fetchedAtLabel,
+    isFallbackSnapshot: isFallback,
+    provenanceStatusLabel: treasuryProvenance.statusLabel,
+    changedSignals: reportDynamics.changedSignals,
+    anomalySignals: reportDynamics.anomalySignals,
   });
+
+  /* The page's questions with the answers it prints: the h1, the line under it, the headings,
+     the closed summaries and the markup all read these. */
+  const pageAnswer = describeGuidanceChange(signalRows, basis);
+  const instrumentQuestions = buildInstrumentQuestions({ assessment, regimeSeries, inputChoice });
+  const questions = {
+    scores: SCORES_QUESTION,
+    sources: { question: "Is the data current?", answer: describeSourcesAnswer(sourceBoardRows) },
+  };
 
   return {
     structuredData: buildSignalsStructuredData({
-      questions: [{ question: SIGNALS_PAGE_QUESTION, answer: pageAnswer }, ...answeredInstrumentQuestions(instrumentQuestions)],
+      questions: [
+        { question: SIGNALS_PAGE_QUESTION, answer: pageAnswer },
+        questions.scores,
+        ...(historicalSelection ? [] : [questions.sources]),
+        ...(instrumentQuestions.pastMonths.answer ? [{ ...instrumentQuestions.pastMonths, answer: instrumentQuestions.pastMonths.answer }] : []),
+      ],
       recordDateIso: treasury.record_date,
       scores: assessment.scores,
     }),
     pageQuestion: SIGNALS_PAGE_QUESTION,
     pageAnswer,
     instrumentQuestions,
-    tightnessTrend,
-    riskAppetiteTrend,
+    questions,
+    composition,
+    rateDial,
+    scoringBasis: reportData.scoringBasis,
+    checks: { sourceBoardRows, warnings, macroSourceUrl: reportData.macroProvenance.sourceUrl, ...pipeline },
     assessment,
     cacheCoverage,
     cacheMonthsByYear,
@@ -248,7 +284,6 @@ const deriveSignalsPageModel = (
     invalidHistoricalSelection,
     recordDateLabel,
     regimeSeries,
-    yieldCurveSeries,
     selectedMonth,
     selectedYear,
     statusLabel,
@@ -265,18 +300,16 @@ const deriveSignalsPageModel = (
     inputChoice,
     /* What the "since" column compares with; the rows carry the same label. */
     basis,
-    sectionLinks: signalsSectionLinks,
+    sectionLinks: sectionLinksFor(Boolean(historicalSelection)),
   };
 };
 
 export type SignalsPageModel = ReturnType<typeof deriveSignalsPageModel>;
 
-export const buildSignalsPageModel = async (
-  resolvedSearchParams?: SignalsPageSearchParams,
-  /** The month-end series the score trends draw and answer from; the archive's last thirteen unless a test names its own. */
-  scoreTrends?: ScoreTrends,
-) => {
-  const reportResult = await loadReportDataSafe(resolvedSearchParams, { route: "/signals" });
-  const reportData = reportResult.ok ? reportResult.data : reportResult.fallback;
-  return deriveSignalsPageModel(reportData, resolvedSearchParams, scoreTrends);
+export const buildSignalsPageModel = async (resolvedSearchParams?: SignalsPageSearchParams) => {
+  const [{ reportData, snapshot }, pipeline] = await Promise.all([
+    loadWeeklyBriefSnapshot(resolvedSearchParams, { route: "/signals" }),
+    loadPipelineRecord(),
+  ]);
+  return deriveSignalsPageModel({ reportData, snapshot }, pipeline, resolvedSearchParams);
 };

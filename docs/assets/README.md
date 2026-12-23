@@ -13,14 +13,13 @@ Captures of the live site, used by the root README.
 | `weekly-brief-mobile-dark.png`, `weekly-brief-mobile-light.png` | `/` | `home-mobile`, first screen, resized to 430px |
 | `decide.png` | `/operate` | `planning-desktop`, first 1120px |
 | `why-it-changed.png` | `/signals` | `evidence-desktop`, first 1120px |
-| `trust.png` | `/trust` | `trust-desktop`, first 1120px |
 | `record.png` | `/history` | `history-desktop`, first 1120px |
 | `share.png` | `/share` | `share-desktop`, first 1120px |
 
 To recapture, shoot production in both themes, then crop and quantise with ImageMagick:
 
 ```bash
-bun run ui:shots -- --base-url https://whether.work --theme dark --out-dir "$TMPDIR/shots-dark" --only home-desktop,home-mobile,planning-desktop,evidence-desktop,trust-desktop,history-desktop,share-desktop
+bun run ui:shots -- --base-url https://whether.work --theme dark --out-dir "$TMPDIR/shots-dark" --only home-desktop,home-mobile,planning-desktop,evidence-desktop,history-desktop,share-desktop
 ```
 
 ```bash

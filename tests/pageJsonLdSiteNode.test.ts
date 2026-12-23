@@ -58,15 +58,12 @@ describe("every hand-built page graph carries the site node", () => {
     }
   });
 
-  it("on /trust, /operate and /signals, built in their page models", async () => {
-    const { buildTrustPageModel } = await import("../app/trust/trustPageModel");
+  it("on /operate and /signals, built in their page models", async () => {
     const { buildPlanningPageModel } = await import("../app/operate/planningPageModel");
     const { buildSignalsPageModel } = await import("../app/signals/evidencePageModel");
-    const trust = await buildTrustPageModel();
     const planning = await buildPlanningPageModel();
     const signals = await buildSignalsPageModel();
 
-    assertCarriesTheSite("/trust", [JSON.parse(JSON.stringify(trust.reportShellModel.payloads?.structuredData))]);
     for (const [page, document] of [
       ["/operate", planning.reportShellModel.payloads?.structuredData],
       ["/signals", signals.structuredData],

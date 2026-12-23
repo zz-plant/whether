@@ -235,7 +235,7 @@ const InputChoiceFieldset = ({ model }: { model: InputChoiceModel }) => {
         </div>
         {/* The link names the section it opens: each box's points are that arithmetic. */}
         <p className="mt-2 text-fluid-sm text-slate-400">
-          <ActionLink href="/trust#formula-reference" variant="inline">
+          <ActionLink href="/signals#formula-reference" variant="inline">
             How the scores are worked out
           </ActionLink>
         </p>

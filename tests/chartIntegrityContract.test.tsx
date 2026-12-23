@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import { describe, it } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
 
-import { buildSegmentedLineSeries } from "../app/signals/components/segmentedLineSeries";
 import {
   Sparkline,
   buildSparklinePath,
@@ -17,89 +16,6 @@ import { HistoricalTrendChart } from "../app/components/historicalTrendChart";
  * has to come from the data. A chart whose shape is a function of array index,
  * or whose axis is stated nowhere, draws a claim nobody put in it.
  */
-describe("segmented line series", () => {
-  it("breaks the stroke at a gap instead of interpolating across it", () => {
-    const series = buildSegmentedLineSeries({
-      values: [1, 2, null, 4, 5],
-      width: 100,
-      height: 40,
-      min: 0,
-      max: 5,
-    });
-
-    assert.equal(series.paths.length, 2, "a hole splits the line into two runs");
-    assert.equal(series.missingColumns.length, 1, "the hole is reported so it can be shaded");
-  });
-
-  it("never reports a lastPoint that was not drawn", () => {
-    // The trailing 9 is a run of one, which is too short to render. A label
-    // anchored to it would point at blank canvas.
-    const series = buildSegmentedLineSeries({
-      values: [1, 2, 3, null, 9],
-      width: 100,
-      height: 40,
-      min: 0,
-      max: 10,
-    });
-
-    assert.equal(series.paths.length, 1);
-    assert.equal(series.lastPoint?.value, 3, "lastPoint comes from a rendered run");
-  });
-
-  it("maps equal values to equal heights regardless of position", () => {
-    const series = buildSegmentedLineSeries({
-      values: [5, 1, 5],
-      width: 100,
-      height: 40,
-      min: 0,
-      max: 10,
-    });
-    const [path] = series.paths;
-    assert.ok(path);
-    const ys = path.split(/[ML]/).filter(Boolean).map((pair) => Number(pair.trim().split(" ")[1]));
-    const [firstY, middleY, lastY] = ys;
-    assert.ok(firstY !== undefined);
-    assert.ok(middleY !== undefined);
-    assert.ok(lastY !== undefined);
-
-    assert.equal(firstY, lastY, "first and last share a value, so they share a height");
-    assert.ok(middleY > firstY, "the smaller value sits lower on the canvas");
-  });
-
-  it("generates smooth monotonic spline paths with d3-shape", () => {
-    const series = buildSegmentedLineSeries({
-      values: [1, 5, 2, 8, 4],
-      width: 100,
-      height: 40,
-      min: 0,
-      max: 10,
-      curve: "monotone",
-    });
-
-    assert.equal(series.paths.length, 1);
-    const firstPath = series.paths[0] ?? "";
-    assert.match(firstPath, /^M/, "starts with M");
-    assert.match(firstPath, /C/, "contains cubic bezier curves from d3-shape");
-  });
-
-  it("generates closed area paths when baselineY is provided", () => {
-    const series = buildSegmentedLineSeries({
-      values: [1, 5, 2, 8, 4],
-      width: 100,
-      height: 40,
-      min: 0,
-      max: 10,
-      curve: "monotone",
-      baselineY: 20,
-    });
-
-    assert.equal(series.areaPaths.length, 1);
-    const firstArea = series.areaPaths[0] ?? "";
-    assert.match(firstArea, /^M/, "starts with M");
-    assert.match(firstArea, /Z$/, "closed path ending with Z");
-  });
-});
-
 describe("sparkline", () => {
   const points = [
     { label: "Jan", value: 40 },

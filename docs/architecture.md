@@ -70,7 +70,7 @@ graph TB
     
     subgraph "App Layer"
         C1 --> D1[/app/page.tsx - This week]
-        C2 --> D2[/signals - Why it changed]
+        C2 --> D2[/signals - Why this guidance?]
         C3 --> D3[/resources - Guides]
         C4 --> D4[/api/* endpoints]
     end
@@ -247,7 +247,7 @@ app/
 ├── page.tsx                          # This week (/): the weekly brief
 ├── operate/                          # Decide (/operate)
 │   └── page.tsx                      # Stepper: Areas, Rules, Test, Lines (live weeks), Finance
-├── signals/                          # Why it changed (/signals), under This week
+├── signals/                          # Why this guidance? (/signals), under This week
 │   └── page.tsx                      # Dual-mode sensor array & diagnostics
 ├── resources/                        # Guides (/resources)
 │   └── page.tsx                      # Direct answers and guides by decision area, frameworks, More tools
@@ -256,7 +256,7 @@ app/
 ├── roles/                            # Role guidance (/roles, /roles/[role])
 ├── share/                            # Share formats and artifacts (/share)
 ├── search/                           # Instant client-side search (/search)
-├── trust/                            # How much to trust this week (/trust), under This week
+├── trust/                            # /signals' scores and sources sections, and /trust/inputs; /trust redirects
 │   └── page.tsx                      # System status, source board, formula ref
 ├── history/                          # Record (/history, /history/[period])
 │   └── page.tsx                      # Multi-quarter timeline & board annex export

@@ -407,24 +407,24 @@ describe("TermDefinitionLayer", () => {
 describe("TrustStrip", () => {
   const onRecord = { key: "record" as const, value: "The same data we used for past months", warning: null };
 
-  it("is four facts, and off /trust a link with the routine ones left to /trust", () => {
+  it("is four facts, and off /signals a link with the routine ones left to it", () => {
     const linked = renderToStaticMarkup(
-      <TrustStrip recordDateLabel="Sep 18, 2026" sourcesLive sourcesLabel="All sources live" confidenceLabel="HIGH" couldChangeNextWeek={false} basis={onRecord} href="/trust" />,
+      <TrustStrip recordDateLabel="Sep 18, 2026" sourcesLive sourcesLabel="All sources live" confidenceLabel="HIGH" couldChangeNextWeek={false} basis={onRecord} href="/signals#source-board" />,
     );
     /* Live sources and the record's own inputs are method a reader can't act on
-       (2026-11-03): a strip that links to /trust leaves them there, at every width. */
+       (2026-11-03): a strip that links to the source list leaves them there, at every width. */
     const dtText = (markup: string) => [...markup.matchAll(/<dt[^>]*>([\s\S]*?)<\/dt>/g)].map((match) => (match[1] ?? "").replace(/<[^>]+>/g, "").trim());
     assert.deepEqual(dtText(linked), ["Data as of", "Room before a change"]);
-    /* Off /trust the coined label is a tap-to-define term (2026-11-03). */
+    /* Off /signals the coined label is a tap-to-define term (2026-11-03). */
     assert.match(linked, /<button type="button" popovertarget="term-confidence"[^>]*>Room before a change<\/button>/i);
     const html = renderToStaticMarkup(
       <TrustStrip recordDateLabel="Sep 18, 2026" sourcesLive sourcesLabel="All sources live" confidenceLabel="HIGH" couldChangeNextWeek={false} basis={onRecord} />,
     );
     assert.deepEqual([...html.matchAll(/<dt[^>]*>([^<]+)<\/dt>/g)].map((match) => match[1]), ["Data as of", "Sources", "Room before a change", "Based on"]);
-    assert.match(html, /The same data we used for past months/, "the call states its basis where nothing links to /trust");
+    assert.match(html, /The same data we used for past months/, "the call states its basis where nothing links to the sources");
     const htmlLinked = linked;
     assert.match(html, /Not expected to change next week/, "the margin cell says whether the call could change");
-    assert.match(htmlLinked, /href="\/trust"/);
+    assert.match(htmlLinked, /href="\/signals#source-board"/);
     assert.doesNotMatch(html, /HIGH|MED|LOW/, "the engine's confidence key must not reach the reader");
     assert.doesNotMatch(html, /Confidence/, "the margin is not called confidence on a page");
   });
@@ -483,14 +483,14 @@ describe("TrustStrip", () => {
       new RegExp(`<div class="([^"]*)"><dt[^>]*>${label}</dt>`).exec(html)?.[1] ?? "";
     const base = { recordDateLabel: "Oct 5, 2026", sourcesLabel: "All sources live", couldChangeNextWeek: true, basis: onRecord };
 
-    const routine = renderToStaticMarkup(<TrustStrip {...base} sourcesLive confidenceLabel="MED" href="/trust" phoneLayout="line" />);
+    const routine = renderToStaticMarkup(<TrustStrip {...base} sourcesLive confidenceLabel="MED" href="/signals#source-board" phoneLayout="line" />);
     assert.ok(!labels(routine).includes("Sources"), "live sources are left to /trust");
     assert.ok(!labels(routine).includes("Based on"), "the record's own inputs are left to /trust");
     assert.ok(labels(routine).includes("Room before a change"), "whether the call could change always prints");
     assert.ok(labels(routine).includes("Data as of"));
 
     const exceptions = renderToStaticMarkup(
-      <TrustStrip {...base} sourcesLive={false} sourcesLabel="Cached snapshot" confidenceLabel="LOW" href="/trust" phoneLayout="line" />,
+      <TrustStrip {...base} sourcesLive={false} sourcesLabel="Cached snapshot" confidenceLabel="LOW" href="/signals#source-board" phoneLayout="line" />,
     );
     assert.ok(labels(exceptions).includes("Sources"), "cached sources always print");
     assert.doesNotMatch(cellClass(exceptions, "Sources"), /max-sm:hidden/);
@@ -499,14 +499,14 @@ describe("TrustStrip", () => {
         {...base}
         sourcesLive
         confidenceLabel="MED"
-        href="/trust"
+        href="/signals#source-board"
         phoneLayout="line"
         basis={{ ...onRecord, warning: "Startup-market inputs would put risk appetite at 49, below its change line." }}
       />,
     );
     assert.ok(labels(warned).includes("Based on"), "a warning always prints");
     const extended = renderToStaticMarkup(
-      <TrustStrip {...base} sourcesLive confidenceLabel="MED" href="/trust" phoneLayout="line" basis={{ key: "extended", value: "More inputs than the record", warning: null }} />,
+      <TrustStrip {...base} sourcesLive confidenceLabel="MED" href="/signals#source-board" phoneLayout="line" basis={{ key: "extended", value: "More inputs than the record", warning: null }} />,
     );
     assert.ok(labels(extended).includes("Based on"), "a reading scored on more than the record always says so");
 

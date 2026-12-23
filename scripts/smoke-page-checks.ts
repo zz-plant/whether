@@ -13,11 +13,9 @@ export type PageCheck = { path: string; required: readonly string[] };
 
 export const SMOKE_PAGE_CHECKS: readonly PageCheck[] = [
   { path: "/", required: ["weekly brief", "share-ready-artifact", "build this week's plan"] },
-  // "Why it changed" is the page's tab and header name since 2026-10-08; the tab
-  // that read "Evidence" is gone, so the word is no longer a safe marker. The second
-  // marker is `DECISION_CONTRACT_LABELS.watch.flipWatch` (lib/report/reportCopy.ts),
-  // the heading over what would move the guidance.
-  { path: "/evidence", required: ["why it changed", "what would change our mind"] },
+  // "Why this guidance?" is the page's tab and header name since 2026-12-23, when
+  // /trust became sections of it; "Is the data current?" is one of them.
+  { path: "/evidence", required: ["why this guidance?", "is the data current?"] },
   /* "decision help" was asked of /planning here until 2026-10-01; the page stopped
      rendering it on 2026-09-15, so every run since failed on a page that was up.
      The plan-lines step is what the Monday email and the homepage picker both link

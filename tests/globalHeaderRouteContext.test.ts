@@ -12,7 +12,7 @@ import { hasVisibleActiveNavLink, resolveGlobalHeaderRouteLabel } from "../lib/n
 
 describe("route context in the global header", () => {
   it("reports a visible active link for every route in a header group, nested routes included", () => {
-    for (const pathname of ["/", "/signals", "/signals/capital-tightness-watch", "/operate", "/trust", "/history", "/history/compare", "/brief/2026-w31"]) {
+    for (const pathname of ["/", "/signals", "/signals/capital-tightness-watch", "/operate", "/trust/inputs", "/history", "/history/compare", "/brief/2026-w31"]) {
       assert.equal(hasVisibleActiveNavLink(pathname), true, pathname);
     }
   });

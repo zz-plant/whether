@@ -42,7 +42,7 @@ const macro = (id: MacroSeriesReading["id"], value: number): MacroSeriesReading 
   explanation: "",
   sourceLabel: "FRED",
   sourceUrl: `https://fred.stlouisfed.org/series/${id}`,
-  formulaUrl: "/trust#formula-reference",
+  formulaUrl: "/signals#formula-reference",
   record_date: "2026-09-25",
   fetched_at: "2026-09-26T00:00:00Z",
   isLive: true,
@@ -116,7 +116,7 @@ describe("/signals: which inputs count", () => {
   });
 
   it("links to the arithmetic the points come from, by that section's name", () => {
-    assert.match(fieldset, /<a[^>]*href="\/trust#formula-reference"[^>]*>How the scores are worked out<\/a>/);
+    assert.match(fieldset, /<a[^>]*href="\/signals#formula-reference"[^>]*>How the scores are worked out<\/a>/);
   });
 
   it("asks about lines alone where the reading offers no inputs", () => {

@@ -33,7 +33,7 @@ const macro = (id: MacroSeriesReading["id"], value: number, sourceUrl: string): 
   explanation: "",
   sourceLabel: "FRED",
   sourceUrl,
-  formulaUrl: "/trust#formula-reference",
+  formulaUrl: "/signals#formula-reference",
   record_date: "2026-11-16",
   fetched_at: "2026-11-18T00:00:00Z",
   isLive: true,
@@ -61,16 +61,16 @@ const render = () => {
   return { composition, html: renderToStaticMarkup(<FormulaReference scoringBasis={scoringBasis} composition={composition} />) };
 };
 
-describe("the score composition on /trust", () => {
-  it("prints each score's arithmetic, open above the folded method", () => {
+describe("the score composition on /signals", () => {
+  it("prints each score's arithmetic, above the folded method", () => {
     const { composition, html } = render();
     assert.ok(html.includes(composition.tightness.sentence.replace(/'/g, "&#x27;")), "the funding-pressure sentence is printed");
     assert.match(html, /Funding pressure 90 = 90 from the short-term borrowing rate/);
     assert.match(html, /Risk appetite 44 = 52 from the recession warning gauge − 8 from stock-market volatility\./);
     assert.match(html, /Not counted: startup-market inputs, which would take it down 11 points\./, "the scoring basis's own line");
     assert.ok(
-      html.indexOf("data-score-composition") < html.indexOf("Show the exact arithmetic"),
-      "the drawing sits outside the arithmetic fold",
+      html.indexOf("data-score-composition") < html.indexOf("The method: four steps"),
+      "the drawing has a fold of its own, ahead of the method",
     );
     assert.match(html, /Each bar runs from 0 to 100\./, "the domain is stated");
   });
@@ -127,6 +127,7 @@ describe("the score composition on /trust", () => {
   it("renders nothing of the drawing when the scores cannot be rebuilt", () => {
     const html = renderToStaticMarkup(<FormulaReference composition={null} />);
     assert.doesNotMatch(html, /data-score-composition/);
-    assert.match(html, /Show the exact arithmetic/);
+    assert.match(html, /The method: four steps/);
+    assert.doesNotMatch(html, /input by input/, "no empty fold");
   });
 });

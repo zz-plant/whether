@@ -1,9 +1,8 @@
 import type { ReactNode } from "react";
 import { MARGIN_LABEL } from "../../lib/report/reportFormatting";
 import { ReportSection } from "../components/reportSection";
-import { SCORES_QUESTION } from "./trustQuestions";
+import { SCORES_QUESTION } from "../signals/signalsQuestions";
 import { UrlDetails } from "../components/ui/urlDetails";
-import { Fold } from "../components/ui/fold";
 import { compositeSignalScales, signalPlainEnglish } from "../../lib/report/signalTranslations";
 import {
   BASE_RATE_TIGHTNESS_MULTIPLIER,
@@ -30,7 +29,6 @@ import { SHOCK_CROSSING_POINTS } from "../../lib/regimeStateMachine";
 import { REGIME_LABELS } from "../../lib/regimePresentation";
 import { OPERATING_LATITUDE_GLOSS, OPERATING_LATITUDE_LABEL } from "../../lib/report/reportCopy";
 import { ruleMetricLabel } from "../../lib/report/boundedDecisionRules";
-import { ActionLink } from "../components/ui/actionLink";
 import {
   describeRecordBasisInputs,
   isCountedMarketInput,
@@ -40,10 +38,13 @@ import type { ScoreComposition } from "../../lib/report/scoreComposition";
 import { ScoreCompositionFigure } from "./scoreCompositionFigure";
 import { ScoreCompositionHistoryFigure } from "./scoreCompositionHistoryFigure";
 import type { ScoreCompositionHistory } from "../../lib/report/scoreCompositionHistory";
-
-/** The fold over the month-by-month split: `?split-record=1` opens it. */
-export const COMPOSITION_HISTORY_QUERY_KEY = "split-record";
 import type { RateDial } from "../../lib/report/rateScenario";
+
+/** The month-by-month split's own key, from when it had a fold of its own: it opens the method. */
+export const COMPOSITION_HISTORY_QUERY_KEY = "split-record";
+
+const FOLD_SUMMARY_CLASS =
+  "flex min-h-11 cursor-pointer list-none items-center gap-2 text-sm font-semibold text-sky-200 hover:text-slate-100";
 
 /** "How hard…" to "how hard…", for a definition that follows its term mid-sentence. */
 const lowerFirst = (sentence: string) => `${sentence.charAt(0).toLowerCase()}${sentence.slice(1)}`;
@@ -220,19 +221,15 @@ function FormulaCard({ title, children }: { title: string; children: ReactNode }
 /**
  * The published scoring methodology. Every number here is imported from the
  * scoring engine's own constants — if the engine changes, this page changes
- * with it. Kept outside the healthy-state <details> collapse on /trust so the
- * "Sources and formulas" links from /about and /threshold land on real content.
+ * with it.
  */
 export function FormulaReference({
   scoringBasis,
   composition = null,
   rateDial = null,
-  compositionFolded = false,
-  compositionOpen = false,
-  plainLanguageFolded = false,
-  plainLanguageOpen = false,
   compositionHistory = null,
-  compositionHistoryOpen = false,
+  compositionOpen = false,
+  methodOpen = false,
   question = SCORES_QUESTION,
 }: {
   /** The heading's question and the sentence that answers it, the words the page's markup carries. */
@@ -245,24 +242,16 @@ export function FormulaReference({
   rateDial?: (RateDial & { initialRate?: number }) | null;
   /** The month-end record split the same way (`buildScoreCompositionHistory`); null when there is no record to split. */
   compositionHistory?: ScoreCompositionHistory | null;
-  /** The server-resolved open state for its fold (`?split-record=1`). */
-  compositionHistoryOpen?: boolean;
-  /** Fold this week's composition behind `?composition` on a stable week (the page decides). */
-  compositionFolded?: boolean;
-  /** The server-resolved open state for that fold (`?composition=1`). */
+  /** The server-resolved open state of this week's split (`?composition=1`, or a shared `?rate=`). */
   compositionOpen?: boolean;
-  /** Fold the plain-language derivation behind `?derivation` on a stable week (the page decides; see the call site). */
-  plainLanguageFolded?: boolean;
-  /** The server-resolved open state for that fold (`?derivation=1`). */
-  plainLanguageOpen?: boolean;
+  /** The server-resolved open state of the method fold (`?derivation=1`, or `?split-record=1` from an older link). */
+  methodOpen?: boolean;
 } = {}) {
   const recordBasis = describeRecordBasisInputs();
   /* The plain-language tier, lifted out so it can render open or folded from
    * one definition. */
   const plainLanguageTier = (
         <div className="weather-surface mb-3 space-y-3 px-4 py-4">
-          {/* Folded, the summary above already says "In plain language". */}
-          {plainLanguageFolded ? null : <p className="type-eyebrow">In plain language</p>}
           <ol className="space-y-2 text-sm text-slate-200">
             <li>
               <span className="font-semibold text-slate-100">1. Read two things off public U.S.
@@ -328,90 +317,33 @@ export function FormulaReference({
        no description, since "The full derivation, from public data series to the weekly
        guidance" restated the heading (2026-11-11). The answer is the plain steps' gist. */
     <ReportSection id="formula-reference" title={question.question} description={question.answer}>
-      {/* Where this week's scores sit is the brief's section, linked; this page drew the
-          same two ladders, pause, change and restart lines and all, until 2026-10-27. What
-          follows is how the scores are made. */}
-      <p className="mb-3 text-sm text-slate-300">
-        <ActionLink href="/#weather-map" variant="inline">
-          Where this week&rsquo;s scores sit against their lines
-        </ActionLink>
-        , on the brief.
-      </p>
-
-      {/* What this week's scores are made of: open on a degraded week, where the
-          reader is auditing the inputs; folded on a stable one so the source board
-          leads. Server-rendered inside the fold, so search and find-in-page reach it. */}
+      {/* The answer is the sentence above; the two folds are its working. The brief's own sums sit
+          under "Why Sunny?", so a reader who came for one number has had it. */}
       {composition ? (
-        compositionFolded ? (
-          <UrlDetails
-            queryKey="composition"
-            initialOpen={compositionOpen}
-            className="weather-auto-chevron group mb-3"
-            summaryClassName="flex min-h-11 cursor-pointer list-none items-center gap-2 text-sm font-semibold text-sky-200 hover:text-slate-100"
-            summary="How this week's scores are made, input by input"
-          >
-            <div className="mt-4" data-composition-fold>
-              <ScoreCompositionFigure composition={composition} rateDial={rateDial} />
-            </div>
-          </UrlDetails>
-        ) : (
-          <ScoreCompositionFigure composition={composition} rateDial={rateDial} />
-        )
-      ) : null}
-
-      {/* Whether this week's split is how the scores are usually made: the same split at
-          every month-end. Evidence for the bars above, so it folds (§XII), and its state
-          is the URL's: a link to it opens on the drawing. */}
-      {compositionHistory ? (
         <UrlDetails
-          queryKey={COMPOSITION_HISTORY_QUERY_KEY}
-          initialOpen={compositionHistoryOpen}
+          queryKey="composition"
+          initialOpen={compositionOpen}
           className="weather-auto-chevron group mb-3"
-          summaryClassName="flex min-h-11 cursor-pointer list-none items-center gap-2 text-sm font-semibold text-sky-200 hover:text-slate-100"
-          summary={`The same split at every month-end, ${compositionHistory.rangeLabel}`}
+          summaryClassName={FOLD_SUMMARY_CLASS}
+          summary="This week’s scores, input by input"
         >
           <div className="mt-4">
-            <ScoreCompositionHistoryFigure history={compositionHistory} />
+            <ScoreCompositionFigure composition={composition} rateDial={rateDial} />
           </div>
         </UrlDetails>
       ) : null}
 
-      {/* A reader who does not already know what a Treasury series or a credit
-          spread is cannot start at the formulas. This tier says what the score
-          does in words first; the grid below it stays exact.
-
-          On a stable week (no warnings, live sources) the tier folds behind the
-          same chevron register as the arithmetic below it — DD-040's open item:
-          the method held the page on a quiet week, ahead of the source board a
-          scanner comes here to check. The ladders above stay open (they are the
-          reading), and a degraded week renders it open: a reader distrusting the
-          data meets the derivation unprompted. `?derivation=1` opens it from a
-          link (§XII); the summary names what is behind it. */}
-      {plainLanguageFolded ? (
-        <UrlDetails
-          queryKey="derivation"
-          initialOpen={plainLanguageOpen}
-          className="weather-auto-chevron group mb-3"
-          summaryClassName="flex min-h-11 cursor-pointer list-none items-center gap-2 text-sm font-semibold text-sky-200 hover:text-slate-100"
-          summary="In plain language: what each score reads, and how the pair sets the conditions"
-        >
-          <div className="mt-4">{plainLanguageTier}</div>
-        </UrlDetails>
-      ) : (
-        plainLanguageTier
-      )}
-
-      {/* Wider gutters than a framed grid needs. The depth ladder in
-          surfaces.css drops the enclosure on these cards — they sit third
-          level and deeper — so spacing and type are what separate them, and
-          a 12px gap sized for bordered cards left four unframed blocks
-          reading as one run of text. */}
-      {/* Folded since 2026-09-30. Open, the four cards were most of this page
-          on a phone (9.2 screens) and the formula lines drew the eye ahead of the
-          status strip a reader comes here to check. The ladders and the plain
-          steps above stay open; the arithmetic is one tap away and still
-          server-rendered, so a search engine and a find-in-page both reach it. */}
-      <Fold tone="section" className="group mb-3" summary="Show the exact arithmetic">
+      {/* The method behind them, once (2026-12-23). It was three folds in a row, the steps in
+          words, the arithmetic and the monthly split, each opened on its own to follow one
+          sum. Server-rendered inside the fold, so search and find-in-page reach it. */}
+      <UrlDetails
+        queryKey="derivation"
+        initialOpen={methodOpen}
+        className="weather-auto-chevron group mb-3"
+        summaryClassName={FOLD_SUMMARY_CLASS}
+        summary="The method: four steps, then the exact arithmetic"
+      >
+      <div className="mt-4">{plainLanguageTier}</div>
       <div className="mt-4 weather-grid gap-x-10 gap-y-8 [--col-min:22rem] [--grid-max:2]">
         <FormulaCard title="Inputs — all public">
           <ul className="space-y-1.5 text-sm text-slate-200">
@@ -546,14 +478,14 @@ export function FormulaReference({
           </ul>
         </FormulaCard>
       </div>
-      </Fold>
-
-      {/* No closing line about the engine (2026-10-27). "Every constant above is read
-          from the scoring engine, so a change there changes this page" described how
-          the page is built, and its "Read the engine source" link went to the private
-          repository, a 404 for every reader. */}
+      {compositionHistory ? (
+        <div className="mt-8 space-y-3" data-composition-history>
+          <h3 className="text-sm font-semibold text-slate-100">{`The same split at every month-end, ${compositionHistory.rangeLabel}`}</h3>
+          <ScoreCompositionHistoryFigure history={compositionHistory} />
+        </div>
+      ) : null}
       {/* One line, here and nowhere else: the method note for a change under test. */}
-      <p className="mt-2 text-xs leading-5 text-slate-400" data-ramp-test-note>
+      <p className="mt-6 text-xs leading-5 text-slate-400" data-ramp-test-note>
         Three candidate short-rate ramps are scored alongside each reading, and none of them sets the guidance.{" "}
         <a
           href={RAMP_TEST_REGISTRATION_URL}
@@ -568,6 +500,12 @@ export function FormulaReference({
           What it found →
         </a>
       </p>
+      </UrlDetails>
+
+      {/* No closing line about the engine (2026-10-27). "Every constant above is read
+          from the scoring engine, so a change there changes this page" described how
+          the page is built, and its "Read the engine source" link went to the private
+          repository, a 404 for every reader. */}
     </ReportSection>
   );
 }

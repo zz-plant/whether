@@ -41,14 +41,13 @@ describe("formula reference visuals", () => {
     assert.match(quadrant, /rotate\(-90\)"[^>]*>← Funding pressure</, "funding pressure is the upright axis, rising downward");
   });
 
-  it("folds the exact arithmetic under the plain-language steps", () => {
-    /* Open, the four formula cards were most of /trust on a phone and drew the
-       eye ahead of the status strip (2026-09-30). Still server-rendered. */
-    const plain = html.indexOf("In plain language");
-    const fold = html.indexOf("Show the exact arithmetic");
-    assert.ok(plain !== -1 && fold > plain, "plain steps first, then the fold");
-    assert.ok(html.lastIndexOf("<details", fold) > plain, "the arithmetic sits in a disclosure");
-    assert.ok(html.indexOf("Inputs — all public") > fold, "the cards are inside it");
+  it("folds the steps and the arithmetic together, steps first", () => {
+    /* Three folds in a row until 2026-12-23: the steps, the arithmetic and the monthly split. */
+    const fold = html.indexOf("The method: four steps, then the exact arithmetic");
+    const steps = html.indexOf("1. Read two things off public U.S. market data.");
+    assert.ok(fold !== -1 && fold < steps, "one summary names both");
+    assert.ok(steps < html.indexOf("Inputs — all public"), "the steps come before the cards");
+    assert.equal((html.match(/<details/g) ?? []).length, 1);
   });
 
   it("draws the margin as a three-band ladder, named in words", () => {
@@ -60,15 +59,10 @@ describe("formula reference visuals", () => {
     assert.ok(html.includes(`>${REGIME_CONFIDENCE_MEDIUM_THRESHOLD}<`));
   });
 
-  /* Where this week's scores sit is the brief's section since 2026-10-27; this page drew
-     the same two ladders. It links there, before the quadrant explains the rule. */
-  it("links to the brief for where the scores sit, and draws no ladder of its own", () => {
+  /* Where this week's scores sit is the brief's section since 2026-10-27, and /signals links to
+     it from what changed, just above. */
+  it("draws no ladder of its own", () => {
     assert.doesNotMatch(html, /data-score-ladder/);
-    assert.match(html, /href="\/#weather-map"/);
-    assert.ok(
-      html.indexOf("/#weather-map") < html.indexOf("Four conditions, picked by whether funding pressure is above"),
-      "the link comes before the quadrant explains the rule",
-    );
   });
 
   it("draws both score ramps", () => {

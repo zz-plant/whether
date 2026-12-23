@@ -56,7 +56,7 @@ export const parseMonthInput = (value: string): ParsedMonthInput | null => {
   return { year, month };
 };
 
-export const toMonthInput = (year: number, month: number) => {
+const toMonthInput = (year: number, month: number) => {
   return `${year}-${String(month).padStart(2, "0")}`;
 };
 

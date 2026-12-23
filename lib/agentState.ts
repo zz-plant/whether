@@ -407,7 +407,7 @@ export const buildAgentState = (
     links: {
       brief: endpoints.brief,
       full: `${endpoints.agent}?cadence=weekly`,
-      trust: `${siteUrl}/trust`,
+      trust: `${siteUrl}/signals`,
     },
   };
 };

@@ -17,8 +17,7 @@ describe("global header navigation helpers", () => {
 
   it("names a route by its page", () => {
     assert.equal(resolveGlobalHeaderRouteLabel("/"), "This week");
-    assert.equal(resolveGlobalHeaderRouteLabel("/signals/capital-tightness-watch"), "Why it changed");
-    assert.equal(resolveGlobalHeaderRouteLabel("/trust"), "Can I trust this?");
+    assert.equal(resolveGlobalHeaderRouteLabel("/signals/capital-tightness-watch"), "Why this guidance?");
     assert.equal(resolveGlobalHeaderRouteLabel("/operate/financial"), "Runway planner");
     assert.equal(resolveGlobalHeaderRouteLabel("/history/2024"), "History");
     assert.equal(resolveGlobalHeaderRouteLabel("/research/advice-vs-market"), "Advice vs. market");
@@ -31,7 +30,7 @@ describe("global header navigation helpers", () => {
     assert.equal(resolveGlobalHeaderRouteLabel("/api-docs"), "API & MCP");
     assert.equal(resolveGlobalHeaderRouteLabel("/about"), "About");
     assert.equal(resolveGlobalHeaderRouteLabel("/about/"), "About");
-    // Permanent redirects into /trust; the framework is a section, not a route.
+    // Permanent redirects; the framework is a section, not a route.
     assert.equal(resolveGlobalHeaderRouteLabel("/threshold"), "Page");
   });
 
@@ -56,7 +55,7 @@ describe("global header navigation helpers", () => {
     assert.equal(groupOf("/"), "this-week");
     assert.equal(groupOf("/signals"), "this-week");
     assert.equal(groupOf("/signals/capital-tightness-watch/hiring"), "this-week");
-    assert.equal(groupOf("/trust"), "this-week");
+    assert.equal(groupOf("/trust/inputs"), "this-week");
     assert.equal(groupOf("/operate"), "decide");
     assert.equal(groupOf("/history"), "record");
     assert.equal(groupOf("/history/2024-q1"), "record");
@@ -92,7 +91,7 @@ describe("global header navigation helpers", () => {
 
 describe("sub-tabs", () => {
   /* History is one page since 2026-11-25 (the calibration study is a section of it); its
-     row stays for the two cross-links into /trust. */
+     row stays for the two cross-links into /signals. */
   it("draws the group's pages, the current one marked, with History's cross-links after", () => {
     const record = resolveSectionTabs("/history");
     assert.equal(record?.group.label, "History");
@@ -111,8 +110,7 @@ describe("sub-tabs", () => {
       resolveSectionTabs("/signals")?.links.map((link) => [link.label, link.isActive]),
       [
         ["This week", false],
-        ["Why it changed", true],
-        ["Can I trust this?", false],
+        ["Why this guidance?", true],
       ],
     );
     assert.deepEqual(

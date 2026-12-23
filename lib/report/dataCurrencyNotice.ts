@@ -41,7 +41,7 @@ export const DATA_CURRENCY_ACTION =
   "Check the source dates before you do anything you can't undo.";
 
 /** Where that check happens: the source board, not the page the reader is on. */
-export const DATA_CURRENCY_ACTION_HREF = "/trust#source-board";
+export const DATA_CURRENCY_ACTION_HREF = "/signals#source-board";
 
 const summaryFor = (reason: DataCurrencyReason, recordDateLabel?: string): string => {
   const dated = recordDateLabel ? ` The reading is from ${recordDateLabel}.` : "";

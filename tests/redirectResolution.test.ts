@@ -117,13 +117,13 @@ describe("redirect resolution", () => {
     for (const [from, to] of [
       ["/learn/concepts", "/research/advice-vs-market"],
       ["/learn/concepts/escaping-the-build-trap", "/research/advice-vs-market"],
-      ["/library", "/trust"],
+      ["/library", "/signals"],
       ["/library/canon/escaping-the-build-trap", "/research/advice-vs-market"],
-      ["/library/failure-modes", "/trust#revisit-call"],
-      ["/library/failure-modes/regime-mismatch", "/trust#revisit-call"],
-      ["/reference", "/trust"],
+      ["/library/failure-modes", "/signals#revisit-call"],
+      ["/library/failure-modes/regime-mismatch", "/signals#revisit-call"],
+      ["/reference", "/signals"],
       ["/reference/concepts/escaping-the-build-trap", "/research/advice-vs-market"],
-      ["/reference/failure-modes/regime-mismatch", "/trust#revisit-call"],
+      ["/reference/failure-modes/regime-mismatch", "/signals#revisit-call"],
     ] as const) {
       assert.deepEqual(resolve(from), { landing: to, hops: 1 }, `${from} should land on ${to} in one hop`);
     }
@@ -280,7 +280,7 @@ describe("redirect resolution", () => {
     const { serves } = await routeTable;
     const previouslyLinked = [
       // Header tabs: Brief, Plan, Evidence, Resolve, Trust, History.
-      "/", "/operate", "/signals", "/resolve", "/trust", "/history",
+      "/", "/operate", "/signals", "/resolve", "/trust/inputs", "/history",
       // The More menu.
       "/comps", "/history/compare", "/share", "/api-docs", "/pricing", "/calibration", "/concepts", "/search", "/about",
       // The footer, the planning switcher and the breadcrumbs.
