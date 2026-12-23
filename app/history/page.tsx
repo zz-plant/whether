@@ -7,6 +7,9 @@ import { isDisclosureOpenInParams } from "../components/ui/disclosureUrlState";
 import { RegimePhaseMap } from "../components/history/RegimePhaseMap";
 import { ConditionsByYear } from "../components/history/conditionsByYear";
 import { PublishedWeeks } from "../components/history/publishedWeeks";
+import { MONTH_END_RECORD_CSV_PATH } from "../../lib/report/monthEndRecordPaths";
+import { siteUrl } from "../../lib/siteUrl";
+import { DecisionReplayPanel } from "./decisionReplayPanel";
 import { RecordPlateCanvas } from "./recordPlateCanvas";
 import { countPublishedAgainstRecord, findRecordDifferences } from "../../lib/report/recordBand";
 import { TrackRecordFacts, TrackRecordTable } from "../components/history/TrackRecord";
@@ -64,6 +67,7 @@ type HistorySearchParams = {
   map?: string;
   years?: string;
   changes?: string;
+  replay?: string;
 };
 
 /** "Sep and Oct 2026", or "Dec 2025 and Jan 2026" across a year's end. */
@@ -81,7 +85,7 @@ const formatMonthList = (months: readonly string[]) => {
   return labels.length <= 1 ? (labels[0] ?? "") : `${labels.slice(0, -1).join(", ")} and ${labels.at(-1) ?? ""}`;
 };
 
-const KEPT_PARAMS = ["month", "year", "span", "explore", "months", "map", "years", "changes"] as const;
+const KEPT_PARAMS = ["month", "year", "span", "explore", "months", "map", "years", "changes", "replay"] as const;
 
 /** A link back to this page that sets one parameter and keeps the rest: a reader who has a
  *  fold open and the year picker set should not lose either by pressing it. */
@@ -170,6 +174,7 @@ export default async function HistoryPage({
     { href: `#${CALIBRATION_STUDY_ANCHOR}`, label: "How often it held near a change" },
     { href: "#regime-map", label: "How the two scores set conditions" },
     ...(trackRecord ? [{ href: "#monthly-calls", label: "Monthly readings" }] : []),
+    { href: "#past-decisions", label: "Your past decisions" },
   ];
 
   /*
@@ -423,6 +428,18 @@ export default async function HistoryPage({
           record={trackRecord}
           allMonthsOpen={isDisclosureOpenInParams(resolvedSearchParams, "months")}
         />
+      </div>
+
+      <div id="past-decisions" data-page-section="past-decisions" tabIndex={-1} className="focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sky-400">
+        <UrlDetails
+          queryKey="replay"
+          initialOpen={isDisclosureOpenInParams(resolvedSearchParams, "replay")}
+          className="weather-auto-chevron weather-panel px-5 py-4"
+          summaryClassName="cursor-pointer select-none text-fluid-sm font-medium text-white/70"
+          summary={<span>Check your past decisions against the record</span>}
+        >
+          <DecisionReplayPanel recordUrl={`${siteUrl}${MONTH_END_RECORD_CSV_PATH}`} />
+        </UrlDetails>
       </div>
 
       <UrlDetails

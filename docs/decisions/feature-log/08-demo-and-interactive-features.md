@@ -82,6 +82,31 @@ each of these.
 
 Hides navigation, sidebar, and non-essential chrome. Converts dark theme to light (white bg, dark text). A4 page size with `break-inside: avoid` on cards.
 
+### 8.8 Past decisions against the record (2026-12-23)
+**Location**: `lib/report/decisionReplay.ts`, `app/history/decisionReplayPanel.tsx`, a closed fold on
+`/history` (`?replay=1` opens it).
+
+A reader types past decisions, one a line with a month or quarter and a cost, and gets back which
+were made while that area was on hold, when the restart lines were next met, how long after a hold
+began a freeze or cut came, and the first-year cash that waiting would have left unspent. With the
+monthly burn at the time it also gives months of runway. **Copy the review** is the board version.
+
+- Each decision is read on the last month-end before its month, or before its quarter.
+- A hold runs from the first crossed pause line until every restart line is met. A month between the
+  two stays on hold, because that is what the rules ask for.
+- The cash is first-year cost spread over twelve months, never more than the whole. It leaves out what
+  the decision earned, and the page says so. For months before the first brief it also says nobody was
+  sent the guidance.
+- The text is read by the plan reader behind Check a decision, so it grades the same decisions and no
+  others. A line with only a year is handed back.
+- The decisions stay in the component. The record (`/history/record.json`) and the rules load on the
+  first press. The burn typed here is a past figure and does not touch the one the plan page keeps.
+- On today's formula 2021 had no hold on hiring. The first began in February 2022, so the tool does
+  not credit the lines with warning about 2021's hires.
+
+`tests/decisionReplay.test.ts` runs a made-up record for the rules and the committed one for a 2021 to
+2023 log.
+
 ### Demo recording guide
 To record GIFs of interactive features:
 
