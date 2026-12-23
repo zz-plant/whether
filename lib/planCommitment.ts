@@ -211,18 +211,42 @@ export const parsePlanCommitment = (planText: string): ParsedCommitment => {
   /* The largest figure in the sentence, not the first. A plan that names two
      numbers is sized by the bigger commitment, and reading order is not a
      reliable guide to which that is. */
-  const unitAmountUsd = Math.max(...tokens);
-  const multiplied = headcount !== null && headcount > 1 && PER_UNIT_MARKER.test(text);
-  const total = multiplied ? unitAmountUsd * headcount! : unitAmountUsd;
-  const months = cadence === "MONTHLY" ? readMonthsInFirstYear(text) : 12;
-  const annualUsd = cadence === "MONTHLY" ? total * months : total;
+  return sizeCommitment({
+    headcount,
+    unitAmountUsd: Math.max(...tokens),
+    perPerson: PER_UNIT_MARKER.test(text),
+    cadence,
+    months: readMonthsInFirstYear(text),
+  });
+};
 
+/** A commitment's own figures, already known, with nothing to read out of a sentence. */
+export type CommitmentFigures = {
+  headcount: number | null;
+  unitAmountUsd: number | null;
+  /** The amount is for each person, so it is multiplied by the headcount. */
+  perPerson: boolean;
+  cadence: CommitmentCadence;
+  /** Months a monthly amount runs in its first year. */
+  months: number;
+};
+
+/**
+ * The first-year cost of one commitment and how it was reached. The one place that arithmetic is
+ * done: a parsed sentence and a caller's own figures (`stressTestCommitments`) both size here.
+ */
+export const sizeCommitment = ({ headcount, unitAmountUsd, perPerson, cadence, months }: CommitmentFigures): ParsedCommitment => {
+  if (unitAmountUsd === null) return { headcount, unitAmountUsd: null, cadence, annualUsd: null, basis: null };
+  const people = perPerson && headcount !== null && headcount > 1 ? headcount : null;
+  const total = people === null ? unitAmountUsd : unitAmountUsd * people;
+  const monthsBilled = cadence === "MONTHLY" ? months : 12;
+  const annualUsd = cadence === "MONTHLY" ? total * monthsBilled : total;
   return {
     headcount,
     unitAmountUsd,
     cadence,
     annualUsd,
-    basis: describeBasis(unitAmountUsd, headcount, multiplied, cadence, months, annualUsd),
+    basis: describeBasis(unitAmountUsd, people, people !== null, cadence, monthsBilled, annualUsd),
   };
 };
 
@@ -248,19 +272,22 @@ export const parsePlanCommitment = (planText: string): ParsedCommitment => {
 /** Whether a clause adds a commitment or pauses, defers or cuts one. */
 export type ClauseDirection = "COMMIT" | "REDUCE";
 
-export type PlanDepartment =
-  | "engineering"
-  | "data"
-  | "sales"
-  | "marketing"
-  | "product"
-  | "design"
-  | "customer success"
-  | "finance"
-  | "legal"
-  | "people"
-  | "security"
-  | "operations";
+export const PLAN_DEPARTMENTS = [
+  "engineering",
+  "data",
+  "sales",
+  "marketing",
+  "product",
+  "design",
+  "customer success",
+  "finance",
+  "legal",
+  "people",
+  "security",
+  "operations",
+] as const;
+
+export type PlanDepartment = (typeof PLAN_DEPARTMENTS)[number];
 
 export type ParsedPlanClause = {
   /** The clause as written in the plan. */

@@ -19,8 +19,12 @@ import {
   computeRunwayShare,
   formatCommitmentUsd,
   parsePlanClauses,
+  sizeCommitment,
+  type ClauseDirection,
+  type CommitmentFigures,
   type ParsedCommitment,
   type ParsedPlanClause,
+  type PlanDepartment,
 } from "./planCommitment";
 import { netMonthlyBurnUsd, resolveProfileRunwayMonths, type OperatorProfile } from "./operatorProfile";
 
@@ -548,6 +552,8 @@ interface DecisionGradeInput {
   lifecycle: LifecycleStage;
   category: DecisionCategory;
   action: DecisionAction;
+  /** Whether it can be undone. The caller's word when given; read out of the text when not. */
+  reversible?: boolean;
   profile?: CompanyFinancialProfile;
   /** Returned as the result's `commitment`. */
   commitment: ParsedCommitment;
@@ -615,7 +621,7 @@ const gradeDecision = (
     }
   }
 
-  const isExplicitlyReversible = /\b(contract-to-hire|contract to hire|milestone|(?:monthly|flexible) rolling|month-to-month|on-demand|convertible|short-term|reversible)\b/i.test(text);
+  const isExplicitlyReversible = input.reversible ?? /\b(contract-to-hire|contract to hire|milestone|(?:monthly|flexible) rolling|month-to-month|on-demand|convertible|short-term|reversible)\b/i.test(text);
   if (isExplicitlyReversible && verdict === "RISKY") {
     verdict = "SAFE";
     verdictDriver = "REVERSIBILITY";
@@ -763,7 +769,7 @@ const NOTHING_ADDED: Omit<UngradedPlan, "verdict" | "commitments"> = {
   answerTopic: null,
 };
 
-type ClauseReading = ParsedPlanClause & { detection: Detection };
+type ClauseReading = ParsedPlanClause & { detection: Detection; reversible?: boolean };
 
 /*
  * A plan's clauses, each placed on a decision row. A plan of one clause is detected as the whole
@@ -813,22 +819,80 @@ export const stressTestDecisionPlan = (
   assessment: RegimeAssessment,
   request: PlanStressTestRequest
 ): PlanStressTestResult => {
-  const lifecycle = request.lifecycle ?? "GROWTH";
-  const profile = request.companyProfile;
   const clauses = readPlanClauses(request.planText, request.category);
+  return gradeClauses(assessment, clauses, { lifecycle: request.lifecycle, profile: request.companyProfile, wholeText: request.planText });
+};
 
+const COMMITMENT_NAMES: Record<DecisionCategory, string> = {
+  HIRING: "Hiring",
+  ROADMAP: "Rewrite or rebuild",
+  PRICING: "Vendor deal",
+  INFRASTRUCTURE: "Infrastructure",
+  M_AND_A: "Acquisition",
+  GEOGRAPHIC_EXPANSION: "New region",
+  RESTRUCTURING: "Restructuring",
+};
+
+/** One commitment as figures: what it is, how much, how many people. No words of the plan's. */
+export type PlanCommitmentInput = {
+  category: DecisionCategory;
+  direction: ClauseDirection;
+  /** People added or, on a cut or a pause, taken off. A count, so never negative. */
+  figures: CommitmentFigures;
+  department: PlanDepartment | null;
+  reversible: boolean;
+};
+
+const readCommitmentInput = (input: PlanCommitmentInput): ClauseReading => {
+  const { headcount } = input.figures;
+  const cut = input.direction === "REDUCE";
+  const people = headcount === null ? null : `${headcount} ${headcount === 1 ? "person" : "people"}`;
+  const text = [cut ? `Paused or cut: ${COMMITMENT_NAMES[input.category].toLowerCase()}` : COMMITMENT_NAMES[input.category], input.department, people]
+    .filter((part) => part !== null)
+    .join(", ");
+  return {
+    text,
+    direction: input.direction,
+    commitment: sizeCommitment(input.figures),
+    headcountDelta: headcount === null ? null : cut ? -headcount : headcount,
+    department: input.department,
+    reversible: input.reversible,
+    /* The category is given, so the detection reads no text. */
+    detection: detectCategoryAndAction("", input.category),
+  };
+};
+
+/**
+ * The stress test for a plan already read somewhere else (#1778). A caller that runs its own model
+ * over a private document sends what it found, as figures, and the document stays where it is. The
+ * grading is `stressTestDecisionPlan`'s own: the same rows, holds, sizing and combined total.
+ */
+export const stressTestCommitments = (
+  assessment: RegimeAssessment,
+  request: { commitments: readonly PlanCommitmentInput[]; lifecycle?: LifecycleStage; companyProfile?: CompanyFinancialProfile },
+): PlanStressTestResult =>
+  gradeClauses(assessment, request.commitments.map(readCommitmentInput), { lifecycle: request.lifecycle, profile: request.companyProfile });
+
+/** Grades what a plan names, however it was read: each commitment on its own, then all of them against the cash. */
+const gradeClauses = (
+  assessment: RegimeAssessment,
+  clauses: readonly ClauseReading[],
+  { lifecycle = "GROWTH", profile, wholeText }: { lifecycle?: LifecycleStage; profile?: CompanyFinancialProfile; wholeText?: string },
+): PlanStressTestResult => {
   const [only, ...others] = clauses;
-  if (only !== undefined && others.length === 0) {
+  /* A lone cut sent as figures says it is one. In a sentence it still grades as the row it names, kept for callers that rely on it. */
+  if (only !== undefined && others.length === 0 && (wholeText !== undefined || only.direction === "COMMIT")) {
     const { detection, ...clause } = only;
     if ("ungraded" in detection) {
       const reading = { ...clause, category: null, action: null, verdict: null, headline: detection.ungraded.headline };
       return { verdict: null, ...detection.ungraded, commitments: [reading] };
     }
     const graded = gradeDecision(assessment, {
-      text: request.planText,
+      text: wholeText ?? clause.text,
       lifecycle,
       category: detection.category,
       action: detection.action,
+      reversible: clause.reversible,
       profile,
       commitment: clause.commitment,
       sizedUsd: clause.commitment.annualUsd,
@@ -841,7 +905,7 @@ export const stressTestDecisionPlan = (
     };
   }
 
-  const gradable: (ParsedPlanClause & { category: DecisionCategory; action: DecisionAction })[] = [];
+  const gradable: (ParsedPlanClause & { reversible?: boolean; category: DecisionCategory; action: DecisionAction })[] = [];
   const commitments: PlanCommitmentReading[] = clauses.map(({ detection, ...clause }) => {
     if (clause.direction === "REDUCE") {
       return { ...clause, ...decisionRow(detection), verdict: null, headline: NOT_GRADED_REDUCTION };
@@ -855,6 +919,7 @@ export const stressTestDecisionPlan = (
       lifecycle,
       category: detection.category,
       action: detection.action,
+      reversible: clause.reversible,
       profile,
       commitment: clause.commitment,
       sizedUsd: clause.commitment.annualUsd,
@@ -874,10 +939,10 @@ export const stressTestDecisionPlan = (
    * of every graded commitment together: two commitments of 30% each spend 60% of the cash, which
    * neither shows alone. Ties go to the larger commitment, then to the one written first.
    */
-  const amountOf = (clause: ParsedPlanClause) => clause.commitment.annualUsd ?? -1;
+  const amountOf = (clause: Pick<ParsedPlanClause, "commitment">) => clause.commitment.annualUsd ?? -1;
   const severityOf = (clause: (typeof gradable)[number]) =>
     VERDICT_ORDER.indexOf(
-      gradeDecision(assessment, { text: clause.text, lifecycle, category: clause.category, action: clause.action, profile, commitment: clause.commitment, sizedUsd: null, sizedCount: 0 }).verdict,
+      gradeDecision(assessment, { text: clause.text, lifecycle, category: clause.category, action: clause.action, reversible: clause.reversible, profile, commitment: clause.commitment, sizedUsd: null, sizedCount: 0 }).verdict,
     );
   const driver = gradable
     .map((clause) => ({ clause, severity: severityOf(clause) }))
@@ -893,6 +958,7 @@ export const stressTestDecisionPlan = (
     lifecycle,
     category: driver.category,
     action: driver.action,
+    reversible: driver.reversible,
     profile,
     commitment: largest.commitment,
     sizedUsd: totalAnnualUsd,

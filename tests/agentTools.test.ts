@@ -286,6 +286,38 @@ describe("what an agent may pass, and what it is told when it passes something e
     assert.doesNotMatch(JSON.stringify(rules), /\bis 50\b/);
   });
 
+  it("grades a plan sent as figures, from a list or the text of one", async () => {
+    const commitments = [
+      { category: "hiring", headcount: 2, amountUsd: 15_000, perPerson: true, cadence: "monthly" },
+      { category: "PRICING", direction: "reduce", amountUsd: "80000" },
+    ];
+    for (const sent of [commitments, JSON.stringify(commitments)]) {
+      const plan = await runAgentTool("stress_test_plan", { commitments: sent, cashUsd: 1_000_000 }, "http");
+      assert.equal(plan.detectedCategory, "HIRING");
+      assert.equal(plan.totalAnnualUsd, 360_000);
+      assert.match(String(plan.sizingNote), /36% of \$1M cash on hand/);
+    }
+    const cut = await runAgentTool("stress_test_plan", { commitments: [{ category: "HIRING", direction: "REDUCE" }] }, "http");
+    assert.equal(cut.verdict, null);
+    assert.equal(cut.answer, null);
+  });
+
+  it("refuses a plan's words among the figures, and says which field is wrong", async () => {
+    const wrong: [Record<string, unknown>, RegExp][] = [
+      [{ commitments: [{ category: "HIRING", text: "Project Falcon" }] }, /^Unknown field in commitments\[0\]: "text"\.$/],
+      [{ commitments: [{ category: "HIRING" }, { category: "PARTY" }] }, /Unknown commitments\[1\]\.category "PARTY"\. Use one of: HIRING, /],
+      [{ commitments: [{ amountUsd: 5 }] }, /^Missing required field: commitments\[0\]\.category\. Use one of: /],
+      [{ commitments: [{ category: "HIRING", headcount: "two" }] }, /^Field commitments\[0\]\.headcount must be a number; got "two"\.$/],
+      [{ commitments: "two hires" }, /^Argument commitments must be a list; got "two hires"\.$/],
+      [{ planText: "Hire one", commitments: [{ category: "HIRING" }] }, /^Send commitments on its own: planText is for a plan in words/],
+      [{ commitments: [{ category: "HIRING" }], category: "HIRING" }, /^Send commitments on its own: category is/],
+      [{}, /^Missing required argument: planText/],
+    ];
+    for (const [args, message] of wrong) {
+      assert.match((await refusal(runAgentTool("stress_test_plan", args, "http"))).message, message);
+    }
+  });
+
   it("says when a plan has no rules, and where to look instead", async () => {
     const price = await runAgentTool("stress_test_plan", { planText: "Raise prices from $9 to $19 a month" }, "http");
     assert.equal(price.verdict, null);
@@ -340,8 +372,8 @@ describe("what an agent may pass, and what it is told when it passes something e
       const error = await refusal(runAgentTool("get_recent_history", { signal_key: empty }, "http"));
       assert.match(error.message, /^Missing required argument: signal_key\. Use one of: TREASURY_1M, TREASURY_3M,/);
     }
-    const noText = await refusal(runAgentTool("stress_test_plan", {}, "http"));
-    assert.equal(noText.message, "Missing required argument: planText.");
+    const noText = await refusal(runAgentTool("lint_commitment", {}, "http"));
+    assert.equal(noText.message, "Missing required argument: specText.");
   });
 
   it("names an argument it does not take, instead of defaulting past a typo", async () => {
