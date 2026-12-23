@@ -31,6 +31,10 @@ You will get:
 - health and cadence gates
 - alert and delivery flow patterns
 
+### I need to check plans from inside Slack
+
+Read `slack/README.md`: the `/whether` command and "Check with Whether" on a message, from an app you create with one file.
+
 ### I need this week's lines in a spreadsheet
 
 Read `spreadsheets/README.md`: the `=WHETHER` function for Google Sheets and a Power Query table for Excel.

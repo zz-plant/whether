@@ -66,7 +66,7 @@ export const DEPLOYMENT_SECRETS: readonly DeploymentSecret[] = [
   {
     name: "SLACK_SIGNING_SECRET",
     requiredOn: never,
-    withoutIt: "Production answers every interactive Slack action with 503.",
+    withoutIt: "Production answers every interactive Slack action and the /whether command with 503.",
   },
   {
     name: "SLACK_WEBHOOK_URL",

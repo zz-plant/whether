@@ -75,6 +75,7 @@ If a document is not obviously canonical, confirm it against the relevant canoni
 - `developer/api-reference.md` — endpoint catalog and contract notes
 - `developer/integrations.md` — operational integration patterns
 - `developer/cli-fallback.md` — curl-first fallback flow
+- `developer/slack/README.md` — `/whether` and "Check with Whether" in Slack
 - `developer/spreadsheets/README.md` — the state in Google Sheets and Excel cells
 
 ### Agent workflow
