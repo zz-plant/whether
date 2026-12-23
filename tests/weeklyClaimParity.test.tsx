@@ -435,7 +435,7 @@ describe("one week, one set of claims, every surface", () => {
         const { refusal } = reportData.assessment.policyAssessment;
         if (!week.held) {
           assert.equal(home.weeklyCall.policyOverrideActive, false);
-          for (const text of [markdown, slack, email, standup]) assert.doesNotMatch(text, /not changing this week|on hold/);
+          for (const text of [markdown, slack, email, standup]) assert.doesNotMatch(text, /not changing (?:the guidance )?this week|on hold/);
           return;
         }
         const hold = describePolicyHold(refusal);
@@ -455,7 +455,7 @@ describe("one week, one set of claims, every surface", () => {
         assert.ok(agent.guidance.call.startsWith(hold.actionNow), "the agent state");
         assert.equal(memo.guardrail, hold.pauseIf, "the /api/decision memo");
         assert.equal(record.summary, hold.currentCall, "the frozen record");
-        assert.ok(standup.startsWith("Guidance on hold this week. Keep your current pace."), `the MCP standup line: ${standup}`);
+        assert.ok(standup.startsWith("The guidance is on hold this week. Keep your current pace."), `the MCP standup line: ${standup}`);
       });
     });
   }

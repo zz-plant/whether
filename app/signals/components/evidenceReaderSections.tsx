@@ -256,7 +256,7 @@ export const SignalsWhatChangedSection = ({
         <ActionLink href="/#weather-map" variant="inline">
           {DECISION_CONTRACT_LABELS.watch.flipWatch}
         </ActionLink>
-        : each score&rsquo;s pause and restart lines, on the brief.
+        : see each score&rsquo;s pause and restart lines on the brief.
       </p>
       {focusInstruments.length > 0 ? (
         <ul className="space-y-1 text-sm text-slate-300" aria-label="Also check">

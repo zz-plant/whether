@@ -100,7 +100,7 @@ describe("HistoricalTrendChart", () => {
     // The label sits on the <svg> itself, not on a wrapper. (`role="img"` is what
     // the audit asked for; the repo lints it away as prefer-tag-over-role.)
     assert.match(html, /<svg[^>]*aria-label="[^"]*ranging 40–60/);
-    assert.match(html, /aria-label="[^"]*Latest [^"]*55/);
+    assert.match(html, /aria-label="[^"]*Latest[^"]*: 55/);
   });
 
   /*

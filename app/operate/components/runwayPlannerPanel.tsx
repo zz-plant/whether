@@ -452,7 +452,7 @@ export function RunwayPlannerPanel({
               {fromLink ? (
                 <>
                   <span className="basis-full font-semibold text-slate-200" data-plan-from-link>
-                    This plan came from a link. Changes stay in the link, and your own figures are left alone.
+                    This plan came from a link. Your changes stay in the link and don&apos;t touch your own figures.
                   </span>
                   <button type="button" onClick={closePlan} className={quietButtonClassName}>
                     {ownFigures ? "Back to your own figures" : "Close this plan"}
@@ -532,7 +532,7 @@ export function RunwayPlannerPanel({
                       testId="planner-raise-dates"
                       rule={raiseRule}
                       scores={assessment.scores}
-                      note={belowFloor ? "That is for a company that can wait. Under your floor, cash sets the date." : null}
+                      note={belowFloor ? "That's for a company that can wait. You're under the floor, and your cash sets the date." : null}
                     >
                       {inYourNumbers.raiseWindow}
                     </RunwayAction>
@@ -672,7 +672,7 @@ export function RunwayPlannerPanel({
           >
             <div className="max-w-2xl space-y-3 pb-3">
               <p className="text-fluid-sm text-slate-300">
-                Agree them now, while nothing is urgent. The answer above will show the month you&apos;d hit each one at today&apos;s net burn. The memo and a copied link show it too.
+                Decide these now, while nothing is urgent. You&apos;ll see above which month you&apos;d hit each one at today&apos;s net burn. They&apos;re in the memo and the copied link too.
               </p>
               <div className="weather-switch gap-3 [--col-min:13rem]">
                 <OperatorProfileNumberField

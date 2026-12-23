@@ -133,7 +133,7 @@ describe("what moved this week", () => {
     const model = build(new Date("2027-01-06T17:00:00Z"));
     assert.equal(model.quiet, true);
     assert.equal(model.days.length, 0);
-    assert.match(model.headline, /^No input has posted a new figure since Tue, Dec 15:/);
+    assert.match(model.headline, /^There are no new figures since Tue, Dec 15\./);
   });
 
   it("shows the moves without score effects when the replay does not end on the live scores", () => {

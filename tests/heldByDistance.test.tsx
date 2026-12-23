@@ -35,13 +35,13 @@ describe("how often conditions held, by distance", () => {
   it("still bears out the paragraph's fixed claim that every band held more often than published", () => {
     /* The sentence is written, not derived. The archive grows each month; the day a bar stops
        short of its mark this fails, and the sentence has to change with it. */
-    assert.match(html, /Every band below held more often than its published percent/);
+    assert.match(html, /At every distance, conditions stayed the\s+same more often than the percent we published/);
     assert.deepEqual(rows.filter((row) => row.held <= row.published), []);
   });
 
   it("says how few months the thinnest band rests on", () => {
     const thinnest = Math.min(...rows.map((row) => row.months));
-    const said = /band has only (\d+) months in it, so a single change is worth (\d+) points/.exec(html);
+    const said = /There are only (\d+) months in the .+? group, and one month either way moves it (\d+) points/.exec(html);
     if (thinnest >= 30) assert.equal(said, null);
     else assert.deepEqual([Number(said?.[1]), Number(said?.[2])], [thinnest, Math.round(100 / thinnest)]);
   });

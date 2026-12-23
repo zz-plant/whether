@@ -155,7 +155,7 @@ export function DecisionPicker({
               </p>
             ) : null}
             <p className="leading-snug text-slate-200">
-              <span className="font-semibold text-slate-100">Shared rule of thumb:</span> {activeTransmission.ruleOfThumb}
+              <span className="font-semibold text-slate-100">Rule of thumb:</span> {activeTransmission.ruleOfThumb}
             </p>
             <p className="text-xs leading-relaxed text-slate-400">
               <span className="font-medium text-slate-300">Why this matters for {decisionAreaLabel(area).toLowerCase()}:</span>{" "}

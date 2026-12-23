@@ -43,5 +43,5 @@ export const summarizeConditionRuns = <Entry extends ConditionsEntry>(series: re
 /** "Conditions changed 3 times in the last 24 months", in the timeline's words. */
 export const describeConditionChanges = ({ changeCount, months }: { changeCount: number; months: number }) =>
   changeCount === 0
-    ? `Conditions held through all of the last ${months} months`
+    ? `Conditions haven't changed in the last ${months} months`
     : `Conditions changed ${changeCount === 1 ? "once" : `${changeCount} times`} in the last ${months} months`;

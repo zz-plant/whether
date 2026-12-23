@@ -88,11 +88,11 @@ describe("buildDecisionMovement", () => {
     assert.equal(result.conditions, null);
     assert.equal(
       result.sentence,
-      "Conditions held steady since Sep 15, and no area paused or restarted. The guidance stands.",
+      "Conditions have stayed the same since Sep 15, and no area paused or restarted. The guidance hasn't changed.",
     );
     /* Each area names the side of its lines it held on: printed alone, "No line crossed" sat
        beside "Pause if Funding pressure > 76 · crossed" and read as the row contradicting itself. */
-    assert.ok(result.areas.every((entry) => entry.kind === "held" && entry.text === "Pause still applies. No change since Sep 15."));
+    assert.ok(result.areas.every((entry) => entry.kind === "held" && entry.text === "Still paused. No change since Sep 15."));
     assert.equal(result.headline, result.sentence, "a week that crossed nothing has no evidence to leave out");
   });
 
@@ -138,11 +138,11 @@ describe("buildDecisionMovement", () => {
     assert.ok(recovered.moved.every((entry) => entry.kind === "resumable"));
     assert.equal(
       recovered.areas.find((entry) => entry.area === "hiring")?.text,
-      "Pause lifted, restart condition holds: funding pressure fell below 66 and risk appetite rose above 54.",
+      "Pause lifted, restart condition met: funding pressure fell below 66 and risk appetite rose above 54.",
     );
     assert.equal(
       recovered.sentence,
-      "Since Aug 31, conditions changed from Freezing to Sunny. The restart condition now holds for every area, because funding pressure fell below 66 and risk appetite rose above 54.",
+      "Since Aug 31, conditions changed from Freezing to Sunny. The restart condition is now met for every area, because funding pressure fell below 66 and risk appetite rose above 54.",
     );
 
     // Back out of the pause but not to the restart line: 80 to 72 is through 76 and no further.
@@ -168,7 +168,7 @@ describe("buildDecisionMovement", () => {
     assert.equal(result.areas.find((entry) => entry.area === "burn-discipline")?.kind, "held");
     assert.equal(
       result.sentence,
-      "Since Aug 31, the restart condition no longer holds for Hiring, Roadmap, Fundraising and New bets, because risk appetite fell below 54.",
+      "Since Aug 31, the restart condition is no longer met for Hiring, Roadmap, Fundraising and New bets, because risk appetite fell below 54.",
     );
   });
 
@@ -212,7 +212,7 @@ describe("buildDecisionMovement", () => {
       label: "Nov 3",
     });
     assert.ok(steady);
-    assert.equal(steady.sentence, "Conditions held steady since Nov 3, and no area paused or restarted. The guidance stands.");
+    assert.equal(steady.sentence, "Conditions have stayed the same since Nov 3, and no area paused or restarted. The guidance hasn't changed.");
   });
 
   it("reads 'this week' where the source did not date the earlier reading", () => {
@@ -224,7 +224,7 @@ describe("buildDecisionMovement", () => {
     });
     assert.ok(held);
     assert.equal(held.comparedWith, null);
-    assert.equal(held.sentence, "Conditions held steady this week, and no area paused or restarted. Last week's guidance stands.");
+    assert.equal(held.sentence, "Conditions stayed the same this week, and no area paused or restarted. Last week's guidance still applies.");
 
     const crossed = movement({ from: { tightness: 60, riskAppetite: 60 }, to: { tightness: 80, riskAppetite: 60 }, regime: "DEFENSIVE", label: null });
     assert.ok(crossed);
@@ -271,13 +271,13 @@ describe("fitMovementHeadline", () => {
     assert.ok(result);
     assert.equal(
       result.headline,
-      "Since Aug 31, conditions changed from Sunny to Freezing, and Hiring, Fundraising, Spending and New bets paused. The restart condition no longer holds for Roadmap.",
+      "Since Aug 31, conditions changed from Sunny to Freezing, and Hiring, Fundraising, Spending and New bets paused. The restart condition is no longer met for Roadmap.",
     );
 
     // The card prints the conditions now in its own label, so that clause goes first.
     assert.equal(
       fitMovementHeadline(result, 140),
-      "Since Aug 31, Hiring, Fundraising, Spending and New bets paused. The restart condition no longer holds for Roadmap.",
+      "Since Aug 31, Hiring, Fundraising, Spending and New bets paused. The restart condition is no longer met for Roadmap.",
     );
     // Then the areas go to a count, still a whole sentence.
     assert.equal(

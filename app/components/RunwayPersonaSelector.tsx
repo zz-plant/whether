@@ -75,7 +75,7 @@ export function RunwayPersonaSelector({
     >
       {covered ? (
         <p className="w-full text-fluid-nano text-slate-400">
-          Revenue covers your spending, so no runway is counting down. This is the closest setting.
+          Your revenue covers your spending, so your cash isn&rsquo;t running out. This is the closest setting.
         </p>
       ) : null}
     </LabeledSegmentedControl>

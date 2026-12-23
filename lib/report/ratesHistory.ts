@@ -43,13 +43,13 @@ const lastBelowZero = (points: readonly RatesMonth[]): { from: number; to: numbe
 const describe = (points: readonly RatesMonth[]): string => {
   const run = lastBelowZero(points);
   const since = points[0]?.date.slice(0, 4);
-  if (!run) return `The gap has not been below zero at a month-end since ${since}.`;
+  if (!run) return `The gap hasn't been below zero at the end of a month since ${since}.`;
   const name = (index: number) => formatMonthYearShortFromValue(points[index]?.date ?? "");
   if (run.to === points.length - 1) return `The gap has been below zero since ${name(run.from)}.`;
   const months = run.to - run.from + 1;
   return months === 1
-    ? `The gap was last below zero in ${name(run.to)}, for one month-end.`
-    : `The gap was last below zero from ${name(run.from)} to ${name(run.to)}, ${months} month-ends in a row.`;
+    ? `The gap was last below zero at the end of ${name(run.to)}, for one month.`
+    : `The gap was last below zero from ${name(run.from)} to ${name(run.to)}, ${months} months in a row.`;
 };
 
 /** Null where this week's rates did not come through, or the record is too short to draw. */

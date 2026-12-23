@@ -115,8 +115,8 @@ export function HistoricalTrendChart({
         // can't be decoded.
         label={
           typeof changeLine === "number"
-            ? `${label} over ${moveSpan}, on its 0–100 scale with the change line at ${changeLine}. Latest ${asOf ? `${asOf} ` : ""}read ${currentVal}.`
-            : `${label} over ${moveSpan}, ranging ${rangeLabel(domain)}. Latest ${asOf ? `${asOf} ` : ""}read ${currentVal}.`
+            ? `${label} over ${moveSpan}, on its 0–100 scale with the change line at ${changeLine}. Latest${asOf ? `, ${asOf}` : ""}: ${currentVal}.`
+            : `${label} over ${moveSpan}, ranging ${rangeLabel(domain)}. Latest${asOf ? `, ${asOf}` : ""}: ${currentVal}.`
         }
       >
         {typeof changeLine === "number" ? (

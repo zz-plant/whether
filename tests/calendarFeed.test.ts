@@ -149,7 +149,7 @@ describe("calendar feed agenda", () => {
     assert.deepEqual(buildWeekAgenda(frozen("2026-w46")), [
       MONDAY_AGENDA_TITLE,
       "What changed",
-      "• Guidance unchanged. Keep your current pace.",
+      "• The guidance hasn't changed. Keep your current pace.",
       "• No area paused or restarted since Nov 3.",
       "Check what is paused",
       "• On hold: Hiring, Fundraising, Spending and New bets.",
@@ -166,7 +166,7 @@ describe("calendar feed agenda", () => {
       "Check what is paused",
       "• On hold: Hiring, Fundraising, Spending and New bets.",
       "Decide what to revisit",
-      "• Since Sep 30, the restart condition no longer holds for Roadmap. Which plan counted on a restart there, and does it wait now?",
+      "• Since Sep 30, the restart condition is no longer met for Roadmap. Which plan was counting on a restart there, and should it wait now?",
     ]);
   });
 
@@ -176,26 +176,26 @@ describe("calendar feed agenda", () => {
 
   it("asks about the score that moved furthest when no area moved", () => {
     const worse = buildWeekAgenda(frozen("2026-w39"));
-    assert.equal(worse.at(-1), "• Funding pressure rose 8 pts since Sep 15. Does every commitment you have planned still fit your runway if it keeps rising?");
+    assert.equal(worse.at(-1), "• Funding pressure rose 8 pts since Sep 15. If it keeps rising, does your runway still cover everything you've planned?");
 
     const base = frozen("2026-w46");
     assert.ok(base.scores);
     const eased = buildWeekAgenda({ ...base, scores: { ...base.scores, tightness: 88, tightnessDelta: -2 } });
-    assert.ok(eased.includes("• Guidance unchanged. Keep your current pace."), "a two-point move crosses no line");
-    assert.equal(eased.at(-1), "• Funding pressure fell 2 pts since Nov 3. Which decision held back for conditions would you reopen if it keeps falling?");
+    assert.ok(eased.includes("• The guidance hasn't changed. Keep your current pace."), "a two-point move crosses no line");
+    assert.equal(eased.at(-1), "• Funding pressure fell 2 pts since Nov 3. If it keeps falling, what would you take off hold first?");
   });
 
   it("says nothing was compared rather than that nothing moved, and asks the no-hold question with nothing on hold", () => {
     const agenda = buildWeekAgenda(frozen("2026-w31"));
     assert.ok(agenda.includes("• No earlier reading to compare with."));
     assert.ok(!agenda.some((line) => line.startsWith("• No area paused")), "no claim about a comparison nobody made");
-    assert.equal(agenda.at(-1), "• Which decision is waiting on conditions rather than on your own numbers?");
+    assert.equal(agenda.at(-1), "• What are we holding off on because of conditions, and would our own numbers support it?");
   });
 
   it("says a held week is held", () => {
     const base = frozen("2026-w46");
     const agenda = buildWeekAgenda({ ...base, summary: POLICY_OVERRIDE_CALL_UNNAMED.currentCall });
-    assert.equal(agenda[2], "• Guidance on hold this week. Keep your current pace.");
+    assert.equal(agenda[2], "• The guidance is on hold this week. Keep your current pace.");
   });
 
   it("escapes the agenda's commas, semicolons and newlines, and folds it at 75 octets", () => {

@@ -569,7 +569,7 @@ export const formatTrustStripDisplay = ({
     provenanceBadge,
     provenanceHref: "/signals",
     fallbackBadge: degraded ? "Fallback active" : null,
-    warningCopy: degraded ? "Some inputs are degraded. Check them before you commit." : null,
+    warningCopy: degraded ? "Some inputs aren't fresh. Check them before you commit." : null,
     commitmentLabel: degraded ? "Review before commitment" : "Decision ready",
     degraded,
   };

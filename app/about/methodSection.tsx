@@ -99,7 +99,7 @@ export function MethodSection() {
             happens, go back to the decision and check it against what you agreed.
           </p>
           <p className="text-base text-slate-300 leading-relaxed">
-            The lines tell you when to look again. Before you decide, check your cash position and what
+            Crossing a line means it&apos;s time to look again. Before you decide, check your cash position and what
             stopping or restarting would cost.
           </p>
         </div>

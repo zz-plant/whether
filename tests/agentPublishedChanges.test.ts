@@ -44,7 +44,7 @@ describe("published changes", () => {
     });
     assert.equal(result.changed, false);
     assert.deepEqual(result.weeks.map((entry) => entry.slug), ["2026-w11"]);
-    assert.match(result.summary, /has not changed since 2026-w10/);
+    assert.match(result.summary, /hasn't changed since 2026-w10/);
   });
 
   it("names a change in conditions, and the weeks with no brief in between", () => {
@@ -56,7 +56,7 @@ describe("published changes", () => {
     assert.equal(result.changed, true);
     assert.deepEqual(result.unpublishedWeeks, ["2026-w11", "2026-w12"]);
     assert.ok(only(result.weeks).changes?.conditions, "the conditions change is data");
-    assert.match(result.summary, /The call changed since 2026-w10\. 2026-w13: conditions /);
+    assert.match(result.summary, /The guidance changed since 2026-w10\. 2026-w13: conditions /);
     assert.equal(result.nextSince, "2026-w13");
     assert.equal(result.awaitingThisWeek, false);
   });
@@ -94,7 +94,7 @@ describe("published changes", () => {
     assert.equal(mondayMorning.overdue, false);
     const wednesday = buildPublishedChanges({ since: "2026-w12", briefs, now: new Date("2026-03-25T09:00:00Z") });
     assert.equal(wednesday.overdue, true);
-    assert.match(wednesday.summary, /This week's brief \(2026-w13\) is due and not published yet/);
+    assert.match(wednesday.summary, /This week's brief \(2026-w13\) is due but hasn't been published yet/);
   });
 
   it("compares from the last week published at or before since", () => {

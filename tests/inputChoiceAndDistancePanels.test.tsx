@@ -149,7 +149,7 @@ describe("/trust: how often conditions held at each distance", () => {
     assert.match(
       html,
       new RegExp(
-        `<h3[^>]*>How often did conditions hold\\?</h3><figure[^>]*><figcaption[^>]*>(Every month|Mostly|More often than not|Half the time|Less often than not|Never): conditions held ${selected.held} of ${selected.months} months at ${selected.label}\\.</figcaption>`,
+        `<h3[^>]*>How often did conditions stay the same\\?</h3><figure[^>]*><figcaption[^>]*>(Every month|Mostly|More often than not|Half the time|Less often than not|Never): conditions were the same a month later in ${selected.held} of ${selected.months} months at ${selected.label} from a change\\.</figcaption>`,
       ),
     );
   });

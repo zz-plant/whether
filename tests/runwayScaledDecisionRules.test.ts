@@ -96,7 +96,7 @@ describe("runway-scaled decision rules", () => {
       assert.match(critical.reversalTriggerDiscipline, /past six months/i);
       assert.doesNotMatch(critical.reversalTriggerDiscipline, /risk appetite|funding pressure/i);
       // The binding constraint is named, and not with the pause sentence again.
-      assert.match(critical.thresholdEmphasis, /what limits you this week/i);
+      assert.match(critical.thresholdEmphasis, /runway is your limit/i);
       assert.notEqual(critical.thresholdEmphasis, critical.watchAdjustments[0]);
     }
   });
@@ -104,7 +104,7 @@ describe("runway-scaled decision rules", () => {
   /* It promised the lines back at nine months, but at 6.5 the reader is in the tight band with the hold gone. */
   it("lifts the under-six gate at the band's own boundary", () => {
     const critical = adjustmentFor("seed", { runwayBand: "critical" });
-    assert.match(critical.thresholdEmphasis, /once cash clears six months/);
+    assert.match(critical.thresholdEmphasis, /once you have more than six months of cash/);
     assert.doesNotMatch(`${critical.thresholdEmphasis} ${critical.reversalTriggerDiscipline}`, /nine/);
   });
 
@@ -130,7 +130,7 @@ describe("runway-scaled decision rules", () => {
   it("requires a payback case and starts raise planning between six and twelve months", () => {
     const tight = adjustmentFor("series-a", { runwayBand: "tight" });
     assert.equal(tight.runwayLabel, "6–12 mo runway");
-    assert.match(tight.doNowAdjustments[0] ?? "", /payback case/i);
+    assert.match(tight.doNowAdjustments[0] ?? "", /only if the cash comes back inside 6 months/i);
     assert.match(tight.doNowAdjustments[1] ?? "", /if you plan to raise/i);
     assert.match(tight.watchAdjustments[0] ?? "", /net burn/i);
     assert.match(tight.reversalTriggerDiscipline, /twelve months|round is signed/i);
@@ -171,7 +171,7 @@ describe("runway-scaled decision rules", () => {
 
     assert.equal(
       resumeFor("series-a"),
-      "Lift the hold once risk appetite is above 54 and conversion holds for two weekly reviews.",
+      "Lift the hold once risk appetite is above 54 and conversion stays up for two weekly reviews.",
     );
     assert.match(resumeFor("seed"), /funding pressure falls below 66/);
     assert.match(resumeFor("series-b"), /funding pressure falls below 66 and risk appetite is above 54/);

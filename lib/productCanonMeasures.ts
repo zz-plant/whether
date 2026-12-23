@@ -83,12 +83,12 @@ export const buildCapitalAdviceLag = (timeline: readonly CanonTimelineEntry[]) =
 const monthsWord = (months: number) => (months === 1 ? "1 month" : `${months} months`);
 
 const describeLagSummary = (lead: string, lag: LagSummary, capitalTexts: number, firstEvent: string) => {
-  if (lag === null) return `${lead}: none of the ${capitalTexts} capital texts came after ${firstEvent}.`;
+  if (lag === null) return `${lead}: none of the ${capitalTexts} texts about money came after ${firstEvent}.`;
   const rest = capitalTexts - lag.texts;
   const excluded = rest === 0 ? "" : ` The other ${rest} came out before ${firstEvent}.`;
   return lag.texts === 1
-    ? `${lead}: ${monthsWord(lag.min)}, for the one capital text published after a crossing.${excluded}`
-    : `${lead}: a median of ${monthsWord(lag.median)}, ranging from ${lag.min} to ${monthsWord(lag.max)}, across ${lag.texts} of the ${capitalTexts} capital texts.${excluded}`;
+    ? `${lead}: ${monthsWord(lag.min)}, for the one text about money published after a crossing.${excluded}`
+    : `${lead}: a median of ${monthsWord(lag.median)}, ranging from ${lag.min} to ${monthsWord(lag.max)}, across ${lag.texts} of the ${capitalTexts} texts about money.${excluded}`;
 };
 
 /** One sentence per measure, each with its count of texts and why the rest are out. */

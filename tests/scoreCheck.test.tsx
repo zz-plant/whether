@@ -122,7 +122,7 @@ describe("an area opened in its row", () => {
     const roadmap = decide("product-tempo", false);
     assert.equal(roadmap.heading, "What would pause it:");
     assert.deepEqual(roadmap.lines.map((line) => line.text), ["Risk appetite is 47. Falling below 44 pauses it."]);
-    assert.equal(roadmap.also, "Or two weekly readings in a row come in weaker.");
+    assert.equal(roadmap.also, "Or two weekly readings in a row are weaker.");
   });
 
   it("opens in place, under the row that was pressed, and works as a link without script", () => {

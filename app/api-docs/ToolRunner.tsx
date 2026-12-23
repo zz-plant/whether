@@ -114,7 +114,7 @@ export function ToolRunner({ tools }: { tools: readonly RunnableTool[] }) {
         {run ? (
           <textarea key={run.request + run.ms} readOnly rows={16} spellCheck={false} aria-label={`Answer from ${tool.name}`} value={run.body} />
         ) : (
-          <p className="tool-runner-empty text-fluid-sm text-[var(--app-text-muted)]">The answer an agent would get prints here.</p>
+          <p className="tool-runner-empty text-fluid-sm text-[var(--app-text-muted)]">You’ll see the answer an agent would get here.</p>
         )}
       </div>
     </form>

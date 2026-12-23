@@ -100,7 +100,7 @@ export const TimeMachinePanel = ({
     invalidSelection
       ? {
           key: "invalid",
-          message: "That month is not available. Showing the latest instead.",
+          message: "We don't have that month. Here's the latest instead.",
           includeId: false,
         }
       : null,
@@ -151,7 +151,7 @@ export const TimeMachinePanel = ({
 
   const handleSubmit = () => {
     if (isUnavailableSelection) {
-      setErrorMessage("That month has no reading. Pick one within the months available below.");
+      setErrorMessage("We don't have that month. Pick one of the months below.");
       monthRef.current?.focus();
       return;
     }
@@ -214,7 +214,7 @@ export const TimeMachinePanel = ({
           titleId="time-machine-title"
           description={
             <>
-              Loads the last Treasury reading on or before it, with that month&apos;s guidance.
+              You&apos;ll see that month&apos;s guidance, scored on its last Treasury rates.
             </>
           }
           aside={
@@ -241,8 +241,7 @@ export const TimeMachinePanel = ({
             {isHistorical ? (
               <>
                 Showing{" "}
-                <span className="font-semibold text-slate-100">{selectedLabel}</span>. This week&apos;s
-                reading is dated {latestRecordLabel}.
+                <span className="font-semibold text-slate-100">{selectedLabel}</span>. This week&apos;s data is from {latestRecordLabel}.
               </>
             ) : (
               <>
@@ -295,7 +294,7 @@ export const TimeMachinePanel = ({
               onCalendarYearChange={setCalendarYear}
               onSelectMonth={handleMonthChange}
               onUnavailableSelection={() => {
-                setErrorMessage("That month has no reading. Pick one within the months available below.");
+                setErrorMessage("We don't have that month. Pick one of the months below.");
               }}
             />
             <button

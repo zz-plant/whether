@@ -81,8 +81,8 @@ describe("nobody takes a rescored month for a call made then", () => {
   });
 
   it("says so beside every month before it, and names the formula on the rest", () => {
-    assert.match(heroSky, /Scored with today’s formula\. Our first brief came out in \$\{travel\.firstBrief\.label\}, so nobody was sent this call\./);
-    assert.match(heroSky, /The month-end reading, scored with today’s formula\./);
+    assert.match(heroSky, /Scored with today’s formula\. Our first brief came out in \$\{travel\.firstBrief\.label\}, and nobody was sent this at the time\./);
+    assert.match(heroSky, /This is the end of the month, scored with today’s formula\./);
   });
 });
 

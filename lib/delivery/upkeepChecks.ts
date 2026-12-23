@@ -36,7 +36,7 @@ export const checkWeekPublished = ({
   const missing = formatIsoWeekSlug(getIsoWeekInfo(new Date(now.getTime() - 7 * DAY_MS)));
   return {
     ok: false,
-    error: `${missing} is not in the archive; the newest week is ${newest ? `${newest.slug} (${formatDateUTC(newest.recordDate)})` : "none"}. If GitHub has an open pull request named "chore: freeze the ${missing} brief", merging it publishes the week. Otherwise the week stays missing, because weeks are never filled in later.`,
+    error: `${missing} isn't in the archive. The newest week there is ${newest ? `${newest.slug} (${formatDateUTC(newest.recordDate)})` : "none"}. If GitHub has an open pull request named "chore: freeze the ${missing} brief", merge it to publish the week. If it doesn't, the week stays missing, because we never fill weeks in later.`,
   };
 };
 
@@ -50,7 +50,7 @@ export const checkMonthEndArchive = ({
   if (missing === 0) return { ok: true };
   return {
     ok: false,
-    error: `The month-end archive stops at ${formatDateUTC(newestMonthEnd)}, ${missing === 1 ? "one month" : `${missing} months`} behind. The daily rebuild should have added it: look for an open pull request on automation/regime-archive-rebuild, or a failed "whether-regime-history-refresh" run under Workflows in Cloudflare.`,
+    error: `The month-end archive stops at ${formatDateUTC(newestMonthEnd)}, ${missing === 1 ? "one month" : `${missing} months`} behind. The daily rebuild should have caught up by now. Look for an open pull request on automation/regime-archive-rebuild, or a failed "whether-regime-history-refresh" run under Workflows in Cloudflare.`,
   };
 };
 
@@ -73,7 +73,7 @@ export const checkGitHubToken = async ({
   fetcher = fetch,
   now = new Date(),
 }: { token?: string | null; repository?: string; fetcher?: typeof fetch; now?: Date } = {}): Promise<CheckResult> => {
-  if (!token) return { ok: false, error: `The site has no GitHub token, so it cannot publish. ${RENEW_TOKEN}` };
+  if (!token) return { ok: false, error: `The site has no GitHub token, so it can't publish. ${RENEW_TOKEN}` };
   const response = await fetcher(`https://api.github.com/repos/${repository}`, {
     headers: {
       accept: "application/vnd.github+json",
@@ -82,13 +82,13 @@ export const checkGitHubToken = async ({
       "x-github-api-version": "2022-11-28",
     },
   });
-  if (response.status === 401) return { ok: false, error: `GitHub no longer accepts the site's token, so the site cannot publish. ${RENEW_TOKEN}` };
+  if (response.status === 401) return { ok: false, error: `GitHub no longer accepts the site's token, so the site can't publish. ${RENEW_TOKEN}` };
   if (!response.ok) return { ok: false, error: `GitHub answered ${response.status} when asked about the site's token.` };
 
   const expiresAt = Date.parse(response.headers.get(TOKEN_EXPIRY_HEADER) ?? "");
   if (Number.isNaN(expiresAt) || expiresAt - now.getTime() > TOKEN_NOTICE_DAYS * DAY_MS) return { ok: true };
   return {
     ok: false,
-    error: `The site's GitHub token expires ${formatDateUTC(new Date(expiresAt).toISOString())}. After that no brief is published. ${RENEW_TOKEN}`,
+    error: `The site's GitHub token expires ${formatDateUTC(new Date(expiresAt).toISOString())}. After that, no briefs get published. ${RENEW_TOKEN}`,
   };
 };

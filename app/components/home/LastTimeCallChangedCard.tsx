@@ -73,7 +73,7 @@ export function LastTimeCallChangedCard({
       aria-labelledby={`${CARD_ID}-question`}
       className="space-y-3 border-t border-[color:var(--border-subtle)] pt-4"
     >
-      <p id={`${CARD_ID}-question`} className="type-eyebrow">Like which time?</p>
+      <p id={`${CARD_ID}-question`} className="type-eyebrow">Compare with an earlier change</p>
       {/* The default, the last change the same way, carries no key: its link is the plain page. */}
       <ViewSwitchChoices
         param={COMPARE_PARAM}

@@ -91,8 +91,8 @@ export function PrivateArtifactFields({
       </div>
       {artifact === "vendor-terms" ? null : (
         <div className="weather-grid gap-4 [--col-min:18rem] [--grid-max:2]">
-          <ListField label="What you have paused, one a line" placeholder="Four open engineering roles, $720k a year" value={input.paused} onChange={(paused) => onInput({ paused })} />
-          <ListField label="What is going ahead, one a line" placeholder="The billing rewrite, done in March" value={input.goingAhead} onChange={(goingAhead) => onInput({ goingAhead })} />
+          <ListField label="What you've paused, one per line" placeholder="Four open engineering roles, $720k a year" value={input.paused} onChange={(paused) => onInput({ paused })} />
+          <ListField label="What's going ahead, one per line" placeholder="The billing rewrite, done in March" value={input.goingAhead} onChange={(goingAhead) => onInput({ goingAhead })} />
         </div>
       )}
       <p className="text-fluid-sm text-slate-400">What you type stays in this browser. We never receive it.</p>

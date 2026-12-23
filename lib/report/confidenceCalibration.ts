@@ -320,7 +320,7 @@ export const buildCalibrationChoice = ({
       thisWeek: group.from === thisWeek,
       isDefault: group.from === fallback,
       selected: group.from === selected,
-      sentence: `${describeHeldShare(group.held, group.months)}: conditions held ${group.held} of ${group.months} months at ${label}.`,
+      sentence: `${describeHeldShare(group.held, group.months)}: conditions were the same a month later in ${group.held} of ${group.months} months at ${label} from a change.`,
     };
   });
 };

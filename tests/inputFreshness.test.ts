@@ -87,7 +87,7 @@ describe("input freshness", () => {
     const { rows, flagged } = buildInputFreshness({ treasury, macroSeries: snapshotMacroSeries, materializedSignals: model, now: NOW });
     const vix = rowFor(rows, "VIX_INDEX");
     assert.equal(vix.status, "stale");
-    assert.match(vix.statusDetail, /last read this on Dec 13, 2026/);
+    assert.match(vix.statusDetail, /last checked this on Dec 13, 2026/);
     const fci = rowFor(rows, "CHICAGO_FCI");
     assert.equal(fci.status, "behind");
     assert.match(fci.statusDetail, /newest figure is from Nov 13, 2026/);
@@ -114,6 +114,6 @@ describe("input freshness", () => {
       now: NOW,
     });
     for (const key of SIGNAL_ROW_ORDER) assert.equal(rowFor(rows, key).origin, "bundled", `${key} is the shipped copy`);
-    assert.equal(rowFor(rows, "TREASURY_1M").statusLabel, "Bundled copy");
+    assert.equal(rowFor(rows, "TREASURY_1M").statusLabel, "Saved copy");
   });
 });

@@ -97,7 +97,7 @@ export async function SaasMultiplesSection() {
             <div className="space-y-2">
               <p className="text-fluid-xl font-semibold text-slate-100">
                 {comps.data.medianEvToRevenue === null ? (
-                  "No median multiple in this read."
+                  "There's no median multiple this time."
                 ) : (
                   <>
                     Median EV/revenue:{" "}
@@ -119,7 +119,7 @@ export async function SaasMultiplesSection() {
               We can&rsquo;t reach the market data sources right now, so there are no multiples to show. The basket is unchanged.
             </p>
           ) : (
-            <p className="text-sm text-slate-400">The multiples could not be loaded. Reload the page in a few minutes.</p>
+            <p className="text-sm text-slate-400">We couldn&rsquo;t load the multiples. Reload the page in a few minutes.</p>
           )}
 
           <div className="space-y-3">
@@ -145,7 +145,7 @@ export async function SaasMultiplesSection() {
                     {flagged ? (
                       <span
                         className="font-mono text-fluid-nano uppercase tracking-wide text-slate-400"
-                        title="Filed an 8-K item 2.05 restructuring in the twelve months before this read"
+                        title="Filed an 8-K item 2.05 restructuring in the twelve months before this reading"
                       >
                         8-K
                       </span>
@@ -164,7 +164,7 @@ export async function SaasMultiplesSection() {
           <div className="space-y-3">
             <h3 className="text-base font-semibold text-slate-100">Use public multiples in a fundraising discussion</h3>
             <ul className="list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-slate-300">
-              <li>Use the basket to test valuation assumptions. Do not multiply your private ARR by it.</li>
+              <li>Use the basket to test valuation assumptions. Don&rsquo;t multiply your private ARR by it.</li>
               <li>Adjust for growth, gross margin, retention, scale, revenue basis, and private-round illiquidity.</li>
               <li>Note the date, the comparable you chose and its main differences from your company. Check again when investor feedback or cash deadlines change.</li>
             </ul>

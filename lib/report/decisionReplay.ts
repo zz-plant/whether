@@ -168,14 +168,14 @@ const replayCommitment = (
 ): ReplayedDecision => {
   const when = date.label;
   if (area === null) {
-    return ungraded(text, when, "Not read: this reads hires, leases, cloud spend, acquisitions, new markets and rewrites.");
+    return ungraded(text, when, "Not checked: we can only check hires, leases, cloud spend, acquisitions, new markets and rewrites.");
   }
   const decidedAt = date.year * 12 + date.month - 1;
   const reading = months.findLast((month) => monthIndexOf(month.recordDate) < decidedAt);
   const latest = months.at(-1);
-  if (!reading || !latest) return ungraded(text, when, "Not read: the record has no month-end before this date.", area);
+  if (!reading || !latest) return ungraded(text, when, "Not checked: our record doesn't go back that far.", area);
   if (decidedAt > monthIndexOf(latest.recordDate) + 1) {
-    return ungraded(text, when, `Not read: the record ends in ${nameMonth(latest.recordDate)}.`, area);
+    return ungraded(text, when, `Not checked: our record ends in ${nameMonth(latest.recordDate)}.`, area);
   }
 
   const label = decisionAreaLabel(area);
@@ -186,8 +186,8 @@ const replayCommitment = (
   if (!hold) {
     const next = holds.find(({ start }) => start > reading.recordDate);
     const later = next
-      ? `The next hold on ${label.toLowerCase()} began in ${nameMonth(next.start)}, ${plural(Math.max(monthIndexOf(next.start) - decidedAt, 0), "month")} after.`
-      : `No hold on ${label.toLowerCase()} has begun since.`;
+      ? `The next hold on ${label.toLowerCase()} began in ${nameMonth(next.start)}, ${plural(Math.max(monthIndexOf(next.start) - decidedAt, 0), "month")} later.`
+      : `There's been no hold on ${label.toLowerCase()} since.`;
     return {
       ...shared,
       outcome: isCut ? "cut-while-open" : "open",
@@ -204,27 +204,27 @@ const replayCommitment = (
   }
   const monthsToRestart = Math.max(monthIndexOf(hold.end ?? latest.recordDate) - decidedAt + 1, 0);
   const restart = hold.end
-    ? `The restart lines were met in ${nameMonth(hold.end)}.`
-    : `The restart lines had not been met by ${nameMonth(latest.recordDate)}.`;
+    ? `By our rules, it could restart in ${nameMonth(hold.end)}.`
+    : `By our rules, it still couldn't restart in ${nameMonth(latest.recordDate)}.`;
   const keptUsd = firstYearUsd === null ? null : Math.round((firstYearUsd * Math.min(monthsToRestart, 12)) / 12);
   const money = keptUsd === null
-    ? " Add what it cost to see the cash."
+    ? " Add what it cost to see how much cash waiting would have kept."
     : keptUsd === firstYearUsd
-      ? ` Waiting would have left its whole first-year cost of ${formatCommitmentUsd(keptUsd)} unspent.`
-      : ` Waiting would have left ${formatCommitmentUsd(keptUsd)} of its ${formatCommitmentUsd(firstYearUsd ?? 0)} first-year cost unspent.`;
+      ? ` Waiting would have kept its whole first-year cost of ${formatCommitmentUsd(keptUsd)} in the bank.`
+      : ` Waiting would have kept ${formatCommitmentUsd(keptUsd)} of its ${formatCommitmentUsd(firstYearUsd ?? 0)} first-year cost in the bank.`;
   return { ...shared, outcome: "held", monthsToRestart, keptUsd, finding: `${since}. ${restart}${money}` };
 };
 
 const formatMonths = (months: number) => (months >= 10 ? `${Math.round(months)}` : `${Math.round(months * 10) / 10}`);
 
 const summarize = ({ gradedCount, heldCount, keptUsd, keptMonths }: Pick<DecisionReplay, "gradedCount" | "heldCount" | "keptUsd" | "keptMonths">) => {
-  if (gradedCount === 0) return "None of these is a new commitment the lines cover.";
+  if (gradedCount === 0) return "None of these is a new commitment our rules cover.";
   const count = heldCount === 0
     ? `None of the ${plural(gradedCount, "commitment")} was made while its area was on hold.`
     : `${heldCount} of ${plural(gradedCount, "commitment")} ${heldCount === 1 ? "was" : "were"} made while the area was on hold.`;
   if (keptUsd === 0) return count;
   const runway = keptMonths === null ? "" : `, about ${formatMonths(keptMonths)} months of runway at the monthly burn you gave`;
-  return `${count} Waiting for the restart lines would have kept ${formatCommitmentUsd(keptUsd)} in the bank through the first year${runway}.`;
+  return `${count} Waiting until our rules allowed a restart would have kept ${formatCommitmentUsd(keptUsd)} in the bank through the first year${runway}.`;
 };
 
 /** Reads a log of dated decisions, one a line, against the month-end record. */
@@ -270,10 +270,10 @@ export const replayDecisions = (
 
 /** What the figures do and don't say. Shown under the result and carried in the copied review. */
 export const REPLAY_LIMITS =
-  "These months are scored with today's formula, and for months before our first brief nobody was sent this guidance. Each decision is read on the last month-end before it. A hold lasts until every restart line is met. The cash is first-year cost, spread evenly over twelve months, that waiting would have left unspent. It leaves out what the decision earned.";
+  "These months are scored with today's formula, and for months before our first brief nobody was sent this guidance. We checked each decision against the last month-end before it, and counted a hold until every restart line was met. The cash is first-year cost, spread evenly over twelve months, that you wouldn't have spent yet. We didn't count what the decision earned.";
 
 const OUTCOME_LABELS: Record<ReplayedDecision["outcome"], string> = {
-  held: "On hold", open: "Not on hold", "cut-during-hold": "Cut during a hold", "cut-while-open": "Cut with no hold", ungraded: "Not read",
+  held: "On hold", open: "Not on hold", "cut-during-hold": "Cut during a hold", "cut-while-open": "Cut with no hold", ungraded: "Not checked",
 };
 
 export const replayOutcomeLabel = (outcome: ReplayedDecision["outcome"]) => OUTCOME_LABELS[outcome];
@@ -281,13 +281,13 @@ export const replayOutcomeLabel = (outcome: ReplayedDecision["outcome"]) => OUTC
 /** The replay as text for a board or investor update. */
 export const buildReplayReview = (replay: DecisionReplay, recordUrl: string): string =>
   [
-    "# Past decisions against the lines",
+    "# Past decisions checked against our rules",
     "",
     replay.summary,
     "",
     ...replay.decisions.map(({ when, text, outcome, finding }) => `- **${when}: ${text}** (${OUTCOME_LABELS[outcome].toLowerCase()}). ${finding}`),
     "",
-    `How it was read: ${REPLAY_LIMITS}`,
+    `How we checked: ${REPLAY_LIMITS}`,
     "",
     `Month-end record: ${recordUrl}`,
   ].join("\n");

@@ -224,7 +224,7 @@ export const describeScoreMovementLine = (
         ? `all from ${scoreSourceLabel(metric, only.source)}`
         : joinClauses(clausesFor(metric, parts));
     const total = roundToTenth(parts.parts.reduce((sum, part) => sum + part.points, 0));
-    return `${METRIC_NAME[metric]} ${total === 0 ? "did not change" : signed(total)} (${detail})`;
+    return `${METRIC_NAME[metric]} ${total === 0 ? "didn't change" : signed(total)} (${detail})`;
   });
   const caveat = moved.some(({ parts }) => parts.parts.some((part) => isMissingFromEarlierScore(part.source)))
     ? ` ${earlierScore(basis, true)}`

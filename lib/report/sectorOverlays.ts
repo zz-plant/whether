@@ -51,13 +51,13 @@ const OVERLAY_MATRIX: Record<SectorKey, Record<RegimeKey, Omit<SectorOverlay, "s
       benchmarks: { cacPaybackCapMonths: 18, maxBurnMultiple: 2.2, arrPerEmployeeFloorUsd: 160_000 },
       actionNow: "Run short GTM experiments you can stop. Avoid multi-year contracts for sales tools or offices.",
       pauseIf: "Pause channel expansion if payback exceeds 18 months or pipeline conversion drops 15% quarter over quarter.",
-      resumeWhen: "Restart multi-quarter GTM commitments when risk appetite holds above 54.",
+      resumeWhen: "Restart multi-quarter GTM commitments when risk appetite stays above 54.",
     },
     EXPANSION: {
       benchmarks: { cacPaybackCapMonths: 24, maxBurnMultiple: 3.0, arrPerEmployeeFloorUsd: 150_000 },
       actionNow: "Take share in customer segments you've already proven, with burn multiple under 3.0x and payback under 24 months.",
       pauseIf: "Pause launches into unproven segments if funding pressure rises above 76 or risk appetite falls below 44.",
-      resumeWhen: "Keep expanding while funding pressure stays below 70 and risk appetite holds above 50.",
+      resumeWhen: "Keep expanding while funding pressure stays below 70 and risk appetite stays above 50.",
     },
   },
   consumer: {
@@ -103,13 +103,13 @@ const OVERLAY_MATRIX: Record<SectorKey, Record<RegimeKey, Omit<SectorOverlay, "s
       benchmarks: { cacPaybackCapMonths: 18, maxBurnMultiple: 2.5, arrPerEmployeeFloorUsd: 190_000 },
       actionNow: "Release compute and hardware spend as customer-funded pilots or milestones come through. Avoid fixed contracts you can't get out of.",
       pauseIf: "Pause non-milestone capex if risk appetite drops below 44 or gross margin falls below 60%.",
-      resumeWhen: "Restart multi-quarter compute reservations when risk appetite holds above 54.",
+      resumeWhen: "Restart multi-quarter compute reservations when risk appetite stays above 54.",
     },
     EXPANSION: {
       benchmarks: { cacPaybackCapMonths: 24, maxBurnMultiple: 3.5, arrPerEmployeeFloorUsd: 175_000 },
       actionNow: "Invest in infrastructure competitors can't easily copy and in enterprise distribution, with gross margin staying above 65%.",
       pauseIf: "Pause unhedged multi-year capacity commitments if funding pressure rises above 76.",
-      resumeWhen: "Keep building while funding pressure stays below 70 and risk appetite holds above 50.",
+      resumeWhen: "Keep building while funding pressure stays below 70 and risk appetite stays above 50.",
     },
   },
 };

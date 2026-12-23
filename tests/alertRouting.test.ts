@@ -104,7 +104,7 @@ describe("which line a move names", () => {
     assert.equal(decision?.severity, "info");
 
     const mail = thresholdCrossingEmail(line, 60, null);
-    assert.match(mail.text, /below 66 \(where held areas can restart\) since the last alert\.\nWork held here can restart/);
+    assert.match(mail.text, /fell below 66 \(where paused areas can restart\)\. It's 60 now\.\nYou can restart work paused here/);
     assert.doesNotMatch(mail.text, /That pause no longer applies/);
   });
 
@@ -146,7 +146,7 @@ describe("a score on the line", () => {
     assert.equal(line.kind, "resume");
     const mail = thresholdCrossingEmail(line, 66, null);
     assert.match(mail.subject, /Funding pressure reached 66$/);
-    assert.match(mail.text, /at 66 \(where held areas can restart\) since the last alert\.\nThat restart condition no longer holds/);
+    assert.match(mail.text, /reached 66 \(where paused areas can restart\)\.\nThat restart condition is no longer met/);
   });
 });
 
@@ -155,16 +155,16 @@ describe("alert email copy", () => {
     const line = publishedScoreLines().find((entry) => entry.metric === "riskAppetite" && entry.kind === "pause");
     assert.ok(line);
 
-    for (const [value, position, movement] of [
-      [44, "at 44", "reached 44"],
-      [44.01, "just above 44", "rose above 44"],
-      [43.99, "just below 44", "fell below 44"],
+    for (const [value, now, movement] of [
+      [44, "", "reached 44"],
+      [44.01, " It's just above 44 now.", "rose above 44"],
+      [43.99, " It's just below 44 now.", "fell below 44"],
     ] as const) {
       const mail = thresholdCrossingEmail(line, value);
       assert.equal(mail.subject, `Whether Alert — Risk appetite ${movement}`);
       for (const body of [mail.text, mail.html.replace(/<[^>]+>/g, "")]) {
-        assert.ok(body.includes(`Risk appetite is ${position} (where areas pause)`));
-        assert.ok(body.includes(value < 44 ? "pauses now" : "That pause no longer applies"));
+        assert.ok(body.includes(`Since the last alert, risk appetite ${movement} (where areas pause).${now}`));
+        assert.ok(body.includes(value < 44 ? "are now on pause" : "That pause no longer applies"));
         assert.doesNotMatch(body, /44 \/ 44/);
       }
     }
@@ -190,7 +190,7 @@ describe("alert email copy", () => {
     const [tightnessPause] = publishedScoreLines();
     assert.ok(tightnessPause);
     const mail = thresholdCrossingEmail(tightnessPause, 90, null);
-    assert.match(mail.text, /^Funding pressure is 90, above 76 \(where areas pause\) since the last alert\.$/m);
+    assert.match(mail.text, /^Since the last alert, funding pressure rose above 76 \(where areas pause\)\. It's 90 now\.$/m);
     assert.match(mail.html, />90 \/ 76</);
     assert.doesNotMatch(mail.text + mail.html, /\b90\.0\b/);
 

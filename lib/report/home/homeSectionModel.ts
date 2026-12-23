@@ -133,7 +133,7 @@ export const HOME_SECTIONS = {
   call: { id: "weekly-call" },
   areas: { id: "what-it-changes", heading: "What’s on hold?", fallback: "Your decisions this week" },
   calibration: { id: "company-calibration" },
-  ask: { id: "ask-decision", heading: "Check a decision", lead: "Type it the way you’d say it. This week’s rules answer in your browser, and nothing is sent." },
+  ask: { id: "ask-decision", heading: "Check a decision", lead: "Type it the way you’d say it. Your browser checks it against this week’s rules, and nothing is sent." },
   map: { id: "weather-map", heading: "This week on the map", lead: "Drag the point, or pull either score, to see what would pause and what would restart." },
   diagnosis: { id: "why-conditions" },
   changed: { id: "what-changed", heading: "What’s changed since last week?" },
@@ -179,7 +179,7 @@ export const describeHeldAreas = (
     .map((row) => decisionAreaLabel(row.area));
   const list = held.length <= 1 ? (held[0] ?? "") : `${held.slice(0, -1).join(", ")} and ${held.at(-1) ?? ""}`;
   if (savedReadingDate) {
-    const on = `on the ${savedReadingDate} reading`;
+    const on = `as of ${savedReadingDate}`;
     if (held.length === 0) return `Nothing was on hold ${on}.`;
     return `${list} ${held.length === 1 ? "was" : "were"} on hold ${on}.`;
   }
@@ -236,13 +236,13 @@ export const describeWhyConditions = ({
 }): string => {
   const side = (score: number, line: number) => `${score > line ? "above" : "at or below"} ${line}`;
   const numbers = `Funding pressure is ${Math.round(tightness)}, ${side(tightness, changeLines.tightness)}, and risk appetite is ${Math.round(riskAppetite)}, ${side(riskAppetite, changeLines.riskAppetite)}.`;
-  if (pendingLabel) return `In ${pendingLabel}. ${numbers} The published conditions remain ${regimeLabel}.`;
+  if (pendingLabel) return `In ${pendingLabel}. ${numbers} The published conditions are still ${regimeLabel}.`;
   return isRegimeKey(regime) ? `${REGIME_WEATHER_LINES[regime]} ${numbers}` : numbers;
 };
 
 /**
  * The page's questions that have an answer this week, in page order, for the sections and
- * the JSON-LD. "What would change our mind?" is answered with the week's "Conditions change
+ * the JSON-LD. "What would change this guidance?" is answered with the week's "Conditions change
  * if" sentence, the one every paste prints under that label (on a held week, the hold's own
  * condition), so the section prints it once, as its lead.
  */
@@ -385,12 +385,12 @@ export const buildSignalChangeRows = ({
  * the last month-end where there is none. A caller with no date keeps "this
  * week".
  */
-const NO_COMPARISON_SENTENCE = "No previous week to compare the scores against.";
+const NO_COMPARISON_SENTENCE = "There's no earlier week to compare with.";
 
 /* A saved copy has no previous week because it is not a new reading, and
    that is the fact to state (2026-11-02). */
 const describeSavedCopyComparison = (savedReadingDate: string) =>
-  `Nothing new to compare: this is the saved ${savedReadingDate} reading.`;
+  `There's nothing new to compare. This is the saved copy from ${savedReadingDate}.`;
 
 const INPUT_MOVEMENT_SENTENCE: Record<ReturnType<typeof describeInputMovement>, (window: string) => string> = {
   "steady inputs": (window) => `Neither score moved much ${window}.`,
@@ -555,7 +555,7 @@ export const describePauseLineCount = (
   if (ruled.length === 0) return null;
   const crossed = ruled.filter((row) => row.pause?.met).length;
   if (savedReadingDate) {
-    const on = `on the ${savedReadingDate} reading`;
+    const on = `as of ${savedReadingDate}`;
     if (crossed === 0) return `No area was on hold ${on}.`;
     return crossed === 1
       ? `1 of ${ruled.length} areas was on hold ${on}.`
@@ -685,8 +685,8 @@ export const describeScoreFigureStanding = ({
     const rest = !restart
       ? ""
       : isRuleConditionMet(restart, scores[metric])
-        ? `Restart needs ${side(restart)}, as now.`
-        : `Restart also needs ${side(restart)}.`;
+        ? `Has to stay ${side(restart)} to restart.`
+        : `Also has to be ${side(restart)} to restart.`;
     return { crossed: false, lead: `Clear of ${name.toLowerCase()}’s pause at ${own.value}`, rest };
   }
   return { crossed: false, lead: `${name} clear`, rest: `Pauses ${side(own)}.` };

@@ -122,7 +122,7 @@ function NearLineCount({ record }: { record: NearLineRecord }) {
           </div>
         ))}
       </dl>
-      <p className="text-fluid-sm text-[var(--app-text-muted)]">Month-ends since {record.since}, scored with today’s formula. This week is {record.today === 1 ? "1 point" : `${record.today} points`} from a line. The count is of past months and predicts nothing about this one.</p>
+      <p className="text-fluid-sm text-[var(--app-text-muted)]">Every month since {record.since}, scored with today’s formula. This week is {record.today === 1 ? "1 point" : `${record.today} points`} from a line. These are past months, and they don’t predict this one.</p>
     </figure>
     </Fold>
   );
@@ -251,7 +251,7 @@ export function WeatherMap({ scores, regime, lines, areas, readings, trail, trai
         <p className="text-fluid-base empty:hidden" data-reading-answer aria-live="polite">{answer}</p>
         {readings.length > 0 ? <div onClickCapture={() => setMoved(null)}><RuleChartReadings readings={readings} moved={Boolean(moved)} /></div> : null}
         <div className="flex flex-wrap items-center gap-3">
-          {asked && readings.length === 0 ? <button type="button" className="weather-button weather-pill" onClick={reset}>Back to the reading</button> : null}
+          {asked && readings.length === 0 ? <button type="button" className="weather-button weather-pill" onClick={reset}>Back to the actual scores</button> : null}
           {state ? (
             <ClipboardActionRow
               label="Copy link"

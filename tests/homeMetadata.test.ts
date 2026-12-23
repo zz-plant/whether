@@ -44,7 +44,7 @@ describe("card labels", () => {
     assert.equal(notLiveReadingLabel({ historicalBanner: banner, monthRequested: true, isFallback: true }), banner);
     assert.equal(
       notLiveReadingLabel({ historicalBanner: null, monthRequested: true, isFallback: true }),
-      "That month is not on record",
+      "We don't have that month",
     );
     assert.equal(
       notLiveReadingLabel({ historicalBanner: null, monthRequested: false, isFallback: true }),

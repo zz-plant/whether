@@ -105,7 +105,7 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
       {
         id: "time-machine",
         label: "Browse a past month",
-        description: "Re-read the brief as it stood in any covered month",
+        description: "See the guidance for any past month",
         icon: History,
         action: () => {
           onClose();

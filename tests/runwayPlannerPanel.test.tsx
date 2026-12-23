@@ -56,7 +56,7 @@ describe("runway planner panel", () => {
   it("draws the range to hold, and no runway, before a figure is in", () => {
     const answer = text(section(render(), "ops-runway-risk"));
     assert.match(answer, /Enter three figures to see how long your cash lasts\./);
-    assert.match(answer, /conditions, a Series A B2B SaaS company should hold \d+–\d+ months of runway\./);
+    assert.match(answer, /conditions, a Series A B2B SaaS company should keep \d+–\d+ months of runway\./);
     assert.doesNotMatch(answer, /\bYou\b|Budget memo/);
   });
 
@@ -92,7 +92,7 @@ describe("runway planner panel", () => {
     assert.ok(chart < answer.indexOf("<details"), "outside every fold");
     assert.doesNotMatch(answer, /data-runway-scale/, "the range to hold is drawn once");
     assert.match(answer, /data-raise-window/);
-    assert.match(text(answer), /Past \w+ stretches lasted \d+ months at the median and \d+ at the longest\./);
+    assert.match(text(answer), /Past \w+ stretches lasted a median of \d+ months\. The longest was \d+\./);
   });
 
   it("marks no raise for a company that funds itself", () => {
@@ -103,8 +103,8 @@ describe("runway planner panel", () => {
 
   it("shows no runway for a company whose revenue covers its spending", () => {
     const answer = text(section(render("cash=2100000&burn=180000&revenue=200000"), "ops-runway-risk"));
-    assert.match(answer, /Revenue covers your spending/);
-    assert.doesNotMatch(answer, /should hold|Budget memo/);
+    assert.match(answer, /Your revenue covers your spending/);
+    assert.doesNotMatch(answer, /should keep|Budget memo/);
   });
 
   it("asks for months when a link or a saved profile states the runway that way", () => {
@@ -116,7 +116,7 @@ describe("runway planner panel", () => {
 
   it("says when a plan came from a link, and claims nothing about it being saved here", () => {
     const linked = text(render("cash=2100000&burn=180000&revenue=40000"));
-    assert.match(linked, /This plan came from a link\. Changes stay in the link, and your own figures are left alone\./);
+    assert.match(linked, /This plan came from a link\. Your changes stay in the link and don't touch your own figures\./);
     assert.doesNotMatch(linked, /Your figures stay in this browser|Same stage as the weekly guidance/);
     for (const own of ["", "stage=seed"]) assert.doesNotMatch(text(render(own)), /came from a link/, own || "no link");
   });

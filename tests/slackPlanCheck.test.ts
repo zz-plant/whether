@@ -63,12 +63,12 @@ describe("a plan checked in Slack", () => {
   });
 
   it("says when the reading is not a current one", () => {
-    assert.match(shown(check("hire 2 SDRs", { current: false })), /last saved reading, from Dec 21, 2026, not a current one/);
+    assert.match(shown(check("hire 2 SDRs", { current: false })), /This isn't current\. It's the last saved reading, from Dec 21, 2026/);
   });
 
   it("gives a standup three lines", () => {
-    const reply = buildSlackStandupReply({ status: "Guidance unchanged. Keep your current pace.", onHold: ["Hiring", "Spending"], changesIf: "Conditions change if: x.", reading });
-    assert.equal(reply.blocks[0]?.text?.text, "• Guidance unchanged. Keep your current pace.\n• On hold: Hiring, Spending.\n• Conditions change if: x.");
+    const reply = buildSlackStandupReply({ status: "The guidance hasn't changed. Keep your current pace.", onHold: ["Hiring", "Spending"], changesIf: "Conditions change if: x.", reading });
+    assert.equal(reply.blocks[0]?.text?.text, "• The guidance hasn't changed. Keep your current pace.\n• On hold: Hiring, Spending.\n• Conditions change if: x.");
   });
 });
 

@@ -80,8 +80,8 @@ describe("the record's counts", () => {
 
     /* The calibration study is a section of /history since 2026-11-25: it says why it compares
        one fewer reading, and leaves the change count to the tile. */
-    assert.ok(history.includes(`The record holds ${counts.readings} readings, ${since} to ${through}`), "the study says why it compares one fewer");
-    assert.ok(history.includes(`Too few changes in conditions since ${since}`), "the study's limit names the record's window");
+    assert.ok(history.includes(`The full record is ${counts.readings} months, ${since} to ${through}`), "the study says why it compares one fewer");
+    assert.ok(history.includes(`Conditions haven’t changed often enough since ${since}`), "the study's limit names the record's window");
 
     assert.ok(describeRecordCadence(buildTrackRecord(full)!).startsWith(`Since ${since}, conditions have changed ${counts.changes} times in ${counts.readings} months`));
 

@@ -141,11 +141,11 @@ export function RegimePhaseMap({ series, activeSpan, spanHref, totalMonths, open
   const chartTitle = `Funding pressure against risk appetite, ${spanDescription}`;
   const currentTitle = `${current.monthLabel}: ${current.regimeLabel} — funding pressure ${current.tightness}, risk appetite ${current.riskAppetite}`;
   const description = [
-    `${current.monthLabel} reads ${current.regimeLabel}: funding pressure ${current.tightness}, risk appetite ${current.riskAppetite}.`,
+    `${current.monthLabel} was ${current.regimeLabel}: funding pressure ${current.tightness}, risk appetite ${current.riskAppetite}.`,
     `Conditions change when funding pressure crosses ${thresholds.tightness} or risk appetite crosses ${thresholds.riskAppetite}.`,
     describePhaseGap(gaps.tightness),
     describePhaseGap(gaps.riskAppetite),
-    `The plotted path covers ${model.points.length} months, from ${oldest.monthLabel} to ${current.monthLabel}, and changes conditions ${model.changes.length} times.`,
+    `The path runs ${model.points.length} months, from ${oldest.monthLabel} to ${current.monthLabel}, and conditions changed ${model.changes.length} times.`,
   ].join(" ");
 
   return (
@@ -174,8 +174,8 @@ export function RegimePhaseMap({ series, activeSpan, spanHref, totalMonths, open
         <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
           <div className="min-w-0">
             <p className="max-w-prose text-sm text-slate-300">
-              Each point is one month&rsquo;s funding pressure and risk appetite. The quadrant it lands in sets the conditions (cut at {thresholds.tightness} and{" "}
-              {thresholds.riskAppetite}).
+              Each point is one month. The corner it lands in sets the conditions: funding pressure above or below {thresholds.tightness}, and risk
+              appetite above or below {thresholds.riskAppetite}.
             </p>
           </div>
 
@@ -186,7 +186,7 @@ export function RegimePhaseMap({ series, activeSpan, spanHref, totalMonths, open
               unlayered paint beats, so the window on show looked like the others (2026-11-06). */}
           <TabRow
             variant="pill"
-            aria-label="Window shown on the phase map"
+            aria-label="Months shown on the map"
             className="shrink-0"
             items={PHASE_SPANS.map((span) => ({
               key: span.key,
@@ -410,15 +410,14 @@ export function RegimePhaseMap({ series, activeSpan, spanHref, totalMonths, open
             <p className="sr-only">{description}</p>
 
             <figcaption className="mt-2 max-w-prose text-fluid-nano text-white/45">
-              {model.points.length} of {totalMonths.toLocaleString("en-US")} months on record, from {oldest.monthLabel} at
-              the hollow grey marker to {current.monthLabel} at the filled one. Coloured rings mark the{" "}
-              {model.changes.length}{" "}
+              {oldest.monthLabel} (hollow grey marker) to {current.monthLabel} (filled marker), {model.points.length} of the{" "}
+              {totalMonths.toLocaleString("en-US")} months on record. Coloured rings mark the {model.changes.length}{" "}
               {model.changes.length === 1 ? "month" : "months"} conditions changed.
               {model.saturatedMonths > 0 ? (
                 <>
                   {" "}
-                  The broken top edge is the score ceiling. Past it, funding pressure can&rsquo;t tell expensive money from very expensive money, and {model.saturatedMonths}{" "}
-                  {model.saturatedMonths === 1 ? "month sits" : "months sit"} pinned against it.
+                  The broken top edge is as high as funding pressure goes. Money can get more expensive than that without the score showing it, as in {model.saturatedMonths}{" "}
+                  {model.saturatedMonths === 1 ? "month" : "months"} here.
                 </>
               ) : null}
             </figcaption>
@@ -485,7 +484,7 @@ export function RegimePhaseMap({ series, activeSpan, spanHref, totalMonths, open
                   : describePhaseGap(gaps.riskAppetite)}
               </p>
               <p className="text-fluid-nano text-slate-500">
-                Every point here is a month-end reading, up to the last completed month. The brief has{" "}
+                This goes up to the last completed month. For where things are now, see{" "}
                 <Link href="/" className="text-sky-300">
                   this week&rsquo;s guidance
                 </Link>
@@ -500,7 +499,7 @@ export function RegimePhaseMap({ series, activeSpan, spanHref, totalMonths, open
                 and was counted as Freezing. The count is the honest one for a
                 record; the heading and the line under it now say which it is. */}
             <div>
-              <p className="type-eyebrow text-fluid-nano">Months under each set of conditions</p>
+              <p className="type-eyebrow text-fluid-nano">Months in each condition</p>
               <ul className="mt-2 space-y-1.5">
                 {model.occupancy.map((row) => (
                   <li key={row.regime} className="grid grid-cols-[4.5rem_1fr_2.5rem] items-center gap-2 text-fluid-nano">
@@ -523,8 +522,8 @@ export function RegimePhaseMap({ series, activeSpan, spanHref, totalMonths, open
               </ul>
               <p className="mt-2 text-fluid-nano text-slate-500">
                 {model.offQuadrantMonths === 0
-                  ? "These are the conditions we published each month. Here they also match the quadrant every dot sits in."
-                  : `These are the conditions we published each month. They differ from the quadrant the dot sits in for ${model.offQuadrantMonths.toLocaleString("en-US")} of these ${model.points.length.toLocaleString("en-US")} months.`}
+                  ? "Based on each month's conditions on record. Every dot is in the matching corner."
+                  : `Based on each month's conditions on record. In ${model.offQuadrantMonths.toLocaleString("en-US")} of these ${model.points.length.toLocaleString("en-US")} months, the dot is in a different corner.`}
               </p>
             </div>
           </div>
@@ -533,12 +532,12 @@ export function RegimePhaseMap({ series, activeSpan, spanHref, totalMonths, open
         {/* The chart's data, not a summary of it. A `<desc>` tells a screen reader
             what the picture shows; this is what a sighted reader can get by
             looking at a point, and there is no other route to it. */}
-        <Fold summaryClassName="text-fluid-nano text-slate-400" summary="Plotted months, as a table">
+        <Fold summaryClassName="text-fluid-nano text-slate-400" summary="These months as a table">
           <DataTable
             scroll="both"
             wrapperClassName="mt-2 max-h-64 rounded-md border border-[color:var(--border-faint)]"
             className="w-full text-left text-fluid-nano tabular-nums"
-            caption="Every month drawn on the phase map, newest first, with its coordinates and the conditions it produced."
+            caption="Every month on the map, newest first, with both scores and that month's conditions."
           >
             <DataTableHead className="sticky top-0 bg-slate-950/90 text-slate-400">
               <DataTableColumnHeader className="px-2.5 py-1.5 font-medium">Month</DataTableColumnHeader>
@@ -556,7 +555,7 @@ export function RegimePhaseMap({ series, activeSpan, spanHref, totalMonths, open
                   </DataTableCell>
                   <DataTableCell align="end" className="px-2.5 py-1">
                     {point.tightness}
-                    {point.saturated ? <span className="text-slate-500" title="Clipped at the score ceiling">*</span> : null}
+                    {point.saturated ? <span className="text-slate-500" title="This is as high as the score goes">*</span> : null}
                   </DataTableCell>
                   <DataTableCell align="end" className="px-2.5 py-1">{point.riskAppetite}</DataTableCell>
                 </DataTableRow>

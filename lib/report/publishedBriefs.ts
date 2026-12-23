@@ -441,11 +441,11 @@ const describeLastBrief = (brief: PublishedBrief, whatChanged: string): string |
   const conditions = getRegimePublicLabel(last.regime);
   const week = publishedBriefWeekLabel(last);
   const named = CONDITIONS_CHANGE.exec(whatChanged);
-  if (last.regime === brief.regime) return named ? `The last brief, for the week of ${week}, already read ${conditions}.` : null;
+  if (last.regime === brief.regime) return named ? `The last brief, for the week of ${week}, was already ${conditions}.` : null;
   if (named?.[1] === conditions) return null;
   const engines = [last.scores?.engineVersion, brief.scores?.engineVersion];
   const rescored = engines.every(Boolean) && engines[0] !== engines[1];
-  return `The last brief, for the week of ${week}, read ${conditions}${rescored ? " under earlier scoring" : ""}.`;
+  return `The last brief, for the week of ${week}, was ${conditions}${rescored ? " under earlier scoring" : ""}.`;
 };
 
 export const publishedBriefDisplay = (brief: PublishedBrief) => {

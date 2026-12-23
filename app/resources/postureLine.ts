@@ -17,7 +17,7 @@ export const loadPostureLine = async (route: string) => {
   const movement = describeScoresMovement(reportData.reportDynamics);
   const basis = comparisonBasis(reportData.reportDynamics.comparedWith);
   const direction =
-    movement === null ? ", with no comparison to last week available" : ` and ${movement} ${basis.since}`;
+    movement === null ? ", but we can't compare them with last week's" : ` and ${movement} ${basis.since}`;
   const standing = revisitDecisionPhrase(homeBriefModel.revisitDecisions, basis);
   return {
     reportData,

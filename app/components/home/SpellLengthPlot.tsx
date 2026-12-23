@@ -176,7 +176,7 @@ export function SpellLengthPlot({ plot }: { plot: SpellLengthPlotModel }) {
       </MarkReadout>
       <figcaption className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-400">
         <span>Months each stretch lasted, <DatedText text={plot.range} /></span>
-        <span data-spell-plot-hint>Each year opens the month that stretch began.</span>
+        <span data-spell-plot-hint>Each year links to that stretch&rsquo;s first month.</span>
         <span className="inline-flex items-center gap-1.5">
           <span aria-hidden="true" className="inline-block size-2.5 rounded-full bg-current" />ended
         </span>

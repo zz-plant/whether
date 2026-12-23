@@ -73,7 +73,7 @@ const SAME_RATE = 0.005;
  * The answer under the rate control on `/trust`, what would move first (`lead`, from
  * `buildRateDial`), then where the rate sits in Fed steps and what funding pressure would
  * be: "Hiring would restart. At 3.85%, about one quarter-point Fed cut below this week,
- * funding pressure would be 63, with everything else as this week." At this week's own
+ * funding pressure would be 63 if nothing else changed." At this week's own
  * rate it says so: "That's this week: the 1-month rate is 4.10% and funding pressure is 90."
  */
 export const describeRateDialAnswer = ({
@@ -95,5 +95,5 @@ export const describeRateDialAnswer = ({
     return `That's this week: ${rateName} is ${formatShortRate(rate)} and funding pressure is ${tightness}.`;
   }
   const { phrase } = describeFedSteps(rate - thisWeek);
-  return `${lead} At ${formatShortRate(rate)}, ${phrase} ${rate < thisWeek ? "below" : "above"} this week, funding pressure would be ${tightness}, with everything else as this week.`;
+  return `${lead} At ${formatShortRate(rate)}, ${phrase} ${rate < thisWeek ? "below" : "above"} this week, funding pressure would be ${tightness} if nothing else changed.`;
 };

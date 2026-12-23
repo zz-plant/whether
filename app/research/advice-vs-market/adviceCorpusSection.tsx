@@ -140,13 +140,13 @@ function buildFinding() {
   const expandDelta = Math.round((above.expand - below.expand) * 100);
   const conserveDelta = Math.round((above.conserve - below.conserve) * 100);
   return {
-    claim: "Investor advice did not turn conservative when money got expensive.",
+    claim: "Investors didn't get more conservative in their advice when money got expensive.",
     evidence: [
-      `From the decade below funding pressure's line to the months above it, the share telling founders to expand moved ${signed(expandDelta)} points and the share telling them to conserve moved ${signed(conserveDelta)}.`,
-      `Before July 2022, ${pct(below.expand)} told founders to expand and ${pct(below.conserve)} to conserve. In the ${monthsBetween(above.from, above.to)} months funding pressure then stayed above its line, the shares were ${pct(above.expand)} and ${pct(above.conserve)}.`,
-      "What did change was the vocabulary. Efficiency measures entered it in 2022 while the advice kept pointing the same way.",
+      `Once funding pressure crossed ${FUNDING_LINE}, the share telling founders to expand moved ${signed(expandDelta)} points from the decade before, and the share telling them to conserve moved ${signed(conserveDelta)}.`,
+      `Before July 2022, ${pct(below.expand)} told founders to expand and ${pct(below.conserve)} told them to conserve. Over the next ${monthsBetween(above.from, above.to)} months, with funding pressure above ${FUNDING_LINE}, it was ${pct(above.expand)} and ${pct(above.conserve)}.`,
+      "What changed was the vocabulary. Investors started talking about efficiency measures in 2022, but their advice stayed much the same.",
     ],
-    limit: `The study predicted the opposite in advance, and its registered tests count the result against that prediction. A local model did the labelling and agreed with a careful reader on about two posts in three (kappa ${STANCE_KAPPA}, below the 0.6 the study set itself). Funding pressure crossed its line once, and one crossing can't separate it from everything else that changed that year.`,
+    limit: `We predicted the opposite, and the tests we registered in advance came out against that prediction. A local model labelled the posts and agreed with a careful reader on about two in three (kappa ${STANCE_KAPPA}, below the 0.6 we'd set). Funding pressure crossed its line only once, and from one crossing you can't separate it from everything else that changed that year.`,
   };
 }
 
@@ -325,7 +325,7 @@ export function AdviceCorpusSection() {
   return (
     <SecondaryPageSection
       title="The advice gap"
-      description={`${monthly.eligiblePosts.toLocaleString("en-US")} posts about money addressed to founders, from ${monthly.firms.length} firms' archives, each labelled by a rule written down before any was read.`}
+      description={`${monthly.eligiblePosts.toLocaleString("en-US")} posts to founders about money, from ${monthly.firms.length} firms' archives. We wrote down the labelling rule before reading any of them.`}
     >
       {/* The finding leads, the chart is its evidence (2026-10-31). The section used to
           open with the drawing and reach the result three paragraphs later, which is the
@@ -344,14 +344,13 @@ export function AdviceCorpusSection() {
           source={{ label: "The results", href: RESULTS_URL, note: "Sections 3 and 4" }}
         />
         <p className="mt-2 max-w-prose text-fluid-nano text-slate-400">
-          A second crossing with more posts after it could change this, and so could labels that clear the study&apos;s
-          agreement bar. The corpus is dated, so the study can be run again later.
+          This could change if funding pressure crosses again with more posts after it, or if better labels pass the 0.6 bar. Every post is dated, and we can run the study again later.
         </p>
       </div>
       <figure className="mt-4 space-y-3" data-advice-corpus-chart>
         {/* The chart is for sighted readers; the sentence and the table below carry the same values. */}
         <p className="sr-only">
-          {`Share of posts prescribing expansion and conservation each quarter, ${quarterLabel(firstQuarter.period)} to ${quarterLabel(quarters.at(-1)?.period ?? "")}, with funding pressure on the same dates. The table below has every value.`}
+          {`Share of posts telling founders to expand or conserve each quarter, ${quarterLabel(firstQuarter.period)} to ${quarterLabel(quarters.at(-1)?.period ?? "")}, with funding pressure on the same dates. The table below has every value.`}
         </p>
         <CorpusChart layout={NARROW} quarters={quarters} changes={changes} crossingMonth={crossingMonth} delta={delta} className="block h-auto w-full sm:hidden" />
         <CorpusChart layout={WIDE} quarters={quarters} changes={changes} crossingMonth={crossingMonth} delta={delta} className="block h-auto w-full max-w-3xl max-sm:hidden" />
@@ -379,7 +378,7 @@ export function AdviceCorpusSection() {
           </li>
         </ul>
         <figcaption className="max-w-prose text-fluid-nano text-slate-400">
-          {`Quarters with fewer than ${MIN_POSTS} posts aren't plotted. Changes in conditions: ${changes.map((change) => `${formatMonth(change.month)}, ${change.from} to ${change.to}`).join("; ")}.`}
+          {`We left out quarters with fewer than ${MIN_POSTS} posts. Changes in conditions: ${changes.map((change) => `${formatMonth(change.month)}, ${change.from} to ${change.to}`).join("; ")}.`}
         </figcaption>
         <ScreenshotCaption />
         {/* The wrapper hides it, not the table: a table cannot shrink below its content,
@@ -387,7 +386,7 @@ export function AdviceCorpusSection() {
             651px (2026-10-27), the trap advicePlane.tsx already notes. */}
         <DataTable
           screenReaderOnly
-          caption="Share of posts prescribing expansion and conservation each quarter, with funding pressure"
+          caption="Share of posts telling founders to expand or conserve each quarter, with funding pressure"
         >
           <DataTableHead>
             <DataTableColumnHeader>Quarter</DataTableColumnHeader>
@@ -413,7 +412,7 @@ export function AdviceCorpusSection() {
       </figure>
       <div className="@container mt-5 max-w-prose" data-advice-corpus-sample>
         <p className="text-fluid-nano text-slate-400">
-          Who is in the sample. Each firm weighs equally in the shares
+          Who is in the sample. Every firm counts the same in the shares
           {largestFirm && largestShare !== null
             ? `, and the largest archive, ${largestFirm.firm}, is ${largestShare}% of the ${monthly.eligiblePosts} eligible posts.`
             : "."}
@@ -435,7 +434,7 @@ export function AdviceCorpusSection() {
           Every number, with its interval →
         </a>
         <a href={NULL_RESULT_URL} className="py-3 font-semibold text-sky-200 underline decoration-slate-600 underline-offset-4 hover:text-slate-100">
-          The null result, dated →
+          The null result, with its date →
         </a>
       </p>
     </SecondaryPageSection>

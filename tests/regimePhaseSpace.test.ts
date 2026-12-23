@@ -182,11 +182,11 @@ describe("describePhaseGap", () => {
   it("says which way the reading would have to move, and what it would then read", () => {
     assert.equal(
       describePhaseGap(gaps.tightness),
-      "Funding pressure is 30 points below 70. Rising above it alone would read Cloudy.",
+      "Funding pressure is 30 points below 70. If only that rose above it, conditions would be Cloudy.",
     );
     assert.equal(
       describePhaseGap(gaps.riskAppetite),
-      "Risk appetite is 20 points above 50. Falling back below it alone would read Stormy.",
+      "Risk appetite is 20 points above 50. If only that fell back below it, conditions would be Stormy.",
     );
   });
 

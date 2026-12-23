@@ -78,7 +78,7 @@ export function DecisionReplayPanel({ recordUrl }: { recordUrl: string }) {
       {/* No form: a press before the script loads would submit it, reload the page and lose the list. */}
       <div className="max-w-prose space-y-4">
         <div>
-          <label htmlFor={`${id}-log`} className="block text-sm font-semibold text-slate-100">Your decisions, one a line</label>
+          <label htmlFor={`${id}-log`} className="block text-sm font-semibold text-slate-100">Your decisions, one per line</label>
           <p id={`${id}-hint`} className="mt-1 text-fluid-sm text-slate-400">
             Give each a month or quarter and what it cost. They stay in this browser tab.
           </p>
@@ -99,7 +99,7 @@ export function DecisionReplayPanel({ recordUrl }: { recordUrl: string }) {
         </div>
         <NumberDraftField
           label="What you burned a month at the time ($)"
-          hint="Cash out less cash in. It turns the total into months of runway."
+          hint="Cash out minus cash in. We use it to turn the total into months of runway."
           placeholder="e.g. $400k"
           value={monthlyBurnUsd}
           onCommit={setMonthlyBurnUsd}
@@ -135,7 +135,7 @@ export function DecisionReplayPanel({ recordUrl }: { recordUrl: string }) {
               </p>
             ) : null}
             {result.replay.skipped > 0 ? (
-              <p className="max-w-prose text-sm text-slate-300">It reads 40 lines at a time, so the last {result.replay.skipped} were left out.</p>
+              <p className="max-w-prose text-sm text-slate-300">This checks 40 lines at a time, and the last {result.replay.skipped} were left out.</p>
             ) : null}
             <p className="max-w-prose text-fluid-sm text-slate-400">{result.limits}</p>
             {result.replay.decisions.length > 0 ? <CopyTextButton label="Copy the review" text={result.review} targetId="decision-replay" /> : null}

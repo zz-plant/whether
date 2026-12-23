@@ -188,7 +188,7 @@ export const buildWeeklyCallContract = ({
         [
           /* Items, not sentences: the list prints joined with "; ", and a
              closing period read "the guidance.; Hold". */
-          policyOverrideReason ? `Why the guidance is held: ${policyOverrideReason.replace(/\.\s*$/, "")}` : undefined,
+          policyOverrideReason ? `Why we're holding the guidance: ${policyOverrideReason.replace(/\.\s*$/, "")}` : undefined,
           `Hold anything you can't undo until ${hold.holdsUntil}`,
           ...defaultFlipConditionLabels,
         ],
@@ -198,7 +198,7 @@ export const buildWeeklyCallContract = ({
   const whyCouldBeWrong = policyOverrideActive
     ? hold.whyCouldBeWrong
     : homeBriefModel.confidenceLabel === "HIGH"
-      ? "The scores are clear of a change, but they could still turn before next week's reading. Keep new commitments staged until it confirms the guidance."
+      ? "The scores aren't close to a change, but they could still turn before next week's reading. Keep new commitments staged until we've confirmed the guidance with it."
       : "A score is close enough that a small move could change conditions before next week's reading.";
 
   return applyStageToWeeklyCall(

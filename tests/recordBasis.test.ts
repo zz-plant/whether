@@ -171,7 +171,7 @@ describe("the published week the live reading differs from", () => {
 
     assert.equal(
       describePublishedWeekBasis({ live: { regime: "DEFENSIVE" }, published, rescored }),
-      "The brief published for the week of Oct 5, 2026 read Freezing only because it counted startup-market inputs, which can't be scored against past month-ends.",
+      "We called the week of Oct 5, 2026 Freezing only because we counted startup-market inputs then. That data doesn't go back far enough to check against past months.",
     );
     assert.equal(describePublishedWeekBasis({ live: { regime: "SCARCITY" }, published, rescored }), null, "while the live call still agrees");
   });
@@ -232,9 +232,9 @@ describe("the record re-scored on the record basis", () => {
     assert.ok(totals.held >= 169, `the record lost held months: ${totals.held}`);
     assert.equal(
       describeCalibrationRescore({ held: 169, comparisons: 176 }),
-      "We re-scored the record on Oct 9, 2026, after adding the Chicago Fed's financial conditions index, so the record uses the same inputs that now set the guidance. No month's conditions changed, and the count above matches the one published before.",
+      "We re-scored the record on Oct 9, 2026, after adding the Chicago Fed's financial conditions index, so past months use the same inputs as the guidance does now. No month's conditions changed, and the count above is the same as before.",
     );
-    assert.match(describeCalibrationRescore({ held: 170, comparisons: 177 }), /Before it, 169 of 176 comparisons held \(96%\)\.$/, "a count that moved prints the old one");
+    assert.match(describeCalibrationRescore({ held: 170, comparisons: 177 }), /Before that, conditions stayed the same in 169 of 176 comparisons \(96%\)\.$/, "a count that moved prints the old one");
   });
 
   it("says the changes and the advance signals before the re-score, and that they are unchanged", () => {
@@ -244,11 +244,11 @@ describe("the record re-scored on the record basis", () => {
     assert.ok((changes ?? 0) >= 7, `the record lost changes: ${changes}`);
     assert.match(
       describeTrackRecordRescore({ changes: 7, signaled: 2, graded: 5 }),
-      /No month's conditions changed, and the counts above match the ones published before\.$/,
+      /No month's conditions changed, and the counts above are the same as before\.$/,
     );
     assert.match(
       describeTrackRecordRescore({ changes: 8, signaled: 2, graded: 6 }),
-      /Before it, the record showed 7 changes in conditions, and 2 of the last 5 signaled in advance\.$/,
+      /Before that, we counted 7 changes in conditions, and 2 of the last 5 were signaled in advance\.$/,
     );
   });
 

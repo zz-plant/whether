@@ -183,7 +183,7 @@ export const buildTransitionVelocityEstimateFromDurations = ({
       from,
       to,
       sampleSize: durationsDays.length,
-      displayLabel: `${from}→${to}: insufficient history`,
+      displayLabel: `${from}→${to}: not enough history`,
     };
   }
 

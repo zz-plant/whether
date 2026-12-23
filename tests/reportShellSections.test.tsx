@@ -236,7 +236,7 @@ describe("report route page summaries", () => {
     // No summary (2026-12-22): the page's first section is its answer, and a sentence in the
     // intro pushed it down the first screen. What the summary claimed heads the briefs.
     assert.doesNotMatch(history, /pageSummary:/);
-    assert.match(history, /Every brief records what would have changed the guidance\. We never edit one after it&rsquo;s published\./);
+    assert.match(history, /Every brief includes what would have changed the guidance\. We never edit one after it&rsquo;s published/);
     assert.doesNotMatch(history, /Look up the guidance for any past month/);
     assert.doesNotMatch(history, /Historical conditions and the weekly briefs/);
 

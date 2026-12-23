@@ -74,7 +74,7 @@ describe("the changed-signals table", () => {
     const curveRow = html.slice(html.indexOf('data-signal="curveSlope"'));
     assert.ok(tightnessRow.includes(compositeSignalScales.tightness.directionLabel));
     assert.ok(!curveRow.includes(compositeSignalScales.tightness.directionLabel));
-    assert.match(curveRow, /Counts through both scores\./, "an input that feeds the scores says so");
+    assert.match(curveRow, /Counts toward both scores\./, "an input that feeds the scores says so");
   });
 
   it("explains its terms in the rows rather than sending a stranger to a glossary", () => {
@@ -83,9 +83,9 @@ describe("the changed-signals table", () => {
 
   it("draws no move at all when there was no comparison", () => {
     const degraded = renderToStaticMarkup(
-      <WhatChangedSection rows={rows} lead="No previous week to compare the scores against." comparisonUnavailable />,
+      <WhatChangedSection rows={rows} lead="There's no earlier week to compare with." comparisonUnavailable />,
     );
-    assert.match(degraded, /No previous week to compare/);
+    assert.match(degraded, /no earlier week to compare/);
     // The lead says it once; a row saying "No change." would be the manufactured-stable claim.
     const body = degraded.slice(degraded.indexOf('data-signal="tightness"'));
     assert.doesNotMatch(body, /data-move-meaning|No change|No real change/, "a missing comparison is not a flat one");
@@ -229,7 +229,7 @@ describe("compact homepage evidence", () => {
     assert.ok(html.indexOf('data-signal="riskAppetite"') < html.indexOf('data-signal="tightness"'));
     assert.match(html, /data-signal="tightness"[\s\S]*?Pause/);
     assert.match(html, /data-signal="curveSlope"[\s\S]*?0.45%/);
-    assert.doesNotMatch(html, /Counts through both scores/);
+    assert.doesNotMatch(html, /Counts toward both scores/);
   });
 
   it("folds supporting histories, and can restore their shared open state", () => {

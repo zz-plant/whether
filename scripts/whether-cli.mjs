@@ -1794,7 +1794,7 @@ const run = async () => {
 
   program
     .command("state")
-    .description("Show the state an agent decides from: conditions, confidence, whether the data is live and current, and each score against its lines")
+    .description("Show what an agent needs to decide: conditions, confidence, whether the data is live and current, and each score against its lines")
     .action(withSettings(async (settings, flags) => cmdState(settings, flags)));
 
   program

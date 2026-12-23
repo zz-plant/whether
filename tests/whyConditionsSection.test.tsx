@@ -29,7 +29,7 @@ describe("why conditions", () => {
     assert.match(html, /<h2[^>]*>Why Cloudy\?<\/h2>/);
     assert.match(html, /Funding pressure/);
     assert.match(html, /risk appetite/i);
-    assert.match(html, /they(?:&#x27;|')ll charge you for it/);
+    assert.match(html, /the money is expensive/);
   });
 
   /* The first sentence under the question is its answer, meaning first (2026-11-18): "That's
@@ -38,7 +38,7 @@ describe("why conditions", () => {
     const html = render();
     assert.match(
       html,
-      /data-section-lead="true">Investors will still go out in this, and they(?:&#x27;|')ll charge you for it\. Funding pressure is 90, above 70, and risk appetite is 55, above 50\.<\/p>/,
+      /data-section-lead="true">Investors are still willing to fund you, but the money is expensive\. Funding pressure is 90, above 70, and risk appetite is 55, above 50\.<\/p>/,
     );
     assert.doesNotMatch(html, /That(?:&rsquo;|’|&#x27;|')s Cloudy\./);
   });
@@ -46,7 +46,7 @@ describe("why conditions", () => {
   it("separates the current scores from the published conditions while a change is pending", () => {
     const html = render({ riskAppetite: 42, pendingConditions: "SCARCITY" });
     assert.match(html, /<h2[^>]*>Where do the scores land\?<\/h2>/);
-    assert.match(html, /data-section-lead="true">In Freezing\. Funding pressure is 90, above 70, and risk appetite is 42, at or below 50\. The published conditions remain Cloudy\./);
+    assert.match(html, /data-section-lead="true">In Freezing\. Funding pressure is 90, above 70, and risk appetite is 42, at or below 50\. The published conditions are still Cloudy\./);
     assert.doesNotMatch(html, /Investors will still go out/);
   });
 
@@ -65,14 +65,14 @@ describe("why conditions", () => {
 
   it("says nothing about excluded inputs when the basis counts them", () => {
     const html = render();
-    assert.doesNotMatch(html, /What the headline reading leaves out/);
+    assert.doesNotMatch(html, /Not counted in the scores/);
   });
 
   it("surfaces uncapped funding pressure when tightness is saturated and states coincident framing", () => {
     const html = render({ tightnessSaturated: true, tightnessPressure: 112 });
     assert.match(html, /data-saturation-note/);
-    assert.match(html, /uncapped pressure[^<]*<span[^>]*>112<\/span>/);
+    assert.match(html, /Without it, the score would be[^<]*<span[^>]*>112<\/span>/);
     assert.match(html, /data-coincident-note/);
-    assert.match(html, /current funding conditions, not a forecast/);
+    assert.match(html, /These scores show conditions now\. They aren’t a forecast\./);
   });
 });

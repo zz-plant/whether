@@ -2,7 +2,7 @@ import { sentencesIn } from "./presupposedObjections";
 
 /**
  * The shapes that made the site read as machine-written (2026-12-22, the owner's "fix Claude/ai
- * copywriting tics appwide"). Each is fine once. The site had 185 contrast pairs and 284 clauses
+ * copywriting tics appwide"; the last one 2026-12-23, "anthropomorphize less often"). Each is fine once. The site had 185 contrast pairs and 284 clauses
  * joined by a semicolon in 74,000 words, so what gives it away is the repetition, and the rule is
  * a ceiling per page, not a ban. The rule and its before-and-after lines are in
  * docs/editorial-guardrails.md ("Machine tics"); tests/readerClauseShapes.test.tsx applies this to
@@ -23,6 +23,14 @@ export const TICS: readonly Tic[] = [
   { kind: '"only when" gate', pattern: /\bonly (?:when|if|while|after|once|until)\b/gi, perSurface: 2 },
   /* The template eleven toolkits shared. */
   { kind: '"when conditions say" template', pattern: /\bwhen conditions say\b[^.]*\bwhen they say\b/gi, perSurface: 0 },
+  /* "Those month-ends read Cloudy", "The guidance stands", "the side it left" (2026-12-23). One is
+     too many, so the ceiling is zero. A person or a company keeps these verbs. */
+  {
+    kind: "score, page or week acting like a person",
+    pattern:
+      /\breads? (?:as )?(?:Sunny|Cloudy|Stormy|Freezing)\b|\b(?:conditions|the guidance) (?:still )?(?:held|holds?|stands?)\b|\bthe (?:scores|readings|signals) (?:say|agree|disagree|want|ask)\b|\bthe (?:site|brief|record|reading) (?:reads|holds|knows|says|thinks|wants|names)\b|\bthe side it left\b|\bchange (?:our|its) mind\b/gi,
+    perSurface: 0,
+  },
 ];
 
 /** A limit the reader needs, stated as a contrast: docs/editorial-guardrails.md, "A contrast earns its negative half". */

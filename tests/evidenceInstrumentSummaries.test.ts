@@ -21,7 +21,7 @@ describe("lines and past months", () => {
     assert.equal(runs.longestRun?.regime, "EXPANSION");
     assert.equal(runs.longestRun?.count, 2);
     assert.equal(describeConditionChanges(runs), "Conditions changed once in the last 3 months");
-    assert.equal(describeConditionChanges({ changeCount: 0, months: 24 }), "Conditions held through all of the last 24 months");
+    assert.equal(describeConditionChanges({ changeCount: 0, months: 24 }), "Conditions haven't changed in the last 24 months");
     assert.equal(describeConditionChanges({ changeCount: 3, months: 24 }), "Conditions changed 3 times in the last 24 months");
   });
 });

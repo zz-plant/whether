@@ -384,7 +384,7 @@ const provenanceLine = (artifact: BriefArtifact) =>
     `data as of ${artifact.recordDateLabel}`,
     artifact.confidenceLabel ? formatMarginStamp(artifact.confidenceLabel).toLowerCase() : null,
     artifact.basis ? basisClause(artifact.basis) : null,
-    artifact.isFallback ? "cached snapshot, not a live read" : null,
+    artifact.isFallback ? "a saved copy, not live data" : null,
   ]
     .filter(Boolean)
     .join(" · ");
@@ -477,8 +477,8 @@ export const asClause = (sentence: string): string => {
  */
 export const formatWeekAnswer = (call: string, dateLabel?: string): string => {
   /* The action answers the question, so it leads; the week's direction, which the composed
-     guidance opens on ("Conditions are holding. Put more into…", `weeklyHeadline`), follows. */
-  const direction = /^(Conditions are (?:tightening|easing|holding)\.)\s+(.+)$/s.exec(call.trim());
+     guidance opens on ("Conditions are steady. Put more into…", `weeklyHeadline`), follows. */
+  const direction = /^(Conditions are (?:tightening|easing|holding|steady)\.)\s+(.+)$/s.exec(call.trim());
   const answer = direction ? `${direction[2]} ${direction[1]}` : call;
   return `This week${dateLabel ? ` (${dateLabel})` : ""}: ${asClause(answer)}`;
 };
@@ -563,7 +563,7 @@ export const briefArtifactToSlidePayload = (
   pauseIf: artifact.guardrail ?? NO_LIVE_READING_CALL.pauseIf,
   // Not a resume sentence: this slot is where the call changes, and an artifact
   // without one says so rather than borrowing a condition from another line.
-  callChangesIf: artifact.reversal ?? "No change line was published with this brief.",
+  callChangesIf: artifact.reversal ?? "We didn't publish a change line with this brief.",
   ...(artifact.resumeWhen ? { resumeWhen: artifact.resumeWhen } : {}),
   tightness: artifact.tightness,
   riskAppetite: artifact.riskAppetite,
@@ -591,7 +591,7 @@ const formatCitation = (artifact: BriefArtifact, origin: string) => {
   const url = resolveBriefUrl(artifact, origin);
   const stability = artifact.permalinkPath
     ? "Permanent record."
-    : "Live page. It changes each week, and no permanent copy was published for this one.";
+    : "This is the live page, which changes every week. We didn't publish a permanent copy of this one.";
 
   return [
     `Whether. "${artifact.title} — ${artifact.recordDateLabel}."`,

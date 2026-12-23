@@ -212,7 +212,7 @@ describe("buildBriefImagePayload", () => {
     const requestedMonthNotOnRecord = parseImageBriefRequestContext(new URLSearchParams("month=3&year=2019"));
     assert.equal(
       buildBriefImagePayload(buildHomepage(), requestedMonthNotOnRecord).contextLabel,
-      "That month is not on record",
+      "We don't have that month",
     );
   });
 });

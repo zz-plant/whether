@@ -29,7 +29,7 @@ export async function POST(request: Request) {
     const planLines = body.planLines === undefined ? undefined : parsePlanLines(body.planLines);
     if (planLines === null) {
       return NextResponse.json(
-        { ok: false, error: "Plan lines need, for each area, one or two pause and resume conditions between 0 and 100." },
+        { ok: false, error: "Each area needs one or two conditions to pause and one or two to resume, all between 0 and 100." },
         { status: 400 },
       );
     }

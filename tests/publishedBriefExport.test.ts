@@ -126,7 +126,7 @@ describe("published brief comparisons", () => {
     assert.equal(publishedBriefDisplay(w39).whatChanged, "The scores moved toward tighter money since Sep 15.");
     assert.equal(
       publishedBriefDisplay(w38).whatChanged,
-      "Conditions tightened. This record does not name the earlier reading it compared with. The last brief, for the week of Jul 27, 2026, read Sunny.",
+      "Conditions tightened. This record does not name the earlier reading it compared with. The last brief, for the week of Jul 27, 2026, was Sunny.",
     );
     const w40 = findPublishedBrief("2026-w40");
     assert.ok(w40);

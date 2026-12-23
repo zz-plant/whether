@@ -123,7 +123,7 @@ export const buildRateMoves = (inputs: ReadingInputs): RuleChartRateMove[] => {
       riskAppetite,
       label: STEP_LABELS[key],
       name: `After ${steppedBy}`,
-      how: `${upperFirst(steppedBy)} would take ${scorer.name} to ${formatShortRate(rate)} and ${moved.join(" and ")}, with everything else as this week.`,
+      how: `${upperFirst(steppedBy)} would take ${scorer.name} to ${formatShortRate(rate)} and ${moved.join(" and ")}, if nothing else changed.`,
     }];
   });
 };

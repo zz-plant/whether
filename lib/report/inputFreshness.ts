@@ -48,7 +48,7 @@ type InputOrigin = "live" | "bundled" | "curated" | "missing";
 
 const INPUT_ORIGIN_LABELS: Record<InputOrigin, string> = {
   live: "Live from FRED",
-  bundled: "Bundled copy",
+  bundled: "Saved copy",
   curated: "Curated snapshot",
   missing: "No reading",
 };
@@ -281,14 +281,12 @@ const daysBetween = (fromIso: string, now: Date) => {
 };
 
 const describeWindow = (ms: number) => (ms >= 2 * DAY_MS ? `${Math.round(ms / DAY_MS)} days` : `${Math.round(ms / HOUR_MS)} hours`);
-/* The same span as an adjective: "26-hour window". */
-const windowAdjective = (ms: number) => (ms >= 2 * DAY_MS ? `${Math.round(ms / DAY_MS)}-day` : `${Math.round(ms / HOUR_MS)}-hour`);
 
 const STATUS_LABELS: Record<InputFreshnessStatus, string> = {
   current: "Current",
   stale: "Stale",
   behind: "Source behind",
-  bundled: "Bundled copy",
+  bundled: "Saved copy",
   missing: "No reading",
 };
 
@@ -303,16 +301,15 @@ type JudgeArgs = {
 
 const judge = ({ observedDate, readAt, staleAfterMs, observationLagDays, origin, now }: JudgeArgs) => {
   if (origin === "missing" || !readAt) {
-    return { status: "missing" as const, detail: "The site has no reading of this series.", windowUsed: null };
+    return { status: "missing" as const, detail: "We don't have a reading of this one.", windowUsed: null };
   }
   const readAgeMs = Math.max(0, now.getTime() - Date.parse(readAt));
   const windowUsed = Number.isFinite(readAgeMs) ? readAgeMs / staleAfterMs : null;
   const window = describeWindow(staleAfterMs);
-  const windowWord = windowAdjective(staleAfterMs);
   if (origin === "bundled") {
     return {
       status: "bundled" as const,
-      detail: `The live source didn't answer. The brief uses the copy shipped with the site, read ${formatDateUTC(readAt)}.`,
+      detail: `We couldn't reach the live source. The brief uses the copy we saved on ${formatDateUTC(readAt)}.`,
       windowUsed,
     };
   }
@@ -321,8 +318,8 @@ const judge = ({ observedDate, readAt, staleAfterMs, observationLagDays, origin,
       status: "stale" as const,
       detail:
         origin === "curated"
-          ? `This snapshot is updated by hand, last on ${formatDateUTC(readAt)}, and is more than ${window} old.`
-          : `The site last read this on ${formatTimestampUTC(readAt)}. It should read it at least every ${window}.`,
+          ? `We update this by hand, last on ${formatDateUTC(readAt)}. It's more than ${window} old.`
+          : `We last checked this on ${formatTimestampUTC(readAt)}. We should check it at least every ${window}.`,
       windowUsed,
     };
   }
@@ -330,13 +327,13 @@ const judge = ({ observedDate, readAt, staleAfterMs, observationLagDays, origin,
   if (origin === "live" && observedDate && observedAgeDays !== null && observedAgeDays > observationLagDays) {
     return {
       status: "behind" as const,
-      detail: `Read on time, but the source's newest figure is from ${formatDateUTC(observedDate)}, ${observedAgeDays} days ago.`,
+      detail: `We checked on time, but the source's newest figure is from ${formatDateUTC(observedDate)}, ${observedAgeDays} days ago.`,
       windowUsed,
     };
   }
   return {
     status: "current" as const,
-    detail: origin === "curated" ? `Updated by hand inside its ${windowWord} window.` : `Read inside its ${windowWord} window.`,
+    detail: origin === "curated" ? `Updated by hand in the last ${window}.` : `Checked in the last ${window}.`,
     windowUsed,
   };
 };
@@ -454,13 +451,13 @@ const summarize = (rows: readonly InputFreshnessRow[], counts: Record<InputFresh
   if (counts.stale > 0) parts.push(`${pluralRows(counts.stale)} stale`);
   if (counts.behind > 0) parts.push(`${pluralRows(counts.behind)} with the source behind`);
   if (counts.missing > 0) parts.push(`${pluralRows(counts.missing)} with no reading`);
-  if (counts.bundled > 0) parts.push(`${pluralRows(counts.bundled)} on the bundled copy`);
+  if (counts.bundled > 0) parts.push(`${pluralRows(counts.bundled)} on a saved copy`);
   const scoring = rows.filter(
     (row) => row.status !== "current" && (row.role === "fundingPressure" || row.role === "riskAppetite" || row.role === "both"),
   ).length;
   const scoringClause =
     scoring === 0
-      ? "none of them counts in the scores"
+      ? "none of them count in the scores"
       : scoring === 1
         ? "1 of them counts in the scores"
         : `${scoring} of them count in the scores`;

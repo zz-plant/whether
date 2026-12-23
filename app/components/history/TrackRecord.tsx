@@ -155,7 +155,7 @@ export function TrackRecordFacts({ record }: { record: TrackRecordModel | null }
       <FactList>
         <Fact label="Months on record" value={record.monthsCovered.toLocaleString("en-US")} unit={since} />
         <Fact
-          label="Current conditions held"
+          label="Current conditions have lasted"
           value={record.currentHoldMonths.toLocaleString("en-US")}
           unit="mo"
         />
@@ -219,7 +219,7 @@ export function TrackRecordTable({
       {/* The whole record as a file (2026-12-04): the table below folds 178 rows behind a
           disclosure, and a writer charting or citing them should not have to copy them out. */}
       <p className="max-w-prose text-fluid-sm text-slate-400" data-record-download>
-        Download every month-end reading:{" "}
+        Download every month:{" "}
         <a href={MONTH_END_RECORD_CSV_PATH} download className="weather-hit text-sky-300 underline decoration-sky-700 underline-offset-4 hover:text-sky-200">
           CSV
         </a>{" "}
@@ -253,7 +253,7 @@ export function TrackRecordTable({
           <p className="max-w-prose text-xs text-slate-400">{describeLatitudeAgainstConditions()}</p>
           <RecordTable
             rows={record.rows}
-            caption={`The ${record.rows.length} most recent monthly readings, newest first, with ${OPERATING_LATITUDE_LABEL} for each one.`}
+            caption={`The last ${record.rows.length} months, newest first, with ${OPERATING_LATITUDE_LABEL} for each one.`}
           />
           {earlierNewestDate && earlierOldestDate ? (
             <div>
@@ -264,7 +264,7 @@ export function TrackRecordTable({
               </p>
               <RecordTable
                 rows={earlierRows}
-                caption="The remainder of the monthly readings, newest first."
+                caption="The earlier months, newest first."
               />
             </div>
           ) : null}

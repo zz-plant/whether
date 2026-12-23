@@ -47,12 +47,12 @@ describe("the record's scores split by input", () => {
     assert.equal(pressure?.metric, "tightness");
     assert.ok(
       pressure?.sentence.startsWith(
-        `Funding pressure was above 0 at ${scored.length} of ${history.months.length} month-ends. The short-term borrowing rate was its biggest input at ${byRate.length} of them`,
+        `Funding pressure was above 0 in ${scored.length} of ${history.months.length} months. The short-term borrowing rate was its biggest input in ${byRate.length} of them`,
       ),
       pressure?.sentence,
     );
     /* The counts in the sentence account for every scored month once. */
-    const counts = [...(pressure?.sentence.matchAll(/ at (?:all )?(\d+)(?= of them|,| and|\.)/g) ?? [])].map((match) => Number(match[1]));
+    const counts = [...(pressure?.sentence.matchAll(/ in (?:all )?(\d+)(?= of them|,| and|\.)/g) ?? [])].map((match) => Number(match[1]));
     assert.equal(counts.reduce((sum, count) => sum + count, 0), scored.length);
   });
 
@@ -64,8 +64,8 @@ describe("the record's scores split by input", () => {
     const most = Math.max(...took.map((month) => -(month.points?.marketStress ?? 0)));
     const decided = took.filter((month) => (month.points?.curve ?? 0) > 50 && month.published.riskAppetite <= 50);
     assert.equal(appetite?.line, 50);
-    assert.ok(appetite?.sentence.startsWith(`Stock-market volatility took points off risk appetite at ${took.length} of ${history.months.length} month-ends, at most ${most} (`), appetite?.sentence);
-    assert.ok(appetite?.sentence.endsWith(`At ${decided.length} of them it held risk appetite at or below 50 where the gap between long and short rates alone read above it.`), appetite?.sentence);
+    assert.ok(appetite?.sentence.startsWith(`Stock-market volatility took points off risk appetite in ${took.length} of ${history.months.length} months, ${most} at most (`), appetite?.sentence);
+    assert.ok(appetite?.sentence.endsWith(`In ${decided.length} of them, risk appetite would have been above 50 without that.`), appetite?.sentence);
   });
 
   it("keys each input with the months it counted and the most it gave, in the engine's order", () => {
@@ -116,9 +116,9 @@ describe("the split is drawn under this week's, behind a fold the URL opens", ()
     assert.equal((html.match(/data-composition-history-unsplit/g) ?? []).length, 0, "no month on the bundled record is left unsplit");
     const text = textOf(html);
     for (const score of history.scores) assert.ok(text.includes(score.sentence), score.label);
-    assert.ok(text.includes(`Each column is a month-end, ${history.rangeLabel}, on the score’s 0 to 100 scale.`), "the domain is stated");
-    assert.match(text, /Recent pace of rate rises \d+ month-ends, gave at most \d+ \(\w{3} \d{4}\)/);
-    assert.match(text, /Stock-market volatility \d+ month-ends, took at most \d+ \(\w{3} \d{4}\)/);
+    assert.ok(text.includes(`Each column is a month, ${history.rangeLabel}, on the score’s 0 to 100 scale.`), "the domain is stated");
+    assert.match(text, /Recent pace of rate rises \d+ months, added up to \d+ \(\w{3} \d{4}\)/);
+    assert.match(text, /Stock-market volatility \d+ months, took off up to \d+ \(\w{3} \d{4}\)/);
   });
 
   it("marks a month it cannot split and leaves its column empty", () => {

@@ -72,7 +72,7 @@ const REGIME_PROFILES: Record<RegimeKey, { description: string; constraints: str
     ],
   },
   EXPANSION: {
-    description: "Money is easy to get and investors are keen. The weekly guidance sets how fast to go.",
+    description: "Money is easy to get and investors are keen. Check the weekly guidance for how fast to go.",
     constraints: [
       "Get things out early and learn from them.",
       "Set a spending limit, and accept that some experiments will fail.",
@@ -239,8 +239,8 @@ const MACRO_CONTRIBUTOR_COPY: Record<MacroContributorCode, string> = {
   "high-yield-stress": "High-yield bond market stress",
   "financial-conditions-tightening": "Financial conditions are tightening",
   "equity-volatility": "Stock market volatility is high",
-  "market-stress-veto": "Market stress is capping how good conditions can read",
-  "market-stress-unwind": "Market stress is easing, but still limits how fast to expand",
+  "market-stress-veto": "Market stress is capping how good conditions can get",
+  "market-stress-unwind": "Market stress is easing, but it's still a reason to expand slowly",
   "vc-funding-slowdown": "VC funding slowdown",
   "tech-layoff-pressure": "Tech layoff pressure",
 };
@@ -248,15 +248,15 @@ const MACRO_CONTRIBUTOR_COPY: Record<MacroContributorCode, string> = {
 const describeRegimeWarning = (warning: RegimeWarning): string => {
   switch (warning.code) {
     case "base-rate-missing":
-      return "Base rate missing. Scored at the threshold, to be cautious.";
+      return "We don't have the base rate. To be cautious, we scored it at the threshold.";
     case "curve-slope-missing":
-      return "Curve slope missing. Scored at the cautious floor.";
+      return "We don't have the curve slope. We scored it at the cautious end.";
     case "tightening-speed":
-      return `Tightening-speed term active: the base rate moved ${warning.delta.toFixed(2)}% over its trailing window, contributing ${warning.points} tightness points.`;
+      return `Rates have risen quickly. The base rate moved ${warning.delta.toFixed(2)}%, which adds ${warning.points} points to funding pressure.`;
     case "market-stress-veto":
       return "Market stress is capping the risk-appetite score. Realized volatility sets the ceiling this week.";
     case "shock-crossing":
-      return "A score jumped past its line in one step, so this change is unconfirmed until the next read.";
+      return "A score jumped past its line in one step, so this change isn't confirmed until the next reading.";
   }
 };
 
@@ -267,6 +267,14 @@ const describeRegimeWarning = (warning: RegimeWarning): string => {
    readings taken at the same instant (`PolicyConfidenceIndex.signalDispersion`),
    with no window at all. */
 const POLICY_REFUSAL_COPY: Record<PolicyRefusalCode, string> = {
+  "signals-disagree": "The two scores point in very different directions.",
+  "signals-dispersed": "The signals are spread too far apart for us to change the guidance.",
+  "inputs-missing": "Too many inputs are missing for us to change the guidance.",
+};
+
+/* The sentences the table above wrote until 2026-12-23. A record stored before its codes were
+   kept is read back by its sentence, so the old ones still have to be found. */
+const RETIRED_POLICY_REFUSAL_COPY: Record<PolicyRefusalCode, string> = {
   "signals-disagree": "The two scores disagree too sharply to change the guidance.",
   "signals-dispersed": "The signals are spread too far apart to trust a change in the guidance.",
   "inputs-missing": "Too many inputs are missing to support a change in the guidance.",
@@ -296,7 +304,9 @@ const resolvePolicyRefusalCode = (refusal: HeldRefusal): PolicyRefusalCode | nul
   const [storedCode] = refusal.reasonCodes ?? [];
   if (storedCode) return storedCode;
   for (const reason of refusal.reasons ?? []) {
-    const code = POLICY_REFUSAL_CODES.find((candidate) => POLICY_REFUSAL_COPY[candidate] === reason);
+    const code = POLICY_REFUSAL_CODES.find(
+      (candidate) => POLICY_REFUSAL_COPY[candidate] === reason || RETIRED_POLICY_REFUSAL_COPY[candidate] === reason,
+    );
     if (code) return code;
   }
   return null;
@@ -326,7 +336,7 @@ const describeTransitionReason = (cause: RegimeTransitionCause): string => {
   }
   const crossing = cause.crossings.length > 0
     ? `${cause.crossings.map(describeLineCrossing).join("; ")}.`
-    : "The scores moved into different conditions.";
+    : "The scores moved enough to change conditions.";
   if (cause.outcome === "pending") {
     return `${crossing} The change is waiting to be confirmed (${cause.pendingCount}/${cause.confirmationGate}).`;
   }

@@ -42,7 +42,7 @@ export const rawDecisionDomainCatalog = {
       slug: "risk-on",
       title: "Speed up",
       summary: "For when demand is rising and you can undo a decision quickly.",
-      trigger: "The readings are strong enough to run more experiments and expand where results already show.",
+      trigger: "Conditions are good enough to run more experiments and expand where you already have results.",
       defaults: [
         "Run more experiments on the bets with the biggest upside.",
         "Fund several roadmap options, and write down when you'd stop each one.",
@@ -53,7 +53,7 @@ export const rawDecisionDomainCatalog = {
       slug: "safety-mode",
       title: "Slow down",
       summary: "For when the downside is large and a mistake is expensive.",
-      trigger: "The readings show tighter funding, or demand that may not hold.",
+      trigger: "Funding is getting tighter, or demand may not last.",
       defaults: [
         "Protect retention, reliability, and cash runway.",
         "Hold hiring and any other commitment that takes more than a quarter to unwind.",
@@ -63,12 +63,12 @@ export const rawDecisionDomainCatalog = {
     {
       slug: "transition",
       title: "Hold",
-      summary: "For when things are changing but the readings disagree.",
-      trigger: "The readings are moving, but the move hasn't lasted a second week.",
+      summary: "For when things are changing and the numbers are mixed.",
+      trigger: "The scores have moved, but it's only been a week.",
       defaults: [
         "Get options ready, and write down what would start each one.",
         "Plan for the upside and the downside at the same time.",
-        "Delay any scaling you can't undo until the reading holds.",
+        "Wait for things to settle before any scaling you can't undo.",
       ],
     },
   ],
@@ -119,7 +119,7 @@ export const rawDecisionDomainCatalog = {
       title: "Ops & risk",
       decisions: ["Who decides what", "How much compliance to take on", "Whether the team can take a shock"],
       failureModes: ["Governance theater", "Risk externalization"],
-      postureShifts: ["Add checkpoints while the readings disagree", "Remove the extra controls once the readings have held for a month"],
+      postureShifts: ["Add checkpoints while the numbers are mixed", "Remove the extra controls after a steady month"],
       recommendedToolkitSlugs: ["decision-rights", "ops-capacity"],
     },
   ],
@@ -154,14 +154,14 @@ export const rawDecisionDomainCatalog = {
       slug: "pmf",
       title: "PMF toolkit",
       whenToUse: "For when you want proof of demand before adding cost.",
-      byPosture: "Prove retention first if conditions say slow down. If they say speed up, push for growth you can repeat.",
+      byPosture: "When money is tight, prove retention first. When it's easier to come by, push for growth you can repeat.",
       operatingOutcome: "A go or hold decision based on retention.",
       decisionThisSession: "Pick one: invest, hold, or narrow to one segment.",
       tightenNow: "Cut acquisition spend until retention is proven in each segment.",
       loosenNow: "Add channel spend for segments with repeat usage.",
       proceedThreshold: "Proceed when retention on the core action clears your agreed bar for two cohorts in a row.",
       stopTrigger: "Stop incremental acquisition spend when repeat usage drops below the agreed floor.",
-      reversalTrigger: "Go back to hold if two cohorts in a row lose retention quality.",
+      reversalTrigger: "Go back to holding if retention gets worse two cohorts in a row.",
       decisionArtifact: "A 30-day PMF action memo with the decision, the pause line and a next review date.",
       timeToRun: "60-90 minutes with Product + Growth + Finance.",
       recommendedParticipants: "Product lead, Growth lead, Finance partner, and the team owning activation/retention.",
@@ -172,8 +172,8 @@ export const rawDecisionDomainCatalog = {
       ],
       successSignals: [
         "You leave with one PMF decision (invest, hold, or narrow) and a date to look again.",
-        "At least one low-quality segment drops down the list.",
-        "Next cycle's budget depends on a retention number.",
+        "At least one weak segment is now a lower priority.",
+        "You've picked the retention number that decides next cycle's budget.",
       ],
       instruments: ["PMF evidence checklist", "Cohort quality rubric", "Retention interview template"],
       runSequence: [
@@ -217,10 +217,10 @@ export const rawDecisionDomainCatalog = {
       tightenNow:
         "Ship the roadmap items that show customer value within six weeks and pause the rest.",
       loosenNow:
-        "Relax constraints on bets with impact inside 90 days and a named owner checking in.",
-      proceedThreshold: "Proceed when team load, critical dependencies and review dates are within plan.",
+        "Give more room to bets that pay off inside 90 days and have a named owner checking in.",
+      proceedThreshold: "Proceed when team load, critical dependencies and review dates are on plan.",
       stopTrigger:
-        "Stop adding scope when any team passes its agreed work-in-progress limit or funding pressure crosses the pause line.",
+        "Stop adding scope when any team passes its agreed work-in-progress limit or funding pressure goes past the pause line.",
       reversalTrigger:
         "Reopen paused work after two improving weekly briefs or one month with funding pressure below the pause line.",
       decisionArtifact: "A published focus memo with a not-doing list and escalation owners.",
@@ -232,7 +232,7 @@ export const rawDecisionDomainCatalog = {
         "Find any dates that can't move without affecting someone outside the company.",
       ],
       successSignals: [
-        'The quarter has a published "not doing" list that teams can reference.',
+        'The quarter has a published "not doing" list that teams can point to.',
         "Fewer critical dependencies, and an escalation owner for each one left.",
         "Each team has a work-in-progress limit, reviewed weekly.",
       ],
@@ -242,7 +242,7 @@ export const rawDecisionDomainCatalog = {
           phase: "Map",
           objective: "List what's in flight and the dependencies nobody has written down.",
           prompts: [
-            "Which projects tie up the people everything else is waiting on?",
+            "Which projects tie up the people everyone else is waiting on?",
             "Where would one team running late hold up several things at once?",
           ],
           deliverable: "Dependency heatmap across current quarter initiatives.",
@@ -272,13 +272,13 @@ export const rawDecisionDomainCatalog = {
       slug: "rollback",
       title: "Commitment & rollback toolkit",
       whenToUse: "For hiring, pricing, or architecture moves that are hard to undo.",
-      byPosture: "Set the rollback conditions earlier than usual when funding is tight. In better conditions, let an experiment try more.",
+      byPosture: "When funding is tight, plan to roll back sooner than usual. In better conditions, give experiments more room.",
       operatingOutcome: "A decision note that says when you'd roll back, written before any money you can't recover is spent.",
       decisionThisSession: "Approve or reject the commitment, and name who can roll it back.",
-      tightenNow: "Shorten the rollback window and set the rollback conditions earlier.",
+      tightenNow: "Shorten the rollback window and plan to roll back sooner.",
       loosenNow: "Widen the experiment's scope, with one named person still able to roll it back.",
       proceedThreshold: "Proceed when the unwind cost, the owner and the rollback conditions are all written down.",
-      stopTrigger: "Stop expanding the commitment when a leading indicator crosses a line in the register.",
+      stopTrigger: "Stop expanding when an early number goes past a limit in the register.",
       reversalTrigger: "Roll back as soon as the owner says so.",
       decisionArtifact: "A signed commitment note with the rollback register and the messages ready to send.",
       timeToRun: "45-60 minutes per major commitment.",
@@ -290,7 +290,7 @@ export const rawDecisionDomainCatalog = {
       ],
       successSignals: [
         "The rollback line and owner are written into the launch/commitment note.",
-        "A dry-run confirms teams can unwind within the stated window.",
+        "You've done a dry run, and the team can unwind within the stated window.",
         "A review date is set before resources are committed.",
       ],
       instruments: ["Reversibility test", "Rollback register", "Pre-mortem checklist"],
@@ -339,20 +339,20 @@ export const rawDecisionDomainCatalog = {
       stopTrigger:
         "Stop deciding by consensus in meetings when no owner is named or the decision could change next week.",
       reversalTrigger:
-        "Return to tighter approvals if delegated decisions exceed their risk limits or a score nears a change in conditions.",
+        "Go back to tighter approvals if delegated decisions go over their risk limits or conditions are close to changing.",
       decisionArtifact: "Decision rights matrix with an escalation ladder and a weekly review slot.",
       timeToRun: "60 minutes to map rights, plus 15-minute weekly operating review.",
       recommendedParticipants:
         "Exec sponsor, function leads, and program/planning owner who tracks decision cycle time.",
       prepChecklist: [
         "Gather 5-10 recent decisions that slipped, escalated late, or bounced between teams.",
-        "Write down who approves things today, even unofficially, to see where decisions wait.",
+        "Write down who approves things today, even unofficially, to see where decisions get stuck.",
         "Agree where decision rights will be written down after the session.",
       ],
       successSignals: [
         "Every critical decision has one owner and a known escalation path.",
         "Decisions close faster within the next two operating reviews.",
-        "Escalations happen on the conditions you agreed.",
+        "People escalate when you agreed they would.",
       ],
       instruments: ["Decision rights matrix", "Escalation ladder", "Weekly review checklist"],
       runSequence: [
@@ -394,10 +394,10 @@ export const rawDecisionDomainCatalog = {
       operatingOutcome: "A launch decision made against numbers set in advance, with one person named to roll it back.",
       decisionThisSession: "Decide go or no-go, and name who owns the rollback and each deferred risk.",
       tightenNow: "Make reliability and support readiness hard blockers.",
-      loosenNow: "Relax a non-critical gate if the launch would teach you something you can't learn another way.",
+      loosenNow: "Relax a gate that isn't critical if launching is the only way to learn something you need.",
       proceedThreshold: "Proceed when every scorecard gate passes and each remaining risk has a named mitigation.",
       stopTrigger: "Stop the launch when any hard blocker falls below its pass mark.",
-      reversalTrigger: "Send the rollback messages when early launch signals cross their limits.",
+      reversalTrigger: "Send the rollback messages when early launch numbers go past their limits.",
       decisionArtifact: "Signed go/no-go note linked to gate scorecard and rollback owner.",
       timeToRun: "30-45 minutes per launch gate review.",
       recommendedParticipants:
@@ -450,17 +450,17 @@ export const rawDecisionDomainCatalog = {
       whenToUse: "For when the team is carrying more than it can sustain.",
       byPosture: "Protect reliability work in a slowdown. When conditions improve, spare capacity can go into growth.",
       operatingOutcome: "A capacity plan that protects reliability and shows overload before it causes an incident.",
-      decisionThisSession: "Cut, re-order, or re-staff work so the reliability floors hold.",
+      decisionThisSession: "Cut, re-order, or re-staff work so reliability stays above your floors.",
       tightenNow:
         "Hold new hires unless the role unblocks committed delivery, and move 10-20% of sprint capacity to reliability and churn defense.",
       loosenNow:
-        "Loosen buffers where the stress indicators have stayed green for two cycles and reliability coverage is unchanged.",
+        "Loosen buffers where the stress numbers have been green for two cycles and reliability coverage hasn't changed.",
       proceedThreshold:
         "Add scope when load stays inside the agreed band and someone is named each week to own delivery risk.",
       stopTrigger:
         "Stop adding roadmap scope when overload lasts two cycles or on-call load or service levels degrade.",
       reversalTrigger:
-        "Go back to protecting capacity when service levels or on-call load cross their limits. Resume planned hiring after two improving weekly briefs.",
+        "Go back to protecting capacity when service levels or on-call load go past their limits. Resume planned hiring after two improving weekly briefs.",
       decisionArtifact: "Capacity plan with a reliability-floor checklist and an escalation dashboard.",
       timeToRun: "60 minutes monthly plus weekly stress signal review.",
       recommendedParticipants:
@@ -472,7 +472,7 @@ export const rawDecisionDomainCatalog = {
       ],
       successSignals: [
         "At least one overload source is removed or re-sequenced each cycle.",
-        "A breached reliability floor starts roadmap triage the same week.",
+        "When reliability drops below its floor, you triage the roadmap the same week.",
         "Leadership can see capacity problems two sprints out.",
       ],
       instruments: ["Capacity stress test", "Service-level floor checklist", "Escalation dashboard"],
@@ -499,7 +499,7 @@ export const rawDecisionDomainCatalog = {
           phase: "Escalate early",
           objective: "Make overload visible before it causes incidents.",
           prompts: [
-            "What could we watch each week that warns us about overload two sprints out?",
+            "What could we watch each week to see overload coming two sprints out?",
             "If a team is still overloaded after two cycles, who hears about it?",
           ],
           deliverable: "Escalation dashboard used in leadership review.",
@@ -511,14 +511,14 @@ export const rawDecisionDomainCatalog = {
       slug: "claims",
       title: "Claims & positioning toolkit",
       whenToUse: "For when the marketing may promise more than the product delivers.",
-      byPosture: "Claim what you can prove when conditions say slow down. When they improve, make the bolder claims you can monitor.",
+      byPosture: "In a slowdown, stick to what you can prove. When conditions improve, make bolder claims if you can monitor them.",
       operatingOutcome: "Public claims you can back up, that someone watches after publishing and that are cheap to withdraw.",
       decisionThisSession: "Approve, revise, or pull each claim against what the product does today.",
       tightenNow: "Cut claims back to what works reliably today.",
-      loosenNow: "Extend positioning for claims that already have monitoring in place.",
+      loosenNow: "Go further with claims you're already monitoring.",
       proceedThreshold: "Proceed when each claim has a proof source, an owner and a monitoring condition.",
       stopTrigger: "Stop publishing or promoting any claim you can't verify in the product.",
-      reversalTrigger: "Pull published copy when support tickets about unmet expectations cross the agreed level.",
+      reversalTrigger: "Pull published copy when support tickets about unmet expectations pass the agreed level.",
       decisionArtifact: "Claims evidence table with approved language and a takedown response time.",
       timeToRun: "45 minutes for campaign reviews, 20 minutes for small claim changes.",
       recommendedParticipants:
@@ -557,13 +557,13 @@ export const rawDecisionDomainCatalog = {
           phase: "Ship with controls",
           objective: "Publish with monitoring on and a quick way to correct it.",
           prompts: [
-            "How would we know this claim is promising more than we deliver?",
+            "How would we know we're promising more than we deliver?",
             "If reliability slips, who decides to change or pull the claim?",
           ],
           deliverable: "Final review checklist naming the rollback owner and response time.",
         },
       ],
-      misuseCases: ["Publishing AI claims without proof they hold in production"],
+      misuseCases: ["Publishing AI claims without proof they're true in production"],
     },
   ],
   failureModes,
@@ -574,9 +574,9 @@ export const rawDecisionDomainCatalog = {
       summary: "Working as if conditions are stable after demand, capital or investor risk appetite has already shifted.",
       trigger: "Metrics conflict because teams still use last quarter's assumptions.",
       symptoms: [
-        "Roadmap and spend plans still push for growth while the signals get worse.",
+        "Roadmap and spend plans still push for growth while the numbers get worse.",
         "Leadership sounds optimistic while teams quietly cut scope to protect reliability.",
-        "Teams debate goals weekly because no one decision settles the trade-offs.",
+        "Teams debate goals every week because nobody has settled the trade-offs.",
       ],
       firstMoves: [
         "Publish one decision, with a confidence level and a review date.",
@@ -595,12 +595,12 @@ export const rawDecisionDomainCatalog = {
       summary: "Adding headcount, channel spend or platform complexity before demand is proven.",
       trigger: "Top-line signals look exciting, but retention and payback are still weak.",
       symptoms: [
-        "Hiring plans assume growth continues even though cohorts don't last.",
+        "Hiring plans assume growth will continue even though customers don't stay.",
         "Channel budgets grow faster than proof that conversion repeats.",
         "Teams add process to coordinate growth that hasn't settled yet.",
       ],
       firstMoves: [
-        "Set a retention or payback bar that expansion has to clear first.",
+        "Set a retention or payback bar to clear before you expand.",
         "Pause non-critical hiring and put the effort into proving repeat behavior.",
         "Report on the quality of demand each week as well as the volume.",
       ],
@@ -618,10 +618,10 @@ export const rawDecisionDomainCatalog = {
       symptoms: [
         "Long vendor, hiring or architecture commitments happen before the pilot has finished.",
         "Teams can't describe a rollback path without major disruption.",
-        "Meetings reward sounding sure over keeping options open.",
+        "People get more credit for sounding sure than for keeping options open.",
       ],
       firstMoves: [
-        "Sort active decisions by reversibility and pause irreversible bets missing proof.",
+        "Sort your open decisions by how easy they are to undo, and pause the irreversible ones that still lack proof.",
         "Name a rollback owner and rollback conditions for each major launch.",
         "Move near-term work toward reversible experiments that teach you something quickly.",
       ],
@@ -637,9 +637,9 @@ export const rawDecisionDomainCatalog = {
       summary: "Chasing easy-to-measure metrics that have drifted away from what customers get.",
       trigger: "Teams ship fast against internal KPIs while customers get no more value.",
       symptoms: [
-        "Success is measured by activity, while retained customer behavior goes unwatched.",
+        "Success is measured by activity, and nobody watches whether customers stay.",
         "Product discussions focus on dashboard wins with little from actual users.",
-        "The roadmap resists correction because the proxy metric still rises.",
+        "Nobody corrects the roadmap because the proxy metric is still going up.",
       ],
       firstMoves: [
         "Pick one core value metric tied to repeat usage and drop the proxy-only scorecards.",
@@ -655,8 +655,8 @@ export const rawDecisionDomainCatalog = {
     {
       slug: "feedback-latency",
       title: "Feedback latency",
-      summary: "What people need to know arrives after they've decided, so the same mistakes repeat.",
-      trigger: "Product and market signals arrive after planning and budget decisions are locked.",
+      summary: "People find out what they needed to know after they've decided, and make the same mistakes again.",
+      trigger: "You hear about product and market problems after plans and budgets are locked.",
       symptoms: [
         "Incident, churn or adoption problems surface weeks after release decisions.",
         "Each team keeps its own dashboards and review schedule.",
@@ -665,7 +665,7 @@ export const rawDecisionDomainCatalog = {
       firstMoves: [
         "Review the leading indicators for adoption, retention, and reliability more often.",
         "Write one cross-functional decision brief each week, with dates on the data.",
-        "Assign owners for stale data and say how fresh each important signal has to be.",
+        "Assign owners for stale data and say how fresh each important number has to be.",
       ],
       linkedToolkits: [
         { label: "Ops capacity toolkit", href: "/resources?toolkitQuery=ops-capacity#toolkit-library" },
@@ -680,7 +680,7 @@ export const rawDecisionDomainCatalog = {
       trigger: "Leadership changes priorities every cycle without saying what stops or starts.",
       symptoms: [
         "Initiatives restart under a new name with the same unresolved dependencies.",
-        "Teams carry too many in-flight bets and finish very few.",
+        "Teams have too many bets in flight and finish very few.",
         "Roadmaps are rewritten as reactions to the latest news.",
       ],
       firstMoves: [
@@ -701,7 +701,7 @@ export const rawDecisionDomainCatalog = {
       trigger: "Review meetings multiply, yet nobody is sure who decides.",
       symptoms: [
         "Approvals happen in many meetings, but nobody owns the final decision or follow-through.",
-        "Status updates take up the governance time and risk decisions get deferred.",
+        "Status updates use up the meeting and risk decisions get put off.",
         "Teams escalate to be seen, and nothing gets unblocked.",
       ],
       firstMoves: [
@@ -728,7 +728,7 @@ export const rawDecisionDomainCatalog = {
       firstMoves: [
         "Reserve reliability capacity and don't let the roadmap take it.",
         "Run stress scenarios for people, systems, and vendor dependencies.",
-        "Set minimum operating standards that must hold before new launches proceed.",
+        "Set the minimum standards you have to meet before anything new launches.",
       ],
       linkedToolkits: [
         { label: "Ops capacity toolkit", href: "/resources?toolkitQuery=ops-capacity#toolkit-library" },

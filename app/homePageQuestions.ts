@@ -58,7 +58,7 @@ export function buildHomePageQuestions({
   scores: { tightness: number; riskAppetite: number };
   deltas: { tightness: number; riskAppetite: number };
   savedReadingDate?: string;
-  /** The week's "Conditions change if" sentence, which answers "What would change our mind?". */
+  /** The week's "Conditions change if" sentence, which answers "What would change this guidance?". */
   reversalTrigger: string | undefined;
   /** Every month-end on record; null on an archived view. */
   record: readonly TimeMachineRegimeEntry[] | null;

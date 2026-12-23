@@ -13,7 +13,7 @@ import {
   type RuleConditionMetric,
 } from "./boundedDecisionRules";
 import { operatingLeverToDecisionArea } from "./businessAreaMap";
-import { comparisonBasis, describeGuidanceStands } from "./comparisonBasis";
+import { comparisonBasis, describeConditionsUnchanged, describeGuidanceStands } from "./comparisonBasis";
 import type { ActionStripItem } from "./operatingCalls";
 import { classifyRegimeQuadrant } from "../regimeStateMachine";
 import type { ComparedWith, ReportDynamics } from "./reportDataTypes";
@@ -172,8 +172,8 @@ const describeCrossing = (line: CrossedLine) =>
 const AREA_TEXT: Record<Exclude<AreaMovementKind, "held">, string> = {
   paused: "Paused",
   lifted: "Pause lifted",
-  resumable: "Restart condition now holds",
-  resumeLost: "Restart condition no longer holds",
+  resumable: "Restart condition now met",
+  resumeLost: "Restart condition no longer met",
 };
 
 /*
@@ -183,8 +183,8 @@ const AREA_TEXT: Record<Exclude<AreaMovementKind, "held">, string> = {
  * area held in joins them. Between its lines there is nothing to add.
  */
 const HELD_STATE_TEXT: Record<AreaState, string | null> = {
-  pause: "Pause still applies",
-  resume: "Restart condition still holds",
+  pause: "Still paused",
+  resume: "Restart condition still met",
   hold: null,
 };
 
@@ -196,8 +196,8 @@ const describeHeld = (state: AreaState, window: string) => {
 const GROUP_CLAUSE: Record<Exclude<AreaMovementKind, "held">, (areas: string) => string> = {
   paused: (areas) => `${areas} paused`,
   lifted: (areas) => `the pause no longer applies to ${areas}`,
-  resumable: (areas) => `the restart condition now holds for ${areas}`,
-  resumeLost: (areas) => `the restart condition no longer holds for ${areas}`,
+  resumable: (areas) => `the restart condition is now met for ${areas}`,
+  resumeLost: (areas) => `the restart condition is no longer met for ${areas}`,
 };
 
 /** One group's clause as the sentence states it ("Hiring and Spending paused"), out of `totalAreas` ruled areas. */
@@ -232,7 +232,7 @@ const moveOf = (
   const text =
     kind === "held"
       ? describeHeld(to, window)
-      : `${from === "pause" && kind === "resumable" ? "Pause lifted, restart condition holds" : AREA_TEXT[kind]}: ${joinAnd(crossed.map(describeCrossing))}.`;
+      : `${from === "pause" && kind === "resumable" ? "Pause lifted, restart condition met" : AREA_TEXT[kind]}: ${joinAnd(crossed.map(describeCrossing))}.`;
   return { area: lines.area, kind, state: to, crossed, text };
 };
 
@@ -323,7 +323,7 @@ export const buildDecisionMovement = ({
         ? `Conditions changed from ${conditions.from} to ${conditions.to} ${window}, but no area paused or restarted.`
         : stateMoved
           ? `No area paused or restarted ${window}.`
-          : `Conditions held steady ${window}, and no area paused or restarted. ${describeGuidanceStands(basis)}`;
+          : `${describeConditionsUnchanged(basis)}, and no area paused or restarted. ${describeGuidanceStands(basis)}`;
       return { sentence: nothing, headline: nothing, headlines: [nothing] };
     }
     const clauses = groups.map((group) => GROUP_CLAUSE[group.kind](listAreas(group.areas, movements.length)));
@@ -363,7 +363,7 @@ export const buildDecisionMovement = ({
  * What the week did to the guidance: `"conditions"` when the conditions changed (the
  * week's `regimeChanged`, or a change the movement names), `"lines"` when an area's pause
  * or restart line was crossed under the same conditions, `"held"` when neither — the week
- * the movement sentence calls "The guidance stands" — and null when nothing was
+ * the movement sentence calls "The guidance hasn't changed" — and null when nothing was
  * compared.
  *
  * Not the operating latitude. That number is a blend of the two scores, so it can stay
@@ -481,9 +481,9 @@ export const describeStandupStatus = ({
   change: GuidanceChange | null;
   policyOverrideActive: boolean;
 }): string => {
-  if (policyOverrideActive) return "Guidance on hold this week. Keep your current pace.";
+  if (policyOverrideActive) return "The guidance is on hold this week. Keep your current pace.";
   if (change === null) return "No earlier reading to compare with.";
-  if (change === "held") return "Guidance unchanged. Keep your current pace.";
+  if (change === "held") return "The guidance hasn't changed. Keep your current pace.";
   if (change === "conditions") return `Conditions changed to ${getRegimePublicLabel(regime)}. Review your pace.`;
   return "An area paused or restarted. Review your pace.";
 };

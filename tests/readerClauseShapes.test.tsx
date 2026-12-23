@@ -238,6 +238,30 @@ describe("the repeated-shape check", () => {
     assert.equal(copyTics(Array(3).fill("Expand only when demand repeats.").join("\n")).length, 1);
   });
 
+  it("flags a score, page or week acting like a person, and leaves people alone", () => {
+    for (const line of [
+      "Scored today, those month-ends read Cloudy.",
+      "Conditions held steady since Aug 31.",
+      "The guidance stands.",
+      "Hold anything you can't undo until the scores agree.",
+      "Each row is the newest reading the site holds.",
+      "In points from its line at 50 on the side it left.",
+      "What would change our mind",
+    ]) {
+      assert.equal(copyTics(line).length, 1, line);
+    }
+    for (const line of [
+      "With today's formula, those months come out Cloudy.",
+      "Conditions have stayed the same since Aug 31.",
+      "Under this week's guidance, hold new hires.",
+      "Read this week's guidance, then hold anything you can't undo.",
+      "Sales says the new price holds in two of three segments.",
+      "Founders and investors disagree on the price.",
+    ]) {
+      assert.deepEqual(copyTics(line), [], line);
+    }
+  });
+
   it("does not count a limit the reader needs, or a list of figures", () => {
     const limits = ["It is a distance, not a probability.", "One earlier outcome, not a forecast.", "This is a saved copy, not a live reading."];
     assert.deepEqual(copyTics(limits.join("\n")), []);

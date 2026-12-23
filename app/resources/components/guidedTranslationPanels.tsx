@@ -116,7 +116,7 @@ function HearingThread({ guide }: { guide: (typeof stakeholderGuides)[number] })
         <div className="space-y-1">
           <p id="guided-hearing-heading" className="type-eyebrow">What your team will ask</p>
           <p className="max-w-prose text-xs text-slate-400">
-            What people say in the room, and what to say back. Which of these you hear depends on who you answer to.
+            Things people say in meetings, and what you could say back.
           </p>
         </div>
       </div>
@@ -229,7 +229,7 @@ export function GuidedTranslationPanels({
           </article>
 
           <article className="weather-hub-card space-y-3 px-4 py-4">
-            <p className="type-eyebrow">How each team should read this stage</p>
+            <p className="type-eyebrow">What each team should do at this stage</p>
             <ul className="space-y-3 text-sm text-slate-200">
               {relatedStakeholderGuides.map((guide) => (
                 <li key={guide.slug} className="weather-inset">

@@ -238,13 +238,13 @@ type TrustAssessment = Parameters<typeof couldCallChangeNextWeek>[0] & {
 const describeChangeReason = ({ regimeTransition, scores, thresholds }: TrustAssessment): string | undefined => {
   if (!regimeTransition?.pending) return undefined;
   const { candidateState, nextState } = regimeTransition;
-  if (!candidateState) return "a change is waiting on a second reading";
+  if (!candidateState) return "one more reading like this one changes conditions";
   const crossed = nextState && scores && thresholds
     ? buildCallChangeLines({ regime: nextState, scores, thresholds })
         .filter((line) => line.tripped)
         .map((line) => line.boundary.toLowerCase())
     : [];
-  return `${getRegimePublicLabel(candidateState)} awaits a second reading${crossed.length ? ` with ${crossed.join(" and ")}` : ""}`;
+  return `${getRegimePublicLabel(candidateState)} after one more reading${crossed.length ? ` with ${crossed.join(" and ")}` : ""}`;
 };
 
 /**
@@ -260,7 +260,7 @@ export const describeBaseRateMonth = (entry: CalibrationEntry): BaseRateMark => 
   return {
     asOf: entry.asOf,
     held,
-    label: `${formatMonthLabel(year, month)}: ${conditions}, ${held ? "held the next month" : `changed to ${getRegimePublicLabel(entry.next)} the next month`}`,
+    label: `${formatMonthLabel(year, month)}: ${conditions}, ${held ? "no change the next month" : `changed to ${getRegimePublicLabel(entry.next)} the next month`}`,
     href: buildMonthBriefHref(entry.asOf),
   };
 };

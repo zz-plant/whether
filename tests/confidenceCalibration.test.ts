@@ -112,7 +112,7 @@ describe("buildCalibrationChoice", () => {
     for (const group of choice) {
       assert.equal(group.entries.length, group.months, "one entry per month counted");
       assert.equal(group.entries.filter((entry) => entry.next === entry.regime).length, group.held);
-      assert.match(group.sentence, new RegExp(`^[A-Z][a-z ]+: conditions held ${group.held} of ${group.months} months at ${group.label}\\.$`));
+      assert.match(group.sentence, new RegExp(`^[A-Z][a-z ]+: conditions were the same a month later in ${group.held} of ${group.months} months at ${group.label} from a change\\.$`));
     }
   });
 

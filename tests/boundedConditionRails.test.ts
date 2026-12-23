@@ -184,8 +184,8 @@ describe("buildSharedCorridorRails", () => {
     });
     const items = buildActionStripItems(rules, scores);
     const product = items.find((item) => item.lever === "product-priorities");
-    assert.equal(product?.pauseQualifier, "two weekly readings in a row come in weaker");
-    assert.equal(product?.resumeQualifier, "the weekly reading holds or improves");
+    assert.equal(product?.pauseQualifier, "two weekly readings in a row are weaker");
+    assert.equal(product?.resumeQualifier, "the weekly reading is the same or better");
     const hiring = items.find((item) => item.lever === "hiring-stance");
     assert.equal(hiring?.pauseQualifier, undefined);
   });

@@ -80,7 +80,7 @@ describe("buildWeeklySummary", () => {
     const monthly = buildMonthlySummary({ assessment, provenance, record });
     for (const summary of [weekly, monthly]) {
       assert.equal(summary.confidence, "HIGH");
-      assert.ok(summary.summary.includes("The scores are clear of a change"), summary.summary);
+      assert.ok(summary.summary.includes("The scores are well away from a change"), summary.summary);
     }
 
     // A fallback reading older than five days drops a step, as on every page
@@ -88,7 +88,7 @@ describe("buildWeeklySummary", () => {
     const staleFallback = { ...record, fallback_at: "2026-09-22T12:00:00.000Z", fallback_reason: "upstream down" };
     const stale = buildWeeklySummary({ assessment, provenance, record: staleFallback });
     assert.equal(stale.confidence, "MEDIUM");
-    assert.ok(stale.summary.includes("A score is within reach of a change"), stale.summary);
+    assert.ok(stale.summary.includes("A score isn't far from a change"), stale.summary);
   });
 
   /*
@@ -130,7 +130,7 @@ describe("buildWeeklySummary", () => {
     const provenance = { sourceLabel: "FRED", timestampLabel: "Oct 5, 2026", ageLabel: "6m.", statusLabel: "Canonical snapshot (high confidence)" };
     const summary = buildWeeklySummary({ assessment, provenance, recordDateLabel: "Oct 5, 2026", record });
     assert.ok(
-      summary.summary.includes("Conditions change if: The missing inputs return in a live reading. Until then, the guidance won't change."),
+      summary.summary.includes("Conditions change if: The missing inputs are back in a live reading. Until then, we won't change the guidance."),
       summary.summary,
     );
     assert.doesNotMatch(summary.summary, /pts to clear|or below \(/);
@@ -179,7 +179,7 @@ describe("buildWeeklySummary", () => {
 
     assert.match(weekly.copy, /\nWHETHER · Weekly operating guidance\n/);
     assert.match(weekly.copy, /\nMARKET CLIMATE\n\nFreezing: Money is expensive and hard to raise\.\n/);
-    assert.match(weekly.summary, /The guidance is not changing this week\. Too many inputs are missing to support a change in the guidance\. Keep new commitments reversible until the hold lifts\./);
+    assert.match(weekly.summary, /We're not changing the guidance this week\. Too many inputs are missing to support a change in the guidance\. Keep new commitments easy to undo until we lift the hold\./);
     for (const summary of [weekly, monthly]) {
       assert.ok(summary.summary.includes(SHOCK_CROSSING_CUE), summary.summary);
     }

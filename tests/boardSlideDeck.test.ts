@@ -110,7 +110,7 @@ describe("board slide PPTX", () => {
   });
 
   it("prints the record's line under the date when the payload carries one, and nothing when it does not", () => {
-    const record = "Freezing since Aug 2026. The monthly record back to Jan 2012 shows conditions changing 7 times in 177 months.";
+    const record = "Freezing since Aug 2026. Conditions have changed 7 times in the 177 months since Jan 2012.";
     const withRecord = readStoredZip(buildBoardSlidePptx({ ...payload, record })).get("ppt/slides/slide1.xml")?.content ?? "";
     assert.match(withRecord, /name="Record"/);
     assert.ok(withRecord.includes(`<a:t>${record}</a:t>`));
@@ -201,7 +201,7 @@ describe("board slide route handler", () => {
     const { getTimeMachineRegimeSeries } = await import("../lib/timeMachine/timeMachineCache");
     const res = await getBoardSlide(new NextRequest("https://whether.work/api/export/board-slide?week=2026-w31&format=pptx"));
     const slide = readStoredZip(new Uint8Array(await res.arrayBuffer())).get("ppt/slides/slide1.xml")?.content ?? "";
-    const counted = Number(/conditions changing \d+ times? in (\d+) months/.exec(slide)?.[1]);
+    const counted = Number(/Conditions have changed \d+ times? in the (\d+) months since/.exec(slide)?.[1]);
     const whole = buildTrackRecord(getTimeMachineRegimeSeries(Number.MAX_SAFE_INTEGER))?.monthsCovered ?? 0;
     assert.ok(counted > 0, "the frozen week's slide carries the record's line");
     assert.ok(counted < whole, `a July week counts ${counted} months, fewer than the whole record's ${whole}`);

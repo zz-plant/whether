@@ -48,7 +48,7 @@ export const describeSubscription = ({
 const describeChanges = (sub: Subscriber): string[] => {
   const after = withPendingApplied(sub);
   if (sub.pendingFlags?.reactivate) {
-    return [`send this address Whether's emails again: ${describeSubscription({ ...after, pendingPlanLines: after.planLines })}`];
+    return [`start emailing this address again: ${describeSubscription({ ...after, pendingPlanLines: after.planLines })}`];
   }
   const changes: string[] = [];
   const { weekly, alerts } = sub.pendingFlags ?? {};
@@ -57,8 +57,8 @@ const describeChanges = (sub: Subscriber): string[] => {
   if (sub.pendingPlanLines) {
     changes.push(
       sub.pendingPlanLines.length === 0
-        ? "clear the plan lines this address watches"
-        : `email this address the day one of these lines is crossed${atRunwayClause(sub.pendingPlanRunway)}, replacing any it watched before: ${describePlanLines(sub.pendingPlanLines)}`,
+        ? "clear the plan lines saved for this address"
+        : `email this address the day one of these lines is crossed${atRunwayClause(sub.pendingPlanRunway)}, replacing any set before: ${describePlanLines(sub.pendingPlanLines)}`,
     );
   }
   if (sub.pendingAlertRoles) {
@@ -97,7 +97,7 @@ const confirmationEmail = (sub: Subscriber, verifyUrl: string | null) => {
   const confirmation = describeConfirmation(sub);
   if (!confirmation || !verifyUrl) {
     const standing = describeSubscription({ ...sub, pendingPlanLines: sub.planLines });
-    const note = `Someone asked to subscribe this address to Whether. It already gets ${standing}. Nothing has changed, and there is nothing to confirm.`;
+    const note = `Someone asked to subscribe this address to Whether. It already gets ${standing}. Nothing has changed, and there's nothing to confirm.`;
     return {
       subject: "Your Whether subscription",
       html: [

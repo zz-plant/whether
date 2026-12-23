@@ -170,7 +170,7 @@ describe("standup line", () => {
   const callChange = buildCallChangeLine(source);
 
   it("says whether the guidance moved, then what would change it", () => {
-    assert.equal(buildStandupLine({ regime: "EXPANSION", change: "held", ...source }), `Guidance unchanged. Keep your current pace. ${callChange}`);
+    assert.equal(buildStandupLine({ regime: "EXPANSION", change: "held", ...source }), `The guidance hasn't changed. Keep your current pace. ${callChange}`);
     assert.equal(buildStandupLine({ regime: "DEFENSIVE", change: "conditions", ...source }), `Conditions changed to Cloudy. Review your pace. ${callChange}`);
   });
 
@@ -193,7 +193,7 @@ describe("standup line", () => {
     for (const change of ["held", "conditions", "lines", null] as const) {
       assert.equal(
         buildStandupLine({ regime: held.regime, change, weeklyCall: callOf(held), assessment: held }),
-        `Guidance on hold this week. Keep your current pace. Conditions change if: ${hold.callChangesIf}`,
+        `The guidance is on hold this week. Keep your current pace. Conditions change if: ${hold.callChangesIf}`,
       );
     }
   });

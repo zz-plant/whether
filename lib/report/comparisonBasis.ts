@@ -62,7 +62,11 @@ export const comparisonBasis = (comparedWith?: Pick<ComparedWith, "label"> | nul
  * every unnamed comparison does.
  */
 export const describeGuidanceStands = (basis: ComparisonBasis) =>
-  basis.date ? "The guidance stands." : "Last week's guidance stands.";
+  basis.date ? "The guidance hasn't changed." : "Last week's guidance still applies.";
+
+/** The sentence before it, in a week whose conditions are the ones it is compared with. */
+export const describeConditionsUnchanged = (basis: ComparisonBasis) =>
+  basis.date ? `Conditions have stayed the same ${basis.since}` : "Conditions stayed the same this week";
 
 const MONTH_DAY = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
 const MONTH_DAY_YEAR = new Intl.DateTimeFormat("en-US", {

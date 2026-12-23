@@ -61,7 +61,7 @@ const FOCUS_FILTERS: Record<FocusTab, FocusFilter> = {
       tightness: "How hard it is right now to take on commitments that pay back slowly",
       riskAppetite: "How willing markets are to fund risk and faster expansion",
       baseRate: BASE_RATE_NOTE,
-      curveSlope: "The earliest sign of whether this week's conditions will hold",
+      curveSlope: "The earliest sign of whether this week's conditions will last",
     },
     instruments: [],
   },
@@ -70,7 +70,7 @@ const FOCUS_FILTERS: Record<FocusTab, FocusFilter> = {
     notes: { curveSlope: "The earliest read on whether growth is slowing" },
     instruments: [
       { label: "Past changes", why: "How the last few changes in conditions played out", href: "#regime-timeline" },
-      { label: "Source data", why: "Check the growth inputs at their source", href: "#source-board" },
+      { label: "Source data", why: "Check the growth numbers yourself", href: "#source-board" },
     ],
   },
   inflation: {
@@ -80,15 +80,15 @@ const FOCUS_FILTERS: Record<FocusTab, FocusFilter> = {
       tightness: "When money is tight, higher costs are harder to pass on",
     },
     instruments: [
-      { label: "Where conditions change", why: "Where the lines sit, if inflation is the main worry", href: "#advanced-controls" },
+      { label: "Where conditions change", why: "The scores that change conditions, if inflation is your main worry", href: "#advanced-controls" },
     ],
   },
   labor: {
     signals: ["riskAppetite"],
     notes: { riskAppetite: "How willing investors are to fund hiring ahead of revenue" },
     instruments: [
-      { label: "Past changes", why: "How long conditions have held, since a hiring plan outlasts one week's number", href: "#regime-timeline" },
-      { label: "Past months", why: "Guidance across past months, to test a hiring plan against", href: "#time-machine" },
+      { label: "Past changes", why: "How long conditions tend to last, since a hiring plan runs longer than a week", href: "#regime-timeline" },
+      { label: "Past months", why: "What the guidance was in past months, to check a hiring plan against", href: "#time-machine" },
     ],
   },
   financial: {
@@ -98,7 +98,7 @@ const FOCUS_FILTERS: Record<FocusTab, FocusFilter> = {
       riskAppetite: "How willing investors are to fund risk right now",
     },
     instruments: [
-      { label: "Source data", why: "Check the inputs at their source before a move that depends on rates", href: "#source-board" },
+      { label: "Source data", why: "Check the numbers yourself before a move that depends on rates", href: "#source-board" },
     ],
   },
 };
@@ -180,10 +180,10 @@ const deriveSignalsPageModel = (
     historicalSelection: Boolean(historicalSelection),
     isFallback,
     fallbackReason: treasury.fallback_reason ?? undefined,
-    historicalAction: "Use a past month to understand trends, not to act on this week.",
+    historicalAction: "Use past months to see trends. Don't act on them this week.",
     fallbackAction:
       "Hold anything you cannot undo until live data is back.",
-    stableAction: "The data is live, with this week's pause lines and dates.",
+    stableAction: "The data is live, and the pause lines are this week's.",
   });
   const trustStrip = buildTrustStripProps({
     recordDateLabel,

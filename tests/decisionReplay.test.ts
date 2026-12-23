@@ -54,7 +54,7 @@ describe("a past decision against the month-end record", () => {
     /* Decided in March, restarted on May's reading: March, April and May. */
     assert.equal(hire.monthsToRestart, 3);
     assert.equal(hire.keptUsd, 150_000);
-    assert.match(hire.finding, /since January 2022 \(Risk appetite < 44\)\. The restart lines were met in May 2022\./);
+    assert.match(hire.finding, /since January 2022 \(Risk appetite < 44\)\. By our rules, it could restart in May 2022\./);
   });
 
   it("reads each area on its own lines", () => {
@@ -65,8 +65,8 @@ describe("a past decision against the month-end record", () => {
   });
 
   it("says when a hold hasn't ended, and when nothing was on hold", () => {
-    assert.match(only("Aug 2022: hired 1 engineer at $120k").finding, /had not been met by July 2022/);
-    assert.match(only("Nov 2021: hired 1 engineer").finding, /^The next hold on hiring began in January 2022, 2 months after\.$/);
+    assert.match(only("Aug 2022: hired 1 engineer at $120k").finding, /still couldn't restart in July 2022/);
+    assert.match(only("Nov 2021: hired 1 engineer").finding, /^The next hold on hiring began in January 2022, 2 months later\.$/);
   });
 
   it("never charges more than the first year's cost", () => {
@@ -101,7 +101,7 @@ describe("a past decision against the month-end record", () => {
 
   it("says what it can't read instead of guessing", () => {
     for (const line of ["Mar 2022: raised prices", "Oct 2021: hired 2 engineers", "Jan 2024: hired 2 engineers"]) assert.equal(only(line).outcome, "ungraded", line);
-    assert.equal(replayDecisions({ log: "Mar 2022: raised prices", months: synthetic }).summary, "None of these is a new commitment the lines cover.");
+    assert.equal(replayDecisions({ log: "Mar 2022: raised prices", months: synthetic }).summary, "None of these is a new commitment our rules cover.");
     assert.equal(replayDecisions({ log: Array(42).fill("Mar 2022: hired 1 engineer").join("\n"), months: synthetic }).skipped, 2);
   });
 
@@ -109,7 +109,7 @@ describe("a past decision against the month-end record", () => {
     const review = buildReplayReview(replayDecisions({ log: "Mar 2022: hired 3 engineers at $200k each", months: synthetic }), "https://whether.work/history/record.csv");
     assert.match(review, /\*\*March 2022: hired 3 engineers at \$200k each\*\* \(on hold\)/);
     assert.match(review, /nobody was sent this guidance/);
-    assert.match(review, /leaves out what the decision earned/);
+    assert.match(review, /didn't count what the decision earned/);
     assert.match(review, /Month-end record: https:\/\/whether\.work\/history\/record\.csv$/);
   });
 });

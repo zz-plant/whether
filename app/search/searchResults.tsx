@@ -71,8 +71,8 @@ const NothingMatched = ({ query, regime }: { query: string; regime?: RegimeKey |
     <div className="min-w-0 space-y-3">
       <h2 id="search-empty-heading" className="type-eyebrow">Nothing matched “{query}”</h2>
       <p className="text-sm text-slate-300">
-        The index covers toolkits, failure modes, and the site&apos;s main pages. Try the words you&apos;d use
-        out loud (hiring, runway, layoffs, raising, pricing), or start from one of these.
+        You can search the answers, toolkits, failure modes and the site&apos;s main pages. Try the words
+        you&apos;d use out loud (hiring, runway, layoffs, raising, pricing), or start with one of these.
       </p>
       <div className="flex flex-wrap gap-2">
         {navigationGroups.map((group) => (
@@ -201,7 +201,7 @@ export const SearchResults = ({
 
       {activeJob ? (
         <p className="text-fluid-sm text-slate-400">
-          Filtered to “{searchJobLabels[activeJob]}”.{" "}
+          Showing only “{searchJobLabels[activeJob]}”.{" "}
           <Link href={`/search?q=${encodeURIComponent(trimmed)}`} className="text-sky-200 underline decoration-sky-600">
             Show everything
           </Link>
@@ -226,7 +226,7 @@ export const SearchResults = ({
           <div className="space-y-2" data-search-filters>
             <output aria-live="polite" className="block text-fluid-sm text-slate-400 tabular-nums">
               {results.length} {results.length === 1 ? "result" : "results"}
-              {activeJob ? ` for ${searchJobLabels[activeJob]}` : ""}
+              {activeJob ? ` in “${searchJobLabels[activeJob]}”` : ""}
             </output>
             <nav aria-label="Filter results" className="flex flex-wrap gap-2">
               <Link

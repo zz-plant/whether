@@ -77,7 +77,7 @@ const upperFirst = (value: string) => `${value.charAt(0).toUpperCase()}${value.s
 const shownNotCounted = (reads: ReadonlyArray<[Parameters<typeof isCountedMarketInput>[0], string]>) => {
   const shown = reads.filter(([id]) => !isCountedMarketInput(id)).map(([, name]) => name);
   if (shown.length === 0) return "";
-  return ` ${upperFirst(joinAnd(shown))} ${shown.length === 1 ? "is" : "are"} shown, not counted.`;
+  return ` ${upperFirst(joinAnd(shown))} ${shown.length === 1 ? "is" : "are"} shown but not counted.`;
 };
 
 /**
@@ -122,7 +122,7 @@ function RegimeQuadrant() {
     /* 254px wide on a 320px phone: 12.5 units draw the labels at 12px (typography.css). */
     <svg viewBox={`0 0 ${W} ${H}`} className="weather-data-plot weather-phone-labels h-auto w-full max-w-[20rem] text-slate-300 [--phone-label:12.5px]" aria-labelledby="regime-quadrant-title">
       <title id="regime-quadrant-title">
-        {`Four conditions, picked by whether funding pressure is above ${t} and whether risk appetite is below ${r}.`}
+        {`The four conditions, split by funding pressure above or below ${t} and risk appetite above or below ${r}.`}
       </title>
       {cells.map((cell) => (
         <g key={cell.key}>
@@ -254,8 +254,7 @@ export function FormulaReference({
         <div className="weather-surface mb-3 space-y-3 px-4 py-4">
           <ol className="space-y-2 text-sm text-slate-200">
             <li>
-              <span className="font-semibold text-slate-100">1. Read two things off public U.S.
-              market data.</span>{" "}
+              <span className="font-semibold text-slate-100">1. Take two things from public U.S. market data.</span>{" "}
               {/* "Funding pressure is how hard…", one sentence each. With an em dash
                   the definition's own capital ("Funding pressure — How hard…")
                   read as a new sentence starting mid-line. */}
@@ -268,8 +267,7 @@ export function FormulaReference({
               <span className="font-semibold text-slate-100">2. Score each one 0&ndash;100.</span>{" "}
               <span className="text-slate-300">
                 For funding pressure, {compositeSignalScales.tightness.directionLabel}. For risk
-                appetite, {compositeSignalScales.riskAppetite.directionLabel}. Interest rates set most of each
-                score and market readings adjust it. Step 3 lists the readings that count.
+                appetite, {compositeSignalScales.riskAppetite.directionLabel}. Interest rates set most of each score, and the market data in step 3 adjusts it.
               </span>
             </li>
             {/* The record basis (2026-10-09). Until then every market read moved the
@@ -278,19 +276,19 @@ export function FormulaReference({
                 Cloudy. The lists come from the engine's own set, so a read that
                 joins the archive moves here when it moves there. */}
             <li id="record-basis">
-              <span className="font-semibold text-slate-100">3. Count only what the record can test.</span>{" "}
+              <span className="font-semibold text-slate-100">3. Count only what we can test against past months.</span>{" "}
               <span className="text-slate-300">
-                {upperFirst(joinAnd(recordBasis.counted))} move the scores. Each has month-end history since 1990.
+                {upperFirst(joinAnd(recordBasis.counted))} count toward the scores. We have each one month by month since 1990.
                 {recordBasis.shownBecause.length > 0
-                  ? ` ${recordBasis.shownBecause.map(upperFirst).join(". ")}. We score and show them, but they don't move the scores.`
+                  ? ` ${recordBasis.shownBecause.map(upperFirst).join(". ")}. We show them, but they don't count.`
                   : null}
               </span>
               {scoringBasis && scoringBasis.notCounted.length > 0 ? (
                 <span className="mt-1 block text-slate-300" data-not-counted>
-                  This week they would put{" "}
+                  Counting them this week would put{" "}
                   {joinAnd(
                     scoringBasis.notCounted.map(
-                      (entry) => `${ruleMetricLabel[entry.metric].toLowerCase()} at ${entry.score}, where the published score is ${entry.published}`,
+                      (entry) => `${ruleMetricLabel[entry.metric].toLowerCase()} at ${entry.score}, where we published ${entry.published}`,
                     ),
                   )}
                   .
@@ -298,9 +296,9 @@ export function FormulaReference({
               ) : null}
             </li>
             <li>
-              <span className="font-semibold text-slate-100">4. Turn the pair into conditions.</span>{" "}
+              <span className="font-semibold text-slate-100">4. Turn the two scores into conditions.</span>{" "}
               <span className="text-slate-300">
-                The quadrant the two scores land in sets the conditions.
+                Each score is above or below its line, and that gives four combinations.
               </span>
             </li>
           </ol>
@@ -351,12 +349,12 @@ export function FormulaReference({
               <span className="text-slate-400">Rates:</span> St. Louis Fed (FRED) daily series DGS1MO (one-month Treasury bill rate, or DGS3MO fallback), DGS2 (2-year), and DGS10 (10-year).
             </li>
             <li>
-              <span className="text-slate-400">Market reads that count:</span> {joinAnd(recordBasis.countedMarket)}.
+              <span className="text-slate-400">Market data we count:</span> {joinAnd(recordBasis.countedMarket)}.
             </li>
             {recordBasis.shown.length > 0 ? (
               <li>
-                <span className="text-slate-400">Shown, not counted:</span>{" "}
-                {joinAnd(recordBasis.shown)}. The record has no month-end history to score them against.
+                <span className="text-slate-400">Shown but not counted:</span>{" "}
+                {joinAnd(recordBasis.shown)}. We don&rsquo;t have enough history to test them against past months.
               </li>
             ) : null}
           </ul>
@@ -401,7 +399,7 @@ export function FormulaReference({
                 + min({BASE_RATE_VELOCITY_POINTS}, ({BASE_RATE_VELOCITY_LOOKBACK_DAYS}-day rise in the
                 short-term borrowing rate − {BASE_RATE_VELOCITY_THRESHOLD}) × {BASE_RATE_VELOCITY_MULTIPLIER})
               </code>{" "}
-              when {BASE_RATE_VELOCITY_LOOKBACK_DAYS} days of rate history exist (catches fast rate rises before the level alone hits the ramp).
+              when {BASE_RATE_VELOCITY_LOOKBACK_DAYS} days of rate history exist (this picks up a fast rise before the rate itself is high).
             </li>
             <li>
               <span className="text-slate-400">Stress add-ons:</span> high-yield credit spread ≥{" "}
@@ -455,8 +453,8 @@ export function FormulaReference({
               <span className="mt-1 block text-xs text-slate-400">
                 {/* A rule, not a record (2026-11-03): the state machine holds conditions while
                     the margin is at its lowest band and lets only a shock crossing through. */}
-                With little {MARGIN_LABEL.toLowerCase()}, conditions hold unless one reading moves a score{" "}
-                {SHOCK_CROSSING_POINTS}+ points past the change line from more than{" "}
+                With little {MARGIN_LABEL.toLowerCase()}, conditions stay the same unless a score jumps{" "}
+                {SHOCK_CROSSING_POINTS}+ points past the change line in one go, from more than{" "}
                 {REGIME_CONFIDENCE_NEAR_THRESHOLD} points away.
               </span>
             </li>
@@ -464,7 +462,7 @@ export function FormulaReference({
               <span className="text-slate-400">{OPERATING_LATITUDE_LABEL}:</span>{" "}
               <code className="text-slate-100">0.7 × risk appetite + 0.3 × (100 − funding pressure)</code>
               <span className="mt-1 block text-xs text-slate-400">
-                0–100 score shown on history and copied briefs; measures {OPERATING_LATITUDE_GLOSS}.
+                A 0–100 score on History and in copied briefs, for {OPERATING_LATITUDE_GLOSS}.
               </span>
             </li>
             <li>
@@ -480,13 +478,13 @@ export function FormulaReference({
       </div>
       {compositionHistory ? (
         <div className="mt-8 space-y-3" data-composition-history>
-          <h3 className="text-sm font-semibold text-slate-100">{`The same split at every month-end, ${compositionHistory.rangeLabel}`}</h3>
+          <h3 className="text-sm font-semibold text-slate-100">{`The same split for every month, ${compositionHistory.rangeLabel}`}</h3>
           <ScoreCompositionHistoryFigure history={compositionHistory} />
         </div>
       ) : null}
       {/* One line, here and nowhere else: the method note for a change under test. */}
       <p className="mt-6 text-xs leading-5 text-slate-400" data-ramp-test-note>
-        Three candidate short-rate ramps are scored alongside each reading, and none of them sets the guidance.{" "}
+        We&rsquo;re testing three other ways to score the short-term rate. None of them affects the guidance.{" "}
         <a
           href={RAMP_TEST_REGISTRATION_URL}
           className="py-3 font-semibold text-sky-200 underline decoration-slate-600 underline-offset-4 hover:text-slate-100"

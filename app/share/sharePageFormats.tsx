@@ -61,7 +61,7 @@ const SHARE_AUDIENCES = [
   { key: "board", label: "Your board", sublabel: "A slide, or a memo with your figures" },
   { key: "investors", label: "Your investors", sublabel: "Two paragraphs for your update" },
   { key: "portfolio", label: "Your portfolio", sublabel: "One note to every company you back" },
-  { key: "vendors", label: "Your vendors", sublabel: "Contract terms tied to the lines" },
+  { key: "vendors", label: "Your vendors", sublabel: "Terms that let you out if money gets tight" },
   { key: "public", label: "The public", sublabel: "LinkedIn, X, Bluesky or a citation" },
 ] as const satisfies readonly SegmentedOption<string>[];
 

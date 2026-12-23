@@ -189,8 +189,8 @@ describe("regime assessment", () => {
   });
   it("flags missing inputs with warnings", () => {
     const assessment = evaluateRegime(treasuryWithNoYields());
-    assert.ok(assessment.dataWarnings.some((warning) => warning.includes("Base rate missing")));
-    assert.ok(assessment.dataWarnings.some((warning) => warning.includes("Curve slope missing")));
+    assert.ok(assessment.dataWarnings.some((warning) => warning.includes("We don't have the base rate")));
+    assert.ok(assessment.dataWarnings.some((warning) => warning.includes("We don't have the curve slope")));
     assert.equal(assessment.scores.riskAppetite, 0);
   });
 });

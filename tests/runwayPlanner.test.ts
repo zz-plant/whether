@@ -161,7 +161,7 @@ describe("runway planner in dates and dollars", () => {
     const floor = plan.safeRunwayBand.minMonths;
     assert.ok(floor > 10);
     assert.match(numbers.floorGap ?? "", new RegExp(`under the ${floor}-month floor`));
-    assert.match(numbers.floorGap ?? "", /more cash closes the gap at today's net burn, or net burn of \$\d+k a month/);
+    assert.match(numbers.floorGap ?? "", /At today's net burn, about \$[\d.]+[kM] more cash would close the gap\. Or cut net burn to \$\d+k a month/);
   });
 
   it("splits the floor gap into where the runway stands and what closes it", () => {
@@ -262,6 +262,6 @@ describe("runway planner: one runway, and no window after the cash", () => {
     const paste = formatRunwayPlanCompactBlock(plan, describeRunwayPlanInYourNumbers(plan, request, now));
     assert.doesNotMatch(`${paste}\n${plan.raiseTimingWindow.summary}`, /months out/);
     assert.match(paste, /• Raise window: month \d+(\.\d+)? to \d+(\.\d+)?\./);
-    assert.match(paste, /more cash closes the gap/);
+    assert.match(paste, /more cash would close the gap/);
   });
 });

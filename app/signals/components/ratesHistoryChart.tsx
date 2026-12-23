@@ -145,7 +145,7 @@ export function RatesHistoryChart({ history }: { history: RatesHistory }) {
         <div aria-hidden="true" className="relative mt-2 h-4 text-fluid-nano leading-none tabular-nums text-slate-400">{yearLabels}</div>
       </div>
       <figcaption className="text-fluid-nano leading-relaxed text-slate-400">
-        Month-ends, {rangeLabel}, then this reading. Red marks the months when the 2-year rate was higher than the 10-year.
+        The end of each month, {rangeLabel}, then the latest reading. Red marks months when the 2-year rate was higher than the 10-year.
       </figcaption>
       <ScreenshotCaption />
     </figure>

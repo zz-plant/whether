@@ -7,8 +7,8 @@ import { DECISION_CONTRACT_LABELS } from "../report/reportCopy";
    all the band measures (2026-10-09). It read "The read is solid / shaky", a claim
    about certainty the number never made. */
 const CONFIDENCE_COPY = {
-  HIGH: "The scores are clear of a change",
-  MEDIUM: "A score is within reach of a change",
+  HIGH: "The scores are well away from a change",
+  MEDIUM: "A score isn't far from a change",
   LOW: "A score is close to a change",
 } as const;
 
@@ -74,7 +74,7 @@ export const formatConditionsChangeLine = (assessment: RegimeAssessment) =>
  * named no line. One sentence for both, so they cannot drift apart again.
  */
 export const SHOCK_CROSSING_CUE =
-  "A score moved so far in a single reading that conditions changed right away. Changes normally wait for a second reading, so treat this one as unconfirmed until the next reading.";
+  "A score moved so far in a single reading that conditions changed right away. We normally wait for a second reading, so treat this change as unconfirmed until the next one.";
 
 type SourceLineInput = {
   sourceLabel: string;

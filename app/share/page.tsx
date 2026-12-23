@@ -220,7 +220,7 @@ const buildShareOptions = (artifact: Awaited<ReturnType<typeof buildCurrentShare
       id: "full-brief",
       audience: "team",
       label: "Full brief",
-      hint: "Every area's rule and lines, for a channel that wants the whole week.",
+      hint: "The whole week, with the rule and lines for every area.",
       kind: "text",
       text: artifact.fullBrief,
       copyLabel: "Copy full brief",
@@ -241,7 +241,7 @@ const buildShareOptions = (artifact: Awaited<ReturnType<typeof buildCurrentShare
       id: "team-note",
       audience: "team",
       label: "Why we paused",
-      hint: "A note for a channel or a standup: what is paused, what is going ahead, and the lines that restart it. It leaves your cash out.",
+      hint: "A note for a channel or a standup: what's paused, what's going ahead, and what has to change before you restart. Your cash figures aren't in it.",
       kind: "private",
       artifact: "team-note",
       week: artifact.privateWeek,
@@ -284,7 +284,7 @@ const buildShareOptions = (artifact: Awaited<ReturnType<typeof buildCurrentShare
       id: "board-slide",
       audience: "board",
       label: "Board slide",
-      hint: "The guidance, when it pauses, what would change conditions and both scores, on one slide with every box still editable.",
+      hint: "One slide with the guidance, when to pause, what would change conditions and both scores. You can edit every box.",
       kind: "slide",
     },
     {
@@ -301,7 +301,7 @@ const buildShareOptions = (artifact: Awaited<ReturnType<typeof buildCurrentShare
       id: "board-memo",
       audience: "board",
       label: "Memo with your figures",
-      hint: "Conditions, your runway on the day of the meeting, what you paused and every rule you are holding to.",
+      hint: "Conditions, your runway on the day of the meeting, what you've paused and the rules you're following.",
       kind: "private",
       artifact: "board-memo",
       week: artifact.privateWeek,
@@ -311,7 +311,7 @@ const buildShareOptions = (artifact: Awaited<ReturnType<typeof buildCurrentShare
       id: "investor-update",
       audience: "investors",
       label: "Investor update",
-      hint: "Two paragraphs for a monthly letter: the conditions and how they moved since the end of last month, then the guidance and what your runway band means for it.",
+      hint: "Two paragraphs for a monthly letter: conditions and how they've moved since the end of last month, then the guidance and what it means at your runway.",
       kind: "investor",
       parts: artifact.investorUpdate,
       copyLabel: "Copy investor update",
@@ -320,7 +320,7 @@ const buildShareOptions = (artifact: Awaited<ReturnType<typeof buildCurrentShare
       id: "portfolio-note",
       audience: "portfolio",
       label: "Portfolio note",
-      hint: "For an investor or accelerator writing to the companies it backs: each area's rule, a note on the week for every runway band, and a link for each company to set its own lines.",
+      hint: "For investors and accelerators writing to the companies they back: each area's rule, what the week means at every runway band, and a link for each company to set its own lines.",
       kind: "text",
       text: artifact.portfolioNote,
       copyLabel: "Copy portfolio note",
@@ -370,12 +370,12 @@ const SOCIAL_FORMATS: readonly { network: SocialNetwork; label: string; hint: st
   {
     network: "linkedin",
     label: "LinkedIn post",
-    hint: "For your own feed: the conditions and the guidance in the two lines LinkedIn shows before \"see more,\" then the pause line, each area's rule, and the source.",
+    hint: "For your own feed. Conditions and the guidance fit in the two lines LinkedIn shows before \"see more,\" followed by the pause line, each area's rule and the source.",
   },
   {
     network: "x",
     label: "X post",
-    hint: "Fits in 280 characters with the link. When the week runs long, the pause line drops first and the guidance is cut to its first sentence.",
+    hint: "Fits in 280 characters with the link. If it's too long, we drop the pause line first, then cut the guidance to its first sentence.",
   },
   {
     network: "bluesky",
@@ -404,7 +404,7 @@ export default async function SharePage() {
     page: {
       pageTitle: "Share this week's guidance",
       pageSummary:
-        `The week of ${weekLabel}. Pick who it's for and you get one version, ready to send. Every version has the same pause and restart lines and names its source.`,
+        `The week of ${weekLabel}. Pick who it's for and you get a version that's ready to send. They all use the same pause and restart lines and name the source.`,
       sectionLinks: [
         { href: "#formats", label: "Who it's for" },
         { href: "#embed", label: "On your site" },

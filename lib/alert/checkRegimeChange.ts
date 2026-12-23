@@ -167,7 +167,7 @@ export const checkRegimeChange = async (options?: {
       alerts.push(`WATCH — conditions could change soon: ${projection.velocityLabel}`);
       await postChatAlerts(
         "Conditions could change soon",
-        `${projection.velocityLabel}\nA score is closing in on a change in conditions. Hold anything you can't undo until it settles.`,
+        `${projection.velocityLabel}\nA score is getting close to a change in conditions. Hold off on anything you can't undo until it settles.`,
       );
     }
   }
@@ -180,7 +180,7 @@ export const checkRegimeChange = async (options?: {
   const currentConfidence = resolvePublishedConfidence({ assessment, record }).label;
   if (prevConfidence === "HIGH" && currentConfidence !== "HIGH") {
     alerts.push(
-      `The room before a change narrowed from ${formatExportConfidenceWord(prevConfidence)} to ${formatExportConfidenceWord(currentConfidence)}. Read the guidance before acting on it.`,
+      `There's less room before a change than last time. It went from ${formatExportConfidenceWord(prevConfidence)} to ${formatExportConfidenceWord(currentConfidence)}. Reread the guidance before you act on it.`,
     );
   }
 

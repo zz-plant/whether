@@ -56,10 +56,10 @@ describe("answer page reader copy", () => {
     for (const slug of ["when-should-startups-cut-burn", "should-startups-hire-engineers-right-now", "should-startups-raise-capital-now"]) {
       const page = answerPages.find((entry) => entry.slug === slug)!;
       const html = await renderAnswer(slug);
-      const visible = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, "");
+      const visible = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, "").replace(/&#x27;|&#39;/g, "'").replace(/&amp;/g, "&");
       assert.ok(visible.includes(page.shortAnswer), `${slug} lost its question-specific answer`);
       assert.ok(visible.includes("What to check at your company"));
-      assert.ok(visible.includes("Decision note to complete"));
+      assert.ok(visible.includes("Decision note to fill in"));
       assert.ok(visible.includes("Data as of"), "the card's trust strip dates the market guidance, once");
       assert.ok(!visible.includes("Market guidance as of"), "and no second line dates it again");
       assert.ok(visible.includes('href="/"'));
@@ -196,7 +196,7 @@ describe("answer page reader copy", () => {
     for (const page of answerPages) {
       if (!page.watchouts?.length && !page.faq?.length) continue;
       const html = await renderAnswer(page.slug);
-      const visible = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, "");
+      const visible = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, "").replace(/&#x27;|&#39;/g, "'").replace(/&amp;/g, "&");
       if (page.watchouts?.length) {
         assert.ok(visible.includes("Common ways this goes wrong"), `${page.slug} lost its watchouts heading`);
         for (const watchout of page.watchouts) {

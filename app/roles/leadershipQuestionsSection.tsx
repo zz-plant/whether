@@ -26,7 +26,7 @@ export function LeadershipQuestionsSection({
             <li key={answer}>{answer}</li>
           ))}
         </ul>
-        <p className="text-xs text-slate-400">These are what the published rules would have a company do. Your company may decide differently.</p>
+        <p className="text-xs text-slate-400">This is what our published rules say to do. Your company may decide differently.</p>
       </div>
       <ReportCta
         href={pagePath}

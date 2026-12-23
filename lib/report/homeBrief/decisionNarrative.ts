@@ -3,7 +3,7 @@ import { isImprovingSignalDelta } from "../reportData";
 import type { Regime, SignalChange } from "../homeBriefModel";
 import type { ReportDynamics } from "../reportDataTypes";
 import type { WeeklyTone } from "../reportEvidence";
-import { comparisonBasis, type ComparisonBasis, describeGuidanceStands } from "../comparisonBasis";
+import { comparisonBasis, type ComparisonBasis, describeConditionsUnchanged, describeGuidanceStands } from "../comparisonBasis";
 import { DECISION_CONTRACT_LABELS } from "../reportCopy";
 
 const regimeShiftTargets = {
@@ -47,11 +47,11 @@ export const buildDecisionShiftSummary = ({
     /* Nothing was compared, so "no significant change" is not available to say.
        The call still stands on where the signals sit; what is missing is the
        week-over-week half of the sentence. */
-    return withTrigger("No previous reading to compare this week against. The guidance below comes from where the scores are now.");
+    return withTrigger("No previous reading to compare this week against. The guidance below is based on where the scores are now.");
   }
   if (movementSentence) return withTrigger(movementSentence);
   if (changeCount === 0 || directionLabel === "stable") {
-    return withTrigger("Conditions held this week. Keep your current plan.");
+    return withTrigger("Conditions stayed the same this week. Keep your current plan.");
   }
   if (severityDelta < 0 || directionLabel === "improving") {
     return withTrigger("Conditions improved. Move faster on what's working.");
@@ -134,7 +134,7 @@ export const buildWeeklyMovementMetric = ({
   return {
     score,
     direction: "stable" as const,
-    summary: movementSentence ?? `Conditions held steady ${window}. ${describeGuidanceStands(basis)}`,
+    summary: movementSentence ?? `${describeConditionsUnchanged(basis)}. ${describeGuidanceStands(basis)}`,
   };
 };
 
@@ -237,7 +237,7 @@ const trendMemoLines = {
   Stable: "Nothing much moved this week.",
   Improving: "Conditions loosened this week.",
   Deteriorating: "Conditions tightened this week.",
-  Mixed: "Signals split this week: some loosened, some tightened.",
+  Mixed: "This week was mixed. Some numbers loosened and others tightened.",
 };
 
 /*
@@ -251,7 +251,7 @@ export const describeWeeklyMemoLead = (trendLabel: string, weeklyTone: WeeklyTon
   if (weeklyTone === null) return "No previous reading to compare this week against.";
   if (weeklyTone === "tightening") return trendMemoLines.Deteriorating;
   if (weeklyTone === "easing") return trendMemoLines.Improving;
-  if (trendLabel === "Improving") return "The readings improved this week, but a pause still applies, so the guidance holds.";
+  if (trendLabel === "Improving") return "The readings improved this week, but a pause still applies and the guidance hasn't changed.";
   if (trendLabel === "Deteriorating") return trendMemoLines.Deteriorating;
   if (trendLabel === "Mixed") return trendMemoLines.Mixed;
   return trendMemoLines.Stable;
@@ -313,7 +313,7 @@ export const buildReadThisCardItems = ({
       detail: decisionShiftSummary.replace(/^Changed:\s*/i, "").trim(),
     },
     {
-      label: "What action it changes",
+      label: "What to do",
       detail: immediateDecision.trim(),
     },
     {

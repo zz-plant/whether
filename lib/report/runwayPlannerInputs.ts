@@ -84,4 +84,4 @@ export const describeMissingRunwayInputs = (missing: RunwayPlannerRequiredField[
 
 /** What the planner says instead of a plan when no cash is being spent down. */
 export const CASH_FLOW_POSITIVE_PLANNER_NOTE =
-  "Revenue covers your spending, so there's no runway limit to plan a raise or a cut around. The rules on the brief still apply to new commitments.";
+  "Your revenue covers your spending, so there's no runway limit to plan a raise or a cut around. The rules on the brief still apply to new commitments.";

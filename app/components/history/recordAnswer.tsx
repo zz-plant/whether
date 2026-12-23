@@ -59,8 +59,8 @@ export function RecordAnswer({
             {question.answer}
           </p>
           <p className="max-w-prose text-sm text-slate-300" data-record-basis>
-            These are past months scored with today&rsquo;s formula, not calls we made at the time.
-            {firstWeek ? <> Our first brief was published in the week of {firstWeek}.</> : null}
+            We scored these past months with today&rsquo;s formula. They aren&rsquo;t what we said at the time.
+            {firstWeek ? <> Our first brief came out the week of {firstWeek}.</> : null}
           </p>
           {alignment ? (
             <p className="max-w-prose text-sm text-slate-300" data-record-split>
@@ -75,8 +75,8 @@ export function RecordAnswer({
             {/* Defines the marks' own words, where they first appear (2026-12-22); it was under the
                 five-year table, two sections after the first count that used it. */}
             <p className="max-w-prose text-fluid-nano leading-relaxed text-slate-400">
-              &ldquo;Advance warning&rdquo; means the score that crossed was within {warnings.nearBandPts} pts of its line, on
-              either side, for at least a month first.
+              &ldquo;Advance warning&rdquo; means the score had been within {warnings.nearBandPts} pts of its
+              line, on either side, for at least a month before it crossed.
             </p>
           </div>
         ) : null}

@@ -217,8 +217,8 @@ const buildLiveGroupFallbackReason = ({
 }) => {
   if (relevantSeries.length === 0) {
     return macroStatusLabel && /fallback|unavailable/i.test(macroStatusLabel)
-      ? `${group.sourceName} is unavailable, so there's no live coverage.`
-      : `${group.sourceName} is unavailable. No series were loaded for this refresh.`;
+      ? `We couldn't get live data for ${group.sourceName}.`
+      : `We couldn't load any data for ${group.sourceName} this time.`;
   }
 
   const liveSeriesCount = relevantSeries.filter((series) => series.isLive).length;
@@ -239,19 +239,19 @@ const buildLiveGroupFallbackReason = ({
   const staleLabels = relevantSeries.filter((series) => !series.isLive).map((series) => series.label);
   const missingIds = group.ids.filter((id) => !relevantSeries.some((series) => series.id === id));
   const detail = [
-    staleLabels.length > 0 ? `cached: ${staleLabels.join(", ")}` : null,
+    staleLabels.length > 0 ? `saved: ${staleLabels.join(", ")}` : null,
     missingIds.length > 0 ? `not loaded: ${missingIds.join(", ")}` : null,
   ]
     .filter((part): part is string => part !== null)
     .join("; ");
 
   if (liveSeriesCount > 0) {
-    return `${group.sourceName} is mixing live and cached values for this refresh (${detail}).`;
+    return `Some of the ${group.sourceName} data is live and some isn't (${detail}).`;
   }
 
   return detail
-    ? `${group.sourceName} is running on cached snapshot values (${detail}).`
-    : `${group.sourceName} is running on cached snapshot values.`;
+    ? `We're using saved data for ${group.sourceName} (${detail}).`
+    : `We're using saved data for ${group.sourceName}.`;
 };
 
 const buildGroupedRow = ({
@@ -406,7 +406,7 @@ export const buildSourceBoardRows = (rows: SourceHealthRow[], now: Date = new Da
     asIntended: !isDegradedSource(row),
     updatedLabel: row.lastSuccessfulFetchAt
       ? `Updated ${formatTimestampUTC(row.lastSuccessfulFetchAt)}`
-      : "No update on record",
+      : "No update recorded",
     windowUsed: windowUsedSince(row, now),
   }));
 

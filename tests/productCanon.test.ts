@@ -143,9 +143,9 @@ describe("product canon: base rate by kind of advice", () => {
 
   it("states the lean only where ten points of it exist, and never as a cause", () => {
     const sentence = describeCanonBaseRate(baseRate);
-    assert.match(sentence, /^In this sample, capital advice leaned with the conditions, while craft advice tracked the mix of months on record\./);
-    assert.match(sentence, /With 4 capital texts/);
-    assert.match(sentence, /adding or removing one text moves a share by 50 points/);
+    assert.match(sentence, /^In this sample, advice about money went with the conditions, and craft advice was spread about the same as the months themselves\./);
+    assert.match(sentence, /With 4 texts about money/);
+    assert.match(sentence, /one text more or less moves a share by 50 points/);
     assert.doesNotMatch(sentence, /\bbecause\b|\bcaused?\b|\bdrove\b|\bdriven\b/i);
   });
 
@@ -154,7 +154,7 @@ describe("product canon: base rate by kind of advice", () => {
       essay("a", 2020, 1, "expand"), essay("b", 2020, 4, "expand"), essay("c", 2020, 2, "expand"),
       essay("d", 2020, 3, "conserve"), essay("e", 2020, 5, "conserve"), essay("f", 2020, 6, "conserve"),
     ]);
-    assert.match(describeCanonBaseRate(buildCanonBaseRate(series, flat)), /capital advice does not lean with the conditions/);
+    assert.match(describeCanonBaseRate(buildCanonBaseRate(series, flat)), /advice about money didn't go with the conditions/);
   });
 });
 
@@ -175,8 +175,8 @@ describe("product canon: lag and which score", () => {
     const [change, , pressure] = describeCapitalAdviceLag(lag);
     assert.ok(change);
     assert.ok(pressure);
-    assert.match(change, /across 2 of the 3 capital texts\. The other 1 came out before the record's first change\./);
-    assert.match(pressure, /none of the 3 capital texts came after its first crossing\./);
+    assert.match(change, /across 2 of the 3 texts about money\. The other 1 came out before the record's first change\./);
+    assert.match(pressure, /none of the 3 texts about money came after its first crossing\./);
   });
 
   it("scores each score alone against the advice, with the months' own shares beside it", () => {

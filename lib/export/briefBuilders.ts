@@ -316,7 +316,7 @@ export const buildBoardSlideBullets = (document: BriefDocument) => {
  *
  * A message, not a form (2026-11-25, docs/editorial-guardrails.md "Pastes are messages"):
  * it opens on the line the copied brief and the Monday email open on, "*This week
- * (Aug 28, 2026): put more into what's already working… Conditions are holding.*"
+ * (Aug 28, 2026): put more into what's already working… Conditions are steady.*"
  * (`formatWeekAnswer`), and the title rides on the source line at the foot. It opened on
  * "Whether Weekly Brief — 2026-08-28" and then "• Guidance: …", a heading and a label
  * before the answer, in a channel between other people's messages.

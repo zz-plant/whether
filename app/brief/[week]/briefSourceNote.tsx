@@ -17,19 +17,18 @@ export function BriefSourceNote({ brief }: { brief: PublishedBrief }) {
     const year = Number(brief.recordDate.slice(0, 4));
     return (
       <p data-brief-source="none" className="text-xs text-slate-400">
-        No copy of the source file was saved when this week was published. The rates are the {day} row of{" "}
+        We didn&rsquo;t save a copy of the source file when we published this week. The rates are the {day} row of{" "}
         <a href={buildTreasuryRatesEndpoint(year)} className={linkClass}>
           Treasury&rsquo;s {year} file
         </a>{" "}
-        (CSV), as Treasury serves it today.
+        (CSV), as it is on Treasury&rsquo;s site today.
       </p>
     );
   }
   return (
     <div data-brief-source="saved" className="space-y-1.5 text-xs text-slate-400">
       <p>
-        The rates are the {day} row of Treasury&rsquo;s own file, saved when this week was published. Download the copy to
-        redo both sums:
+        The rates are the {day} row of Treasury&rsquo;s own file, saved when we published this week. Download it to redo both sums:
       </p>
       <ul className="space-y-1.5">
         {files.map((file) => (

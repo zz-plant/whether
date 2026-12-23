@@ -30,14 +30,14 @@ import { Fold } from "../ui/fold";
  * of the sentence that said what they added up to. The bars stay in the first HTML.
  */
 
-/** "4 of 177 months moved this far, the latest Mar 2020", from the bars past the mark. */
+/** "4 of 177 months moved this far, last in Mar 2020", from the bars past the mark. */
 const summarizeScoreMove = (move: ScoreMoveHistogram): string | null => {
   const tail = move.bins.filter((bin) => bin.size > 0 && bin.size >= move.points && bin.count > 0);
   if (tail.length === 0) return null;
   const count = tail.reduce((sum, bin) => sum + bin.count, 0);
   const latest = tail.map((bin) => bin.latest).filter((value): value is string => Boolean(value)).sort().at(-1);
   const [year, month] = (latest ?? "").split("-").map(Number);
-  const when = year && month ? `, the latest ${formatMonthLabel(year, month)}` : "";
+  const when = year && month ? `, last in ${formatMonthLabel(year, month)}` : "";
   return `${count} of ${move.changes} ${move.changes === 1 ? "month" : "months"} moved this far${when}.`;
 };
 

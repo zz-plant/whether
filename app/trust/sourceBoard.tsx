@@ -41,8 +41,8 @@ const sourceLinkClass =
 function WindowBar({ used }: { used: number }) {
   const overdue = used >= 1;
   const label = overdue
-    ? "Past the window it is expected to update in"
-    : `${Math.round(used * 100)}% of the way through the window it is expected to update in`;
+    ? "Overdue for an update"
+    : `${Math.round(used * 100)}% of the way to its next expected update`;
   return (
     <svg
       viewBox="0 0 40 6"

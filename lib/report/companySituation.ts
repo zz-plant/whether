@@ -161,7 +161,7 @@ const growthSentence = (growth: number, peers: PeerGrowth): string => {
   const comparison = percent(growth) === percent(peers.median) && growth >= 0
     ? `in line with ${median}`
     : `${growth > peers.median ? "above" : "below"} ${median}`;
-  return `Revenue ${verb} ${percent(growth)}% in the latest quarter on a year earlier, ${comparison}.`;
+  return `Revenue ${verb} ${percent(growth)}% in the latest quarter from a year earlier, ${comparison}.`;
 };
 
 export const buildCompanySituation = (
@@ -200,7 +200,7 @@ export const buildCompanySituation = (
       : { value: figures.revenueGrowth, label: signedPercent(figures.revenueGrowth), others, median: { value: peers.median, label: signedPercent(peers.median) } };
   const growthRow = figures.revenueGrowth === null
     ? []
-    : [{ label: "Revenue growth, latest quarter on a year earlier", value: signedPercent(figures.revenueGrowth) }];
+    : [{ label: "Revenue growth, latest quarter vs. a year earlier", value: signedPercent(figures.revenueGrowth) }];
   const revenueRow = { label: "Revenue, last 12 months", value: formatCommitmentUsd(figures.revenueTtmUsd) };
   const flowRows = [
     { label: "Cash from operations, last 12 months", value: formatCommitmentUsd(cashFlow) },
@@ -225,7 +225,7 @@ export const buildCompanySituation = (
     reading: readable && capital !== null && freeCashFlow !== null
       ? [
           `Over the last year, cash from operations covered capital spending with ${formatCommitmentUsd(freeCashFlow)} left over. Capital spending took ${percent(capital / cashFlow)}% of it.`,
-          "So this week's conditions are more likely to reach you through budgets and priorities than through the company's cash.",
+          "If you work there, you're more likely to feel this week's conditions in budgets and priorities than in the company's cash.",
           ...(figures.revenueGrowth === null || !peers ? [] : [growthSentence(figures.revenueGrowth, peers)]),
         ]
       : null,
@@ -236,6 +236,6 @@ export const buildCompanySituation = (
     nextReports: fiscalYearStart ? expectedReports(figures.periodEnd, company.fiscalYearEnd, now) : [],
     restructurings,
     current: (now.getTime() - Date.parse(figures.periodEnd)) / MS_PER_DAY <= STALE_PERIOD_DAYS,
-    disclaimer: `Whether isn't affiliated with ${company.name}, and knows nothing of its internal plans, budgets or priorities. This is general guidance, not advice about the company or its stock.`,
+    disclaimer: `We aren't affiliated with ${company.name}, and we don't know its internal plans, budgets or priorities. This is general guidance, not advice about the company or its stock.`,
   };
 };

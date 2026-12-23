@@ -130,7 +130,7 @@ describe("the month grid reads the record by calendar", () => {
 describe("advance warning comes from one grading", () => {
   it("words a warned change, a shock and a plain miss as the table always did", () => {
     assert.equal(describeAdvanceWarning({ signaled: true, leadMonths: 2 }, 5, false), "within 5 pts of its line 2 mo before");
-    assert.equal(describeAdvanceWarning({ signaled: false, leadMonths: 0 }, 5, true), "none: it crossed from 5+ pts away in one month");
+    assert.equal(describeAdvanceWarning({ signaled: false, leadMonths: 0 }, 5, true), "none: still 5+ pts away the month before");
     assert.equal(describeAdvanceWarning({ signaled: false, leadMonths: 0 }, 5, false), "none");
   });
 
@@ -190,7 +190,7 @@ describe("each graded change draws how its score came to the line", () => {
     assert.equal(approach.points.at(-1)?.recordDate, transition.atDate);
     assert.equal(
       describeChangeApproach(approach),
-      "Funding pressure, in points from its line at 70 on the side it left, Feb 2025 to Jul 2025: +20, +10, +4, +2, −2, −4; at the change, Aug 2025: −10.",
+      "Funding pressure, points short of its line at 70 (minus means past it), Feb 2025 to Jul 2025: +20, +10, +4, +2, −2, −4; at the change, Aug 2025: −10.",
     );
   });
 
@@ -213,7 +213,7 @@ describe("each graded change draws how its score came to the line", () => {
     const rowCount = (rows.match(/<tr/g) ?? []).length;
     assert.ok(rowCount > 0);
     assert.equal((rows.match(/data-change-approach/g) ?? []).length, rowCount, "a drawing per row");
-    assert.match(textOf(html), new RegExp(`runs ${CHANGE_APPROACH_SCALE_PTS} pts either side of the line`), "the scale is stated");
+    assert.match(textOf(html), new RegExp(`Anything more than ${CHANGE_APPROACH_SCALE_PTS} pts from the line runs off the edge`), "the scale is stated");
     const graded = buildRegimeTrackRecord(window);
     const shock = new Map(window.map((month) => [month.recordDate, month.shock === true]));
     for (const change of graded.transitions) {
@@ -252,8 +252,8 @@ describe("every change shares one drawing, lined up at the month it happened", (
   it("says what the drawing bears out, from the same traces", () => {
     const alignment = buildChangeAlignment(walk, { monthsEachSide: 2 });
     assert.deepEqual(alignment?.sentences, [
-      "Risk appetite crossed its line in 1 change. None had advance warning. Funding pressure crossed its line in 1 change. 1 had advance warning.",
-      "2 months after a change, the score that crossed was still past its line in the 1 change with 2 months on record.",
+      "Risk appetite set off 1 change, none with advance warning. Funding pressure set off 1 change, 1 with advance warning.",
+      "2 months after a change, the score that set it off was still past its line in the 1 change old enough to check.",
     ]);
     assert.equal(alignment?.panels[1]?.traces[0]?.label, "Mar 2025 · Sunny → Cloudy · within 5 pts of its line 1 mo before · 2 mo later, 20 pts past its line");
   });
@@ -266,7 +266,7 @@ describe("every change shares one drawing, lined up at the month it happened", (
     ];
     assert.equal(
       buildChangeAlignment(back, { monthsEachSide: 1 })?.sentences[1],
-      "1 month after a change, the score that crossed was still past its line in 0 of the 1 change with 1 month on record. After the Feb 2025 change it was back at its line.",
+      "1 month after a change, the score that set it off was still past its line in 0 of the 1 change old enough to check. After the Feb 2025 change it was back at its line.",
     );
     assert.equal(buildChangeAlignment(back, { monthsEachSide: 6 })?.sentences.length, 1, "no change has six months after it, so nothing is said of where they ended");
   });
@@ -303,7 +303,7 @@ describe("every change shares one drawing, lined up at the month it happened", (
     assert.equal(filled, buildAdvanceWarningMarks(record).warned);
     assert.equal((html.match(/data-change-alignment-panel="/g) ?? []).length, alignment.panels.length);
     const text = textOf(html);
-    assert.match(text, new RegExp(`The shaded band is within ${alignment.nearBandPts} pts of the line`), "the band is stated");
+    assert.match(text, new RegExp(`the shaded band is within ${alignment.nearBandPts} pts of it`), "the band is stated");
     assert.ok(text.includes(`+${alignment.scalePts}`) && text.includes(`−${alignment.scalePts}`), "the scale's ends are printed");
     for (const trace of alignment.panels.flatMap((panel) => panel.traces)) assert.ok(text.includes(trace.label), "each trace is read out");
   });
@@ -346,6 +346,6 @@ describe("room to move is drawn from the rows the table prints", () => {
     assert.ok(html.indexOf("data-latitude-chart") < html.indexOf("<details"), "the chart, then the fold");
     assert.equal((html.match(/<a href="\/\?month=\d+&amp;year=\d+" tabindex="-1" aria-label="[^"]+" data-index=/g) ?? []).length, track.allRows.length);
     assert.match(html, /data-latitude-line="44"/);
-    assert.match(textOf(html), /Room to move at each month-end, Jan 1990 – \w{3} \d{4}, on its 0–100 scale\. The dashed line is 44/);
+    assert.match(textOf(html), /Room to move at the end of each month, Jan 1990 – \w{3} \d{4}, from 0 to 100\. The dashed line is at 44/);
   });
 });

@@ -93,12 +93,12 @@ const cashLines = (profile: OperatorProfile, boardDate: string, now: Date): stri
 
 /** The reader's list, or a blank to fill when an area is on hold. A calm week with nothing listed needs neither. */
 const pausedLines = (week: PrivateArtifactWeek, paused: string) =>
-  paused.trim() === "" && !week.areas.some(({ onHold }) => onHold) ? [] : ["", ...listLines(paused, "what we have paused, and the cash it keeps")];
+  paused.trim() === "" && !week.areas.some(({ onHold }) => onHold) ? [] : ["", ...listLines(paused, "what we've paused, and the cash it saves")];
 
 const formatBoardMemo = (week: PrivateArtifactWeek, input: PrivateArtifactInput, profile: OperatorProfile, now: Date) => [
   "# Board memo: conditions and our plan",
   "",
-  `Reading: ${formatDateUTC(week.recordDate)}. Board meeting: ${input.boardDate ? formatDateUTC(input.boardDate) : "[date]"}.`,
+  `Data as of ${formatDateUTC(week.recordDate)}. Board meeting: ${input.boardDate ? formatDateUTC(input.boardDate) : "[date]"}.`,
   "",
   "## Conditions",
   `${week.conditions}. Funding pressure is ${week.scores.fundingPressure} and risk appetite is ${week.scores.riskAppetite}, each out of 100.`,
@@ -108,14 +108,14 @@ const formatBoardMemo = (week: PrivateArtifactWeek, input: PrivateArtifactInput,
   "## Our cash",
   ...cashLines(profile, input.boardDate, now),
   "",
-  "## What we have paused",
+  "## What we've paused",
   holdSentence(week),
   ...pausedLines(week, input.paused),
   "",
-  "## What is going ahead",
-  ...listLines(input.goingAhead, "what is going ahead, and why it still clears the bar"),
+  "## What's going ahead",
+  ...listLines(input.goingAhead, "what's going ahead, and why it's still worth doing"),
   "",
-  "## The rules we are holding to",
+  "## The rules we're following",
   ...week.areas.flatMap(({ label, onHold, action: rule, pauseIf, restartWhen }) => [
     "",
     `### ${label}${onHold ? " (on hold)" : ""}`,
@@ -136,12 +136,12 @@ const formatTeamNote = (week: PrivateArtifactWeek, input: PrivateArtifactInput) 
   const shown = held.length > 0 ? held : week.areas;
   return [
     held.length > 0
-      ? "Some of our plans are paused right now, and here is how long that lasts."
-      : "Our plans are going ahead, and here is what would pause them.",
+      ? "Some of our plans are paused right now. Here's what's on hold and what has to change before we restart."
+      : "Our plans are going ahead. Here's what would make us pause them.",
     "",
-    `${holdSentence(week)} We pause and restart on lines that were set before we reached them, so you can check them yourself any week.`,
+    `${holdSentence(week)} We decided ahead of time when we'd pause and restart, and you can check the numbers yourself any week.`,
     "",
-    ...(held.length > 0 ? ["Paused:", ...listLines(input.paused, "the work that is paused"), ""] : []),
+    ...(held.length > 0 ? ["Paused:", ...listLines(input.paused, "the work that's paused"), ""] : []),
     "Going ahead:",
     ...listLines(input.goingAhead, "the work that matters most this month"),
     "",
@@ -183,7 +183,7 @@ export const describeVendorTerms = ({ spendingLines }: PrivateArtifactWeek, inpu
   const monthly = input.vendorMonthlyUsd;
   return [
     ...(monthly !== undefined && monthsLeft !== null
-      ? [`You owe about ${formatCommitmentUsd(Math.round(monthly * monthsLeft))} over the ${roundMonths(monthsLeft)} months left on this contract. With these terms, crossing the line would leave you owing one month's notice, ${formatCommitmentUsd(monthly)}.`]
+      ? [`You owe about ${formatCommitmentUsd(Math.round(monthly * monthsLeft))} over the ${roundMonths(monthsLeft)} months left on this contract. With these terms, you could end it once the line is crossed and owe one month's notice, ${formatCommitmentUsd(monthly)}.`]
       : []),
     ...(reading > pause
       ? [`Funding pressure is ${formatThresholdNumber(reading)}, already past ${pause}, so you could use section 2 from the first month-end. Expect the vendor to notice.`]

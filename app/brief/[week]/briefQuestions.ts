@@ -21,8 +21,8 @@ export const briefAreaRowId = (area: string) => `area-${area}`;
 const OUTCOME_QUESTION = "What happened next?";
 
 export const describeOutcomeAnswer = (outcome: Extract<ReturnType<typeof describeBriefOutcome>, { kind: "superseded" }>) => {
-  const lead = outcome.held ? "Conditions held: the next brief, for the week of" : "Conditions changed: the next brief, for the week of";
-  const tail = outcome.held ? `, read ${outcome.to} as well.` : `, read ${outcome.to}, where this one read ${outcome.from}.`;
+  const lead = outcome.held ? "Conditions didn't change. The next brief, for the week of" : "Conditions changed. The next brief, for the week of";
+  const tail = outcome.held ? `, was ${outcome.to} too.` : `, was ${outcome.to}, and this one was ${outcome.from}.`;
   return {
     question: OUTCOME_QUESTION,
     lead,

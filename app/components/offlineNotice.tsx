@@ -57,7 +57,7 @@ export const OfflineNotice = ({ recordDateLabel }: { recordDateLabel: string }) 
     >
       <span className="weather-caveat-mark font-medium">You are offline.</span>
       <span>
-        This is the reading recorded {recordDateLabel}, saved the last time this browser loaded the page.
+        This is the guidance from {recordDateLabel}, saved the last time you opened this page.
         Reconnect to see whether the guidance has changed.{" "}
         <Link href="/signals#source-board" className="font-semibold underline decoration-slate-600 underline-offset-4">
           Check sources

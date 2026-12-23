@@ -53,4 +53,4 @@ export const buildSkyWeather = ({
 });
 
 /** How to read the drawing, in one line under the scores. */
-export const SKY_KEY = "The sky is this week’s reading. Its lines crowd together as money gets harder to raise, and its sun or moon climbs as investors take more risk.";
+export const SKY_KEY = "The sky shows this week’s scores. Its lines crowd together as money gets harder to raise. The sun or moon climbs as investors take more risk.";

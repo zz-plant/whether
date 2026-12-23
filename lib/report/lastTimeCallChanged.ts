@@ -233,7 +233,7 @@ export const describeAgainstToday = (record: LastTimeCallChanged): { alike: bool
     const meaningThen = signalReadingMeaning(key, then);
     const meaningNow = signalReadingMeaning(key, now);
     return meaningThen === meaningNow
-      ? `${label} was ${then} then and is ${now} now. At both readings, ${meaningThen}.`
+      ? `${label} was ${then} then and is ${now} now. Both scores mean ${meaningThen}.`
       : `${label} was ${then} then (${meaningThen}) and is ${now} now (${meaningNow}).`;
   };
   const then = formatMonthLabel(changedAt.year, changedAt.month);
@@ -241,15 +241,15 @@ export const describeAgainstToday = (record: LastTimeCallChanged): { alike: bool
   const nowPair = `${getRegimePublicLabel(today.from)} to ${getRegimePublicLabel(today.to)}`;
   const thisWeek = lastTimeVerb({ direction: severityStep(today.from, today.to) > 0 ? "tightening" : "easing" });
   const lead = samePair
-    ? `The same change: ${then} also went ${thenPair}.`
+    ? `The same change: conditions also went from ${thenPair} in ${then}.`
     : lastTimeVerb(record) === thisWeek
-      ? `${thisWeek === "tightened" ? "Tightened" : "Eased"} both times: ${then} went ${thenPair}, and this week went ${nowPair}.`
-      : `The other way: ${then} ${lastTimeVerb(record)} from ${thenPair}, and this week ${thisWeek} from ${nowPair}.`;
+      ? `${thisWeek === "tightened" ? "Tightened" : "Eased"} both times: from ${thenPair} in ${then}, and from ${nowPair} this week.`
+      : `The other way: conditions ${lastTimeVerb(record)} from ${thenPair} in ${then}, and ${thisWeek} from ${nowPair} this week.`;
   const sentences = [
     lead,
     scoreSentence("tightness", "Funding pressure", record.tightness.atChange, today.tightness),
     scoreSentence("riskAppetite", "Risk appetite", record.riskAppetite.atChange, today.riskAppetite),
-    ...(alike ? [] : ["One earlier outcome, not a forecast."]),
+    ...(alike ? [] : ["That's one past example, not a forecast."]),
   ];
   return { alike, text: sentences.join(" ") };
 };
@@ -370,7 +370,7 @@ type ScoreDistribution = {
   /** Month-ends in each 5-point band of the 0–100 scale, lowest band first. */
   bins: number[];
   binPoints: number;
-  /** "Higher than 92% of the 178 month-end readings since Jan 2012." */
+  /** "Higher than in 92% of the 178 months since Jan 2012." */
   summary: string;
 };
 
@@ -398,11 +398,11 @@ export const describeScoreDistribution = ({
     if (bin !== undefined) bins[index] = bin + 1;
   }
   const since = formatMonthLabel(rank.first.year, rank.first.month);
-  const of = `of the ${rank.months} month-end readings since ${since}`;
+  const of = `of the ${rank.months} months since ${since}`;
   const summary =
     rank.below >= rank.above
-      ? `Higher than ${PERCENT.format(rank.below)} ${of}.`
-      : `Lower than ${PERCENT.format(rank.above)} ${of}.`;
+      ? `Higher than in ${PERCENT.format(rank.below)} ${of}.`
+      : `Lower than in ${PERCENT.format(rank.above)} ${of}.`;
   return { bins, binPoints: SCORE_BIN_POINTS, summary };
 };
 
@@ -588,7 +588,7 @@ const isPast = (score: number, line: HoldLine) => (line.holdsAbove ? score > lin
 /**
  * How long a hold has run, and how long the earlier ones at the same lines took to lift,
  * from the month-end walk (2026-11-03): "It rose above 76 in Sep 2026. The last time, in
- * Sep 2022, it took 39 months to thaw." "Restarts when funding pressure falls
+ * Sep 2022, it took 39 months to get back to the restart line." "Restarts when funding pressure falls
  * below 66" says what lifts a hold and not when, and when is what a hiring plan needs.
  *
  * A hold starts at the first month-end past the pause line and lifts at the first one past
@@ -629,21 +629,21 @@ export const describePastHolds = ({
   const since = open && !censored ? `It ${rose} ${pause.value} in ${formatMonthLabel(open.start.year, open.start.month)}` : null;
   if (holds.length === 0) {
     return since
-      ? `${since}, for the first time since the record began in ${firstYear}.`
-      : `It had not ${pause.holdsAbove ? "risen above" : "fallen below"} ${pause.value} since the record began in ${firstYear}.`;
+      ? `${since}, for the first time since at least ${firstYear}.`
+      : `Before this, it hadn't ${pause.holdsAbove ? "risen above" : "fallen below"} ${pause.value} since at least ${firstYear}.`;
   }
   const lead = since ? `${since}. ` : "";
   const only = holds.length === 1 ? holds.at(0) : undefined;
   if (only) {
-    return `${lead}The last time, in ${formatMonthLabel(only.start.year, only.start.month)}, it took ${monthEnds(only.months)} to thaw.`;
+    return `${lead}The last time, in ${formatMonthLabel(only.start.year, only.start.month)}, it took ${monthEnds(only.months)} to get back to the restart line.`;
   }
   const lengths = holds.map((hold) => hold.months);
   if (holds.length === 2) {
-    return `${lead}The 2 earlier times, it took ${lengths.join(" and ")} months to thaw.`;
+    return `${lead}The 2 earlier times, it took ${lengths.join(" and ")} months to get back to the restart line.`;
   }
   const sorted = [...lengths].sort((a, b) => a - b);
   const median = sorted.at(Math.floor((sorted.length - 1) / 2)) ?? 0;
-  return `${lead}The ${holds.length} earlier times, it took ${sorted.at(0)} to ${monthEnds(sorted.at(-1) ?? 0)} to thaw. Half took ${monthEnds(median)} or fewer.`;
+  return `${lead}The ${holds.length} earlier times, it took ${sorted.at(0)} to ${monthEnds(sorted.at(-1) ?? 0)} to get back to the restart line. Half took ${monthEnds(median)} or fewer.`;
 };
 
 /**
@@ -677,6 +677,6 @@ export const describeWhatFollowed = ({
   const listed = moves.length === 1 ? moves[0] : `${moves.slice(0, -1).join(", ")} and ${moves.at(-1)}`;
   const label = getRegimePublicLabel(currentRegime);
   return ended === 1
-    ? `After the one earlier ${label} stretch that ended, conditions moved to ${getRegimePublicLabel([...next.keys()][0] ?? currentRegime)}.`
-    : `After the ${ended} earlier ${label} stretches that ended, conditions moved to ${listed}.`;
+    ? `After the one earlier ${label} stretch, conditions moved to ${getRegimePublicLabel([...next.keys()][0] ?? currentRegime)}.`
+    : `After the ${ended} earlier ${label} stretches, conditions moved to ${listed}.`;
 };

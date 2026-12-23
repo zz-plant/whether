@@ -80,13 +80,13 @@ export const watchReleases = async ({
       await notify({
         ...release,
         error: isLive
-          ? "This release is live, but a main page stopped working and the site did not go back to the version before it. In Cloudflare, open Workers, whether, Deployments, and roll back; then fix or revert the change on GitHub."
-          : "This release is not live: its build or tests failed, or a main page stopped working and the site went back. Readers see the version before it, and nothing else, including the weekly brief, is released until this one is. The log is in Cloudflare under Workers, whether, Builds. If it shows nothing wrong with the change, press Retry build there; otherwise fix or revert the change on GitHub.",
+          ? "This release is live, but a main page stopped working and the site didn't roll back on its own. In Cloudflare, open Workers, whether, Deployments, and roll back. Then fix or revert the change on GitHub."
+          : "This release isn't live. Either its build or tests failed, or a main page stopped working and the site rolled back. Readers are seeing the previous version, and nothing else can go out until this does, including the weekly brief. The log is in Cloudflare under Workers, whether, Builds. If the change looks fine there, press Retry build. If not, fix or revert it on GitHub.",
       });
     } else if (now.getTime() - Date.parse(commit.committedAt) > RELEASE_OVERDUE_MS) {
       await notify({
         ...release,
-        error: `This change was merged more than two hours ago and ${isLive ? "Cloudflare never finished its build" : "is still not live"}. Check Workers, whether, Builds in Cloudflare.`,
+        error: `This change was merged more than two hours ago and ${isLive ? "Cloudflare never finished its build" : "still isn't live"}. Check Workers, whether, Builds in Cloudflare.`,
       });
     }
     return result;
@@ -101,7 +101,7 @@ export const watchReleases = async ({
         key: `routine:${pullRequest.number}:${pullRequest.headSha}`,
         run: `Pull request ${pullRequest.number}, "${pullRequest.title}"`,
         step: "routine-merge",
-        error: `You marked it routine, and it is still open. ${verdict.reason}`,
+        error: `You marked it routine, but it's still open. ${verdict.reason}`,
       });
     }
     /* One at a time: the next waits until this one is live and its pages have been checked. */

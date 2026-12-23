@@ -42,7 +42,7 @@ import {
  */
 
 /* The margin is what the API calls `confidence` (2026-10-09); the study grades it under its display name. */
-const CONFIDENCE_RECORD_TITLE = "How often conditions held near a change";
+const CONFIDENCE_RECORD_TITLE = "When it's close, do conditions change?";
 
 const percentFormat = (value: number) => `${Math.round(value)}%`;
 
@@ -86,11 +86,11 @@ function HeldByDistanceTable({ rows }: { rows: readonly BandRow[] }) {
     <figure className="@container m-0 max-w-3xl space-y-2 pb-2" data-held-by-distance>
       <DataTable
         className="w-full text-sm text-slate-200 @max-[32rem]:block @max-[32rem]:[&>tbody]:block @max-[32rem]:[&>thead]:block"
-        caption="How often conditions held, by distance from the nearest change line"
+        caption="How often conditions stayed the same, by how close the nearest change was"
       >
         <DataTableHead rowClassName={`type-eyebrow text-slate-400 ${rowGrid}`}>
           <DataTableColumnHeader className="w-[1%] whitespace-nowrap py-1 pr-4 text-left font-normal">Points from the line</DataTableColumnHeader>
-          <DataTableColumnHeader className={`py-1 text-left font-normal ${barCell}`}>Held the next month</DataTableColumnHeader>
+          <DataTableColumnHeader className={`py-1 text-left font-normal ${barCell}`}>Same a month later</DataTableColumnHeader>
           <DataTableColumnHeader align="end" className="w-[1%] py-1 pl-3 font-normal">Months</DataTableColumnHeader>
           <DataTableColumnHeader align="end" className="w-[1%] py-1 pl-3 font-normal">Published</DataTableColumnHeader>
         </DataTableHead>
@@ -134,7 +134,7 @@ function HeldByDistanceTable({ rows }: { rows: readonly BandRow[] }) {
 const describeThinnestBand = (rows: readonly BandRow[]): string | null => {
   const thinnest = rows.reduce<BandRow | null>((least, row) => (least === null || row.months < least.months ? row : least), null);
   return thinnest && thinnest.months < 30
-    ? `The ${thinnest.label} band has only ${thinnest.months} months in it, so a single change is worth ${Math.round(100 / thinnest.months)} points there.`
+    ? `There are only ${thinnest.months} months in the ${thinnest.label} group, and one month either way moves it ${Math.round(100 / thinnest.months)} points.`
     : null;
 };
 
@@ -149,13 +149,12 @@ const loadRecord = () => {
 /** The study's headline: how often conditions held from one month-end to the next. */
 const BaseRateSentence = ({ totals, baseRate }: Pick<NonNullable<ReturnType<typeof loadRecord>>, "totals" | "baseRate">) => (
   <>
-    Across {totals.months} month-to-month comparisons, conditions were the same the following
-    month {totals.held} times, or {percentFormat(baseRate)}.
+    Close or not, conditions were the same a month later in {totals.held} of {totals.months} months, or {percentFormat(baseRate)}.
   </>
 );
 
 /* A change with advance warning is a filled diamond, one without an open one: the open
-   diamond is the caveat mark the "How the record held up" table sets beside "none"
+   diamond is the caveat mark the "How it has done so far" table sets beside "none"
    (`weather-caveat-mark`), so "no warning" is drawn one way on the page. Drawn in CSS:
    the text face has no ◆ or ◇ (ui-ux-standards §XXII). */
 export const WarningDiamond = ({ warned, className = "" }: { warned: boolean; className?: string }) => (
@@ -235,7 +234,7 @@ export function ConfidenceRecordSummary({
               <WarningDiamond warned className="text-[color:var(--app-text)]" />
               <span>warning</span>
               <WarningDiamond warned={false} className="ml-2 text-[color:var(--app-text)]" />
-              <span>none · a mark per change, oldest first</span>
+              <span>no warning · oldest change first</span>
             </span>
             <span data-readout-live hidden className="text-slate-200" />
           </p>
@@ -244,7 +243,7 @@ export function ConfidenceRecordSummary({
       ) : null}
       {countsPrinted ? null : (
         <p className="text-xs text-slate-400">
-          {missed} changes had no advance warning when scores moved across the line in a single month.
+          The other {missed} had no advance warning.
         </p>
       )}
     </div>
@@ -266,16 +265,15 @@ function ConfidenceRecordBody() {
   return (
     <div className="space-y-3">
       <p className="text-sm text-slate-200">
-        <BaseRateSentence totals={totals} baseRate={baseRate} /> Every band below held more often than its
-        published percent, and the two closest bands are out of order. Treat room before a change as a
-        distance from the change line, not a probability.{thinnest ? ` ${thinnest}` : null}
+        <BaseRateSentence totals={totals} baseRate={baseRate} /> At every distance, conditions stayed the
+        same more often than the percent we published, and the two closest groups come out in the wrong order. Room before a change shows how
+        close a change is. It doesn&rsquo;t tell you how likely one is.{thinnest ? ` ${thinnest}` : null}
       </p>
 
       <HeldByDistanceTable rows={rows} />
 
       <RecentYearParagraph />
 
-      <p className="text-fluid-sm text-slate-400">A held month means conditions did not change.</p>
       <p className="text-fluid-sm text-slate-400" data-record-rescore>
         {describeCalibrationRescore({ held: totals.held, comparisons: totals.months })}
       </p>
@@ -293,13 +291,12 @@ function RecentYearParagraph() {
   if (drift.status === "unmeasured") return null;
 
   const clause = (band: (typeof drift.bands)[number]) =>
-    `${band.held} of ${band.months} in the ${bandLabel(band.from, band.to)} band against a published ${band.publishedPercent}%`;
+    `${band.held} of ${band.months} months at ${bandLabel(band.from, band.to)} points, against ${band.publishedPercent}% published`;
 
   if (drift.status === "stable") {
     return (
       <p className="text-sm text-slate-200">
-        The finding holds in the recent year too. Across the most recent twelve month-end readings,
-        every band with a comparison still held more often than the percent said:{" "}
+        The same goes for the last twelve months. At every distance we can check, conditions stayed the same more often than the percent we published:{" "}
         {listClauses(drift.bands.map(clause))}.
       </p>
     );
@@ -307,8 +304,8 @@ function RecentYearParagraph() {
 
   return (
     <p className="text-sm text-slate-200">
-      The most recent twelve month-end readings break the pattern above:{" "}
-      {listClauses(drift.bands.filter((band) => !band.percentUnderstates).map(clause))}. The finding covers the whole record and doesn&rsquo;t hold for this year.
+      The last twelve months don&rsquo;t follow that pattern:{" "}
+      {listClauses(drift.bands.filter((band) => !band.percentUnderstates).map(clause))}. It&rsquo;s true of the whole record, but not of this year.
     </p>
   );
 }

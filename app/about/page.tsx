@@ -72,10 +72,10 @@ export default function AboutPage() {
         {/* One section under the h1 (2026-11-11): "How it works" was an h2 directly
             under "How Whether works", the same heading twice in a row. */}
         <p className="text-base text-slate-300">
-          Hiring, Roadmap, Fundraising, Spending and New bets each get an action, a score at which to pause and a score at which to restart. The two are set apart so a small move back doesn&apos;t undo a pause or a restart.
+          For Hiring, Roadmap, Fundraising, Spending and New bets, you get an action, a score at which to pause and a score at which to restart. The two are set apart so a small move back doesn&apos;t undo a pause or a restart.
         </p>
         <p className="text-base text-slate-300">
-          Every published brief stays on record. See the{" "}
+          We keep every brief we publish. See the{" "}
           <Link href="/history#track-record" className={inlineLinkClass}>
             track record
           </Link>
@@ -83,7 +83,7 @@ export default function AboutPage() {
           <Link href="/history#confidence-record" className={inlineLinkClass}>
             calibration study
           </Link>{" "}
-          (distance, not probability), and{" "}
+          (how close a change is, not how likely), and{" "}
           <Link href="/research/advice-vs-market" className={inlineLinkClass}>
             advice vs. market
           </Link>
@@ -94,7 +94,7 @@ export default function AboutPage() {
       <MethodSection />
 
       <section className="weather-panel space-y-3 px-6 max-sm:px-0 py-6">
-        <h2 className="type-section">Where it fits and where it does not</h2>
+        <h2 className="type-section">What it&apos;s good for</h2>
         <p className="text-base text-slate-300">
           {record ? <>{describeRecordCadence(record)} </> : null}
           Set your own pause and restart lines and get an email the day one is crossed.
@@ -102,19 +102,19 @@ export default function AboutPage() {
         {/* Two blocks, one per list: together they ran 862px, taller than a phone
             screen, so no screenshot held the answer to "does this fit us" whole. */}
         <div data-frame-block="" className="space-y-1.5">
-          <p className="text-base font-semibold text-slate-100">It fits</p>
+          <p className="text-base font-semibold text-slate-100">Good for</p>
           <ul className="list-disc space-y-1.5 pl-5 text-base text-slate-300">
             <li>
               Plans that run for several quarters and are hard to unwind: hiring plans, leases, multi-year contracts and runway buffers.
             </li>
             <li>
-              Budgets and runway floors you don&apos;t want to re-argue every month.
+              Budgets and runway floors you don&apos;t want to argue about every month.
             </li>
             <li>
-              Companies with 1–2 years of runway whose next raise prices off U.S. rates. What counts is the currency you raise in, wherever you&apos;re based.
+              Companies with 1–2 years of runway whose next raise depends on U.S. rates. What matters is the currency you raise in, wherever you&apos;re based.
             </li>
             <li>
-              Investors and accelerators sending one reading across a portfolio via the{" "}
+              Investors and accelerators who want to send the same guidance to a whole portfolio, with the{" "}
               <Link href="/share" className={inlineLinkClass}>
                 portfolio note
               </Link>
@@ -123,19 +123,19 @@ export default function AboutPage() {
           </ul>
         </div>
         <div data-frame-block="" className="space-y-1.5">
-          <p className="text-base font-semibold text-slate-100">It does not fit</p>
+          <p className="text-base font-semibold text-slate-100">Not much use for</p>
           <ul className="list-disc space-y-1.5 pl-5 text-base text-slate-300">
             <li>
               A single hire or purchase. The rules set a policy for each kind of decision.
             </li>
             <li>
-              Under six months of runway. By then cash matters more than market conditions.
+              Companies with under six months of runway. By then your cash matters more than market conditions.
             </li>
             <li>
               Funding that doesn&apos;t follow U.S. rates, like a local-currency round or a boom in one sector.
             </li>
             <li>
-              Choosing which product to build. Rates only tell you how much slow-payback work to take on.
+              Choosing which product to build. Rates can only help with how much slow-payback work to take on.
             </li>
           </ul>
         </div>
@@ -158,9 +158,9 @@ export default function AboutPage() {
       </section>
 
       <section className="weather-panel space-y-3 px-6 max-sm:px-0 py-6">
-        <h2 className="type-section">What it is built from</h2>
+        <h2 className="type-section">Where the scores come from</h2>
         <p className="text-base text-slate-300">
-          Two scores set the conditions: Sunny, Cloudy, Stormy or Freezing. Both start from U.S. Treasury rates, read from the St. Louis Fed (FRED), and are adjusted for market stress.
+          Two scores set the conditions: Sunny, Cloudy, Stormy or Freezing. Both start with U.S. Treasury rates from the St. Louis Fed (FRED), and we adjust them for market stress.
         </p>
         <ul className="list-disc space-y-1.5 pl-5 text-base text-slate-300">
           <li>
@@ -170,7 +170,7 @@ export default function AboutPage() {
             <span className="font-semibold text-slate-100">Risk appetite:</span> the gap between 10-year and 2-year Treasury rates, adjusted for stock-market volatility (the VIX).
           </li>
           <li>
-            <span className="font-semibold text-slate-100">Context only:</span> Inflation and unemployment appear on Signals but enter neither score. The high-yield credit spread, the venture funding pace and tech layoffs print beside the scores and are not counted.
+            <span className="font-semibold text-slate-100">Shown but not counted:</span> inflation and unemployment on the Signals page, and the high-yield credit spread, the venture funding pace and tech layoffs next to the scores.
           </li>
         </ul>
         <div className="flex flex-wrap gap-2 pt-1">
@@ -183,8 +183,7 @@ export default function AboutPage() {
       <section className="weather-panel space-y-3 px-6 max-sm:px-0 py-6">
         <h2 className="type-section">Corrections and questions</h2>
         <p className="text-base text-slate-300">
-          Published briefs are dated and don&apos;t change after the fact. If one is wrong, say so and it gets a
-          correction note.
+          We don&apos;t change a brief after it&apos;s published. If one is wrong, tell us and we&apos;ll add a correction note.
         </p>
         <div className="flex flex-wrap gap-2 pt-1">
           <ActionLink href={publisherContactPath} variant="primary">

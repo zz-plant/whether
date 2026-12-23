@@ -59,7 +59,7 @@ const shareFormatter = new Intl.NumberFormat("en-US", { style: "percent", maximu
  */
 const DESCRIPTION_LIMIT = 160;
 const countChanges = (count: number) =>
-  count === 0 ? "Conditions held throughout" : count === 1 ? "Conditions changed once" : `Conditions changed ${count} times`;
+  count === 0 ? "Conditions didn't change" : count === 1 ? "Conditions changed once" : `Conditions changed ${count} times`;
 
 /*
  * A period is headlined with the conditions that held for most of its readings
@@ -99,7 +99,7 @@ const describeHeadline = (period: PostureArchivePeriod): string | null => {
 
 const describePeriod = (period: PostureArchivePeriod) => {
   const label = toWeatherLabel(period.operatorLabel);
-  const lead = `Conditions in ${period.title} closed ${closingConditions(period)}.`;
+  const lead = `Conditions were ${closingConditions(period)} at the end of ${period.title}.`;
   const unit = period.sampleCadence === "weekly" ? "weekly" : "monthly";
   const mix = [...period.regimeMix].sort((left, right) => right.periods - left.periods);
   const facts = period.sampleCount > 0 && mix.length > 0
@@ -127,7 +127,7 @@ const recordCardPanel = (period: PostureArchivePeriod): Record<string, string> =
     : `${period.sampleCount} ${cadenceNoun(period)}`;
   const changes = period.transitions.length;
   // "Conditions", not "the call": lib/report/AGENTS.md retired the noun on 2026-09-23.
-  const changeLine = changes === 0 ? "Conditions held throughout." : changes === 1 ? "Conditions changed once." : `Conditions changed ${changes} times.`;
+  const changeLine = changes === 0 ? "Conditions didn't change." : changes === 1 ? "Conditions changed once." : `Conditions changed ${changes} times.`;
   const body = only
     ? changeLine
     : `${mix.map((entry) => `${entry.periods} ${toWeatherLabel(entry.label)}`).join(" · ")}. ${changeLine}`;
@@ -166,7 +166,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
     title: `${period.title} conditions — ${headlineConditions(period)}`,
     description: describePeriod(period),
     path: buildPostureArchivePath(period.slug),
-    imageAlt: `Whether's reading of conditions in ${period.title}`,
+    imageAlt: `Conditions in ${period.title}, scored by Whether`,
     /* The period's own card, in its conditions' hue. These 82 pages used to share
        the live weekly card, so a link to 2014 previewed this week's reading. */
     /* The subtitle is the site's current sentence for those conditions, not the
@@ -269,7 +269,7 @@ export default async function PostureArchivePeriodPage({ params }: { params: Pro
           >
             {publisherAuthor.name}
           </a>{" "}
-          · reading dated <time dateTime={period.asOf}>{period.recordDateLabel}</time>
+          · data as of <time dateTime={period.asOf}>{period.recordDateLabel}</time>
         </p>
       </section>
 
@@ -296,7 +296,7 @@ export default async function PostureArchivePeriodPage({ params }: { params: Pro
           caption went too; each row carries its "of N". */}
       {period.regimeMix.length > 1 || period.transitions.length ? (
         <section className="weather-panel space-y-3 px-6 max-sm:px-0 py-6">
-          <h2 className="text-lg font-semibold text-slate-100">How the period split</h2>
+          <h2 className="text-lg font-semibold text-slate-100">Time in each condition</h2>
           <ul className="space-y-2 text-sm text-slate-300">
             {period.regimeMix.map((share) => (
               <li key={share.regime} className="flex flex-wrap items-center justify-between gap-2">
@@ -410,8 +410,8 @@ export default async function PostureArchivePeriodPage({ params }: { params: Pro
           one breadcrumb away, and "What are conditions now?" was a heading and a solid
           button over the one link a closed record owes the brief. */}
       <p className="text-sm text-slate-300">
-        {period.title} is a closed record.{" "}
-        <ActionLink href="/" variant="inline">This week&apos;s brief</ActionLink> has the current conditions.
+        This is a past period. For conditions now, see{" "}
+        <ActionLink href="/" variant="inline">this week&apos;s brief</ActionLink>.
       </p>
       <nav aria-label="Adjacent periods" className="flex flex-wrap gap-2">
         {previous ? (

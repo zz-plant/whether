@@ -71,7 +71,7 @@ describe("buildRateMoves", () => {
     assert.equal(moves[1]?.name, "After two quarter-point Fed cuts");
     assert.equal(
       moves[1]?.how,
-      "Two quarter-point Fed cuts would take the 1-month rate to 3.60% and funding pressure to 18, with everything else as this week.",
+      "Two quarter-point Fed cuts would take the 1-month rate to 3.60% and funding pressure to 18, if nothing else changed.",
     );
   });
 
@@ -81,7 +81,7 @@ describe("buildRateMoves", () => {
     assert.equal(moves[0]?.tightness, 0);
     assert.equal(moves[1]?.tightness, 77);
     assert.equal(moves[1]?.label, "After one Fed hike");
-    assert.match(moves[1]?.how ?? "", /^One quarter-point Fed hike would take the 1-month rate to 3\.93% and funding pressure to 77, with everything else as this week\.$/);
+    assert.match(moves[1]?.how ?? "", /^One quarter-point Fed hike would take the 1-month rate to 3\.93% and funding pressure to 77, if nothing else changed\.$/);
   });
 
   it("moves nothing it cannot rebuild, and has no rate to move without one", () => {
@@ -178,7 +178,7 @@ describe("the Fed's step as a size", () => {
   it("answers the rate control first with what would move, then the rate in steps from this week", () => {
     assert.equal(
       describeRateDialAnswer({ rate: 3.86, thisWeek: 4.1, rateName: "the 1-month rate", tightness: 65, lead: "Spending would restart." }),
-      "Spending would restart. At 3.86%, about one quarter-point Fed cut below this week, funding pressure would be 65, with everything else as this week.",
+      "Spending would restart. At 3.86%, about one quarter-point Fed cut below this week, funding pressure would be 65 if nothing else changed.",
     );
     assert.equal(
       describeRateDialAnswer({ rate: 4.1, thisWeek: 4.1, rateName: "the 1-month rate", tightness: 90, lead: "No area would pause or restart." }),

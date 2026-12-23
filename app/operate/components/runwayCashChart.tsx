@@ -89,7 +89,7 @@ export function RunwayCashChart({ chart, raiseOnHold = false }: { chart: RunwayC
         </div>
         <div className="relative mt-1 h-5 text-slate-400">
           <span className="absolute whitespace-nowrap" style={at((hold.from + hold.to) / 2)}>
-            {hold.from}–{hold.to} months to hold
+            {hold.from}–{hold.to} month range
           </span>
         </div>
       </div>

@@ -99,10 +99,10 @@ export function QuietWeekFold({
      still says nothing is close to changing above the fold; a week that moved names
      what the fold holds instead. */
   const label = quiet
-    ? `The full reading: what changed, why conditions are ${regimeLabel} and what would change them`
+    ? `The details: what changed, why conditions are ${regimeLabel} and what would change them`
     : `Why ${regimeLabel}?`;
   return (
-    <section data-quiet-week={quiet ? "" : undefined} data-evidence-fold aria-label="The full reading" className="space-y-3">
+    <section data-quiet-week={quiet ? "" : undefined} data-evidence-fold aria-label="The details" className="space-y-3">
       {quiet ? (
         <p className="text-fluid-sm text-slate-300">
           Nothing is close to changing this week.

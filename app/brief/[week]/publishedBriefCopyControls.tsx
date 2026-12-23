@@ -107,7 +107,7 @@ export function PublishedBriefCopyControls({
             Share the week of {weekLabel}
           </h2>
           <p className="text-xs text-slate-400">
-            Copy this week&apos;s guidance into Slack, an email or a board memo. Each copy keeps this week&apos;s date.
+            Copy this week&apos;s guidance into Slack, an email or a board memo. Each one has this week&apos;s date on it.
           </p>
         </div>
         {/* The one segmented control, rather than three hand-drawn buttons in

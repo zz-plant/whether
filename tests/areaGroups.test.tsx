@@ -37,7 +37,7 @@ const ROWS: HomeAreaRow[] = [
     area: "product-tempo",
     rule: "Ship what is committed",
     pause: slot({ points: 4, value: 44, holdsAbove: false, metric: "riskAppetite" }),
-    changed: "Restart condition no longer holds: risk appetite fell below 54.",
+    changed: "Restart condition no longer met: risk appetite fell below 54.",
     changedKind: "resumeLost",
   },
   heldRow("capital-raising"),
@@ -94,7 +94,7 @@ describe("buildAreaGroups", () => {
 
   it("gives a held group its record, and none to a group that is not held", () => {
     const [held, near] = buildAreaGroups(ROWS, SCORES, { record: RECORD });
-    assert.equal(held?.history, "It rose above 76 in May 2014. The last time, in Jun 2012, it took 5 months to thaw.");
+    assert.equal(held?.history, "It rose above 76 in May 2014. The last time, in Jun 2012, it took 5 months to get back to the restart line.");
     assert.equal(near?.history, null);
   });
 
@@ -126,27 +126,27 @@ describe("describePastHolds", () => {
   it("counts the one earlier hold and names when this one began", () => {
     assert.equal(
       describePastHolds({ series: RECORD, ...LINES }),
-      "It rose above 76 in May 2014. The last time, in Jun 2012, it took 5 months to thaw.",
+      "It rose above 76 in May 2014. The last time, in Jun 2012, it took 5 months to get back to the restart line.",
     );
   });
 
   it("says a first hold is a first", () => {
     assert.equal(
       describePastHolds({ series: series((index) => (index >= 28 ? 80 : 50)), ...LINES }),
-      "It rose above 76 in May 2014, for the first time since the record began in 2012.",
+      "It rose above 76 in May 2014, for the first time since at least 2012.",
     );
   });
 
   it("leaves out a hold already running in the record's first month, whose start it lacks", () => {
     const text = describePastHolds({ series: series((index) => (index < 4 ? 80 : index >= 28 ? 80 : 50)), ...LINES });
-    assert.equal(text, "It rose above 76 in May 2014, for the first time since the record began in 2012.");
+    assert.equal(text, "It rose above 76 in May 2014, for the first time since at least 2012.");
   });
 
   it("gives a range and the middle once there are three", () => {
     const holds = new Set([2, 3, 6, 7, 8, 9, 12, 13, 14, 15, 16, 17, 18]);
     assert.equal(
       describePastHolds({ series: series((index) => (holds.has(index) ? 80 : 50)), ...LINES }),
-      "The 3 earlier times, it took 2 to 7 months to thaw. Half took 4 months or fewer.",
+      "The 3 earlier times, it took 2 to 7 months to get back to the restart line. Half took 4 months or fewer.",
     );
   });
 

@@ -64,7 +64,7 @@ export function ChatPreview({ label, text }: { label: string; text: string }) {
       <figcaption className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-slate-800/60 bg-slate-900/60 px-3 py-1.5 text-fluid-nano text-slate-400">
         <span className="flex items-center gap-1.5 font-medium text-slate-300">
           <span className="inline-block h-1.5 w-1.5 rounded-full bg-slate-300" aria-hidden="true" />
-          {label} · how it reads in Slack
+          {label} · how it looks in Slack
         </span>
       </figcaption>
       <div className="whitespace-pre-wrap break-words p-3 text-sm leading-6 text-slate-300" data-chat-preview>
@@ -73,7 +73,7 @@ export function ChatPreview({ label, text }: { label: string; text: string }) {
         ))}
       </div>
       {slackMrkdwnHasFormatting(blocks) ? (
-        <Fold className="border-t border-slate-800/60" summaryClassName="px-3 text-xs text-slate-400 hover:text-slate-200" summary="Show the text that copies">
+        <Fold className="border-t border-slate-800/60" summaryClassName="px-3 text-xs text-slate-400 hover:text-slate-200" summary="Show the text you’ll copy">
           <pre
             aria-label={`Text of ${label}`}
             className="whitespace-pre-wrap break-words px-3 pb-3 text-fluid-sm leading-5 text-slate-300"

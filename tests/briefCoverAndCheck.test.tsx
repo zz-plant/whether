@@ -36,7 +36,7 @@ describe("a published brief's cover", () => {
   it("leaves out what a week did not store, and says so", () => {
     const first = coverOf("2026-w31");
     assert.deepEqual([first.hills.length, first.contours.length], [0, 0]);
-    assert.match(describeBriefCover(first), /stored no scores or rates/);
+    assert.match(describeBriefCover(first), /didn’t store scores or rates/);
     assert.equal(coverOf("2026-w41").hills.length, 1, "no earlier brief stored its rates");
     assert.equal(coverOf("2026-w51").hills.length, 5);
   });

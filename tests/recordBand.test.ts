@@ -247,7 +247,7 @@ describe("the band says what the site is and names its colours", () => {
 
   it("keeps the two counts after the key, under their own names", () => {
     assert.ok(html.indexOf("data-record-band-key") < html.indexOf("data-record-band-readout"));
-    assert.match(html, /month-end readings since/);
+    assert.match(html, /\d+ months since/);
   });
 });
 

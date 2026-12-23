@@ -109,7 +109,7 @@ describe("the agent tool registry", () => {
     // A topic the answers don't cover is refused with the list of what does exist, by title.
     const unknown = await refusal(runAgentTool("get_answer", { question: "cryptocurrency" }, "http"));
     assert.match(unknown.message, /Available decision topics: Startup funding climate this week \(startup-funding-climate-this-week\)/);
-    assert.match(unknown.message, /get_state answers it/);
+    assert.match(unknown.message, /use get_state/);
     assert.ok(unknown.problems.some((problem) => problem.allowed?.includes("should-startups-raise-capital-now")));
   });
 
@@ -494,7 +494,7 @@ describe("get_record hands an agent the rows two charts plot", () => {
       const score = item.score === "tightness" ? entry?.tightness : entry?.riskAppetite;
       assert.equal(Math.abs(item.distances.find((point) => point.offset === 0)?.distance ?? Number.NaN), Math.abs((score ?? Number.NaN) - item.changeLine), "a distance is the score less its line");
     }
-    assert.match(JSON.stringify(record.reading), /not the chance/, "it says the counts are not odds");
+    assert.match(JSON.stringify(record.reading), /not odds for next month/, "it says the counts are not odds");
   });
 
   it("gives each score's inputs with the page's sentence, and the month-by-month rows only when asked", async () => {

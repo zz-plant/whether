@@ -73,7 +73,7 @@ export const buildPlanQuestions = ({
     },
     finance: {
       question: "How much runway should we keep?",
-      answer: runwayAnswer ?? "Enough to hold this week's plan through the quarter. The runway planner works it out from your figures.",
+      answer: runwayAnswer ?? "Enough to get through the quarter on this week's plan. The runway planner works it out from your figures.",
     },
   } satisfies Record<string, PlanQuestion>;
 };

@@ -346,22 +346,22 @@ export const buildWeekInputMoves = ({
 
   const changeLines = { fundingPressure: thresholds.tightnessRegime, riskAppetite: thresholds.riskAppetiteRegime };
   const headline = (() => {
-    if (!nowReading) return "No input readings are held, so there is nothing to replay.";
-    if (!verified) return "The week's readings are below. Their effect on the scores could not be checked against the live scores.";
+    if (!nowReading) return "We don't have any input readings to show.";
+    if (!verified) return "The week's readings are below. We couldn't check their effect against the live scores.";
     if (!startReading) return `Funding pressure is ${nowReading.fundingPressure} and risk appetite ${nowReading.riskAppetite} on the newest readings.`;
     const fp = nowReading.fundingPressure - startReading.fundingPressure;
     const ra = nowReading.riskAppetite - startReading.riskAppetite;
     const conditions =
       startReading.conditions === nowReading.conditions
-        ? `both still read ${nowReading.conditions}`
-        : `the reading has moved from ${startReading.conditions} to ${nowReading.conditions}`;
+        ? `still ${nowReading.conditions}`
+        : `now ${nowReading.conditions} instead of ${startReading.conditions}`;
     if (windowDates.length === 0) {
-      return `No input has posted a new figure since ${latestDate ? dayLabel(latestDate) : "the last reading"}: funding pressure is ${nowReading.fundingPressure} and risk appetite ${nowReading.riskAppetite}, which reads ${nowReading.conditions}.`;
+      return `There are no new figures since ${latestDate ? dayLabel(latestDate) : "the last reading"}. Funding pressure is ${nowReading.fundingPressure} and risk appetite is ${nowReading.riskAppetite}, which is ${nowReading.conditions}.`;
     }
     if (fp === 0 && ra === 0) {
-      return `${windowName}'s moves have not changed either score: funding pressure ${nowReading.fundingPressure}, risk appetite ${nowReading.riskAppetite}, and ${conditions}.`;
+      return `${windowName}'s moves haven't changed either score. Funding pressure is ${nowReading.fundingPressure} and risk appetite is ${nowReading.riskAppetite}, ${conditions}.`;
     }
-    return `${windowName}, funding pressure went ${startReading.fundingPressure} to ${nowReading.fundingPressure} and risk appetite ${startReading.riskAppetite} to ${nowReading.riskAppetite}, and ${conditions}.`;
+    return `${windowName}, funding pressure went from ${startReading.fundingPressure} to ${nowReading.fundingPressure} and risk appetite from ${startReading.riskAppetite} to ${nowReading.riskAppetite}. That's ${conditions}.`;
   })();
 
   return {

@@ -98,7 +98,7 @@ describe("/api/mcp GET tool shim, on the shared tools", () => {
       "https://whether.work/api/mcp?tool=get_projection&regime=DEFENSIVE&tightness=74&riskAppetite=32&tightnessDelta=4&riskAppetiteDelta=-2",
     );
     const brief = body.tools.find((tool: { name: string }) => tool.name === "get_brief");
-    assert.match(brief.description, /Over plain GET it answers a summary instead/, "says where this answer is not the MCP tool's");
+    assert.match(brief.description, /Over plain GET it returns a summary instead/, "says where this answer is not the MCP tool's");
   });
 
   it("takes zero as a value, where it used to refuse it as missing", async () => {

@@ -115,7 +115,7 @@ export function WhyConditionsSection({
              held to `max-w-3xl` ran 300px past it, a box half empty in a laptop frame. */
           <div className="weather-caveat-band w-fit max-w-3xl px-4 py-3" data-excluded-inputs>
             <p className="weather-caveat-mark text-fluid-sm font-semibold">
-              {countedRegimeLabel !== readingLabel ? `Why it feels like ${countedRegimeLabel}` : "What the headline reading leaves out"}
+              {countedRegimeLabel !== readingLabel ? `Why it feels like ${countedRegimeLabel}` : "Not counted in the scores"}
             </p>
             <p className="mt-1 text-fluid-sm leading-relaxed text-slate-200">
               {warning
@@ -130,7 +130,7 @@ export function WhyConditionsSection({
             {chartHref ? (
               <p className="mt-1 text-fluid-sm">
                 <PlainActionLink href={chartHref} variant="inline" data-counted-chart-link="">
-                  See it charted
+                  See it on the chart
                 </PlainActionLink>
               </p>
             ) : null}
@@ -139,14 +139,14 @@ export function WhyConditionsSection({
 
         {showSaturationNote ? (
           <p className="max-w-3xl text-fluid-sm leading-relaxed text-slate-300" data-saturation-note="">
-            Funding pressure is pinned at its 4.0% rate ceiling (uncapped pressure{" "}
-            <span className="font-semibold tabular-nums text-slate-100">{Math.round(tightnessPressure!)}</span> vs. published{" "}
-            <span className="font-semibold tabular-nums text-slate-100">{Math.round(tightness)}</span>): rate moves above 4.0% do not change the headline number.
+            Rates above the 4.0% ceiling don&rsquo;t push funding pressure any higher. Without it, the score would be{" "}
+            <span className="font-semibold tabular-nums text-slate-100">{Math.round(tightnessPressure!)}</span> instead of{" "}
+            <span className="font-semibold tabular-nums text-slate-100">{Math.round(tightness)}</span>.
           </p>
         ) : null}
 
         <p className="max-w-3xl text-fluid-sm leading-relaxed text-slate-400" data-coincident-note="">
-          These scores read current funding conditions, not a forecast.
+          These scores show conditions now. They aren&rsquo;t a forecast.
         </p>
       </div>
 

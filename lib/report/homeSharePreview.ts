@@ -79,7 +79,7 @@ export const notLiveReadingLabel = ({
   historicalBanner
     ? historicalBanner
     : monthRequested
-      ? "That month is not on record"
+      ? "We don't have that month"
       : isFallback
         ? "Saved reading, not live"
         : null;

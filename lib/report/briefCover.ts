@@ -134,11 +134,11 @@ export const buildBriefCover = (brief: CoverRecord, earlier: readonly CoverRecor
 /** How to read a cover, naming only what this one draws. */
 export const describeBriefCover = (cover: BriefCover) => {
   const parts = [
-    ...(cover.hills.length > 0 ? [`its hills are the week’s 1-month to 10-year rates${cover.hills.length > 1 ? ", with the weeks before behind them" : ""}`] : []),
-    ...(cover.contours.length > 0 ? ["the lines crowd together as funding pressure rises", "the sun or moon climbs with risk appetite"] : []),
+    ...(cover.hills.length > 0 ? [`the hills are the week’s 1-month to 10-year rates${cover.hills.length > 1 ? ", with earlier weeks behind them" : ""}`] : []),
+    ...(cover.contours.length > 0 ? ["the lines get closer together as funding pressure rises", "the sun or moon is higher when risk appetite is"] : []),
   ];
   const [first, ...rest] = parts;
-  if (!first) return "This week stored no scores or rates, so its cover shows the conditions alone.";
+  if (!first) return "We didn’t store scores or rates for this week. The cover shows only the conditions.";
   const said = first.charAt(0).toUpperCase() + first.slice(1);
   return `Drawn from this week’s record. ${rest.length === 0 ? said : `${[said, ...rest.slice(0, -1)].join(", ")}, and ${rest.at(-1)}`}.`;
 };

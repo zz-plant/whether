@@ -61,7 +61,7 @@ describe("/brief/[week] leads with the delta, then the guidance, then the share 
 
     const section = html.slice(outcome, areas);
     const text = section.replace(/<[^>]+>/g, "");
-    assert.match(text, /Conditions changed: the next brief, for the week of [A-Z][a-z]{2} \d{1,2}, \d{4}, read Freezing, where this one read Sunny\./, "w31 read Sunny and the next published week did not");
+    assert.match(text, /Conditions changed\. The next brief, for the week of [A-Z][a-z]{2} \d{1,2}, \d{4}, was Freezing, and this one was Sunny\./, "w31 read Sunny and the next published week did not");
     assert.match(text, /They were set to change if/);
     assert.match(section, /href="\/brief\/2026-w38"/, "it links the week it reports");
     assert.match(text, /Read the week of [A-Z][a-z]{2} \d{1,2}, \d{4}/, "the link names the week it opens");

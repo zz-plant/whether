@@ -273,7 +273,7 @@ describe("the figures say whose lines they draw, and that a restart needs both",
     assert.deepEqual(standing("riskAppetite"), {
       crossed: false,
       lead: "Clear of hiring’s pause at 44",
-      rest: "Restart also needs above 54.",
+      rest: "Also has to be above 54 to restart.",
     });
   });
 
@@ -281,7 +281,7 @@ describe("the figures say whose lines they draw, and that a restart needs both",
     assert.deepEqual(hiring({ tightness: 60, riskAppetite: 40 })("tightness"), {
       crossed: false,
       lead: "Clear of hiring’s pause at 76",
-      rest: "Restart needs below 66, as now.",
+      rest: "Has to stay below 66 to restart.",
     });
   });
 

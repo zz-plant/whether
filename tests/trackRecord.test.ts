@@ -141,7 +141,7 @@ describe("the slide's record line", () => {
   it("names how long the conditions on the slide have held, then the record's count", () => {
     assert.equal(
       describeSlideRecord("EXPANSION", record),
-      "Sunny since Apr 2026. The monthly record back to Jan 2026 shows conditions changing 2 times in 7 months.",
+      "Sunny since Apr 2026. Conditions have changed 2 times in the 7 months since Jan 2026.",
     );
   });
 
@@ -149,7 +149,7 @@ describe("the slide's record line", () => {
     // A Stormy week over a record ending Sunny: "Sunny since Apr 2026" would sit under a Stormy badge.
     assert.equal(
       describeSlideRecord("VOLATILE", record),
-      "The monthly record back to Jan 2026 shows conditions changing 2 times in 7 months.",
+      "Conditions have changed 2 times in the 7 months since Jan 2026.",
     );
   });
 

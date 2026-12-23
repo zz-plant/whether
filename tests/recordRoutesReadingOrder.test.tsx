@@ -54,7 +54,7 @@ describe("/history leads with the record's answer", () => {
       "How has it done in the last five years?",
       "Published weekly briefs",
       "Conditions by month",
-      "How often conditions held near a change",
+      "When it's close, do conditions change?",
       "How the two scores set conditions",
       "Monthly readings",
     ];
@@ -81,7 +81,7 @@ describe("/history leads with the record's answer", () => {
     const latest = [...getPublishedBriefs()].sort((a, b) => b.recordDate.localeCompare(a.recordDate))[0];
     assert.ok(latest);
     const stripEnd = buildTrackRecord(getTimeMachineRegimeSeries(Number.MAX_SAFE_INTEGER))?.latestRecordDate ?? "";
-    const line = html.indexOf("Since the last month-end, the week of");
+    const line = html.indexOf("Our latest brief, for the week of");
     /* Between a month-end landing and the next Thursday freeze merging, the
        newest published week is older than the strip, and the page says nothing
        the strip does not (2026-10-07: the Sep 29 week under a Sep 30 strip).
@@ -153,7 +153,7 @@ describe("/signals carries one trust strip", () => {
     const html = renderToStaticMarkup(await page.default({}));
     assert.equal((html.match(/data-score-ladder/g) ?? []).length, 0);
     assert.ok(html.includes('href="/#weather-map"'));
-    assert.ok(html.includes("Four conditions, picked by whether funding pressure is above"), "the quadrant stays, as the rule's explanation");
+    assert.ok(html.includes("The four conditions, split by funding pressure above or below"), "the quadrant stays, as the rule's explanation");
   });
 });
 

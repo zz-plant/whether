@@ -38,22 +38,22 @@ export const describeGuidanceChange = (
   const pressure = rows.find((row) => row.key === "tightness");
   const appetite = rows.find((row) => row.key === "riskAppetite");
   if (typeof pressure?.value !== "number" || typeof appetite?.value !== "number") {
-    return "It follows two scores, funding pressure and risk appetite, and this week's did not load.";
+    return "It's based on two scores, funding pressure and risk appetite, and this week's didn't load.";
   }
   const now = { pressure: round(pressure.value), appetite: round(appetite.value) };
   if (pressure.previous === null || appetite.previous === null) {
-    return `It follows two scores: funding pressure is ${now.pressure} and risk appetite ${now.appetite}.`;
+    return `It's based on two scores. Funding pressure is ${now.pressure} and risk appetite is ${now.appetite}.`;
   }
   const before = { pressure: round(pressure.previous), appetite: round(appetite.previous) };
   const pressureMoved = before.pressure !== now.pressure;
   const appetiteMoved = before.appetite !== now.appetite;
   if (!pressureMoved && !appetiteMoved) {
-    return `It follows two scores, and both held ${basis.since}: funding pressure ${now.pressure}, risk appetite ${now.appetite}.`;
+    return `It's based on two scores, and neither has moved ${basis.since}. Funding pressure is ${now.pressure} and risk appetite is ${now.appetite}.`;
   }
   const clause = (name: string, moved: boolean, from: number, to: number) =>
-    moved ? `${name} went from ${from} to ${to}` : `${name} held at ${to}`;
+    moved ? `${name} went from ${from} to ${to}` : `${name} stayed at ${to}`;
   const since = basis.since.charAt(0).toUpperCase() + basis.since.slice(1);
-  return `It follows two scores. ${since}, ${clause("funding pressure", pressureMoved, before.pressure, now.pressure)} and ${clause(
+  return `It's based on two scores. ${since}, ${clause("funding pressure", pressureMoved, before.pressure, now.pressure)} and ${clause(
     "risk appetite",
     appetiteMoved,
     before.appetite,
@@ -109,13 +109,13 @@ const stateInWords = (stateLabel: string) => {
 /** "Is the data current?", answered from the rows the board prints. */
 export const describeSourcesAnswer = (rows: readonly Pick<SourceBoardRow, "sourceName" | "stateLabel" | "asIntended">[]): string => {
   const total = rows.length;
-  if (total === 0) return "No source has reported yet, so hold anything you can't undo.";
+  if (total === 0) return "We haven't heard from any source yet. Hold anything you can't undo.";
   const behind = rows.filter((row) => !row.asIntended);
   if (behind.length === 0) {
-    return `Yes: all ${countWord(total)} sources are current, each inside the window it updates in.`;
+    return `Yes, all ${countWord(total)} sources are up to date.`;
   }
   const current = total - behind.length;
-  const lead = current === 0 ? `No: none of the ${countWord(total)} sources is current` : `Mostly: ${countWord(current)} of ${countWord(total)} sources are current`;
+  const lead = current === 0 ? `No, none of the ${countWord(total)} sources is up to date` : `Mostly. ${countWord(current).charAt(0).toUpperCase()}${countWord(current).slice(1)} of ${countWord(total)} sources ${current === 1 ? "is" : "are"} up to date`;
   const detail = behind.map((row) => `${row.sourceName} is ${stateInWords(row.stateLabel)}`).join("; ");
   return `${lead}. ${detail.charAt(0).toUpperCase()}${detail.slice(1)}.`;
 };

@@ -115,7 +115,7 @@ describe("the score composition on /signals", () => {
     /* Moved: the bar redraws at that rate, this week's total stays marked, the sentence above does not change. */
     const moved = at(3.86);
     assert.match(moved, /aria-valuetext="3.86%, about one quarter-point Fed cut below this week"/);
-    assert.match(moved, />Spending would restart\. Conditions would turn Stormy\. At 3\.86%, about one quarter-point Fed cut below this week, funding pressure would be 65, with everything else as this week\.</);
+    assert.match(moved, />Spending would restart\. Conditions would turn Stormy\. At 3\.86%, about one quarter-point Fed cut below this week, funding pressure would be 65 if nothing else changed\.</);
     assert.match(moved, /data-this-week-mark=""/);
     assert.match(moved, />This week (<!-- -->)?90</);
     assert.match(moved, /aria-label="Short-term borrowing rate, \+65 points"/);

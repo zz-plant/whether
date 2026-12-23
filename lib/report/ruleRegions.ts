@@ -188,7 +188,7 @@ const describeRuleSides = (rule: AreaRule): string => {
     rule.pause.conditions.length > 0 ? `pauses where ${clauseLabel(rule.pause)}` : null,
     rule.resume.conditions.length > 0 ? `restarts where ${clauseLabel(rule.resume)}` : null,
   ].filter((side): side is string => side !== null);
-  return sides.length > 0 ? `${label} ${sides.join(" and ")}.` : `${label} turns on neither score.`;
+  return sides.length > 0 ? `${label} ${sides.join(" and ")}.` : `${label} doesn't depend on either score.`;
 };
 
 /**
@@ -203,8 +203,8 @@ export const describeRegionsAt = (rule: AreaRule, scores: Scores, readingName: s
 
 /**
  * The conditions a region cannot draw, because no score measures them, said once under the
- * chart: "Not drawn: Roadmap also pauses if two weekly readings in a row come in weaker, and
- * its restart also waits until the weekly reading holds or improves." Null when there are none.
+ * chart: "Not on the chart: Roadmap also pauses if two weekly readings in a row are weaker,
+ * and it won't restart unless the weekly reading is the same or better." Null when there are none.
  */
 const describeUndrawnConditions = (rule: AreaRule): string | null => {
   const label = decisionAreaLabel(rule.area);
@@ -215,12 +215,12 @@ const describeUndrawnConditions = (rule: AreaRule): string | null => {
     : null;
   const resume = rule.resume.qualifier
     ? rule.resume.join === "and"
-      ? `restart also waits until ${rule.resume.qualifier}`
-      : `restarts also if ${rule.resume.qualifier}`
+      ? `won't restart unless ${rule.resume.qualifier}`
+      : `also restarts if ${rule.resume.qualifier}`
     : null;
-  if (pause && resume) return `Not drawn: ${pause}, and its ${resume}.`;
-  if (pause) return `Not drawn: ${pause}.`;
-  if (resume) return `Not drawn: ${label}'s ${resume}.`;
+  if (pause && resume) return `Not on the chart: ${pause}, and it ${resume}.`;
+  if (pause) return `Not on the chart: ${pause}.`;
+  if (resume) return `Not on the chart: ${label} ${resume}.`;
   return null;
 };
 
@@ -266,7 +266,7 @@ export type RuleChartReading = Scores & {
   /**
    * The answer under the chart, what would move first, then the number and what is held:
    * "Hiring would restart. One quarter-point Fed cut would take the 1-month rate to 3.85%
-   * and funding pressure to 63, with everything else as this week."
+   * and funding pressure to 63, if nothing else changed."
    */
   answer: string;
   /** Where it sits against each area's rule, for the chart's text alternative. */
@@ -278,7 +278,7 @@ export type RuleChartRateMove = Scores & {
   key: Exclude<RuleChartReadingKey, "counted">;
   label: string;
   name: string;
-  /** "One quarter-point Fed cut would take the 1-month rate to 3.85% and funding pressure to 63, with everything else as this week." */
+  /** "One quarter-point Fed cut would take the 1-month rate to 3.85% and funding pressure to 63, if nothing else changed." */
   how: string;
 };
 

@@ -30,7 +30,7 @@ describe("P2 beginner copy semantics", () => {
     });
     assert.equal(
       noComparison.summaryLine,
-      "Conditions are Cloudy. There is no comparison with last week, so last week's decisions stand.",
+      "Conditions are Cloudy. We can't compare this with last week, so last week's decisions still apply.",
     );
     assert.equal(noComparison.classificationLine, null);
   });
@@ -91,7 +91,7 @@ describe("P2 beginner copy semantics", () => {
     });
     assert.equal(
       flat.summaryLine,
-      "Conditions are Cloudy and holding since Aug 31. Decisions made on the Aug 31 reading stand.",
+      "Conditions are Cloudy and holding since Aug 31. No need to revisit decisions made on the Aug 31 reading.",
     );
   });
 });

@@ -30,7 +30,7 @@ export async function POST(request: Request) {
 
   const answer = answerSlackCommand(form.get("text") ?? "", ROUTE).catch((error: unknown) => {
     console.error("[slack-command] could not answer", error instanceof Error ? error.name : "unknown");
-    return ephemeral("Whether couldn't read this week's guidance. Try again in a minute.");
+    return ephemeral("We couldn't load this week's guidance. Try again in a minute.");
   });
   try {
     return NextResponse.json(await withDeadline(answer, ANSWER_WITHIN_MS, "slack-command"));

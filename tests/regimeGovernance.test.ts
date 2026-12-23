@@ -313,8 +313,8 @@ describe("shock-crossing honesty in published copy", () => {
         assessment: assessment({ regime: "SCARCITY", shockCrossing: true }),
         provenance: summaryProvenance,
       });
-      assert.match(summary.summary, /Changes normally wait for a second reading/);
-      assert.match(summary.summary, /unconfirmed until the next reading\./);
+      assert.match(summary.summary, /We normally wait for a second reading/);
+      assert.match(summary.summary, /unconfirmed until the next one\./);
       assert.doesNotMatch(summary.summary, /flip|reversal condition/);
     }
   });

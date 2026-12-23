@@ -26,7 +26,7 @@ describe("buildSummaryDelta", () => {
   it("says conditions held, in the weather word", () => {
     const delta = summariesAged("6m.", "6m.");
     assert.equal(assessment.regime, "SCARCITY");
-    assert.equal(delta.bullets[0], "Conditions held at Freezing.");
+    assert.equal(delta.bullets[0], "Conditions are still Freezing.");
     assert.ok(delta.bullets.every((bullet) => !/\bregime\b/i.test(bullet)), delta.bullets.join(" | "));
   });
 

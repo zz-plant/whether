@@ -178,7 +178,7 @@ export function createVisualAssets(): VisualAsset[] {
       + text(100, 874, "Cheap money", 22, p.secondary) + text(1300, 874, "Pricey money", 22, p.secondary, 400, "end")
       + text(700, 913, "Funding pressure →", 26, p.ink, 600, "middle")
       + `<text x="45" y="520" transform="rotate(-90 45 520)" text-anchor="middle" font-size="24" fill="${p.ink}">Risk appetite →</text>`
-      + footer(planeWidth, 1040, p, "A published change also has to hold for a second reading.");
+      + footer(planeWidth, 1040, p, "We wait for a second reading before we publish a change.");
     add("conditions-plane", "charts", "Four condition plane", "Condition reference template. Funding pressure increases to the right and risk appetite increases upward. Sunny is cheap money with willing investors; Cloudy is pricey money with willing investors; Stormy is cheap money with wary investors; Freezing is pricey money with wary investors. No current reading is plotted.", planeWidth, 1040, plane, true, true);
 
     let key = header("Conditions at a glance", 1400, p, "Reference template · what each condition means");
@@ -187,7 +187,7 @@ export function createVisualAssets(): VisualAsset[] {
       key += icon(<ConditionIcon regime={regime} />, 72, y - 36, 44, p.conditionInk[regime]) + text(140, y, REGIME_LABELS[regime], 36, p.conditionInk[regime], 600)
         + text(410, y, REGIME_WEATHER_RATIONALES[regime], 29, p.secondary) + line(72, y + 38, 1328, y + 38, p.rule);
     });
-    add("conditions-key", "charts", "Condition definition key", "Reference template listing all four canonical conditions beside their weather glyphs and definitions. It states no current condition.", 1400, 840, key + footer(1400, 840, p, "These describe money conditions. The weekly guidance says what to do."), true, true);
+    add("conditions-key", "charts", "Condition definition key", "Reference template listing all four canonical conditions beside their weather glyphs and definitions. It states no current condition.", 1400, 840, key + footer(1400, 840, p, "These describe money conditions. What to do about them is in the weekly guidance."), true, true);
 
     const rail = (y: number, label: string, reading: number, pause: number, resume: number, inverted = false) => {
       const xpos = (v: number) => 130 + (inverted ? 100 - v : v) * 9.4;
@@ -233,7 +233,7 @@ export function createVisualAssets(): VisualAsset[] {
       + `<polyline points="${values.map((v, i) => `${trendX(i)},${trendY(v)}`).join(" ")}" fill="none" stroke="${p.ink}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`;
     values.forEach((v, i) => { trend += `<circle cx="${trendX(i)}" cy="${trendY(v)}" r="6" fill="${p.ink}"/>` + text(trendX(i), 674, `W${i + 1}`, 22, p.muted, 400, "middle"); });
     trend += text(140, 729, "Score domain 0–100 · six fictional readings", 25, p.secondary);
-    add("signal-trend", "charts", "Signal trend with threshold", "Illustrative trend template on a labeled 0–100 score domain with six fictional readings: 22, 31, 28, 49, 61 and 75. A dashed pause line sits at 70. This is not a measured time series or current guidance.", 1200, 875, trend + footer(1200, 875, p, "Illustrative example. Keep the 0–100 scale and name your source."), true, true);
+    add("signal-trend", "charts", "Signal trend with threshold", "Illustrative trend template on a labeled 0–100 score domain with six fictional readings: 22, 31, 28, 49, 61 and 75. A dashed pause line is at 70. This is not a measured time series or current guidance.", 1200, 875, trend + footer(1200, 875, p, "Illustrative example. Keep the 0–100 scale and name your source."), true, true);
 
     let path = header("From signals to a shareable decision", 1600, p, "Process template · use the existing brief and export flows");
     const stages = [
@@ -252,7 +252,7 @@ export function createVisualAssets(): VisualAsset[] {
     path += text(64, 561, "Revisit when an agreed line is crossed or the reading changes.", 30, p.ink, 600);
     add("decision-path", "diagrams", "Signals to decision path", "Process template: read dated signals, name the conditions from the weekly brief, choose an action that fits company constraints, set pause and restart lines, and share it with the reading cited. It contains no current recommendation.", 1600, 720, path + footer(1600, 720, p, "Signals → conditions → decision → share"), true, true);
 
-    let branches = header("Agree the pause and the way back", 1200, p);
+    let branches = header("Agree when to pause and when to restart", 1200, p);
     branches += box(350, 245, 500, 128, p) + text(600, 319, "Check the agreed lines", 34, p.ink, 600, "middle")
       + line(600, 373, 600, 414, p.muted) + line(303, 414, 897, 414, p.muted)
       + line(303, 414, 303, 465, p.muted) + line(897, 414, 897, 465, p.muted)
@@ -260,7 +260,7 @@ export function createVisualAssets(): VisualAsset[] {
       + text(151, 528, "Pause at the agreed line", 30, p.line, 600)
       + wrapped(92, 595, "[Write the action to hold and the condition that pauses it.]", 25, p.secondary, 32)
       + box(656, 465, 480, 230, p) + icon(<LineStateIcon state="clear" />, 684, 497, 40, p.ink)
-      + text(743, 528, "Restart when its line holds", 29, p.ink, 600)
+      + text(743, 528, "Restart when its line is met", 29, p.ink, 600)
       + wrapped(684, 595, "[Write what must be true before the action resumes.]", 25, p.secondary, 32);
     add("pause-resume-path", "diagrams", "Pause and resume decision path", "Blank bounded decision template with separate branches for the agreed pause condition and the resume condition. Pause uses the canonical pause glyph and line ink. Resume uses the canonical play glyph and neutral ink. Placeholders contain no current guidance.", 1200, 850, branches + footer(1200, 850, p, "A pause and a resume can have different conditions."), true, true);
 
@@ -314,7 +314,7 @@ export function createVisualAssets(): VisualAsset[] {
       header("[Your decision]", 1200, p, "Template · one short entrance, skipped with reduced motion")
       + box(64, 247, 1072, 260, p) + text(100, 312, DECISION_CONTRACT_LABELS.action.actionNow, 24, p.muted)
       + text(100, 377, "[Write the bounded action]", 44, p.ink, 600)
-      + text(100, 451, "Revisit when [the agreed reversal condition holds].", 29, p.secondary)
+      + text(100, 451, "Revisit when [the agreed reversal condition is met].", 29, p.secondary)
       + footer(1200, 675, p, "Everything is readable without the animation."), true, true);
   }
   return assets;

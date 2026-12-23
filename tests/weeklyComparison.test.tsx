@@ -499,7 +499,7 @@ describe("the headline on a week that improved while a pause applies", () => {
     /* Against last week's brief, risk appetite rose 4 on Oct 5 while funding
        pressure sat 14 points past the pause line for four areas. */
     const paused = buildActionNowShort({ directionLabel: "improving", regimeChanged: false, regime: "SCARCITY", pauseApplies: true });
-    assert.equal(paused, "Conditions are holding. Keep spend flat and require paybacks inside 6 months.");
+    assert.equal(paused, "Conditions are steady. Keep spend flat and require paybacks inside 6 months.");
     assert.doesNotMatch(paused, /Resume paused work/);
     assert.match(
       buildActionNowShort({ directionLabel: "improving", regimeChanged: false, regime: "SCARCITY", pauseApplies: false }),

@@ -85,13 +85,13 @@ export const signalPlainEnglish: Record<RegimeSignalKey, SignalPlainEnglish> = {
     plainLabel: "Long vs. short rates",
     whatItMeasures:
       "The ten-year Treasury rate minus the two-year. Below zero (inverted), it has preceded most U.S. recessions.",
-    inBrief: "Below zero has come before slowdowns.",
+    inBrief: "It has gone below zero before past slowdowns.",
     highMeans:
       "Long-term rates are above short-term ones, as usual. Long-horizon plans and multi-year commitments are safer.",
     lowMeans:
       "Short-term rates are above long-term ones, which has come before most U.S. recessions. Favor projects that pay back fast, and commitments you can undo.",
     midMeans:
-      "The curve is flat, so this says little on its own. Check funding pressure and risk appetite.",
+      "The curve is flat, which doesn't mean much on its own. Check funding pressure and risk appetite.",
     jargonTerm: "Yield curve slope",
   },
 };

@@ -35,22 +35,22 @@ const ACTION_NOW_BY_REGIME: Record<RegimeKey, Record<WeeklyTone, string>> = {
   EXPANSION: {
     tightening: "Conditions are tightening. Keep what is working, and don't start anything new this week.",
     easing: "Conditions are easing. Grow what is working, one milestone at a time.",
-    holding: "Conditions are holding. Keep growing what is working at the current pace.",
+    holding: "Conditions are steady. Keep growing what is working at the current pace.",
   },
   VOLATILE: {
     tightening: "Conditions are tightening. Keep only the bets you can stop, and run fewer experiments at once.",
     easing: "Conditions are easing. Restart paused work one item at a time.",
-    holding: "Conditions are holding. Only start things one person can stop.",
+    holding: "Conditions are steady. Only start things one person can stop.",
   },
   DEFENSIVE: {
     tightening: "Conditions are tightening. Freeze new commitments and keep spend flexible.",
     easing: "Conditions are easing. Restart paused work, with a milestone for each piece.",
-    holding: "Conditions are holding. Continue at the current pace, with a number on each outcome.",
+    holding: "Conditions are steady. Continue at the current pace, with a number on each outcome.",
   },
   SCARCITY: {
     tightening: "Conditions are tightening. Freeze new commitments and protect runway.",
     easing: "Conditions are easing. Restart paused work, with a milestone for each piece.",
-    holding: `Conditions are holding. Keep spend flat and require paybacks inside ${SPENDING_PAYBACK_BAR_MONTHS} months.`,
+    holding: `Conditions are steady. Keep spend flat and require paybacks inside ${SPENDING_PAYBACK_BAR_MONTHS} months.`,
   },
 };
 
@@ -83,9 +83,13 @@ export const dateDirectionLabel = (
   return days > WEEK_COMPARISON_MAX_DAYS ? label.replace(/this week$/, comparisonBasis(comparedWith).since) : label;
 };
 
-const DIRECTION_SENTENCE = /^Conditions are (tightening|easing|holding)\.\s+/;
-const isWeeklyTone = (value: string): value is WeeklyTone =>
-  value === "tightening" || value === "easing" || value === "holding";
+/* "Steady" since 2026-12-23. The briefs published before then say "holding", so both are read. */
+const WEEKLY_TONE_WORD: Record<WeeklyTone, string> = { tightening: "tightening", easing: "easing", holding: "steady" };
+const DIRECTION_SENTENCE = /^Conditions are (tightening|easing|holding|steady)\.\s+/;
+const weeklyToneOf = (word: string | undefined): WeeklyTone | null => {
+  if (word === "steady") return "holding";
+  return word === "tightening" || word === "easing" || word === "holding" ? word : null;
+};
 
 /**
  * The call as the card prints it: the action, with the week's direction as a
@@ -97,8 +101,8 @@ const isWeeklyTone = (value: string): value is WeeklyTone =>
  */
 export const splitWeeklyCall = (call: string): { action: string; directionLabel?: string } => {
   const match = DIRECTION_SENTENCE.exec(call);
-  const tone = match?.[1];
-  if (!match || !tone || !isWeeklyTone(tone)) return { action: call };
+  const tone = weeklyToneOf(match?.[1]);
+  if (!match || !tone) return { action: call };
   return { action: call.slice(match[0].length), directionLabel: WEEKLY_DIRECTION_LABEL[tone] };
 };
 
@@ -133,13 +137,13 @@ export const weeklyHeadline = (call: { actionNow: string; currentCall: string; p
     const action = call.actionNow.trim();
     return { action, composed: `${action} ${call.currentCall.trim()}`.trim() };
   }
-  const tone = DIRECTION_SENTENCE.exec(call.actionNow)?.[1] ?? LEGACY_DIRECTION.exec(call.actionNow)?.[1];
+  const tone = weeklyToneOf(DIRECTION_SENTENCE.exec(call.actionNow)?.[1] ?? LEGACY_DIRECTION.exec(call.actionNow)?.[1]);
   const action = call.currentCall.trim();
-  if (!tone || !isWeeklyTone(tone)) return { action, composed: action };
+  if (!tone) return { action, composed: action };
   return {
     action,
     directionLabel: WEEKLY_DIRECTION_LABEL[tone],
-    composed: `Conditions are ${tone}. ${action}`,
+    composed: `Conditions are ${WEEKLY_TONE_WORD[tone]}. ${action}`,
   };
 };
 
@@ -538,12 +542,12 @@ const evidenceLineBySignal: Record<ReportDynamics["changedSignals"][number]["key
    the bar, which is nothing. */
 const curveSlopeImplication = (delta: number): string =>
   delta > 0
-    ? `Keep the ${SPENDING_PAYBACK_BAR_MONTHS}-month payback bar on new spend, even as long-term rates gain.`
+    ? `Keep the ${SPENDING_PAYBACK_BAR_MONTHS}-month payback bar on new spend, even with long-term rates gaining on short-term ones.`
     : `Keep the ${SPENDING_PAYBACK_BAR_MONTHS}-month payback bar on new spend. Don't stretch it while long-term rates lose ground.`;
 
 /* For a rate the earlier reading did not record (`ReportDynamics.notCompared`). */
-const NOT_COMPARED_BULLET = "Not compared: the earlier reading did not record it.";
-const NOT_COMPARED_IMPLICATION = "No move to read this week: the earlier reading did not record it.";
+const NOT_COMPARED_BULLET = "We can't compare this one, because the earlier reading didn't include it.";
+const NOT_COMPARED_IMPLICATION = "Nothing to go on this week, because the earlier reading didn't include it.";
 
 const signalImmediateImplication = (
   key: ReportDynamics["changedSignals"][number]["key"],
@@ -616,7 +620,7 @@ export const buildReportEvidenceItems = ({
         ? "No measurable move since the earlier reading."
         : `Moved ${delta > 0 ? "+" : ""}${delta.toFixed(1)} since the earlier reading (${directionLabel.toLowerCase()}).`,
       thresholdDistance === null
-        ? `${signalLabels[key]} feeds this week's guidance but has no line of its own that changes it.`
+        ? `${signalLabels[key]} counts toward this week's guidance, but has no line of its own.`
         : formatBoundaryDistance({
             label: signalLabels[key],
             points: thresholdDistance,
@@ -709,7 +713,7 @@ export const buildReportDynamics = ({
       if (Math.abs(item.delta) > maxExpectedDelta) {
         accumulator.anomalies.push({
           ...item,
-          reason: `Exceeded weekly sanity threshold of ±${maxExpectedDelta}.`,
+          reason: `Moved more than ±${maxExpectedDelta} in a week, further than we'd expect.`,
         });
         return accumulator;
       }

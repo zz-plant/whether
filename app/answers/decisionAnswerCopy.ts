@@ -40,7 +40,7 @@ export const buildDecisionAnswerContextSummary = ({
   return {
     summaryLine: movement
       ? `Conditions are ${displayLabel} and ${movement} ${basis.since}. ${standing}`
-      : `Conditions are ${displayLabel}. There is no comparison with last week, so ${phrase}`,
+      : `Conditions are ${displayLabel}. We can't compare this with last week, so ${phrase}`,
     classificationLine,
   };
 };

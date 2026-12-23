@@ -35,7 +35,7 @@ function BalanceBars({ balance: { held, debt } }: { balance: CompanyBalance }) {
           <div className="flex items-baseline justify-between gap-3">
             <dt className="text-slate-300">{debt?.label ?? "Debt"}</dt>
             <dd className={debt ? "shrink-0 font-semibold tabular-nums text-slate-100" : "text-slate-400"}>
-              {debt?.value ?? "No figure in the filings we read"}
+              {debt?.value ?? "We didn't find a figure in its filings"}
             </dd>
           </div>
           {debt ? (
@@ -60,7 +60,7 @@ function GrowthStrip({ name, growth: { value, label, others, median } }: { name:
   const at = (growth: number) => ({ left: `${share(growth)}%`, transform: `translateX(-${share(growth)}%)` });
   return (
     <div className="space-y-3" data-company-growth>
-      <h3 className={heading}>Revenue growth, latest quarter on a year earlier</h3>
+      <h3 className={heading}>Revenue growth, latest quarter vs. a year earlier</h3>
       <div className="text-fluid-sm tabular-nums">
         <p className="relative h-6 max-w-none">
           <span className="absolute whitespace-nowrap font-semibold text-slate-100" style={at(value)}>{name} {label}</span>

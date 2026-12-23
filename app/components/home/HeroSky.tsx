@@ -156,8 +156,8 @@ export function HeroSky({
               </dl>
               <p className="weather-sky-then">
                 {travel && toMonthKey(month.year, month.month) < travel.firstBrief.key
-                  ? `Scored with today’s formula. Our first brief came out in ${travel.firstBrief.label}, so nobody was sent this call.`
-                  : "The month-end reading, scored with today’s formula."}{" "}
+                  ? `Scored with today’s formula. Our first brief came out in ${travel.firstBrief.label}, and nobody was sent this at the time.`
+                  : "This is the end of the month, scored with today’s formula."}{" "}
                 <Link href={`/?month=${month.month}&year=${month.year}`} className="weather-sky-link weather-hit">Open {month.label}</Link>
               </p>
             </div>

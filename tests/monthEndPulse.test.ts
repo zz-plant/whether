@@ -60,7 +60,7 @@ describe("evaluateMonthEndPulse", () => {
     });
 
     assert.equal(verdict.changed, false);
-    assert.match(verdict.headline, /unchanged/i);
+    assert.match(verdict.headline, /not much has changed/i);
   });
 
   it("cannot fire without a prior month-end to compare against", () => {
@@ -73,7 +73,7 @@ describe("evaluateMonthEndPulse", () => {
     });
 
     assert.equal(verdict.changed, false);
-    assert.match(verdict.headline, /No prior month-end/);
+    assert.match(verdict.headline, /no earlier month-end/);
   });
 
   it("uses the same score-change cut as the investor update's own wording", () => {

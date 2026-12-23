@@ -110,7 +110,7 @@ describe("home route render contract", () => {
       /* The questions a reader would ask, said as they would say them (2026-11-18). */
       [
         "What’s on hold?",
-        "What would change our mind?",
+        "What would change this guidance?",
         "What’s changed since last week?",
         "How close each area is to changing",
         "Has this happened before?",

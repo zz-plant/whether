@@ -145,9 +145,9 @@ describe("buildRuleChartModel", () => {
   it("notes the conditions no region can draw", () => {
     assert.equal(
       model.areas.find((entry) => entry.area === "product-tempo")?.note,
-      "Not drawn: Roadmap also pauses if two weekly readings in a row come in weaker, and its restart also waits until the weekly reading holds or improves.",
+      "Not on the chart: Roadmap also pauses if two weekly readings in a row are weaker, and it won't restart unless the weekly reading is the same or better.",
     );
-    assert.equal(model.areas.find((entry) => entry.area === "burn-discipline")?.note, "Not drawn: Spending's restart also waits until the payback figures still hold.");
+    assert.equal(model.areas.find((entry) => entry.area === "burn-discipline")?.note, "Not on the chart: Spending won't restart unless the payback figures still add up.");
     assert.equal(model.areas.find((entry) => entry.area === "hiring")?.note, null);
   });
 
@@ -185,13 +185,13 @@ describe("buildRuleChartModel", () => {
         riskAppetite: 60,
         label: "After two",
         name: "After two quarter-point Fed cuts",
-        how: "Two quarter-point Fed cuts would take the 1-month rate to 3.60% and funding pressure to 18, with everything else as this week.",
+        how: "Two quarter-point Fed cuts would take the 1-month rate to 3.60% and funding pressure to 18, if nothing else changed.",
       }],
     });
     assert.deepEqual(stepped.readings.map((reading) => reading.key), ["cut-2"]);
     assert.equal(
       stepped.readings[0]?.answer,
-      "Hiring, Fundraising, Spending and New bets would restart. Conditions would turn Sunny. Two quarter-point Fed cuts would take the 1-month rate to 3.60% and funding pressure to 18, with everything else as this week.",
+      "Hiring, Fundraising, Spending and New bets would restart. Conditions would turn Sunny. Two quarter-point Fed cuts would take the 1-month rate to 3.60% and funding pressure to 18, if nothing else changed.",
     );
     assert.equal(stepped.readings[0]?.regime, "EXPANSION");
   });

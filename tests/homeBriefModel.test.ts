@@ -111,7 +111,7 @@ describe("buildHomeBriefModel", () => {
     const [firstWhy] = model.whyThisCall;
     assert.ok(firstWhy);
     assert.match(firstWhy.detail, / is [\d.]+ points from \d+\./i);
-    assert.match(firstWhy.detail, /re-check .* approvals/i);
+    assert.match(firstWhy.detail, /take another look at the .* you've approved/i);
     const [firstRule] = model.decisionRules;
     assert.ok(firstRule);
     assert.match(firstRule.pauseTrigger, /\d/);
@@ -213,7 +213,7 @@ describe("buildHomeBriefModel", () => {
   it("returns no-change decision summary when there are no deltas", () => {
     const model = briefFor(reading("DEFENSIVE", { tightness: 50, riskAppetite: 50 }), { reportDynamics: steadyWeek() });
 
-    assert.match(model.decisionShiftSummary, /^Conditions held steady this week, and no area paused or restarted\. Last week's guidance stands\./);
+    assert.match(model.decisionShiftSummary, /^Conditions stayed the same this week, and no area paused or restarted\. Last week's guidance still applies\./);
     assert.match(model.decisionShiftSummary, /Conditions change if:/);
     assert.equal(model.decisionMovement?.moved.length, 0);
     assert.equal(model.decisionRules.length, 5);
@@ -232,7 +232,7 @@ describe("buildHomeBriefModel", () => {
     const [firstWhy] = model.whyThisCall;
     assert.ok(firstWhy);
     assert.match(firstWhy.detail, / is [\d.]+ points from \d+\./i);
-    assert.match(firstWhy.detail, /re-check .* approvals/i);
+    assert.match(firstWhy.detail, /take another look at the .* you've approved/i);
     const [firstRule] = model.decisionRules;
     assert.ok(firstRule);
     assert.match(firstRule.pauseTrigger, /\d/);
@@ -253,7 +253,7 @@ describe("buildHomeBriefModel", () => {
     });
 
     const momentumReason = model.whyThisCall.find((reason) => reason.key === "momentum" || reason.label === "Momentum" || reason.label === "What moved this week")?.detail ?? "";
-    assert.match(momentumReason, /Risk appetite improved, and the rest of the week's readings improved on balance\./);
+    assert.match(momentumReason, /Risk appetite improved, and the other inputs improved overall\./);
     assert.doesNotMatch(momentumReason, /tightness/i);
   });
 
@@ -269,7 +269,7 @@ describe("buildHomeBriefModel", () => {
       },
     });
 
-    assert.match(improvingRiskAppetite.regimeHeader.primaryRisk, /^Upside: risk appetite strengthened 3\.2 points\.$/);
+    assert.match(improvingRiskAppetite.regimeHeader.primaryRisk, /^Upside: risk appetite rose 3\.2 points\.$/);
 
     const worseningRiskAppetite = briefFor(reading("DEFENSIVE", { tightness: 25, riskAppetite: 70 }, { transitionWatch: false }), {
       fetchedAtLabel: "Updated 2h ago",
@@ -280,7 +280,7 @@ describe("buildHomeBriefModel", () => {
       },
     });
 
-    assert.match(worseningRiskAppetite.regimeHeader.primaryRisk, /^Downside: risk appetite weakened 2\.4 points\.$/);
+    assert.match(worseningRiskAppetite.regimeHeader.primaryRisk, /^Downside: risk appetite fell 2\.4 points\.$/);
   });
 
   it("uses direction-aware reversal trigger language for expansion risk-appetite boundaries", () => {
@@ -411,7 +411,7 @@ describe("buildHomeBriefModel", () => {
     assert.equal(baseRate?.isFallback, false);
     assert.match(curveSlope?.valueLabel ?? "", /^-0\.\d\d$/);
     assert.equal(curveSlope?.isFallback, false);
-    assert.match(baseRateInfluence?.pressureLabel ?? "", /Payback pressure|Neutral rate read|Rate relief/);
+    assert.match(baseRateInfluence?.pressureLabel ?? "", /Expensive money|Rates in between|Cheaper money/);
     assert.match(curveInfluence?.effectDetail ?? "", /curve|expansion confidence|inverted/i);
   });
 
@@ -536,7 +536,7 @@ describe("buildHomeBriefModel", () => {
     });
 
     assert.equal(model.sinceLastReview.hasMeaningfulDelta, false);
-    assert.match(model.sinceLastReview.fallbackCopy, /No change\. Last week's guidance stands\./);
+    assert.match(model.sinceLastReview.fallbackCopy, /Nothing much moved\. Last week's guidance still applies\./);
     assert.match(model.sinceLastReview.fallbackCopy, /Re-check when:/);
     assert.equal(model.sinceLastReview.items.length, 0);
   });

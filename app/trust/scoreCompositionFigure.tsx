@@ -46,9 +46,7 @@ export function ScoreCompositionFigure({
       ))}
       {/* The key and the domain, once for both bars. */}
       <figcaption className="text-xs leading-5 text-slate-400">
-        Each bar runs from 0 to 100. Solid parts are counted, hatched is what an input took away, and
-        dashed is left out of the published score. Pick a part to read its input, its weight and its
-        source.
+        Each bar runs from 0 to 100. Solid parts add to the score, hatched parts take away from it, and dashed parts aren&rsquo;t counted. Pick a part to see what it is and where it comes from.
       </figcaption>
     </figure>
   );

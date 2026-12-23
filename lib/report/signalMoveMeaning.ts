@@ -125,7 +125,7 @@ export const describeSignalMoveMeaning = ({
   basis: ComparisonBasis;
 }): SignalMoveMeaning => {
   if (value === null) return { text: "Not available this week.", direction: "flat" };
-  if (delta === null) return { text: `Not recorded ${basis.when}, so nothing to compare.`, direction: "flat" };
+  if (delta === null) return { text: `We have no figure from ${basis.reference} to compare.`, direction: "flat" };
   if (delta === 0) {
     return saturated && key === "tightness"
       ? { text: "Money is as hard to raise as this score can show.", direction: "flat", capped: true }

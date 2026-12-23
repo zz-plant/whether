@@ -36,7 +36,7 @@ describe("the unsubscribe link", () => {
     const shown = await open(reader.token);
     assert.equal(shown.status, 200);
     const page = await shown.text();
-    assert.match(page, /This stops every email Whether sends to this address, including the Whether weekly brief/);
+    assert.match(page, /This stops every email we send to this address, including the Whether weekly brief/);
     assert.match(page, /<form method='post' action='\/api\/email\/unsubscribe'>/);
     assert.equal(shown.headers.get("Referrer-Policy"), "no-referrer");
     assert.deepEqual((await getActiveSubscriptions()).map((r) => r.email), ["reader@example.com"], "opening the link changed nothing");
@@ -69,6 +69,6 @@ describe("the unsubscribe link", () => {
 
     const unknown = await open("not-a-token");
     assert.equal(unknown.status, 404);
-    assert.match(await unknown.text(), /does not match a Whether subscription/);
+    assert.match(await unknown.text(), /doesn&#39;t match a Whether subscription/);
   });
 });

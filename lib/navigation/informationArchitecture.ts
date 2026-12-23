@@ -111,7 +111,7 @@ export const navigationGroupByKey: Record<NavigationGroupKey, NavigationGroup> =
     /* "History", the word in its own URL and the one a reader uses (2026-10-28); "Record"
        was the archive's name for itself. */
     label: "History",
-    description: "The guidance for every past month and week, scored against what happened next.",
+    description: "Our guidance for every past month and week, checked against what happened next.",
     shortcut: "h",
     inHeader: true,
     memberPrefixes: ["/brief"],
@@ -125,7 +125,7 @@ export const navigationGroupByKey: Record<NavigationGroupKey, NavigationGroup> =
        its footer column names two of its sections rather than standing empty. */
     footerLinks: [
       { href: "/history#published-briefs", label: "Published briefs" },
-      { href: "/history#confidence-record", label: "How often it held near a change" },
+      { href: "/history#confidence-record", label: "When it's close, do conditions change?" },
     ],
   },
   guides: {
@@ -177,7 +177,7 @@ export const navigationPages: readonly NavigationPage[] = [
     /* The question after the guidance itself. "Why it changed" and "Can I trust this?" were two
        pages until 2026-12-23, and both explained the two scores. */
     label: "Why this guidance?",
-    description: "What changed, how the scores are worked out, how current the data is and what would make it wrong.",
+    description: "What changed, how the scores are worked out, how current the data is and what would make us wrong.",
     placement: "tab",
   },
   {
@@ -185,7 +185,7 @@ export const navigationPages: readonly NavigationPage[] = [
     group: "decide",
     href: "/operate",
     label: "Plan",
-    description: "Each area's rule this week, a test for one move, and the rules you set for your own plan.",
+    description: "This week's rule for each area, a way to check one decision, and rules for your own plan.",
     placement: "tab",
   },
   {
@@ -193,7 +193,7 @@ export const navigationPages: readonly NavigationPage[] = [
     group: "decide",
     href: "/operate/financial",
     label: "Runway planner",
-    description: "Work out runway, a raise window and a memo from your cash, burn and revenue.",
+    description: "Enter your cash, burn and revenue to get your runway, a raise window and a memo.",
     placement: "tab",
   },
   {
@@ -201,7 +201,7 @@ export const navigationPages: readonly NavigationPage[] = [
     group: "record",
     href: "/history",
     label: "History",
-    description: "See how funding pressure and risk appetite have changed over time and how the guidance held up.",
+    description: "Funding pressure and risk appetite for every month since 1990, and every brief we've published.",
     placement: "tab",
   },
   {
@@ -217,7 +217,7 @@ export const navigationPages: readonly NavigationPage[] = [
     group: "guides",
     href: "/roles",
     label: "Roles",
-    description: "What each kind of tech worker can ask for this week, and what to ask leadership, at any company.",
+    description: "What you can ask for in your role this week, and what to ask leadership, at any tech company.",
     placement: "secondary",
   },
   {
@@ -225,7 +225,7 @@ export const navigationPages: readonly NavigationPage[] = [
     group: "guides",
     href: "/companies",
     label: "Companies",
-    description: "This week's conditions beside what 50 public tech companies have filed.",
+    description: "The latest filings from 50 public tech companies, next to this week's conditions.",
     placement: "secondary",
   },
   /* Guides rather than History since 2026-11-25: a study of what investors and essayists
@@ -237,7 +237,7 @@ export const navigationPages: readonly NavigationPage[] = [
     group: "guides",
     href: "/research/advice-vs-market",
     label: "Advice vs. market",
-    description: "407 investor posts and 35 essays placed against the monthly record since 2012.",
+    description: "407 investor posts and 35 essays, compared with market conditions since 2012.",
     placement: "secondary",
   },
 ];

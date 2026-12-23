@@ -89,15 +89,15 @@ export function TrackRecordSection({
       aria-labelledby="track-record-grading-heading"
     >
       <div className="space-y-1">
-        <h2 id="track-record-grading-heading" className="type-section">{question?.question ?? "How the record held up"}</h2>
+        <h2 id="track-record-grading-heading" className="type-section">{question?.question ?? "How it has done so far"}</h2>
         {question ? (
           <p className="max-w-prose text-sm text-slate-200" data-section-answer>
             {question.answer}
           </p>
         ) : null}
         <p className="max-w-prose text-sm text-slate-300">
-          The last {counts?.readings ?? record.observations} month-end readings{windowLabel ? `, ${windowLabel},` : ""} graded
-          against the same data that produced them.
+          The last {counts?.readings ?? record.observations} months{windowLabel ? `, ${windowLabel},` : ""} graded on the same data we
+          scored them with.
         </p>
       </div>
 
@@ -117,7 +117,7 @@ export function TrackRecordSection({
         )}
         {/* Says what lasted (2026-11-10): "Typical length" named no noun. */}
         <Fact
-          label="Conditions typically held"
+          label="Conditions typically lasted"
           value={record.medianHoldMonths ?? "—"}
           unit={record.medianHoldMonths != null ? "mo" : undefined}
         />
@@ -173,17 +173,15 @@ export function TrackRecordSection({
         </DataTable>
       ) : currentSpell ? (
         <p className="text-fluid-sm text-slate-300">
-          No changes in conditions in this window. {label(currentSpell.regime)} has held all{" "}
-          {currentSpell.months} months.
+          Conditions didn&rsquo;t change. It was {label(currentSpell.regime)} for all {currentSpell.months} months.
         </p>
       ) : null}
 
       {/* The drawings' domain, stated once for all of them (§XV). The column's own words are
           defined where the page first uses them, beside the marks in `RecordAnswer`. */}
       <p className="max-w-prose text-fluid-nano leading-relaxed text-slate-400" data-change-approach-key>
-        Each drawing is that score over the {CHANGE_APPROACH_MONTHS_BEFORE} month-ends before the change and the change
-        month, at the right: its distance from its line (dashed), with the side it left up. The shaded band is within{" "}
-        {record.nearBandPts} pts. Every drawing runs {CHANGE_APPROACH_SCALE_PTS} pts either side of the line. Readings further out run off the edge.
+        The small charts show the {CHANGE_APPROACH_MONTHS_BEFORE} months leading up to each change, always with the score coming down to its line (dashed), even
+        if it was rising. The shaded band is within {record.nearBandPts} pts of the line. Anything more than {CHANGE_APPROACH_SCALE_PTS} pts from the line runs off the edge.
       </p>
       {recordChanges !== undefined ? (
         <p className="max-w-prose text-fluid-nano leading-relaxed text-slate-400" data-record-rescore>

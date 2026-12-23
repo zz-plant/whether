@@ -52,7 +52,7 @@ import { RISK_APPETITE_REGIME_THRESHOLD, TIGHTNESS_REGIME_THRESHOLD } from "../.
 export const metadata: Metadata = buildPageMetadata({
   title: "Guidance history and track record since 1990",
   description:
-    "Every published weekly brief, unedited, and the line that would have changed it. Funding conditions every month since 1990, scored the same way today.",
+    "Every weekly brief we've published, unedited, with what would have changed it. Funding conditions for every month since 1990, all scored with today's formula.",
   path: "/history",
   imageAlt: "Whether history and track record",
   imageParams: { template: "record", eyebrow: "History" },
@@ -171,7 +171,7 @@ export default async function HistoryPage({
     ...(publishedBriefs.length > 0 ? [{ href: "#published-briefs", label: "Published briefs" }] : []),
     ...(fullSeries.length > 0 ? [{ href: "#call-by-month", label: "Conditions by month" }] : []),
     /* The calibration study, a section here since 2026-11-25 (it was /calibration). */
-    { href: `#${CALIBRATION_STUDY_ANCHOR}`, label: "How often it held near a change" },
+    { href: `#${CALIBRATION_STUDY_ANCHOR}`, label: "When it's close, do conditions change?" },
     { href: "#regime-map", label: "How the two scores set conditions" },
     ...(trackRecord ? [{ href: "#monthly-calls", label: "Monthly readings" }] : []),
     { href: "#past-decisions", label: "Your past decisions" },
@@ -289,7 +289,7 @@ export default async function HistoryPage({
                 briefs went too (2026-11-11): the record band above prints it, and the rows
                 below list them. */}
             <p className="text-sm text-slate-300">
-              Every brief records what would have changed the guidance. We never edit one after it&rsquo;s published. Each brief&rsquo;s page lets you check that.
+              Every brief includes what would have changed the guidance. We never edit one after it&rsquo;s published, and you can check that on its page.
             </p>
           </div>
           <PublishedWeeks briefs={publishedBriefs} />
@@ -298,9 +298,10 @@ export default async function HistoryPage({
               Freezing stamps here and Cloudy on the band above with nothing between them. */}
           {recordDifferences.map((difference) => (
             <p key={`${difference.published}-${difference.recorded}`} className="weather-caveat-mark max-w-[60ch] text-sm leading-relaxed text-caveat-fg" data-record-difference>
-              {difference.briefs} {difference.briefs === 1 ? "brief" : "briefs"} published in {formatMonthList(difference.months)} read{" "}
-              <ConditionWord regime={difference.published}>{getRegimePublicLabel(difference.published)}</ConditionWord>. Scored today, {difference.months.length === 1 ? "that month-end reads" : "those month-ends read"}{" "}
-              <ConditionWord regime={difference.recorded}>{getRegimePublicLabel(difference.recorded)}</ConditionWord>. The {difference.briefs === 1 ? "brief stays" : "briefs stay"} as written.
+              We called {formatMonthList(difference.months)}{" "}
+              <ConditionWord regime={difference.published}>{getRegimePublicLabel(difference.published)}</ConditionWord> in {difference.briefs}{" "}
+              {difference.briefs === 1 ? "brief" : "briefs"}. With today&rsquo;s formula, {difference.months.length === 1 ? "that month comes" : "those months come"} out{" "}
+              <ConditionWord regime={difference.recorded}>{getRegimePublicLabel(difference.recorded)}</ConditionWord>. We&rsquo;ve left the {difference.briefs === 1 ? "brief" : "briefs"} as written.
             </p>
           ))}
           {/* A link card, not a pill coerced into one: the `pill` variant is a
@@ -374,7 +375,7 @@ export default async function HistoryPage({
           <h2 id="call-by-month-heading" className="type-section">Conditions by month</h2>
           {weekAfterRecord ? (
             <p className="text-sm text-slate-300">
-              Since the last month-end, the week of <BriefWeekTime brief={weekAfterRecord} /> was published as{" "}
+              Our latest brief, for the week of <BriefWeekTime brief={weekAfterRecord} />, was{" "}
               <ConditionWord regime={weekAfterRecord.regime} className="font-semibold">{publishedBriefDisplay(weekAfterRecord).conditions}</ConditionWord>.{" "}
               {/* Inline with vertical padding, not the 44px inline-flex box: on a
                   phone the box wrapped onto its own line and opened the paragraph
@@ -401,8 +402,7 @@ export default async function HistoryPage({
             />
           ) : null}
           <p className="max-w-prose text-sm text-slate-300">
-            These months are scored with today&rsquo;s formula. They don&rsquo;t show what we said at
-            the time or what any company did.
+            These months are scored with today&rsquo;s formula. They aren&rsquo;t what we said at the time or what any company did.
           </p>
           <TrackRecordFacts record={trackRecord} />
         </section>

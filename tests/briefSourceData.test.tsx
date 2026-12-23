@@ -143,7 +143,7 @@ describe("where a published week's rates can be checked", () => {
       assert.equal(brief.sourceFiles, undefined, `${brief.slug} gained a file after it was published`);
     }
     const html = renderToStaticMarkup(<BriefSourceNote brief={w51} />);
-    assert.match(html, /No copy of the source file was saved when this week was published/);
+    assert.match(html, /We didn’t save a copy of the source file when we published this week/);
     assert.match(html, /href="https:\/\/home\.treasury\.gov\//);
     assert.doesNotMatch(html, /\/source\//);
   });

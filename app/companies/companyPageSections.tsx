@@ -67,7 +67,7 @@ export function WeekConditionsLines({ conditions }: { conditions: WeekConditions
             read as the first item of the role links under it on a company's overview. */}
         <ActionLink href="/" variant="inline">This week&apos;s full brief</ActionLink>
       </p>
-      <p className="text-xs text-slate-400">Data as of <time dateTime={conditions.recordDateIso}>{conditions.recordDateLabel}</time>. Every company reads the same conditions.</p>
+      <p className="text-xs text-slate-400">Data as of <time dateTime={conditions.recordDateIso}>{conditions.recordDateLabel}</time>. Conditions are the same for every company.</p>
     </>
   );
 }
@@ -111,7 +111,7 @@ export function CompanyPositionSection({ company, situation }: { company: Compan
             ))}
           </ul>
           <p className="text-xs text-slate-400">
-            Reports material exit or restructuring costs. Check the filing for scope: it may not say how many people or teams are affected.
+            Companies file these to report material exit or restructuring costs. Check the filing for details, though it may not say how many people or teams are affected.
           </p>
         </div>
       ) : null}
@@ -211,7 +211,7 @@ export function CompanyCalendarSection({ company, situation }: { company: Compan
         <PlainActionLink href={companyCalendarPath(company.slug)} variant="ghost">
           Add these dates to your calendar
         </PlainActionLink>
-        <p className="text-xs text-slate-400">A subscribed calendar: the dates move on as {company.name} files.</p>
+        <p className="text-xs text-slate-400">This is a calendar subscription, so the dates update as {company.name} files.</p>
       </div>
     </section>
   );

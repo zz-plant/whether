@@ -127,13 +127,13 @@ const recordAreaLines = (brief: PublishedBrief): AreaLines[] =>
 
 /* What each kind of movement asks of the meeting, after the clause that names it. */
 const MOVEMENT_QUESTION: Record<MovementGroup["kind"], string> = {
-  paused: "Which commitment already under way there should wait for the restart line?",
-  lifted: "Which decision held back by the pause is worth reopening?",
-  resumable: "Which decision held back by the pause is ready to restart?",
-  resumeLost: "Which plan counted on a restart there, and does it wait now?",
+  paused: "What's already under way there that should wait until it restarts?",
+  lifted: "Which paused decision is worth another look?",
+  resumable: "Which paused decision is ready to restart?",
+  resumeLost: "Which plan was counting on a restart there, and should it wait now?",
 };
 
-const NOTHING_ON_HOLD_QUESTION = "Which decision is waiting on conditions rather than on your own numbers?";
+const NOTHING_ON_HOLD_QUESTION = "What are we holding off on because of conditions, and would our own numbers support it?";
 
 /**
  * One question for the meeting, from what the week changed, most decisive first: an
@@ -167,8 +167,8 @@ const agendaQuestion = ({
     const keeps = largest.delta > 0 ? "rising" : "falling";
     const fact = `${ruleMetricLabel[largest.metric]} ${largest.delta > 0 ? "rose" : "fell"} ${formatPoints(Math.abs(largest.delta))} ${window}.`;
     return isImprovingSignalDelta(largest.metric, largest.delta)
-      ? `${fact} Which decision held back for conditions would you reopen if it keeps ${keeps}?`
-      : `${fact} Does every commitment you have planned still fit your runway if it keeps ${keeps}?`;
+      ? `${fact} If it keeps ${keeps}, what would you take off hold first?`
+      : `${fact} If it keeps ${keeps}, does your runway still cover everything you've planned?`;
   }
   const revisit = MONDAY_AGENDA_STEPS.find((step) => step.id === "revisit")?.prompt;
   return anyOnHold && revisit ? revisit : NOTHING_ON_HOLD_QUESTION;
@@ -208,7 +208,7 @@ export const buildWeekAgenda = (brief: PublishedBrief): string[] => {
         .sort((left, right) => decisionAreaOrder.indexOf(left.area) - decisionAreaOrder.indexOf(right.area))
         .map((lines) => decisionAreaLabel(lines.area))
     : [];
-  const holdLine = scores && areas.length > 0 ? (onHold.length > 0 ? `On hold: ${joinAnd(onHold)}.` : "No area is on hold.") : null;
+  const holdLine = scores && areas.length > 0 ? (onHold.length > 0 ? `On hold: ${joinAnd(onHold)}.` : "Nothing is on hold.") : null;
   const basis = comparisonBasis(display.previous?.comparedWith);
   const scoreMoves = SCORE_METRICS.flatMap((metric): ScoreMove[] => {
     const change = display.scoreChange(metric);
@@ -386,7 +386,7 @@ export const buildCompanyCalendarFeed = (
       stamp: now,
       day: at(report.dueByIso),
       summary: `${company.name}: ${report.annual ? "annual" : "quarterly"} report due`,
-      description: `The report for the quarter ending around ${formatDateUTC(report.quarterEndIso)} is due by about this date. Whether's page reads the new figures within a week of the filing:\n\n${url}`,
+      description: `The report for the quarter ending around ${formatDateUTC(report.quarterEndIso)} is due by about this date. We add the new figures to this page within a week of the filing:\n\n${url}`,
       url,
     }),
   );

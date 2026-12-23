@@ -194,7 +194,7 @@ export const buildRegimeFlipState = ({
   if (tightnessCause) causes.push("tightness");
   if (riskCause) causes.push("riskAppetite");
 
-  let text = `${causes.map(beyondSentence).join(" ")} Conditions have not changed yet. They stay ${getRegimePublicLabel(regime)} while the change waits on confirmation and turn ${candidateLabel} once it holds.`;
+  let text = `${causes.map(beyondSentence).join(" ")} Conditions haven't changed yet. They stay ${getRegimePublicLabel(regime)} until the change is confirmed, then turn ${candidateLabel}.`;
 
   let watch: RegimeFlipState["watch"];
   if (causes.length === 1) {
@@ -228,7 +228,7 @@ export const buildRegimeFlipState = ({
         : `${otherLabel} falls to or below ${formatThresholdNumber(otherThreshold)}`;
     text +=
       altCandidate === regime
-        ? ` If ${otherPhrase}, the readings return to ${getRegimePublicLabel(regime)}.`
+        ? ` If ${otherPhrase}, conditions would stay ${getRegimePublicLabel(regime)}.`
         : ` If ${otherPhrase}, conditions would turn ${getRegimePublicLabel(altCandidate)}.`;
 
     watch = { dimension: other, direction: otherDirection, threshold: otherThreshold, current: otherCurrent };

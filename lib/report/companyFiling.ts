@@ -40,11 +40,11 @@ export type CompanyFilingFailure = (typeof FAILURES)[number];
 
 const LOOKUP_FAILURE_MESSAGES: Record<CompanyFilingFailure, string> = {
   "unknown-ticker": "That ticker isn't on the SEC's list, which covers US-listed companies.",
-  "international-filer": "This company files under international accounting rules, which this can't read. Enter its figures below.",
+  "international-filer": "This company files under international accounting rules, and our lookup can't read those. Enter its figures below.",
   "financial-company": "This is a bank or insurer. Its cash is held against what it owes customers, so it isn't runway.",
-  "no-recent-filing": "This company hasn't filed recently, so there's nothing current to read.",
+  "no-recent-filing": "This company hasn't filed recently, so we don't have current figures for it.",
   "incomplete-filing": "Its filings don't give a full year of cash flow and revenue. Enter its figures below.",
-  unavailable: "The filing could not be fetched. Try again shortly.",
+  unavailable: "We couldn't get the filing. Try again shortly.",
   "rate-limited": "That's a lot of lookups. Try again in a minute.",
 };
 
@@ -75,6 +75,6 @@ const readableCompanyName = (ticker: string, filedName: string): string => {
 export const describeProfileFiling = (filing: ProfileFiling, debtLimitsRunway: boolean): string => {
   const source = `From ${readableCompanyName(filing.ticker, filing.name)} (${filing.ticker}), worked out from SEC filings for the period ended ${formatDateUTC(filing.periodEnd)}. Change any figure to use your own.`;
   return debtLimitsRunway && filing.debtUsd !== null
-    ? `${source} It owes ${formatCommitmentUsd(filing.debtUsd)}, so the guidance stops short of the 24+ month band.`
+    ? `${source} It owes ${formatCommitmentUsd(filing.debtUsd)}, so we don't count it as having 24+ months of runway.`
     : source;
 };

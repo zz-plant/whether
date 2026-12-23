@@ -25,14 +25,14 @@ describe("checkWeekPublished", () => {
   it("names the missing week, and the pull request that would still publish it", () => {
     const result = checkWeekPublished({ briefs: [w51], now: TUESDAY });
     assert.equal(result.ok, false);
-    assert.match(result.error ?? "", /^2026-w52 is not in the archive; the newest week is 2026-w51 \(Dec 18, 2026\)/);
+    assert.match(result.error ?? "", /^2026-w52 isn't in the archive\. The newest week there is 2026-w51 \(Dec 18, 2026\)/);
     assert.match(result.error ?? "", /"chore: freeze the 2026-w52 brief"/);
   });
 
   it("names the week across a new year, and an empty archive", () => {
     /* ISO 2026 has 53 weeks: Jan 5, 2027 looks for the one that began Dec 28. */
     const result = checkWeekPublished({ briefs: [], now: new Date("2027-01-05T02:00:00.000Z") });
-    assert.match(result.error ?? "", /^2026-w53 is not in the archive; the newest week is none/);
+    assert.match(result.error ?? "", /^2026-w53 isn't in the archive\. The newest week there is none/);
   });
 });
 

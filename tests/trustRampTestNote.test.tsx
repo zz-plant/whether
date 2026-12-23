@@ -40,11 +40,11 @@ describe("/signals notes the ramp test once", () => {
     assert.ok(formula !== -1 && formula < note && note < board, "the note sits in the score derivation, above the sources");
 
     const paragraph = html.slice(note, html.indexOf("</p>", note));
-    assert.match(paragraph, /none of them sets the guidance/);
+    assert.match(paragraph, /None of them affects the guidance/);
     /* On this site: the repository is private, so a GitHub link is a 404 for every reader. */
     assert.match(paragraph, /href="\/research\/premise-test-registration\.md"/);
     assert.match(paragraph, /href="\/research\/premise-test-results\.md"/);
     assert.doesNotMatch(paragraph, /github\.com/);
-    assert.equal((html.match(/none of them sets the guidance/g) ?? []).length, 1, "the sentence is printed once");
+    assert.equal((html.match(/None of them affects the guidance/g) ?? []).length, 1, "the sentence is printed once");
   });
 });

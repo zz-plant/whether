@@ -10,10 +10,10 @@ import type { CompanyRole } from "./companyRoles";
 import { RUNWAY_BAND_OPTIONS, runwayBandPhrase, type RunwayBand } from "./operatorRunway";
 
 const BAND_MEANINGS: Record<RunwayBand, string> = {
-  critical: "the rules put cash first and hold new commitments, whatever this week's guidance says.",
-  tight: `the rules require every new hire and campaign to pay back inside ${TIGHT_RUNWAY_PAYBACK_BAR_MONTHS} months.`,
-  balanced: "the rules follow this week's guidance.",
-  abundant: "the rules leave room to move against the cycle, at the same payback bar.",
+  critical: "put cash first and hold new commitments, whatever this week's guidance says.",
+  tight: `every new hire and campaign should pay back inside ${TIGHT_RUNWAY_PAYBACK_BAR_MONTHS} months.`,
+  balanced: "follow this week's guidance.",
+  abundant: "there's room to move against the cycle, with the same payback bar.",
 };
 
 const RUNWAY_QUESTION = "How many months of runway do we have, or are we already covering our costs?";
