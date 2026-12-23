@@ -378,6 +378,11 @@ const VENTURE_DEBT = /\bventure\s+(?:debt|loan)\b/;
 const ADDED_MACHINES =
   /\b(?:add|adding|open)\s+\d{1,4}\s+(?:[a-z0-9][a-z0-9-]*\s+){0,3}?(?:gpus?|servers?|nodes?|instances?|clusters?|machines?|vms?|replicas?)\b/;
 
+/* "open two senior backend roles", "adding 3 new reqs": a count of roles, in digits or in words, with
+   what they are in between. Only beside a hiring verb, so "two people on the project" is not a hire. */
+const OPENED_ROLES =
+  /\b(?:add|adding|open|opening)\s+(?:\d{1,4}|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\s+(?:[a-z][a-z-]*\s+){0,3}?(?:roles?|reqs?|requisitions?|positions?|people|hires?|heads?)\b/;
+
 /* A tender offer is also how a buyer acquires a company, which spends cash the test has a row for.
    The company has to be what the offer is for: "for employees at our startup" only mentions one. */
 const TENDER_OFFER_FOR_A_COMPANY =
@@ -442,6 +447,7 @@ const detectCategoryAndAction = (text: string, categoryOverride?: DecisionCatego
     /\b(hire|hires|hired|hiring|headcount|recruit|recruiting|poach|engineer|engineers|sdr|developer|contractor|contractors|freelancer|consultant|team member)\b/.test(lower)
     || (/\b(?:add|adding|open)\s+\d{1,4}\b/.test(lower) && !ADDED_MACHINES.test(lower))
     || /\b\d{1,4}\s+(?:new\s+)?(?:roles?|people)\b/.test(lower)
+    || OPENED_ROLES.test(lower)
     /* Growing a team is hiring, not a new market: "expand our outbound sales team" graded as a
        regional expansion once a plan's clauses were read on their own. */
     || /\b(?:expand|expanding|grow|growing|scale|scaling|build|building)\s+(?:out\s+)?(?:\S+\s+){0,3}?team\b/.test(lower)

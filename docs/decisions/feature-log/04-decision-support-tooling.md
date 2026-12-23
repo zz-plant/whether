@@ -133,3 +133,13 @@ with Hiring on hold on the same page.
   plan. The random browser identifier went with the presets, the last thing that read it, and /privacy says so.
 
 Guarded by `tests/askDecision.test.tsx` (a sweep across conditions) and `tests/planPageLead.test.ts`.
+- *Check a plan in Slack (2026-12-23, #1783).* `/whether hire 2 SDRs`, `/whether standup` (the
+  week in three lines), and "Check with Whether" on any message. The answer is "Check a decision"'s
+  own (`answerAskedDecision`), with the line the area waits on, and only the person who asked sees
+  it. `lib/slack/planCheck.ts` writes the replies; `app/api/slack/command` and the existing actions
+  webhook take the requests, both behind `SLACK_SIGNING_SECRET`. A reading slower than Slack's
+  three seconds is answered late at the `response_url`. No model reads the text and none of it is
+  kept (/privacy 2.5). The app itself is created from `docs/developer/slack/manifest.json`, which
+  asks for the `commands` scope and nothing that reads messages. Not built: a custom unfurl. It
+  needs a bot token, an events endpoint and permission to read links in every channel, and a pasted
+  link already shows the page's card. (`tests/slackPlanCheck.test.ts`)

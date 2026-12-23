@@ -202,6 +202,12 @@ export default function PrivacyPage() {
               can appear in the request logs described in 2.6.
             </p>
             <p className={paragraph}>
+              If your workspace adds Whether&apos;s Slack app, Slack sends this site the words typed after
+              /whether, or the message someone picks for &ldquo;Check with Whether&rdquo;, along with the ids and
+              names Slack attaches to every request. The words are used to work out the answer. None of it is
+              stored or recorded, and only the person who asked sees the reply.
+            </p>
+            <p className={paragraph}>
               For all of these, only the event is written: no IP address, no user-agent string, and none of the
               identifiers above. A record with a field the intake does not expect is refused.
             </p>

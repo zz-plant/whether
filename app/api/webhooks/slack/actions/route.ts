@@ -1,6 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
 import { requireSlackSignature } from "../../../../../lib/api/slackSignature";
-import { fetchWithTimeout } from "../../../../../lib/fetchWithTimeout";
+import { runInBackground } from "../../../../../lib/runtime/backgroundWork";
+import { answerSlackPlan } from "../../../../../lib/slack/answerSlack";
+import { postToSlackResponseUrl } from "../../../../../lib/slack/responseUrl";
 
 interface SlackActionPayload {
   type: string;
@@ -37,41 +40,40 @@ const isSlackActionPayload = (value: unknown): value is SlackActionPayload =>
   && Array.isArray(value.actions)
   && value.actions.length > 0;
 
-const parseSlackActionPayload = (rawBody: string, contentType: string): SlackActionPayload | null => {
-  let parsed: unknown = null;
+const parseSlackPayload = (rawBody: string, contentType: string): unknown => {
   if (contentType.includes("application/x-www-form-urlencoded")) {
     const rawPayload = new URLSearchParams(rawBody).get("payload");
-    parsed = rawPayload ? parseJson(rawPayload) : null;
-  } else if (contentType.includes("application/json")) {
-    parsed = parseJson(rawBody);
+    return rawPayload ? parseJson(rawPayload) : null;
   }
-  return isSlackActionPayload(parsed) ? parsed : null;
+  return contentType.includes("application/json") ? parseJson(rawBody) : null;
 };
-
-/* Slack response URLs live at https://hooks.slack.com/actions/… and nowhere else. The
-   signature check already proves the payload came from Slack; this also covers a leaked
-   signing secret, so a forged payload cannot point the confirmation POST at a host of
-   its choosing. The warning names the origin only — a path can carry a credential, and
-   this one was chosen by whoever sent the payload. */
-const SLACK_RESPONSE_URL_ORIGIN = "https://hooks.slack.com";
 
 /* Slack drops an interaction this route has not answered within three seconds, and the
    confirmation POST below is awaited before the answer goes out; it gets two of them. */
 const SLACK_RESPONSE_URL_TIMEOUT_MS = 2_000;
 
-const slackResponseUrl = (candidate: string): string | null => {
-  let parsed: URL;
-  try {
-    parsed = new URL(candidate);
-  } catch {
-    console.warn("[slack-actions] ignoring response_url: not a URL");
-    return null;
-  }
-  if (parsed.origin !== SLACK_RESPONSE_URL_ORIGIN) {
-    console.warn(`[slack-actions] ignoring response_url outside ${SLACK_RESPONSE_URL_ORIGIN}: ${parsed.origin}`);
-    return null;
-  }
-  return parsed.href;
+/** "Check with Whether" on a message: the shortcut's name in Slack is the app's own (docs/developer/slack/manifest.json). */
+const CHECK_PLAN_SHORTCUT = "check_plan";
+const PLAN_ANSWER_TIMEOUT_MS = 5_000;
+
+const messageShortcutSchema = z.object({
+  type: z.literal("message_action"),
+  callback_id: z.string(),
+  response_url: z.string().optional(),
+  message: z.object({ text: z.string().default("") }),
+});
+
+/* A shortcut has no reply of its own: Slack takes an empty 200 and the answer goes to the
+   `response_url`, so it is worked out after the response is sent. */
+const checkMessage = (text: string, responseUrl: string | undefined) => {
+  void runInBackground("slack-check-plan", async () => {
+    const answer = await answerSlackPlan(text, "/api/webhooks/slack/actions").catch(() => ({
+      response_type: "ephemeral" as const,
+      text: "Whether couldn't read this week's guidance. Try again in a minute.",
+    }));
+    /* The colleague's message is what was clicked; the answer goes beside it, never over it. */
+    await postToSlackResponseUrl(responseUrl, { ...answer, replace_original: false }, PLAN_ANSWER_TIMEOUT_MS);
+  });
 };
 
 export async function POST(request: NextRequest) {
@@ -85,9 +87,15 @@ export async function POST(request: NextRequest) {
     }
 
     const contentType = request.headers.get("content-type") || "";
-    const payload = parseSlackActionPayload(rawBody, contentType);
+    const payload = parseSlackPayload(rawBody, contentType);
 
-    if (!payload) {
+    const shortcut = messageShortcutSchema.safeParse(payload);
+    if (shortcut.success) {
+      if (shortcut.data.callback_id === CHECK_PLAN_SHORTCUT) checkMessage(shortcut.data.message.text, shortcut.data.response_url);
+      return new NextResponse(null, { status: 200 });
+    }
+
+    if (!isSlackActionPayload(payload)) {
       return NextResponse.json({ ok: false, error: "invalid_payload" }, { status: 400 });
     }
 
@@ -100,25 +108,17 @@ export async function POST(request: NextRequest) {
 
     // Handle decision audit actions. These confirm in-channel only; nothing is stored.
     if (actionId === "acknowledge_decision" || actionId === "revisit_decision" || actionId === "archive_decision") {
-      // If Slack provided response_url, send an ephemeral in-channel confirmation
-      const responseUrl = payload.response_url ? slackResponseUrl(payload.response_url) : null;
-      if (responseUrl) {
-        const statusText =
-          actionId === "acknowledge_decision"
-            ? "Status acknowledged by"
-            : actionId === "revisit_decision"
-              ? "Queued for team review by"
-              : "Archived by";
+      const statusText =
+        actionId === "acknowledge_decision"
+          ? "Status acknowledged by"
+          : actionId === "revisit_decision"
+            ? "Queued for team review by"
+            : "Archived by";
 
-        await fetchWithTimeout(fetch, responseUrl, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            response_type: "ephemeral",
-            text: `${statusText} @${payload.user.username || payload.user.name || "operator"}.`,
-          }),
-        }, SLACK_RESPONSE_URL_TIMEOUT_MS).catch(() => {});
-      }
+      await postToSlackResponseUrl(payload.response_url, {
+        response_type: "ephemeral",
+        text: `${statusText} @${payload.user.username || payload.user.name || "operator"}.`,
+      }, SLACK_RESPONSE_URL_TIMEOUT_MS);
 
       return NextResponse.json({ ok: true, action: actionId, decisionId }, { status: 200 });
     }

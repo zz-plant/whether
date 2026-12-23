@@ -39,6 +39,10 @@ Read `calendar/README.md`: a Google Calendar script, a file for Outlook and Appl
 
 Read `spreadsheets/README.md`: the `=WHETHER` function for Google Sheets and a Power Query table for Excel.
 
+### I need to check plans from inside Slack
+
+Read `slack/README.md`: the `/whether` command and "Check with Whether" on a message, from an app you create with one file.
+
 ### I need a fallback path when CLI install or auth is blocked
 
 Read `cli-fallback.md`.

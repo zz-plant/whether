@@ -27,6 +27,7 @@ Whether exposes read-first JSON endpoints for weekly posture transmission, caden
 | `/api/posture/current` | GET | The current guidance as a small stable object: conditions, funding pressure, direction, confidence, week, summary, url, version. |
 | `/api/scores` | GET | Both scores, their deltas, the distance to the change line and the score nearer to crossing. |
 | `/api/decision` | GET | The week's guidance as one object: the action, each area's action with its pause and restart lines, decisions to revisit, the lines that would change the guidance. |
+| `/api/slack/command` | POST | Slack's `/whether` command, signed by Slack or refused (`slack/README.md`). |
 | `/api/weekly` | GET | Weekly summary copy + structured fields + summary hash. |
 | `/api/brief/slack` | GET | Slack-ready plain-text weekly brief payload for automation. |
 | `/api/brief/agenda` | GET | This week's meeting agenda as plain text, from the live reading, for a script that keeps a calendar invite up to date (`calendar/README.md`). `ready` is false and `agenda` null when the reading could not be published. |

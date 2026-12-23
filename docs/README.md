@@ -77,6 +77,7 @@ If a document is not obviously canonical, confirm it against the relevant canoni
 - `developer/cli-fallback.md` — curl-first fallback flow
 - `developer/calendar/README.md` — the week's agenda in a meeting invite
 - `developer/spreadsheets/README.md` — the state in Google Sheets and Excel cells
+- `developer/slack/README.md` — `/whether` and "Check with Whether" in Slack
 
 ### Agent workflow
 
