@@ -27,9 +27,9 @@ Whether exposes read-first JSON endpoints for weekly posture transmission, caden
 | `/api/posture/current` | GET | The current guidance as a small stable object: conditions, funding pressure, direction, confidence, week, summary, url, version. |
 | `/api/scores` | GET | Both scores, their deltas, the distance to the change line and the score nearer to crossing. |
 | `/api/decision` | GET | The week's guidance as one object: the action, each area's action with its pause and restart lines, decisions to revisit, the lines that would change the guidance. |
+| `/api/slack/command` | POST | Slack's `/whether` command, signed by Slack or refused (`slack/README.md`). |
 | `/api/weekly` | GET | Weekly summary copy + structured fields + summary hash. |
 | `/api/brief/slack` | GET | Slack-ready plain-text weekly brief payload for automation. |
-| `/api/slack/command` | POST | Slack's `/whether` command, signed by Slack or refused (`slack/README.md`). |
 | `/embed/call-strip?theme=<light|dark>` | GET | This week's guidance as a whole document for a frame (Notion, Coda, any iframe): conditions, guidance, each area's action and line, the change line, the reading's date. No site chrome, `noindex`, and the one route `frame-ancestors *` allows. Follows the device setting without `theme`. |
 | `/api/oembed?url=<whether.work URL>&format=json` | GET | oEmbed `rich` response framing `/embed/call-strip`, for `/`, `/share` and the embed itself; honours `maxwidth`/`maxheight`. 400 without a usable `url`, 404 for any other address, 501 for any format but JSON. |
 | `/api/image/brief` | GET | The brief card as a PNG, 1200×800; `layout=landscape|square|portrait`, `theme=light`, `month` + `year` for a past month-end, `stage` to calibrate. `ticker` and `sector` only add a label. |
