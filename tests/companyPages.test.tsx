@@ -116,6 +116,48 @@ describe("what a page says beside a company's name", () => {
     assert.ok(!none.rows.some((row) => row.label.startsWith("Debt on file")));
   });
 
+  const position = (changes: Partial<SecCompanyFigures> = {}, growthOf: Record<string, number> | undefined = { MSFT: 0.18, LYFT: 0.16, NVDA: 1.06, COIN: -0.35 }) =>
+    renderToStaticMarkup(
+      <CompanyPositionSection
+        company={company}
+        situation={buildCompanySituation(company, { ...figures, ...changes }, { ...peers, byTicker: growthOf }, NOW)}
+      />,
+    );
+  const widths = (html: string, bar: string) =>
+    [...(html.split(`${bar}="true"`)[1]?.split("</div>")[0] ?? "").matchAll(/width:([\d.]+)%/g)].map((match) => Number(match[1]));
+
+  it("draws cash and debt from zero on one scale, with long-term investments beside the cash", () => {
+    const html = position();
+    const held = widths(html, "data-held-bar");
+    const [debt] = widths(html, "data-debt-bar");
+    assert.equal(Math.round((held[0] ?? 0) + (held[1] ?? 0)), 100, "the longer bar fills the width");
+    assert.ok(Math.abs((debt ?? 0) - (35.5 / (64.5 + 37.8)) * 100) < 0.01);
+    const owing = position({ debtUsd: 204.6e9 });
+    assert.deepEqual(widths(owing, "data-debt-bar"), [100]);
+  });
+
+  it("says when no debt figure is on file, and draws no bar for it", () => {
+    const html = position({ debtUsd: null, debtAsOf: null });
+    assert.match(html, /No figure in the filings we read/);
+    assert.doesNotMatch(html, /data-debt-bar/);
+    assert.match(position({ debtUsd: 0 }), /data-debt-bar/, "zero on file is a figure");
+  });
+
+  it("draws every other listed company's growth and this one's once", () => {
+    const html = position();
+    assert.equal(html.match(/data-other-growth/g)?.length, 3, "its own bundled figure is not drawn beside its filed one");
+    assert.match(html, /data-company-growth-mark="19%"/);
+    for (const match of html.matchAll(/left:([\d.-]+)%/g)) assert.ok(Number(match[1]) >= 0 && Number(match[1]) <= 100);
+    const alone = position({ revenueGrowth: null });
+    assert.doesNotMatch(alone, /data-company-growth/);
+  });
+
+  it("prints each figure once: in a chart or in the sheet", () => {
+    const sheet = (html: string) => html.slice(html.indexOf("weather-figure-sheet"), html.indexOf("Worked out from SEC filings"));
+    assert.doesNotMatch(sheet(position()), /Cash and short-term|Long-term investments|Debt on file|Revenue growth/);
+    assert.match(sheet(position({}, {})), /Revenue growth, latest quarter on a year earlier/, "back in the sheet where there is no list to draw");
+  });
+
   it("stops standing behind an old filing", () => {
     assert.equal(buildCompanySituation(company, { ...figures, periodEnd: "2026-01-01" }, peers, NOW).current, false);
   });

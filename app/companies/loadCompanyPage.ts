@@ -1,5 +1,5 @@
 import { cache } from "react";
-import { pilotPeerGrowth, readCompanyRecord } from "../../lib/companies/companyFilingStore";
+import { pilotGrowthByTicker, pilotPeerGrowth, readCompanyRecord } from "../../lib/companies/companyFilingStore";
 import type { CompanyEntry } from "../../lib/companies/companyRegistry";
 import { buildCompanySituation } from "../../lib/report/companySituation";
 import { getRegimePublicLabel, getRegimeWeatherRationale } from "../../lib/regimePresentation";
@@ -38,7 +38,8 @@ export const loadWeekConditions = async () => {
 /** What every company page reads: the week, and this company's stored figures. */
 export const loadCompanyPage = async (company: CompanyEntry) => {
   const [week, figures] = await Promise.all([loadWeekConditions(), readCompanyRecord(company)]);
-  const situation = figures ? buildCompanySituation(company, figures, pilotPeerGrowth()) : null;
+  const peers = pilotPeerGrowth();
+  const situation = figures ? buildCompanySituation(company, figures, peers && { ...peers, byTicker: pilotGrowthByTicker() }) : null;
   return {
     conditions: week.conditions,
     regime: week.regime,

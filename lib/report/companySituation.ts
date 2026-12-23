@@ -22,8 +22,23 @@ type FiguresRow = { label: string; value: string };
 /** A quarterly or annual report the company is due to file, worked out from its last one. */
 type ExpectedReport = { quarterEndIso: string; dueByIso: string; annual: boolean };
 
+/** What the company holds and what it owes, in dollars on one scale. */
+export type CompanyBalance = {
+  held: { label: string; usd: number; value: string }[];
+  /** Null when no borrowings are on file, which is not the same as none. */
+  debt: { label: string; usd: number; value: string } | null;
+};
+
+/** The latest quarter's revenue growth, and every other company on the list's, as fractions. */
+export type CompanyGrowth = { value: number; label: string; others: number[]; median: { value: number; label: string } };
+
 export type CompanySituation = {
   rows: FiguresRow[];
+  /** The rows the page prints as figures: the ones its two charts do not carry. */
+  figureRows: FiguresRow[];
+  balance: CompanyBalance;
+  /** Null without the company's growth or the list's. */
+  growth: CompanyGrowth | null;
   /** The period the figures run to, for the sentence that dates them. */
   asOf: string;
   /** Null for a company whose figures stand alone. */
@@ -42,7 +57,12 @@ export type CompanySituation = {
 };
 
 /** Where the rest of the list sits, so a company's growth is read against something. */
-export type PeerGrowth = { median: number; companies: number };
+export type PeerGrowth = {
+  median: number;
+  companies: number;
+  /** Each company's own growth, for the page that draws them. */
+  byTicker?: Readonly<Record<string, number>>;
+};
 
 const MAX_NET_DEBT_YEARS_OF_FREE_CASH_FLOW = 3;
 const MS_PER_DAY = 86_400_000;
@@ -164,23 +184,43 @@ export const buildCompanySituation = (
   const debtLabel = figures.debtAsOf && figures.debtAsOf !== figures.periodEnd
     ? `Debt on file, as of ${formatDateUTC(figures.debtAsOf)}`
     : "Debt on file";
+  const signedPercent = (fraction: number) => `${fraction < 0 && percent(fraction) > 0 ? "-" : ""}${percent(fraction)}%`;
+  const amount = (label: string, usd: number) => ({ label, usd, value: formatCommitmentUsd(usd) });
+  const balance: CompanyBalance = {
+    held: [
+      amount("Cash and short-term investments", figures.cashUsd),
+      ...(figures.longTermInvestmentsUsd > 0 ? [amount("Long-term investments", figures.longTermInvestmentsUsd)] : []),
+    ],
+    debt: figures.debtUsd === null ? null : amount(debtLabel, figures.debtUsd),
+  };
+  const others = Object.entries(peers?.byTicker ?? {}).flatMap(([ticker, growth]) => (ticker === company.ticker ? [] : [growth]));
+  const growth: CompanyGrowth | null =
+    figures.revenueGrowth === null || !peers || others.length === 0
+      ? null
+      : { value: figures.revenueGrowth, label: signedPercent(figures.revenueGrowth), others, median: { value: peers.median, label: signedPercent(peers.median) } };
+  const growthRow = figures.revenueGrowth === null
+    ? []
+    : [{ label: "Revenue growth, latest quarter on a year earlier", value: signedPercent(figures.revenueGrowth) }];
+  const revenueRow = { label: "Revenue, last 12 months", value: formatCommitmentUsd(figures.revenueTtmUsd) };
+  const flowRows = [
+    { label: "Cash from operations, last 12 months", value: formatCommitmentUsd(cashFlow) },
+    ...(capital === null ? [] : [{ label: "Capital spending, last 12 months", value: formatCommitmentUsd(capital) }]),
+    ...(freeCashFlow === null ? [] : [{ label: "Free cash flow, last 12 months", value: formatCommitmentUsd(freeCashFlow) }]),
+    ...(research && figures.researchFiscalYearEnd
+      ? [{ label: `R&D, fiscal year ended ${formatDateUTC(figures.researchFiscalYearEnd)}`, value: research }]
+      : []),
+    ...(figures.stockCompensationTtmUsd === null ? [] : [{ label: "Stock pay, last 12 months", value: formatCommitmentUsd(figures.stockCompensationTtmUsd) }]),
+  ];
   return {
     rows: [
-      { label: "Revenue, last 12 months", value: formatCommitmentUsd(figures.revenueTtmUsd) },
-      ...(figures.revenueGrowth === null
-        ? []
-        : [{ label: "Revenue growth, latest quarter on a year earlier", value: `${figures.revenueGrowth < 0 ? "-" : ""}${percent(figures.revenueGrowth)}%` }]),
-      { label: "Cash from operations, last 12 months", value: formatCommitmentUsd(cashFlow) },
-      ...(capital === null ? [] : [{ label: "Capital spending, last 12 months", value: formatCommitmentUsd(capital) }]),
-      ...(freeCashFlow === null ? [] : [{ label: "Free cash flow, last 12 months", value: formatCommitmentUsd(freeCashFlow) }]),
-      ...(research && figures.researchFiscalYearEnd
-        ? [{ label: `R&D, fiscal year ended ${formatDateUTC(figures.researchFiscalYearEnd)}`, value: research }]
-        : []),
-      ...(figures.stockCompensationTtmUsd === null ? [] : [{ label: "Stock pay, last 12 months", value: formatCommitmentUsd(figures.stockCompensationTtmUsd) }]),
-      { label: "Cash and short-term investments", value: formatCommitmentUsd(figures.cashUsd) },
-      ...(figures.longTermInvestmentsUsd > 0 ? [{ label: "Long-term investments", value: formatCommitmentUsd(figures.longTermInvestmentsUsd) }] : []),
-      ...(figures.debtUsd === null ? [] : [{ label: debtLabel, value: formatCommitmentUsd(figures.debtUsd) }]),
+      revenueRow,
+      ...growthRow,
+      ...flowRows,
+      ...[...balance.held, ...(balance.debt ? [balance.debt] : [])].map(({ label, value }) => ({ label, value })),
     ],
+    figureRows: [revenueRow, ...(growth ? [] : growthRow), ...flowRows],
+    balance,
+    growth,
     asOf: formatDateUTC(figures.periodEnd),
     reading: readable && capital !== null && freeCashFlow !== null
       ? [

@@ -312,3 +312,19 @@ $$
   `lib/agent/inputs.ts`; `tests/multiClausePlans.test.ts`, `tests/agentTools.test.ts`). The issue
   asked for Clef-flash to do the reading. On Whether's server that would need the plan's text, so
   the reading stays with the caller's own model.
+
+### 5.8 Cash, debt and growth drawn on company pages (2026-12-23)
+
+A company page printed its filed figures as equal boxes, so a reader compared cash with debt, and one company's growth with
+the rest, by hand. The owner asked for both to be drawn.
+
+`CompanyPositionCharts` (`app/companies/companyPositionCharts.tsx`) puts cash (with long-term investments beside it) over
+debt on one dollar scale, and every listed company's latest revenue growth on one line, with this company and the median
+named. The other figures stay in the sheet, and none is printed twice. A company with no debt on file says so: the page used
+to leave the box out. The charts compare and say nothing about a company's health, as the rest of the page does
+(`lib/report/companySituation.ts`). There is no trend, because the store keeps only each company's latest filing.
+
+The other companies' growth is the bundled copy the median is taken from; this company's is its latest filing on record.
+`get_company_filings` returns what it did.
+
+Guarded by `tests/companyPages.test.tsx`.
