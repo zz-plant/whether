@@ -166,7 +166,7 @@ section that matches the change, not the file.
   description — a stepper step, an accordion row — pass `hideHeader` instead of repeating them. It
   keeps the `id` anchor and renders the heading `sr-only` so `aria-labelledby` still resolves. Only
   give the nested section a visible header when its title is *more specific* than the enclosing one
-  (e.g. step "Test a decision" → section "Is this move safe right now?").
+  (e.g. step "Finance" → section "Runway to hold in Cloudy conditions").
 - NEVER: repeat a section's full description in both a checklist/index entry and that section's own
   header. The index carries titles; the section carries the description.
 - NEVER: let the intro block's one-sentence summary enumerate the sections the page index already
@@ -1160,5 +1160,5 @@ When building or refining a UI piece, imitate these canonical examples instead o
 
 - **Section container**: `app/components/home/HomeSection.tsx` (`surface="open" | "sheet"`, `<time>` via `DatedText`, question heading + one-sentence answer lead).
 - **Interactive browser-local widget**: `app/components/home/TrackedDecisionsQueue.tsx` (`useBrowserSource` for hydration-safe storage, `summarizeTrackedDecisions` for canonical verdict copy, explicit `idle | copied | failed` button feedback, `aria-label` on icon/row actions).
-- **Progressive-disclosure form**: `app/components/home/CommitmentTest.tsx` (two core fields first, optional inputs after, persistent `<label htmlFor>`, `weather-input` / `weather-button`, `aria-live="polite"` for live results).
+- **Progressive-disclosure form**: `app/components/home/AskDecision.tsx` (one field first, then the call, with cash and spend in a fold under it, `aria-live="polite"` for the answer).
 

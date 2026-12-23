@@ -1,8 +1,5 @@
 import assert from "node:assert/strict";
 import { describe, it } from "bun:test";
-import { renderToStaticMarkup } from "react-dom/server";
-import { CommitmentTest } from "../app/components/home/CommitmentTest";
-import { RunwayConditionedNotes } from "../app/components/RunwayConditionedNotes";
 import {
   evaluateTrackedDecisions,
   formatTrackedDecisionsMarkdown,
@@ -31,16 +28,6 @@ const sampleDecision = (overrides: Partial<TrackedLocalDecision>): TrackedLocalD
  * appear in SSR-only vocabulary tests (because browser storage is empty on the server).
  */
 describe("client widget copy matrix", () => {
-  it("renders RunwayConditionedNotes with a self-contained default sentence even when nested", () => {
-    const nestedHtml = renderToStaticMarkup(<RunwayConditionedNotes regime="DEFENSIVE" nested />);
-    assert.match(nestedHtml, /Default runway until you/);
-    assert.doesNotMatch(
-      nestedHtml,
-      /It[’']s the default/,
-      "Nested RunwayConditionedNotes must not rely on a parent summary as an antecedent for 'It'.",
-    );
-  });
-
   it("keeps tracked-decision summaries grammatically sound and free of banned verdict synonyms", () => {
     const evaluated = evaluateTrackedDecisions(
       [
@@ -84,11 +71,5 @@ describe("client widget copy matrix", () => {
       assert.doesNotMatch(copy, /needs? attention/i, `Banned verdict synonym in: ${copy}`);
       assert.doesNotMatch(copy, /\bAll 1\b/i, `Singular/plural grammar bug in: ${copy}`);
     }
-  });
-
-  it("labels CommitmentTest presets clearly without internal jargon", () => {
-    const html = renderToStaticMarkup(<CommitmentTest regime="DEFENSIVE" area="hiring" />);
-    assert.match(html, /Examples:/);
-    assert.doesNotMatch(html, /track staleness/i);
   });
 });

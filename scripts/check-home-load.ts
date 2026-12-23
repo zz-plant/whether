@@ -162,10 +162,13 @@ export const HOME_LOAD_BASELINE: HomeLoadMeasure = {
      the second email ask went, and the scores' ladders moved into "Why Sunny?".
      1,151 → 64 before the areas is mostly a move of the anchor: `#what-it-changes` is the
      brief's own five rows now, not a section below the evidence that named them again. */
-  words: 1243,
+  /* 1,243 → 1,207 words, 8 → 7 folds, 13 → 10 buttons and 18 → 16 fields (2026-12-23, one
+     decision test): the second test, with its three example companies and two cash fields,
+     went. The box asks for cash only once there is a decision to size. */
+  words: 1207,
   numbers: 189,
   wordsBeforeAreas: 64,
-  folds: 8,
+  folds: 7,
   /* 8 → 11 (2026-11-03): three tap-to-define terms on the card (funding pressure, risk
      appetite, room before a change). A deliberate raise, said here and in its PR.
      11 → 16 with fields 26 → 21 (2026-11-03): the five area choices were radios and are
@@ -185,8 +188,8 @@ export const HOME_LOAD_BASELINE: HomeLoadMeasure = {
      Real buttons rather than the anchors a first pass used: an anchor to a made-up #id is a
      link to nowhere, and the landmark audit rejects it. Deliberate raise, said here and in
      its PR; the same pass cut words 1,289 → 1,281, numbers 227 → 224 and folds 10 → 9. */
-  buttons: 13,
-  fields: 18,
+  buttons: 10,
+  fields: 16,
   /* 24 → 18 and 29 → 23 (2026-11-25, distill): lowered to the measure, with the cut
      that stopped the score figures restating the hiring row's restart. */
   fundingPressure: 11,

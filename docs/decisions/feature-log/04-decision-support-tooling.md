@@ -114,3 +114,22 @@ Slack, Notion, and Linear targets.
   caller, so they described a built-in default (Series B, $1–10M ARR, 12–18 months of runway),
   and nothing drew them. Both went with the interpretation layer on 2026-10-27 (§1.0); the
   runway planner is where a company's own figures go.
+
+### 4.5 One way to check a decision (2026-12-23)
+
+There were three: the box on `/`, "Test a decision against your runway" beside it, and "Does this plan fit this week?" on
+`/operate` with three modes. In a Cloudy or Stormy week they could disagree, because a plan was graded on the conditions
+while its area pauses on its own lines: a hire read "Go ahead with limits" on `/operate`, in the API and in the agent tool
+with Hiring on hold on the same page.
+
+- **An area on hold holds the plan**, in `gradeDecision` (`lib/decisionShield.ts`), so every surface gets one answer. A
+  plan that says it can be undone still fits, as a held area's own rule allows. In Freezing weeks nothing changes.
+- **The box is the one test**, on `/` and in `/operate`'s step. The runway sum moved into its answer and takes the cost and
+  the area from the plan, and the call is read again on the reader's figures.
+- **Old links hold.** `#ops-decision-shield`, `#ops-decision-shield-panel` and `?plan=` land on the box, answered on the
+  server. A two-plan link offers both plans; a pick-from-a-list link opens an empty box.
+- **Retired:** comparing two plans side by side, picking stage, category and action from lists, saved presets, the example
+  companies, the VC-backed or bootstrapped switch (the stage the reader set decides it) and typing a monthly cost with no
+  plan. The random browser identifier went with the presets, the last thing that read it, and /privacy says so.
+
+Guarded by `tests/askDecision.test.tsx` (a sweep across conditions) and `tests/planPageLead.test.ts`.

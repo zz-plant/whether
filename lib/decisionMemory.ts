@@ -86,7 +86,7 @@ export type DecisionMemoryEntry = {
   writeId?: string;
 };
 
-export type DecisionMemoryPayload = {
+type DecisionMemoryPayload = {
   clientId?: string;
   teamId?: string;
   department?: DecisionDepartment;

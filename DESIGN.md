@@ -576,8 +576,10 @@ corners: they are print, not furniture.
 **The decision box** (`app/components/home/AskDecision.tsx`, `app/styles/ask-decision.css`, 2026-12-22)
 is the one field set at a heading's size, on a 2px ink rule with no box, because it is the page's
 question to its reader. The answer opens on its call in the line-state ink ("Hold this week"), then
-why, how the figures were read, and the area's own action and line. It runs the plan test's rules in
-the browser. No model reads the text and nothing is sent.
+why, how the figures were read, and the area's own action and line. Under a rule, three quiet lines
+follow: size it against your cash, watch this decision, and what the plan assumes. It is the site's one
+test of a decision, on `/` and on `/operate`, and the rules run in the browser. No model reads the text
+and nothing is sent.
 
 **The tool runner** (`app/api-docs/ToolRunner.tsx`, `app/styles/tool-runner.css`, 2026-12-22): the
 question on the sheet, the answer beside it on a night ground in both themes, in the mono face with

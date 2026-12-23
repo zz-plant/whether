@@ -88,7 +88,7 @@ Navigation (regrouped 2026-10-08; see `docs/decisions/feature-log/01-product-sur
 3. Read `Rules before you commit`, also open: the top three `Stop`, `Start` and `Keep limited` rules. Click `Show all rules` for the full lists.
 4. Before approving, read `Warnings to read before you approve` under `Risk checks` at the foot of the page.
 
-The page index runs `Rule for each area` · `Rules before you commit` · `Test a decision` · `Set your own rules` · `Finance strategy` · `Risk checks`.
+The page index runs `Rule for each area` · `Rules before you commit` · `Check a decision` · `Set your own rules` · `Finance strategy` · `Risk checks`.
 
 **Current output**
 - Each area's rule with its pause and restart lines
@@ -110,7 +110,7 @@ The page index runs `Rule for each area` · `Rules before you commit` · `Test a
 **Current output**
 - The runway in months, the cash-out month, and the raise dates and spend change in the reader's own figures
 - A copy-ready summary, and a budget memo built from the entered figures
-- Figures persist in this browser (`whether.operatorProfile`), never in the page's address, and feed `Test a decision` on `/operate` and `Test a decision against your runway` on `/`; `Stage` writes the stage cookie the brief reads
+- Figures persist in this browser (`whether.operatorProfile`), never in the page's address, and feed `Check a decision` on `/` and `/operate`; `Stage` writes the stage cookie the brief reads
 
 ## 7. Route the weekly call by role
 
@@ -163,16 +163,15 @@ The toolkit page's breadcrumb reads `Guides` › `More tools` › the toolkit; `
 **JTBD:** When I am about to commit to one move (a hire, a price change, a roadmap bet), tell me whether it holds under this week's lines.
 
 **Clicks**
-1. Click `Decide` in the header. `Test a decision` is open on arrival. (`/resolve` lands here too.)
-2. Choose `Describe a plan`, `Compare two plans` or `Pick from a list`, then enter the move. The verdict appears once there is a plan to judge.
-3. Read the `Decision verdict`, then click `Copy verdict`, `Copy link` or `Record this decision` (not offered when comparing two plans: record one by describing it on its own).
-4. On `/`, pick an area under `What are you deciding?`, or open `All five areas, side by side`; `Test a decision against your runway` tests one commitment in an area against the runway you entered.
-5. For a yes-or-no on a common decision, use `This week's answers, by area` on `Guides` (the step links there).
+1. On `/`, or on `/operate` in the `Check a decision` step, type the decision in one line, or press an example. (`/resolve` lands on the step.)
+2. Read the call, why, and the area's rule with the line that would change it.
+3. Open `Size it against your cash` to see what the plan's cost does to your runway. The call is read again on those figures, which stay in this browser.
+4. `Copy with a link` pastes the call with a link that opens the same check. `Watch this decision` keeps it in this browser, and the brief flags it when the scores or your runway move past what it assumed.
 
 **Current output**
-- A verdict on the move and the reasons for it
-- For a described plan: sizing, what the plan assumes, its pause line, and a more reversible version
-- A copyable verdict, a link to it, and an entry in the browser's decision record
+- One call per decision, the same on both pages, the API and the agent tool: an area on hold holds it, unless the plan can be undone
+- What the plan assumes and a version that can be undone
+- For a raise, a price rise or anything else the rules don't grade, the answer page that covers it
 
 ## Retired on 2026-10-08 (the regrouping)
 

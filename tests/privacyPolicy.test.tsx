@@ -25,14 +25,11 @@ import { TELEMETRY_STREAMS } from "../lib/telemetry/analyticsEngine";
 /** Every `STORAGE_KEYS` entry, against the section of /privacy that covers it. */
 const STORAGE_KEY_SECTIONS: Record<keyof typeof STORAGE_KEYS, string> = {
   theme: "2.3 — stays in the browser, never sent",
-  clientId: "2.2 — the random identifier this browser is known by",
   homeOrientationDismissed: "2.3 — stays in the browser, never sent",
   reviewedRecordDates: "2.3 — stays in the browser, never sent",
   operatorProfile: "2.3 — stays in the browser, never sent",
   operatorWorkflowLastPath: "2.3 — stays in the browser, never sent",
   lastSeenCall: "2.3 — stays in the browser, never sent",
-  decisionShieldPresets: "2.3 — stays in the browser, never sent",
-  decisionMemory: "2.2 and 2.3 — keyed to the browser identifier, and stored server-side",
   measurementOff: "5 — the reader's choice to send no 2.5 measurement from this browser",
   landing: "2.5 — the page template this tab landed on, so the landing is counted once",
 };
@@ -137,7 +134,7 @@ describe("privacy policy", () => {
 
   it("carries its own effective date, not the one the first two legal pages shipped with", () => {
     const html = renderPrivacyPage();
-    assert.match(html, /Effective Date: 12\/22\/2026/);
+    assert.match(html, /Effective Date: 12\/23\/2026/);
     assert.doesNotMatch(html, /Effective Date: 2\/23\/2026/);
   });
 

@@ -5,7 +5,6 @@ import {
   lifecycleStageForOperatorStage,
   OPERATOR_STAGE_COOKIE,
   OPERATOR_STAGE_OPTIONS,
-  operatorStageForLifecycleChoice,
   operatorStageForVariantMode,
   plannerStageForOperatorStage,
   readOperatorStageCookie,
@@ -53,11 +52,8 @@ describe("operator stage: one vocabulary for every stage control", () => {
     assert.equal(operatorStageForVariantMode(undefined), "series-a");
   });
 
-  it("maps the funded stages into both engine stage types and back", () => {
-    for (const stage of ["seed", "series-a", "series-b"] as const) {
-      assert.equal(operatorStageForLifecycleChoice(lifecycleStageForOperatorStage(stage), null), stage);
-      assert.ok(plannerStageForOperatorStage(stage));
-    }
+  it("maps the funded stages into both engine stage types", () => {
+    assert.deepEqual((["seed", "series-a", "series-b"] as const).map((stage) => lifecycleStageForOperatorStage(stage)), ["DISCOVERY", "GROWTH", "SCALE"]);
     assert.equal(plannerStageForOperatorStage("series-b"), "growth");
   });
 
@@ -71,14 +67,5 @@ describe("operator stage: one vocabulary for every stage control", () => {
     assert.equal(plannerStageForOperatorStage("bootstrapped", 0), "seed");
     // Revenue of zero says nothing about a funded company's stage.
     assert.equal(lifecycleStageForOperatorStage("series-b", 0), "SCALE");
-  });
-
-  it("keeps a company's funding when a lifecycle is chosen", () => {
-    for (const lifecycle of ["DISCOVERY", "GROWTH", "SCALE", "MATURE"] as const) {
-      assert.equal(operatorStageForLifecycleChoice(lifecycle, "bootstrapped"), "bootstrapped");
-    }
-    // Mature wrote "bootstrapped" over a funded company's stage.
-    assert.equal(operatorStageForLifecycleChoice("MATURE", "series-a"), "series-b");
-    assert.equal(operatorStageForLifecycleChoice("MATURE", null), "series-b");
   });
 });

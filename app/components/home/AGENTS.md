@@ -29,7 +29,7 @@ far can I trust it:
 2. show the evidence as one block under the call (2026-12-08): what changed (delta before explanation,
    2026-10-31), what the conditions are made of (the two readings, the excluded inputs, the capped
    score), what would change the guidance, and how unusual this is
-3. the decision box, the map and the runway test. How close each area is to changing sits inside
+3. the decision box, the one test of a plan, then the map. How close each area is to changing sits inside
    the evidence block (`AreaDistances`), since the brief's rows already say where each stands
 4. the pages to go to next and the formats to share. The one email ask is under the brief
 

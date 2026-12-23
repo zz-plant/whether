@@ -108,11 +108,9 @@ month, and what comes in.
 3. Agree your own runway lines while nothing is urgent: under **Your own runway lines**, the months of
    runway at which you start raising and pause hiring. Each one shows the month you'd hit it at
    today's net burn.
-4. Before a hire or a contract, test it against the same figures. **Test a decision against your
-   runway** (under the area table in "What it changes" on `/`, or "What are you deciding?" on a
-   first visit) takes the decision's monthly cost and gives the runway after it, with the note this
-   week's guidance carries at that runway. The plan stress test on `/operate` takes a pasted plan
-   and sizes it against your cash.
+4. Before a hire or a contract, test it against the same figures. **Check a decision**, on `/` and on
+   `/operate`, takes the decision in your own words. Open **Size it against your cash** under the
+   answer for the runway after it, with the note this week's guidance carries at that runway.
 5. Copy the block or the **Budget memo** (both carry the dated lines and your own lines) into the
    investor update or board pre-read. The planner's link carries the figures and the lines, so a
    co-founder or investor opens the same plan. The figures otherwise stay in the browser.

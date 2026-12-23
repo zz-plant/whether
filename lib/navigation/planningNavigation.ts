@@ -36,7 +36,7 @@ export const operationsSectionLinks: {
        each section one way: app/operate/planQuestions.ts holds the headings. */
     { href: "#ops-monthly-action-summary", label: "When does each area pause?" },
     { href: "#ops-playbook", label: "What do we stop and start?" },
-    { href: "#ops-decision-shield", label: "Does this plan fit?" },
+    { href: "#ops-decision-shield", label: "Check a decision" },
     { href: "#ops-plan-lines", label: "Want your own numbers?" },
     { href: "#ops-finance-strategy", label: "How much runway?" },
     { href: "#ops-failure-patterns", label: "Warnings before you approve" },

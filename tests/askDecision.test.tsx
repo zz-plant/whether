@@ -6,7 +6,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { matchDecisionPage } from "../app/answers/decisionPages";
 import { ToolRunner } from "../app/api-docs/ToolRunner";
 import { describeAgentTools } from "../lib/agent/tools";
-import type { DecisionArea } from "../lib/report/boundedDecisionRules";
+import type { OperatorProfile } from "../lib/operatorProfile";
+import { anyPauseConditionMet, buildCanonicalBoundedDecisionRules } from "../lib/report/boundedDecisionRules";
 import { stressTestDecisionPlan } from "../lib/decisionShield";
 import { evaluateRegime } from "../lib/regimeEngine";
 import { answerAskedDecision } from "../lib/report/home/askDecision";
@@ -14,8 +15,8 @@ import { snapshotData } from "../lib/snapshot";
 
 const reading = (yields: Partial<typeof snapshotData.yields>) => evaluateRegime({ ...snapshotData, yields: { ...snapshotData.yields, ...yields } });
 const freezing = reading({ oneMonth: 4.31, threeMonth: 4.42, twoYear: 4.81, tenYear: 4.98 });
-const ask = (text: string, assessment = freezing, held: readonly DecisionArea[] = []) =>
-  answerAskedDecision({ text, assessment, profile: { version: 1 }, stage: null, held, findAnswer: matchDecisionPage });
+const ask = (text: string, assessment = freezing, profile: OperatorProfile = { version: 1 }) =>
+  answerAskedDecision({ text, assessment, profile, stage: null, findAnswer: matchDecisionPage });
 
 describe("the decision box on the brief", () => {
   it("gives the same call as the plan test and the agent tool, for the area the decision is in", () => {
@@ -43,14 +44,53 @@ describe("the decision box on the brief", () => {
     assert.match(answer.reads[0] ?? "", /\$360k in the first year/);
   });
 
-  it("never tells a reader to go ahead in an area the page says is on hold", () => {
+  /* The plan reader grades by the conditions and an area pauses on its own lines, so in a Cloudy
+     week the plan page, the API and the agent tool said "Go ahead with limits" for a hire while
+     Hiring was on hold. Swept across conditions, because only Freezing agreed by accident. */
+  it("never tells a reader to go ahead in an area that is on hold, in any conditions", () => {
+    const plans = new Map<string, string>([
+      ["hiring", "Hire two engineers"],
+      ["product-tempo", "Rewrite the app"],
+      ["burn-discipline", "Sign a 2-year cloud commitment"],
+      ["expansion-bets", "Expand into a new region"],
+    ]);
+    let held = 0;
+    for (const tenYear of [3, 3.6, 4.1, 4.45, 5.2]) {
+      for (const threeMonth of [1, 2.5, 3.4, 3.7, 3.9, 4.1, 5]) {
+        const assessment = reading({ oneMonth: threeMonth, threeMonth, twoYear: 3.6, tenYear });
+        for (const rule of buildCanonicalBoundedDecisionRules(assessment)) {
+          const planText = plans.get(rule.area);
+          if (!planText || !anyPauseConditionMet(rule, assessment.scores)) continue;
+          held += 1;
+          const plan = stressTestDecisionPlan(assessment, { planText });
+          assert.equal(plan.verdict, "DANGEROUS", `${rule.area} is on hold in ${assessment.regime} (${threeMonth}, ${tenYear})`);
+        }
+      }
+    }
+    assert.ok(held > 20, "the sweep reached held areas");
+  });
+
+  it("says the area is on hold when that decided it, and still allows a plan that can be undone", () => {
     const cloudy = reading({ oneMonth: 4.12, threeMonth: 4.1, twoYear: 3.6, tenYear: 4.45 });
     assert.equal(cloudy.regime, "DEFENSIVE");
-    const open = ask("Hire two engineers", cloudy);
-    const onHold = ask("Hire two engineers", cloudy, ["hiring"]);
-    assert.ok(open.kind === "graded" && onHold.kind === "graded");
-    assert.deepEqual([open.call, onHold.call], ["Go ahead with limits", "Hold this week"]);
-    assert.equal(onHold.why, "Hiring is on hold.");
+    const hire = ask("Hire two engineers", cloudy);
+    assert.ok(hire.kind === "graded");
+    assert.deepEqual([hire.call, hire.why], ["Hold this week", "Hiring is on hold."]);
+    const contract = ask("Hire two engineers on a contract-to-hire basis", cloudy);
+    assert.equal(contract.kind === "graded" && contract.call, "Fits this week");
+  });
+
+  /* The sum "Test a decision against your runway" did, from the plan's own cost. */
+  it("says what the plan does to the reader's runway once their figures are in", () => {
+    const profile: OperatorProfile = { version: 1, cashUsd: 6_000_000, monthlyBurnUsd: 300_000, monthlyRevenueUsd: 50_000 };
+    const answer = ask("Hire 2 engineers at $180k each", freezing, profile);
+    assert.ok(answer.kind === "graded");
+    assert.equal(answer.monthlyCostUsd, 30_000);
+    assert.match(answer.runway?.summary ?? "", /^At \$30k more a month, runway goes from 24 to 21\.4 months/);
+    const unsized = ask("Hire 2 engineers", freezing, profile);
+    assert.equal(unsized.kind === "graded" && unsized.runway, null, "no cost named, so no sum");
+    const large = ask("Hire 20 engineers at $180k each", freezing, profile);
+    assert.equal(large.kind === "graded" && large.fromFigures, true, "a copied note leaves this reason out");
   });
 
   it("counts people whether the number is a digit or a word", () => {

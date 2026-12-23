@@ -38,7 +38,7 @@ const subheading = "text-lg font-semibold text-slate-100";
 
 export default function PrivacyPage() {
   return (
-    <LegalPageShell title="Privacy" effectiveDate="12/22/2026">
+    <LegalPageShell title="Privacy" effectiveDate="12/23/2026">
       <section className="space-y-4">
         <p className={paragraph}>
           The guidance is built on public macroeconomic data, and you can read it without an account. The API,
@@ -120,33 +120,26 @@ export default function PrivacyPage() {
           </div>
 
           <div className="space-y-2">
-            <h3 className={subheading}>2.2 A random identifier for your browser</h3>
+            <h3 className={subheading}>2.2 A random identifier your browser may still hold</h3>
             <p className={paragraph}>
-              Your browser generates a random identifier and keeps it in local storage the first time
-              you use a feature that saves something: recording a decision, or saving a Decision Shield
-              preset. It is sent with those requests so that what one browser saved can only
-              be read back by that browser.
+              Until December 23, 2026, saving a decision or a Decision Shield preset made your browser generate a
+              random identifier and keep it in local storage. Nothing on this site makes, reads or sends one now.
             </p>
             <p className={paragraph}>
-              It is not derived from anything about you, is never joined to your email address, and is
-              not part of any measurement. Clearing site data in your browser
-              removes it. The next thing you save gets a new one, and the old records become
-              unreachable.
+              It was not derived from anything about you and was never joined to your email address. If your
+              browser still holds one, clearing site data removes it.
             </p>
           </div>
 
           <div className="space-y-2">
             <h3 className={subheading}>2.3 Things you deliberately save</h3>
             <p className={paragraph}>
-              Decisions you record are stored in Cloudflare KV against the identifier above, with the
-              reading at the time so a later week can be compared against the decision&apos;s
-              own assumptions. Everything else you set stays in your browser and is never sent: your
-              operator profile, Decision Shield presets, drafts of your own pause and restart lines, the last
-              guidance this browser saw, the number of decisions you last recorded, the theme, and the
-              one-time explainers you have dismissed. The brief uses that number to ask for your record when
-              there is one. A Decision Shield link you copy is the exception. The plan you typed is
-              written into the link, so whoever opens it sends that text to this site. There it can appear in
-              the request logs described in 2.6.
+              Everything you set stays in your browser and is never sent: your operator profile, the decisions
+              you watch, drafts of your own pause and restart lines, the last guidance this browser saw, the
+              theme, and the one-time explainers you have dismissed. A decision you type into &ldquo;Check a
+              decision&rdquo; is answered in your browser too. A link you copy to that answer is the exception. The
+              decision you typed is written into the link, so whoever opens it sends that text to this site.
+              There it can appear in the request logs described in 2.6.
             </p>
             <p className={paragraph}>
               A runway plan link you copy holds its figures after a # sign, a part of the address that browsers
@@ -290,8 +283,8 @@ export default function PrivacyPage() {
             <MeasurementChoice />
           </li>
           <li>
-            Clear site data for this site to remove everything held in your browser: the identifier,
-            presets, drafts, and the stage, runway and decision cookies.
+            Clear site data for this site to remove everything held in your browser: your figures,
+            watched decisions, drafts, and the stage, runway and decision cookies.
           </li>
           <li>
             Ask for a copy of what is held against your address, or for it to be deleted, by emailing{" "}

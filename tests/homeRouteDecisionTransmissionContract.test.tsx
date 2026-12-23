@@ -52,9 +52,9 @@ describe("home route render contract", () => {
    * the areas' own section: the brief's five rows above it are the plan, and the
    * section below the evidence is where an area's full rule opens.
    *
-   * Since 2026-12-13 the runway and commitment test opens the brief, ahead of the
-   * evidence: a founder can stress-test a hire or spend against their own cash
-   * before reading what the conditions are made of.
+   * Since 2026-12-13 a founder can check a hire or spend before reading what the
+   * conditions are made of, and since 2026-12-23 there is one place to: the
+   * decision box, which sizes the plan against their cash too.
    *
    * A source read, and it has to be: the claim is about which file mounts what, in
    * what order, and this page suspends at its data boundary in this suite.
@@ -64,9 +64,9 @@ describe("home route render contract", () => {
     const order = [
       "<DecisionHero",
       "<CompanyCalibration",
-      /* Decision before evidence: the runway and commitment test first, then what
-         changed this week and what the reading is made of. */
-      "<RunwayFold",
+      /* Decision before evidence: the box that checks one, then what changed this
+         week and what the reading is made of. */
+      "<AskDecision",
       "<WhatChangedSection",
       "<WhyConditionsSection",
       "<WhatWouldChangeSection",
@@ -82,10 +82,7 @@ describe("home route render contract", () => {
     assert.deepEqual([...positions].sort((a, b) => a - b), positions, "the sections read in the reader's order");
     assert.match(routeSource, /\{areaStripModel \? null : \(\s*<DecisionPicker/, "no second list of the areas under the brief's own rows");
     assert.equal(routeSource.split("groups={areaGroups}").length - 1, 2, "the picker and the distances are handed the same groups");
-    /* The runway planner and commitment test open the brief, ahead of the evidence
-       they read against and before the areas' full rules (2026-12-13). */
-    assert.ok(routeSource.indexOf("<RunwayFold") < routeSource.indexOf("<WhatChangedSection"), "the runway planner opens the brief ahead of the evidence");
-    for (const retired of ["<WhatItChangesSection", "<DoAndShareSection", "<FirstVisitExplainer", "offersFirstVisitFold", "<ShareLinks", "<CopyStandupButton", "<CopyExecSummaryButton", "<AlertSection", "<HeroScoreFigures"]) {
+    for (const retired of ["<RunwayFold", "<CommitmentTest", "<WhatItChangesSection", "<DoAndShareSection", "<FirstVisitExplainer", "offersFirstVisitFold", "<ShareLinks", "<CopyStandupButton", "<CopyExecSummaryButton", "<AlertSection", "<HeroScoreFigures"]) {
       assert.ok(!routeSource.includes(retired), `${retired} has no place on /`);
     }
 

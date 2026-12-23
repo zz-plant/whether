@@ -1,3 +1,5 @@
+import { HOME_SECTIONS } from "../../lib/report/home/homeSectionModel";
+
 /**
  * The questions /operate's steps ask, and the first sentence that answers each
  * (docs/editorial-guardrails.md, "Questions and answers, as people say them").
@@ -62,8 +64,8 @@ export const buildPlanQuestions = ({
           : "Hold new commitments until this week's rules load.",
     },
     test: {
-      question: "Does this plan fit this week?",
-      answer: "Describe it below to find out. A hire, a price change, a roadmap bet or an acquisition is scored against this week's guidance.",
+      question: HOME_SECTIONS.ask.heading,
+      answer: "Type it the way you’d say it, with what it costs if you know, and get this week’s rule for it.",
     },
     ownRules: {
       question: "Want your own numbers?",

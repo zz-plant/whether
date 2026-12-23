@@ -6,21 +6,23 @@ import {
   type DecisionVerdict,
 } from "../../decisionShield";
 import { DECISION_ACTION_AREA, DECISION_VERDICT_LABELS } from "../../decisionShieldConfig";
-import type { OperatorProfile } from "../../operatorProfile";
+import { netMonthlyBurnUsd, resolveProfileRunway, type OperatorProfile } from "../../operatorProfile";
 import type { RegimeAssessment } from "../../regimeEngine";
 import { REGIME_LABELS } from "../../regimePresentation";
 import { decisionAreaLabel, type DecisionArea } from "../boundedDecisionRules";
 import type { LineState } from "../operatingCalls";
 import { lifecycleStageForOperatorStage, type OperatorStage } from "../operatorStage";
+import { buildCommitmentImpact } from "../runwayConditionedNotes";
 
 /**
- * "What are you deciding?" on the brief (2026-12-22): a reader types the decision they came
- * with and gets the site's own rules back.
+ * "Check a decision": a reader types the decision they came with and gets the site's own
+ * rules back. The brief and the plan page mount the one box (2026-12-23). There were three
+ * tests: this one, a runway sum beside it on the brief, and a form of three modes on the plan
+ * page, and in a Cloudy week they could answer the same hire differently.
  *
- * Nothing here is new judgement. The words go through the same plan reader and the same
- * verdict table as the stress test on /operate and the `stress_test_plan` tool, and the area,
- * its action and its line are the ones already printed above the box. No model reads the
- * text, and it runs in the reader's browser, so the text goes nowhere.
+ * Nothing here is new judgement. The words go through the plan reader and the verdict table
+ * the `stress_test_plan` tool uses, and the area, its action and its line are the ones the
+ * page prints. No model reads the text, and it runs in the reader's browser.
  */
 export type AskedDecision =
   | {
@@ -38,6 +40,15 @@ export type AskedDecision =
       sizing: string | null;
       /** A version that can be undone. Null where the plan already fits. */
       instead: string | null;
+      /** What the plan takes for granted, and how to do it if it goes ahead. */
+      assumes: string[];
+      guardrail: string;
+      /** The plan's first-year cost as a monthly figure. Null where it named no amount. */
+      monthlyCostUsd: number | null;
+      /** What that cost does to the reader's runway. Null until their cash and spend are in. */
+      runway: { summary: string; note: string | null; after: number | null } | null;
+      /** The call rests on the reader's own figures, which a copied note leaves out. */
+      fromFigures: boolean;
     }
   | { kind: "answer"; area: DecisionArea | null; title: string; href: string; nearest: boolean }
   /** A plan that only cuts: the rules limit new commitments. */
@@ -52,6 +63,10 @@ const VERDICT_STATE: Record<DecisionVerdict, LineState> = { SAFE: "clear", RISKY
 const describeWhy = (plan: GradedPlan, regime: RegimeAssessment["regime"]): string => {
   if (plan.verdictDriver === "SIZE") return plan.sizingNote;
   if (plan.verdictDriver === "RUNWAY" && plan.financialImpactSummary) return plan.financialImpactSummary;
+  if (plan.verdictDriver === "HOLD") {
+    const area = DECISION_ACTION_AREA[plan.detectedAction];
+    if (area) return `${decisionAreaLabel(area)} is on hold.`;
+  }
   if (plan.verdictDriver === "REVERSIBILITY") return "The plan can be undone, so it fits.";
   return `Conditions are ${REGIME_LABELS[regime]}.`;
 };
@@ -61,17 +76,17 @@ export const answerAskedDecision = ({
   assessment,
   profile,
   stage,
-  held,
   findAnswer,
+  now,
 }: {
   text: string;
   assessment: RegimeAssessment;
   /** The reader's own figures, kept in their browser: with cash in hand, size counts too. */
   profile: OperatorProfile;
   stage: OperatorStage | null;
-  /** The areas on hold this week, as the rows above the box print them. */
-  held: readonly DecisionArea[];
   findAnswer: FindAnswer;
+  /** Today, for the month the cash runs out. */
+  now?: Date;
 }): AskedDecision => {
   const plan = stressTestDecisionPlan(assessment, {
     planText: text,
@@ -87,23 +102,39 @@ export const answerAskedDecision = ({
     return { kind: "cuts", area: DECISION_ACTION_AREA[plan.detectedAction] };
   }
   const area = DECISION_ACTION_AREA[plan.detectedAction];
-  /* The plan test grades a move by the conditions, and an area's hold is by its own lines: in a
-     Cloudy week a hire can grade "go ahead with limits" while Hiring is on hold. The rows above
-     the box say it is on hold, so the box does too, unless the plan can be undone. */
-  const onHold = area !== null && held.includes(area) && plan.verdict !== "DANGEROUS" && plan.verdictDriver !== "REVERSIBILITY";
-  const verdict = onHold ? "DANGEROUS" : plan.verdict;
+  const { verdict } = plan;
+  const monthlyCostUsd = plan.totalAnnualUsd === null ? null : plan.totalAnnualUsd / 12;
+  const runway = resolveProfileRunway(profile);
+  const impact = area && monthlyCostUsd !== null
+    ? buildCommitmentImpact({
+        regime: assessment.regime,
+        area,
+        runwayMonths: runway && runway.basis !== "cash-flow-positive" ? runway.months : undefined,
+        netMonthlyBurnUsd: netMonthlyBurnUsd(profile),
+        cashUsd: profile.cashUsd,
+        newMonthlyCostUsd: monthlyCostUsd,
+        selfFunded: stage === "bootstrapped",
+        debtLimitsRunway: Boolean(runway?.debtLimitsRunway),
+        now,
+      })
+    : null;
   const several = plan.commitments.length > 1;
   return {
     kind: "graded",
     verdict,
     call: DECISION_VERDICT_LABELS[verdict],
     state: VERDICT_STATE[verdict],
-    why: onHold ? `${decisionAreaLabel(area)} is on hold.` : describeWhy(plan, assessment.regime),
+    why: describeWhy(plan, assessment.regime),
     area,
     reads: several
       ? plan.commitments.map((commitment) => describePlanCommitment(commitment, (verdict) => DECISION_VERDICT_LABELS[verdict].toLowerCase()))
       : plan.commitment.basis ? [plan.commitment.basis] : [],
     sizing: plan.totalAnnualUsd === null || plan.verdictDriver === "SIZE" ? null : plan.sizingNote,
     instead: verdict === "SAFE" ? null : plan.reversibleAlternative,
+    assumes: plan.fragileAssumptions,
+    guardrail: plan.boundedGuardrail,
+    monthlyCostUsd,
+    runway: impact ? { summary: impact.summary, note: impact.noteAfter, after: impact.runwayAfter } : null,
+    fromFigures: plan.verdictDriver === "SIZE" || plan.verdictDriver === "RUNWAY",
   };
 };

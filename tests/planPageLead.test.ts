@@ -4,6 +4,7 @@ import { createElement, Fragment, isValidElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import * as nextNavigation from "next/navigation";
 import { Toast } from "@base-ui/react/toast";
+import { AskDecision } from "../app/components/home/AskDecision";
 import { OperationsExecutionStepper } from "../app/operate/components/planningExecutionStepper";
 import { AreaTable } from "../app/components/ui/areaTable";
 import { buildPlanningPageModel } from "../app/operate/planningPageModel";
@@ -100,18 +101,43 @@ describe("/operate opening", () => {
     const title = (id: string) => stepper.steps.find((step) => step.id === id)?.title;
     assert.equal(title("ops-monthly-action-summary"), "When does each area pause or restart?");
     assert.equal(title("ops-playbook"), "What should we stop, start and keep small?");
-    assert.equal(title("ops-decision-shield"), "Does this plan fit this week?");
+    assert.equal(title("ops-decision-shield"), "Check a decision");
     assert.equal(title("ops-finance-strategy"), "How much runway should we keep?");
     const description = (id: string) => stepper.steps.find((step) => step.id === id)?.description ?? "";
     assert.match(description("ops-playbook"), /^Stop [a-z].+, and start [a-z].+\.$/);
     assert.match(description("ops-monthly-action-summary"), /^At two different scores/);
     assert.deepEqual(
       operationsSectionLinks.plan.map((link) => link.label).slice(0, 5),
-      ["When does each area pause?", "What do we stop and start?", "Does this plan fit?", "Want your own numbers?", "How much runway?"],
+      ["When does each area pause?", "What do we stop and start?", "Check a decision", "Want your own numbers?", "How much runway?"],
     );
     const html = renderToStaticMarkup(createElement(Toast.Provider, null, createElement(Fragment, null, children)));
     const questions = assertQuestionsVisible(reportShellModel.payloads?.structuredData, html, { atLeast: 3 });
     assert.ok(!questions.some((question) => question.name === "How do I turn this week's guidance into a plan?"));
+  });
+
+  /* One check on the site (2026-12-23): the step mounts the brief's own box. A copied link is
+     answered on the server, so it reads the same without script, and an old two-plan link offers
+     both plans. */
+  it("checks a decision with the brief's box, answered on arrival for a link that carries one", async () => {
+    const boxFor = async (params: Record<string, string>) => {
+      const { children } = await buildPlanningPageModel(Promise.resolve(params));
+      const [stepper] = propsHandedTo(children, OperationsExecutionStepper);
+      const step = stepper?.steps.find((candidate) => candidate.id === "ops-decision-shield");
+      assert.ok(step?.hashAliases?.includes("ops-decision-shield-panel"), "old links to the panel still land");
+      const [box] = propsHandedTo(step?.children, AskDecision);
+      assert.ok(box, "the step mounts the box");
+      return renderToStaticMarkup(createElement(Toast.Provider, null, createElement(AskDecision, box)));
+    };
+    const empty = await boxFor({ planMode: "dropdown", action: "HIRE" });
+    assert.match(empty, /id="decision-shield"/);
+    assert.doesNotMatch(empty, /data-ask-kind/, "an old pick-from-a-list link opens an empty box");
+    const linked = await boxFor({ plan: "Hire two engineers at $180k each" });
+    assert.match(linked, /value="Hire two engineers at \$180k each"/);
+    assert.match(linked, /data-ask-kind="graded"/);
+    assert.match(linked, /This week’s rule for Hiring/);
+    const compared = await boxFor({ planMode: "compare", plan: "Hire two engineers", planB: "Hire two contractors month-to-month" });
+    assert.match(compared, /Both plans in this link:/);
+    assert.match(compared, />Hire two contractors month-to-month<\/a>/);
   });
 
   it("shows the default alert lines on the closed rules step", async () => {

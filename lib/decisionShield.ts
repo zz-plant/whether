@@ -7,7 +7,7 @@ import { REGIME_REVERSAL_DAYS } from "./regimeEngine";
 import { BASE_RATE_SOURCE_LABELS } from "./report/regimeDescription";
 import { REGIME_LABELS } from "./regimePresentation";
 import { formatSignalReading } from "./report/signalTranslations";
-import { anyPauseConditionMet, buildCanonicalBoundedDecisionRules } from "./report/boundedDecisionRules";
+import { anyPauseConditionMet, buildCanonicalBoundedDecisionRules, decisionAreaLabel, type DecisionArea } from "./report/boundedDecisionRules";
 import {
   DECISION_ACTION_AREA,
   DECISION_ACTION_LABELS,
@@ -274,12 +274,7 @@ const COMMITMENT_SHARE_SEVERE = 0.5;
  * plan graded dangerous purely on size — crediting the week for a call the week
  * did not make, directly above a sizing line that said otherwise.
  */
-type VerdictDriver = "REGIME" | "RUNWAY" | "REVERSIBILITY" | "SIZE";
-
-export const isBusinessModel = (
-  value: string,
-): value is NonNullable<CompanyFinancialProfile["businessModel"]> =>
-  value === "VC_BACKED" || value === "BOOTSTRAPPED";
+type VerdictDriver = "REGIME" | "HOLD" | "RUNWAY" | "REVERSIBILITY" | "SIZE";
 
 interface PlanStressTestRequest {
   planText: string;
@@ -353,14 +348,6 @@ interface UngradedPlan {
 }
 
 export type PlanStressTestResult = GradedPlan | UngradedPlan;
-
-export interface PlanComparisonResult {
-  planA: PlanStressTestResult;
-  planB: PlanStressTestResult;
-  /** Null when either plan could not be graded, so there is nothing to prefer. */
-  preferredPlan: "A" | "B" | "TIE" | null;
-  comparativeRecommendation: string;
-}
 
 type Detection = { category: DecisionCategory; action: DecisionAction } | { ungraded: Omit<UngradedPlan, "verdict" | "commitments"> };
 
@@ -529,12 +516,15 @@ const buildStressHeadline = ({
   verdictDriver,
   regimeLabel,
   runwayMonths,
+  heldArea,
 }: {
   actionLabel: string;
   verdict: DecisionVerdict;
   verdictDriver: VerdictDriver;
   regimeLabel: string;
   runwayMonths?: number;
+  /** The area whose hold decided, on a `HOLD`. */
+  heldArea?: DecisionArea | null;
 }): string => {
   const call = DECISION_VERDICT_LABELS[verdict].toLowerCase();
   if (verdictDriver === "SIZE") {
@@ -542,6 +532,9 @@ const buildStressHeadline = ({
   }
   if (verdictDriver === "RUNWAY") {
     return `${actionLabel}: ${call} on ${runwayMonths} months of runway in ${regimeLabel} conditions.`;
+  }
+  if (verdictDriver === "HOLD" && heldArea) {
+    return `${actionLabel}: ${call}, because ${decisionAreaLabel(heldArea).toLowerCase()} is on hold.`;
   }
   if (verdictDriver === "REVERSIBILITY") {
     return `${actionLabel}: ${call}, because the plan is structured to be reversible.`;
@@ -565,6 +558,13 @@ interface DecisionGradeInput {
   /** What the headline names when size decides, in place of the decision's own label. */
   sizeSubject?: string;
 }
+
+/** The area this move falls under, when one of that area's own pause lines is met this week. */
+const heldAreaFor = (assessment: RegimeAssessment, action: DecisionAction): DecisionArea | null => {
+  const area = DECISION_ACTION_AREA[action];
+  const rule = area ? buildCanonicalBoundedDecisionRules(assessment).find((entry) => entry.area === area) : undefined;
+  return rule && anyPauseConditionMet(rule, assessment.scores) ? rule.area : null;
+};
 
 const describeSpend = (usd: number, count: number) =>
   count > 1 ? `${formatCommitmentUsd(usd)} across ${count} commitments` : formatCommitmentUsd(usd);
@@ -619,6 +619,19 @@ const gradeDecision = (
   if (isExplicitlyReversible && verdict === "RISKY") {
     verdict = "SAFE";
     verdictDriver = "REVERSIBILITY";
+  }
+
+  /*
+   * An area's own hold outranks the conditions (2026-12-23). The matrix grades a move by the
+   * week's condition and the area pauses on its own lines, so in a Cloudy week a hire graded
+   * "Go ahead with limits" here while every page said Hiring was on hold. One rule, in the one
+   * place every surface grades from: the box on the brief and the plan page, the API and the
+   * agent tool. A plan that can be undone is what a held area still allows.
+   */
+  const heldArea = heldAreaFor(assessment, action);
+  if (heldArea && !isExplicitlyReversible && verdict !== "DANGEROUS") {
+    verdict = "DANGEROUS";
+    verdictDriver = "HOLD";
   }
 
   /*
@@ -726,6 +739,7 @@ const gradeDecision = (
       verdictDriver,
       regimeLabel,
       runwayMonths: profile?.runwayMonths,
+      heldArea,
     }),
     detectedCategory: category,
     detectedAction: action,
@@ -886,54 +900,4 @@ export const stressTestDecisionPlan = (
     sizeSubject: gradable.length > 1 ? "This plan" : undefined,
   });
   return { ...plan, totalAnnualUsd, commitments };
-};
-
-export const compareDecisionPlans = (
-  assessment: RegimeAssessment,
-  planAText: string,
-  planBText: string,
-  companyProfile?: CompanyFinancialProfile
-): PlanComparisonResult => {
-  const planA = stressTestDecisionPlan(assessment, { planText: planAText, companyProfile });
-  const planB = stressTestDecisionPlan(assessment, { planText: planBText, companyProfile });
-
-  if (planA.verdict === null || planB.verdict === null) {
-    const ungraded = planA.verdict !== null ? "Plan B could not" : planB.verdict !== null ? "Plan A could not" : "Neither plan could";
-    return {
-      planA,
-      planB,
-      preferredPlan: null,
-      comparativeRecommendation: `${ungraded} be graded. There is nothing to compare yet.`,
-    };
-  }
-
-  const scoreMap: Record<DecisionVerdict, number> = {
-    SAFE: 3,
-    RISKY: 2,
-    DANGEROUS: 1,
-  };
-
-  const scoreA = scoreMap[planA.verdict];
-  const scoreB = scoreMap[planB.verdict];
-
-  let preferredPlan: "A" | "B" | "TIE" = "TIE";
-  let comparativeRecommendation = "";
-
-  if (scoreA > scoreB) {
-    preferredPlan = "A";
-    comparativeRecommendation = `Plan A (${planA.verdict}) fits ${REGIME_LABELS[assessment.regime]} conditions better than Plan B (${planB.verdict}).`;
-  } else if (scoreB > scoreA) {
-    preferredPlan = "B";
-    comparativeRecommendation = `Plan B (${planB.verdict}) is safer than Plan A (${planA.verdict}) because it is easier to reverse.`;
-  } else {
-    preferredPlan = "TIE";
-    comparativeRecommendation = `Both plans grade ${planA.verdict}. Prefer the one with the shorter commitment.`;
-  }
-
-  return {
-    planA,
-    planB,
-    preferredPlan,
-    comparativeRecommendation,
-  };
 };

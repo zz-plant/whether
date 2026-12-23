@@ -87,7 +87,7 @@ export const buildAreaDecision = ({
     heading,
     lines,
     also,
-    test: plan ? { label: `Test “${plan}” →`, href: buildPlanTestHref(plan) } : null,
+    test: plan ? { label: `Check “${plan}” →`, href: buildPlanTestHref(plan) } : null,
     answer: answer ?? null,
     note: {
       title: `${label} this week`,
