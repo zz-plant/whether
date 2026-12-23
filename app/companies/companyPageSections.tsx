@@ -15,6 +15,7 @@ import {
 import type { CompanySituation } from "../../lib/report/companySituation";
 import type { RegimeKey } from "../../lib/types";
 import { ConditionIcon } from "../components/ui/conceptIcons";
+import { CompanyPositionCharts } from "./companyPositionCharts";
 
 export type WeekConditions = {
   /** The condition itself, for its glyph; the label is its word. */
@@ -75,10 +76,12 @@ export function CompanyPositionSection({ company, situation }: { company: Compan
   return (
     <section className={panel}>
       <h2 className="text-lg font-semibold text-slate-100">{company.name}&apos;s position</h2>
+      <CompanyPositionCharts name={company.name} balance={situation.balance} growth={situation.growth} />
       {/* The figures are what the page has that no other page does, so they take the figure
-          face on one ruled sheet (2026-12-22); at body size they read as captions. */}
+          face on one ruled sheet (2026-12-22); at body size they read as captions. Cash, debt and
+          growth are drawn above it, each against what it is read against (2026-12-23). */}
       <dl className="weather-figure-sheet">
-        {situation.rows.map((row) => (
+        {situation.figureRows.map((row) => (
           <div key={row.label}>
             <dt className="text-xs text-slate-400">{row.label}</dt>
             <dd className="type-figure text-slate-100">{row.value}</dd>
