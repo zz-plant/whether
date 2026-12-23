@@ -68,9 +68,8 @@ describe("weekly operator brief export adapters", () => {
     assert.equal(payload.date, "2026-03-04", "the reading's own date, not the Friday of its week");
     assert.equal(payload.regimeStage, "Defensive · Late Cycle");
     assert.deepEqual(payload.boldnessBudget, { score: 42, delta: -3 });
-    // Two points above the tightness line: the published band is Low, whatever
-    // the fixture's engine code says.
-    assert.match(payload.confidence, /^Room before a change: little \((funding pressure|risk appetite) is \d+ points? away\)$/);
+    // Two points above the tightness line: the paste names the change and how far off it is.
+    assert.match(payload.confidence, /^Next change: (Sunny|Cloudy|Stormy|Freezing) if (funding pressure|risk appetite) (rises|falls) \d+ points?$/);
     // The paste line adds what the weather means; the contract field stays the modeled label.
     assert.match(payload.conditions, /^Defensive · Late Cycle \(money is [a-z ]+\)$/);
     assert.equal(payload.currentCall, weeklyCall.currentCall);
@@ -95,7 +94,7 @@ describe("weekly operator brief export adapters", () => {
     assert.match(text, /Whether Weekly Brief — 2026-03-04/);
     // The number never travels without what it measures.
     assert.match(text, /Room to move: 58\/100 \(how much you can hire, spend and commit, blended from risk appetite and funding pressure, where higher means more room\) · vs last week: \+4 points/);
-    assert.match(text, /^Room before a change: little \((funding pressure|risk appetite) is \d+ points? away\)$/m);
+    assert.match(text, /^Next change: (Sunny|Cloudy|Stormy|Freezing) if (funding pressure|risk appetite) (rises|falls) \d+ points?$/m);
     assert.doesNotMatch(text, /\bLOW\b|Boldness/);
     assert.ok(text.indexOf("Room to move:") < text.indexOf("Conditions:"));
     assert.match(text, /Conditions:/);

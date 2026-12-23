@@ -277,7 +277,7 @@ export const TERM_DEFINITIONS: readonly TermDefinition[] = [
   },
   {
     value: "curve-slope",
-    term: "Recession warning gauge",
+    term: "Long vs. short rates",
     summary:
       "The ten-year Treasury rate minus the two-year rate. Below zero, short-term borrowing costs more than long-term. That has preceded most U.S. recessions.",
   },
@@ -308,8 +308,8 @@ export const TERM_DEFINITIONS: readonly TermDefinition[] = [
   },
   {
     value: "confidence",
-    term: "Room before a change",
-    summary: "How far the scores can move before conditions change: plenty, some or little. Little means a small move would change them, so keep commitments you can undo. It is a distance, not a probability.",
+    term: "Next change",
+    summary: "The nearest move that would change conditions, with its size. A copied line too short for the move gives the room left before it: plenty, some or little. Little means a small move would do it, so keep commitments you can undo. It is a distance, not a probability.",
   },
   {
     value: "fallback-mode",

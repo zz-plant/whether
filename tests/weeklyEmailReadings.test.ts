@@ -15,20 +15,21 @@ describe("weekly email readings", () => {
     });
     const readings = buildWeeklyEmailReadings(buildBriefDocument(briefSourceFromSnapshot(snapshot), snapshot.weeklyCall));
 
-    assert.deepEqual(readings.map((reading) => reading.label), ["Funding pressure", "Risk appetite", "Room before a change"]);
+    assert.deepEqual(readings.map((reading) => reading.label), ["Funding pressure", "Risk appetite", "Next change"]);
     const [funding, risk, room] = readings;
     assert.ok(funding && risk && room);
     assert.match(funding.value, /^\d+\/100$/);
     assert.match(risk.value, /^\d+\/100$/);
-    // The margin in words and points, under its own label; the engine's code is not for an inbox.
-    assert.equal(room.label, "Room before a change");
-    assert.match(room.value, /^(plenty|some|little) \((funding pressure|risk appetite) is (\d+ points? away|on the edge)\)$/);
+    // The change itself, in words and points; the engine's code is not for an inbox.
+    assert.equal(room.label, "Next change");
+    assert.match(room.value, /^(Sunny|Cloudy|Stormy|Freezing) if (funding pressure|risk appetite) (rises|falls) \d+ points?$/);
     assert.match(funding.meaning ?? "", /^money is /);
     assert.match(risk.meaning ?? "", /^investors are /);
   });
 
   it("counts one point as a point", () => {
     const readings = buildWeeklyEmailReadings({
+      conditions: { regime: "DEFENSIVE" },
       readings: {
         scores: { tightness: 71, riskAppetite: 48 },
         vsThreshold: { tightness: 1, riskAppetite: -2 },

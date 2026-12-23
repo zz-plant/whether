@@ -33,7 +33,7 @@ const rows: SignalChangeRow[] = [
   },
   {
     key: "curveSlope",
-    label: "Recession warning gauge",
+    label: "Long vs. short rates",
     value: 0.45,
     valueLabel: "0.45%",
     previous: 0.5,
@@ -121,7 +121,7 @@ describe("each row leads with what the move means", () => {
   it("keeps a market input's numbers beside it, this week's then the earlier one", () => {
     const row = rowOf("curveSlope");
     const text = row.replace(/<[^>]+>/g, " ");
-    assert.ok(text.includes("Moved slightly closer to a recession warning."), text);
+    assert.ok(text.includes("Long-term rates moved slightly closer to short-term."), text);
     assert.ok(text.indexOf("0.45%") < text.indexOf("Sep 29: 0.50%"), text);
   });
 

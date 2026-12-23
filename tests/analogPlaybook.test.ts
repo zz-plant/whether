@@ -24,7 +24,7 @@ describe("analogPlaybook", () => {
     for (const note of [playbook.consensusTrap, playbook.winningMove]) {
       assert.doesNotMatch(note, /\d+% of the cash|competitors stalled/);
     }
-    assert.ok(playbook.reversalMarker.includes("recession warning gauge"));
+    assert.ok(playbook.reversalMarker.includes("gap between long and short rates"));
   });
 
   /* Rendered on /signals beside the reader's own numbers, so the cycles are

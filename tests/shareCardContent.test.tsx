@@ -77,7 +77,7 @@ describe("the weekly card", () => {
     const text = (await card("template=report")).text.join(" ");
     assert.match(text, /Conditions change if/);
     assert.match(text, /What changed/);
-    assert.doesNotMatch(text, /For operators this week|Short-term borrowing rate|Recession warning gauge|Trust/);
+    assert.doesNotMatch(text, /For operators this week|Short-term borrowing rate|Long vs\. short rates|Trust/);
   });
 
   /* The canvas is fixed and satori cannot measure, so a block that wraps further

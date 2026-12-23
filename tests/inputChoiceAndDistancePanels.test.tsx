@@ -83,7 +83,7 @@ describe("/signals: which inputs count", () => {
     assert.match(html, /What would conditions be with different lines or inputs\?/);
     assert.match(
       fieldset,
-      /<legend[^>]*>Which inputs count\?<\/legend><p id="input-choice-result" aria-live="polite"[^>]*>Stormy either way: without the recession warning gauge, risk appetite would be 0\.<\/p>/,
+      /<legend[^>]*>Which inputs count\?<\/legend><p id="input-choice-result" aria-live="polite"[^>]*>Stormy either way: without the gap between long and short rates, risk appetite would be 0\.<\/p>/,
     );
   });
 

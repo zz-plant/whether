@@ -97,7 +97,7 @@ ${datedLines}
 ${engineeringSection}
 ## ${sourcesNumber}. Sources
 - **Short-term borrowing rate**: ${sensor("BASE_RATE")} (Source: US Treasury)
-- **Recession warning gauge (10-year minus 2-year)**: ${sensor("CURVE_SLOPE")} (Source: US Treasury)
+- **Long vs. short rates (10-year minus 2-year)**: ${sensor("CURVE_SLOPE")} (Source: US Treasury)
 - **Corporate borrowing premium**: ${macro("BBB_CREDIT_SPREAD")}, the extra interest mid-grade companies pay over the government (Source: St. Louis Fed, Moody's BBB corporate bond yield minus the 10-year Treasury)
 - **Inflation, year over year**: ${macro("CPI_YOY")} (Source: Bureau of Labor Statistics, consumer price index)
 - **Unemployment rate**: ${macro("UNEMPLOYMENT_RATE")} (Source: Bureau of Labor Statistics)

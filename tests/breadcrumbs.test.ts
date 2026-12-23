@@ -63,10 +63,10 @@ describe("breadcrumbs follow the groups", () => {
     );
     assert.deepEqual(
       names(buildGroupBreadcrumbs("/resolve/ceo", [
-        { name: "More tools", path: "/resources#more-tools" },
+        { name: "Worksheets", path: "/resources#more-tools" },
         { name: "For CEO", path: "/resolve/ceo" },
       ])),
-      ["Guides", "More tools", "For CEO"],
+      ["Guides", "Worksheets", "For CEO"],
     );
   });
 

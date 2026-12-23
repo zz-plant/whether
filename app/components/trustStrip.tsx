@@ -1,6 +1,6 @@
 import { DefinedTerm } from "./ui/definedTerm";
 import Link from "next/link";
-import { MARGIN_LABEL, formatMarginBand, formatMarginReading, type MarginReading } from "../../lib/report/reportFormatting";
+import { MARGIN_LABEL, NEXT_CHANGE_LABEL, formatMarginBand, formatMarginReading, type MarginReading } from "../../lib/report/reportFormatting";
 import { NOT_COUNTED_REASON, SCORING_BASIS_LABEL, type ScoringBasisKey } from "../../lib/report/scoringBasis";
 import { MarkReadout } from "./ui/markReadout";
 import { DatedText } from "./ui/datedText";
@@ -163,6 +163,8 @@ export function TrustStrip({
     /** `caveat`: read this reading with care (the caveat diamond); `easing`: in the state it should be (a filled dot, lit). Never the crossed red, which is for lines. */
     tone?: "caveat" | "easing";
     routine?: boolean;
+    /** The distance to a change, under whichever of its two labels fits the value. */
+    isMargin?: boolean;
   }[] = [
     /* "Data as of": the date the guidance rests on. The report intro's other date
        is when the sources were last checked, and it says so (2026-10-09). */
@@ -175,7 +177,8 @@ export function TrustStrip({
        answering "Yes" beside "1 pt from its change line" (2026-10-09). It always
        prints, because whether the call holds is the fact a phone reader needs. */
     {
-      label: MARGIN_LABEL,
+      label: margin ? NEXT_CHANGE_LABEL : MARGIN_LABEL,
+      isMargin: true,
       value: describeMarginCell(margin, confidenceLabel, regime),
       ...(savedCopy ? {} : { detail: describeNextWeek(couldChangeNextWeek, changeReason), detailKind: "next-week" as const }),
       ...(baseRate
@@ -228,7 +231,7 @@ export function TrustStrip({
   return (
     <div className={`${layout} ${className}`.trim()} data-trust-strip>
       <dl className="contents">
-        {cells.filter((cell) => !(foldRoutine && cell.routine) && !saidOnCard(cell.label) && !(sourceSummary && cell.label === MARGIN_LABEL)).map((cell) => (
+        {cells.filter((cell) => !(foldRoutine && cell.routine) && !saidOnCard(cell.label) && !(sourceSummary && cell.isMargin)).map((cell) => (
           /* The margin cell carries two facts, so on the phone grid it takes the
              row the could-change cell used to share with it. */
           <div
@@ -241,7 +244,7 @@ export function TrustStrip({
                 broke onto two lines and read as two labels. */}
             <dt className={`${compactLabels && line && cell.label !== "Data as of" ? "max-sm:sr-only " : ""}${termLayout}${line ? "max-sm:after:content-[':'] " : ""}text-slate-500 sm:shrink-0 sm:whitespace-nowrap`}>
               {/* Tap-to-define on a strip that links to /trust (2026-11-03): the label is a coined term. */}
-              {href && cell.label === MARGIN_LABEL ? <DefinedTerm term="confidence">{cell.label}</DefinedTerm> : cell.label}
+              {href && cell.isMargin ? <DefinedTerm term="confidence">{cell.label}</DefinedTerm> : cell.label}
             </dt>
             {line ? " " : null}
             {/* A state carries a mark as well as its ink (a lit dot when live, the

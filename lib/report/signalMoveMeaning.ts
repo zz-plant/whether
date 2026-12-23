@@ -94,12 +94,12 @@ const NO_REAL_CHANGE: SignalMoveMeaning = { text: "No real change.", direction: 
 /* The gauge warns below zero, so its sentence depends on which side of zero each reading sits. */
 const describeGaugeMove = (value: number, delta: number, size: MoveSize): string | null => {
   const previous = value - delta;
-  if (previous >= 0 && value < 0) return "The recession warning switched on.";
-  if (previous < 0 && value >= 0) return "The recession warning switched off.";
+  if (previous >= 0 && value < 0) return "Long-term rates fell below short-term, which has come before most U.S. recessions.";
+  if (previous < 0 && value >= 0) return "Long-term rates are back above short-term.";
   if (size === "none") return null;
   const word = SIZE_WORD[size];
-  if (value < 0) return `The recession warning got ${word}${delta < 0 ? "stronger" : "weaker"}.`;
-  return delta < 0 ? `Moved ${word}closer to a recession warning.` : `Moved ${word}further from a recession warning.`;
+  if (value < 0) return `Long-term rates moved ${word}${delta < 0 ? "further below" : "closer to"} short-term.`;
+  return delta < 0 ? `Long-term rates moved ${word}closer to short-term.` : `Long-term rates moved ${word}further above short-term.`;
 };
 
 const MOVED_SENTENCE: Record<Exclude<RegimeSignalKey, "curveSlope">, (word: string, up: boolean) => string> = {

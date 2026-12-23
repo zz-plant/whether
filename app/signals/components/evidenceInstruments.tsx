@@ -119,7 +119,7 @@ export const SignalsInstrumentsSection = ({
     </div>
     <p className="text-fluid-sm text-slate-400">
       Interest rates and the gap between them are on{" "}
-      <ActionLink href="/signals/yield-curve-flip-watch" variant="inline">the recession warning gauge</ActionLink>
+      <ActionLink href="/signals/yield-curve-flip-watch" variant="inline">Long vs. short rates</ActionLink>
       , and both scores since 1990 are on{" "}
       <ActionLink href="/history" variant="inline">History</ActionLink>.
     </p>

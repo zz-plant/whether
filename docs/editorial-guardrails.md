@@ -205,11 +205,11 @@ message. The register above says where the question comes from; this says how it
   Memo" were three more product names for the same text, and the board memo's "Macro
   Posture", "Operating Threshold" and "Posture Flips If" kept retired slot words alive in a
   format the vocabulary test did not render.
-- **Signal names are Funding pressure, Risk appetite and Recession warning gauge**
+- **Signal names are Funding pressure, Risk appetite and Long vs. short rates**
   (2026-10-09), in full on charts and in inline metrics alike; "Capital tightness",
   "Pressure" and "Appetite" alone are retired. The three watch pages keep their slugs
   (`capital-tightness-watch`, `risk-appetite-watch`, `yield-curve-flip-watch`) and are titled
-  "Funding pressure watch", "Risk appetite watch" and "Recession warning gauge watch". Their
+  "Funding pressure watch", "Risk appetite watch" and "Long vs. short rates watch". Their
   fifteen area pages lead with the area a reader searches for: "Hiring and funding pressure this
   week" (`signalScenarioTitle`, 2026-12-02; "Funding pressure watch: Hiring" until then).
 - **Operational transmission (signals to startup behavior)**: Plain-English explanations must
@@ -227,7 +227,7 @@ message. The register above says where the question comes from; this says how it
   transition. "Flip" is the call/decision reversal (bounded decision slot "Reversal");
   "transition" is the forecast-outcome change (stuck forecast indicators). If they
   diverge, flip describes the call reversal, transition describes forecast changes.
-- **The distance from a change line is "Room before a change"** on screens, gauges, pastes and
+- **The distance from a change line is "Next change" where the value names the change, else "Room before a change"** on screens, gauges, pastes and
   email (2026-10-28; "Margin" until then, which a reader took for a profit margin),
   answered "Plenty", "Some" or "Little" after the label, with the nearer score's points where
   the surface holds them. The bands said "Clear of / Within reach of / Close to the line" until

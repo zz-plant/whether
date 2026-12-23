@@ -288,10 +288,11 @@ describe("one reading's margin across routes and exports", () => {
       email: textOf("email"),
     };
     for (const [key, text] of Object.entries(texts)) {
-      const bands = [...text.matchAll(/\bRoom before a change: (plenty|some|little)\b/gi)]
-        .map((match) => match[1]?.toLowerCase());
-      assert.ok(bands.length > 0, `${key} prints a margin band`);
-      assert.deepEqual([...new Set(bands)], [BAND[published.label]], `${key} prints one band, the published one`);
+      const bands = [...text.matchAll(/\bRoom before a change: (plenty|some|little)\b/gi)].map((match) => match[1]?.toLowerCase());
+      const changes = [...text.matchAll(/\bNext change: ([^\n.·]+)/g)].map((match) => match[1]?.trim());
+      assert.ok(bands.length + changes.length > 0, `${key} says how close a change is`);
+      assert.ok(bands.every((band) => band === BAND[published.label]), `${key} prints no band but the published one`);
+      assert.ok(changes.every((change) => change === "Cloudy if risk appetite rises 7 points"), `${key} names the change the strip names: ${changes.join(" | ")}`);
       assert.doesNotMatch(text, /\b(High|Medium|Low) confidence\b|Confidence:/, `${key} still prints the retired confidence label`);
     }
     const investor = pastes.find((candidate) => candidate.id === "investor-update");

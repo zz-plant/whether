@@ -33,7 +33,7 @@ describe("flash moves", () => {
     const previous = read({ recordDate: "2026-09-15", curveSlope: 0.15 });
     const [move] = evaluateFlashMoves(read(), previous);
     assert.equal(move?.metric, "curveSlope");
-    assert.match(move?.headline ?? "", /^The recession warning gauge \(10-year minus 2-year rate\) rose 0\.25 percentage points/);
+    assert.match(move?.headline ?? "", /^The gap between long and short rates \(10-year minus 2-year rate\) rose 0\.25 percentage points/);
     assert.doesNotMatch(move?.headline ?? "", /10Y|steepen|flatten/);
     const [flatter] = evaluateFlashMoves(read({ curveSlope: -0.1 }), read({ recordDate: "2026-09-15", curveSlope: 0.15 }));
     assert.match(flatter?.headline ?? "", /fell 0\.25 percentage points/);

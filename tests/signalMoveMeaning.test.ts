@@ -82,19 +82,19 @@ describe("what a market input's move means", () => {
     assert.equal(text("baseRate", -(FLASH_BASE_RATE_MOVE - 0.01), 3.9), "Borrowing got slightly cheaper.");
     assert.equal(text("baseRate", -FLASH_BASE_RATE_MOVE, 3.9), "Borrowing got cheaper.");
     assert.equal(text("baseRate", -FLASH_BASE_RATE_MOVE * 2, 3.9), "Borrowing got much cheaper.");
-    assert.equal(text("curveSlope", -(FLASH_CURVE_MOVE - 0.01), 0.29), "Moved slightly closer to a recession warning.");
-    assert.equal(text("curveSlope", FLASH_CURVE_MOVE, 0.6), "Moved further from a recession warning.");
-    assert.equal(text("curveSlope", -FLASH_CURVE_MOVE * 2, 0.1), "Moved much closer to a recession warning.");
+    assert.equal(text("curveSlope", -(FLASH_CURVE_MOVE - 0.01), 0.29), "Long-term rates moved slightly closer to short-term.");
+    assert.equal(text("curveSlope", FLASH_CURVE_MOVE, 0.6), "Long-term rates moved further above short-term.");
+    assert.equal(text("curveSlope", -FLASH_CURVE_MOVE * 2, 0.1), "Long-term rates moved much closer to short-term.");
   });
 
   it("says the gauge's warning by which side of zero each reading sits", () => {
-    assert.equal(text("curveSlope", -0.18, 0.29), "Moved slightly closer to a recession warning.");
-    assert.equal(text("curveSlope", -0.1, -0.05), "The recession warning switched on.");
-    assert.equal(text("curveSlope", 0.1, 0.05), "The recession warning switched off.");
-    assert.equal(text("curveSlope", -0.1, -0.3), "The recession warning got slightly stronger.");
-    assert.equal(text("curveSlope", 0.25, -0.1), "The recession warning got weaker.");
+    assert.equal(text("curveSlope", -0.18, 0.29), "Long-term rates moved slightly closer to short-term.");
+    assert.equal(text("curveSlope", -0.1, -0.05), "Long-term rates fell below short-term, which has come before most U.S. recessions.");
+    assert.equal(text("curveSlope", 0.1, 0.05), "Long-term rates are back above short-term.");
+    assert.equal(text("curveSlope", -0.1, -0.3), "Long-term rates moved slightly further below short-term.");
+    assert.equal(text("curveSlope", 0.25, -0.1), "Long-term rates moved closer to short-term.");
     assert.equal(text("curveSlope", 0.02, 0.5), "No real change.");
-    assert.equal(text("curveSlope", -0.02, -0.01), "The recession warning switched on.", "crossing zero is said at any size");
+    assert.equal(text("curveSlope", -0.02, -0.01), "Long-term rates fell below short-term, which has come before most U.S. recessions.", "crossing zero is said at any size");
   });
 });
 

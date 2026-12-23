@@ -294,7 +294,7 @@ describe("the area open runs through the page", () => {
   const rows: SignalChangeRow[] = [
     { key: "riskAppetite", label: "Risk appetite", value: 44, valueLabel: "44", previous: 53, previousLabel: "53", delta: -9, increaseIsPositive: true },
     { key: "tightness", label: "Funding pressure", value: 90, valueLabel: "90", previous: 88, previousLabel: "88", delta: 2, increaseIsPositive: false },
-    { key: "curveSlope", label: "Recession warning gauge", value: 0.29, valueLabel: "0.29", previous: 0.32, previousLabel: "0.32", delta: -0.03, increaseIsPositive: true },
+    { key: "curveSlope", label: "Long vs. short rates", value: 0.29, valueLabel: "0.29", previous: 0.32, previousLabel: "0.32", delta: -0.03, increaseIsPositive: true },
   ];
 
   it("marks the rows of What changed that move the open area, quiets the rest, and hides nothing", () => {

@@ -63,7 +63,7 @@ describe("runway planner budget memo", () => {
     const memo = memoFor({ sensors, macroSeries });
 
     assert.match(memo, /\*\*Short-term borrowing rate\*\*: 3\.75% \(Source: US Treasury\)/);
-    assert.match(memo, /\*\*Recession warning gauge \(10-year minus 2-year\)\*\*: 0\.55%/);
+    assert.match(memo, /\*\*Long vs\. short rates \(10-year minus 2-year\)\*\*: 0\.55%/);
     assert.match(memo, /\*\*Corporate borrowing premium\*\*: 174\.00 basis points,/);
     assert.match(memo, /\*\*Inflation, year over year\*\*: 2\.90%/);
     assert.match(memo, /\*\*Unemployment rate\*\*: 4\.30%/);

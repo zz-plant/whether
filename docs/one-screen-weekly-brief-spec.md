@@ -564,7 +564,7 @@ history and market inputs” (`?inputs=1`). The full evidence route remains avai
 the signal labels. The explicit plotted ranges and insufficient-history behavior still apply.
 
 The live artifact's phone trust line visually omits the secondary term labels (Sources,
-Room before a change, Based on), preserving them for screen readers and retaining every
+Next change, Based on), preserving them for screen readers and retaining every
 value and warning. Its date label stays visible. Copy Brief and the horizon choices use
 smaller horizontal control insets below 640px so they can share a row; narrow screens
 still wrap naturally, and all touch targets keep their 44px minimum height.

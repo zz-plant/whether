@@ -128,7 +128,7 @@ const LINE_WORDS: Record<InputTrailKey, { label: string; badAbove: boolean }> = 
 
 const SIGNAL_NAMES: Record<InputTrailKey, string> = {
   baseRate: "Short-term borrowing rate",
-  curveSlope: "Recession warning gauge",
+  curveSlope: "Long vs. short rates",
 };
 
 const DAY_MS = 24 * 60 * 60 * 1000;

@@ -151,7 +151,7 @@ const READER_RATE_LABELS: Record<string, string> = {
   "The 1-month Treasury bill (1M)": "Short-term borrowing rate (one-month Treasury bill)",
   "US Treasury 2Y": "2-year Treasury rate",
   "US Treasury 10Y": "10-year Treasury rate",
-  "Yield curve slope (10Y - 2Y)": "Recession warning gauge (10-year minus 2-year rate)",
+  "Yield curve slope (10Y - 2Y)": "Long vs. short rates (10-year minus 2-year rate)",
 };
 
 const readerRateLabel = (label: string) => READER_RATE_LABELS[label] ?? label;

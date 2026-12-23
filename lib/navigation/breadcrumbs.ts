@@ -11,7 +11,7 @@ type BreadcrumbItem = {
 /**
  * The trail for a path, read from its group: the group, then the page when it is
  * not the group's hub, then any crumbs the caller names (an intermediate such as
- * "More tools", and the leaf — an answer, a week, a period).
+ * "Worksheets", and the leaf — an answer, a week, a period).
  *
  * `/signals` reads "This week › Why this guidance?", `/operate/financial` "Plan ›
  * Runway planner", `/history/compare` "History › Compare periods", a role

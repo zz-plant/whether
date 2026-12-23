@@ -142,19 +142,19 @@ describe("buildInputChoiceModel", () => {
     const { model } = setup();
     assert.equal(
       model({ without: ["curve"], with: [] })?.result,
-      "Stormy either way: without the recession warning gauge, risk appetite would be 0.",
+      "Stormy either way: without the gap between long and short rates, risk appetite would be 0.",
     );
     assert.equal(
       model({ without: ["inversion"], with: [] })?.result,
-      "Stormy either way: without the recession warning gauge below zero, funding pressure would still be 64.",
+      "Stormy either way: without long-term rates below short-term, funding pressure would still be 64.",
     );
     assert.equal(
       model({ without: ["rateLevel", "curve"], with: [] })?.result,
-      "Stormy either way: without the short-term borrowing rate and the recession warning gauge, funding pressure would be 28 and risk appetite would be 0.",
+      "Stormy either way: without the short-term borrowing rate and the gap between long and short rates, funding pressure would be 28 and risk appetite would be 0.",
     );
     assert.equal(
       model({ without: ["curve", "marketStress"], with: ["startupMarket"] })?.result,
-      "Stormy either way: without the recession warning gauge and stock-market volatility, and with startup-market inputs counted, risk appetite would be 0.",
+      "Stormy either way: without the gap between long and short rates and stock-market volatility, and with startup-market inputs counted, risk appetite would be 0.",
     );
   });
 
@@ -212,18 +212,18 @@ describe("the choice in the URL", () => {
 
 describe("describeLinesAndInputsAnswer", () => {
   const linesText = "rate 3.5% · funding pressure 70 · risk appetite 50";
-  const inputs = (changed: boolean) => ({ changed, result: "Stormy instead of Freezing: without the recession warning gauge, risk appetite would be 0." });
+  const inputs = (changed: boolean) => ({ changed, result: "Stormy instead of Freezing: without the gap between long and short rates, risk appetite would be 0." });
   it("answers with the lines in force until the inputs change, then with what the change gives", () => {
     assert.equal(describeLinesAndInputsAnswer({ customLines: false, inputs: inputs(false), linesText }), `Lines now: ${linesText}`);
     assert.equal(describeLinesAndInputsAnswer({ customLines: true, inputs: null, linesText }), `Lines now: ${linesText}`);
     assert.equal(
       describeLinesAndInputsAnswer({ customLines: false, inputs: inputs(true), linesText }),
-      "Stormy instead of Freezing: without the recession warning gauge, risk appetite would be 0.",
+      "Stormy instead of Freezing: without the gap between long and short rates, risk appetite would be 0.",
     );
     /* The answer is judged against the reader's lines, so it names them after it. */
     assert.equal(
       describeLinesAndInputsAnswer({ customLines: true, inputs: inputs(true), linesText }),
-      `Stormy instead of Freezing: without the recession warning gauge, risk appetite would be 0. Lines now: ${linesText}`,
+      `Stormy instead of Freezing: without the gap between long and short rates, risk appetite would be 0. Lines now: ${linesText}`,
     );
   });
 

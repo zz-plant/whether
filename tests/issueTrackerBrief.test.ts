@@ -45,7 +45,7 @@ describe("buildIssueTrackerMarkdownBrief", () => {
     // The series is named in words, never as the engine's "(1M)".
     assert.match(brief, /Short-term borrowing rate:\*\* 3\.75% \(read from the 1-month Treasury bill\)/);
     assert.doesNotMatch(brief, /\(1M\)/);
-    assert.match(brief, /Recession warning gauge \(10-year minus 2-year rate\):\*\* 0\.55%/);
+    assert.match(brief, /Long vs\. short rates \(10-year minus 2-year rate\):\*\* 0\.55%/);
   });
 
   it("prints the contract's conditions label and never the engine key beside it", () => {

@@ -534,12 +534,12 @@ const evidenceLineBySignal: Record<ReportDynamics["changedSignals"][number]["key
    longer-payback work after the curve returns above 0.0%" when it was only
    chosen with the curve already above zero, and "funding pressure stays below
    70" printed in a week at 90. No rule lengthens the bar, so the line promises
-   no reopening and states no condition; it says what the gauge's move does to
+   no reopening and states no condition; it says what the gap's move does to
    the bar, which is nothing. */
 const curveSlopeImplication = (delta: number): string =>
   delta > 0
-    ? `Keep the ${SPENDING_PAYBACK_BAR_MONTHS}-month payback bar on new spend, even with a rising gauge.`
-    : `Keep the ${SPENDING_PAYBACK_BAR_MONTHS}-month payback bar on new spend. A falling gauge is no time to stretch it.`;
+    ? `Keep the ${SPENDING_PAYBACK_BAR_MONTHS}-month payback bar on new spend, even as long-term rates gain.`
+    : `Keep the ${SPENDING_PAYBACK_BAR_MONTHS}-month payback bar on new spend. Don't stretch it while long-term rates lose ground.`;
 
 /* For a rate the earlier reading did not record (`ReportDynamics.notCompared`). */
 const NOT_COMPARED_BULLET = "Not compared: the earlier reading did not record it.";
