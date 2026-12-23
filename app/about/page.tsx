@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ActionLink } from "../components/ui/actionLink";
+import { ActionLink, PlainActionLink } from "../components/ui/actionLink";
 import { createBreadcrumbTrail } from "../../lib/navigation/breadcrumbs";
 import { JsonLdScript } from "../components/jsonLdScript";
 import {
@@ -99,6 +99,12 @@ export default function AboutPage() {
           {record ? <>{describeRecordCadence(record)} </> : null}
           Set your own pause and restart lines and get an email the day one is crossed.
         </p>
+        {/* A full load, so the plan page opens the fold the form is in and lands on it. */}
+        <div className="flex flex-wrap gap-2">
+          <PlainActionLink href="/operate#ops-plan-lines" variant="primary">
+            Set your own lines
+          </PlainActionLink>
+        </div>
         {/* Two blocks, one per list: together they ran 862px, taller than a phone
             screen, so no screenshot held the answer to "does this fit us" whole. */}
         <div data-frame-block="" className="space-y-1.5">
@@ -187,7 +193,7 @@ export default function AboutPage() {
           correction note.
         </p>
         <div className="flex flex-wrap gap-2 pt-1">
-          <ActionLink href={publisherContactPath} variant="primary">
+          <ActionLink href={publisherContactPath} variant="ghost">
             Contact
           </ActionLink>
         </div>

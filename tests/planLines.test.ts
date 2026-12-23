@@ -167,6 +167,38 @@ describe("storing plan lines", () => {
   });
 });
 
+describe("adding one area from an answer page", () => {
+  const FUNDRAISING: PlanLines = { ...HIRING, area: "capital-raising" };
+
+  it("joins the lines the address watches, and keeps the band beside them", async () => {
+    const first = await store.subscribe("ops@example.com", { alerts: true, planLines: [HIRING], runwayBand: "tight" });
+    await store.verifyEmail(first.confirmToken ?? "");
+    const second = await store.subscribe("ops@example.com", { alerts: true, planLines: [FUNDRAISING], addPlanLines: true });
+    assert.deepEqual(second.planLines, [HIRING], "nothing changes before the inbox confirms");
+    await store.verifyEmail(second.confirmToken ?? "");
+    const confirmed = await store.getSubscriberByEmail("ops@example.com");
+    assert.deepEqual(confirmed?.planLines, [HIRING, FUNDRAISING]);
+    assert.equal(confirmed?.planRunway?.band, "tight");
+  });
+
+  it("joins a request still waiting for its inbox, whose own link it retires", async () => {
+    await store.subscribe("ops@example.com", { alerts: true, planLines: [HIRING], addPlanLines: true });
+    const second = await store.subscribe("ops@example.com", { alerts: true, planLines: [FUNDRAISING], addPlanLines: true });
+    assert.deepEqual(second.pendingPlanLines, [HIRING, FUNDRAISING]);
+    assert.equal(second.weekly, false, "still no Monday email");
+  });
+
+  it("keeps the numbers a reader set for an area, and has nothing to confirm", async () => {
+    const first = await store.subscribe("ops@example.com", { alerts: true, planLines: [HIRING] });
+    await store.verifyEmail(first.confirmToken ?? "");
+    const published: PlanLines = { ...HIRING, pause: [{ metric: "tightness", operator: ">", value: 76 }] };
+    const again = await store.subscribe("ops@example.com", { alerts: true, planLines: [published], addPlanLines: true });
+    assert.equal(again.pendingPlanLines, undefined);
+    assert.equal(again.confirmToken, undefined);
+    assert.deepEqual(again.planLines, [HIRING]);
+  });
+});
+
 describe("storing the runway band beside the lines", () => {
   it("holds the band with the lines until the inbox confirms, and names it in the promise", async () => {
     const first = await store.subscribe("ops@example.com", { alerts: true, planLines: [HIRING], runwayBand: "tight" });

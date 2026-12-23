@@ -135,6 +135,11 @@ type SubscribeOptions = {
   weekly?: boolean;
   /** Held as `pendingPlanLines` until the address confirms; an empty list clears the lines. */
   planLines?: PlanLines[];
+  /**
+   * `planLines` joins the lines the address already watches instead of replacing them: an
+   * answer page asks about its one area. An area already watched keeps the reader's own numbers.
+   */
+  addPlanLines?: boolean;
   /** The reader's runway band, sent with `planLines`; kept only beside a non-empty set of lines. */
   runwayBand?: RunwayBand;
   /** The band does not age: revenue covers the reader's spending, so nothing counts down. */
@@ -164,6 +169,32 @@ const pendingRunwayFor = (options: SubscribeOptions | undefined, now: Date): Pic
   options?.planLines && options.planLines.length > 0 && options.runwayBand
     ? { pendingPlanRunway: { band: options.runwayBand, setOn: now.toISOString(), ...(options.runwayBandFixed ? { fixed: true } : {}) } }
     : {};
+
+/**
+ * The lines and band to hold for the inbox, or nothing when the request changes neither.
+ *
+ * An answer page asks about one area (`addPlanLines`), so its line joins the lines this
+ * address watches or has waiting: replacing them would drop hiring when the same reader asked
+ * about fundraising. An area already watched keeps the numbers the reader chose, and the band
+ * beside the lines stays as it was, since that request carries none.
+ */
+const pendingLinesFor = (
+  existing: Subscriber,
+  options: SubscribeOptions | undefined,
+  now: Date,
+): Pick<Subscriber, "pendingPlanLines" | "pendingPlanRunway"> => {
+  if (!options?.planLines) return {};
+  if (!options.addPlanLines) {
+    return planLinesRequestChanges(existing, options.planLines, options.runwayBand)
+      ? { pendingPlanLines: options.planLines, ...pendingRunwayFor(options, now) }
+      : {};
+  }
+  const watched = existing.pendingPlanLines ?? existing.planLines;
+  const lines = [...watched, ...options.planLines.filter((line) => !watched.some((held) => held.area === line.area))];
+  if (JSON.stringify(lines) === JSON.stringify(existing.planLines)) return {};
+  const runway = existing.pendingPlanLines ? existing.pendingPlanRunway : existing.planRunway;
+  return { pendingPlanLines: lines, ...(runway ? { pendingPlanRunway: runway } : {}) };
+};
 
 export interface SubscriberStore {
   subscribe(email: string, options?: SubscribeOptions): Promise<Subscriber>;
@@ -294,9 +325,7 @@ const applySubscribeRequest = (existing: Subscriber, options: SubscribeOptions |
     JSON.stringify(options.alertRoles) !== JSON.stringify(existing.alertRoles ?? []);
   const change: Pick<Subscriber, "pendingFlags" | "pendingPlanLines" | "pendingPlanRunway" | "pendingAlertRoles"> = {
     ...(Object.keys(pendingFlags).length > 0 ? { pendingFlags } : {}),
-    ...(options?.planLines && planLinesRequestChanges(existing, options.planLines, options.runwayBand)
-      ? { pendingPlanLines: options.planLines, ...pendingRunwayFor(options, now) }
-      : {}),
+    ...pendingLinesFor(existing, options, now),
     ...(alertRolesChanged && options?.alertRoles ? { pendingAlertRoles: options.alertRoles } : {}),
   };
   /* A confirmed address asking for what it already has gets no link: there is

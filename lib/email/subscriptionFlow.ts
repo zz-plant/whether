@@ -131,6 +131,7 @@ export const subscribeAndSendVerification = async ({
   alertRoles,
   weekly,
   planLines,
+  addPlanLines,
   runwayBand,
   runwayBandFixed,
   stage,
@@ -146,6 +147,8 @@ export const subscribeAndSendVerification = async ({
   weekly?: boolean;
   /** Lines for the reader's own plan; they take effect when the address confirms. */
   planLines?: PlanLines[];
+  /** The lines join the ones already watched instead of replacing them (an answer page's one area). */
+  addPlanLines?: boolean;
   /** The reader's runway band, held beside `planLines` and confirmed with them. */
   runwayBand?: RunwayBand;
   /** The band does not age: revenue covers the reader's spending, so nothing counts down. */
@@ -174,7 +177,7 @@ export const subscribeAndSendVerification = async ({
     return { subscriber: existing, verifyUrl: null };
   }
 
-  const subscriber = await store.subscribe(email, { alerts, alertRoles, weekly, planLines, runwayBand, runwayBandFixed, stage });
+  const subscriber = await store.subscribe(email, { alerts, alertRoles, weekly, planLines, addPlanLines, runwayBand, runwayBandFixed, stage });
   /* The request's own link, never the permanent token: that one is in the footer
      of every email this address has been sent. The caller's response is the same
      whichever email goes out, so it says nothing about whether the address is

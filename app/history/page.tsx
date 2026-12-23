@@ -13,6 +13,7 @@ import { DecisionReplayPanel } from "./decisionReplayPanel";
 import { RecordPlateCanvas } from "./recordPlateCanvas";
 import { countPublishedAgainstRecord, findRecordDifferences } from "../../lib/report/recordBand";
 import { TrackRecordFacts, TrackRecordTable } from "../components/history/TrackRecord";
+import { MondayCallCta } from "../components/mondayCallCta";
 import { RECENT_RECORD_ANCHOR, TrackRecordSection } from "../components/history/TrackRecordSection";
 import { CHANGES_ANCHOR, CHANGES_QUERY_KEY, RecordAnswer } from "../components/history/recordAnswer";
 import { ReportShell } from "../components/reportShell";
@@ -268,6 +269,9 @@ export default async function HistoryPage({
         recordChanges={trackRecord?.regimeChanges}
         question={recentQuestion}
       />
+
+      {/* The page's one next step, where its own question has been answered (2026-12-23). */}
+      <MondayCallCta lead="Get each week’s conditions and what to do about them, plus a note the day they change." />
 
       {publishedBriefs.length > 0 ? (
         <section

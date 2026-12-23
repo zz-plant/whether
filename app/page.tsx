@@ -867,7 +867,7 @@ async function PageContent({
                     held areas, the alert section and the quiet-week line all point here,
                     and the other channels are one line under it. */}
                 <div id={HOME_MONDAY_EMAIL_HASH} className="min-w-[min(100%,20rem)] flex-1 max-w-lg" data-print-hide>
-                  <SubscribeForm inline moreHref="/share#subscribe-email" />
+                  <SubscribeForm inline quiet moreHref="/share#subscribe-email" />
                 </div>
               </div>
             </div>

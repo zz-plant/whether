@@ -5641,3 +5641,21 @@ The owner asked which charts needed work and took all five suggestions. Two are 
   counts ("12 of 14"), and a sentence says how far one month moves the thinnest band.
 
 Guarded by `tests/monthAxisYears.test.tsx` and `tests/heldByDistance.test.tsx`.
+
+### 1.1.126 One clear ask on each page (2026-12-23)
+
+The owner asked for a critique of the calls to action and took all five points.
+
+- **Answer pages ask for the email.** Under the answer, "Email me when hiring restarts" (or "if hiring pauses", while it
+  is open) for the area the answer is about. It is the plan-lines alert `/operate` already sets, on the area's published
+  lines, so the email names the area. A second page's area joins the first (`addPlanLines`), and an area the reader set
+  numbers for keeps them. A held week or a failed read has no standing, so those offer the Monday email. "Copy decision
+  brief" is outlined beside it.
+- **One name for the Monday email**, "Email me every Monday" (`MONDAY_EMAIL_LABEL`), for "Get Monday's call" and
+  "Subscribe". Alerts only keeps "Email me when it changes".
+- **One filled button on Home**, the plan. "Copy brief" and the email are outlined.
+- **`/about` links the offer it makes.** "Set your own lines" opens the form on `/operate`. "Contact" is outlined.
+- **A next step on three pages**: `/history` asks for the email after its track record, `/signals` leads to the plan and
+  the runway planner to "Check a decision", which reads the same figures.
+
+Guarded by `tests/callsToAction.test.tsx`, `tests/homeDiscoverability.test.tsx` and `tests/planLines.test.ts`.

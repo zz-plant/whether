@@ -7,6 +7,7 @@ import { ReportShell } from "../../components/reportShell";
 import { loadWeeklyBriefSnapshot } from "../../../lib/report/weeklyBriefSnapshot";
 import { RunwayPlannerPanel } from "../components/runwayPlannerPanel";
 import { splitPlanFromQuery } from "../components/runwayPlanLink";
+import { PlainActionLink } from "../../components/ui/actionLink";
 import { SaasMultiplesSection } from "../components/saasMultiplesSection";
 import { operationsSectionLinks } from "../../../lib/navigation/planningNavigation";
 import { buildGroupBreadcrumbs } from "../../../lib/navigation/breadcrumbs";
@@ -94,6 +95,15 @@ export default async function OperateWorkstreamPage({
         <div id="ops-runway-planner">
           <RunwayPlannerPanel assessment={assessment} sensors={sensors} macroSeries={macroSeries} recordDateLabel={recordDateLabel} />
         </div>
+        {/* The page's one next step (2026-12-23). The decision box reads the cash, spend and
+            revenue saved here, so a figure typed above sizes the answer there. */}
+        <section aria-labelledby="runway-next-heading" className="space-y-3" data-next-step>
+          <h2 id="runway-next-heading" className="type-section">Thinking about a hire or a contract?</h2>
+          <p className="max-w-prose text-sm text-slate-300">
+            Type it in and get this week&rsquo;s rule for it, sized to the figures you entered here.
+          </p>
+          <PlainActionLink href="/operate#ops-decision-shield" variant="ghost">Check a decision &rarr;</PlainActionLink>
+        </section>
         {/* The public SaaS basket, beside the raise window it informs (2026-11-25; it was
             /comps). Behind its own boundary: a slow quote source never holds the planner. */}
         <Suspense fallback={null}>
