@@ -14,7 +14,10 @@ import {
   DECISION_GUARDRAILS,
   DECISION_VERDICT_LABELS,
   DECISION_VERDICT_MATRIX,
+  DECISION_WAY_IN,
 } from "./decisionShieldConfig";
+import { describeWhatWouldChange } from "./decisionChange";
+import { bringsAYearOfCashIn, namesReplacement, readsAsReplacement, readsAsUndoable } from "./planTerms";
 import {
   computeRunwayShare,
   formatCommitmentUsd,
@@ -278,7 +281,7 @@ const COMMITMENT_SHARE_SEVERE = 0.5;
  * plan graded dangerous purely on size — crediting the week for a call the week
  * did not make, directly above a sizing line that said otherwise.
  */
-type VerdictDriver = "REGIME" | "HOLD" | "RUNWAY" | "REVERSIBILITY" | "SIZE";
+export type VerdictDriver = "REGIME" | "HOLD" | "RUNWAY" | "REVERSIBILITY" | "REPLACEMENT" | "PAID_UP_FRONT" | "SIZE";
 
 interface PlanStressTestRequest {
   planText: string;
@@ -327,6 +330,12 @@ export interface GradedPlan {
   boundedGuardrail: string;
   reversalTrigger: string;
   reversibleAlternative: string;
+  /** The area whose pause line is met this week, when the plan falls under it. */
+  heldArea: DecisionArea | null;
+  /** What to hold a plan to that goes ahead because it can be undone. Null for every other plan. */
+  limit: string | null;
+  /** What would move the verdict: the plan's terms or size, or the week. Null where the plan already fits. */
+  whatWouldChange: string | null;
   financialImpactSummary?: string;
 }
 
@@ -444,7 +453,8 @@ const detectCategoryAndAction = (text: string, categoryOverride?: DecisionCatego
      A number of machines is not a number of people: "add 3 AWS GPU nodes"
      was graded as a hire until 2026-11-25. */
   if (
-    /\b(hire|hires|hired|hiring|headcount|recruit|recruiting|poach|engineer|engineers|sdr|developer|contractor|contractors|freelancer|consultant|team member)\b/.test(lower)
+    namesReplacement(lower)
+    || /\b(hire|hires|hired|hiring|headcount|recruit|recruiting|poach|engineer|engineers|sdr|developer|contractor|contractors|freelancer|consultant|team member)\b/.test(lower)
     || (/\b(?:add|adding|open)\s+\d{1,4}\b/.test(lower) && !ADDED_MACHINES.test(lower))
     || /\b\d{1,4}\s+(?:new\s+)?(?:roles?|people)\b/.test(lower)
     || OPENED_ROLES.test(lower)
@@ -510,11 +520,13 @@ export const routePlanText = (
     : { gradable: true, category: detection.category };
 };
 
+const isDiscount = (text: string) => /\bdiscounts?\b/i.test(text);
+
 /* The pricing row is keyed DISCOUNT, and it also grades vendor deals and annual contracts. A headline
    calling those a discount answered a plan that never offered one. */
 const headlineActionLabel = (action: DecisionAction, text: string) => {
   const lower = text.toLowerCase();
-  if (action !== "DISCOUNT" || /\bdiscounts?\b/.test(lower)) return formatDecisionAction(action);
+  if (action !== "DISCOUNT" || isDiscount(lower)) return formatDecisionAction(action);
   if (/\bannual\s+contracts?\b/.test(lower)) return "Annual contract";
   return /\bpric(?:e|es|ing)\b/.test(lower) ? "This pricing change" : "This deal";
 };
@@ -547,7 +559,13 @@ const buildStressHeadline = ({
     return `${actionLabel}: ${call}, because ${decisionAreaLabel(heldArea).toLowerCase()} is on hold.`;
   }
   if (verdictDriver === "REVERSIBILITY") {
-    return `${actionLabel}: ${call}, because the plan is structured to be reversible.`;
+    return `${actionLabel}: ${call}, because it can be undone.`;
+  }
+  if (verdictDriver === "REPLACEMENT") {
+    return `${actionLabel}: ${call}, because it replaces someone who left.`;
+  }
+  if (verdictDriver === "PAID_UP_FRONT") {
+    return `${actionLabel}: ${call}, because it brings in a year of cash.`;
   }
   return `${actionLabel}: ${call} in ${regimeLabel} conditions.`;
 };
@@ -560,6 +578,8 @@ interface DecisionGradeInput {
   action: DecisionAction;
   /** Whether it can be undone. The caller's word when given; read out of the text when not. */
   reversible?: boolean;
+  /** Whether it only replaces someone who left. The caller's word when given; read out of the text when not. */
+  replacement?: boolean;
   profile?: CompanyFinancialProfile;
   /** Returned as the result's `commitment`. */
   commitment: ParsedCommitment;
@@ -627,30 +647,42 @@ const gradeDecision = (
     }
   }
 
-  const isExplicitlyReversible = input.reversible ?? /\b(contract-to-hire|contract to hire|milestone|(?:monthly|flexible) rolling|month-to-month|on-demand|convertible|short-term|reversible)\b/i.test(text);
-  if (isExplicitlyReversible && verdict === "RISKY") {
-    verdict = "SAFE";
-    verdictDriver = "REVERSIBILITY";
-  }
-
   /*
    * An area's own hold outranks the conditions (2026-12-23). The matrix grades a move by the
    * week's condition and the area pauses on its own lines, so in a Cloudy week a hire graded
    * "Go ahead with limits" here while every page said Hiring was on hold. One rule, in the one
-   * place every surface grades from: the box on the brief and the plan page, the API and the
-   * agent tool. A plan that can be undone is what a held area still allows.
+   * place every surface grades from: the box on the brief and the plan page, the API, Slack and
+   * the agent tool.
+   *
+   * What a held week still allows comes first. Hiring's own rule is "only replace people who
+   * leave", so a replacement fits. A plan that can be undone goes ahead with limits: it fitted
+   * outright in a Cloudy week and was refused in a Freezing one, on the terms this file suggests.
+   * Neither talks past a runway under the line, or past the size below.
    */
   const heldArea = heldAreaFor(assessment, action);
-  if (heldArea && !isExplicitlyReversible && verdict !== "DANGEROUS") {
-    verdict = "DANGEROUS";
-    verdictDriver = "HOLD";
+  const undoable = input.reversible ?? readsAsUndoable(text, action);
+  if (verdictDriver !== "RUNWAY" && (heldArea || verdict !== "SAFE")) {
+    if (action === "HIRE" && (input.replacement ?? readsAsReplacement(text, commitment.headcount))) {
+      verdict = "SAFE";
+      verdictDriver = "REPLACEMENT";
+    } else if (bringsAYearOfCashIn(text, action)) {
+      verdict = "SAFE";
+      verdictDriver = "PAID_UP_FRONT";
+    } else if (undoable) {
+      verdict = heldArea || verdict === "DANGEROUS" ? "RISKY" : "SAFE";
+      verdictDriver = "REVERSIBILITY";
+    } else if (heldArea && verdict !== "DANGEROUS") {
+      verdict = "DANGEROUS";
+      verdictDriver = "HOLD";
+    }
   }
+  const beforeSize = { verdict, verdictDriver };
 
   /*
-   * Size last, and deliberately after the reversibility upgrade above.
+   * Size last, and deliberately after the plan's own words above.
    *
-   * That upgrade reads a keyword out of the operator's own sentence, so running
-   * it after this would let the word "reversible" talk a commitment worth half
+   * Those read keywords out of the operator's own sentence, so running them
+   * after this would let the word "reversible" talk a commitment worth half
    * the company's cash back down to SAFE. Structure can soften a posture call;
    * it cannot shrink a number. Ordering is the whole guarantee here, so leave it.
    */
@@ -732,6 +764,9 @@ const gradeDecision = (
   } else if (category === "INFRASTRUCTURE") {
     reversibleAlternative =
       "Skip multi-year upfront reservations. Use 6-to-12 month convertible commitments or monthly rolling tiers and keep the cash.";
+  } else if (category === "PRICING" && !isDiscount(text)) {
+    /* The row grades vendor deals too, and told someone signing one to discount a year paid up front. */
+    reversibleAlternative = "Take it month to month, or get a break clause in writing before you sign for longer.";
   } else if (category === "PRICING") {
     reversibleAlternative =
       "Only discount a full year paid upfront. That's cash you don't have to raise.";
@@ -742,6 +777,8 @@ const gradeDecision = (
     reversibleAlternative =
       "Write 90-day reviews into the agreement, with break clauses tied to quarterly revenue targets.";
   }
+
+  const wayIn = DECISION_WAY_IN[action === "DISCOUNT" && !isDiscount(text) ? "VENDOR_DEAL" : action];
 
   return {
     verdict,
@@ -763,6 +800,17 @@ const gradeDecision = (
     boundedGuardrail: baseEvaluation.guardrail,
     reversalTrigger: baseEvaluation.reversalTrigger,
     reversibleAlternative,
+    heldArea,
+    limit: verdict === "RISKY" && undoable ? wayIn?.limit ?? null : null,
+    whatWouldChange: describeWhatWouldChange({
+      ...beforeSize,
+      sizeLimitUsd: verdictDriver === "SIZE" && runwayShare ? runwayShare.cashUsd * COMMITMENT_SHARE_ELEVATED : null,
+      runwayLineMonths: RUNWAY_CRITICAL_MONTHS,
+      action,
+      terms: wayIn?.terms ?? null,
+      undoable,
+      heldArea,
+    }),
     financialImpactSummary,
   };
 };
@@ -775,7 +823,7 @@ const NOTHING_ADDED: Omit<UngradedPlan, "verdict" | "commitments"> = {
   answerTopic: null,
 };
 
-type ClauseReading = ParsedPlanClause & { detection: Detection; reversible?: boolean };
+type ClauseReading = ParsedPlanClause & { detection: Detection; reversible?: boolean; replacement?: boolean };
 
 /*
  * A plan's clauses, each placed on a decision row. A plan of one clause is detected as the whole
@@ -847,6 +895,8 @@ export type PlanCommitmentInput = {
   figures: CommitmentFigures;
   department: PlanDepartment | null;
   reversible: boolean;
+  /** Hiring that only replaces someone who left. */
+  replacement?: boolean;
 };
 
 const readCommitmentInput = (input: PlanCommitmentInput): ClauseReading => {
@@ -863,6 +913,7 @@ const readCommitmentInput = (input: PlanCommitmentInput): ClauseReading => {
     headcountDelta: headcount === null ? null : cut ? -headcount : headcount,
     department: input.department,
     reversible: input.reversible,
+    replacement: input.replacement ?? false,
     /* The category is given, so the detection reads no text. */
     detection: detectCategoryAndAction("", input.category),
   };
@@ -899,6 +950,7 @@ const gradeClauses = (
       category: detection.category,
       action: detection.action,
       reversible: clause.reversible,
+      replacement: clause.replacement,
       profile,
       commitment: clause.commitment,
       sizedUsd: clause.commitment.annualUsd,
@@ -911,7 +963,7 @@ const gradeClauses = (
     };
   }
 
-  const gradable: (ParsedPlanClause & { reversible?: boolean; category: DecisionCategory; action: DecisionAction })[] = [];
+  const gradable: (ParsedPlanClause & { reversible?: boolean; replacement?: boolean; category: DecisionCategory; action: DecisionAction })[] = [];
   const commitments: PlanCommitmentReading[] = clauses.map(({ detection, ...clause }) => {
     if (clause.direction === "REDUCE") {
       return { ...clause, ...decisionRow(detection), verdict: null, headline: NOT_GRADED_REDUCTION };
@@ -926,6 +978,7 @@ const gradeClauses = (
       category: detection.category,
       action: detection.action,
       reversible: clause.reversible,
+      replacement: clause.replacement,
       profile,
       commitment: clause.commitment,
       sizedUsd: clause.commitment.annualUsd,
@@ -948,7 +1001,7 @@ const gradeClauses = (
   const amountOf = (clause: Pick<ParsedPlanClause, "commitment">) => clause.commitment.annualUsd ?? -1;
   const severityOf = (clause: (typeof gradable)[number]) =>
     VERDICT_ORDER.indexOf(
-      gradeDecision(assessment, { text: clause.text, lifecycle, category: clause.category, action: clause.action, reversible: clause.reversible, profile, commitment: clause.commitment, sizedUsd: null, sizedCount: 0 }).verdict,
+      gradeDecision(assessment, { text: clause.text, lifecycle, category: clause.category, action: clause.action, reversible: clause.reversible, replacement: clause.replacement, profile, commitment: clause.commitment, sizedUsd: null, sizedCount: 0 }).verdict,
     );
   const driver = gradable
     .map((clause) => ({ clause, severity: severityOf(clause) }))
@@ -965,11 +1018,16 @@ const gradeClauses = (
     category: driver.category,
     action: driver.action,
     reversible: driver.reversible,
+    replacement: driver.replacement,
     profile,
     commitment: largest.commitment,
     sizedUsd: totalAnnualUsd,
     sizedCount: amounts.length,
     sizeSubject: gradable.length > 1 ? "This plan" : undefined,
   });
-  return { ...plan, totalAnnualUsd, commitments };
+  /* The line is about the commitment that decided, so in a plan of several it names which. */
+  const whatWouldChange = plan.whatWouldChange && gradable.length > 1 && plan.verdictDriver !== "SIZE"
+    ? `For “${driver.text}”: ${plan.whatWouldChange.charAt(0).toLowerCase()}${plan.whatWouldChange.slice(1)}`
+    : plan.whatWouldChange;
+  return { ...plan, whatWouldChange, totalAnnualUsd, commitments };
 };

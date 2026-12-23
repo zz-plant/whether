@@ -102,7 +102,7 @@ const MULTI_CLAUSE_PLANS: { plan: string; clauses: ExpectedClause[] }[] = [
     // Every part pauses or cuts.
     plan: "Freeze backfills for the support team, cut $8k/mo of unused SaaS seats and put the $400k rewrite on hold",
     clauses: [
-      clause("Freeze backfills for the support team", "REDUCE", null, null, "ONE_OFF", null, "customer success"),
+      clause("Freeze backfills for the support team", "REDUCE", "HIRING", null, "ONE_OFF", null, "customer success"),
       clause("cut $8k/mo of unused SaaS seats", "REDUCE", "PRICING", 96_000, "MONTHLY"),
       clause("put the $400k rewrite on hold", "REDUCE", "ROADMAP", 400_000, "ONE_OFF"),
     ],
@@ -350,16 +350,16 @@ describe("single-clause regression — unchanged", () => {
     {
       plan: "Hire a contractor for 3 months at $15k/mo",
       commitment: { headcount: null, unitAmountUsd: 15_000, cadence: "MONTHLY", annualUsd: 45_000, basis: "$15k a month for 3 months → $45k in the first year" },
-      verdict: "RISKY",
+      verdict: "SAFE",
       category: "HIRING",
-      headline: "Hire: go ahead with limits in Cloudy conditions.",
+      headline: "Hire: fits this week, because it can be undone.",
     },
     {
       plan: "Cut prices 20% with discounts for annual prepay",
       commitment: { headcount: null, unitAmountUsd: null, cadence: "ANNUAL", annualUsd: null, basis: null },
-      verdict: "RISKY",
+      verdict: "SAFE",
       category: "PRICING",
-      headline: "Discount: go ahead with limits in Cloudy conditions.",
+      headline: "Discount: fits this week, because it brings in a year of cash.",
     },
   ];
 

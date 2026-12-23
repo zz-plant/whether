@@ -183,6 +183,7 @@ const noteFor = (text: string, answer: Extract<AskedDecision, { kind: "graded" }
     `${text}: ${answer.call.toLowerCase()}. ${answer.fromFigures ? "That’s against our own cash and runway, which this link leaves out." : answer.why}`,
     area?.line ? `${area.line.label} ${area.line.text}.` : null,
     answer.instead ? `If we go ahead: ${answer.instead}` : null,
+    answer.change ? `What would change this: ${answer.change}` : null,
     `https://whether.work${buildPlanTestHref(text)}`,
   ].filter(Boolean).join("\n");
 
@@ -260,6 +261,12 @@ function Answer({
           <div>
             <dt>If you go ahead</dt>
             <dd>{answer.instead}</dd>
+          </div>
+        ) : null}
+        {answer.kind === "graded" && answer.change ? (
+          <div>
+            <dt>What would change this</dt>
+            <dd>{answer.change}</dd>
           </div>
         ) : null}
       </dl>
