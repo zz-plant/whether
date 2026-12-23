@@ -113,11 +113,26 @@ const presentArguments = (args: unknown): Record<string, unknown> => {
 };
 
 /* What a type is called to a caller: "must be text", not "must be string". */
-const TYPE_WORDS: Record<string, string> = { number: "a number", string: "text", boolean: "true or false" };
+const TYPE_WORDS: Record<string, string> = { number: "a number", string: "text", boolean: "true or false", array: "a list", object: "an object" };
+
+/* A fault inside a list argument, named by where it sits: "commitments[1].category". The whole list
+   would come back as the value received, which hides the one field that is wrong. */
+const describeNestedIssue = (issue: z.core.$ZodIssue, argument: string, nested: readonly PropertyKey[], given: unknown): AgentInputProblem => {
+  const at = nested.reduce<string>((path, key) => (typeof key === "number" ? `${path}[${key}]` : `${path}.${String(key)}`), argument);
+  const received = nested.reduce<unknown>((value, key) => (typeof value === "object" && value !== null ? Reflect.get(value, key) : undefined), given);
+  if (issue.code === "unrecognized_keys") return { argument, message: `Unknown field in ${at}: ${issue.keys.map(quote).join(", ")}.` };
+  const allowed = issue.code === "invalid_value" ? issue.values.map(String) : undefined;
+  const use = allowed ? ` Use one of: ${allowed.join(", ")}.` : "";
+  const choices = allowed ? { allowed } : {};
+  if (received === undefined) return { argument, message: `Missing required field: ${at}.${use}`, ...choices };
+  if (allowed) return { argument, message: `Unknown ${at} ${quote(received)}.${use}`, ...choices };
+  const expected = issue.code === "invalid_type" ? (TYPE_WORDS[issue.expected] ?? issue.expected) : "a valid value";
+  return { argument, message: `Field ${at} must be ${expected}; got ${quote(received)}.` };
+};
 
 const describeIssue = (issue: z.core.$ZodIssue, given: Record<string, unknown>, tool: string, schema: ToolSchema): AgentInputProblem => {
   const takes = Object.keys(schema.shape);
-  if (issue.code === "unrecognized_keys") {
+  if (issue.code === "unrecognized_keys" && issue.path.length === 0) {
     const names = issue.keys.map(quote).join(", ");
     return {
       argument: issue.keys[0] ?? null,
@@ -127,6 +142,8 @@ const describeIssue = (issue: z.core.$ZodIssue, given: Record<string, unknown>, 
   }
   const argument = typeof issue.path[0] === "string" ? issue.path[0] : null;
   if (argument === null) return { argument, message: issue.message };
+  const nested = issue.path.slice(1);
+  if (nested.length > 0 || issue.code === "unrecognized_keys") return describeNestedIssue(issue, argument, nested, given[argument]);
   const received = given[argument];
   const describeChoice = choiceLabelFor(schema.shape[argument]) ?? String;
   const allowed = issue.code === "invalid_value" ? issue.values.map((value) => describeChoice(String(value))) : undefined;

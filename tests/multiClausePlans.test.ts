@@ -13,9 +13,11 @@ import {
   describePlanCommitment,
   evaluateDecision,
   extractPlanCommitments,
+  stressTestCommitments,
   stressTestDecisionPlan,
   type DecisionCategory,
   type GradedPlan,
+  type PlanCommitmentInput,
   type PlanStressTestResult,
 } from "../lib/decisionShield";
 import { DECISION_VERDICT_LABELS } from "../lib/decisionShieldConfig";
@@ -382,5 +384,69 @@ describe("single-clause regression — unchanged", () => {
     assert.equal(plan.verdict, null);
     assert.equal(plan.commitments.length, 1);
     assert.equal(at(plan.commitments, 0).commitment.annualUsd, 120_000);
+  });
+});
+
+/**
+ * The other half of #1778: a caller reads the plan with its own model and sends what it found as
+ * figures. The same ten plans, sent that way, must grade as their sentences do.
+ */
+describe("a plan sent as figures", () => {
+  const PROFILE = { cashBalanceUsd: 2_000_000 };
+
+  for (const { plan } of MULTI_CLAUSE_PLANS) {
+    it(`grades as its sentence does: ${plan.slice(0, 60)}`, () => {
+      const read = extractPlanCommitments(plan);
+      const placed = read.filter((entry) => entry.category !== null);
+      const commitments = placed.flatMap((entry): PlanCommitmentInput[] =>
+        entry.category === null
+          ? []
+          : [{
+              category: entry.category,
+              direction: entry.direction,
+              /* The first-year figure as an annual amount: a caller has already done the sum. */
+              figures: { headcount: entry.commitment.headcount, unitAmountUsd: entry.commitment.annualUsd, perPerson: false, cadence: "ANNUAL", months: 12 },
+              department: entry.department,
+              reversible: entry.text.includes("contract-to-hire"),
+            }],
+      );
+      const sentence = stressTestDecisionPlan(CLOUDY_NOTHING_HELD, { planText: plan, companyProfile: PROFILE });
+      const figures = stressTestCommitments(CLOUDY_NOTHING_HELD, { commitments, companyProfile: PROFILE });
+      assert.equal(figures.verdict, sentence.verdict);
+      assert.deepEqual(
+        figures.commitments.map((entry) => [entry.category, entry.verdict, entry.headcountDelta, entry.commitment.annualUsd]),
+        sentence.commitments.flatMap((entry) => (entry.category === null ? [] : [[entry.category, entry.verdict, entry.headcountDelta, entry.commitment.annualUsd]])),
+      );
+      if (figures.verdict !== null && sentence.verdict !== null) assert.equal(figures.totalAnnualUsd, sentence.totalAnnualUsd);
+    });
+  }
+
+  const hire = (over: Partial<PlanCommitmentInput> = {}): PlanCommitmentInput => ({
+    category: "HIRING",
+    direction: "COMMIT",
+    figures: { headcount: 2, unitAmountUsd: 15_000, perPerson: true, cadence: "MONTHLY", months: 6 },
+    department: "sales",
+    reversible: false,
+    ...over,
+  });
+
+  it("does the sum the figures describe, and names the commitment itself", () => {
+    const [only] = stressTestCommitments(CLOUDY_NOTHING_HELD, { commitments: [hire()] }).commitments;
+    assert.equal(only?.commitment.annualUsd, 180_000);
+    assert.equal(only?.commitment.basis, "2 × $15k a month each for 6 months → $180k in the first year");
+    assert.equal(only?.text, "Hiring, sales, 2 people");
+  });
+
+  it("takes the caller's word that a commitment can be undone", () => {
+    assert.equal(stressTestCommitments(CLOUDY_NOTHING_HELD, { commitments: [hire()] }).verdict, "RISKY");
+    assert.equal(stressTestCommitments(CLOUDY_NOTHING_HELD, { commitments: [hire({ reversible: true })] }).verdict, "SAFE");
+  });
+
+  it("grades nothing when every commitment is a cut, one included", () => {
+    for (const commitments of [[hire({ direction: "REDUCE" })], [hire({ direction: "REDUCE" }), hire({ direction: "REDUCE", category: "INFRASTRUCTURE" })]]) {
+      const plan = stressTestCommitments(CLOUDY_NOTHING_HELD, { commitments });
+      assert.equal(plan.verdict, null);
+      assert.equal(plan.commitments[0]?.headcountDelta, -2);
+    }
   });
 });

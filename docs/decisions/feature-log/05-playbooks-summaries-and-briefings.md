@@ -288,3 +288,11 @@ $$
   marketing", "$80k and 2 people for the same project" and "while maintaining a 9-month runway"
   whole (`segmentPlanClauses`, `lib/planCommitment.ts`; `extractPlanCommitments`,
   `lib/decisionShield.ts`; `tests/multiClausePlans.test.ts`).
+- The plan stress test takes a plan as figures too (2026-12-23, #1778). An assistant or a script
+  that has read a private document sends `commitments` to `stress_test_plan`: the kind of decision,
+  the amount, the people, and whether it can be undone. There is no field for the document's
+  wording, and an unknown field is refused. The same code grades both, so a plan sent either way
+  gets the same verdict (`stressTestCommitments`, `lib/decisionShield.ts`; `planCommitmentsInput`,
+  `lib/agent/inputs.ts`; `tests/multiClausePlans.test.ts`, `tests/agentTools.test.ts`). The issue
+  asked for Clef-flash to do the reading. On Whether's server that would need the plan's text, so
+  the reading stays with the caller's own model.

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { CompanyFinancialProfile, DecisionCategory, LifecycleStage } from "../decisionShield";
+import { PLAN_DEPARTMENTS } from "../planCommitment";
 import type { SignalKey } from "../ingestion/types";
 import type { RegimeKey } from "../regimeEngineCore";
 import { REGIME_LABELS } from "../regimePresentation";
@@ -37,6 +38,8 @@ export const SIGNAL_KEYS = [
 
 const LIFECYCLE_STAGES = ["DISCOVERY", "GROWTH", "SCALE", "MATURE"] as const satisfies readonly LifecycleStage[];
 
+export const lowerCasedInput = (value: unknown) => (typeof value === "string" ? value.trim().toLowerCase() : value);
+
 const upperCased = (value: unknown) => (typeof value === "string" ? value.trim().toUpperCase() : value);
 
 /**
@@ -71,12 +74,6 @@ const DECISION_CATEGORIES = [
 
 export const decisionCategoryInput = z.preprocess(upperCased, z.enum(DECISION_CATEGORIES));
 
-const BUSINESS_MODELS = ["VC_BACKED", "BOOTSTRAPPED"] as const satisfies readonly NonNullable<CompanyFinancialProfile["businessModel"]>[];
-
-export const businessModelInput = z.preprocess(upperCased, z.enum(BUSINESS_MODELS));
-
-export const lowerCasedInput = (value: unknown) => (typeof value === "string" ? value.trim().toLowerCase() : value);
-
 /**
  * A finite number, sent as a number or as text (a query parameter is always text). Zero is a
  * value: the plain-GET shim tested the parsed number for truth and refused `riskAppetite=0`.
@@ -87,5 +84,49 @@ export const numberInput = z.preprocess(
   (value) => (typeof value === "string" && value.trim() !== "" ? Number(value.trim()) : value),
   z.number(),
 );
+
+const COMMITMENT_DIRECTIONS = ["COMMIT", "REDUCE"] as const;
+const COMMITMENT_CADENCES = ["MONTHLY", "ANNUAL", "ONE_OFF"] as const;
+
+/** More than a plan holds, and few enough that one call cannot be made to grade thousands. */
+const MAX_COMMITMENTS = 20;
+
+/* A model that fills a list argument sends it as a list or as the text of one; a query string can only send text. */
+const parsedList = (value: unknown) => {
+  if (typeof value !== "string") return value;
+  try {
+    return JSON.parse(value);
+  } catch {
+    return value;
+  }
+};
+
+/**
+ * A plan as figures instead of words (#1778): what a caller's own model read out of a document it
+ * is not going to send. Strict, so a field carrying the plan's wording is refused, not kept.
+ */
+export const planCommitmentsInput = z.preprocess(
+  parsedList,
+  z
+    .array(
+      z.strictObject({
+        category: decisionCategoryInput.describe("The kind of decision. PRICING covers vendor deals and annual contracts as well as discounts."),
+        direction: z.preprocess(upperCased, z.enum(COMMITMENT_DIRECTIONS)).default("COMMIT").describe("COMMIT adds it; REDUCE pauses, defers or cuts it. Defaults to COMMIT."),
+        amountUsd: numberInput.pipe(z.number().positive()).optional().describe("The amount in dollars, at the cadence given. Leave it out when the plan names none."),
+        cadence: z.preprocess(upperCased, z.enum(COMMITMENT_CADENCES)).default("ONE_OFF").describe("How often the amount is paid. Defaults to ONE_OFF."),
+        months: numberInput.pipe(z.number().int().min(1).max(12)).default(12).describe("Months a monthly amount runs in the first year. Defaults to 12."),
+        headcount: numberInput.pipe(z.number().int().positive()).optional().describe("People added, or taken off by a REDUCE."),
+        perPerson: z.boolean().default(false).describe("True when amountUsd is for each person."),
+        department: z.preprocess(lowerCasedInput, z.enum(PLAN_DEPARTMENTS)).optional().describe("The department it belongs to."),
+        reversible: z.boolean().default(false).describe("True when the terms let you undo it, such as month to month or contract to hire."),
+      }),
+    )
+    .min(1)
+    .max(MAX_COMMITMENTS),
+);
+
+const BUSINESS_MODELS = ["VC_BACKED", "BOOTSTRAPPED"] as const satisfies readonly NonNullable<CompanyFinancialProfile["businessModel"]>[];
+
+export const businessModelInput = z.preprocess(upperCased, z.enum(BUSINESS_MODELS));
 
 export const textInput = z.string().min(1);

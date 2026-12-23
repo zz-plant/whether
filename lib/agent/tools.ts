@@ -3,7 +3,14 @@ import { buildAgentInterfaceResponse, loadAgentInterfaceContext, pullRecentSiteI
 import { agentSkills } from "../agentSkills";
 import { agentStateSchema, buildAgentState } from "../agentState";
 import { getHistoricalAnalogPlaybook } from "../analogPlaybook";
-import { companyFinancialProfileFor, routePlanText, stressTestDecisionPlan, type PlanStressTestResult } from "../decisionShield";
+import {
+  companyFinancialProfileFor,
+  routePlanText,
+  stressTestCommitments,
+  stressTestDecisionPlan,
+  type PlanCommitmentInput,
+  type PlanStressTestResult,
+} from "../decisionShield";
 import { loadCanonicalReportInputs } from "../ingestion/materialized";
 import { buildPublishedChanges, InvalidSinceWeekError } from "./publishedChanges";
 import { buildRecordTables } from "./recordTables";
@@ -35,7 +42,7 @@ import { answerPages, matchDecisionPage } from "../../app/answers/decisionPages"
 import { buildAnswerObject } from "../answers/answerObject";
 import { buildAnswerReading } from "../answers/answerReading";
 import { buildCanonicalUrl } from "../seo";
-import { REGIME_KEYS, SIGNAL_KEYS, businessModelInput, decisionCategoryInput, lifecycleInput, lowerCasedInput, numberInput, regimeInput, signalKeyInput, textInput } from "./inputs";
+import { REGIME_KEYS, SIGNAL_KEYS, businessModelInput, decisionCategoryInput, lifecycleInput, lowerCasedInput, numberInput, planCommitmentsInput, regimeInput, signalKeyInput, textInput } from "./inputs";
 import { writeAnalytics } from "../telemetry/analyticsEngine";
 import { AgentInputError, createAgentToolRegistry, defineTool, type AgentToolCall } from "./registry";
 
@@ -152,6 +159,24 @@ const companyProfileFromFigures = ({
     businessModel,
   );
 };
+
+const commitmentFromInput = ({
+  category,
+  direction,
+  amountUsd,
+  cadence,
+  months,
+  headcount,
+  perPerson,
+  department,
+  reversible,
+}: z.output<typeof planCommitmentsInput>[number]): PlanCommitmentInput => ({
+  category,
+  direction,
+  figures: { headcount: headcount ?? null, unitAmountUsd: amountUsd ?? null, perPerson, cadence, months },
+  department: department ?? null,
+  reversible,
+});
 
 /* A plan with no verdict still leaves the caller somewhere: the answer that covers it, when one does. */
 const withAnswerForUngraded = (plan: PlanStressTestResult, planText: string) => {
@@ -532,20 +557,32 @@ const AGENT_TOOLS = [
     name: "stress_test_plan",
     title: "Stress-test a planned decision against today's conditions",
     description:
-      "Audits a proposed operational decision (hiring, cloud commit, office lease, vendor deal or discount) against today's funding pressure and risk appetite, and returns the fragile assumptions, the pause line and the restart line. A plan it has no rules for comes back with a null verdict and where to look instead. Pass `category` if you know which kind of decision it is. Pass the company's figures to size it. A plan naming several commitments returns each one in `commitments`, graded and sized on its own, and the verdict covers them together. Use it when someone describes a specific plan and asks whether it holds up in this market.",
+      "Audits a proposed operational decision (hiring, cloud commit, office lease, vendor deal or discount) against today's funding pressure and risk appetite, and returns the fragile assumptions, the pause line and the restart line. A plan it has no rules for comes back with a null verdict and where to look instead. Pass `category` if you know which kind of decision it is. Pass the company's figures to size it. A plan naming several commitments returns each one in `commitments`, graded and sized on its own, and the verdict covers them together. To keep a private document private, read it yourself and pass `commitments` in place of `planText`: the kind of decision and its figures, none of the plan's words. Use it when someone describes a specific plan and asks whether it holds up in this market.",
     input: {
-      planText: textInput.describe("The planned decision or initiative in plain English."),
+      planText: textInput.optional().describe("The planned decision or initiative in plain English. Send this or commitments."),
+      commitments: planCommitmentsInput
+        .optional()
+        .describe("The plan as figures, already read out of a document you are not sending: one entry per commitment. Send this or planText."),
       lifecycle: lifecycleInput.optional().describe("Company lifecycle stage; defaults to GROWTH."),
       ...planFigureInputs,
     },
     example: { planText: "Sign a three-year cloud commitment" },
-    run: async ({ planText, lifecycle, category, ...figures }) => {
-      const plan = stressTestDecisionPlan(await todayAssessment(), {
-        planText,
-        lifecycle: lifecycle ?? "GROWTH",
-        category,
-        companyProfile: companyProfileFromFigures(figures),
-      });
+    run: async ({ planText, commitments, lifecycle, category, ...figures }) => {
+      const companyProfile = companyProfileFromFigures(figures);
+      if (commitments) {
+        if (planText !== undefined || category !== undefined) {
+          const extra = planText === undefined ? "category" : "planText";
+          const message = `Send commitments on its own: ${extra} is for a plan in words, and each commitment already names its category.`;
+          throw new AgentInputError(message, "invalid_arguments", [{ argument: extra, message }]);
+        }
+        const plan = stressTestCommitments(await todayAssessment(), { commitments: commitments.map(commitmentFromInput), lifecycle, companyProfile });
+        return withAnswerForUngraded(plan, "");
+      }
+      if (planText === undefined) {
+        const message = "Missing required argument: planText, the plan in plain English, or commitments, the same plan as figures.";
+        throw new AgentInputError(message, "invalid_arguments", [{ argument: "planText", message }]);
+      }
+      const plan = stressTestDecisionPlan(await todayAssessment(), { planText, lifecycle: lifecycle ?? "GROWTH", category, companyProfile });
       return withAnswerForUngraded(plan, planText);
     },
   }),
