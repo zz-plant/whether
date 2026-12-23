@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { HomeSection } from "./HomeSection";
 import { getRegimePublicLabel } from "../../../lib/regimePresentation";
@@ -44,7 +45,10 @@ export function WhyConditionsSection({
   warning,
   chartHref,
   question,
+  figures,
 }: {
+  /** Each score on its ladder with the sum that makes it (`ScoreFigures`), as the first evidence. */
+  figures?: ReactNode;
   /** The heading and its answer, as the page marks them up (`buildHomeQuestions`). */
   question?: Pick<HomeQuestion, "question" | "answer"> | null;
   regime: string;
@@ -105,6 +109,7 @@ export function WhyConditionsSection({
        table under it: it printed the two scores a third time on the brief. */
     <HomeSection id={HOME_SECTIONS.diagnosis.id} heading={shown.question} lead={shown.answer}>
       <div className="min-w-0 space-y-3">
+        {figures ? <div className="pb-5">{figures}</div> : null}
         {notCounted.length > 0 ? (
           /* The band hugs its paragraph (2026-11-17): prose stops at 60ch, and a band
              held to `max-w-3xl` ran 300px past it, a box half empty in a laptop frame. */

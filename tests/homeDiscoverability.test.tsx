@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
-import { AlertSection } from "../app/components/home/AlertSection";
 import { SubscribeForm } from "../app/components/SubscribeForm";
 import { PresentModeButton } from "../app/components/PresentModeButton";
 import { BoardSlidePreviewLink } from "../app/components/home/BoardSlidePreviewLink";
@@ -11,7 +10,7 @@ import { isActivationEvent } from "../lib/activationFunnel";
 import { stressTestDecisionPlan } from "../lib/decisionShield";
 import { buildPlanTestHref } from "../lib/navigation/planningNavigation";
 import { decisionAreaOrder } from "../lib/report/boundedDecisionRules";
-import { AREA_TEST_PLANS, HOME_MONDAY_EMAIL_HASH, ROLE_FORMAT_LINKS } from "../lib/report/home/homeSectionModel";
+import { AREA_TEST_PLANS, ROLE_FORMAT_LINKS } from "../lib/report/home/homeSectionModel";
 import { evaluateRegime } from "../lib/regimeEngine";
 
 describe("the Monday email", () => {
@@ -28,12 +27,11 @@ describe("the Monday email", () => {
     assert.doesNotMatch(html, /id="subscribe-email"/, "the full form's id stays the full form's");
   });
 
-  it("leaves the alert section pointing at it, with alerts only and Slack one line under the field", () => {
-    const html = renderToStaticMarkup(<AlertSection />);
-    assert.doesNotMatch(html, /<input/, "one email field on the page, not two");
-    assert.match(html, new RegExp(`href="#${HOME_MONDAY_EMAIL_HASH}"`));
-    assert.doesNotMatch(html, /href="\/share#subscribe-email"/, "the other channels are the form's options, not a second call to action");
-    assert.match(renderToStaticMarkup(<SubscribeForm inline moreHref="/share#subscribe-email" />), /href="\/share#subscribe-email"[^>]*>\s*alerts only, Slack or Teams/);
+  it("says what else it sends, with alerts only and Slack, in one line under the field", () => {
+    const html = renderToStaticMarkup(<SubscribeForm inline moreHref="/share#subscribe-email" />);
+    assert.match(html, /It also emails you the day an area pauses or restarts\./);
+    assert.match(html, /href="\/share#subscribe-email"[^>]*>\s*alerts only, Slack or Teams/);
+    assert.equal(readFileSync("app/page.tsx", "utf8").split("<SubscribeForm").length - 1, 1, "one email field on the page, and no section asking again");
   });
 
   it("is counted apart from the full form", () => {

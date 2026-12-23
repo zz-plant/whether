@@ -304,7 +304,7 @@ idle by `livingSky.tsx`) reads the scores, and every mark is one of them
 | Cloud cover | what risk appetite is short of 100 |
 | Rays, strata, rain, or snow and frost | the condition, in the amount the scores give |
 
-One line under the scores' ladders says how to read it. The same week draws the same sky every
+One line in the margin says how to read it. The same week draws the same sky every
 time. It never holds up the page: the stylesheet's gradient and motif are the sky until the drawing
 is ready, and stay the sky with scripts off or on a device with no graphics chip. It draws at most
 24 frames a second at a capped size, only while it is on screen, gives up pixels and then motion on
@@ -456,9 +456,9 @@ the call; a caveat about which reading this is (an archived month, late data, no
 over that. The sky ends a strip short of the window, so the page says there is more.
 
 Under it, on the paper, the notes: what qualifies the call ("Before you act", a line that is
-close), then from `md` a column of the five areas and a margin of up to 20rem with each score on
-its ladder, the trust facts and the plan button. On a phone the same parts run in one column, the
-ladders after the areas, one copy at every width. Until 2026-12-22 the first screen held the five
+close), then from `md` a column of the five areas and a margin of up to 20rem with the trust
+facts, the plan button and the way to every number's source. On a phone the same parts run in one
+column. Each score is on its ladder once, inside "Why Freezing?" (2026-12-23). Until 2026-12-22 the first screen held the five
 areas too; they start one short scroll down now, which is the price of the one idea. The bottom
 tab bar and the running head stay.
 
@@ -701,7 +701,8 @@ line-state glyph (red and a pause glyph when on hold, ink and a play glyph when 
 
 **On the sky** (`app/components/home/SkyScores.tsx`) a press on either score takes it apart under
 the pair: the published rate, each thing done to it, and the score, arriving 420ms apart, once, and
-all at once under reduced motion. The same sum is printed in the margin with its links.
+all at once under reduced motion, and closes on the public series to check it against. The same
+sum is printed under the score's ladder in "Why Freezing?".
 
 `app/components/ui/scoreLadder.tsx`, two displays of one component.
 
@@ -728,7 +729,8 @@ condition's sky with that sky's inks, whole under the point and stepped back els
 month-ends run to this week as one line. An area's pause lines are the crossed red, solid, and its
 restart lines the ink, dashed, each named where it sits. The point is a 44px handle, and only the
 handle holds the page still under a finger. Two sliders are the same two numbers for a keyboard and
-a screen reader. A moved point reads "If the scores were here", and this week's place stays drawn.
+a screen reader. A moved point reads "If the scores were here", and this week's place stays drawn. At rest it
+prints no score and no area's standing, which the sky and the brief's rows already say.
 
 **Easier is up and right.** The two scores point opposite ways and the published record prints
 both as they are. Every drawing aligns instead: a plot, ladder, corridor or band puts the easier

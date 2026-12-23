@@ -1,28 +1,31 @@
 "use client";
 
 import Link from "next/link";
-import { useId, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
+import { useId, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { classifyRegime } from "../../../lib/regimeEngineCore";
-import { decisionAreaLabel, distanceToRuleCondition, type DecisionArea } from "../../../lib/report/boundedDecisionRules";
-import { resolveLineState } from "../../../lib/report/operatingCalls";
-import { areaChangesAt, describeAreaChanges, pauseMet, regionAt, type AreaRule, type Scores } from "../../../lib/report/ruleStates";
+import { decisionAreaLabel, type DecisionArea } from "../../../lib/report/boundedDecisionRules";
+import { areaChangesAt, describeAreaChanges, type Scores } from "../../../lib/report/ruleStates";
 import type { NearLineRecord } from "../../../lib/report/home/nearLineRecord";
 import type { RuleChartArea, RuleChartModel, RuleChartReading } from "../../../lib/report/ruleRegions";
 import type { RegimeKey } from "../../../lib/types";
 import { formatShortRate } from "../../../lib/report/fedSteps";
 import { getRegimePublicLabel } from "../../../lib/regimePresentation";
-import { HOME_MONDAY_EMAIL_HASH } from "../../../lib/report/home/homeSectionModel";
 import { ClipboardActionRow } from "../clipboardActionRow";
-import { ActionLink } from "../ui/actionLink";
-import { AreaIcon, ConditionIcon, LineStateIcon } from "../ui/conceptIcons";
+import { AreaIcon, ConditionIcon } from "../ui/conceptIcons";
+import { Fold } from "../ui/fold";
 import { getClipboardUiState, useClipboardCopy } from "../useClipboardCopy";
 import { RuleChartReadings, isPlainClick, useRuleChart } from "./RuleRegionsChart";
 
 /**
  * The weather map (2026-12-22): the two scores as one place under four skies, with the path
  * the year took to get there, open on the page. A reader drags the point, or pulls either
- * score, and the condition and the five areas answer as they move. It was a small chart
- * behind "Explore the chart", inside another fold.
+ * score, and the condition and what would pause or restart answer as they move. It was a small
+ * chart behind "Explore the chart", inside another fold.
+ *
+ * At rest it repeats nothing (2026-12-23): the scores are the sky's, and where each area stands
+ * is its row's, so the figures, the condition and the areas' answer show once a point is moved.
+ * It listed all five areas with their standing under the scores until then, the third such list
+ * on the page.
  *
  * Easier is up and to the right, as on every drawing on the site. The map is a picture with
  * no text alternative of its own to keep in step: the two sliders are the same two numbers
@@ -79,35 +82,25 @@ const nameSide = ({ tightness, riskAppetite }: Scores) =>
 
 const at = (scores: Scores) => ({ left: `${scores.riskAppetite}%`, top: `${scores.tightness}%` });
 
-type AreaAnswer = { words: string; state: "crossed" | "near" | "clear"; moved: boolean };
-
-const answerFor = (rule: AreaRule, published: Scores, other: Scores): AreaAnswer => {
-  const held = pauseMet(rule, published);
-  if (pauseMet(rule, other)) return held ? { words: "On hold", state: "crossed", moved: false } : { words: "Would pause", state: "crossed", moved: true };
-  if (!held) {
-    const near = resolveLineState(Math.min(...rule.pause.conditions.map((condition) => distanceToRuleCondition(condition, other[condition.metric]))), "pause", false) === "near";
-    return near ? { words: "Close to pausing", state: "near", moved: false } : { words: "Clear", state: "clear", moved: false };
-  }
-  return regionAt(rule, other) === "restart"
-    ? { words: "Would restart", state: "clear", moved: true }
-    : { words: "Still on hold", state: "crossed", moved: false };
-};
-
 function ScoreSlider({ label, value, better, today, onChange }: { label: string; value: number; better: "higher" | "lower"; today: number; onChange: (value: number) => void }) {
   const id = useId();
   return (
     <div className="weather-map-slider">
       <span className="flex items-baseline justify-between gap-3 text-fluid-sm">
         <label htmlFor={id} className="font-semibold">{label}</label>
-        <span className="text-[var(--app-text-muted)]">{better} is better</span>
+        {/* The published score is the sky's to say; a slider prints a number only once it is moved. */}
+        <span className="tabular-nums text-[var(--app-text-muted)]">
+          {value === today ? `${better} is better` : <><b className="text-[var(--app-text)]">{value}</b> instead of {today}</>}
+        </span>
       </span>
       <span className="flex items-center gap-3">
-        <span className="type-figure w-[2.1ch] text-[1.75rem]" aria-hidden="true">{value}</span>
         <input id={id} type="range" min={0} max={100} step={1} value={value} onChange={(event) => onChange(Number(event.target.value))} aria-valuetext={value === today ? `${value}, as published` : `${value}, published at ${today}`} />
       </span>
     </div>
   );
 }
+
+const NEAR_LINE_QUESTION = "How often did conditions change within three months?";
 
 /** Two counts as bars on one scale: months this close to a line, and the rest. */
 function NearLineCount({ record }: { record: NearLineRecord }) {
@@ -116,10 +109,8 @@ function NearLineCount({ record }: { record: NearLineRecord }) {
     { key: "far", label: "Farther away", ...record.far },
   ];
   return (
-    <figure className="weather-map-count" data-near-line-record>
-      <figcaption className="text-fluid-sm">
-        <span className="block font-semibold">How often did conditions change within three months?</span>
-      </figcaption>
+    <Fold tone="inline" className="text-fluid-sm" summary={NEAR_LINE_QUESTION} data-near-line-record>
+    <figure className="weather-map-count pt-3" aria-label={NEAR_LINE_QUESTION}>
       <dl>
         {rows.map(({ key, label, changed, total }) => (
           <div key={key}>
@@ -133,6 +124,7 @@ function NearLineCount({ record }: { record: NearLineRecord }) {
       </dl>
       <p className="text-fluid-sm text-[var(--app-text-muted)]">Month-ends since {record.since}, scored with today’s formula. This week is {record.today === 1 ? "1 point" : `${record.today} points`} from a line. The count is of past months and predicts nothing about this one.</p>
     </figure>
+    </Fold>
   );
 }
 
@@ -146,7 +138,7 @@ export function WeatherMap({ scores, regime, lines, areas, readings, trail, trai
   const asked = point.tightness !== scores.tightness || point.riskAppetite !== scores.riskAppetite;
   const landing = asked ? classifyRegime(point.tightness, point.riskAppetite, { tightnessRegime: lines.tightness, riskAppetiteRegime: lines.riskAppetite }) : regime;
   const rules = areas.map((entry) => entry.lines);
-  const shown = areas.find((candidate) => candidate.area === state?.shown) ?? areas[0] ?? null;
+  const shown = areas.find((candidate) => candidate.area === state?.selected) ?? areas[0] ?? null;
   const rateAt = new Map((rates?.values ?? []).map((entry) => [entry.value, entry.rate]));
 
   const move = (next: Scores) => {
@@ -233,8 +225,9 @@ export function WeatherMap({ scores, regime, lines, areas, readings, trail, trai
         </div>
         {shown ? (
           <p className="weather-map-key text-fluid-sm text-[var(--app-text-muted)]">
-            <span><i data-side="pause" /> {decisionAreaLabel(shown.area)} pauses</span>
-            <span><i data-side="resume" /> {decisionAreaLabel(shown.area)} restarts</span>
+            <AreaLines areas={areas} shown={shown.area} />
+            <span><i data-side="pause" /> Pauses</span>
+            <span><i data-side="resume" /> Restarts</span>
             {trail.length > 0 ? <span><i data-side="path" /> <Link href="/history" className="weather-hit underline underline-offset-4">Month-ends</Link> since {trail[0]?.label}</span> : null}
             {rates && edges.some((edge) => edge.metric === "tightness" && rateAt.has(edge.value)) ? <span>In brackets, the {rates.name}</span> : null}
           </p>
@@ -244,33 +237,19 @@ export function WeatherMap({ scores, regime, lines, areas, readings, trail, trai
       </div>
 
       <div className="weather-map-answer" data-regime={landing}>
-        <p className="weather-map-verdict" data-map-verdict>
-          <span className="text-fluid-sm text-[var(--app-text-muted)]">{asked ? "If the scores were here" : readingName}</span>
-          <span className="weather-map-condition"><ConditionIcon regime={landing} />{getRegimePublicLabel(landing)}</span>
-        </p>
         <div className="space-y-4">
           <ScoreSlider label="Funding pressure" value={point.tightness} better="lower" today={scores.tightness} onChange={(tightness) => move({ ...point, tightness })} />
           <ScoreSlider label="Risk appetite" value={point.riskAppetite} better="higher" today={scores.riskAppetite} onChange={(riskAppetite) => move({ ...point, riskAppetite })} />
         </div>
-        <ul className="weather-map-areas" aria-label="What each area would do">
-          {areas.map(({ area, lines: rule }) => {
-            const { words, state: standing, moved: changed } = answerFor(rule, scores, point);
-            return (
-              <li key={area} data-moved={changed ? "" : undefined}>
-                <AreaChoice area={area} current={area === shown?.area}>{decisionAreaLabel(area)}</AreaChoice>
-                <span className={standing === "crossed" ? "text-line-crossed-fg" : undefined}><LineStateIcon state={standing} /> {words}</span>
-              </li>
-            );
-          })}
-        </ul>
-        <p className="text-fluid-sm empty:hidden" data-reading-answer aria-live="polite">{answer}</p>
-        {readings.length > 0 ? <div onClickCapture={() => setMoved(null)}><RuleChartReadings readings={readings} moved={Boolean(moved)} /></div> : null}
-        {/* An area on hold this week: the email the day it restarts, as the area groups offer. */}
-        {shown && pauseMet(shown.lines, scores) ? (
-          <p className="text-fluid-sm" data-restart-email>
-            <ActionLink href={`#${HOME_MONDAY_EMAIL_HASH}`} variant="inline">{`Monday’s call emails you when ${decisionAreaLabel(shown.area)} restarts`}</ActionLink>
+        {/* Under the sliders, so nothing moves from under a hand that is pulling one. */}
+        {asked ? (
+          <p className="weather-map-verdict" data-map-verdict>
+            <span className="text-fluid-sm text-[var(--app-text-muted)]">If the scores were here</span>
+            <span className="weather-map-condition"><ConditionIcon regime={landing} />{getRegimePublicLabel(landing)}</span>
           </p>
         ) : null}
+        <p className="text-fluid-base empty:hidden" data-reading-answer aria-live="polite">{answer}</p>
+        {readings.length > 0 ? <div onClickCapture={() => setMoved(null)}><RuleChartReadings readings={readings} moved={Boolean(moved)} /></div> : null}
         <div className="flex flex-wrap items-center gap-3">
           {asked && readings.length === 0 ? <button type="button" className="weather-button weather-pill" onClick={reset}>Back to the reading</button> : null}
           {state ? (
@@ -296,28 +275,32 @@ export function WeatherMap({ scores, regime, lines, areas, readings, trail, trai
   );
 }
 
-/* An area's name draws its lines on the map: pointing or focusing previews them, choosing keeps them. */
-function AreaChoice({ area, current, children }: { area: DecisionArea; current: boolean; children: ReactNode }) {
+/* Which area's lines the map draws: the five icons the rows carry, as links, so a choice works
+   before any script and can be shared. Only the chosen one prints its name. */
+function AreaLines({ areas, shown }: { areas: readonly RuleChartArea[]; shown: DecisionArea }) {
   const state = useRuleChart();
-  const content = <><AreaIcon area={area} />{children}</>;
-  if (!state) return <span>{content}</span>;
+  const name = decisionAreaLabel(shown);
+  if (!state) return <span>{name}’s lines</span>;
   return (
-    <a
-      href={state.hrefFor({ area })}
-      data-rule-area={area}
-      aria-current={current ? "true" : undefined}
-      className="weather-map-area weather-hit"
-      onMouseEnter={() => state.preview(area)}
-      onMouseLeave={() => state.preview(null)}
-      onFocus={() => state.preview(area)}
-      onBlur={() => state.preview(null)}
-      onClick={(event) => {
-        if (!isPlainClick(event)) return;
-        event.preventDefault();
-        state.select(area);
-      }}
-    >
-      {content}
-    </a>
+    <span className="weather-map-lines-for">
+      {areas.map(({ area }) => (
+        <a
+          key={area}
+          href={state.hrefFor({ area })}
+          data-map-lines={area}
+          aria-label={`Draw ${decisionAreaLabel(area)}’s lines`}
+          aria-current={area === shown ? "true" : undefined}
+          title={decisionAreaLabel(area)}
+          onClick={(event) => {
+            if (!isPlainClick(event)) return;
+            event.preventDefault();
+            state.select(area);
+          }}
+        >
+          <AreaIcon area={area} />
+        </a>
+      ))}
+      <span aria-hidden="true">{name}</span>
+    </span>
   );
 }

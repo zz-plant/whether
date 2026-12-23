@@ -143,7 +143,7 @@ export const HOME_SECTIONS = {
     fallback: DECISION_CONTRACT_LABELS.watch.flipWatch,
   },
   record: { id: "has-this-happened-before", heading: "Has this happened before?" },
-  alert: { id: "subscribe", heading: "Can I get an email when conditions turn?" },
+  distances: { id: "how-close", heading: "How close each area is to changing" },
 } as const;
 
 /**
@@ -240,9 +240,6 @@ export const describeWhyConditions = ({
   return isRegimeKey(regime) ? `${REGIME_WEATHER_LINES[regime]} ${numbers}` : numbers;
 };
 
-/** "Can I get an email when conditions turn?", answered with what the alert sends. The form under it does not repeat it. */
-export const ALERT_ANSWER = "Yes. We’ll email you the day the guidance changes, an area pauses or restarts, or a market input jumps.";
-
 /**
  * The page's questions that have an answer this week, in page order, for the sections and
  * the JSON-LD. "What would change our mind?" is answered with the week's "Conditions change
@@ -256,14 +253,12 @@ export const buildHomeQuestions = (answers: {
   /** The week's "Conditions change if" sentence (`reversalTriggerLabel`); none on a read that published no line. */
   watch: string | null | undefined;
   record: string | null | undefined;
-  alert: string;
-}): Record<"areas" | "changed" | "diagnosis" | "watch" | "record" | "alert", HomeQuestion | null> => ({
+}): Record<"areas" | "changed" | "diagnosis" | "watch" | "record", HomeQuestion | null> => ({
   areas: answers.areas ? { id: HOME_SECTIONS.areas.id, question: HOME_SECTIONS.areas.heading, answer: answers.areas } : null,
   changed: answers.changed.answer ? { id: HOME_SECTIONS.changed.id, question: answers.changed.question, answer: answers.changed.answer } : null,
   diagnosis: { id: HOME_SECTIONS.diagnosis.id, question: answers.diagnosis.question, answer: answers.diagnosis.answer },
   watch: answers.watch ? { id: HOME_SECTIONS.watch.id, question: HOME_SECTIONS.watch.heading, answer: answers.watch } : null,
   record: answers.record ? { id: HOME_SECTIONS.record.id, question: HOME_SECTIONS.record.heading, answer: answers.record } : null,
-  alert: { id: HOME_SECTIONS.alert.id, question: HOME_SECTIONS.alert.heading, answer: answers.alert },
 });
 
 /** `/share` opens on the version its hash names. */
@@ -718,16 +713,13 @@ export const describeScoreFigureStanding = ({
  * every other area on its pause line. The label is the contract's own ("Pause if" /
  * "Restart when"), so the row reads as the same rule the sections below print.
  */
-/** The five area rows under the sky, where its last line goes (`describeSkyNext`). */
-export const AREA_ROWS_ID = "areas-this-week";
-
 /** The sky's last line: how many areas are on hold, on the way to them. Null where the page draws no rows. */
 export const describeSkyNext = (strip: { cells: readonly { state: LineState }[] } | null): { label: string; href: string } | null => {
   if (!strip || strip.cells.length === 0) return null;
   const held = strip.cells.filter((cell) => cell.state === "crossed").length;
   const total = strip.cells.length;
   const label = held === 0 ? "No area is on hold" : held === total ? `All ${total} areas are on hold` : `${held} of ${total} areas ${held === 1 ? "is" : "are"} on hold`;
-  return { label, href: `#${AREA_ROWS_ID}` };
+  return { label, href: `#${HOME_SECTIONS.areas.id}` };
 };
 
 export type AreaStripModel = {

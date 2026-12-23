@@ -124,11 +124,10 @@ export const recordDecision = (area: DecisionArea | null) => {
  * A link to an area (`#area-hiring`, from "What changed" or a pasted URL) opens that area
  * where it is listed (2026-12-08), as does arriving on the hash. Mounted by the one list
  * that opens areas on the page: the brief's rows on a live week, the grouped rules on a
- * saved copy or an archived month (`listening`). Any other hash is left alone.
+ * saved copy or an archived month. Any other hash is left alone.
  */
-export const useAreaLinks = ({ areas, listening = true, onOpen }: {
+export const useAreaLinks = ({ areas, onOpen }: {
   areas: readonly DecisionArea[];
-  listening?: boolean;
   onOpen?: () => void;
 }) => {
   /* A string, so the effect runs once: the five areas do not change while the page is open. */
@@ -138,7 +137,6 @@ export const useAreaLinks = ({ areas, listening = true, onOpen }: {
     onOpenRef.current = onOpen;
   });
   useEffect(() => {
-    if (!listening) return;
     const known = new Set(areasKey.split(" "));
     const open = (hash: string) => {
       const area = parseHomeDecision(/^#area-([a-z-]+)$/.exec(hash)?.[1]);
@@ -158,7 +156,7 @@ export const useAreaLinks = ({ areas, listening = true, onOpen }: {
       document.removeEventListener("click", handleClick);
       window.removeEventListener("hashchange", handleHash);
     };
-  }, [areasKey, listening]);
+  }, [areasKey]);
 };
 
 /** A click that asks for a new tab or window, or a download, is the browser's to follow. */

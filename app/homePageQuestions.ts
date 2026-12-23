@@ -5,7 +5,6 @@ import { describeSpellLengths } from "../lib/report/lastTimeCallChanged";
 import type { RunwayBand } from "../lib/report/operatorRunway";
 import type { TimeMachineRegimeEntry } from "../lib/timeMachine/timeMachineCache";
 import {
-  ALERT_ANSWER,
   buildHomeQuestions,
   changedHeading,
   describeHeldAreas,
@@ -52,6 +51,7 @@ export function buildHomePageQuestions({
 }: {
   reportData: ReportData;
   dynamics: Dynamics;
+  /** The areas the "What’s on hold?" section answers with; none on a live week, whose rows in the brief answer it. */
   areaRows: readonly Pick<HomeAreaRow, "area" | "pause">[];
   signalChangeRows: readonly SignalChangeRow[];
   basis: ComparisonBasis;
@@ -99,7 +99,6 @@ export function buildHomePageQuestions({
     },
     watch: reversalTrigger,
     record: spellLengths?.lead,
-    alert: ALERT_ANSWER,
   });
   const comparedWith = dynamics.comparedWith;
   const dates: KnownDate[] = basis.date && comparedWith?.recordDate ? [{ label: basis.date, iso: comparedWith.recordDate.slice(0, 10) }] : [];

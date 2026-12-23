@@ -29,10 +29,12 @@ far can I trust it:
 2. show the evidence as one block under the call (2026-12-08): what changed (delta before explanation,
    2026-10-31), what the conditions are made of (the two readings, the excluded inputs, the capped
    score), what would change the guidance, and how unusual this is
-3. the runway planner, then how close each group of areas is to changing (each brief row opens its
-   own area in place since 2026-12-22, `AreaDecisionPanel`; this section opens none). Link to
-   Roles for sample conversations.
-4. offer the alert the day a line is crossed, then sharing
+3. the decision box, the map and the runway test. How close each area is to changing sits inside
+   the evidence block (`AreaDistances`), since the brief's rows already say where each stands
+4. the pages to go to next and the formats to share. The one email ask is under the brief
+
+Each area's standing and each score is printed once (2026-12-23). A section that needs one says
+what is new about it (a distance, a move, a sum), never the standing or the figure alone.
 
 Each evidence section leads with its one answer and folds the rest (2026-12-08): the month bars
 under "On hold", every stretch under "Has this happened before?", the chart and its switches under
@@ -42,7 +44,7 @@ first HTML as `<details>`, never fetched on open.
 On a quiet week (2026-11-03: live, compared, no area moved, conditions held, nothing close to
 changing; the rule is `quietWeek` in `app/page.tsx`) step 2's explanatory sections — what changed,
 why conditions are what they are, what would change them, how unusual this is — fold
-under "The full reading" (`QuietWeekFold`), with the alert's promise above the fold. The card, the
+under "The full reading" (`QuietWeekFold`). The card, the
 areas and the calibration line stay open: they are the answer. Settings (stage, runway, plan
 horizon) live in the one calibration fold, opened from the card's "Rules for" line.
 

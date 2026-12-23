@@ -5,7 +5,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 
 import { DecisionHero } from "../app/components/DecisionHero";
 import { SkyScores } from "../app/components/home/SkyScores";
-import { describeSkyNext, AREA_ROWS_ID } from "../lib/report/home/homeSectionModel";
+import { describeSkyNext, HOME_SECTIONS } from "../lib/report/home/homeSectionModel";
 import { buildSkyWeather, SKY_KEY } from "../lib/report/home/skyWeather";
 import type { LineState } from "../lib/report/operatingCalls";
 
@@ -82,7 +82,7 @@ describe("the two scores at the foot of the sky", () => {
 
   it("names how many areas are on hold and leads to their rows, or says none is", () => {
     const strip = (...states: LineState[]) => ({ cells: states.map((state) => ({ state })) });
-    assert.deepEqual(describeSkyNext(strip("crossed", "crossed", "near", "clear", "crossed")), { label: "3 of 5 areas are on hold", href: `#${AREA_ROWS_ID}` });
+    assert.deepEqual(describeSkyNext(strip("crossed", "crossed", "near", "clear", "crossed")), { label: "3 of 5 areas are on hold", href: `#${HOME_SECTIONS.areas.id}` });
     assert.equal(describeSkyNext(strip("clear", "near"))?.label, "No area is on hold");
     assert.equal(describeSkyNext(null), null);
   });

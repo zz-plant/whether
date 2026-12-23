@@ -89,8 +89,7 @@ describe("the map in the card", () => {
 
   /* The trail's caption is the map's own (2026-10-09). It sat under the trust row in
      the left column, a column away from the dots it describes. The margin holds the
-     scores since 2026-11-10, and the trust facts under them at every width; only the
-     scores are hidden below md, where the phone figures carry them. */
+     trust facts at every width, and closes on the aside. */
   it("draws the aside at every width, and leaves cards without one unchanged", () => {
     const withMap = renderToStaticMarkup(
       <DecisionHero
@@ -99,7 +98,7 @@ describe("the map in the card", () => {
         aside={<figure data-testid="map" />}
       />,
     );
-    assert.match(withMap, /<aside class="weather-hero-aside [^"]*"><div><figure data-testid="map"/);
+    assert.match(withMap, /<aside class="weather-hero-aside [^"]*">(?:(?!<\/aside>)[\s\S])*<figure data-testid="map"/);
     assert.doesNotMatch(withMap, /data-aside-note/);
 
     const plain = renderToStaticMarkup(<DecisionHero weeklyCall="Hold." regime="SCARCITY" />);

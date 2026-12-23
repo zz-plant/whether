@@ -68,10 +68,10 @@ type Props = {
    */
   since?: string;
   /**
-   * A graphic for the card's right-hand column from `md` up: on the brief, the
-   * conditions map. The card is what people screenshot, so a picture of where
-   * the reading sits travels with the call. Hidden below `md`, where the card
-   * must leave the decision picker on the first phone screen.
+   * What closes the margin, under the trust facts and the plan button: on the brief, the
+   * list of every number's source. Its presence is what gives the block a full sky and a
+   * margin. The two scores stood here on their ladders until 2026-12-23, a second copy of
+   * the pair the sky opens on; they open "Why Freezing?" now (`ScoreFigures`).
    */
   aside?: ReactNode;
   /**
@@ -581,7 +581,6 @@ export function DecisionHero({
                 </div>
               </div>
               <aside className="weather-hero-aside mt-10 flex min-w-0 flex-col gap-10 md:mt-0">
-                <div>{aside}</div>
                 {trust || reading ? (
                   <div className="weather-hero-sheet flex flex-col gap-3">
                     {trust ? (
@@ -608,7 +607,10 @@ export function DecisionHero({
                     {nextStep}
                   </div>
                 ) : null}
-                {weather ? <p className="text-fluid-sm leading-snug text-[var(--app-text-muted)]" data-sky-key>{SKY_KEY}</p> : null}
+                <div className="space-y-3">
+                  {weather ? <p className="text-fluid-sm leading-snug text-[var(--app-text-muted)]" data-sky-key>{SKY_KEY}</p> : null}
+                  {aside}
+                </div>
               </aside>
             </div>
           </>

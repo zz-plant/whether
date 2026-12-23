@@ -54,7 +54,7 @@ describe("the nearest change, by what it changes to", () => {
 });
 
 describe("a brief frame worth opening", () => {
-  it("draws the scores above the strip that states the margin", () => {
+  it("states the margin, then what the card closes on", () => {
     const html = renderToStaticMarkup(
       <DecisionHero
         weeklyCall="Hold."
@@ -72,7 +72,7 @@ describe("a brief frame worth opening", () => {
       />,
     );
     assert.ok(html.includes("<p>the ladder</p>"));
-    assert.ok(html.indexOf("<p>the ladder</p>") < html.indexOf("Freezing if risk appetite falls 2 pts"), "the drawing, then the sentence");
+    assert.ok(html.indexOf("<p>the ladder</p>") > html.indexOf("Freezing if risk appetite falls 2 pts"), "the facts, then what the margin closes on");
   });
 
   it("leads a section with its answer, before its evidence", () => {

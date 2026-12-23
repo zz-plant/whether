@@ -180,7 +180,7 @@ export function SubscribeForm({
         ) : null}
         {moreHref ? (
           <p className="text-fluid-nano text-[var(--app-text-secondary)]">
-            Or get{" "}
+            It also emails you the day an area pauses or restarts. Or get{" "}
             <a href={moreHref} className="underline decoration-[color:var(--border-strong)] underline-offset-4 hover:text-[var(--app-text)]">
               alerts only, Slack or Teams
             </a>

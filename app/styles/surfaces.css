@@ -141,9 +141,9 @@
    record band above it carries the week's colour, and the condition word
    beside the guidance names it. The class stays because the block is still the
    thing people screenshot and the week's move is keyed on it. */
-/* The two scores in the block's margin, at the size the brief gives a figure
+/* The two scores inside "Why Freezing?", at the size the brief gives a figure
    (docs/design/rebuild-covenant.md): the number first, its ladder under it. */
-.weather-hero-aside [data-ladder-figure] {
+[data-score-figures] [data-ladder-figure] {
   font-size: 2.75rem;
 }
 

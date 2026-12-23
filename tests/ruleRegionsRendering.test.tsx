@@ -108,21 +108,20 @@ const map = (chart: { reading?: RuleChartReadingKey; area?: DecisionArea; query?
       />
     </RuleChartProvider>,
   );
-/* What each area says beside its name: "Hiring On hold". */
-const areasOf = (html: string) =>
-  [...(/<ul class="weather-map-areas"[^>]*>([\s\S]*?)<\/ul>/.exec(html)?.[1] ?? "").matchAll(/<li[^>]*>([\s\S]*?)<\/li>/g)].map((match) => text(match[1] ?? "").trim());
-
 describe("the weather map on the brief", () => {
-  it("opens on the page with this week's point, its condition and what each area is doing", () => {
+  it("opens on the page with this week's point, and repeats neither the scores nor where the areas stand", () => {
     const html = map({ query: { cadence: "weekly" } });
     assert.match(html, /<section id="weather-map"/);
-    assert.doesNotMatch(html, /<details/, "nothing of it is folded");
-    assert.match(text(html), /This week Freezing/);
-    assert.deepEqual(areasOf(html), ["Hiring On hold", "Roadmap Close to pausing", "Fundraising On hold", "Spending On hold", "New bets On hold"]);
+    assert.ok(html.indexOf("<details") > html.indexOf('type="range"'), "only the count of past months is folded");
+    /* The sky says the scores and the brief's rows where each area stands (2026-12-23). */
+    assert.doesNotMatch(text(html), /On hold|Close to pausing/);
+    assert.doesNotMatch(html, /data-map-verdict|type-figure/);
+    assert.match(text(html), /Funding pressure lower is better Risk appetite higher is better/);
     assert.match(html, /<p[^>]*data-reading-answer="true" aria-live="polite"><\/p>/, "nothing is answered before something is asked");
-    /* An area's name draws its lines, and is a link that keeps the page's query. */
-    assert.match(html, /<a href="\/\?cadence=weekly&amp;decision=hiring#weather-map"[^>]*data-rule-area="hiring"[^>]*aria-current="true"/);
-    assert.match(html, /<a href="\/\?cadence=weekly&amp;decision=capital-raising#weather-map"[^>]*data-rule-area="capital-raising"/);
+    const choices = [...html.matchAll(/<a href="([^"]+)" data-map-lines="[a-z-]+" aria-label="[^"]+"( aria-current="true")?/g)];
+    assert.equal(choices.length, 5, "one choice of whose lines to draw, as links that work before any script");
+    assert.ok(choices.every(([, href]) => href?.endsWith("#weather-map")));
+    assert.deepEqual(choices.map(([, , current]) => Boolean(current)), [true, false, false, false, false], "hiring's, until another is chosen");
   });
 
   it("gives each score a slider of its own, so the point needs no pointer", () => {
@@ -156,27 +155,21 @@ describe("the weather map on the brief", () => {
 
   it("draws a chosen area's lines, and says the condition no line can draw", () => {
     const html = map({ area: "product-tempo" });
-    assert.match(html, /data-rule-area="product-tempo"[^>]*aria-current="true"/);
+    assert.match(html, /data-map-lines="product-tempo" aria-label="Draw Roadmap’s lines" aria-current="true"/);
     assert.match(text(html), /Not drawn: Roadmap also pauses if two weekly readings in a row come in weaker/);
   });
 
-  it("points an area on hold to the page's one email, which says when it restarts", () => {
-    assert.match(map({ area: "capital-raising" }), /<a[^>]*href="#email-monday"[^>]*>Monday’s call emails you when Fundraising restarts<\/a>/);
-    assert.doesNotMatch(map({ area: "product-tempo" }), /data-restart-email/, "Roadmap is not on hold, so there is no restart to email about");
-  });
-
-  it("answers a chosen reading: the condition it lands in, what each area would do, and this week still drawn", () => {
+  it("answers a chosen reading: the condition it lands in, what would pause or restart, and this week still drawn", () => {
     const counted = map({ reading: "counted" });
     assert.match(counted, /aria-current="page"[^>]*data-reading="counted"/);
     assert.match(text(counted), /If the scores were here Freezing/);
     assert.match(text(counted), /Roadmap would pause\. With startup-market inputs counted, risk appetite would be 33\./);
-    assert.ok(areasOf(counted).includes("Roadmap Would pause"));
+    assert.match(text(counted), /Risk appetite 33 instead of 44/);
     assert.match(counted, /class="weather-map-today"/, "this week's place stays on the map");
     assert.match(counted, /aria-valuetext="33, published at 44"/);
 
     const cut = map({ reading: "cut-1" });
     assert.match(text(cut), /If the scores were here Stormy/);
-    assert.deepEqual(areasOf(cut), ["Hiring Still on hold", "Roadmap Close to pausing", "Fundraising Still on hold", "Spending Would restart", "New bets Still on hold"]);
     assert.match(text(cut), /Spending would restart\. Conditions would turn Stormy\. One quarter-point Fed cut would take the 1-month rate to 3\.85%/);
   });
 

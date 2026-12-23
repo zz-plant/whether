@@ -52,7 +52,6 @@ import { WhyConditionsSection } from "./components/home/WhyConditionsSection";
 import { AreaStrip } from "./components/home/AreaStrip";
 import { RunwayFold } from "./components/home/RunwayFold";
 import { CompanyCalibration } from "./components/home/CompanyCalibration";
-import { AlertSection } from "./components/home/AlertSection";
 import { RecordSection } from "./components/home/RecordSection";
 import { ActionLink } from "./components/ui/actionLink";
 import { HomeMoreLinks } from "./components/home/HomeMoreLinks";
@@ -64,7 +63,9 @@ import { WeatherMapSection } from "./components/home/WeatherMapSection";
 import { buildCountedChartHref } from "../lib/report/ruleChartParams";
 import { buildHomeRuleChart } from "./homePageRuleChart";
 import { buildHomeChecks } from "./homePageChecks";
-import { HeroScoreFigures } from "./components/home/HeroScoreFigures";
+import { ScoreFigures } from "./components/home/ScoreFigures";
+import { FigureSources } from "./components/home/FigureSources";
+import { AreaDistances } from "./components/home/AreaDistances";
 import { SkyScores } from "./components/home/SkyScores";
 import { ShareBriefButton } from "./components/shareBriefButton";
 import { CopyImageCardButton } from "./components/CopyImageCardButton";
@@ -455,7 +456,7 @@ async function PageContent({
   const recordSeries = getTimeMachineRegimeSeries(Number.MAX_SAFE_INTEGER);
   /* The page's questions and answers, which the sections print and the JSON-LD marks up, and the spell lengths the record's answer reads (`homePageQuestions.ts`). */
   const { questions: homeQuestions, markedUp: markedUpQuestions, changedTitle, pendingConditions, spellLengths, dates: basisDates } = buildHomePageQuestions({
-    reportData, dynamics: homepage.weeklyDecisionCardModel.decision.reportDynamics, areaRows: decisionPickerOptions, signalChangeRows, basis,
+    reportData, dynamics: homepage.weeklyDecisionCardModel.decision.reportDynamics, areaRows: historicalSelection || savedCopy ? decisionPickerOptions : [], signalChangeRows, basis,
     scores: { tightness, riskAppetite }, deltas: { tightness: tightnessDelta, riskAppetite: riskAppetiteDelta }, savedReadingDate,
     reversalTrigger: reversalTriggerLabel, record: historicalSelection ? null : recordSeries, runwayBand: data.operatorContext.companyRunway ?? null,
   });
@@ -463,6 +464,11 @@ async function PageContent({
     label: `${formatMonthLabel(change.year, change.month)}, ${change.fromLabel} to ${change.toLabel}`,
     href: buildTimeMachineHref("/", { month: change.month, year: change.year }),
   }));
+  const areaGroups = buildAreaGroups(homeAreaRows, { tightness, riskAppetite }, {
+    comparison: previousScores ? { scores: previousScores, since: basis.since } : null,
+    /* An archived month's record would have to end at that month. */
+    record: historicalSelection ? undefined : recordSeries,
+  });
   const { conditionsTrail, inputHistory } = buildHomeHistoryModels({ reportData, alignedRegimeHistory });
   /* On a reading whose conditions differ from the earlier one, the card's stamp
      line says what they were, dated by the comparison's own basis. */
@@ -792,21 +798,9 @@ async function PageContent({
                 earlier={earlierConditions}
                 since={conditionsSince}
                 dates={basisDates}
-                /* The two scores at every width, each as a figure on its ladder
-                   (docs/design/rebuild-covenant.md): the number, where it stands
-                   against its lines, and the lines named where they sit. The
-                   conditions map this column held is in "What would change our
-                   mind", where the change lines are the subject. */
-                aside={
-                  <HeroScoreFigures
-                    checks={scoreChecks} facts={figureFacts}
-                    figures={scoreLadders.map((ladder) => ({
-                      ...ladder,
-                      standing: figureStanding(ladder.metric),
-                      distribution: historicalSelection ? null : describeScoreDistribution({ series: recordSeries, metric: ladder.metric, value: ladder.value }),
-                    }))}
-                  />
-                }
+                /* The list behind every number on the page. The two scores are the sky's alone
+                   (2026-12-23); their ladders and sums open "Why Freezing?". */
+                aside={<FigureSources facts={figureFacts} />}
                 /* An archived week carries no live trust: the banner above says
                    which week is on screen, and a freshness strip under a past
                    call would date it to today. */
@@ -953,7 +947,18 @@ async function PageContent({
                 {/* 5. What the conditions are made of, and what the reading leaves out:
                     the two scores with their meanings, the excluded inputs that would
                     change the classification, and the capped score's real distance. */}
-                <WhyConditionsSection regime={regime} tightness={tightness} riskAppetite={riskAppetite} tightnessSaturated={tightnessSaturated} tightnessPressure={tightnessPressure} changeLines={callChangeLines} pendingConditions={pendingConditions} question={homeQuestions.diagnosis} notCounted={reportData.scoringBasis.notCounted} warning={reportData.scoringBasis.warning} chartHref={ruleChart.readings.some((reading) => reading.key === "counted") ? buildCountedChartHref(searchParams) : undefined} />
+                <WhyConditionsSection
+                  figures={
+                    <ScoreFigures
+                      checks={scoreChecks}
+                      figures={scoreLadders.map((ladder) => ({
+                        ...ladder,
+                        standing: figureStanding(ladder.metric),
+                        distribution: historicalSelection ? null : describeScoreDistribution({ series: recordSeries, metric: ladder.metric, value: ladder.value }),
+                      }))}
+                    />
+                  }
+                  regime={regime} tightness={tightness} riskAppetite={riskAppetite} tightnessSaturated={tightnessSaturated} tightnessPressure={tightnessPressure} changeLines={callChangeLines} pendingConditions={pendingConditions} question={homeQuestions.diagnosis} notCounted={reportData.scoringBasis.notCounted} warning={reportData.scoringBasis.warning} chartHref={ruleChart.readings.some((reading) => reading.key === "counted") ? buildCountedChartHref(searchParams) : undefined} />
 
                 {/* 6. What would change the guidance: its pause and restart lines, the
                     line where conditions change, and where the reading sits. */}
@@ -973,6 +978,10 @@ async function PageContent({
                   ruleChart={ruleChart} question={homeQuestions.watch}
                 />
 
+                {/* How far each area is from changing, and how long earlier holds lasted. The rows
+                    in the brief say where each stands and its line, so this is the rest. */}
+                {areaStripModel ? <AreaDistances groups={areaGroups} dates={basisDates} /> : null}
+
                 {/* 8. How unusual is this? */}
                 <RecordSection
                   lastTime={lastTimeCallChanged}
@@ -986,55 +995,41 @@ async function PageContent({
                 />
               </QuietWeekFold>
 
-              {/* 2. The five areas: the picker, all five side by side folded under it,
-                  and the one plan link. */}
-              <DecisionPicker
-                options={decisionPickerOptions}
-                initialSelected={chosenArea}
-                regime={regime}
-                stageLabel={stageLabel}
-                activeRunway={activeRunway}
-                savedReadingDate={savedReadingDate}
-                isHistorical={Boolean(historicalSelection)}
-                rulesAbove={Boolean(areaStripModel)}
-                question={homeQuestions.areas} dates={basisDates}
-                groups={buildAreaGroups(homeAreaRows, { tightness, riskAppetite }, {
-                  comparison: previousScores ? { scores: previousScores, since: basis.since } : null,
-                  /* An archived month's record would have to end at that month. */
-                  record: historicalSelection ? undefined : recordSeries,
-                })}
-              >
-                {/* The two pages readers missed; the plan button is the card's next step. */}
-                {!historicalSelection ? <HomeMoreLinks /> : null}
-                {/* The formats a reader with one of these roles came for, named. They sat
-                    behind "Share or embed this" at the foot of the page. After the areas
-                    rather than beside Copy Brief: the decision, then the artifact, and the
-                    words-before-the-areas budget stands. A wrapped row reaches up only
-                    across the 4px gap (`--weather-hit-up`, controls.css). */}
-                {!historicalSelection ? (
-                  <div data-role-formats className="flex flex-wrap items-center gap-x-4 gap-y-1 text-fluid-sm text-[var(--app-text-muted)] [--weather-hit-up:4px]">
-                    <span>Share as:</span>
-                    {ROLE_FORMAT_LINKS.map((format) =>
-                      format.href === "/share#board-slide" ? (
-                        <BoardSlidePreviewLink
-                          key={format.href}
-                          href={format.href}
-                          label={format.label}
-                          stage={activeStage}
-                        />
-                      ) : (
-                        <ActionLink key={format.href} href={format.href} variant="inline">
-                          {format.label}
-                        </ActionLink>
-                      ),
-                    )}
-                  </div>
-                ) : null}
-              </DecisionPicker>
+              {/* The five areas on a page with no rows in the brief: a saved copy, whose lines are
+                  an old reading's, and an archived month. A live week's rows are the one list of
+                  them on the page (2026-12-23), where this printed the held areas again. */}
+              {areaStripModel ? null : (
+                <DecisionPicker
+                  options={decisionPickerOptions}
+                  initialSelected={chosenArea}
+                  regime={regime}
+                  stageLabel={stageLabel}
+                  activeRunway={activeRunway}
+                  savedReadingDate={savedReadingDate}
+                  isHistorical={Boolean(historicalSelection)}
+                  question={homeQuestions.areas} dates={basisDates}
+                  groups={areaGroups}
+                />
+              )}
 
-              {/* 9. The alert: hearing the day a line is crossed is how the page is
-                  meant to be used, so it follows everything it watches. */}
-              <AlertSection question={homeQuestions.alert ?? undefined} />
+              {/* The page's last line: the formats a reader with one of these roles came for, and
+                  the two pages readers missed. A wrapped row reaches up only across the 4px gap
+                  (`--weather-hit-up`, controls.css). */}
+              {!historicalSelection ? (
+                <div data-home-close className="flex flex-wrap items-center gap-x-4 gap-y-1 text-fluid-sm text-[var(--app-text-muted)] [--weather-hit-up:4px]">
+                  <HomeMoreLinks />
+                  <span className="sm:ml-auto">Share as:</span>
+                  {ROLE_FORMAT_LINKS.map((format) =>
+                    format.href === "/share#board-slide" ? (
+                      <BoardSlidePreviewLink key={format.href} href={format.href} label={format.label} stage={activeStage} />
+                    ) : (
+                      <ActionLink key={format.href} href={format.href} variant="inline">
+                        {format.label}
+                      </ActionLink>
+                    ),
+                  )}
+                </div>
+              ) : null}
             </div>
             </RuleChartProvider>
 

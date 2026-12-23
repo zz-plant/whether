@@ -18,6 +18,7 @@ import {
 import { carrySharedView } from "../lib/report/briefArtifact";
 import { areasMovedBy } from "../lib/report/signalFlow";
 import { AreaGroups } from "../app/components/home/AreaGroups";
+import { AreaDistances } from "../app/components/home/AreaDistances";
 import { WhatChangedSection } from "../app/components/home/WhatChangedSection";
 import type { SignalChangeRow } from "../lib/report/home/homeSectionModel";
 import type { ScoreMoveHistogram } from "../lib/report/marketMoveScale";
@@ -62,9 +63,7 @@ const GROUPS = buildAreaGroups(OPTIONS, { tightness: 83, riskAppetite: 44 });
 
 describe("decision picker", () => {
   const html = renderToStaticMarkup(
-    <DecisionPicker options={OPTIONS} groups={GROUPS} regime="SCARCITY">
-      <p data-child>The fold</p>
-    </DecisionPicker>,
+    <DecisionPicker options={OPTIONS} groups={GROUPS} regime="SCARCITY" />,
   );
 
   it("is the areas section, with the old anchor and an h2", () => {
@@ -86,10 +85,6 @@ describe("decision picker", () => {
 
   it("leaves the alert, the record and the stage and runway to their own sections", () => {
     assert.doesNotMatch(html, /Tell me when the guidance changes|The last time conditions|Has this happened before|Lines set for/);
-  });
-
-  it("prints what it is handed after the groups", () => {
-    assert.ok(html.indexOf("data-child") > html.lastIndexOf('id="area-'), "the fold follows the rules");
   });
 
   /* The scores print on the conditions map and in "What changed" at every width;
@@ -128,12 +123,11 @@ describe("decision picker", () => {
 describe("the optional exploration folds", () => {
   const details = (html: string) => /<details class="weather-auto-chevron" data-decision-explore(="true")?([^>]*)>/.exec(html)?.[2] ?? "";
 
-  /* The rows of the brief open an area where they are since 2026-12-22 (AreaStrip), so this
-     list is what they do not say and opens nothing itself. */
-  it("closes the groups on a live week, whose brief above already opens every area", () => {
-    const html = renderToStaticMarkup(<DecisionPicker options={OPTIONS} groups={GROUPS} regime="SCARCITY" rulesAbove initialSelected="hiring" />);
-    assert.doesNotMatch(details(html), /\bopen\b/);
-    assert.match(html, /How close each area is to changing, and how long past holds lasted/);
+  /* The rows of the brief open an area where they are since 2026-12-22 (AreaStrip), so on a
+     live week this is what they do not say, inside "Why Freezing?", and opens nothing itself. */
+  it("leaves a live week the distances alone, under their own question", () => {
+    const html = renderToStaticMarkup(<AreaDistances groups={GROUPS} />);
+    assert.match(html, /<h2[^>]*>How close each area is to changing<\/h2>/);
     assert.doesNotMatch(html, /id="area-|<button/, "no second set of switches, and the anchors are the rows'");
     assert.match(html, /data-group-areas="true">Hiring, Fundraising, Spending and New bets\.</);
   });
@@ -142,7 +136,6 @@ describe("the optional exploration folds", () => {
     const views = readFileSync("app/components/home/homeView.tsx", "utf8");
     assert.match(views, /a\[href\^='#area-'\]/, "a press on a link to an area opens it");
     assert.match(views, /addEventListener\("hashchange"/, "and so does arriving on the hash");
-    assert.match(readFileSync("app/components/home/DecisionPicker.tsx", "utf8"), /listening: !rulesAbove/, "one listener on a page with both lists");
   });
 
   it("stays open on a saved copy or an archived month, where the groups are the five answers", () => {
