@@ -385,7 +385,7 @@ export function FormulaReference({
                 + min({TIGHTNESS_INVERSION_POINTS}, inversion depth ×{" "}
                 {CURVE_INVERSION_TIGHTNESS_MULTIPLIER})
               </code>{" "}
-              when the recession warning gauge (10-year minus 2-year rate) is inverted: the ten-year
+              when the gap between long and short rates (10-year minus 2-year rate) is inverted: the ten-year
               rate is below the two-year. Inversion depth is how far below, in percentage points.
               <RampPlot
                 id="ramp-inversion"
@@ -422,7 +422,7 @@ export function FormulaReference({
         <FormulaCard title="Risk appetite · 0–100 · willingness to fund risk">
           <ul className="space-y-1.5 text-sm text-slate-200">
             <li>
-              Recession warning gauge, mapped linearly: {RISK_APPETITE_MIN_SLOPE}% → 0,{" "}
+              Long vs. short rates, mapped linearly: {RISK_APPETITE_MIN_SLOPE}% → 0,{" "}
               +{RISK_APPETITE_MAX_SLOPE}% → 100 (higher 10Y–2Y spread means more willingness to fund long-term risk).
             </li>
             <li>

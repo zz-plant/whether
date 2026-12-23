@@ -56,7 +56,7 @@ const HISTORICAL_CYCLES: HistoricalCycle[] = [
   {
     id: "q3_2007",
     period: "Q3 2007",
-    regimeType: "High rates, recession warning about to fire",
+    regimeType: "High rates, long-term rates already below short-term",
     baseRate: 5.25,
     curveSlope: -0.25,
     tightness: 70,
@@ -66,7 +66,7 @@ const HISTORICAL_CYCLES: HistoricalCycle[] = [
     winningMove:
       "Moved customers to annual contracts paid up front, with a 15% discount for doing so. Open engineering roles became 6-month contract-to-hire positions.",
     reversalMarker:
-      "The recession warning gauge climbed back above +0.25% and funding pressure fell two months in a row. After that it was safe to expand again.",
+      "The gap between long and short rates climbed back above +0.25% and funding pressure fell two months in a row. After that it was safe to expand again.",
   },
   {
     id: "q4_2018",
@@ -184,7 +184,7 @@ export function getHistoricalAnalogPlaybook(assessment: AnalogPlaybookInput): An
 
   const matchBasis: AnalogCoordinate[] = [
     { key: "baseRate", label: "Short-term borrowing rate", historical: bestMatch.baseRate, live: baseRate, unit: "%" },
-    { key: "curveSlope", label: "Recession warning gauge (10-year minus 2-year rate)", historical: bestMatch.curveSlope, live: currentSlope, unit: "%" },
+    { key: "curveSlope", label: "Long vs. short rates (10-year minus 2-year rate)", historical: bestMatch.curveSlope, live: currentSlope, unit: "%" },
     { key: "tightness", label: regimeSignalLabel.tightness, historical: bestMatch.tightness, live: tightness, unit: "pts" },
     { key: "riskAppetite", label: regimeSignalLabel.riskAppetite, historical: bestMatch.riskAppetite, live: riskAppetite, unit: "pts" },
   ];

@@ -145,7 +145,7 @@ export const buildSignalFlow = (rows: readonly SignalReferenceRow[], since: stri
     edges,
     reach,
     caption:
-      "Each market input feeds a score, and three areas pause or restart on each score. Dashed: only while the Recession warning gauge is below zero." +
+      "Each market input feeds a score, and three areas pause or restart on each score. Dashed: only while long-term rates are below short-term ones." +
       (moved ? ` An arrow beside a signal is its move since ${since}.` : ""),
   };
 };

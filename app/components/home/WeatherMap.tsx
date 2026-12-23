@@ -275,12 +275,14 @@ export function WeatherMap({ scores, regime, lines, areas, readings, trail, trai
   );
 }
 
+const possessive = (name: string) => (name.endsWith("s") ? `${name}’` : `${name}’s`);
+
 /* Which area's lines the map draws: the five icons the rows carry, as links, so a choice works
    before any script and can be shared. Only the chosen one prints its name. */
 function AreaLines({ areas, shown }: { areas: readonly RuleChartArea[]; shown: DecisionArea }) {
   const state = useRuleChart();
   const name = decisionAreaLabel(shown);
-  if (!state) return <span>{name}’s lines</span>;
+  if (!state) return <span>{possessive(name)} lines</span>;
   return (
     <span className="weather-map-lines-for">
       {areas.map(({ area }) => (
@@ -288,7 +290,7 @@ function AreaLines({ areas, shown }: { areas: readonly RuleChartArea[]; shown: D
           key={area}
           href={state.hrefFor({ area })}
           data-map-lines={area}
-          aria-label={`Draw ${decisionAreaLabel(area)}’s lines`}
+          aria-label={`Draw ${possessive(decisionAreaLabel(area))} lines`}
           aria-current={area === shown ? "true" : undefined}
           title={decisionAreaLabel(area)}
           onClick={(event) => {

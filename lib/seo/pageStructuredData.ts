@@ -510,7 +510,7 @@ export const buildToolkitHowTo = (toolkit: {
     },
     buildBreadcrumbList(
       buildGroupBreadcrumbs(`/toolkits/${toolkit.slug}`, [
-        { name: "More tools", path: "/resources#more-tools" },
+        { name: "Worksheets", path: "/resources#more-tools" },
         { name: toolkit.title, path: `/toolkits/${toolkit.slug}` },
       ]),
     ),

@@ -65,7 +65,7 @@ describe("the record's scores split by input", () => {
     const decided = took.filter((month) => (month.points?.curve ?? 0) > 50 && month.published.riskAppetite <= 50);
     assert.equal(appetite?.line, 50);
     assert.ok(appetite?.sentence.startsWith(`Stock-market volatility took points off risk appetite at ${took.length} of ${history.months.length} month-ends, at most ${most} (`), appetite?.sentence);
-    assert.ok(appetite?.sentence.endsWith(`At ${decided.length} of them it held risk appetite at or below 50 where the recession warning gauge alone read above it.`), appetite?.sentence);
+    assert.ok(appetite?.sentence.endsWith(`At ${decided.length} of them it held risk appetite at or below 50 where the gap between long and short rates alone read above it.`), appetite?.sentence);
   });
 
   it("keys each input with the months it counted and the most it gave, in the engine's order", () => {

@@ -193,7 +193,7 @@ describe("buildReportEvidenceItems", () => {
     const { items, item } = weekOf(oct5);
     assert.equal(item("tightness").title, "Funding pressure");
     assert.equal(item("riskAppetite").title, "Risk appetite");
-    assert.equal(item("curveSlope").title, "Recession warning gauge");
+    assert.equal(item("curveSlope").title, "Long vs. short rates");
     assert.ok(items.every((entry) => entry.title !== "Capital conditions"));
   });
 
@@ -243,8 +243,8 @@ describe("buildReportEvidenceItems", () => {
       // when it was already above, and "funding pressure stays below 70" at 90.
       assert.doesNotMatch(line, /\b(12|9)-month|returns above|remains above|stays below|funding pressure/i, line);
     }
-    assert.match(weekOf({ ...oct5, curveSlope: 0.53 }).item("curveSlope").immediateImplication, /rising gauge/);
-    assert.match(weekOf({ ...oct5, curveSlope: 0.35 }).item("curveSlope").immediateImplication, /falling gauge/);
+    assert.match(weekOf({ ...oct5, curveSlope: 0.53 }).item("curveSlope").immediateImplication, /even as long-term rates gain/);
+    assert.match(weekOf({ ...oct5, curveSlope: 0.35 }).item("curveSlope").immediateImplication, /while long-term rates lose ground/);
   });
 });
 

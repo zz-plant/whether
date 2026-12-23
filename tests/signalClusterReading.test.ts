@@ -66,7 +66,7 @@ describe("signal cluster reading", () => {
     assert.equal(tightness.value, 32);
     assert.equal(risk.measure, "Risk appetite");
     assert.equal(risk.value, 52);
-    assert.equal(curve.measure, "Recession warning gauge");
+    assert.equal(curve.measure, "Long vs. short rates");
     assert.equal(curve.value, 0.3);
 
     // The whole point: three pages, three readings.
@@ -195,7 +195,7 @@ describe("signal cluster reading", () => {
   it("names the shared curve driver on the risk-appetite watch", () => {
     const reading = buildSignalClusterReading("risk-appetite-watch", buildReportData());
 
-    assert.match(reading.caveat ?? "", /gauge also feeds funding pressure/);
+    assert.match(reading.caveat ?? "", /gap also feeds funding pressure/);
     // The engine owns the slope-to-threshold mapping; the page must not restate it.
     assert.ok(!/0\.25/.test(reading.caveat ?? ""), "does not encode the slope value behind the threshold");
   });
@@ -242,7 +242,7 @@ describe("signal cluster reading", () => {
     });
 
     const tightness = buildSignalClusterReading("capital-tightness-watch", reportData);
-    assert.deepEqual(tightness.inputs.map((input) => input.label), ["Short-term borrowing rate", "Recession warning gauge"]);
+    assert.deepEqual(tightness.inputs.map((input) => input.label), ["Short-term borrowing rate", "Long vs. short rates"]);
     assert.equal(tightness.inputs[0]?.value, "3.70%");
     assert.equal(tightness.inputs[1]?.value, "0.30 percentage points");
 
@@ -297,7 +297,7 @@ describe("signal cluster reading", () => {
    * The Oct 5, 2026 page: "0.5%" over "0.5 percentage points above zero" beside a
    * "+0.06 percentage points" move, built from "2-year rate 4.8% · 10-year rate
    * 5.3%", while the /signals row for the same gauge read 0.47pp. The capital
-   * page's "Built from" line said "Recession warning gauge 0.5%".
+   * page's "Built from" line said "Long vs. short rates 0.5%".
    */
   it("writes the gauge, its distance and its move in percentage points at two places", () => {
     const reportData = buildReportData({
@@ -323,7 +323,7 @@ describe("signal cluster reading", () => {
     const capital = buildSignalClusterReading("capital-tightness-watch", reportData);
     assert.deepEqual(capital.inputs.map((input) => `${input.label} ${input.value}`), [
       "Short-term borrowing rate 4.05%",
-      "Recession warning gauge 0.47 percentage points",
+      "Long vs. short rates 0.47 percentage points",
     ]);
     for (const line of [reading.displayValue, reading.distanceLabel, reading.directionLabel, ...capital.inputs.map((input) => input.value)]) {
       assert.ok(!/\b(pp|bp)\b|\d%/.test(line ?? "") || /^\d+\.\d\d%$/.test(line ?? ""), `"${line}"`);

@@ -269,6 +269,6 @@ export const describeMarketMoveScale = ({
      rate names which one (2026-11-18): on the brief the line that named the bill went
      to the chart's rate labels, and "The rate" was left naming nothing. */
   const subject =
-    input === "curveSlope" ? `The ${regimeSignalLabel.curveSlope.toLowerCase()}` : baseRateUsed === "3M" ? "The 3-month rate" : "The 1-month rate";
+    input === "curveSlope" ? "The gap between long and short rates" : baseRateUsed === "3M" ? "The 3-month rate" : "The 1-month rate";
   return `${subject} ${describeMonthlyFrequency(counted, since)}.`;
 };

@@ -129,8 +129,8 @@ const summarizeSignalDriver = (
         : `Borrowing costs eased ${absDelta} points this week.`;
     case "curveSlope":
       return signal.delta >= 0
-        ? `The recession warning gauge steepened ${absDelta} points this week.`
-        : `The recession warning gauge flattened ${absDelta} points this week.`;
+        ? `The gap between long and short rates rose ${absDelta} points this week.`
+        : `The gap between long and short rates fell ${absDelta} points this week.`;
     default:
       return "Core inputs moved this week.";
   }

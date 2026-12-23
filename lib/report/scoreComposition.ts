@@ -216,7 +216,7 @@ export type CountedCompositionSource = "rateLevel" | "inversion" | "rateSpeed" |
 /** Each counted input as a heading, the one name it has on a bar, in a key and in a sentence's subject. */
 export const COMPOSITION_SOURCE_NAMES: Record<CountedCompositionSource, string> = {
   rateLevel: "Short-term borrowing rate",
-  inversion: "Recession warning gauge below zero",
+  inversion: "Long-term rates below short-term",
   rateSpeed: upperFirst(withoutArticle(scoreSourceLabel("tightness", "rateSpeed"))),
   financialConditions: upperFirst(withoutArticle(scoreSourceLabel("tightness", "financialConditions"))),
   curve: RECESSION_GAUGE_NAME,
@@ -226,10 +226,10 @@ export const COMPOSITION_SOURCE_NAMES: Record<CountedCompositionSource, string> 
 /** Each counted input inside a sentence: "the short-term borrowing rate". */
 export const COMPOSITION_SOURCE_CLAUSES: Record<CountedCompositionSource, string> = {
   rateLevel: "the short-term borrowing rate",
-  inversion: "the recession warning gauge below zero",
+  inversion: "long-term rates below short-term",
   rateSpeed: scoreSourceLabel("tightness", "rateSpeed"),
   financialConditions: scoreSourceLabel("tightness", "financialConditions"),
-  curve: `the ${RECESSION_GAUGE_NAME.toLowerCase()}`,
+  curve: "the gap between long and short rates",
   marketStress: scoreSourceLabel("riskAppetite", "marketStress"),
 };
 

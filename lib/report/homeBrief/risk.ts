@@ -15,8 +15,8 @@ const signalMoveCopy: Record<SignalChange["key"], { better: string; worse: strin
   riskAppetite: { better: "risk appetite strengthened", worse: "risk appetite weakened" },
   baseRate: { better: "borrowing costs eased", worse: "borrowing costs rose" },
   curveSlope: {
-    better: "the recession warning gauge steepened",
-    worse: "the recession warning gauge flattened",
+    better: "the gap between long and short rates rose",
+    worse: "the gap between long and short rates fell",
   },
 };
 

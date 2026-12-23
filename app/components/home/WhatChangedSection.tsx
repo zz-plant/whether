@@ -340,7 +340,7 @@ export function WhatChangedSection({
                         const term = compact ? undefined : SIGNAL_ROW_TERMS[row.key];
                         return term ? (
                           <span className="text-xs font-normal text-slate-400">
-                            <DefinedTerm term={term} label={`What is the ${row.label.toLowerCase()}?`}>
+                            <DefinedTerm term={term} label={`What does ${row.label} mean?`}>
                               What is this?
                             </DefinedTerm>
                           </span>

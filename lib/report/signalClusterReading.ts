@@ -244,7 +244,7 @@ export const buildSignalClusterReading = (
       directionTone: direction.tone,
       inputs: [
         formatInput(reportData, "base-rate", "Short-term borrowing rate"),
-        formatInput(reportData, "curve-slope", "Recession warning gauge"),
+        formatInput(reportData, "curve-slope", "Long vs. short rates"),
       ].filter((input): input is SignalReadingInput => input !== null),
       /*
        * The score is clipped at 100 by design and its components over-subscribe
@@ -284,7 +284,7 @@ export const buildSignalClusterReading = (
       directionLabel: direction.label,
       directionTone: direction.tone,
       inputs: [
-        formatInput(reportData, "curve-slope", "Recession warning gauge"),
+        formatInput(reportData, "curve-slope", "Long vs. short rates"),
         formatInput(reportData, "two-year", "2-year rate"),
         formatInput(reportData, "ten-year", "10-year rate"),
       ].filter((input): input is SignalReadingInput => input !== null),
@@ -295,8 +295,8 @@ export const buildSignalClusterReading = (
        * to change.
        */
       caveat:
-        "Risk appetite is worked out from the recession warning gauge, and the gauge also feeds funding pressure. "
-        + "One move in the gauge shows up on both watches, so count it once.",
+        "Risk appetite is worked out from the gap between long and short rates, and the gap also feeds funding pressure. "
+        + "One move in the gap shows up on both watches, so count it once.",
       implication:
         "When it's low, keep new hires and growth spend to things you could undo within the quarter.",
       unavailableReason: null,
@@ -326,7 +326,7 @@ export const buildSignalClusterReading = (
   const direction = describeSignalDirection(delta, "higher", GAUGE_UNIT, SIGNED_TWO, basisOf(reportData));
 
   return {
-    measure: "Recession warning gauge",
+    measure: "Long vs. short rates",
     value: slope,
     displayValue: slope === null ? null : TWO_PLACES.format(slope),
     unit: GAUGE_UNIT.trim(),
@@ -342,7 +342,7 @@ export const buildSignalClusterReading = (
       formatInput(reportData, "ten-year", "10-year rate"),
     ].filter((input): input is SignalReadingInput => input !== null),
     caveat: slope !== null && slope < 0
-      ? "Long-term rates are below short-term rates now (an inverted curve). That is the recession warning this gauge watches for."
+      ? "Long-term rates are below short-term rates now (an inverted curve). That has come before most U.S. recessions."
       : null,
     implication:
       "As this gets close to zero, write down how you'd get out of a new commitment before you sign it.",

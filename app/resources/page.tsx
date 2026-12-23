@@ -58,7 +58,7 @@ const ROW_CLASS = "grid min-h-[44px] grid-cols-[minmax(0,1fr)_auto] items-center
  * both were reachable only from Plan or Resolve. The answers keep this week's
  * standing beside each question, as /resolve printed it, so the page states the
  * current posture before the click. The browse-by-role, stage, situation and
- * toolkit paths sit at the foot under "More tools": they answer questions the
+ * toolkit paths sit at the foot under "Worksheets": they answer questions the
  * product's promise (hiring, roadmap, fundraising, spending, new bets) does not.
  */
 export default async function ResourcesHubPage({
@@ -269,7 +269,7 @@ export default async function ResourcesHubPage({
             "AI Claims") answer questions outside the five areas; their pages
             keep their addresses. Open when a link arrives with a selection. */}
         <section id="more-tools" aria-labelledby="resources-more-tools-heading" className="space-y-3">
-          <h2 id="resources-more-tools-heading" className="type-section">More tools</h2>
+          <h2 id="resources-more-tools-heading" className="type-section">Worksheets</h2>
           {/* The role and company pages are Guides' own tabs since 2026-11-06, at the
               top of this page; the two links that stood here were the one way in. */}
           {/* The worksheets by name, outside the fold (2026-10-27). They were

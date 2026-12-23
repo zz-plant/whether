@@ -71,7 +71,7 @@ export type FlashMove = {
  */
 const METRIC_LABELS: Record<FlashMetric, string> = {
   baseRate: `The ${regimeSignalLabel.baseRate.toLowerCase()}`,
-  curveSlope: `The ${regimeSignalLabel.curveSlope.toLowerCase()} (10-year minus 2-year rate)`,
+  curveSlope: `The gap between long and short rates (10-year minus 2-year rate)`,
 };
 
 const THRESHOLDS: Record<FlashMetric, number> = {

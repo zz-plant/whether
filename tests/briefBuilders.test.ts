@@ -155,11 +155,10 @@ describe("buildSlackBrief", () => {
   it("states the published confidence as a word under why-this-could-be-wrong", () => {
     const brief = buildSlackBrief(fixtureBriefDocument());
 
-    // The published band, as a word: 58 and 18 points out (81 on the tightness
-    // scale) is High. The fixture's engine code says MEDIUM, and neither that
-    // code nor its band reaches a paste any more.
+    // The nearest change, in the words the pages use. The fixture's engine code says
+    // MEDIUM, and no engine code reaches a paste.
     assert.match(brief, /Why this could be wrong:/);
-    assert.match(brief, /^• Room before a change: plenty \((funding pressure|risk appetite) is \d+ points? away\)$/m);
+    assert.match(brief, /^• Next change: (Sunny|Cloudy|Stormy|Freezing) if (funding pressure|risk appetite) (rises|falls) \d+ points?$/m);
     assert.doesNotMatch(brief, /MEDIUM|\bMED\b/);
     /* The contract's sentence, which reads the margin: this clear week is
        not told it sits near a line. */

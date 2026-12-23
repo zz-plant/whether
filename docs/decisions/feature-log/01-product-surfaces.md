@@ -5603,3 +5603,20 @@ An area's badge says "On hold", "Close to pausing" or "Clear" wherever it is dra
 pausing" (`describeAreaPauseStatus`).
 
 Guarded by `tests/signalsPageFold.test.tsx`, `tests/trustSourceBoard.test.tsx` and `tests/redirectResolution.test.ts`.
+
+### 1.1.124 Three plainer names (2026-12-23)
+
+The owner asked which names needed work and took all five suggestions. Two came with their pages (1.1.123 and "Check a
+decision"). These are the other three:
+
+- **"Long vs. short rates"**, for "Recession warning gauge". It is the 10-year rate minus the 2-year, and the old name
+  promised more than that. In a sentence it is "the gap between long and short rates". The page keeps its address,
+  `/signals/yield-curve-flip-watch`, and the API keeps `curveSlope`.
+- **"Next change"**, for "Room before a change", where the value names the change: "Cloudy if risk appetite rises 3 pts".
+  The Slack post, the emails and the notes that copied "plenty (risk appetite is 3 points away)" now say the same as the
+  page. A line that holds only "plenty", "some" or "little" keeps the old label, because "Next change: plenty" says
+  nothing: the slide, the image cards, the citation and the monthly summaries.
+- **"Worksheets"**, for "More tools" on Guides. `#more-tools` still lands there.
+
+Published briefs keep the words they were published with. Guarded by the naming table in `lib/report/AGENTS.md`,
+`tests/briefFormatsPinned.test.ts` and `tests/trustStripAgreement.test.tsx`.

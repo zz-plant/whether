@@ -229,7 +229,7 @@ export const buildSignalInfluence = ({
   },
   {
     key: "curveSlope",
-    label: "Recession warning gauge",
+    label: "Long vs. short rates",
     influence: typeof curveSlope === "number" ? Math.abs(curveSlope) : null,
     unavailable: typeof curveSlope !== "number",
   },

@@ -136,14 +136,14 @@ export const navigationGroupByKey: Record<NavigationGroupKey, NavigationGroup> =
     shortcut: "g",
     inHeader: false,
     /* /resolve/<slug> (help by role and situation) and /toolkits/<slug> are the
-       "More tools" at the foot of Guides; /answers/<slug> are its answers. /roles and
+       "Worksheets" at the foot of Guides; /answers/<slug> are its answers. /roles and
        /companies are the group's own pages since 2026-11-06, so their pages under them
        belong to the group through those. */
     memberPrefixes: ["/answers", "/resources", "/resolve", "/toolkits"],
     crossLinks: [],
     footerLinks: [
       { href: "/resources#answers", label: "Answers by decision area" },
-      { href: "/resources#more-tools", label: "More tools" },
+      { href: "/resources#more-tools", label: "Worksheets" },
     ],
   },
 };

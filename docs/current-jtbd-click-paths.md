@@ -118,8 +118,8 @@ The page index runs `Rule for each area` · `Rules before you commit` · `Check 
 
 **Clicks**
 1. Click `Guides` in the header (`/resources`).
-2. Under `More tools` at the foot of the page, open `Browse by role, company stage, situation or toolkit`.
-3. Under `Help by role`, click a role to open `/resolve/<slug>`. A link under `By role or stage` instead reloads `/resources` with that role's or stage's guidance under `More tools`.
+2. Under `Worksheets` at the foot of the page, open `Browse by role, company stage, situation or toolkit`.
+3. Under `Help by role`, click a role to open `/resolve/<slug>`. A link under `By role or stage` instead reloads `/resources` with that role's or stage's guidance under `Worksheets`.
 4. On the role page (`For <role>`), read `Decisions this role usually owns`, `Common mistakes` and `When conditions change`, then pick from `Recommended tools`.
 
 **Current output**
@@ -133,10 +133,10 @@ The page index runs `Rule for each area` · `Rules before you commit` · `Check 
 **Clicks**
 1. Click `Guides` in the header.
 2. For a single question, pick it from `Direct answers`, grouped by decision area; each opens `/answers/<slug>`.
-3. For a reusable worksheet, open `Browse by role, company stage, situation or toolkit` under `More tools`. Pick a tool under `Recommended tools`, or a situation under `Help by situation` (`/resolve/<slug>`, which lists its own `Recommended tools`).
+3. For a reusable worksheet, open `Browse by role, company stage, situation or toolkit` under `Worksheets`. Pick a tool under `Recommended tools`, or a situation under `Help by situation` (`/resolve/<slug>`, which lists its own `Recommended tools`).
 4. On the toolkit page (`/toolkits/<slug>`), work through `Prep checklist`, `Run sequence` and `Signs it worked`. `What's in this toolkit` links each instrument to a guidance page, and `Related guidance` lists the rest.
 
-The toolkit page's breadcrumb reads `Guides` › `More tools` › the toolkit; `/toolkits` on its own redirects to `/`.
+The toolkit page's breadcrumb reads `Guides` › `Worksheets` › the toolkit; `/toolkits` on its own redirects to `/`.
 
 **Current output**
 - A one-answer page per common decision

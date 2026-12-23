@@ -41,7 +41,7 @@ const inputRows = (overrides: Partial<Record<"baseRate" | "curveSlope", Partial<
   },
   {
     key: "curveSlope",
-    label: "Recession warning gauge",
+    label: "Long vs. short rates",
     value: 0.29,
     valueLabel: "0.29",
     previous: 0.32,
@@ -372,7 +372,7 @@ describe("inputs to scores to areas", () => {
     assert.match(html, /<span class="sr-only">Affects: Hiring, Fundraising, Spending\.<\/span>/);
     /* The feed's condition as a relation between two rates a reader can check, not "once inverted" (2026-11-18). */
     assert.match(html, /<span class="sr-only">Feeds into Risk appetite, and Funding pressure only while the 10-year rate is below the 2-year\.<\/span>/);
-    assert.match(html, /three areas pause or restart on each score\. Dashed: only while the Recession warning gauge is below zero\./);
+    assert.match(html, /three areas pause or restart on each score\. Dashed: only while long-term rates are below short-term ones\./);
     /* Moved since Nov 9: risk appetite and the rate carry their arrow; funding pressure did not move. */
     const node = (key: string) => html.slice(html.indexOf(`data-signal-flow-node="${key}"`), html.indexOf("</a>", html.indexOf(`data-signal-flow-node="${key}"`)));
     assert.match(node("riskAppetite"), /, fell since Nov 9/);

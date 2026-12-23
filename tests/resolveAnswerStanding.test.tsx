@@ -128,7 +128,7 @@ describe("Guides prints each answer's standing", async () => {
     assert.ok(html.indexOf(count) < html.indexOf(`href="/answers/${featured.slug}"`), "the count sits over the list");
   });
 
-  it("draws the stamps sharp and the More tools disclosure as a row, not a pill-shaped surface", () => {
+  it("draws the stamps sharp and the Worksheets disclosure as a row, not a pill-shaped surface", () => {
     const stamps = html.match(/<span data-answer-standing="[^"]+"[^>]* class="[^"]*"/g) ?? [];
     assert.ok(stamps.length >= 2, "the area stamps and the climate stamp");
     for (const stamp of stamps) {

@@ -9,8 +9,7 @@ import { DECISION_CONTRACT_LABELS } from "../report/reportCopy";
 import { asClause, formatWeekAnswer } from "../report/briefArtifact";
 import { getRegimePublicLabel, getRegimeWeatherRationale } from "../regimePresentation";
 import { BEE_EMAIL_SIZE, beeMascotImagePath } from "../image/beeMascot";
-import { formatDocumentMargin } from "../export/exportTerms";
-import { MARGIN_LABEL } from "../report/reportFormatting";
+import { describeDocumentNextChange } from "../export/exportTerms";
 import { weeklyHeadline } from "../report/reportEvidence";
 import { regimeSignalLabel, signalReadingMeaning } from "../report/signalTranslations";
 import { fanOut } from "../delivery/fanOut";
@@ -73,6 +72,7 @@ type WeeklyEmailReadingSource = {
   readings: Pick<BriefDocument["readings"], "scores" | "vsThreshold"> & {
     thresholds: Pick<BriefDocument["readings"]["thresholds"], "tightnessRegime" | "riskAppetiteRegime">;
   } & Partial<Pick<BriefDocument["readings"], "baseRateUsed" | "curveSlope">>;
+  conditions: Pick<BriefDocument["conditions"], "regime">;
   confidence: BriefDocument["confidence"];
 };
 
@@ -101,8 +101,7 @@ export const buildWeeklyEmailReadings = (document: WeeklyEmailReadingSource | un
       distance: distanceFromLine(vsThreshold.riskAppetite, "below"),
     },
     {
-      label: MARGIN_LABEL,
-      value: formatDocumentMargin(document).slice(`${MARGIN_LABEL}: `.length),
+      ...describeDocumentNextChange(document),
       score: null,
       threshold: null,
       meaning: null,

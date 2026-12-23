@@ -34,11 +34,11 @@ describe("the size of a market move", () => {
   it("names the curve's instrument, says most months for a move most months make, and says never as never", () => {
     assert.equal(
       describeMarketMoveScale({ input: "curveSlope", move: 0.05, baseRateUsed: "1M", series }),
-      "The recession warning gauge moved that far in most months since 2020.",
+      "The gap between long and short rates moved that far in most months since 2020.",
     );
     assert.equal(
       describeMarketMoveScale({ input: "curveSlope", move: 0.3, baseRateUsed: "1M", series }),
-      "The recession warning gauge has not moved that far in one month since 2020.",
+      "The gap between long and short rates has not moved that far in one month since 2020.",
     );
   });
 

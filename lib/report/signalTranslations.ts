@@ -82,16 +82,16 @@ export const signalPlainEnglish: Record<RegimeSignalKey, SignalPlainEnglish> = {
     jargonTerm: "Base rate",
   },
   curveSlope: {
-    plainLabel: "Recession warning gauge",
+    plainLabel: "Long vs. short rates",
     whatItMeasures:
       "The ten-year Treasury rate minus the two-year. Below zero (inverted), it has preceded most U.S. recessions.",
-    inBrief: "Below zero, it has warned of slowdowns before.",
+    inBrief: "Below zero has come before slowdowns.",
     highMeans:
-      "No recession warning: the yield curve is normal. Long-horizon plans and multi-year commitments are safer.",
+      "Long-term rates are above short-term ones, as usual. Long-horizon plans and multi-year commitments are safer.",
     lowMeans:
-      "Recession warning active: short-term rates are above long-term ones. Favor projects that pay back fast, and commitments you can undo.",
+      "Short-term rates are above long-term ones, which has come before most U.S. recessions. Favor projects that pay back fast, and commitments you can undo.",
     midMeans:
-      "The curve is flat, so this gauge says little on its own. Check funding pressure and risk appetite.",
+      "The curve is flat, so this says little on its own. Check funding pressure and risk appetite.",
     jargonTerm: "Yield curve slope",
   },
 };

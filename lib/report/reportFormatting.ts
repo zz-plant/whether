@@ -108,6 +108,13 @@ export const buildRegimeAlert = (
  *  for a profit margin; the method pages still call the quantity the margin, glossed on first use. */
 export const MARGIN_LABEL = "Room before a change";
 
+/**
+ * The label where the value names the change itself: "Next change: Cloudy if risk appetite rises
+ * 3 pts" (2026-12-23). "Next change: plenty" says nothing, so a line that holds only the band
+ * keeps `MARGIN_LABEL`, as a published week does.
+ */
+export const NEXT_CHANGE_LABEL = "Next change";
+
 /*
  * The bands say how much room, not where the line is (2026-11-03). "Close to /
  * Within reach of / Clear of the line" put "the line" on every stamp, strip and
@@ -161,14 +168,19 @@ const leavesByRising = (regime: RegimeKey, signal: MarginReading["signal"]): boo
  * Null where the move can't be said: conditions unknown, or a score already over the line while a
  * change waits for its second reading, which the strip's next-week clause says.
  */
-const describeMoveToChange = (margin: MarginReading, regime: string | undefined): string | null => {
+export const describeMoveToChange = (
+  margin: MarginReading,
+  regime: string | undefined,
+  /** A paste lands where no page explains "pts", so it spells the word out. */
+  distance: (points: number) => string = pointsWord,
+): string | null => {
   if (!regime || !isRegimeKey(regime)) return null;
   const across = getRegimePublicLabel(regimeAcrossLine(regime, margin.signal));
   const label = regimeSignalLabel[margin.signal];
   if (margin.points === 0) return `${label} on the edge of ${across}`;
   const rises = leavesByRising(regime, margin.signal);
   if (margin.belowLine === undefined || margin.belowLine !== rises) return null;
-  return `${across} if ${label.toLowerCase()} ${rises ? "rises" : "falls"} ${pointsWord(margin.points)}`;
+  return `${across} if ${label.toLowerCase()} ${rises ? "rises" : "falls"} ${distance(margin.points)}`;
 };
 
 /** The margin with the score it is measured on, for the trust strip. Without the move, the score and its distance. */

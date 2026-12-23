@@ -117,7 +117,7 @@ describe("/signals answers each closed question in its summary", () => {
     );
     const answer = summaryAnswer(markup, "What would conditions be with different lines or inputs?");
     assert.equal(answer, without.inputChoice?.result);
-    assert.match(answer ?? "", /^(Freezing|Cloudy|Stormy|Sunny) (either way|instead of (Freezing|Cloudy|Stormy|Sunny)): without the recession warning gauge, risk appetite would (still )?be \d+\.$/);
+    assert.match(answer ?? "", /^(Freezing|Cloudy|Stormy|Sunny) (either way|instead of (Freezing|Cloudy|Stormy|Sunny)): without the gap between long and short rates, risk appetite would (still )?be \d+\.$/);
     assert.match(markup, /id="input-choice-result"/, "the panel is open, its boxes rendered");
   });
 

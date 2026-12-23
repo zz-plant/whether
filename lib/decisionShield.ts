@@ -133,14 +133,14 @@ const buildSensorBullets = (assessment: RegimeAssessment): string[] => {
   );
 
   if (curveSlope === null) {
-    bullets.push("There is no reading for the recession warning gauge this week.");
+    bullets.push("There is no reading for the gap between long and short rates this week.");
   } else if (curveSlope < 0) {
     bullets.push(
-      `The recession warning gauge (10-year minus 2-year rate) is ${curveSlope.toFixed(2)}%: long-term rates are below short-term rates. That has historically come before recessions.`
+      `The gap between long and short rates (10-year minus 2-year rate) is ${curveSlope.toFixed(2)}%: long-term rates are below short-term rates. That has historically come before recessions.`
     );
   } else {
     bullets.push(
-      `The recession warning gauge (10-year minus 2-year rate) is +${curveSlope.toFixed(2)}%: long-term rates are above short-term rates. That leaves room for risk-taking.`
+      `The gap between long and short rates (10-year minus 2-year rate) is +${curveSlope.toFixed(2)}%: long-term rates are above short-term rates. That leaves room for risk-taking.`
     );
   }
 

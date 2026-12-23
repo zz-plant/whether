@@ -43,7 +43,7 @@ describe("decision transmission copy contract", () => {
     /* The guidance is the post's first line, answer first (2026-11-25). */
     assert.match(brief, /^\*This week \([^)]+\): .+\*$/m);
     assert.match(brief, /Why this could be wrong:/);
-    assert.match(brief, /• Room before a change: (plenty|some|little)\b/);
+    assert.match(brief, /• Next change: (Sunny|Cloudy|Stormy|Freezing) if /);
     assert.match(brief, /• How you'd know: watch "Conditions change if" above/);
     assert.match(brief, /• Conditions change if:/);
     // The lead area's restart line prints while it is on hold, the one week it can change anything.
