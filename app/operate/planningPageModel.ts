@@ -17,7 +17,11 @@ import { AreaTable } from "../components/ui/areaTable";
 import { buildTrustStripProps } from "../../lib/report/evidenceReaderModel";
 import { buildDegradedSourceRows } from "../../lib/report/sourceHealth";
 import { buildAreaRows } from "./areaRows";
-import { DecisionShieldPanel } from "./components/decisionShieldPanel";
+import { AskDecision } from "../components/home/AskDecision";
+import { findLeadAnswerForArea, matchDecisionPage } from "../answers/decisionPages";
+import { buildAreaStrip, buildHomeAreaRows } from "../../lib/report/home/homeSectionModel";
+import { answerAskedDecision } from "../../lib/report/home/askDecision";
+import { EMPTY_OPERATOR_PROFILE } from "../../lib/operatorProfile";
 import { PlanLinesForm } from "./components/planLinesForm";
 import { buildCanonicalBoundedDecisionRules, decisionAreaLabel } from "../../lib/report/boundedDecisionRules";
 import { planLinesFromRules } from "../../lib/alert/planLines";
@@ -109,6 +113,20 @@ export async function buildPlanningPageModel(
         }
       : row;
   });
+  /* The brief's decision box, with the same areas under it. A plan in the address (`?plan=`,
+     what a copied link carries) is answered here, so it opens answered, with or without script;
+     the box grades it again on the reader's own figures. `?planB=` is an old link's second plan,
+     from when the page compared two. */
+  const askedAreas = buildAreaStrip(buildHomeAreaRows({ actionStripItems, decisionRules: [], movement: null, scores: weekScores }))?.cells ?? [];
+  const linkedPlan = resolvedSearchParams?.plan?.trim().slice(0, 400);
+  const linkedOther = resolvedSearchParams?.planB?.trim().slice(0, 400);
+  const linked = linkedPlan
+    ? {
+        text: linkedPlan,
+        answer: answerAskedDecision({ text: linkedPlan, assessment, profile: EMPTY_OPERATOR_PROFILE, stage: null, findAnswer: matchDecisionPage }),
+        ...(linkedOther ? { other: linkedOther } : {}),
+      }
+    : undefined;
   /* The same rules against the last twelve month-ends. Live only: an archived month's
      record would have to end at that month, and its lines are that month's. */
   if (!historicalSelection) await primeMonthlyRegimeHistoryForRead();
@@ -348,23 +366,27 @@ export async function buildPlanningPageModel(
           },
           {
             id: "ops-decision-shield",
-            // Open, after the rules it tests against. It opens as one field and the
-            // mode switch; the figures and the verdict appear once a plan is typed,
-            // so the step no longer greets a reader with an empty form.
+            // Open, after the rules it checks against, as one field.
             defaultOpen: true,
-            label: "Test",
+            label: "Check",
             title: planQuestions.test.question,
             description: planQuestions.test.answer,
             hashAliases: ["ops-decision-shield-panel"],
-            // The step asks the question and the panel answers it once a plan is typed; the
-            // panel has no heading of its own.
             children: h(ReportSection, { variant: "split",
               hideHeader: true,
               id: "ops-decision-shield-panel",
               title: planQuestions.test.question,
-              // The panel alone (2026-11-11): a line under it sent the reader to
-              // "Answers by decision area", which the footer names on every page.
-              children: h(DecisionShieldPanel, { assessment, recordDate: treasury.record_date }),
+              children: h(AskDecision, {
+                place: "plan",
+                assessment,
+                areas: askedAreas,
+                decisions: askedAreas.map(({ area }) => {
+                  const page = findLeadAnswerForArea(area);
+                  return { area, answer: page ? { href: `/answers/${page.slug}`, title: page.title } : null };
+                }),
+                recordDate: historicalSelection ? undefined : treasury.record_date,
+                linked,
+              }),
             }),
           },
           /* The use the record fits: lines agreed once, and an email the day one is

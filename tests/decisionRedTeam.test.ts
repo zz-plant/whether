@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "bun:test";
-import { compareDecisionPlans, stressTestDecisionPlan as runStressTest, type GradedPlan } from "../lib/decisionShield";
+import { stressTestDecisionPlan as runStressTest, type GradedPlan } from "../lib/decisionShield";
 import { buildLateCycleAssessmentFixture } from "./fixtures/reportFixtures";
 
 const stressTestDecisionPlan = (...args: Parameters<typeof runStressTest>): GradedPlan => {
@@ -70,18 +70,5 @@ describe("decisionRedTeam", () => {
     // asserted "15-month" while the rule was `< 12` and this test's own title
     // said 12 — the prose was pinned to a threshold that never existed.
     assert.ok(result.financialImpactSummary?.includes("under the 12-month line"));
-  });
-
-  it("compares Plan A vs Plan B side-by-side and recommends the safer option", () => {
-    const comparison = compareDecisionPlans(
-      buildLateCycleAssessmentFixture(),
-      "We want to hire 2 engineers on 6-month contract-to-hire with 100% revenue milestones.",
-      "We want to sign a 3-year upfront GPU cluster lease with AWS for $250k upfront."
-    );
-
-    assert.ok(comparison.planA);
-    assert.ok(comparison.planB);
-    assert.equal(comparison.preferredPlan, "A");
-    assert.ok(comparison.comparativeRecommendation.includes("Plan A"));
   });
 });

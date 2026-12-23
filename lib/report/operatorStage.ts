@@ -93,16 +93,6 @@ export const lifecycleStageForOperatorStage = (stage: OperatorStage, monthlyReve
 };
 
 /**
- * The stage a lifecycle choice writes. A lifecycle says nothing about funding,
- * so a bootstrapped company stays bootstrapped whichever it picks.
- */
-export const operatorStageForLifecycleChoice = (lifecycle: LifecycleStage, current: OperatorStage | null): OperatorStage => {
-  if (current === "bootstrapped") return current;
-  if (lifecycle === "DISCOVERY") return "seed";
-  return lifecycle === "GROWTH" ? "series-a" : "series-b";
-};
-
-/**
  * Reads the stage out of a Cookie header or `document.cookie`. Any value that
  * is not one of the four options — including the pre-seed / series-b-plus /
  * public values older builds wrote — reads as unset rather than as a guess.

@@ -7,8 +7,7 @@ import type { RegimeKey } from "../../lib/regimeEngine";
 import type { DecisionArea } from "../../lib/report/boundedDecisionRules";
 import { netMonthlyBurnUsd, resolveProfileRunway, resolveProfileRunwayMonths } from "../../lib/operatorProfile";
 import { describeProfileFiling } from "../../lib/report/companyFiling";
-import { HOME_SECTIONS } from "../../lib/report/home/homeSectionModel";
-import { DEFAULT_RUNWAY_BAND, describeRunwayBandAge, isThinlyCoveredRunway, runwayBandLabel } from "../../lib/report/operatorRunway";
+import { describeRunwayBandAge, isThinlyCoveredRunway } from "../../lib/report/operatorRunway";
 import { THINLY_COVERED_NOTE, buildRunwayConditionedNotes, resolveRunwayForNotes } from "../../lib/report/runwayConditionedNotes";
 import { useOperatorProfile } from "./useOperatorProfile";
 import { useOperatorStage } from "./useOperatorStage";
@@ -86,22 +85,11 @@ function ClearRunwayButton() {
  * chosen band (or an exact figure) after mount. A missing runway never reads as
  * one, and the brief stays canonical for every other reader of the same URL.
  * The notes themselves sit under the rule for the area they concern
- * (`RunwayAreaNote`); this is the heading and the invitation.
+ * (`RunwayAreaNote`); this sits under the runway control in the brief's settings
+ * (`CompanyCalibration`), with the check on a band chosen a while ago.
  */
-export function RunwayConditionedNotes({
-  regime,
-  nested = false,
-}: {
-  regime: RegimeKey;
-  /**
-   * Inside a fold whose summary already asks "What about our runway?" (2026-11-18): the
-   * generic label is left out, and a reader who has chosen no runway is answered first.
-   * A chosen band keeps its label, which names the band.
-   */
-  nested?: boolean;
-}) {
+export function RunwayConditionedNotes({ regime }: { regime: RegimeKey }) {
   const { runway, figuresGiven, thinlyCovered, bandAge, profile } = useRunwayNotes(regime);
-  const genericLabel = nested ? null : <p className="type-eyebrow text-slate-300">What this guidance means at your runway</p>;
   const filingSource = profile.filing ? (
     <p data-testid="company-filing-source" className="text-fluid-nano text-slate-400">
       {describeProfileFiling(profile.filing, Boolean(resolveProfileRunway(profile)?.debtLimitsRunway))}
@@ -111,7 +99,6 @@ export function RunwayConditionedNotes({
   if (thinlyCovered) {
     return (
       <div id="runway-notes" className="space-y-1.5">
-        {genericLabel}
         <p className="text-fluid-nano text-slate-400">
           {THINLY_COVERED_NOTE}{" "}
           <Link href="/operate/financial#ops-runway-inputs" className="text-slate-400 underline decoration-slate-600 underline-offset-4 hover:text-slate-200">
@@ -124,29 +111,8 @@ export function RunwayConditionedNotes({
     );
   }
 
-  if (!runway) {
-    return (
-      <div id="runway-notes" className="space-y-1.5">
-        {genericLabel}
-        {/* The control is not here. It shows the default until a reader
-            chooses, so this says so rather than letting the default read as an
-            answer the reader gave. A link rather than "above": these notes sit
-            in the area rules, and the calibration section follows them on a
-            wide screen while a phone's control is the header pill. The anchor
-            opens the section at every width (`AnchorFeedback`). */}
-        <p className="text-fluid-nano text-slate-400">
-          {/* Name the subject ("default runway") even when nested: RunwayFold leads with
-              "Test a decision against your runway", so a bare "It's the default" had no
-              antecedent, while repeating "12–24 mo" adds two numbers to the homepage budget. */}
-          {nested ? "Default runway until you " : `Showing ${runwayBandLabel(DEFAULT_RUNWAY_BAND)} until you `}
-          <a href={`#${HOME_SECTIONS.calibration.id}`} className="weather-hit text-[var(--accent-action)] underline underline-offset-4">
-            pick your cash runway
-          </a>
-          .
-        </p>
-      </div>
-    );
-  }
+  /* Nothing chosen: the control above shows the default and says that it is one. */
+  if (!runway) return null;
 
   return (
     <div id="runway-notes" className="space-y-1.5">
@@ -165,11 +131,7 @@ export function RunwayConditionedNotes({
           >
             That&rsquo;s right
           </button>
-          {" or "}
-          <a href={`#${HOME_SECTIONS.calibration.id}`} className="weather-hit text-[var(--accent-action)] underline underline-offset-4">
-            pick again
-          </a>
-          .
+{", or pick again above."}
         </p>
       ) : null}
       <p className="text-fluid-nano text-slate-500">

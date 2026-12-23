@@ -70,7 +70,7 @@ export const downloadableResources = {
     },
     secondaryCta: {
       href: "/resources/decision-shield-overview",
-      label: "Apply in Decision Shield",
+      label: "See how we check a decision",
       conversionEvent: "request",
     },
     internalLinks: [

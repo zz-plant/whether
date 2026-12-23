@@ -25,7 +25,6 @@ import {
 } from "../../../lib/report/operatorRunway";
 import { buildPlanTestHref } from "../../../lib/navigation/planningNavigation";
 import { ActionLink, PlainActionLink } from "../ui/actionLink";
-import { CommitmentTest } from "./CommitmentTest";
 import { AreaGroups } from "./AreaGroups";
 import type { KnownDate } from "../ui/datedText";
 import { asClause } from "../../../lib/report/briefArtifact";
@@ -41,7 +40,7 @@ import { Fold } from "../ui/fold";
  *
  * Only on a saved copy or an archived month (2026-12-23): neither has rows in the brief, so
  * the groups here are the five answers. They stay open, and an area's name opens, under its
- * own group, why the rule matters, a test against the reader's cash and the links to share or
+ * own group, why the rule matters, a check of a plan in that area and the links to share or
  * argue it (2026-11-03). A `?decision=` link or an `#area-` link opens on the area the reader
  * meant. A live week has the rows (`AreaStrip`), and what they leave out is `AreaDistances`.
  */
@@ -66,7 +65,7 @@ export function DecisionPicker({
   options: readonly DecisionPickerOption[];
   /** Every area's rule, grouped by the condition that changes it (`buildAreaGroups`). */
   groups: readonly AreaGroup[];
-  /** This week's conditions, which pick the runway note the runway test quotes. */
+  /** This week's conditions, which pick each area's runway note. */
   regime: RegimeKey;
   /** The decision the URL names (`?decision=`), open on first paint. */
   initialSelected?: DecisionArea;
@@ -136,7 +135,7 @@ export function DecisionPicker({
       : null;
 
   /* Under the area's own rule: what the rule and its condition, said in the group, do
-     not — why it matters, the test against the reader's cash, and the links. */
+     not — why it matters, and the links. */
   const renderDetail = (area: DecisionArea) => {
     const testPlan = isHistorical ? undefined : AREA_TEST_PLANS[area];
     return active && active.area === area ? (
@@ -164,19 +163,14 @@ export function DecisionPicker({
             </p>
           </div>
         ) : null}
-        <Fold data-commitment-disclosure tone="inline" summaryClassName="text-fluid-sm" summary="Test against your cash and runway (optional)">
-          <div className="pt-2">
-            <CommitmentTest regime={regime} area={area} showTitle={false} />
-          </div>
-        </Fold>
         {/* The lines in the group are the published ones. A plan that needs its own —
             a hiring plan released at 60 rather than 66 — sets them once on the
             planning page and hears the day one is crossed. */}
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-          {/* Not on an archived month: the stress test grades against today's reading. */}
+          {/* Not on an archived month: the check grades against today's reading. */}
           {testPlan ? (
             <PlainActionLink href={buildPlanTestHref(testPlan)} data-area-test-link>
-              {`Test “${testPlan}” →`}
+              {`Check “${testPlan}” →`}
             </PlainActionLink>
           ) : null}
           <ActionLink href="/operate#ops-plan-lines" variant="inline">

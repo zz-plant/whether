@@ -3,8 +3,7 @@
  */
 import assert from "node:assert/strict";
 import { describe, it } from "bun:test";
-import { companyFinancialProfileFor, evaluateDecision, stressTestDecisionPlan as runStressTest, compareDecisionPlans, type GradedPlan } from "../lib/decisionShield";
-import { buildShareText } from "../app/operate/components/decisionShieldUtils";
+import { companyFinancialProfileFor, evaluateDecision, stressTestDecisionPlan as runStressTest, type GradedPlan } from "../lib/decisionShield";
 import type { RegimeAssessment } from "../lib/regimeEngine";
 import { buildAssessmentFixture } from "./fixtures/reportFixtures";
 
@@ -272,12 +271,6 @@ describe("stress test — detection confidence", () => {
     assert.equal(result.detectedCategory, "PRICING");
   });
 
-  it("compares nothing when a plan has no verdict", () => {
-    const comparison = compareDecisionPlans(buildExpansionAssessment(), "Quit my contract work", "Hire 1 engineer at $150k");
-    assert.equal(comparison.preferredPlan, null);
-    assert.equal(comparison.comparativeRecommendation, "Plan A could not be graded. There is nothing to compare yet.");
-  });
-
   it("reports a real keyword match as matched", () => {
     assert.equal(grade("signing a $50k annual cloud commit").detectedCategory, "INFRASTRUCTURE");
     assert.equal(grade("Prepay annual SaaS vendor for $60k to lock in a 25% discount").detectedCategory, "PRICING");
@@ -372,7 +365,8 @@ describe("stress test — bootstrapped mode calibration", () => {
   });
 
   it("upgrades RISKY to SAFE when bootstrapped with strong gross margin (>= 70%)", () => {
-    const defensive = defensiveAt({ tightness: 75, riskAppetite: 40, baseRate: 5.25, curveSlope: 0.1 });
+    /* With New bets running: an area on hold holds a bootstrapped plan too. */
+    const defensive = defensiveAt({ tightness: 75, riskAppetite: 60, baseRate: 5.25, curveSlope: 0.1 });
 
     const lowMargin = stressTestDecisionPlan(defensive, {
       planText: "expand product into new vertical",
@@ -411,104 +405,20 @@ describe("stress test — the fallback assumption matches the scores", () => {
   });
 });
 
-describe("compare — the one-click templates grade what they say", () => {
-  // The strings are the templates in `decisionShieldPlanModes.tsx`.
-  it("prefers the monthly flex plan to the annual prepay when pricing starts RISKY", () => {
-    const result = compareDecisionPlans(
-      defensiveAt({ tightness: 75, riskAppetite: 60, baseRate: 5.25, curveSlope: 0.2 }),
-      "Prepay annual SaaS vendor for $60k upfront to lock in 25% discount",
-      "Pay SaaS vendor $6k monthly on flexible rolling terms",
-    );
-    assert.equal(result.planA.verdict, "RISKY");
-    assert.equal(result.planB.verdict, "SAFE");
-    assert.equal(result.preferredPlan, "B");
+describe("a plan's structure and size", () => {
+  it("grades a monthly rolling plan above an annual prepay when pricing starts RISKY", () => {
+    const cloudy = defensiveAt({ tightness: 75, riskAppetite: 60, baseRate: 5.25, curveSlope: 0.2 });
+    const verdict = (planText: string) => stressTestDecisionPlan(cloudy, { planText }).verdict;
+    assert.equal(verdict("Prepay annual SaaS vendor for $60k upfront to lock in 25% discount"), "RISKY");
+    assert.equal(verdict("Pay SaaS vendor $6k monthly on flexible rolling terms"), "SAFE");
   });
 
   it("sizes the hire at $400k and the contractor at $45k", () => {
-    const result = compareDecisionPlans(
-      buildExpansionAssessment(),
-      "Hire 2 full-time senior engineers at $200k each",
-      "Engage 1 specialized contractor for 3 months at $15k/mo",
-      { cashBalanceUsd: 500_000 },
-    );
-    assert.ok(result.planA.verdict !== null && result.planB.verdict !== null);
-    assert.equal(result.planA.commitment.annualUsd, 400_000);
-    assert.equal(result.planB.commitment.annualUsd, 45_000);
-    assert.equal(result.planA.verdict, "DANGEROUS");
-    assert.equal(result.preferredPlan, "B");
-  });
-});
-
-describe("share text — plan stress test artifact", () => {
-  it("includes the plan text, verdict, sizing, assumptions, guardrail, and reversal", () => {
-    const assessment = buildExpansionAssessment();
-    const result = grade("hire 3 engineers at $180k each", { companyProfile: cashProfile });
-
-    const shared = buildShareText(assessment, "GROWTH", "HIRING", "HIRE", gradeGrowthHire(assessment), {
-      planMode: "natural_language",
-      planText: "hire 3 engineers at $180k each",
-      stressTestResult: result,
-      businessModel: "VC_BACKED",
-    });
-
-    assert.match(shared, /Decision Shield — Plan Stress Test/);
-    assert.match(shared, /This week's conditions: Sunny/);
-    assert.match(shared, /Model: VC-Backed/);
-    assert.match(shared, /Plan: "hire 3 engineers at \$180k each"/);
-    assert.match(shared, /Decision verdict: /);
-    assert.match(shared, /If you go ahead: /);
-    assert.match(shared, /What would change this: /);
-    assert.doesNotMatch(shared, /SAFE|RISKY|DANGEROUS/, "a paste reads in words, not codes");
-  });
-
-  it("includes gross margin for bootstrapped mode", () => {
-    const assessment = buildExpansionAssessment();
-    const result = grade("hire 1 engineer", { companyProfile: cashProfile });
-
-    const shared = buildShareText(assessment, "GROWTH", "HIRING", "HIRE", gradeGrowthHire(assessment), {
-      planMode: "natural_language",
-      planText: "hire 1 engineer",
-      stressTestResult: result,
-      businessModel: "BOOTSTRAPPED",
-      grossMarginPct: 72,
-    });
-
-    assert.match(shared, /Model: Bootstrapped \(72% gross margin\)/);
-  });
-
-  it("falls back to the dropdown format when options are omitted", () => {
-    const assessment = buildExpansionAssessment();
-
-    const shared = buildShareText(assessment, "GROWTH", "HIRING", "HIRE", gradeGrowthHire(assessment));
-    assert.match(shared, /Decision Shield — Whether Weekly Brief/);
-    assert.doesNotMatch(shared, /Plan Stress Test/);
-    assert.doesNotMatch(shared, /Plan Comparison/);
-  });
-});
-
-describe("share text — plan comparison artifact", () => {
-  it("includes both plans, both verdicts, and a recommendation", () => {
-    const assessment = buildExpansionAssessment();
-    const cmp = compareDecisionPlans(
-      assessment,
-      "hire 3 engineers at $180k each",
-      "hire 1 contractor at $80k",
-      cashProfile,
-    );
-
-    const shared = buildShareText(assessment, "GROWTH", "HIRING", "HIRE", gradeGrowthHire(assessment), {
-      planMode: "compare",
-      planText: "hire 3 engineers at $180k each",
-      planBText: "hire 1 contractor at $80k",
-      comparisonResult: cmp,
-    });
-
-    assert.match(shared, /Decision Shield — Plan Comparison/);
-    assert.match(shared, /This week's conditions: Sunny/);
-    assert.match(shared, /Recommendation: /);
-    assert.match(shared, /Plan A: "hire 3 engineers at \$180k each"/);
-    assert.match(shared, /Plan B: "hire 1 contractor at \$80k"/);
-    assert.match(shared, /Decision verdict: /);
-    assert.match(shared, /If you go ahead: /);
+    const companyProfile = { cashBalanceUsd: 500_000 };
+    const hire = grade("Hire 2 full-time senior engineers at $200k each", { companyProfile });
+    const contractor = grade("Engage 1 specialized contractor for 3 months at $15k/mo", { companyProfile });
+    assert.equal(hire.commitment.annualUsd, 400_000);
+    assert.equal(contractor.commitment.annualUsd, 45_000);
+    assert.equal(hire.verdict, "DANGEROUS");
   });
 });

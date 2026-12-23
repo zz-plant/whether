@@ -9,8 +9,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "bun:test";
 
-import { buildShareText } from "../app/operate/components/decisionShieldUtils";
 import {
+  describePlanCommitment,
   evaluateDecision,
   extractPlanCommitments,
   stressTestDecisionPlan,
@@ -18,6 +18,7 @@ import {
   type GradedPlan,
   type PlanStressTestResult,
 } from "../lib/decisionShield";
+import { DECISION_VERDICT_LABELS } from "../lib/decisionShieldConfig";
 import {
   parsePlanClauses,
   parsePlanCommitment,
@@ -27,6 +28,11 @@ import {
   type PlanDepartment,
 } from "../lib/planCommitment";
 import { buildLateCycleAssessmentFixture } from "./fixtures/reportFixtures";
+
+/** Cloudy with no area on hold, so every call below is the conditions' or the size's. What a hold does to a plan is `tests/askDecision.test.tsx`'s. */
+const CLOUDY_NOTHING_HELD = buildLateCycleAssessmentFixture({
+  scores: { baseRate: 5.25, baseRateUsed: "FED", curveSlope: 0.3, tightness: 50, riskAppetite: 70 },
+});
 
 type ExpectedClause = {
   text: string;
@@ -158,7 +164,7 @@ describe("extractPlanCommitments — ten multi-clause plans", () => {
   }
 
   it("places each clause on the same row the decision matrix grades, so it can go straight to evaluateDecision", () => {
-    const assessment = buildLateCycleAssessmentFixture();
+    const assessment = CLOUDY_NOTHING_HELD;
     const vendor = at(extractPlanCommitments(planAt(0)), 1);
     const { category, action } = vendor;
     if (category === null || action === null) throw new Error("Expected the vendor clause to have a decision row");
@@ -212,7 +218,7 @@ const graded = (result: PlanStressTestResult): GradedPlan => {
 };
 
 describe("stressTestDecisionPlan — a plan of several commitments", () => {
-  const assessment = buildLateCycleAssessmentFixture();
+  const assessment = CLOUDY_NOTHING_HELD;
   const cash = { cashBalanceUsd: 4_000_000 };
 
   it("sizes each commitment with its own cadence, and the plan on their total", () => {
@@ -270,15 +276,16 @@ describe("stressTestDecisionPlan — a plan of several commitments", () => {
     assert.deepEqual(plan.commitments.map((reading) => reading.category), ["HIRING", "INFRASTRUCTURE"]);
   });
 
-  it("puts every commitment in the share text", () => {
-    const planText = planAt(0);
-    const result = stressTestDecisionPlan(assessment, { planText, companyProfile: cash });
-    const text = buildShareText(assessment, "GROWTH", "HIRING", "HIRE", evaluateDecision(assessment, { lifecycle: "GROWTH", category: "HIRING", action: "HIRE" }), {
-      planMode: "natural_language",
-      planText,
-      stressTestResult: result,
-    });
-    assert.match(text, /Commitments in this plan:\n- Pausing 2 EMEA SDR reqs: paused or cut, not graded\n- allocating \$80k to an annual Datadog commit: go ahead with limits \(\$80k a year\)\n- deferring SOC-2 to Q3: paused or cut, not graded/);
+  it("reads every commitment back as a line", () => {
+    const result = stressTestDecisionPlan(assessment, { planText: planAt(0), companyProfile: cash });
+    assert.deepEqual(
+      result.commitments.map((commitment) => describePlanCommitment(commitment, (verdict) => DECISION_VERDICT_LABELS[verdict].toLowerCase())),
+      [
+        "Pausing 2 EMEA SDR reqs: paused or cut, not graded",
+        "allocating $80k to an annual Datadog commit: go ahead with limits ($80k a year)",
+        "deferring SOC-2 to Q3: paused or cut, not graded",
+      ],
+    );
   });
 });
 
@@ -287,7 +294,7 @@ describe("stressTestDecisionPlan — a plan of several commitments", () => {
  * expected values were read from the single-sentence parser on main before this change.
  */
 describe("single-clause regression — unchanged", () => {
-  const assessment = buildLateCycleAssessmentFixture();
+  const assessment = CLOUDY_NOTHING_HELD;
   const cases: { plan: string; commitment: ParsedCommitment; verdict: GradedPlan["verdict"]; category: DecisionCategory; headline: string }[] = [
     {
       plan: "Hiring 3 senior engineers @ $180k",

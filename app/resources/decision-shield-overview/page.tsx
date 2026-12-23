@@ -10,7 +10,7 @@ export const revalidate = 21600;
 export const metadata: Metadata = buildPageMetadata({
   title: "Would this plan hold up?",
   description:
-    "Decision Shield checks a plan against this week's guidance and returns Safe, Risky or Dangerous, with its pause and restart lines.",
+    "Type a plan and this week's rules answer: it fits, go ahead with limits, or hold, with the line that would change the answer.",
   path: "/resources/decision-shield-overview",
   imageAlt: "Would this plan hold up?",
 });
@@ -27,7 +27,7 @@ export default async function DecisionShieldOverviewPage() {
       <section className="weather-panel space-y-4 px-6 max-sm:px-0 py-6">
         <h1 className="text-fluid-2xl font-semibold text-slate-100">Would this plan hold up?</h1>
         <p className="text-sm text-slate-200">
-          Checks a plan against this week&apos;s guidance and returns Safe, Risky, or Dangerous, with pause and restart lines.
+          Type a plan and this week&apos;s rules answer: it fits, go ahead with limits, or hold, with the line that would change the answer.
         </p>
         <div className="space-y-1 border-l-2 border-[var(--border-subtle)] pl-3">
           <p className="type-eyebrow">This week</p>
@@ -45,27 +45,28 @@ export default async function DecisionShieldOverviewPage() {
           line were the intro's sentence above as three bullets, and the verdict's
           three values are the section below. */}
       <section className="weather-panel space-y-4 px-6 max-sm:px-0 py-6">
-        <h2 className="text-lg font-semibold text-slate-100">The three verdicts</h2>
+        <h2 className="text-lg font-semibold text-slate-100">The three answers</h2>
         <ul className="space-y-2 text-sm text-slate-200">
           <li className="flex gap-2">
             <span aria-hidden="true" className="text-slate-500">•</span>
             <span>
-              <span className="font-semibold text-slate-100">Safe.</span> The move fits this
-              week&apos;s conditions. Proceed and hold the pause line.
+              <span className="font-semibold text-slate-100">Fits this week.</span> Nothing in
+              this week&apos;s guidance holds it. Go ahead, and stop if its area pauses.
             </span>
           </li>
           <li className="flex gap-2">
             <span aria-hidden="true" className="text-slate-500">•</span>
             <span>
-              <span className="font-semibold text-slate-100">Risky.</span> Part of the move goes against
-              this week&apos;s conditions. Make it smaller or do it in stages, and hold the pause line.
+              <span className="font-semibold text-slate-100">Go ahead with limits.</span> Part of
+              the move goes against this week&apos;s conditions. Make it smaller or do it in stages.
             </span>
           </li>
           <li className="flex gap-2">
             <span aria-hidden="true" className="text-slate-500">•</span>
             <span>
-              <span className="font-semibold text-slate-100">Dangerous.</span> The conditions are
-              against this one. Wait for the restart line, or find a smaller version.
+              <span className="font-semibold text-slate-100">Hold this week.</span> Its area is on
+              hold, the conditions are against it, or it costs too much of your cash. Wait for the restart line, or
+              find a version you can undo.
             </span>
           </li>
         </ul>
@@ -74,11 +75,11 @@ export default async function DecisionShieldOverviewPage() {
       <section className="weather-panel space-y-3 px-6 max-sm:px-0 py-6">
         <h2 className="text-lg font-semibold text-slate-100">Run it on this week&apos;s plan</h2>
         <p className="text-sm text-slate-200">
-          The plan page&apos;s &ldquo;Does this plan fit this week?&rdquo; scores any move against this week&apos;s guidance, your runway, and how hard it is to undo.
+          &ldquo;Check a decision&rdquo; reads any move against this week&apos;s guidance, your runway and how hard it is to undo.
         </p>
         <div className="flex flex-wrap gap-2 pt-1">
           <ActionLink href="/operate#ops-decision-shield" variant="primary">
-            Open Decision Shield
+            Check a decision
           </ActionLink>
         </div>
       </section>

@@ -1,9 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "bun:test";
 import { buildDecisionAnswerContextSummary } from "../app/answers/decisionAnswerCopy";
-import { buildShareText } from "../app/operate/components/decisionShieldUtils";
-import { evaluateDecision } from "../lib/decisionShield";
-import { buildAssessmentFixture } from "./fixtures/reportFixtures";
 
 describe("P2 beginner copy semantics", () => {
   it("keeps answer-page posture context user-facing and labels canonical regime as supporting context", () => {
@@ -96,18 +93,5 @@ describe("P2 beginner copy semantics", () => {
       flat.summaryLine,
       "Conditions are Cloudy and holding since Aug 31. Decisions made on the Aug 31 reading stand.",
     );
-  });
-
-  it("names this week's conditions in Decision Shield shares", () => {
-    const assessment = buildAssessmentFixture({ regime: "DEFENSIVE" });
-    const output = evaluateDecision(assessment, {
-      lifecycle: "GROWTH",
-      category: "HIRING",
-      action: "HIRE",
-    });
-    const shareText = buildShareText(assessment, "GROWTH", "HIRING", "HIRE", output);
-
-    assert.match(shareText, /This week's conditions: Cloudy/);
-    assert.doesNotMatch(shareText, /^Regime:|Posture/m);
   });
 });

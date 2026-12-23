@@ -50,7 +50,7 @@ import { HistoricalBanner } from "./components/historicalBanner";
 import { WhatChangedSection } from "./components/home/WhatChangedSection";
 import { WhyConditionsSection } from "./components/home/WhyConditionsSection";
 import { AreaStrip } from "./components/home/AreaStrip";
-import { RunwayFold } from "./components/home/RunwayFold";
+import { RunwayConditionedNotes } from "./components/RunwayConditionedNotes";
 import { CompanyCalibration } from "./components/home/CompanyCalibration";
 import { RecordSection } from "./components/home/RecordSection";
 import { ActionLink } from "./components/ui/actionLink";
@@ -787,6 +787,7 @@ async function PageContent({
                     stageAction={stageAction}
                     horizon={{ control: <CadenceSelector />, current: activeCadence }}
                     rulesFor={{ label: calibrationLine.label, hint: calibrationLine.hint }}
+                    runwayNotes={<RunwayConditionedNotes regime={regime} />}
                   />
                 ) : undefined}
                 briefNumber={citableBrief ? { label: citableBrief.slug.toUpperCase(), href: buildPublishedBriefPath(citableBrief.slug) } : undefined}
@@ -888,15 +889,10 @@ async function PageContent({
             <RuleChartProvider defaultArea={ruleChart.defaultArea} initialArea={ruleChart.initialArea} initialReading={ruleChart.initialReading} areas={ruleChart.areas.map((entry) => entry.area)} query={ruleChart.query}>
             <div className="weather-brief-flow w-full">
               {/* The reader's own decision, answered by the rules above it. */}
-              {areaStripModel ? <AskDecision assessment={reportData.assessment} areas={areaStripModel.cells} decisions={areaDecisions} /> : null}
+              {areaStripModel ? <AskDecision assessment={reportData.assessment} areas={areaStripModel.cells} decisions={areaDecisions} recordDate={reportData.treasury.record_date} /> : null}
 
               {/* The two scores as a place, open on the page: the year's path, and a point to drag. */}
               {ruleChart.map ? <WeatherMapSection {...ruleChart.map} /> : null}
-
-              {/* Company runway and commitment stress-test promoted ahead of the
-                  macro evidence sections on live briefs so a founder can test a
-                  hire or spend against their own numbers first. */}
-              <RunwayFold regime={regime} isHistorical={Boolean(historicalSelection)} trackingContext={historicalSelection ? undefined : { recordDate: reportData.treasury.record_date, tightness, riskAppetite, tightnessThreshold: reportData.assessment.thresholds.tightnessRegime, riskAppetiteThreshold: reportData.assessment.thresholds.riskAppetiteRegime }} />
 
               {/* The evidence, as one block right under the call (2026-12-08): what
                   changed, why these conditions, what would change them and the record.

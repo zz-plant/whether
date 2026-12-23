@@ -63,7 +63,9 @@
 .ask-decision-answer dl { display: grid; gap: 0.9rem; align-content: start; max-width: 60ch; }
 .ask-decision-answer dt { display: flex; align-items: center; gap: 0.4rem; font-size: var(--fs-sm); color: var(--app-text-muted); }
 .ask-decision-answer dd { font-size: var(--fs-base); line-height: 1.45; font-variant-numeric: tabular-nums; }
-.ask-decision-next { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; max-width: none; grid-column: 1 / -1; }
+.ask-decision-next { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.5rem; max-width: none; grid-column: 1 / -1; }
+/* What a reader does with the call: size it, watch it, read what it takes for granted. */
+.ask-decision-more { display: grid; gap: 1rem; grid-column: 1 / -1; padding-top: 1rem; border-top: 1px solid var(--border-subtle); }
 @media (min-width: 1024px) {
   .ask-decision-answer { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); }
 }

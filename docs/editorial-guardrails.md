@@ -13,7 +13,7 @@ Use this guide for long-form governance resources, pillar pages, and board-facin
 | Bounded slots (exports) | `Action`, `Pause line`, `Restart line` | `Threshold`, `Reversal`, `boundary`, `trigger` | `lib/report/reportCopy.ts` |
 | Tracked verdicts | `RECONSIDER`, `WATCH`, `No change` | `needs attention`, `attention needed`, `review now`, `stands` | `lib/report/localTrackedDecisions.ts` (`summarizeTrackedDecisions`) |
 | Category line | `weekly operating guidance for startup leaders` | `macro dashboard`, `data platform`, `pacing authority`, `meeting shorthand` | `lib/seo.ts` (`canonicalPositioningLine`) |
-| Client-saved items | `saved in this browser` / `watch this decision` | `track staleness`, `tracked locally`, `attention queue` | `app/components/home/CommitmentTest.tsx` |
+| Client-saved items | `saved in this browser` / `watch this decision` | `track staleness`, `tracked locally`, `attention queue` | `app/components/home/AskDecisionFollowUps.tsx` |
 
 ## Tone and voice
 - Write for directors, founders, and executive staff who need operating clarity under uncertainty.
@@ -331,7 +331,7 @@ inventory of every heading in `app/`):
 - **Sentence case everywhere.** Capitals only for proper nouns: Whether, Room to move, the
   weather regime names, FRED. No all-caps in source — `.type-eyebrow` uppercases in CSS — and no
   emoji in a heading or label.
-- **One name per thing, across surfaces.** The paste-a-plan tester is "Plan stress test" on `/`
+- **One name per thing, across surfaces.** The box that takes a plan is "Check a decision" on `/`
   and `/operate`; the single-decision block is "This week's bounded call"; a per-area list is
   "Bounded calls". Slot labels come from `DECISION_CONTRACT_LABELS`, and a Title Case variant
   ("Action Now", "Pause Guardrail") is still a synonym — Invariant 8 matches case-insensitively.

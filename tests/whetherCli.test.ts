@@ -1301,7 +1301,10 @@ describe("whether cli", () => {
       assert.equal(advisory.status, 0, `${regime}: advisory by default (${advisory.stderr})`);
       const parsed = JSON.parse(advisory.stdout);
       assert.equal(parsed.result.verdict, verdict, regime);
-      assert.equal(parsed.result.headline, `Infra spend: ${verdictWords[verdict]?.toLowerCase()} in ${label} conditions.`);
+      const headline = regime === "SCARCITY"
+        ? "Infra spend: hold this week in Freezing conditions."
+        : `Infra spend: ${verdictWords[verdict]?.toLowerCase()} in ${label} conditions.`;
+      assert.equal(parsed.result.headline, headline);
       assert.equal(parsed.reading.conditions.label, label);
 
       const blocksOnRisky = verdict !== "SAFE";
@@ -1408,7 +1411,8 @@ const readBody = (req: http.IncomingMessage) =>
 /** Scores inside each regime, with no transition on record (the shape tests/decisionShield.test.ts grades). */
 const SCORES_IN: Record<RegimeAssessment["regime"], Partial<RegimeAssessment["scores"]>> = {
   SCARCITY: { tightness: 90, riskAppetite: 30, baseRate: 5.5, curveSlope: -0.4 },
-  DEFENSIVE: { tightness: 80, riskAppetite: 60, baseRate: 5.4, curveSlope: 0.3 },
+  /* Cloudy with no area on hold: a held area answers for its plan whatever the conditions. */
+  DEFENSIVE: { tightness: 72, riskAppetite: 60, baseRate: 5.4, curveSlope: 0.3 },
   VOLATILE: { tightness: 40, riskAppetite: 35, baseRate: 4.5, curveSlope: 0.1 },
   EXPANSION: { tightness: 20, riskAppetite: 80, baseRate: 3.1, curveSlope: 1.1 },
 };

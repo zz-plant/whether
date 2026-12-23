@@ -31,6 +31,7 @@ export function CompanyCalibration({
   horizon,
   namedAbove = false,
   rulesFor,
+  runwayNotes,
 }: {
   /** The chosen stage's name, for the stage line. */
   stageLabel: string;
@@ -64,6 +65,12 @@ export function CompanyCalibration({
    * stays on it, so every `#company-calibration` link still opens it.
    */
   rulesFor?: { label: string; hint: string };
+  /**
+   * What the chosen runway means this week, and a check on a band set months ago
+   * (`RunwayConditionedNotes`), under the control that sets it (2026-12-23). It opened
+   * "Test a decision against your runway" lower on the page, which linked back here.
+   */
+  runwayNotes?: ReactNode;
 }) {
   const detailsRef = useRef<HTMLDetailsElement>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -174,6 +181,7 @@ export function CompanyCalibration({
           <p className="text-fluid-nano text-slate-400">
             Stage and runway set when each area pauses and what it allows.
           </p>
+          {runwayNotes}
         </div>
       </details>
       {stageAction ? (

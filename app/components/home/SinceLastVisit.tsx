@@ -245,7 +245,7 @@ export function SinceLastVisit({
       <p className="text-fluid-nano text-slate-400">
         Runway is worth checking every quarter, and it&rsquo;s been longer than that.{" "}
         <a
-          href="#runway-notes"
+          href="#company-calibration"
           className="text-slate-300 underline decoration-slate-600 underline-offset-4 hover:text-slate-50"
         >
           Re-check your runway band

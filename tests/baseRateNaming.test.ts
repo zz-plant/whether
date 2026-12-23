@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "bun:test";
 import { evaluateDecision } from "../lib/decisionShield";
-import { buildShareText } from "../app/operate/components/decisionShieldUtils";
 import { getBaseRate } from "../lib/regimeEngineCore";
 import { BASE_RATE_SOURCE_LABELS, buildRegimeInputs } from "../lib/report/regimeDescription";
 import { evaluateRegime } from "../lib/regimeEngine";
@@ -26,15 +25,6 @@ describe("the base rate is named as the series that was read", () => {
     // The line said "The Fed rate is 5.20%" for a DGS1MO reading.
     assert.ok(!/Fed rate/i.test(evidence), `evidence still claims a Fed rate: ${evidence}`);
     assert.match(evidence, /The short-term borrowing rate \(the 1-month Treasury bill\) is 5\.20%/);
-  });
-
-  it("carries the corrected name into the block operators paste", () => {
-    const assessment = evaluateRegime(treasury({ oneMonth: 5.2 }));
-    const output = evaluateDecision(assessment, { lifecycle: "GROWTH", category: "HIRING", action: "HIRE" });
-    const shared = buildShareText(assessment, "GROWTH", "HIRING", "HIRE", output);
-
-    assert.ok(!/Fed rate/i.test(shared), "the copied artifact must not claim a Fed rate either");
-    assert.match(shared, /1-month Treasury bill/);
   });
 
   it("falls to the three-month bill and names that instead", () => {
