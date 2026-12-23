@@ -157,9 +157,14 @@ export const HOME_LOAD_BASELINE: HomeLoadMeasure = {
      (2026-12-22, the drag back to 1990): one slider at the foot of the sky and the names of its
      two ends, "1990" and "This week". What it shows is drawn only once a reader drags it. A raise,
      and the owner asked for the slider. */
-  words: 1294,
-  numbers: 191,
-  wordsBeforeAreas: 1151,
+  /* 1,294 → 1,243 words and 191 → 189 numbers (2026-12-23, each area and score once): the
+     map stopped listing the five areas and printing both scores again, "What's on hold?" and
+     the second email ask went, and the scores' ladders moved into "Why Sunny?".
+     1,151 → 64 before the areas is mostly a move of the anchor: `#what-it-changes` is the
+     brief's own five rows now, not a section below the evidence that named them again. */
+  words: 1243,
+  numbers: 189,
+  wordsBeforeAreas: 64,
   folds: 8,
   /* 8 → 11 (2026-11-03): three tap-to-define terms on the card (funding pressure, risk
      appetite, room before a change). A deliberate raise, said here and in its PR.

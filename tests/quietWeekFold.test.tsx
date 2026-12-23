@@ -7,7 +7,7 @@ import { QuietWeekFold } from "../app/components/home/QuietWeekFold";
 /*
  * Most Mondays nothing moves (seven changes in 177 months), and the page printed
  * every explanatory section anyway. On a quiet week they fold under one line, and
- * the line above the fold says the email does the watching (2026-11-03).
+ * the line above the fold says nothing is close (2026-11-03).
  */
 describe("a quiet week folds the explanation", () => {
   const sections = <section id="what-changed"><h2>What changed since Sep 30</h2></section>;
@@ -20,11 +20,10 @@ describe("a quiet week folds the explanation", () => {
     assert.ok(html.indexOf('id="what-changed"') > html.indexOf("<details"), "the sections are inside the fold, still server-rendered");
   });
 
-  it("folds them under the full reading, with the alert's promise above, on a quiet week", () => {
+  it("folds them under the full reading, with one line above saying nothing is close, on a quiet week", () => {
     const html = renderToStaticMarkup(<QuietWeekFold quiet regimeLabel="Sunny">{sections}</QuietWeekFold>);
     assert.match(html, /Nothing is close to changing this week\./);
-    assert.match(html, /href="#email-monday"[^>]*>Monday’s call emails you the day an area pauses or restarts</);
-    assert.match(html, /You can take that alert without the Monday email\./);
+    assert.doesNotMatch(html, /email/i, "the page asks for an address once, at the field under the call");
     assert.match(html, /<details[^>]*data-quiet-week-fold[^>]*>\s*<summary[^>]*>The full reading: what changed, why conditions are Sunny and what would change them<\/summary>/);
     assert.ok(html.indexOf('id="what-changed"') > html.indexOf("<details"), "the sections are inside the fold, still server-rendered");
   });
@@ -71,11 +70,11 @@ describe("a quiet week folds the explanation", () => {
       assert.ok(rule.includes(guard), `the quiet-week rule checks ${guard}`);
     }
     const fold = page.slice(page.indexOf("<QuietWeekFold"), page.indexOf("</QuietWeekFold>"));
-    for (const section of ["<WhatChangedSection", "<WhyConditionsSection", "<WhatWouldChangeSection", "<RecordSection"]) {
+    for (const section of ["<WhatChangedSection", "<WhyConditionsSection", "<WhatWouldChangeSection", "<AreaDistances", "<RecordSection"]) {
       assert.ok(fold.includes(section), `${section} folds on a quiet week`);
     }
-    for (const answer of ["<DecisionHero", "<DecisionPicker", "<CompanyCalibration", "<AlertSection"]) {
-      assert.ok(!fold.includes(answer), `${answer} stays open: it is the answer, or the alert the fold points to`);
+    for (const answer of ["<DecisionHero", "<DecisionPicker", "<CompanyCalibration", "<SubscribeForm"]) {
+      assert.ok(!fold.includes(answer), `${answer} stays open: it is the answer, or the page's one email field`);
     }
   });
 });

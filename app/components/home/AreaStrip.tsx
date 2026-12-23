@@ -4,7 +4,7 @@ import { ChevronDown } from "../../../packages/ui/src/icons";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { decisionAreaLabel, type DecisionArea } from "../../../lib/report/boundedDecisionRules";
 import type { AreaDecision } from "../../../lib/report/home/areaDecision";
-import { AREA_ROWS_ID, HOME_DECISION_PARAM, parseHomeDecision, type AreaStripModel } from "../../../lib/report/home/homeSectionModel";
+import { HOME_DECISION_PARAM, HOME_SECTIONS, parseHomeDecision, type AreaStripModel } from "../../../lib/report/home/homeSectionModel";
 import type { WeekMove } from "../../../lib/report/home/weekMove";
 import type { RegimeKey } from "../../../lib/regimeEngine";
 import { AreaIcon, LineStateIcon } from "../ui/conceptIcons";
@@ -75,7 +75,14 @@ export function AreaStrip({
     if (openAt > 0) showCard(list.current, openAt, "instant");
   }, [openAt]);
   return (
-    <div id={AREA_ROWS_ID} data-area-strip className="weather-hero-sheet">
+    <section
+      id={HOME_SECTIONS.areas.id}
+      data-page-section={HOME_SECTIONS.areas.id}
+      data-area-strip
+      tabIndex={-1}
+      aria-label="Where each area stands"
+      className="weather-hero-sheet focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sky-400"
+    >
       <ul data-area-pager aria-label="Areas">
         {model.cells.map((cell, index) => (
           <li key={cell.area}>
@@ -169,7 +176,7 @@ export function AreaStrip({
           );
         })}
       </ol>
-    </div>
+    </section>
   );
 }
 

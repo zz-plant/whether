@@ -7,7 +7,7 @@ import { PUBLISH_MAX_RECORD_AGE_DAYS } from "../report/briefPublishGuard";
 import { canonicalPositioningLine } from "../seo";
 import { answerPages } from "../../app/answers/decisionPages";
 import { navigationGroups, pagesInGroup, utilityLinks } from "../navigation/informationArchitecture";
-import { ALERT_ANSWER, HOME_SECTIONS, changedHeading, diagnosisHeading } from "../report/home/homeSectionModel";
+import { HOME_SECTIONS, changedHeading, diagnosisHeading } from "../report/home/homeSectionModel";
 
 /*
  * The weekly brief's questions, in the page's order and in its words (2026-11-18): the
@@ -18,12 +18,12 @@ import { ALERT_ANSWER, HOME_SECTIONS, changedHeading, diagnosisHeading } from ".
  */
 const HOME_QUESTION_LINES = [
   "- What do we do this week? The page's heading answers it: the week's action, with funding pressure and risk appetite beside it.",
-  `- ${HOME_SECTIONS.areas.heading} The areas paused this week, by name. Each area's action and what restarts it are under it.`,
+  `- ${HOME_SECTIONS.areas.heading} The five areas, each with where it stands, its action and the line that would change it.`,
   `- ${changedHeading({ since: "since the last reading" })} (The page names its date.) Each score as it stands now, after its move since then.`,
   `- ${diagnosisHeading({ regimeLabel: "these conditions", pending: false })} (The page names them: "Why Freezing?".) What the two scores mean together, then each score against the line where conditions change.`,
   `- ${HOME_SECTIONS.watch.heading} The week's "Conditions change if" sentence: how far each score has to move.`,
   `- ${HOME_SECTIONS.record.heading} The earlier stretches of these conditions since 1990, with how long each lasted.`,
-  `- ${HOME_SECTIONS.alert.heading} ${ALERT_ANSWER}`,
+  "- Can I get an email when conditions turn? Yes: the Monday email also comes the day an area pauses or restarts.",
 ];
 
 /**

@@ -73,7 +73,7 @@ describe("the sky is drawn where the hero has a margin", () => {
     const order = ["archived", 'id="weekly-call-title"', "data-test-scores", "4 of 5 areas are on hold", "weather-hero-notes", "<aside"].map((mark) => html.indexOf(mark));
     assert.ok(order.every((at) => at > skyAt), "each part is drawn");
     assert.deepEqual(order, [...order].sort((a, b) => a - b), "a caveat, the call, the scores, the way down, then the notes");
-    assert.match(html, /<aside class="weather-hero-aside [^"]*"><div><p>the scores<\/p>/, "the ladders are one copy at every width");
+    assert.match(html, /<aside class="weather-hero-aside [^"]*">(?:(?!<\/aside>)[\s\S])*<p>the scores<\/p>/, "the aside is one copy at every width");
   });
 
   it("fills the first screen edge to edge, and leaves a strip of the page under it", () => {

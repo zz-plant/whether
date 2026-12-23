@@ -47,10 +47,7 @@ const SOURCE = "conditions-chart";
 
 type RuleChartState = {
   selected: DecisionArea | null;
-  /** What the chart shades: an option under the pointer or focus, else the chosen one. */
-  shown: DecisionArea | null;
   select: (area: DecisionArea) => void;
-  preview: (area: DecisionArea | null) => void;
   reading: RuleChartReadingKey | null;
   setReading: (reading: RuleChartReadingKey | null) => void;
   /** The link to a state of the chart, keeping the rest of the page's query. */
@@ -99,12 +96,10 @@ export function RuleChartProvider({
   const [selected, setSelected] = useState<DecisionArea | null>(initialArea ?? defaultArea);
   /* Whether a reader chose the area: until then a reading's link leaves the decision out. */
   const [chosen, setChosen] = useState(Boolean(initialArea));
-  const [previewed, setPreviewed] = useState<DecisionArea | null>(null);
   const [reading, setReadingState] = useState(initialReading);
   const select = useCallback((area: DecisionArea) => {
     setSelected(area);
     setChosen(true);
-    setPreviewed(null);
     writeParams({ [RULE_CHART_DECISION_PARAM]: area, [RULE_CHART_AREA_PARAM]: null });
     document.cookie = buildHomeDecisionCookie(area);
     document.dispatchEvent(new CustomEvent(DECISION_EVENT, { detail: { area, source: SOURCE } }));
@@ -134,8 +129,8 @@ export function RuleChartProvider({
     [query, selected, chosen, reading],
   );
   const value = useMemo<RuleChartState>(
-    () => ({ selected, shown: previewed ?? selected, select, preview: setPreviewed, reading, setReading, hrefFor }),
-    [selected, previewed, select, reading, setReading, hrefFor],
+    () => ({ selected, select, reading, setReading, hrefFor }),
+    [selected, select, reading, setReading, hrefFor],
   );
   return <RuleChartContext.Provider value={value}>{children}</RuleChartContext.Provider>;
 }

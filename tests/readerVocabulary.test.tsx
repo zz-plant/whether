@@ -40,7 +40,7 @@ import { buildAreaGroups } from "../lib/report/home/homeSectionModel";
 import { getTimeMachineRegimeSeries } from "../lib/timeMachine/timeMachineCache";
 import { ConditionsLegend } from "../app/components/home/ConditionsLegend";
 import { CompanyCalibration } from "../app/components/home/CompanyCalibration";
-import { AlertSection } from "../app/components/home/AlertSection";
+import { SubscribeForm } from "../app/components/SubscribeForm";
 import { decisionAreaOrder } from "../lib/report/boundedDecisionRules";
 import { serveUnreachableUpstreams } from "./fixtures/unreachableUpstreams";
 import { presupposedObjections, sentencesIn } from "./fixtures/presupposedObjections";
@@ -304,7 +304,7 @@ const routeSurfaces: Surface[] = [
           <>
             <ConditionsLegend thresholds={{ tightnessRegime: 70, riskAppetiteRegime: 50 }} currentRegime="SCARCITY" />
             <CompanyCalibration stageLabel="Series A" activeStage="series-a" />
-            <AlertSection />
+            <SubscribeForm inline moreHref="/share#subscribe-email" />
           </>,
         ),
       ),

@@ -9,7 +9,6 @@ import { buildFlipThreshold } from "../lib/report/reportEvidence";
 import { buildPublishedBriefEmailUpdate, buildPublishedBriefSlackUpdate, getPublishedBriefs } from "../lib/report/publishedBriefs";
 import { navigationGroups, navigationPages, utilityLinks } from "../lib/navigation/informationArchitecture";
 import { decisionTransmissionSearchDescription } from "../lib/report/decisionTransmissionCopy";
-import { ALERT_ANSWER } from "../lib/report/home/homeSectionModel";
 import { buildLlmsTxt } from "../lib/seo/llmsTxt";
 import { buildLlmsFullCorpus } from "../lib/seo/llmsFullCorpus";
 import { postureArchiveStaticParams } from "../lib/summary/postureArchive";
@@ -299,7 +298,6 @@ describe("reader copy carries no stapled wh-clause, no repeated gloss and no pag
       ...navigationPages.map((entry) => entry.description ?? ""),
       ...utilityLinks.map((link) => link.description ?? ""),
       decisionTransmissionSearchDescription,
-      ALERT_ANSWER,
     ].join("\n");
     const findings = judge("descriptions", text);
     assert.deepEqual(findings, [], report(findings));

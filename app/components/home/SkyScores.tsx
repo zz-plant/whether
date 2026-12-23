@@ -1,7 +1,7 @@
 "use client";
 
 import { ChevronDown } from "../../../packages/ui/src/icons";
-import { useId, useState } from "react";
+import { Fragment, useId, useState } from "react";
 import type { RuleConditionMetric } from "../../../lib/report/boundedDecisionRules";
 import type { ScoreCheck } from "../../../lib/report/scoreCheck";
 
@@ -12,13 +12,16 @@ type SkyScore = { metric: RuleConditionMetric; label: string; value: number; bet
  * its name and which way is better.
  *
  * A press on either takes it apart: the published rate, each thing done to it, and the score
- * it comes to, arriving in that order. The same sum is printed under the figures in the
- * margin, with its links, so nothing here is only behind the press.
+ * it comes to, arriving in that order, then the public series it can be checked against. The
+ * same sum is printed on the score's ladder under "Why Freezing?" (`ScoreFigures`), so nothing
+ * here is only behind the press.
  */
 export function SkyScores({ scores, checks }: { scores: readonly SkyScore[]; checks: readonly ScoreCheck[] }) {
   const panelId = useId();
   const [open, setOpen] = useState<RuleConditionMetric | null>(null);
-  const steps = checks.find((check) => check.metric === open)?.steps;
+  const check = checks.find((entry) => entry.metric === open);
+  const steps = check?.steps;
+  const series = check?.reading.filter((part) => part.href) ?? [];
   const name = scores.find((score) => score.metric === open)?.label;
   return (
     <>
@@ -57,6 +60,18 @@ export function SkyScores({ scores, checks }: { scores: readonly SkyScore[]; che
               </li>
             ))}
           </ol>
+        ) : null}
+        {series.length > 0 ? (
+          <p className="text-fluid-sm" data-sky-math-source>
+            Check it at the St. Louis Fed:{" "}
+            {series.map((part, index) => (
+              <Fragment key={part.href}>
+                {index > 0 ? ", " : null}
+                <a href={part.href} target="_blank" rel="noreferrer" className="weather-sky-link weather-hit">{part.text}</a>
+              </Fragment>
+            ))}
+            .{check?.published ? ` ${check.published}` : null}
+          </p>
         ) : null}
       </div>
     </>

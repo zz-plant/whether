@@ -225,7 +225,7 @@ describe("the first screen keeps the week's statement on one screen", () => {
     assert.match(withMargin, /data-brief-number[^>]*>[\s\S]*?No\. 2026-W45/);
     assert.ok(withMargin.indexOf("weather-hero-period") < withMargin.indexOf('id="weekly-call-title"'), "the week line comes first in the document");
     assert.ok(withMargin.indexOf("weather-hero-period") < withMargin.indexOf("<aside"), "the week line is in the reading column, not the rail");
-    assert.match(withMargin, /<aside class="weather-hero-aside [^"]*"><div><div data-testid="scores"/);
+    assert.match(withMargin, /<aside class="weather-hero-aside [^"]*">(?:(?!<\/aside>)[\s\S])*<div data-testid="scores"/);
   });
 
   it("keeps the week line on the same row in the sky without a margin", () => {

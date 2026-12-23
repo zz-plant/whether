@@ -14,9 +14,8 @@ mockAny.module("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(),
 }));
 
-import { DecisionHero } from "../app/components/DecisionHero";
+import { ScoreFigures } from "../app/components/home/ScoreFigures";
 import { RegimeRadar } from "../app/components/home/RegimeRadar";
-import { ScoreLadder } from "../app/components/ui/scoreLadder";
 import { WhatWouldChangeSection } from "../app/components/home/WhatWouldChangeSection";
 import { WhatChangedSection } from "../app/components/home/WhatChangedSection";
 import { ConditionsLegend } from "../app/components/home/ConditionsLegend";
@@ -51,25 +50,20 @@ const ladders = [
 ];
 const trail = { points: [{ tightness: 60, riskAppetite: 60 }, { tightness: 75, riskAppetite: 55 }], caption: "Trail: month-ends Aug–Sep 2026, then this week.", caveat: null };
 
-describe("/ draws the two scores once at each width", () => {
-  /* The guidance block's margin since 2026-11-10 (docs/design/rebuild-covenant.md): each
-     score as a figure on its ladder. The conditions map it held is in "What would change
-     our mind", where the change lines are the subject. */
-  const figures = (
-    <div data-hero-scores>
-      {ladders.map((ladder) => (
-        <ScoreLadder key={ladder.metric} figure label={ladder.label} value={ladder.value} previous={ladder.previous} lines={ladder.lines} />
-      ))}
-    </div>
-  );
-  const hero = renderToStaticMarkup(<DecisionHero weeklyCall="Freeze." regime="SCARCITY" aside={figures} />);
+describe("/ draws the two scores once", () => {
+  /* The sky's own figures since 2026-12-22. Until 2026-12-23 the margin under it drew both
+     again, each on its ladder; those open "Why Freezing?" now. */
+  const why = renderToStaticMarkup(<ScoreFigures figures={ladders.map(({ previous: _previous, ...ladder }) => ladder)} checks={[]} />);
   const watch = renderToStaticMarkup(
     <WhatWouldChangeSection ladders={ladders} flipProximity={[]} callChangeLines={lines} regime="SCARCITY" conditionsTrail={trail} />,
   );
 
-  it("on the guidance block's two ladders, at every width", () => {
-    assert.match(hero, /<aside class="weather-hero-aside [^"]*"><div><div data-hero-scores="true">[\s\S]*?data-ladder-figure[\s\S]*?>90<[\s\S]*?data-ladder-figure[\s\S]*?>49</);
-    assert.match(route, /<WhatChangedSection[\s\S]*?drawnAbove/, "the changes table is told the block draws the two scores");
+  it("on the sky, with their ladders inside the reasons and none in the margin", () => {
+    assert.match(why, /data-score-figures="true"[\s\S]*?data-ladder-figure[\s\S]*?>90<[\s\S]*?data-ladder-figure[\s\S]*?>49</);
+    const fold = route.slice(route.indexOf("<QuietWeekFold"), route.indexOf("</QuietWeekFold>"));
+    assert.equal(route.split("<ScoreFigures").length - 1, 1);
+    assert.ok(fold.includes("<ScoreFigures"), "the ladders are behind the reasons, not under the sky");
+    assert.match(route, /<WhatChangedSection[\s\S]*?drawnAbove/, "the changes table is told the section after it draws the two scores");
     /* Since 2026-12-02 a score row spans the table from md up and its reading cell
        is hidden there: the rail already draws the ladder, so the row does not
        reserve an empty "Where it stands" column beside it. */

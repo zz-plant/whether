@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useRef, type ReactNode } from "react";
+import { useCallback, useRef } from "react";
 import { recordDecision, useAreaLinks, useHomeView } from "./homeView";
 import {
   decisionAreaCorporateTransmission,
@@ -39,15 +39,11 @@ import { Fold } from "../ui/fold";
  * "What’s on hold?" (2026-11-18; "Your decisions this week" until then): the five areas' rules, third on the page, after the verdict
  * and the stage and runway the lines are scaled to (2026-10-09).
  *
- * The five answers lead in the brief above (`AreaStrip`), each with its action and line,
- * and since 2026-12-22 each opens there. On a live week this section is what the rows do
- * not say, behind one disclosure: the areas grouped by the condition that changes them, how
- * big a move that is and how long past holds lasted (`AreaGroups`).
- *
- * A saved copy or an archived month has no rows above, so the groups are the five answers:
- * they stay open, and an area's name opens, under its own group, why the rule matters, a
- * test against the reader's cash and the links to share or argue it (2026-11-03). A
- * `?decision=` link or an `#area-` link opens on the area the reader meant.
+ * Only on a saved copy or an archived month (2026-12-23): neither has rows in the brief, so
+ * the groups here are the five answers. They stay open, and an area's name opens, under its
+ * own group, why the rule matters, a test against the reader's cash and the links to share or
+ * argue it (2026-11-03). A `?decision=` link or an `#area-` link opens on the area the reader
+ * meant. A live week has the rows (`AreaStrip`), and what they leave out is `AreaDistances`.
  */
 
 export type DecisionPickerOption = HomeAreaRow & {
@@ -64,8 +60,6 @@ export function DecisionPicker({
   activeRunway,
   savedReadingDate,
   isHistorical = false,
-  rulesAbove = false,
-  children,
   question: questionProp,
   dates,
 }: {
@@ -84,10 +78,6 @@ export function DecisionPicker({
   savedReadingDate?: string;
   /** An archived month: no runway notes, no restart emails, since both read today. */
   isHistorical?: boolean;
-  /** The brief above prints each area's action in its row, so the groups do not reprint it (AreaGroups). */
-  rulesAbove?: boolean;
-  /** What follows the groups inside the section: the fold behind the rules, and the plan link. */
-  children?: ReactNode;
   /** "What’s on hold?" and its answer, as the page marks them up (`buildHomeQuestions`); null keeps the label. */
   question?: HomeQuestion | null;
   /** The comparison reading's date as the groups print it, with its ISO date, for `<time>`. */
@@ -106,12 +96,9 @@ export function DecisionPicker({
     ? decisionAreaCorporateTransmission[active.area]
     : undefined;
 
-  /* On a live week the brief's own rows open an area (`AreaStrip`), so this list neither
-     opens one nor listens for its links; a saved copy or an archived month has no rows. */
   const exploreRef = useRef<HTMLDetailsElement>(null);
   useAreaLinks({
     areas: options.map((option) => option.area),
-    listening: !rulesAbove,
     onOpen: () => {
       if (exploreRef.current) exploreRef.current.open = true;
     },
@@ -259,26 +246,23 @@ export function DecisionPicker({
         <Fold
           ref={exploreRef}
           data-decision-explore
-          /* A saved copy or an archived month has no area strip above, so the groups
-             stay open: they are the five answers there, not optional exploration. */
-          open={rulesAbove ? undefined : true}
+          /* Open: these are the page's five answers, not optional exploration. */
+          open
           tone="section"
-          summary={rulesAbove ? "How close each area is to changing, and how long past holds lasted" : "Every area’s rule, decision test and links"}
+          summary="Every area’s rule, decision test and links"
         >
           <div className="pt-3">
             <AreaGroups
               groups={groups}
-              rulesAbove={rulesAbove}
               dates={dates}
               selected={selected}
-              onToggle={rulesAbove ? undefined : (area) => recordDecision(area === selected ? null : area)}
-              detail={rulesAbove ? undefined : renderDetail}
-              note={isHistorical || rulesAbove ? undefined : (area) => <RunwayAreaNote regime={regime} area={area} />}
+              onToggle={(area) => recordDecision(area === selected ? null : area)}
+              detail={renderDetail}
+              note={isHistorical ? undefined : (area) => <RunwayAreaNote regime={regime} area={area} />}
               alerts={!isHistorical}
             />
           </div>
         </Fold>
-        {children}
       </div>
     </section>
   );

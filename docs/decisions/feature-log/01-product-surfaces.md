@@ -5555,3 +5555,25 @@ pressure was above 70, and the other 11 came in on conditions.
   formula one of the 20, 2020 Q4, reads Sunny in the month grid. The test is not re-run on a newer formula.
 
 Guarded by `tests/pageQuestionMarkup.test.tsx`.
+
+### 1.1.122 Each area and each score once on `/` (2026-12-23)
+
+The owner asked what could be less unwieldy and picked this, overriding maintenance mode. The home page ran about seven
+phone screens. It said where each area stands four times (the brief's rows, the map's list, "What's on hold?" and its
+groups) and printed both scores three times (the sky, the margin's ladders, the map's sliders).
+
+- **The scores** are on the sky. Their ladders and sums open "Why Freezing?" (`ScoreFigures`). A press on a score still
+  shows its sum on the sky, and now ends on the public series to check it against.
+- **The areas** are the brief's rows. `#what-it-changes` lands on them.
+- **The map** draws and answers. At rest it prints no score, no condition and no list. A moved slider prints its number
+  beside the published one, and the condition and what would pause or restart follow. Whose lines it draws is five icon
+  links in its key. The count of months this close to a line is folded.
+- **"What's on hold?" is gone.** How far each area is from changing, and how long past holds lasted, is in "Why
+  Freezing?" as "How close each area is to changing" (`AreaDistances`, `#how-close`).
+- **One email ask.** "Can I get an email when conditions turn?" (`AlertSection`) is gone, and the form under the brief says
+  that it covers a pause or a restart.
+
+What it costs: the ladders and the distances are one press further away, the map no longer shows five standings side by
+side, and the page's markup asks two questions fewer.
+
+Guarded by `tests/onePlacePerFact.test.tsx`, `tests/ruleRegionsRendering.test.tsx` and the home load budget.

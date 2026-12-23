@@ -660,23 +660,6 @@ describe("Wayfinding shortcuts and deep-links", () => {
     assert.match(html, /Funding pressure/);
   });
 
-  /* The alert is its own section now, directly under "What would change this
-     guidance" (2026-10-09), so the link to it that closed that section is gone
-     and the section's heading says what the form is for. */
-  it("puts the alert under the lines it watches, headed by what it does", () => {
-    const { AlertSection } = require("../app/components/home/AlertSection");
-    const html = renderToStaticMarkup(<AlertSection />);
-    assert.match(html, /^<section id="subscribe"/);
-    assert.match(html, /<h2[^>]*>Can I get an email when conditions turn\?<\/h2>/);
-    assert.match(html, /data-section-lead="true">Yes\. We’ll email you the day the guidance changes/, "answered first");
-    assert.match(html, /Get Monday’s call, alerts included/, "the Monday email carries the alerts");
-    const { WhatWouldChangeSection } = require("../app/components/home/WhatWouldChangeSection");
-    const watch = renderToStaticMarkup(
-      <WhatWouldChangeSection ladders={[]} flipProximity={[]} reversalTrigger="Risk appetite crossing 50" callChangeLines={{ tightness: 70, riskAppetite: 50 }} />,
-    );
-    assert.doesNotMatch(watch, /href="#subscribe"/);
-  });
-
   it("deep-links AreaTable consequence rows to #ops-monthly-action-summary on /operate", () => {
     const { toRoute } = require("../lib/navigation/routeType");
     const html = renderToStaticMarkup(

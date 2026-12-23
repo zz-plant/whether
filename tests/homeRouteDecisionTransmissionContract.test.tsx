@@ -42,7 +42,7 @@ describe("home route render contract", () => {
   /*
    * The order (2026-10-22): the verdict, the five areas, whose lines they are,
    * what the conditions are made of, what changed, what would change the
-   * guidance, how unusual this is, the alert, and the closing share line. It
+   * guidance, how unusual this is, and the closing share line. It
    * follows the four questions a reader arrives with — what is happening, what
    * do I do, what would change it, how far can I trust it — and keeps the plan
    * before the evidence.
@@ -70,25 +70,27 @@ describe("home route render contract", () => {
       "<WhatChangedSection",
       "<WhyConditionsSection",
       "<WhatWouldChangeSection",
+      "<AreaDistances",
       "<RecordSection",
+      /* A saved copy's and an archived month's alone: a live week's rows are the one list of areas. */
       "<DecisionPicker",
-      "<AlertSection",
     ];
     for (const section of order) {
       assert.equal(routeSource.split(section).length - 1, 1, `${section} is mounted exactly once`);
     }
     const positions = order.map((tag) => routeSource.indexOf(tag));
     assert.deepEqual([...positions].sort((a, b) => a - b), positions, "the sections read in the reader's order");
-    assert.ok(routeSource.indexOf("groups={buildAreaGroups(") > routeSource.indexOf("<DecisionPicker"), "the picker is handed every area's rule");
+    assert.match(routeSource, /\{areaStripModel \? null : \(\s*<DecisionPicker/, "no second list of the areas under the brief's own rows");
+    assert.equal(routeSource.split("groups={areaGroups}").length - 1, 2, "the picker and the distances are handed the same groups");
     /* The runway planner and commitment test open the brief, ahead of the evidence
        they read against and before the areas' full rules (2026-12-13). */
     assert.ok(routeSource.indexOf("<RunwayFold") < routeSource.indexOf("<WhatChangedSection"), "the runway planner opens the brief ahead of the evidence");
-    for (const retired of ["<WhatItChangesSection", "<DoAndShareSection", "<FirstVisitExplainer", "offersFirstVisitFold", "<ShareLinks", "<CopyStandupButton", "<CopyExecSummaryButton"]) {
+    for (const retired of ["<WhatItChangesSection", "<DoAndShareSection", "<FirstVisitExplainer", "offersFirstVisitFold", "<ShareLinks", "<CopyStandupButton", "<CopyExecSummaryButton", "<AlertSection", "<HeroScoreFigures"]) {
       assert.ok(!routeSource.includes(retired), `${retired} has no place on /`);
     }
 
     // CSS must not reorder what the document says: no section carries an order class.
-    for (const file of ["WhatChangedSection", "WhatWouldChangeSection", "DecisionPicker", "AlertSection", "RecordSection"]) {
+    for (const file of ["WhatChangedSection", "WhatWouldChangeSection", "DecisionPicker", "AreaDistances", "RecordSection"]) {
       const source = readFileSync(`app/components/home/${file}.tsx`, "utf8");
       assert.doesNotMatch(source, /className="[^"]*\border-\d/, `${file} carries an order class`);
     }
@@ -105,7 +107,7 @@ describe("home route render contract", () => {
   it("gives the section headings in that order, from one table", async () => {
     const { HOME_SECTIONS } = await import("../lib/report/home/homeSectionModel");
     assert.deepEqual(
-      [HOME_SECTIONS.areas, HOME_SECTIONS.watch, HOME_SECTIONS.changed, HOME_SECTIONS.record, HOME_SECTIONS.alert].map(
+      [HOME_SECTIONS.areas, HOME_SECTIONS.watch, HOME_SECTIONS.changed, HOME_SECTIONS.distances, HOME_SECTIONS.record].map(
         (section) => section.heading,
       ),
       /* The questions a reader would ask, said as they would say them (2026-11-18). */
@@ -113,8 +115,8 @@ describe("home route render contract", () => {
         "What’s on hold?",
         "What would change our mind?",
         "What’s changed since last week?",
+        "How close each area is to changing",
         "Has this happened before?",
-        "Can I get an email when conditions turn?",
       ],
     );
   });
