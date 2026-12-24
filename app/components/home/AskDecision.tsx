@@ -240,7 +240,7 @@ function Answer({
               {area ? <LineStateIcon state={area.state} /> : null}
               {area ? `${decisionAreaLabel(area.area)}: ${area.label.toLowerCase()}` : answer.title}
             </p>
-            <p className="text-fluid-base">{answer.nearest ? "The site answers this one in full." : "This is the closest answer on the site."}</p>
+            <p className="text-fluid-base">{answer.nearest ? "There's a full answer to this one." : "This is the closest answer on the site."}</p>
           </>
         )}
       </div>

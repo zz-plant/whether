@@ -1,5 +1,6 @@
 import { formatAgeSpan, formatTimestampUTC } from "../formatters";
 import { SIGNAL_CADENCE } from "../ingestion/cadence";
+import { RECORD_BASIS_MARKET_INPUTS } from "../regimeEngineDiagnostics";
 import type { MacroSeriesId, MacroSeriesReading, TreasuryData } from "../types";
 
 export type SourceFreshnessStatus = "fresh" | "stale" | "unknown";
@@ -348,6 +349,83 @@ export const judgeDataFreshness = (
   degradedSources: ReturnType<typeof listDegradedLiveSources>,
 ) => (!reportLoaded ? "unknown" : degradedSources.some((source) => source.state === "stale") ? "stale" : "ok");
 
+/**
+ * Whether the scores leave a source out altogether: the hand-updated startup figures, while none
+ * of them is on the record basis. Read from the engine's own list, so the sentence that says so
+ * goes away the day one of them starts to count. Inflation and labor are not here: they don't
+ * move a score, but the policy layer reads them and can hold the guidance on them.
+ */
+const isLeftOutOfScores = (row: Pick<SourceHealthRow, "sourceName">) => {
+  const group = macroSourceGroups.find((candidate) => candidate.sourceName === row.sourceName);
+  return Boolean(group && !group.supportsLive && group.ids.every((id) => !RECORD_BASIS_MARKET_INPUTS.includes(id)));
+};
+
+/* Each source as a sentence says it. The board's own name is a row label: "Startup/private markets is stale" is not something anyone says. */
+const SPOKEN_SOURCE: Record<string, string> = {
+  Treasury: "Treasury rate",
+  "Market stress": "market stress",
+  Inflation: "inflation",
+  Labor: "labor",
+  "Startup/private markets": "startup market",
+};
+const spokenSource = (sourceName: string) => SPOKEN_SOURCE[sourceName] ?? sourceName;
+
+const SPOKEN_AGE_UNIT: Record<string, string> = { s: "second", m: "minute", h: "hour", d: "day", mo: "month" };
+
+/** "3mo" as "3 months". */
+const spokenAge = (age: string) => {
+  const [, count, unit] = /^(\d+)(mo|[smhd])$/.exec(age) ?? [];
+  return count && unit ? `${count} ${SPOKEN_AGE_UNIT[unit]}${count === "1" ? "" : "s"}` : age;
+};
+
+type BehindState = "outOfDate" | "savedCopy" | "unconfirmed";
+const behindState = (stateLabel: string): BehindState =>
+  stateLabel === "Cached copy" ? "savedCopy" : stateLabel === "Not confirmed" ? "unconfirmed" : "outOfDate";
+const BEHIND_WORDS: Record<BehindState, string> = {
+  outOfDate: "is out of date",
+  savedCopy: "is a saved copy",
+  unconfirmed: "has no update on record",
+};
+
+const joinWords = (words: string[]) =>
+  words.length < 2 ? words.join("") : `${words.slice(0, -1).join(", ")} and ${words[words.length - 1]}`;
+
+/**
+ * The sources that are behind, and whether the scores use them: "The startup market data is
+ * out of date (3 months old), but the scores don't use it." Null when none is behind.
+ * One sentence for `/signals`, the runway planner, `/brief.md` and the agent state: until
+ * 2026-12-24 the runway planner and `/brief.md` said every source was live in a week `/signals`
+ * named one three months old, because neither was handed the count.
+ */
+export const describeSourcesBehind = (
+  rows: readonly Pick<SourceBoardRow, "sourceName" | "stateLabel" | "asIntended" | "usedInScores">[],
+): string | null => {
+  const behind = rows.filter((row) => !row.asIntended);
+  if (behind.length === 0) return null;
+  const names = (sources: typeof behind) => `the ${joinWords(sources.map((row) => spokenSource(row.sourceName)))} data`;
+  /* An age is said for one source. For several, the board on /signals has each one's. */
+  const age = behind.length === 1 ? /^Stale · (\S+) old$/.exec(behind[0]?.stateLabel ?? "")?.[1] : undefined;
+  const states = [...new Set(behind.map((row) => behindState(row.stateLabel)))];
+  const detail = states
+    .map((state) => `${names(behind.filter((row) => behindState(row.stateLabel) === state))} ${BEHIND_WORDS[state]}`)
+    .map((clause) => `${clause.charAt(0).toUpperCase()}${clause.slice(1)}`)
+    .join(". ")
+    + (age ? ` (${spokenAge(age)} old)` : "");
+  const unused = behind.filter((row) => !row.usedInScores);
+  if (unused.length === 0) return `${detail}.`;
+  if (unused.length === behind.length) return `${detail}, but the scores don't use it.`;
+  return `${detail}. The scores don't use ${names(unused)}.`;
+};
+
+/** What a page or an answer needs to state the sources' status: how many are behind, which, and whether the guidance rests on one. */
+export type SourcesBehind = { count: number; detail: string | null; affectsGuidance: boolean };
+
+export const summarizeSourcesBehind = (rows: SourceHealthRow[]): SourcesBehind => {
+  const board = buildSourceBoardRows(rows);
+  const behind = board.filter((row) => !row.asIntended);
+  return { count: behind.length, detail: describeSourcesBehind(board), affectsGuidance: behind.some((row) => row.usedInScores) };
+};
+
 export const buildDegradedSourceRows = (rows: SourceHealthRow[]) =>
   rows
     .filter(isDegradedSource)
@@ -367,6 +445,8 @@ export type SourceBoardRow = {
   live: boolean;
   /** What the source is meant to be right now: the test the trust strip counts. A curated source inside its window is as intended without being live. */
   asIntended: boolean;
+  /** False only for a source that is left out of the scores altogether (`isLeftOutOfScores`), so a page can say so. */
+  usedInScores: boolean;
   /** When it last answered, in UTC, or the absence in words. */
   updatedLabel: string;
   /**
@@ -404,6 +484,7 @@ export const buildSourceBoardRows = (rows: SourceHealthRow[], now: Date = new Da
     stateLabel: sourceBoardState(row),
     live: row.mode === "live" && row.freshnessStatus === "fresh",
     asIntended: !isDegradedSource(row),
+    usedInScores: !isLeftOutOfScores(row),
     updatedLabel: row.lastSuccessfulFetchAt
       ? `Updated ${formatTimestampUTC(row.lastSuccessfulFetchAt)}`
       : "No update recorded",

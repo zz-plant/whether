@@ -7,6 +7,7 @@ import { buildCanonicalDecisionCopy, type CanonicalDecisionCopy } from "./canoni
 import { buildHomeBriefModel, buildWeeklyDecisionCardViewModel } from "./homeBriefModel";
 import { loadReportDataSafe, type LoadReportDataSafeResult, type ReportData, type ReportDataFallback, type ReportDataLoadOptions, type ReportSearchParams } from "./reportData";
 import { buildCompactFreshnessMeta, type CompactFreshnessMeta } from "./reportFormatting";
+import { summarizeSourcesBehind } from "./sourceHealth";
 import { buildTrustStatus } from "./trustStatus";
 import { describePolicyHold } from "./regimeDescription";
 import type { PostureStateContract } from "./postureStateContract";
@@ -113,6 +114,7 @@ export const buildWeeklyBriefSnapshot = ({
   const trustStatus = buildTrustStatus({
     historicalSelection: Boolean(reportData.historicalSelection),
     isFallback,
+    sourcesBehind: summarizeSourcesBehind(reportData.sourceHealth),
     fallbackReason: reportData.treasury.fallback_reason ?? undefined,
     policyHold: reportData.assessment.policyAssessment.refusal.refused
       ? describePolicyHold(reportData.assessment.policyAssessment.refusal)

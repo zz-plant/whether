@@ -8,6 +8,8 @@ import {
 import { buildCompactFreshnessMeta } from "../lib/report/reportFormatting";
 import { DECISION_CONTRACT_LABELS, POLICY_OVERRIDE_CALL, type PolicyHoldCall } from "../lib/report/reportCopy";
 
+const NONE_BEHIND = { count: 0, detail: null, affectsGuidance: false };
+
 describe("buildTrustStatus trust tones", () => {
   /* A live week near a change line is not a data caveat: #1604 (2026-10-14)
      split the two — the readiness verdict carries the hold, and the caveat
@@ -18,6 +20,7 @@ describe("buildTrustStatus trust tones", () => {
     const result = buildTrustStatus({
       historicalSelection: false,
       isFallback: false,
+      sourcesBehind: NONE_BEHIND,
       historicalAction: "unused",
       fallbackAction: "unused",
       stableAction: "None.",
@@ -41,6 +44,7 @@ describe("buildTrustStatus trust tones", () => {
     const result = buildTrustStatus({
       historicalSelection: false,
       isFallback: false,
+      sourcesBehind: NONE_BEHIND,
       historicalAction: "unused",
       fallbackAction: "unused",
       stableAction: "None.",
@@ -56,6 +60,7 @@ describe("buildTrustStatus trust tones", () => {
     const result = buildTrustStatus({
       historicalSelection: false,
       isFallback: true,
+      sourcesBehind: NONE_BEHIND,
       fallbackReason: "Treasury API timeout.",
       historicalAction: "unused",
       fallbackAction: "Use cached read for pacing.",
@@ -74,6 +79,7 @@ describe("buildTrustStatus trust tones", () => {
     const result = buildTrustStatus({
       historicalSelection: true,
       isFallback: false,
+      sourcesBehind: NONE_BEHIND,
       historicalAction: "Use this view for retrospective review.",
       fallbackAction: "unused",
       stableAction: "unused",
@@ -91,6 +97,7 @@ describe("buildTrustStatus trust tones", () => {
       buildTrustStatus({
         historicalSelection: false,
         isFallback: false,
+        sourcesBehind: NONE_BEHIND,
         historicalAction: "unused",
         fallbackAction: "unused",
         stableAction: "unused",

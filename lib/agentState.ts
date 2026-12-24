@@ -13,6 +13,7 @@ import { findSignalDelta } from "./report/evidenceReaderModel";
 import { buildSharedCorridorRails } from "./report/operatingCalls";
 import { describeScoreMovementCaveat, listScoreMovementParts } from "./report/scoreMovement";
 import { toScoringBasisPayload } from "./report/scoringBasis";
+import { summarizeSourcesBehind } from "./report/sourceHealth";
 import { signalReadingMeaning } from "./report/signalTranslations";
 import { buildUseConstraint } from "./report/useConstraint";
 import { siteUrl } from "./siteUrl";
@@ -336,6 +337,7 @@ export const buildAgentState = (
     recordDate,
     now,
   });
+  const sourcesBehind = summarizeSourcesBehind(reportData.sourceHealth);
   const recordAgeDays = daysBetween(recordDate, now.toISOString()) ?? 0;
 
   const scoreState = (metric: "tightness" | "riskAppetite"): AgentState["scores"]["tightness"] => {
@@ -374,7 +376,9 @@ export const buildAgentState = (
     headline: [
       `${label} (${conditionsMeaning}), ${formatMarginStamp(confidence.label).toLowerCase()}, reading of ${recordDate}.`,
       `${scoreHeadline(tightness)}; ${lowerFirst(scoreHeadline(riskAppetite))}.`,
-      readiness.ok ? "The data is live and current." : `Do not automate on this: ${readiness.reason}`,
+      readiness.ok ? "The reading is live and current." : `Do not automate on this: ${readiness.reason}`,
+      /* A live reading can still carry an old source: the startup figures are updated by hand. */
+      ...(readiness.ok && sourcesBehind.detail ? [sourcesBehind.detail] : []),
     ].join(" "),
     freshness: {
       fetchedAt: treasury.fetched_at,

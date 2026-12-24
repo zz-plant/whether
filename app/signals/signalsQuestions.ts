@@ -3,7 +3,7 @@ import { DEFAULT_THRESHOLDS } from "../../lib/regimeEngine";
 import type { TimeMachineRegimeEntry } from "../../lib/timeMachine/timeMachineCache";
 import type { ComparisonBasis } from "../../lib/report/comparisonBasis";
 import type { SignalReferenceRow } from "../../lib/report/evidenceReaderModel";
-import type { SourceBoardRow } from "../../lib/report/sourceHealth";
+import { describeSourcesBehind, type SourceBoardRow } from "../../lib/report/sourceHealth";
 import {
   describeConditionChanges,
   formatChangeLines,
@@ -100,14 +100,8 @@ export const SCORES_QUESTION = {
 const COUNT_WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
 const countWord = (count: number) => COUNT_WORDS[count] ?? String(count);
 
-/* "Stale · 2mo old" reads "stale, 2mo old" in a sentence; "Cached copy" reads "a cached copy". */
-const stateInWords = (stateLabel: string) => {
-  const words = `${stateLabel.charAt(0).toLowerCase()}${stateLabel.slice(1)}`.replace(/\s·\s/g, ", ");
-  return words.startsWith("cached copy") ? `a ${words}` : words;
-};
-
 /** "Is the data current?", answered from the rows the board prints. */
-export const describeSourcesAnswer = (rows: readonly Pick<SourceBoardRow, "sourceName" | "stateLabel" | "asIntended">[]): string => {
+export const describeSourcesAnswer = (rows: readonly Pick<SourceBoardRow, "sourceName" | "stateLabel" | "asIntended" | "usedInScores">[]): string => {
   const total = rows.length;
   if (total === 0) return "We haven't heard from any source yet. Hold anything you can't undo.";
   const behind = rows.filter((row) => !row.asIntended);
@@ -116,6 +110,5 @@ export const describeSourcesAnswer = (rows: readonly Pick<SourceBoardRow, "sourc
   }
   const current = total - behind.length;
   const lead = current === 0 ? `No, none of the ${countWord(total)} sources is up to date` : `Mostly. ${countWord(current).charAt(0).toUpperCase()}${countWord(current).slice(1)} of ${countWord(total)} sources ${current === 1 ? "is" : "are"} up to date`;
-  const detail = behind.map((row) => `${row.sourceName} is ${stateInWords(row.stateLabel)}`).join("; ");
-  return `${lead}. ${detail.charAt(0).toUpperCase()}${detail.slice(1)}.`;
+  return `${lead}. ${describeSourcesBehind(rows)}`;
 };

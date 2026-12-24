@@ -15,6 +15,7 @@ const sourceRow = (overrides: Partial<SourceBoardRow>): SourceBoardRow => ({
   stateLabel: "Live",
   live: true,
   asIntended: true,
+  usedInScores: true,
   updatedLabel: "Updated Dec 20, 2026, 9:00 PM UTC",
   windowUsed: 0.1,
   ...overrides,

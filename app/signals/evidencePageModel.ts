@@ -19,7 +19,7 @@ import {
   buildSignalReferenceRows,
   buildTrustStripProps,
 } from "../../lib/report/evidenceReaderModel";
-import { buildDegradedSourceRows, buildSourceBoardRows } from "../../lib/report/sourceHealth";
+import { buildDegradedSourceRows, buildSourceBoardRows, summarizeSourcesBehind } from "../../lib/report/sourceHealth";
 import { comparisonBasis } from "../../lib/report/comparisonBasis";
 import { buildSignalFlow } from "../../lib/report/signalFlow";
 import { evaluateRegime } from "../../lib/regimeEngine";
@@ -179,17 +179,19 @@ const deriveSignalsPageModel = (
   const trust = buildTrustStatus({
     historicalSelection: Boolean(historicalSelection),
     isFallback,
+    sourcesBehind: summarizeSourcesBehind(reportData.sourceHealth),
     fallbackReason: treasury.fallback_reason ?? undefined,
     historicalAction: "Use past months to see trends. Don't act on them this week.",
     fallbackAction:
       "Hold anything you cannot undo until live data is back.",
     stableAction: "The data is live, and the pause lines are this week's.",
   });
+  const degradedSourceRows = buildDegradedSourceRows(reportData.sourceHealth);
   const trustStrip = buildTrustStripProps({
     recordDateLabel,
     isFallback,
     isHistorical: Boolean(historicalSelection),
-    degradedSourceCount: buildDegradedSourceRows(reportData.sourceHealth).length,
+    degradedSourceCount: degradedSourceRows.length,
     confidenceLabel: snapshot.homeBriefModel.confidenceLabel,
     assessment,
     scoringBasis: reportData.scoringBasis,
@@ -258,6 +260,7 @@ const deriveSignalsPageModel = (
   };
 
   return {
+    degradedSourceRows,
     structuredData: buildSignalsStructuredData({
       questions: [
         { question: SIGNALS_PAGE_QUESTION, answer: pageAnswer },

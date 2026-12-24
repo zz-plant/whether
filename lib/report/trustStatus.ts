@@ -3,6 +3,7 @@ import { MARGIN_LABEL, formatMarginBand, type CompactFreshnessMeta } from "./rep
 import { DECISION_CONTRACT_LABELS, type PolicyHoldCall } from "./reportCopy";
 import type { RegimeStateTransition } from "../regimeStateMachine";
 import { formatDateUTC } from "../formatters";
+import type { SourcesBehind } from "./sourceHealth";
 
 type TrustStatusTone = "stable" | "warning" | "historical";
 
@@ -315,13 +316,13 @@ export const resolveTrustReadinessCopy = ({
   isFallbackSnapshot = false,
 }: {
   trustStatusTone: TrustStatusTone;
-  degradedSourceRows?: Array<unknown>;
+  degradedSourceRows: ReadonlyArray<unknown>;
   isFallbackSnapshot?: boolean;
 }): { tone: TrustStatusTone; headline: string } => {
   const status = resolveDataStatus({
     isHistoricalSelection: trustStatusTone === "historical",
     isFallbackSnapshot,
-    degradedSourceCount: degradedSourceRows?.length ?? 0,
+    degradedSourceCount: degradedSourceRows.length,
   });
   const tone: TrustStatusTone = status === "historical"
     ? "historical"
@@ -333,7 +334,8 @@ export const resolveTrustReadinessCopy = ({
   // tone is amber without inventing a second data state.
   const headline = status === "live" && tone === "warning"
     ? `${DATA_STATUS_LABELS.live} · close to a change`
-    : DATA_STATUS_LABELS[status];
+    /* The intro has no "Sources" label beside it, as the strip's cell does. */
+    : status === "partlyCached" ? "Sources partly current" : DATA_STATUS_LABELS[status];
 
   return { tone, headline };
 };
@@ -417,7 +419,7 @@ export const buildDecisionReadinessState = ({
   return {
     label: "Act",
     tone: "stable",
-    detail: "The data is live and the scores are well away from a change. Follow this week's guidance as written.",
+    detail: "The reading is live and the scores are well away from a change. Follow this week's guidance as written.",
   };
 };
 
@@ -453,9 +455,12 @@ export const buildTrustStatus = ({
   stableAction,
   policyHold = null,
   historicalMacroCoverageLabel,
+  sourcesBehind,
 }: {
   historicalSelection: boolean;
   isFallback: boolean;
+  /** Which sources are behind (`summarizeSourcesBehind`). Required, so a caller can't say every source answered without looking. */
+  sourcesBehind: SourcesBehind;
   fallbackReason?: string;
   historicalAction: string;
   fallbackAction: string;
@@ -476,6 +481,8 @@ export const buildTrustStatus = ({
          below names which reason this one is. */
       : policyHold
         ? "Live data, but guidance held"
+      : sourcesBehind.count > 0
+        ? DATA_STATUS_LABELS.partlyCached
       : "Live · all sources answered";
 
   /* The hold's own sentence, which names its reason. This read "the two scores
@@ -490,7 +497,7 @@ export const buildTrustStatus = ({
       /* About the data, not the decision: "nothing here argues for holding
          back" read as this week's action in a week whose guidance was to
          freeze new commitments. */
-      : "All the data behind this week's guidance is current.";
+      : sourcesBehind.detail ?? "All the data behind this week's guidance is current.";
 
   const action = historicalSelection
     ? `${historicalAction} Check this week's guidance before you change your spending.`
@@ -498,6 +505,8 @@ export const buildTrustStatus = ({
       ? `${fallbackAction} ${DECISION_CONTRACT_LABELS.reversal.resumeWhen}: every source is live again.`
       : policyHold
         ? `Keep new commitments reversible. ${DECISION_CONTRACT_LABELS.reversal.resumeWhen}: ${policyHold.holdsUntil}.`
+      : sourcesBehind.affectsGuidance
+        ? "Hold anything you can't undo until every source is live."
       : stableAction;
 
   const tone: TrustStatusTone = historicalSelection
