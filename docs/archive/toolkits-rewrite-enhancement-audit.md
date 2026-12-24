@@ -1,5 +1,7 @@
 # Toolkit pages rewrite vs enhancement audit
 
+> Archived 2026-12-24. The `/toolkits` routes are gone. Do not build from this; the paths and routes in it are as they were. Current: `docs/feature-specs-current.md`.
+
 > **⚠️ HISTORICAL** — `/toolkits` was retired as a standalone route and redirects to `/`. Toolkit components now live inside `/resolve` (`/answer` redirects there), and the `/toolkits/[slug]` pages remain. See `docs/decisions/feature-log/04-decision-support-tooling.md` §4.1.
 
 Date: 2026-03-06

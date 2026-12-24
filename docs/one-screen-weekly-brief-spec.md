@@ -83,7 +83,7 @@ action ladder (posture boundary → pause line) with crossed state and
 persistence; risk appetite as remaining cushion with its trailing pace; the
 short rate as a horizon trend against the model's contribution anchor, with no
 threshold bar (rates carry no posture breakpoint of their own). Views are built
-in `lib/report/driverDecisionViews.ts` from data the brief already loads; a
+from data the brief already loads; a
 claim the data cannot support (weekly persistence, a FOMC calendar) renders
 nowhere rather than invented.
   - `Curve stable`
@@ -338,7 +338,7 @@ Implementation scope:
 
 - Data shaping and mode payload construction live in `lib/report/homeBriefModel.ts`.
 - Bounded mode adjustments and reversal-trigger discipline live in `lib/report/boundedDecisionRules.ts`.
-- Server rendering for the weekly artifact lives in `app/components/weeklyDecisionCard.tsx`; mode-chip interactivity lives in `app/components/startupModeSelector.tsx`.
+- The first screen is rendered by `app/components/DecisionHero.tsx`; stage and runway are chosen in `app/components/StagePersonaSelector.tsx` and `app/components/RunwayPersonaSelector.tsx`.
 
 Behavior contract:
 
@@ -469,7 +469,6 @@ same thing, the earlier one keeps it.
   `backdrop-blur`; the header did not.
 - **Bounded rules stay full-width.** Reversal conditions in `ThreeWhethersCard` render unwrapped on their own line instead of truncating at 170px with a hover-only tooltip.
 - **Sticky strip consolidated and cross-viewport.** The mobile bottom bar dropped the redundant native-share button (copy + image download remain) and renders as a bottom-right floating pill on desktop.
-- **Mockup is deduplicated.** `app/mockups/operator-brief` states the action once (the `Do now / Pause if / Re-open when` spine), shows proof inline, and exposes one primary CTA (`Open planning handoff`) with a working `Copy operator brief` secondary.
 
 ## Contrast & mobile compression pass (2026-08-11)
 

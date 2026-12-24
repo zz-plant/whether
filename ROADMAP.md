@@ -3,7 +3,7 @@
 This roadmap focuses on shipping a defensible, operator-facing “product strategy weather report.”
 Each milestone is tied to the core loop: ingest Treasury data → compute regime → translate into
 plain‑English operational constraints with traceable sources.
-Prioritized specs for the open items below live in `docs/roadmap-prioritized-spec.md`.
+Prioritized specs for the open items below live in `docs/archive/roadmap-prioritized-spec.md`.
 
 ## Active focus (2026-10-23): the decision-intelligence loop
 
@@ -11,11 +11,11 @@ The brief's own guidance is now measured, not just published: recorded decisions
 up week to week, and each week's call can be stress-tested against evidence for and against
 it. This is the loop that feeds the brief back into itself — prioritized by the product rule
 (one-screen brief → bounded decisions → transmission → trust), each item with its measure.
-Specs for the open items will go into `docs/roadmap-prioritized-spec.md` as they start.
+Specs for the open items will go into `docs/archive/roadmap-prioritized-spec.md` as they start.
 
 ### Shipped (2026-10-23)
-- [x] **Decision follow-up records** — `lib/decisionFollowUp.ts`, `/api/decision-memory`,
-  `app/decisions/decisionRecordPanel.tsx`: a WATCH/RECONSIDER row on `/decisions` offers
+- [x] **Decision follow-up records** — ~~`lib/decisionFollowUp.ts`~~, `/api/decision-memory`,
+  ~~`app/decisions/decisionRecordPanel.tsx`~~: a WATCH/RECONSIDER row on `/decisions` offers
   Continued / Changed / Deferred with an optional note, stored per-browser (`df:` keyspace)
   against the reading being reviewed, joined newest-first into the record view; the form
   re-offers until the commitment is reviewed against the current reading. Staleness detection
@@ -135,7 +135,7 @@ screenshot pass of both themes and both widths (2026-10-23) confirmed this: no p
 
 ## Engagement by cadence (WAU / DAU / QAU / engineering cadences)
 
-The product's own activation model (`lib/activationFunnel.ts`) declares weekly return the north star, so WAU is the natural metric and DAU is the structural stretch. Treating the cadences as one problem breaks the weekly ritual. Each cadence gets its own loop, and no cadence uses cadence-synced notifications — `lib/push/sendRegimePush.ts` only wakes subscribers on real moves because a notification that fires whether or not anything happened is one people turn off, and then the one that mattered never arrives.
+The product's own activation model (`lib/activationFunnel.ts`) declares weekly return the north star, so WAU is the natural metric and DAU is the structural stretch. Treating the cadences as one problem breaks the weekly ritual. Each cadence gets its own loop, and no cadence uses cadence-synced notifications — ~~`lib/push/sendRegimePush.ts`~~ only wakes subscribers on real moves because a notification that fires whether or not anything happened is one people turn off, and then the one that mattered never arrives.
 
 ### WAU — breadth of the weekly ritual
 - [x] **Deliver to a room, not a person** — Monday fan-out into `#leadership` ships; growth is channel presence (multi-channel, bot invite) so one adopter carries a roomful of weekly readers. Reuses `lib/slack/slackWebhookStore.ts`.
@@ -164,9 +164,9 @@ The product's own activation model (`lib/activationFunnel.ts`) declares weekly r
 **Non-goal for sprint presence**: do not become a sprint tool (scrum dashboards, burndown, velocity). Presence stays decision-shaped — the macro guardrail attached to commitments, not a project manager.
 
 ### Kanban — posture on the flow, not on a calendar
-- [x] **WIP caps derived from the regime** — Shipped: `buildWipGuidance` (`lib/report/wipPolicy.ts`) turns the regime into a numeric cap on parallel bets (SCARCITY/DEFENSIVE 1, VOLATILE 2, EXPANSION 3), scaled by the runway bands and floored at one, copyable from `/share` (2026-09-18).
+- [x] **WIP caps derived from the regime** — Shipped: `buildWipGuidance` (~~`lib/report/wipPolicy.ts`~~) turns the regime into a numeric cap on parallel bets (SCARCITY/DEFENSIVE 1, VOLATILE 2, EXPANSION 3), scaled by the runway bands and floored at one, copyable from `/share` (2026-09-18).
 - [x] **Card-level guardrail tags** — Shipped with the sprint grooming tags above: one block per business area from `/share`, carrying posture, pause trigger, flip condition, and flip watch (2026-09-18).
-- [x] **Persistent board embed** — Shipped: `data-whether-embed="call-strip"` in `public/embed.js` renders regime + call + flip distance from the same snapshot the hero draws (`app/api/embed/route.ts`), with a format toggle in `app/share/embedBuilder.tsx`.
+- [x] **Persistent board embed** — Shipped: `data-whether-embed="call-strip"` in `public/embed.js` renders regime + call + flip distance from the same snapshot the hero draws (~~`app/api/embed/route.ts`~~), with a format toggle in ~~`app/share/embedBuilder.tsx`~~.
 - [x] **Pull-policy pause/resume language** — Shipped: `buildPullPolicyBlocks` (`lib/report/operatingCalls.ts`) re-verbs the pause/resume conditions as pull rules ("Pull: … / Stop pulling when: … / Resume when: …"), copyable from `/share` (`PullPolicyControls`); the stop/resume lines are the bounded rules' own conditions verbatim (2026-09-18).
 - [x] **Flash alerts as an expedite signal** — Shipped: `FLASH_EXPEDITE_LINE` (`lib/alert/flashMoves.ts`) frames every flash as the expedite lane ("before the next pull, review in-flight work that depends on this move") in the email (text + HTML) and the Slack post; the guidance sentence is now one constant (`FLASH_GUIDANCE`) both channels share, where Slack carried its own copy (2026-10-29).
 

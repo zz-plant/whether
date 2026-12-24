@@ -1,5 +1,7 @@
 # /concepts enhancement opportunities
 
+> Archived 2026-12-24. The `/concepts` route is gone. Do not build from this; the paths and routes in it are as they were. Current: `docs/feature-specs-current.md`.
+
 > **⚠️ HISTORICAL** — these proposals target the old `/concepts` timeline and article pages. The route was retired, then restored on 2026-09-23 as the product-writing reading list (`app/concepts/page.tsx`); the article pages did not come back, and `/concepts/*` redirects to `/concepts`.
 
 This note captures product and UX improvements for the `/concepts` timeline and article pages.

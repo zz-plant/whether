@@ -303,7 +303,7 @@ export const TASK_PROFILES: TaskProfile[] = [
     skills: ["whether-ui-loop", "whether-ui-standards"],
     checks: [
       "bun run lint",
-      "bun run ui:iterate -- --only operator-brief-mobile,operator-brief-desktop",
+      "bun run ui:iterate -- --only home-mobile,home-desktop",
     ],
   },
   {

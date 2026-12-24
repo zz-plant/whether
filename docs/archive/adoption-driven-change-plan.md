@@ -1,5 +1,7 @@
 # Adoption-Driven Change Plan
 
+> Archived 2026-12-24. Its decisions were absorbed in mid-2026. Do not build from this; the paths and routes in it are as they were. Current: `docs/feature-specs-current.md`.
+
 > **⚠️ HISTORICAL** — This adoption analysis predates the IA rationalization and feature consolidation shipped in mid-2026. Key decisions are now codified in `AGENTS.md` and `docs/feature-specs-current.md`.
 
 This plan converts the whether.work adoption analysis into concrete repo changes. It maps

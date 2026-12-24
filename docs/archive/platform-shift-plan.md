@@ -1,5 +1,7 @@
 # SEO platform shift plan: build-time/pull → event-driven/agent-pull
 
+> Archived 2026-12-24. Its phases shipped on 2026-11-02. Do not build from this; the paths and routes in it are as they were. Current: `docs/programmatic-seo-operations.md`.
+
 Status: Proposed, 2026-11-02. **Phases 0–5, 7 and 8 shipped 2026-11-02.** Phase 6 is
 reclassified: the data jobs (ingest, regime history, brief freeze) are already edge-native
 cron + Workflows, and the SEO runbook is an operator tool that stays a Node script because the

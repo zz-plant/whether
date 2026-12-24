@@ -1,5 +1,7 @@
 # Product marketing review — 2026-08-29
 
+> Archived 2026-12-24. A review of the site as it was in August 2026. Do not build from this; the paths and routes in it are as they were. Current: `docs/editorial-guardrails.md`.
+
 Perspective: product marketing management (positioning, packaging, proof, funnel, distribution).
 Scope: what the product *says and sells*, not how it computes. Engineering quality is not assessed here.
 

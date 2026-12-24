@@ -1,26 +1,26 @@
 # Hot files
 
-The files most often edited since 2026-08-01, so a first read of the repo starts from where the
-work actually lands. Counts are commits touching the file (excluding `tests/` and `docs/`).
-Regenerate with:
+Where most work lands, so a first read of the repo starts there. For today's counts:
 
 ```bash
-git log --since=<date> --pretty=format: --name-only | rg -v '^$' \
-  | rg -v '^(tests|docs)/' | sort | uniq -c | sort -rn | head -20
+git log --since='30 days ago' --pretty=format: --name-only | rg -v '^$' \
+  | rg -v '^(tests|docs|data)/' | sort | uniq -c | sort -rn | head -20
 ```
-| File | Commits | What it owns | Read first |
-| --- | --- | --- | --- |
-| `app/page.tsx` | 93 | The homepage route and its data boundary. Suspends offline, so assertions about it stay source-level. | `app/components/home/AGENTS.md` |
-| `app/components/DecisionHero.tsx` | 79 | The weekly hero: call, confidence, movement line. | `app/components/home/AGENTS.md`, `lib/report/AGENTS.md` |
-| `app/history/page.tsx` | 48 | Month-end archive views. Last *completed month*, never "now". | lessons: `tests-and-copy-rules` |
-| `app/operate/planningPageModel.ts` | 42 | The operate/plan page model. | `app/operate/components/AGENTS.md` |
-| `app/signals/page.tsx` | 36 | Signal hubs and scenario children. | `app/signals/AGENTS.md` |
-| `app/trust/page.tsx` | 33 | Sources, freshness, confidence record, scheduled runs. Reader copy, not operator copy. | lessons: `tests-and-copy-rules` |
-| `lib/navigation/informationArchitecture.ts` | 27 | The IA: rails, labels, links every page draws from. | — |
-| `app/share/page.tsx` | 27 | Every copy, file and image format; builders in `lib/export/*`. | lessons: `dead-features-and-honesty` |
-| `app/answers/decisionAnswerPageContent.tsx` | 27 | The eleven answer pages, cold-traffic corpus. | `tests/answerPageReaderCopy.test.tsx` |
-| `app/brief/[week]/page.tsx` | 25 | A published week from the frozen archive. | lessons: `automation-and-deploy-gate` |
-| `lib/report/reportCopy.ts` | 24 | Shared reader-facing labels. Copy that appears on more than one surface belongs here. | `lib/report/AGENTS.md` |
+
+| File | What it owns | Read first |
+| --- | --- | --- |
+| `app/page.tsx` | The home page route and its data boundary. | `app/components/home/AGENTS.md` |
+| `app/components/DecisionHero.tsx` | The first screen: the sky, the call and the two scores. | `app/components/home/AGENTS.md`, `lib/report/AGENTS.md` |
+| `app/history/page.tsx` | The record and month-end views. Last *completed month*, never "now". | lessons: `tests-and-copy-rules` |
+| `app/operate/planningPageModel.ts` | The plan page model. | `app/operate/components/AGENTS.md` |
+| `app/signals/page.tsx` | "Why this guidance?": the signals, their sources and the checks (it took over `/trust`). | `app/signals/AGENTS.md` |
+| `lib/navigation/informationArchitecture.ts` | The rails, labels and links every page draws from. | `tests/navigationInformationArchitecture.test.ts` |
+| `app/share/page.tsx` | Every copy, file and image format; builders in `lib/export/`. | lessons: `dead-features-and-honesty` |
+| `app/answers/decisionAnswerPageContent.tsx` | The answer pages. | `tests/answerPageReaderCopy.test.tsx` |
+| `app/brief/[week]/page.tsx` | A published week from the frozen archive. | lessons: `automation-and-deploy-gate` |
+| `lib/report/reportCopy.ts` | Shared reader-facing labels. Copy on more than one page belongs here. | `lib/report/AGENTS.md` |
+| `lib/agent/tools.ts` | Every tool an agent can call, for all transports. | `docs/agents/agent-interface.md` |
+| `worker/index.ts` | The Worker's entry and every scheduled run. | `worker/AGENTS.md` |
 
 Before editing any of these, run `bun run agent:route -- "<task>"` and open the nested
 `AGENTS.md` that applies. A change to one usually has a sibling test that renders it

@@ -1,5 +1,7 @@
 # One-page brief implementation plan
 
+> Archived 2026-12-24. Shipped in #1843. Do not build from this; the paths and routes in it are as they were. Current: `docs/one-screen-weekly-brief-spec.md`.
+
 **Goal:** Implement approved mockup 3 so the weekly call and five actions lead, with evidence in a quiet margin and no competing history banner.
 
 **Architecture:** Recompose the existing DecisionHero and AreaStrip rather than introducing a second homepage. Keep the canonical rule models, exports, URL selection, archival caveats and calibrations. Use a native disclosure for the shared record and for optional decision exploration.

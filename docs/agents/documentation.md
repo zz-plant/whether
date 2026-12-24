@@ -18,11 +18,13 @@ Treat docs as one of four types:
 - `Canonical`: defines current behavior or workflow
 - `Working`: active proposal, plan, or prioritization artifact
 - `Evidence`: audits, generated logs, research snapshots, and supporting material
-- `Historical`: retained context that should not be treated as implementation truth
+- `Historical`: finished or dropped work, in `docs/archive/`, never implementation truth
 
 When editing or creating docs:
 - prefer updating an existing canonical doc over adding a new one
 - keep working docs clearly separate from canonical behavior
+- move a plan or audit to `docs/archive/` in the pull request that finishes it, with a first line that says why and names the current doc
+- strike through the path of a file that is gone (~~`lib/oldModule.ts`~~); `bun run check:agent-docs` fails on any other missing path
 - move generated evidence into `docs/evidence/` or `docs/research/` instead of mixing it into contributor guides
 
 ## When docs must change in the same PR

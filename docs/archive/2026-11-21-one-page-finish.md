@@ -1,5 +1,7 @@
 # One-page brief finish review
 
+> Archived 2026-12-24. The review it records is finished. Do not build from this; the paths and routes in it are as they were. Current: `docs/design/rebuild-covenant.md`.
+
 The owner approved option 3 after the mockup round and explicitly authorized finishing the redesign, including Impeccable distill. The layout shipped in PR #1843, commit `bdb57eb6`. This record distinguishes that shipped state from the final correction.
 
 ## Evidence and limits

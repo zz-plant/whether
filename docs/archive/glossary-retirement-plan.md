@@ -1,5 +1,7 @@
 # Retiring the glossary (plan and record, 2026-09-22)
 
+> Archived 2026-12-24. Shipped 2026-09-22. Tests cite it for the reader-vocabulary rules it set. Do not build from this; the paths and routes in it are as they were. Current: `docs/editorial-guardrails.md`.
+
 The goal is a site where no reader ever needs `/glossary`. Moving the 26 definitions somewhere
 else, or turning them into tooltips, does not count. Deleting the route is the last step and the
 proof, not the work.

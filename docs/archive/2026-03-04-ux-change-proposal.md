@@ -1,5 +1,7 @@
 # UX change proposal (2026-03-04, reprioritized)
 
+> Archived 2026-12-24. Built on trackers since deleted. Do not build from this; the paths and routes in it are as they were. Current: `docs/design-debt-prioritized.md`.
+
 ## Objective
 Improve executive decision speed for the weekly planning flow while aligning with the existing roadmap, current implementation status, and already-shipped UX work.
 

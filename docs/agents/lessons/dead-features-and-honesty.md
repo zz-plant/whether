@@ -25,13 +25,13 @@ test and not a dead export. It is invisible to the whole gate.
   green and 60 amber — so the whole confidence range landed between 77 and 97, LOW read amber, MED
   read green. Deleted, not recalibrated: the site publishes a confidence label and, since the
   archive study, the record behind it.
-- **The operator feedback pipeline.** `scripts/ingest_operator_feedback.py` (545 lines, the only
-  Python here), `data/cohort_feedback.json` (31KB, eight named operators over six weeks), and a
+- **The operator feedback pipeline.** ~~`scripts/ingest_operator_feedback.py`~~ (545 lines, the only
+  Python here), ~~`data/cohort_feedback.json`~~ (31KB, eight named operators over six weeks), and a
   suite in `tests/tools/` — the one directory the deploy gate drops. No npm script, no route, no
   reader. It could not have been real: the published archive holds one week because the weekly
   routine has never completed a good run, so a six-week feedback cadence never happened. A
   committed file of named operators reads as evidence, which is why it went rather than stayed.
-- **`data/concept_conflicts.json`**, which principle wins under which regime — a good idea, wired to
+- **~~`data/concept_conflicts.json`~~**, which principle wins under which regime — a good idea, wired to
   nothing, referencing slugs no content carries and whose `/concepts` routes are in
   `retiredSitemapPaths`.
 
@@ -53,7 +53,7 @@ The module census above found nine more, and the split it draws is the useful pa
   was extracted from `exportBriefPanel.tsx` so it could be tested; that panel was later deleted, and
   the extraction survived it. It takes the same four arguments as the Slack brief, and `/share` is
   the page that owns copy formats, so it is a fifth card there now.
-- **`lib/runtime/boundary.ts` was the instructive one.** Its `config` getter resolved `cronSecret`
+- **~~`lib/runtime/boundary.ts`~~ was the instructive one.** Its `config` getter resolved `cronSecret`
   and `siteUrl` its own way, and production resolves both elsewhere — `lib/api/cronAuth.ts` and
   `lib/siteUrl.ts`, the latter reading `NEXT_PUBLIC_SITE_URL`, not the `SITE_URL` the boundary read.
   So the only test of "how config resolves" tested a third, divergent copy against the wrong
@@ -68,7 +68,7 @@ The module census above found nine more, and the split it draws is the useful pa
   the write succeeds and goes nowhere durable. Invariant 6 pins *that* now, and says so. Whether it
   should refuse instead is open — this repo has paid for silent fallbacks before — but that is a
   change to a write path, not a cleanup.
-- **Deleted, each for its own reason**: a second Slack dispatcher (`lib/webhooks/`) beside the one
+- **Deleted, each for its own reason**: a second Slack dispatcher (~~`lib/webhooks/`~~) beside the one
   the cron runs; an "official TypeScript SDK" that is not published and duplicates `/api/mcp` and
   `/api/agent`; `DecisionPlanStressTester.tsx`, 425 lines superseded by `PlanStressTestMode` in
   `decisionShieldPanel`; `transitionProbability.ts`, whose own comment said it was "kept for model
@@ -100,8 +100,8 @@ is unmeasured.**
   browser and is never sent", which was true only because nothing called it — and
   `tests/privacyPolicy.test.tsx` enumerates `STORAGE_KEYS` and `TELEMETRY_STREAMS`, neither of which
   a server-side write path appears in. A tested endpoint with no client is not a dormant feature.
-- **A barrel is referenced by construction.** `lib/report/index.ts` was eleven
-  `export * as x from "./x"` lines, imported by nothing except `packages/decision-engine`, whose
+- **A barrel is referenced by construction.** ~~`lib/report/index.ts`~~ was eleven
+  `export * as x from "./x"` lines, imported by nothing except ~~`packages/decision-engine`~~, whose
   entire content was `export * from "../../../lib/report/index"` and which nothing imported at all.
   The scan could never have found it: a namespace re-export always spells its own filename, so every
   file importing `./decisionKnobs` reads as a reference to the barrel's `decisionKnobs`. Both are
@@ -267,7 +267,7 @@ rather than what the metadata code intends, found gaps none of the SEO suites co
   `generateMetadata` awaits the report read (every answer page, every published week) sends its
   title, description, canonical and OG tags after the content — 43KB in on an answer page — unless
   the user agent is on the framework's "HTML-limited" list, which names the social unfurlers and
-  Bing and omits Googlebot and every crawler `app/robots.ts` names. Google ignores a canonical
+  Bing and omits Googlebot and every crawler `lib/seo/robotsTxt.ts` names. Google ignores a canonical
   outside `<head>` in the HTML it fetches, and the retrieval crawlers do not run JavaScript.
   `htmlLimitedBots` in `next.config.js` now adds them; `tests/htmlLimitedBots.test.ts` fails if
   robots.ts names an agent it does not cover. Check with `curl -A Googlebot` — a browser fetch
@@ -440,7 +440,7 @@ a move of one point through it changes what four areas should do. Direction and 
 
 Five things went, each kept alive by a half that survived its other half.
 
-- **A builder kept as "the live half" after its panel was deleted.** `lib/report/interpretationLayer.ts`
+- **A builder kept as "the live half" after its panel was deleted.** ~~`lib/report/interpretationLayer.ts`~~
   built a layer for every `?view=` on `/`, and its test called it live because the assembler consumed it.
   The assembler only stored it on a model field nothing read; the panel had gone on 2026-08-14 and the
   exports on 2026-10-06, and copy passes kept rewording its sentences after both. It took

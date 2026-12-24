@@ -18,7 +18,7 @@ bun run ui:iterate
 This starts a dev server if needed, captures every target, and writes a gallery to `artifacts/ui/index.html` plus a manifest at `artifacts/ui/manifest.json`. Narrow it while iterating — a full pass is slower than you want in a tight loop:
 
 ```bash
-bun run ui:iterate -- --only operator-brief-mobile,operator-brief-desktop
+bun run ui:iterate -- --only home-mobile,home-desktop
 ```
 
 `bun run ui:iterate:list` shows the available targets. If you already own a running dev server and only want raw capture, `bun run ui:shots` skips the server management.
@@ -49,14 +49,9 @@ This is the Monday reader's page, and until 2026-10-05 no capture had shown it.
 
 **4. Fix, then recapture.** Re-run the same `--only` set and compare against the previous PNGs. A change that looks right in code and wrong in the screenshot is wrong.
 
-## Prototype in /mockups, not in production routes
+## Prototype on a branch
 
-`app/mockups/` is the staging area for visual experiments. Starting there keeps half-formed ideas out of the live operator flow and makes comparison cheap, because the mockup routes accept URL-driven presets:
-
-- `?viewport=mobile|tablet|desktop|full`
-- `?density=compact|comfortable`
-
-So `/mockups/operator-brief?viewport=mobile&density=compact` is a shareable, screenshot-able state. Keep each mockup focused on one strong idea, prefer shared tokens and existing primitives, keep them noindex, and only promote a concept into `/`, `/evidence`, `/planning`, `/resolve`, or `/trust` once it's visually coherent. Mockups shouldn't accumulate into a second app.
+Build an experiment on its own branch. Cloudflare deploys a preview of the whole site for every pull request and links it in the bot's comment, so the idea can be opened on a real phone beside the live site. The `/mockups` staging area was removed on 2026-11-15; don't recreate it.
 
 Full details on the harness — how it detects a stale dev server, port fallback, asset-coherence probing — are in `docs/ui-iteration-workflow.md`.
 
@@ -66,4 +61,4 @@ If the task is to give a surface a distinctive point of view rather than fix def
 
 ## Known debt
 
-Before proposing new UI work, check whether it's already catalogued: `docs/design-debt-prioritized.md`, `docs/design-improvements-priority.md`, and `docs/ux-consistency-audit-2026-03-24.md`. Fixing something already on those lists is worth more than finding a new thing, and closing an item means updating the doc too.
+Before proposing new UI work, check whether it's already catalogued: `docs/design-debt-prioritized.md`. Fixing something already on that list is worth more than finding a new thing, and closing an item means updating the doc too.

@@ -54,7 +54,6 @@
     "agent:worktrees": "node scripts/agent-worktrees.ts",
     "pr:preflight": "node scripts/pr-preflight.mjs",
     "skills:sync": "node scripts/sync-codex-skills.ts",
-    "ui:mockups": "printf '\\nMockups:\\n- http://127.0.0.1:3000/mockups\\n- http://127.0.0.1:3000/mockups/operator-brief?viewport=mobile&density=compact\\n- http://127.0.0.1:3000/mockups/operator-brief?viewport=desktop&density=comfortable\\n\\nFast loop:\\n- bun run ui:iterate -- --only operator-brief-mobile,operator-brief-desktop\\n\\nRun `bun run dev` first if you want a persistent server.\\n'",
     "ui:shots": "node scripts/ui-capture.mjs",
     "ui:shots:list": "node scripts/ui-capture.mjs --list",
     "ui:iterate": "node scripts/ui-iterate.mjs",

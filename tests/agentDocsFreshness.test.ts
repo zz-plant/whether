@@ -36,6 +36,36 @@ describe("agent docs freshness", () => {
     }
   });
 
+  it("names a missing code path, a struck path that is back, and a capture target nobody has", () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "whether-agent-docs-"));
+
+    try {
+      write(root, "package.json", JSON.stringify({ scripts: { "ui:iterate": "x" } }));
+      write(root, "lib/live.ts", "export {};\n");
+      write(root, "docs/agents/README.md", "# Guides\n");
+      write(
+        root,
+        "docs/spec.md",
+        [
+          "Reads `lib/live.ts:4`, `lib/live` and `lib/<name>.ts`, once ~~`lib/deleted.ts`~~.",
+          "Also `lib/moved.ts`.",
+          "And ~~`lib/live.ts`~~.",
+          "`bun run ui:iterate -- --theme light --only home-mobile,nowhere-mobile`",
+        ].join("\n"),
+      );
+      write(root, "docs/archive/old.md", "Built on `lib/moved.ts`.\n");
+
+      const { failures } = checkAgentDocs({ repoRoot: root });
+
+      assert.equal(failures.length, 3, failures.join("\n"));
+      assert.match(failures[0] ?? "", /^docs\/spec\.md:2: names a missing file: lib\/moved\.ts/);
+      assert.match(failures[1] ?? "", /^docs\/spec\.md:3: strikes through a file that exists/);
+      assert.match(failures[2] ?? "", /^docs\/spec\.md:4: names a capture target .*: nowhere-mobile/);
+    } finally {
+      fs.rmSync(root, { recursive: true, force: true });
+    }
+  });
+
   it("accepts a guide named in backticks in the index", () => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), "whether-agent-docs-"));
 

@@ -1,6 +1,6 @@
 # Programmatic SEO operations runbook
 
-> **Scope decision (2026-08-29, from `docs/product-marketing-review-2026-08-29.md`).** SEO is no
+> **Scope decision (2026-08-29, from `docs/archive/product-marketing-review-2026-08-29.md`).** SEO is no
 > longer resourced as a growth channel in its own right. The corpus stood at 11 answer pages and 2
 > resource articles; that will not compound, and the fix is not to relax the thin-page guardrail,
 > which is correct and protects the brand more than the pages would earn. The answer corpus has
