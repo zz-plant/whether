@@ -8,7 +8,7 @@ Use this file to find the current source of truth without reading the whole `doc
 
 - `one-screen-weekly-brief-spec.md` for the primary brief contract
 - `feature-specs-current.md` for the short index by surface
-- `decisions/feature-log/` for the dated record behind it (search its headings; do not read it end to end)
+- `decisions/feature-log/` for the dated record behind it, with product surfaces split into one file per area (search its headings; do not read it end to end)
 - `architecture.md` for system boundaries, data flows, and extension points
 - `use-cases/operator-playbooks.md` for concrete operator workflows and automation recipes
 
