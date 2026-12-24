@@ -4,6 +4,7 @@
  * ALWAYS resolve KV/DO bindings via `selectStoreByBinding` (no module-level memoized stores).
  */
 import { refreshCompanyFilings } from "../lib/companies/companyFilingStore";
+import { checkRepeatedPages } from "../lib/copy/repeatedPages";
 import sitemap from "../app/sitemap";
 import { getWhetherKv } from "../lib/runtime/kv";
 import { backUpSavedData } from "../lib/backup/savedDataBackup";
@@ -78,6 +79,8 @@ interface Env {
      absent, both stay on the keyless paths they have always used. */
   FRED_API_KEY?: string;
   ALPHA_VANTAGE_API_KEY?: string;
+  /* Workers AI, for lib/copy/repeatedPages.ts alone. No page or brief is written by a model. */
+  AI?: unknown;
   /* Trial infrastructure (see the exports above). The bindings are typed loosely on purpose:
      lib code reaches them through globalThis with structural checks, never through these types. */
   INGEST_COORDINATOR?: unknown;
@@ -311,16 +314,23 @@ export default {
        above failing. The claims are read from the app's own handler, in this isolate, so the
        check sees what a visitor is served and nothing crosses the public edge. */
     if (isDailyIngestion && new Date(event.scheduledTime).getUTCDay() === 2) {
-      await step("upkeep/claims-agree", () =>
-        checkWeeklyClaims((path) =>
-          runWithRequestContext({ assetFetcher: (assetRequest) => env.ASSETS.fetch(assetRequest) }, () =>
-            handler.fetch(new Request(new URL(path, siteUrl)), env, ctx),
-          ),
-        ),
-      );
+      const serveInProcess = (path: string) =>
+        runWithRequestContext({ assetFetcher: (assetRequest) => env.ASSETS.fetch(assetRequest) }, () =>
+          handler.fetch(new Request(new URL(path, siteUrl)), env, ctx),
+        );
+      await step("upkeep/claims-agree", () => checkWeeklyClaims(serveInProcess));
       await step("upkeep/week-published", async () => checkWeekPublished());
       await step("upkeep/month-end-archive", async () => checkMonthEndArchive());
       await step("upkeep/github-token", () => checkGitHubToken());
+      /* Production only, like the binding: Workers AI compares what the pages say. */
+      if (env.AI) {
+        await step("upkeep/repeated-pages", async () =>
+          checkRepeatedPages({
+            paths: (await sitemap()).map(({ url }) => new URL(url).pathname),
+            serve: serveInProcess,
+          }),
+        );
+      }
     }
 
     /* What /api/health reads back: this run's failed steps, or none, and how long it took. */

@@ -33,7 +33,8 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { z } from "zod";
 import { deadExportsConfig } from "./census.config";
-import { DEFAULT_ROUTES as READER_ROUTES, extractSentences } from "./jev-copy-audit";
+import { DEFAULT_ROUTES as READER_ROUTES } from "./jev-copy-audit";
+import { extractSentences, sentenceKey, sentenceTemplate } from "../lib/copy/sentences";
 import { walkFiles } from "./walk-files.ts";
 import { embedTexts } from "./local-embeddings";
 
@@ -140,27 +141,6 @@ export const nearestPairs = (
 const documentPrompt = (unit: CodeUnit) => `title: ${unit.file} | text: ${unit.text}`;
 /* The model card's prompt for comparing two passages with each other. */
 const sentencePrompt = (unit: CodeUnit) => `task: sentence similarity | query: ${unit.text}`;
-
-/**
- * Case, punctuation and list markers aside, the words of a sentence — with the
- * comparators kept. `Pause hiring when runway is < 12 months.` and the same
- * sentence with `>` are opposite instructions, and `+25` / `-25` basis points
- * are opposite moves: the key a repeat is recognized by must distinguish them,
- * or the merge attributes one route's sentence to the other.
- */
-const sentenceKey = (sentence: string) =>
-  sentence.toLowerCase().replace(/(<=|>=|[<>+-])/g, " $1 ").replace(/[^a-z0-9<>=+-]+/g, " ").replace(/\s+/g, " ").trim();
-
-const MONTHS = /\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\b/g;
-
-/**
- * The words a sentence keeps when its numbers and months are taken out. Two rows of one
- * table ("Freezing — week of Sep 29" and "… Sep 22", or one yield reading per month)
- * share it: they are one template filled twice, which a reader expects of a table, and
- * they would otherwise fill the report.
- */
-export const sentenceTemplate = (sentence: string) =>
-  sentenceKey(sentence).replace(MONTHS, " ").replace(/\d+/g, " ").replace(/\s+/g, " ").trim();
 
 /**
  * One unit per distinct sentence. `file` lists the routes it appears on and `line` is its

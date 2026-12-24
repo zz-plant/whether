@@ -47,6 +47,8 @@ export default defineConfig({
       },
     }),
     cloudflare({
+      /* Workers AI has no local stand-in; left on, `vite dev` stops to ask for a Cloudflare sign-in. */
+      remoteBindings: false,
       viteEnvironment: {
         name: "rsc",
         childEnvironments: ["ssr"],

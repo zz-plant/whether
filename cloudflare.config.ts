@@ -93,6 +93,11 @@ const buildWorker = (shape: Shape): WorkerConfig => {
             // "0" hands the merge back to a person without a code change.
             WHETHER_AUTOMERGE_DATA_PRS: bindings.text("1"),
             EMAIL: bindings.sendEmail({}),
+            // Compares what the pages say, once a week (lib/copy/repeatedPages.ts), and does
+            // nothing else: no page, brief or call is written by a model. Workers AI has no local
+            // stand-in, so vite.config.ts and scripts/serve-worker.mjs turn remote bindings off:
+            // otherwise serving the site anywhere would stop to ask for a Cloudflare sign-in.
+            AI: bindings.ai(),
             // Treasury's rates file for each published week (lib/report/briefSourceData.ts). The
             // bucket and its lock rule are made by hand before the first deploy that binds it
             // (docs/cloudflare-deployment-runbook.md, "Source files"); this only names it. Previews

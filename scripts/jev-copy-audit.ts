@@ -37,6 +37,7 @@
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { extractSentences } from "../lib/copy/sentences";
 import { isDecisionModel, runJev, type DecisionModel, type JevQuestion, type JevResult } from "../lib/jev/jevClient";
 import { getRegimePublicLabel } from "../lib/regimePresentation";
 import { runArtifactAudit } from "./jev-artifact-audit";
@@ -78,30 +79,6 @@ export const COPY_QUESTIONS: Record<string, JevQuestion> = {
       "Does the sentence assume facts about the reader's company or role (a board, a CEO, a finance lead, a set meeting, a stage) that the reader has not told the site?",
     criteria: { true: "Assumes the reader's org structure or circumstances", false: "Makes no such assumption" },
   },
-};
-
-const ENTITIES: Record<string, string> = { "&amp;": "&", "&lt;": "<", "&gt;": ">", "&quot;": '"', "&#39;": "'", "&#x27;": "'", "&nbsp;": " " };
-
-/**
- * Visible sentences in a served page, without the head and the nav chrome every
- * route repeats. Scripts carry the RSC flight payload,
- * which repeats the page as JSON; counting it would judge every sentence twice
- * and a lot of props that are never shown.
- */
-export const extractSentences = (html: string): string[] => {
-  const text = html
-    .replace(/<(head|nav|script|style|svg|noscript|template)\b[\s\S]*?<\/\1>/gi, " ")
-    .replace(/<(br|\/p|\/li|\/h[1-6]|\/div|\/td|\/th|\/dt|\/dd)\b[^>]*>/gi, ". ")
-    .replace(/<[^>]+>/g, " ")
-    .replace(/&[a-z#0-9]+;/gi, (entity) => ENTITIES[entity.toLowerCase()] ?? " ")
-    .replace(/\s+/g, " ")
-    // A sentence that already ended before its block closed gains a second stop.
-    .replace(/([.!?])(?:\s*\.)+/g, "$1");
-  const sentences = text
-    .split(/(?<=[.!?])\s+/)
-    .map((sentence) => sentence.replace(/^[.\s]+/, "").trim())
-    .filter((sentence) => sentence.length >= 30 && sentence.length <= 400 && /[a-z]/i.test(sentence) && sentence.split(" ").length >= 5);
-  return [...new Set(sentences)];
 };
 
 export type CopyFinding = { route: string; sentence: string; flags: Record<string, number> };
