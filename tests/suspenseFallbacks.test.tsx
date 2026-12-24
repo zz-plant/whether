@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "bun:test";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 
 /*
  * The shaped fallback this file also checked (`WorkstreamNavFallback`) went with
@@ -10,7 +10,10 @@ import { readFileSync } from "node:fs";
 
 describe("suspense boundaries", () => {
   it("keeps raw pulse fallbacks out of the routes that stream", () => {
-    for (const route of ["app/page.tsx", "app/operate/page.tsx"]) {
+    /* The home page's sections stand in their own files since 2026-12-24. */
+    const homeSections = readdirSync("app/components/home").filter((name) => /^Home\w+\.tsx$/.test(name));
+    assert.ok(homeSections.includes("HomeWeeklyCall.tsx"));
+    for (const route of ["app/page.tsx", "app/operate/page.tsx", ...homeSections.map((name) => `app/components/home/${name}`)]) {
       const source = readFileSync(route, "utf8");
       const inlinePulseFallback = /fallback=\{[^}]*animate-pulse/.test(source);
       assert.equal(inlinePulseFallback, false, `${route} has an inline animate-pulse fallback`);

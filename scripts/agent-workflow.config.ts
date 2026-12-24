@@ -416,6 +416,8 @@ export const TASK_PROFILES: TaskProfile[] = [
     ],
     targets: [
       "app/page.tsx",
+      "app/components/home/",
+      "app/homePageModel.ts",
       "app/components/DecisionHero.tsx",
       "lib/report/homeBriefModel.ts",
       "lib/report/decisionKnobs.ts",

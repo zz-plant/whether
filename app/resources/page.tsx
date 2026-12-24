@@ -80,7 +80,7 @@ export default async function ResourcesHubPage({
   const { reportData, snapshot } = await loadWeeklyBriefSnapshot(undefined, { route: "/resources" });
   const { weeklyDecisionCardModel } = snapshot;
   /* Each answer's standing this week, from the area rows the homepage's "What
-     are you deciding?" choices print, fed the way app/page.tsx feeds them. No
+     are you deciding?" choices print, fed the way app/homePageAreas.ts feeds them. No
      reader calibration: the answer page a row opens reads the published lines
      too, so the row and the page it leads to say the same thing. */
   const { currentScores } = weeklyDecisionCardModel.diagnostics;

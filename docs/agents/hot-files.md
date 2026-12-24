@@ -9,7 +9,8 @@ git log --since='30 days ago' --pretty=format: --name-only | rg -v '^$' \
 
 | File | What it owns | Read first |
 | --- | --- | --- |
-| `app/page.tsx` | The home page route and its data boundary. | `app/components/home/AGENTS.md` |
+| `app/page.tsx` | The home page route: its data boundary and the sections in order. Each section has its own file in `app/components/home/`. | `app/components/home/AGENTS.md`, which maps section to file |
+| `app/homePageModel.ts` | The week those sections share, built from `app/homePageReading.ts`, `app/homePageSignals.ts`, `app/homePageAreas.ts` and `app/homePageTrust.ts`. | `app/components/home/AGENTS.md` |
 | `app/components/DecisionHero.tsx` | The first screen: the sky, the call and the two scores. | `app/components/home/AGENTS.md`, `lib/report/AGENTS.md` |
 | `app/history/page.tsx` | The record and month-end views. Last *completed month*, never "now". | lessons: `tests-and-copy-rules` |
 | `app/operate/planningPageModel.ts` | The plan page model. | `app/operate/components/AGENTS.md` |
