@@ -66,7 +66,7 @@ describe("runway planner panel", () => {
     assert.match(answer, /^.*Your runway 15 months/);
     assert.match(answer, /\$2\.1M in the bank, falling \$140k a month\./);
     assert.match(answer, /6 months under the 21-month floor\./);
-    for (const fold of ["Your own lines for raising and hiring", "How is this worked out?", "Budget memo"]) {
+    for (const fold of ["Your own line for hiring", "How is this worked out?", "Budget memo"]) {
       assert.ok(answer.includes(fold), fold);
     }
   });
@@ -91,14 +91,14 @@ describe("runway planner panel", () => {
     assert.ok(chart > 0 && chart < answer.indexOf("months under the 21-month floor"), "the chart, then where the runway stands");
     assert.ok(chart < answer.indexOf("<details"), "outside every fold");
     assert.doesNotMatch(answer, /data-runway-scale/, "the range to hold is drawn once");
-    assert.match(answer, /data-raise-window/);
-    assert.match(text(answer), /Past \w+ stretches lasted a median of \d+ months\. The longest was \d+\./);
+    assert.match(text(answer), /\$2\.1M in the bank, falling/, "no day named until the browser gives one");
   });
 
   it("marks no raise for a company that funds itself", () => {
     const answer = section(render("cash=2100000&burn=180000&revenue=40000&stage=bootstrapped"), "ops-runway-risk");
     assert.match(answer, /data-runway-cash-chart/);
-    assert.doesNotMatch(answer, /data-raise-window/);
+    assert.doesNotMatch(answer, /data-raise-date|Months to close a round|When to raise/);
+    assert.match(text(answer), /Past \w+ stretches lasted a median of \d+ months\. The longest was \d+\./);
   });
 
   it("shows no runway for a company whose revenue covers its spending", () => {
@@ -135,19 +135,19 @@ describe("an action over the week's published line", () => {
     .find((entry) => entry.area === "capital-raising");
   const row = (scores: { tightness: number; riskAppetite: number }) =>
     text(renderToStaticMarkup(
-      <RunwayAction label="Raise" testId="t" rule={rule} scores={scores} note="Cash sets the date.">Start the raise now.</RunwayAction>,
+      <RunwayAction label="Raise" testId="t" rule={rule} scores={scores}>Start the raise now.</RunwayAction>,
     ));
 
-  it("says the area is on hold, where it restarts, and which of the two decides", () => {
+  it("says the area is on hold and where it restarts", () => {
     assert.match(
       row({ tightness: 90, riskAppetite: 47 }),
-      /Start the raise now\. Fundraising on hold this week Restart when: funding pressure below 66 \(now 90\) and risk appetite above 54 \(now 47\) ?\. Cash sets the date\./,
+      /Start the raise now\. Fundraising on hold this week Restart when: funding pressure below 66 \(now 90\) and risk appetite above 54 \(now 47\) ?\./,
     );
   });
 
-  it("prints the pause line of an area that is not on hold, and no note", () => {
+  it("prints the pause line of an area that is not on hold", () => {
     const open = row({ tightness: 40, riskAppetite: 70 });
     assert.match(open, /Pause if: funding pressure above 76/);
-    assert.doesNotMatch(open, /on hold|Cash sets the date/);
+    assert.doesNotMatch(open, /on hold/);
   });
 });

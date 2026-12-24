@@ -7,6 +7,7 @@ import {
   formatRunwayPlanCompactBlock,
   plannerSafeBand,
 } from "../lib/report/runwayPlanner";
+import { resolveRaiseLine } from "../lib/report/raiseDate";
 
 describe("runway planner", () => {
   it("computes actionable financial outputs for expansion with short runway", () => {
@@ -23,13 +24,11 @@ describe("runway planner", () => {
 
     assert.equal(output.runwayRisk.level, "low");
     assert.ok(output.runwayRisk.macroRiskDownsideFlip > output.runwayRisk.macroRiskBase);
-    assert.equal(output.raiseTimingWindow.startMonth, 1);
-    assert.equal(output.raiseTimingWindow.endMonth, 4);
     assert.ok(output.burnAdjustmentRange.recommendedDeltaPercent <= output.burnAdjustmentRange.ceilingPercent);
     assert.ok(output.burnAdjustmentRange.recommendedDeltaPercent >= output.burnAdjustmentRange.floorPercent);
   });
 
-  it("handles regime changes from expansion to mixed to scarcity with tighter risk and earlier raise windows", () => {
+  it("handles regime changes from expansion to mixed to scarcity with tighter risk", () => {
     const expansion = buildRunwayPlan({
       runway: 14,
       burn: 760000,
@@ -65,8 +64,6 @@ describe("runway planner", () => {
 
     assert.ok(expansion.safeRunwayBand.minMonths < mixed.safeRunwayBand.minMonths);
     assert.ok(mixed.safeRunwayBand.minMonths < scarcity.safeRunwayBand.minMonths);
-    assert.ok(expansion.raiseTimingWindow.startMonth >= mixed.raiseTimingWindow.startMonth);
-    assert.ok(mixed.raiseTimingWindow.startMonth >= scarcity.raiseTimingWindow.startMonth);
     assert.ok(scarcity.runwayRisk.score >= mixed.runwayRisk.score);
     assert.ok(mixed.runwayRisk.score >= expansion.runwayRisk.score);
   });
@@ -112,7 +109,6 @@ describe("runway planner", () => {
 
     assert.equal(output.runwayRisk.level, "critical");
     assert.ok(output.burnAdjustmentRange.floorPercent <= -35);
-    assert.equal(output.raiseTimingWindow.startMonth, 0);
     assert.match(output.boundedRules.burnDiscipline, /Pause new discretionary spend/i);
   });
 });
@@ -125,8 +121,6 @@ describe("runway planner burn multiple", () => {
     for (const revenue of [1_000, 10_000, 20_000, 37_500]) {
       assert.ok(plan(revenue).runwayRisk.score <= none, `$${revenue} of revenue scored above $0`);
     }
-    // The case that read "start the raise now" at 20 months of runway.
-    assert.equal(plan(20_000).raiseTimingWindow.startMonth, 2);
   });
 });
 
@@ -143,9 +137,9 @@ describe("runway planner in dates and dollars", () => {
   const plan = buildRunwayPlan({ ...request, regime: "DEFENSIVE", posture: "SAFETY_MODE" });
   const numbers = describeRunwayPlanInYourNumbers(plan, request, now);
 
-  it("counts the raise window and the cash-out month forward from today", () => {
+  it("counts the cash-out month forward from today, and dates no raise it wasn't given a line for", () => {
     assert.equal(numbers.runsOut, "Cash runs out around Aug 2027 at today's net burn.");
-    assert.match(numbers.raiseWindow, /^Start the raise (now|between [A-Z][a-z]{2} \d{4} and [A-Z][a-z]{2} \d{4})/);
+    assert.equal(numbers.raise, null);
   });
 
   it("states the burn change as dollars of spend and the runway it buys, holding cash constant", () => {
@@ -179,9 +173,10 @@ describe("runway planner in dates and dollars", () => {
   });
 
   it("opens the paste on the runway and its dates, before the engine's own units", () => {
-    const paste = formatRunwayPlanCompactBlock(plan, numbers);
+    const paste = formatRunwayPlanCompactBlock(plan, describeRunwayPlanInYourNumbers(plan, request, now, { raiseLine: resolveRaiseLine({}) }));
     assert.ok(paste.startsWith("Our runway: 10 months.\n• Cash runs out around Aug 2027"), paste.slice(0, 120));
-    assert.ok(paste.indexOf("Start the raise") < paste.indexOf("Runway risk:"));
+    const raise = paste.indexOf("Start raising now.");
+    assert.ok(raise > 0 && raise < paste.indexOf("Runway risk:"));
   });
 
   it("drops the floor gap at or above the floor, and the cash-out month when nothing is spent down", () => {
@@ -196,23 +191,20 @@ describe("runway planner in dates and dollars", () => {
     assert.equal(coveredNumbers.floorGap, null);
   });
 
-  it("dates the company's own runway lines, and says when one is already here", () => {
-    const own = describeRunwayPlanInYourNumbers(plan, request, now, { raiseAtRunwayMonths: 6, hiringPauseAtRunwayMonths: 12 });
+  it("dates the company's own hiring line, and says when it is already here", () => {
+    const own = describeRunwayPlanInYourNumbers(plan, request, now, { hiringPauseAtRunwayMonths: 6 });
     // 10 months now, falling a month a month: 6 months arrives 4 calendar months out.
-    assert.deepEqual(own.ownLines, [
-      "Start raising at 6 months of runway: around Feb 2027.",
+    assert.deepEqual(own.ownLines, ["Pause hiring at 6 months of runway: around Feb 2027."]);
+    assert.deepEqual(describeRunwayPlanInYourNumbers(plan, request, now, { hiringPauseAtRunwayMonths: 12 }).ownLines, [
       "Pause hiring at 12 months of runway: you're there now, with 10 months left.",
     ]);
-    assert.deepEqual(numbers.ownLines, [], "no lines set, none printed");
-    assert.match(formatRunwayPlanCompactBlock(plan, own), /Our own runway lines:\n• Start raising at 6 months of runway: around Feb 2027\./);
+    assert.deepEqual(numbers.ownLines, [], "no line set, none printed");
+    assert.match(formatRunwayPlanCompactBlock(plan, own), /Our own line for hiring:\n• Pause hiring at 6 months of runway: around Feb 2027\./);
 
     const covered = { ...request, revenue: 300_000 };
     const coveredPlan = buildRunwayPlan({ ...covered, regime: "DEFENSIVE", posture: "SAFETY_MODE" });
-    assert.deepEqual(
-      describeRunwayPlanInYourNumbers(coveredPlan, covered, now, { raiseAtRunwayMonths: 6 }).ownLines,
-      [],
-      "with nothing spent down, a runway line never arrives",
-    );
+    const spentNothing = describeRunwayPlanInYourNumbers(coveredPlan, covered, now, { raiseLine: resolveRaiseLine({}), hiringPauseAtRunwayMonths: 6 });
+    assert.deepEqual([spentNothing.ownLines, spentNothing.raise], [[], null], "with nothing spent down, a runway line never arrives");
   });
 
   it("adds the dated lines to the copy block only when it has them", () => {
@@ -222,36 +214,13 @@ describe("runway planner in dates and dollars", () => {
   });
 });
 
-describe("runway planner: one runway, and no window after the cash", () => {
+describe("runway planner: one runway", () => {
   const now = new Date("2026-10-01T12:00:00Z");
-
-  it("closes the raise window by the month cash runs out", () => {
-    // Cash $150k, spend $200k, revenue $100k: 1.5 months. The window used to close around Dec 2026, a month
-    // after "Cash runs out around Nov 2026".
-    const request = { runway: 1.5, burn: 200_000, revenue: 100_000, growthRate: 0, sector: "b2b-saas" as const, stage: "seed" as const };
-    const plan = buildRunwayPlan({ ...request, regime: "EXPANSION", posture: "RISK_ON" });
-    assert.ok(plan.raiseTimingWindow.endMonth <= request.runway, JSON.stringify(plan.raiseTimingWindow));
-    const numbers = describeRunwayPlanInYourNumbers(plan, request, now);
-    assert.equal(numbers.raiseWindow, "Start the raise now. The window closes around Nov 2026.");
-    assert.equal(numbers.runsOut, "Cash runs out around Nov 2026 at today's net burn.");
-  });
-
-  it("opens the window now when it would otherwise open after the cash", () => {
-    for (const runway of [0.3, 1, 2.5, 4]) {
-      for (const regime of ["EXPANSION", "VOLATILE", "DEFENSIVE", "SCARCITY"] as const) {
-        const plan = buildRunwayPlan({ runway, burn: 300_000, revenue: 250_000, growthRate: 30, sector: "consumer", stage: "public", regime, posture: "RISK_ON" });
-        const { startMonth, endMonth } = plan.raiseTimingWindow;
-        assert.ok(endMonth <= runway, `${regime} at ${runway}: closes at ${endMonth}`);
-        assert.ok(startMonth === 0 || startMonth < endMonth, `${regime} at ${runway}: opens at ${startMonth}, closes at ${endMonth}`);
-      }
-    }
-  });
 
   it("scores the runway the dated lines print, not one floored to a month", () => {
     // 0.3 months was scored as 1 and printed as 0.3. A tenth of a month is the profile's own floor.
     const request = { runway: 0.3, burn: 300_000, revenue: 0, growthRate: 0, sector: "b2b-saas" as const, stage: "seed" as const };
     const plan = buildRunwayPlan({ ...request, regime: "SCARCITY", posture: "SAFETY_MODE" });
-    assert.ok(plan.raiseTimingWindow.endMonth <= 0.3, JSON.stringify(plan.raiseTimingWindow));
     assert.equal(describeRunwayPlanInYourNumbers(plan, request, now).runsOut, "Cash runs out around Oct 2026 at today's net burn.");
   });
 
@@ -259,9 +228,9 @@ describe("runway planner: one runway, and no window after the cash", () => {
     // It read as a wait. Runway falls a month a month; cash raised or burn cut is what closes the gap.
     const request = { runway: 15, burn: 180_000, revenue: 40_000, growthRate: 0, sector: "b2b-saas" as const, stage: "series-a" as const };
     const plan = buildRunwayPlan({ ...request, regime: "SCARCITY", posture: "SAFETY_MODE" });
-    const paste = formatRunwayPlanCompactBlock(plan, describeRunwayPlanInYourNumbers(plan, request, now));
-    assert.doesNotMatch(`${paste}\n${plan.raiseTimingWindow.summary}`, /months out/);
-    assert.match(paste, /• Raise window: month \d+(\.\d+)? to \d+(\.\d+)?\./);
+    const paste = formatRunwayPlanCompactBlock(plan, describeRunwayPlanInYourNumbers(plan, request, now, { raiseLine: resolveRaiseLine({}) }));
+    assert.doesNotMatch(paste, /months out/);
+    assert.match(paste, /• Start raising by January 2027\./);
     assert.match(paste, /more cash would close the gap/);
   });
 });

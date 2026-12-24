@@ -473,8 +473,8 @@
       "how much runway should a seed startup have"
     ],
     "category": "decision",
-    "shortAnswer": "It depends on conditions: 9 to 18 months of runway when they're Sunny, 12 to 20 in Stormy, 15 to 24 in Cloudy and 18 to 30 in Freezing. Start the raise while you're still above the low end.",
-    "directAnswer": "Put your cash, monthly spend and revenue into the runway planner and see where you land in the band for current conditions. You'll also get a raise window: months 4 through 8 if your coverage is comfortable, 2 through 5 if it's thin, and right away if it's critical.",
+    "shortAnswer": "It depends on conditions: 9 to 18 months of runway when they're Sunny, 12 to 20 in Stormy, 15 to 24 in Cloudy and 18 to 30 in Freezing. Start raising early enough to close the round with months of cash left.",
+    "directAnswer": "Put your cash, monthly spend and revenue into the runway planner and see where you land in the band for current conditions. You'll also get one date to start raising by. It leaves 6 months to close the round and 6 months of cash after, and you can change either one.",
     "audience": "Founders, CFOs and board members",
     "applyHeading": "Compare your runway to the band",
     "mappedDecisionAreas": [

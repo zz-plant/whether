@@ -49,7 +49,7 @@ const loadComps = cache(async (): Promise<CompsState> => {
  * The public SaaS basket, a section of the runway planner since 2026-11-25.
  *
  * It was its own page, /comps, filed under Plan beside the planner: the multiples are this
- * month's market input to a raise, read beside a raise window. Its "Against this week's
+ * month's market input to a raise, read beside a raise date. Its "Against this week's
  * guidance" block printed the fundraising rule, which Plan's rule table and the brief carry,
  * so it did not come along. The planner renders this under a Suspense boundary, so a slow
  * quote source never holds up the calculator.

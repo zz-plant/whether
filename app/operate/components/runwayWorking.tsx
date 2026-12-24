@@ -1,4 +1,5 @@
 import { ScoreCell } from "../../components/ui/scoreCell";
+import type { RaiseLine } from "../../../lib/report/raiseDate";
 import type { buildRunwayPlan } from "../../../lib/report/runwayPlanner";
 
 /**
@@ -15,7 +16,7 @@ const RangeBar = ({
 }: {
   min: number;
   max: number;
-  /** A shaded span, e.g. the raise window. */
+  /** A shaded span, e.g. how far spend can move. */
   band: { from: number; to: number };
   /** The recommended or current value. */
   point?: number;
@@ -68,19 +69,23 @@ export const paybackStrictness = (output: ReturnType<typeof buildRunwayPlan>) =>
  */
 export function RunwayWorking({
   output,
+  raiseLine,
   growthAssumedFlat,
 }: {
   output: ReturnType<typeof buildRunwayPlan>;
+  /** Null for a company that raises nothing. */
+  raiseLine: RaiseLine | null;
   growthAssumedFlat: boolean;
 }) {
-  const { runwayRisk, raiseTimingWindow: raise, burnAdjustmentRange: burn } = output;
+  const { runwayRisk, burnAdjustmentRange: burn } = output;
   const burnReach = Math.max(Math.abs(burn.floorPercent), Math.abs(burn.ceilingPercent), 10) + 5;
   return (
     <div className="space-y-4 pb-3">
       <p className="text-fluid-sm text-slate-300">
         Runway is your cash divided by monthly spend minus revenue. The risk score compares it with the range to keep, and
         also counts monthly spend over revenue (capped at 4x, including at zero revenue), compounding monthly growth and
-        this week&apos;s conditions. The risk level decides how soon to raise and how much to change spending.
+        this week&apos;s conditions. The risk level decides how much to change spending.
+        {raiseLine ? " The raise date comes only from your cash, the months a round takes to close and the cash you want left when it does." : null}
         {growthAssumedFlat ? " You left growth blank, so we assumed flat revenue for the next six months." : null}
       </p>
       <div className="weather-switch gap-6 [--col-min:13rem]">
@@ -104,13 +109,15 @@ export function RunwayWorking({
             label={`Runway risk ${runwayRisk.score} of 100, and ${runwayRisk.macroRiskDownsideFlip} if conditions worsen`}
           />
         </div>
-        <div>
-          <p className="text-xs font-semibold text-slate-400">When to raise</p>
-          <p className="mt-2 text-fluid-lg font-semibold tabular-nums text-slate-100">
-            Month {raise.startMonth} to {raise.endMonth}
-          </p>
-          <p className="mt-1 text-fluid-sm text-slate-400">Counted from today.</p>
-        </div>
+        {raiseLine ? (
+          <div>
+            <p className="text-xs font-semibold text-slate-400">When to raise</p>
+            <p className="mt-2 text-fluid-lg font-semibold tabular-nums text-slate-100">At {raiseLine.atMonths} months of runway</p>
+            <p className="mt-1 text-fluid-sm text-slate-400">
+              {raiseLine.closeMonths} to close, and {raiseLine.cushionMonths} of cash left after.
+            </p>
+          </div>
+        ) : null}
         <div>
           <p className="text-xs font-semibold text-slate-400">Change in spend</p>
           <p className="mt-2 text-fluid-lg font-semibold tabular-nums text-slate-100">
