@@ -90,6 +90,7 @@
     "lint:types": "oxlint --type-aware --deny-warnings",
     "check:suppressions": "bun --bun suppression-census --config scripts/census.config.ts --export suppressionCensusConfig",
     "check:dead-exports": "bun run scripts/check-dead-exports.ts",
+    "backup:restore": "bun scripts/restore-backup.ts",
     "secrets:check": "bun run scripts/check-secrets.ts",
     "telemetry:streams": "bun run scripts/telemetry-stream-census.ts",
     "telemetry:dead-clicks": "bun run scripts/dead-click-report.ts",

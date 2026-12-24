@@ -98,6 +98,10 @@ const buildWorker = (shape: Shape): WorkerConfig => {
             // (docs/cloudflare-deployment-runbook.md, "Source files"); this only names it. Previews
             // get none, so branch code cannot write to it.
             WHETHER_SOURCE_DATA: bindings.r2({ name: "whether-source-data" }),
+            // Daily copies of the saved data, subscribers' addresses included, and what the two
+            // browser checks last found (lib/backup/savedDataBackup.ts, lib/delivery/browserChecks.ts).
+            // Private, never served, and made by hand before the first deploy that binds it.
+            WHETHER_BACKUPS: bindings.r2({ name: "whether-backups" }),
             // A Preview's Workflow binding would start the production Workflow, which runs
             // production's code against production's bindings; previews get none.
             REGIME_HISTORY_WORKFLOW: bindings.workflow({

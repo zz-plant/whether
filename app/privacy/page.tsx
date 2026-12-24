@@ -38,7 +38,7 @@ const subheading = "text-lg font-semibold text-slate-100";
 
 export default function PrivacyPage() {
   return (
-    <LegalPageShell title="Privacy" effectiveDate="12/23/2026">
+    <LegalPageShell title="Privacy" effectiveDate="12/24/2026">
       <section className="space-y-4">
         <p className={paragraph}>
           The guidance is built on public macroeconomic data, and you can read it without an account. The API,
@@ -279,6 +279,12 @@ export default function PrivacyPage() {
             the trust page
           </Link>
           .
+        </p>
+        <p className={paragraph}>
+          We back up subscriptions and saved settings every day, so a mistake can&rsquo;t wipe them out. The backups
+          are private, and each one is deleted after about 35 days. They stay on Cloudflare, and the editor may keep a
+          copy on their own computer in case the Cloudflare account is lost. If you ask us to delete your address, it
+          comes off the live list right away and out of the last backup within that time.
         </p>
       </section>
 

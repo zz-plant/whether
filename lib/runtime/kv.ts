@@ -9,7 +9,8 @@ import type { z } from "zod";
  * (min 60s) is server-side retention. docs/agents/lessons/runtime-helpers.md.
  */
 type KvListResult = {
-  keys: Array<{ name: string; metadata?: unknown }>;
+  /** `expiration` is when KV drops the key, in seconds since 1970; absent for a key kept for good. */
+  keys: Array<{ name: string; expiration?: number; metadata?: unknown }>;
   list_complete: boolean;
   cursor?: string;
 };

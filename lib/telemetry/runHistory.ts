@@ -66,6 +66,10 @@ const CRON_STEP_LABELS: Record<string, string> = {
   "upkeep/week-published": "Last week's brief published",
   "upkeep/month-end-archive": "Month-end archive up to date",
   "upkeep/github-token": "GitHub access",
+  /* Every day: a second copy of what only the site holds (lib/backup/savedDataBackup.ts). */
+  "upkeep/backup": "Saved data backup",
+  /* Every day, though the checks themselves are weekly (lib/delivery/browserChecks.ts). */
+  "upkeep/browser-checks": "Pages in Safari",
   "scheduled-run-overdue": "Scheduled run missing",
   /* Whether the owner was told about the run's failures (lib/delivery/opsNotice.ts). */
   "ops-notice": "Failure notice",

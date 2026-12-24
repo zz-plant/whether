@@ -256,6 +256,44 @@ Previews bind no bucket, so a freeze there publishes without a file and says so.
 
 Then watch `/signals` → When the data jobs last ran for a "Brief source file saved" row on the next Monday.
 
+### Backups (`WHETHER_BACKUPS`)
+
+Every day at 02:00 UTC production copies the records nothing else could rebuild (subscribers, Slack
+and Teams channels, alerts, the log of condition changes) from `WHETHER_DURABLE_KV` to the private R2
+bucket `whether-backups` (`lib/backup/savedDataBackup.ts`). A copy that fails, or a list that lost
+records overnight, is emailed to the owner like any other failed step. **Create the bucket before the
+first deploy that carries the binding**:
+
+```bash
+npx wrangler r2 bucket create whether-backups
+```
+
+The copies hold subscribers' addresses and channels' webhook URLs. Leave the bucket private, turn on
+no public address for it, and never attach a copy to an issue or a pull request. The site deletes a
+copy after 35 days and always keeps the newest seven.
+
+**To put records back**, download the newest good copy and look before writing:
+
+```bash
+npx wrangler r2 object get whether-backups/latest.json --remote --pipe
+npx wrangler r2 object get whether-backups/kv/<name from latest.json> --remote --file copy.json.gz
+bun run backup:restore copy.json.gz            # counts what is missing, writes nothing
+bun run backup:restore copy.json.gz --apply    # puts back only what is missing
+rm copy.json.gz
+```
+
+It never overwrites a record that still exists, so somebody who left the list since the copy was made
+stays off it. A record deleted on purpose, such as an address someone asked to have removed, would
+come back: delete it again after a restore. For a record that is damaged but still there, delete the
+key first.
+
+`latest.json` names the last copy that looked right. When a list shrinks it stays where it was and
+the email repeats daily, until the list recovers or you delete `latest.json` to accept the new count.
+
+The bucket is in the same Cloudflare account as the site, so it covers a mistake and not a lost
+account. The copy outside Cloudflare is the Mac's, and is optional: `upkeep/browser-check/README.md`.
+The same bucket holds what the two browser checks last found, under `browser-checks/`.
+
 ## Releases nobody is watching (2026-12-22)
 
 Everything here runs on Cloudflare. None of it needs GitHub Actions, a new secret, or anyone's session.
@@ -370,6 +408,7 @@ To deploy one from a workstation, `npx cf auth login` first.
 - `IMAGES` — Workers Images binding used by the `/_vinext/image` worker route.
 - `WHETHER_SUBSCRIBE_RATE_LIMITER` and `WHETHER_PUBLIC_WRITE_RATE_LIMITER` — Workers [rate limiting](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/) bindings (`bindings.rateLimit`), read through `lib/runtime/rateLimit.ts`. The first fronts every path that sends a verification email (`/api/email/subscribe`, `/api/subscribe`, `/api/mcp?tool=subscribe`, all through `subscribeAndSendVerification`) at 5 a minute per connecting address; the second fronts the browser telemetry intake at 60 a minute. A refused request answers 429 with `Retry-After`. Counters are per Cloudflare location and eventually consistent, so this is abuse control, not accounting. The namespace is account-wide and shared counters follow it, which is why the preview lane declares its own. Absent (tests, `bun run dev`), every check allows.
 - `WHETHER_SOURCE_DATA` — R2 bucket `whether-source-data`, on production only; see "Source files for published weeks" above.
+- `WHETHER_BACKUPS` — R2 bucket `whether-backups`, private and on production only; see "Backups" above.
 - `CF_VERSION_METADATA` — Workers [Version Metadata](https://developers.cloudflare.com/workers/runtime-apis/bindings/version-metadata/) binding. Surfaces `id`, `tag`, and `timestamp` for the live deploy. `app/api/health/route.ts` reads `globalThis.CF_VERSION_METADATA.id` to populate the `commitSha` field, replacing the previous Pages-only `CF_PAGES_COMMIT_SHA` lookup.
 - `ANALYTICS` — Workers [Analytics Engine](https://developers.cloudflare.com/analytics/analytics-engine/) dataset (`whether_telemetry` on production, `whether_telemetry_preview` on the preview lane). All three first-party telemetry routes (`/api/telemetry/web-vitals`, `/api/telemetry/operator-workflow`, `/api/telemetry/content-measurement`) write through `lib/telemetry/analyticsEngine.ts`. Schema: `index1 = stream`, `blob1 = stream`, `blob2 = JSON event payload`, with optional typed `doubles` (e.g. web-vitals `value` and `delta`). Datasets auto-create on first write — no extra provisioning needed. When the binding is absent (local dev / tests) the helper falls back to a tagged `console.info` line so behavior matches the previous black-hole path without throwing. **Querying**: the Analytics Engine binding only supports `writeDataPoint` from Workers; to read the data, use the [Cloudflare GraphQL Analytics API](https://developers.cloudflare.com/analytics/graphql-api/) with an API token that has `Workers Analytics Engine` read permissions. Filter on `dataset = 'whether_telemetry'` and extract fields from the JSON blob in `blob2`. `lib/telemetry/runHistory.ts` does this from the Worker for the `cron-step` stream so `/trust` can show what the scheduled jobs did (see `CLOUDFLARE_ANALYTICS_READ_TOKEN` above); `WHETHER_TELEMETRY_DATASET` names the lane's dataset for that read, and is set on the preview lane only.
 
