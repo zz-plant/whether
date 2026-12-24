@@ -201,7 +201,7 @@ export const briefWeekChangeLine = (document: BriefDocument): string | null =>
  * no area paused or restarted, the conditions held, the room before a change is
  * plenty, and the guidance is not on hold. Most Mondays are (seven changes in 177 months), and on them the Monday email
  * leaves out the two readings and their basis, which say again what held. The homepage
- * folds the same sections on the same kind of week (`quietWeek` in `app/page.tsx`).
+ * folds the same sections on the same kind of week (`quietWeek` in `app/homePageTrust.ts`).
  */
 export const briefIsQuietWeek = (document: BriefDocument): boolean => {
   const movement = buildDecisionMovement({

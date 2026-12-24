@@ -29,7 +29,7 @@ export const TASK_AREAS: TaskArea[] = [
     id: "home",
     label: "Home page",
     keywords: ["home", "homepage", "home page", "hero", "sky", "weather map", "area card", "score ladder", "map"],
-    targets: ["app/page.tsx", "app/components/home/", "app/components/DecisionHero.tsx", "lib/report/homeBriefModel.ts"],
+    targets: ["app/page.tsx", "app/components/home/", "app/homePageModel.ts", "app/components/DecisionHero.tsx", "lib/report/homeBriefModel.ts"],
     tests: ["tests/homeBriefModel.test.ts", "tests/homeLoadBudget.test.tsx"],
     profile: "product-ui",
   },

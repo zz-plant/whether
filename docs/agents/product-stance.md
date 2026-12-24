@@ -53,7 +53,7 @@ Three framings govern applying the guidance to one company:
 
 ## Implementation targets
 
-- **Core brief**: `app/page.tsx`, `app/components/DecisionHero.tsx`, `app/components/CadenceCallCard.tsx`, `lib/report/homeBriefModel.ts`, `lib/report/reportData.ts`, `lib/report/decisionKnobs.ts`
+- **Core brief**: `app/page.tsx` (the route; its sections are mapped in `app/components/home/AGENTS.md`), `app/components/DecisionHero.tsx`, `app/components/CadenceCallCard.tsx`, `lib/report/homeBriefModel.ts`, `lib/report/reportData.ts`, `lib/report/decisionKnobs.ts`
 - **Playbooks / bounded rules**: `lib/playbook.ts`, `lib/report/operatingCalls.ts`, `lib/thresholds.ts`, `lib/regimeEngine.ts`
 - **Export / transmission**: `lib/report/briefDocument.ts` (the one document every export renders), `app/operate/components/`, `lib/export*`, trust helpers in `lib/report/*`
 - **Agent interface** (`/llms.txt`, `/api/agent`, MCP tools): `lib/agentState.ts`, `lib/seo/llmsTxt.ts`, `lib/mcp/`, `lib/agent/tools.ts` — the router lists answer pages from the same data the routes serve, so it cannot drift
