@@ -22,8 +22,19 @@ const SAFARI = "browser-checks/safari.json";
 const sideways: Problem = { page: "/history", size: "phone", what: "scrolls sideways by 40px" };
 
 describe("reading the browser checks", () => {
-  it("says nothing before either check is set up, or when both found nothing", async () => {
-    assert.deepEqual(await readBrowserChecks({ bucket: bucketWith({}), kv: new FakeKv(), now: NOW }), { ok: true });
+  it("says once that the Cloudflare check left no report, and nothing about a Mac that was never set up", async () => {
+    const kv = new FakeKv();
+    const { ok, error = "" } = await readBrowserChecks({ bucket: bucketWith({}), kv, now: NOW });
+    assert.equal(ok, false);
+    assert.match(error, /WebKit check on Cloudflare has not left a report\. Open the whether-browser-check Worker/);
+    assert.doesNotMatch(error, /your Mac/);
+    assert.deepEqual(await readBrowserChecks({ bucket: bucketWith({}), kv, now: NOW }), { ok: true }, "the same silence was mailed twice");
+    const arrived = bucketWith({ [WEBKIT]: report(0, [sideways]) });
+    assert.equal((await readBrowserChecks({ bucket: arrived, kv, now: NOW })).ok, false, "a first report with a problem is still news");
+  });
+
+  it("says nothing when the checks found nothing, with or without the Mac", async () => {
+    assert.deepEqual(await readBrowserChecks({ bucket: bucketWith({ [WEBKIT]: report(1) }), kv: new FakeKv(), now: NOW }), { ok: true });
     const fine = bucketWith({ [WEBKIT]: report(1), [SAFARI]: report(6) });
     assert.deepEqual(await readBrowserChecks({ bucket: fine, kv: new FakeKv(), now: NOW }), { ok: true });
   });
