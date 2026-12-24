@@ -6,7 +6,8 @@
 - Node.js `>=22.18` (`engines.node` in `package.json`; required by `scripts/vinext-run.mjs`)
 
 ## Core repo commands
-- Install dependencies: `bun install`
+- Set up a fresh clone: `bun run setup` (packages, git hooks, full history). `dev`, `verify`, `check` and `test` also install by themselves when the packages are missing or `bun.lock` changed.
+- `main` takes no direct commits: the pre-commit hook refuses one from any agent or editor, because a merge is live within minutes. Start with `git switch -c <slug>`.
 - Start dev server: `bun run dev`
 - Build for production: `bun run build`
 - Run full quality checks: `bun run check`

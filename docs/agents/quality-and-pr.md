@@ -23,28 +23,19 @@ Additional requirements:
 - Use descriptive commit subjects that communicate impact and intent.
 
 ## PR quality bar
-PR summaries should clearly state:
-1. What changed.
-2. Why it matters.
-3. How it was validated (commands + outcomes).
-4. Risks, limitations, and follow-up work.
+A pull request says what a reader or a developer meets **before** and **after**, then how, in a
+sentence or two. That is the whole form for a small fix. Add a part of
+`.github/pull_request_template.md` only when it applies:
+- **Checked:** what you ran and what it said, and what you could not check.
+- **Decision:** when the weekly guidance changes, what a team should do differently and what would reverse it.
+- **Upgrade:** for a dependency, the release notes you read and the deploy checks that passed.
+- **Undo:** when reverting the pull request is not enough.
 
-Recommended PR section headings:
-- **Summary**
-- **Decision delta** (for product-facing changes)
-- **Why this matters**
-- **Validation**
-- **Risks / follow-ups**
-
-Decision-delta prompts to include when relevant:
-- What changed for operators this week?
-- What decision should tighten or loosen?
-- What should be revisited now?
-- What would flip/reverse the call?
+Until 2026-12-24 the form asked every pull request for a decision delta, an owner, a five-part
+checklist and compatibility evidence, so small fixes were filled in with "none".
 
 Workflow notes:
 - `bun run review:hotspot-preflight` remains part of `bun run check` and should be run locally before opening or updating a PR.
-- The **Review hotspot checklist** in `.github/pull_request_template.md` is now a manual review discipline rather than an enforced GitHub Actions gate.
 
 Recent trend context:
 - `docs/research/2026-03-06-pr-patterns-and-adjustments.md` summarizes recurring merge churn patterns and proposes low-overhead workflow guardrails.

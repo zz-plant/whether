@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "bun:test";
 import { spawnSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { walkFiles } from "../scripts/walk-files.ts";
@@ -91,26 +92,64 @@ describe("agent hygiene contracts", () => {
     assert.deepEqual(hits, [], `Banned UI copy found in TSX:\n  ${hits.join("\n  ")}`);
   });
 
-  it("blocks direct Edit/Write on main unless WHETHER_ALLOW_MAIN_EDIT=1 is set", () => {
-    /* Printed as plain lines rather than JSON: the result is read back here, and a
-       `JSON.parse(...) as {...}` is an assertion the hotspot preflight refuses. */
-    const script = `
-      import { mainBranchBlockReason } from "./.claude/hooks/guard-main-branch.mjs";
-      const show = (value) => (value === null ? "null" : value);
-      console.log([
-        "blocked=" + show(mainBranchBlockReason({ branch: "main", behindCount: 2, filePath: "app/page.tsx" })),
-        "feature=" + show(mainBranchBlockReason({ branch: "feat/foo", behindCount: 0, filePath: "app/page.tsx" })),
-        "override=" + show(mainBranchBlockReason({ branch: "main", behindCount: 0, filePath: "app/page.tsx", allowMain: true })),
-      ].join("\\n"));
-    `;
-    const run = spawnSync("node", ["--input-type=module", "-e", script], { cwd: repoRoot, encoding: "utf8" });
-    assert.equal(run.status, 0, run.stderr);
-    const read = (key: string) => {
-      const line = run.stdout.split("\n").find((candidate) => candidate.startsWith(`${key}=`));
-      return line?.slice(key.length + 1) ?? "";
-    };
-    assert.ok(read("blocked").includes("2 commit(s) behind origin/main"));
-    assert.equal(read("feature"), "null");
-    assert.equal(read("override"), "null");
+  /*
+   * One rule for every agent: the pre-commit hook refuses a commit on `main`, and Claude Code's
+   * edit hook says so earlier. Run against a real repository, since what matters is that git stops.
+   */
+  it("blocks a commit on main from anyone, and Claude's edits there, unless WHETHER_ALLOW_MAIN_EDIT=1 is set", () => {
+    const repository = mkdtempSync(path.join(tmpdir(), "main-guard-"));
+    const env: NodeJS.ProcessEnv = { ...process.env };
+    for (const key of Object.keys(env)) if (key.startsWith("GIT_")) delete env[key];
+    delete env.WHETHER_ALLOW_MAIN_EDIT;
+    const run = (command: string, args: string[], extra: Record<string, string> = {}, input = "") =>
+      spawnSync(command, args, { cwd: repository, encoding: "utf8", env: { ...env, ...extra }, input });
+    const commitGuard = (extra?: Record<string, string>) => run("node", [path.join(repoRoot, "scripts/main-branch-guard.ts")], extra);
+    const editGuard = (extra?: Record<string, string>, file_path = "app/page.tsx") =>
+      run("node", [path.join(repoRoot, ".claude/hooks/guard-main-branch.mjs")], extra, JSON.stringify({ tool_name: "Edit", tool_input: { file_path } }));
+    try {
+      run("git", ["init", "--quiet", "--initial-branch=main"]);
+      assert.equal(commitGuard().status, 1);
+      assert.match(commitGuard().stderr, /committing directly on `main`[\s\S]*git switch -c/);
+      assert.equal(editGuard().status, 2);
+      assert.match(editGuard().stderr, /editing directly on `main`/);
+      assert.equal(editGuard({}, "/home/x/.gemini/notes.md").status, 0);
+      assert.equal(commitGuard({ WHETHER_ALLOW_MAIN_EDIT: "1" }).status, 0);
+      assert.equal(editGuard({ WHETHER_ALLOW_MAIN_EDIT: "1" }).status, 0);
+      run("git", ["checkout", "--quiet", "-b", "fix-heading"]);
+      assert.equal(commitGuard().status, 0);
+      assert.equal(editGuard().status, 0);
+    } finally {
+      rmSync(repository, { recursive: true, force: true });
+    }
+    assert.match(readFileSync(path.join(repoRoot, ".husky/pre-commit"), "utf8"), /^node scripts\/main-branch-guard\.ts \|\| exit 1$/m);
+  });
+
+  /* Installs by itself before the commands an agent starts with, whichever agent it is. */
+  it("knows when the packages have to be installed", async () => {
+    const { installReason, recordInstall } = await import("../scripts/ensure-installed.ts");
+    const checkout = mkdtempSync(path.join(tmpdir(), "ensure-installed-"));
+    const linked = mkdtempSync(path.join(tmpdir(), "ensure-installed-link-"));
+    try {
+      writeFileSync(path.join(checkout, "bun.lock"), "one");
+      assert.match(String(installReason(checkout)), /not installed/);
+      mkdirSync(path.join(checkout, "node_modules"));
+      assert.equal(installReason(checkout), null, "installed before this was recorded: nothing to compare");
+      recordInstall(checkout);
+      assert.equal(installReason(checkout), null);
+      writeFileSync(path.join(checkout, "bun.lock"), "two");
+      assert.match(String(installReason(checkout)), /bun\.lock changed/);
+
+      writeFileSync(path.join(linked, "bun.lock"), "three");
+      symlinkSync(path.join(checkout, "node_modules"), path.join(linked, "node_modules"));
+      assert.equal(installReason(linked), null, "a linked node_modules is another checkout's");
+    } finally {
+      rmSync(linked, { recursive: true, force: true });
+      rmSync(checkout, { recursive: true, force: true });
+    }
+    const pkg: { scripts?: Record<string, string> } = JSON.parse(readFileSync(path.join(repoRoot, "package.json"), "utf8"));
+    for (const command of ["dev", "verify", "check", "test"]) {
+      assert.match(pkg.scripts?.[`pre${command}`] ?? "", /^node scripts\/ensure-installed\.ts\b/, command);
+    }
+    assert.match(pkg.scripts?.postinstall ?? "", /ensure-installed\.ts --installed$/);
   });
 });
