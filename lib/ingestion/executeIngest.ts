@@ -1,6 +1,6 @@
 import { loadCanonicalReportInputs } from "./materialized";
 import { writeAnalytics } from "../telemetry/analyticsEngine";
-import { revalidateReportDataCaches } from "../report/cacheTags";
+import { revalidateReportDataCaches } from "../report/data/cacheTags";
 
 type IngestResult = {
   ok: boolean;

@@ -7,10 +7,10 @@ import {
   buildCanonicalBoundedDecisionRules,
   formatStandingRuleTriplet,
   type StartupVariantMode,
-} from "../report/boundedDecisionRules";
+} from "../report/decisions/boundedDecisionRules";
 import { DEFAULT_THRESHOLDS, type RegimeKey } from "../regimeEngineCore";
-import { runwayBandPhrase, type RunwayBand } from "../report/operatorRunway";
-import { DECISION_CONTRACT_LABELS } from "../report/reportCopy";
+import { runwayBandPhrase, type RunwayBand } from "../report/company/operatorRunway";
+import { DECISION_CONTRACT_LABELS } from "../report/wording/reportCopy";
 
 type BoardPreReadMemoInput = {
   recordDate: string;

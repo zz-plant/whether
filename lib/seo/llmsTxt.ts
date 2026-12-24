@@ -1,9 +1,9 @@
 import { AGENT_SKILLS_INDEX_PATH, AGENT_START_TOOL, AI_CATALOG_PATH, API_CATALOG_PATH, WHETHER_AGENT_MANIFEST_PATH, buildAgentEndpoints, buildAgentStartPointers } from "../agent/discovery";
-import { MONTH_END_RECORD_CSV_PATH, MONTH_END_RECORD_JSON_PATH } from "../report/monthEndRecordPaths";
+import { MONTH_END_RECORD_CSV_PATH, MONTH_END_RECORD_JSON_PATH } from "../report/history/monthEndRecordPaths";
 import { describeToolParams } from "../agent/registry";
 import { describeAgentTools } from "../agent/tools";
 import { MCP_PROTOCOL_VERSIONS } from "../mcp/serverIdentity";
-import { PUBLISH_MAX_RECORD_AGE_DAYS } from "../report/briefPublishGuard";
+import { PUBLISH_MAX_RECORD_AGE_DAYS } from "../report/brief/briefPublishGuard";
 import { canonicalPositioningLine } from "../seo";
 import { answerPages } from "../../app/answers/decisionPages";
 import { navigationGroups, pagesInGroup, utilityLinks } from "../navigation/informationArchitecture";

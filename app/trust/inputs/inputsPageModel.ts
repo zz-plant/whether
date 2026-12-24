@@ -5,10 +5,10 @@ import {
 } from "../../../lib/ingestion/materialized";
 import { getDefaultIngestionStore } from "../../../lib/ingestion/store";
 import type { MaterializedSignalReadModel } from "../../../lib/ingestion/types";
-import { buildInputFreshness } from "../../../lib/report/inputFreshness";
-import { buildDegradedSourceRows } from "../../../lib/report/sourceHealth";
-import { buildWeekInputMoves } from "../../../lib/report/weekInputMoves";
-import { loadWeeklyBriefSnapshot } from "../../../lib/report/weeklyBriefSnapshot";
+import { buildInputFreshness } from "../../../lib/report/data/inputFreshness";
+import { buildDegradedSourceRows } from "../../../lib/report/data/sourceHealth";
+import { buildWeekInputMoves } from "../../../lib/report/changes/weekInputMoves";
+import { loadWeeklyBriefSnapshot } from "../../../lib/report/brief/weeklyBriefSnapshot";
 import type { ReportShellModel } from "../../components/reportShell";
 
 export const INPUTS_PAGE_PATH = "/trust/inputs";

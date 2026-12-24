@@ -4,8 +4,8 @@ import { join } from "node:path";
 import { describe, it } from "bun:test";
 import { buildBriefMarkdown } from "../app/brief.md/route";
 import { computeDiagnostics } from "../lib/regimeEngineDiagnostics";
-import { assembleHomePage } from "../lib/report/homePageAssembler";
-import { DATA_CAVEAT_LABEL, DECISION_READINESS_LABEL } from "../lib/report/trustStatus";
+import { assembleHomePage } from "../lib/report/home/homePageAssembler";
+import { DATA_CAVEAT_LABEL, DECISION_READINESS_LABEL } from "../lib/report/data/trustStatus";
 import { buildReportDataFixture } from "./fixtures/reportFixtures";
 
 /*

@@ -2,11 +2,11 @@ import assert from "node:assert/strict";
 import { describe, it } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
 import { CadenceCallCard } from "../app/components/CadenceCallCard";
-import { buildCadenceCallModel } from "../lib/report/cadenceCallModel";
+import { buildCadenceCallModel } from "../lib/report/home/cadenceCallModel";
 import { evaluateRegime } from "../lib/regimeEngine";
 import type { RegimeKey } from "../lib/regimeEngine";
-import { DECISION_CONTRACT_LABELS } from "../lib/report/reportCopy";
-import { signalReadingMeaning } from "../lib/report/signalTranslations";
+import { DECISION_CONTRACT_LABELS } from "../lib/report/wording/reportCopy";
+import { signalReadingMeaning } from "../lib/report/wording/signalTranslations";
 
 const rawAssessment = evaluateRegime({
   source: "https://example.com/treasury",

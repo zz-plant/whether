@@ -4,13 +4,13 @@ import type { unstable_cache } from "next/cache";
 import snapshotFallback from "../../data/snapshot_fallback.json";
 import { BRIEF_ARTIFACT_ELEMENT_ID } from "../../app/components/briefArtifactScript";
 import { resetOperatingSnapshotStore } from "../../lib/operatingState/snapshotStore";
-import { parseBriefArtifact, type BriefArtifact } from "../../lib/report/briefArtifact";
-import type { HomePageSearchParams } from "../../lib/report/homeMetadata";
-import { assembleHomePage } from "../../lib/report/homePageAssembler";
-import * as homePageAssemblyLoader from "../../lib/report/homePageAssemblyLoader";
-import { createHomePageReportDataLoader } from "../../lib/report/homePageData";
-import { parseOperatorContextFromCookies } from "../../lib/report/operatorContext";
-import { loadReportDataSafe } from "../../lib/report/reportData";
+import { parseBriefArtifact, type BriefArtifact } from "../../lib/report/brief/briefArtifact";
+import type { HomePageSearchParams } from "../../lib/report/home/homeMetadata";
+import { assembleHomePage } from "../../lib/report/home/homePageAssembler";
+import * as homePageAssemblyLoader from "../../lib/report/home/homePageAssemblyLoader";
+import { createHomePageReportDataLoader } from "../../lib/report/home/homePageData";
+import { parseOperatorContextFromCookies } from "../../lib/report/company/operatorContext";
+import { loadReportDataSafe } from "../../lib/report/data/reportData";
 import type { RegimeKey } from "../../lib/regimeEngine";
 import { mountRouter, renderToHtml } from "./renderPage";
 
@@ -80,7 +80,7 @@ const withHome = async <Result>(
     return { ...result, data: reading ? reading(live) : live };
   };
   mountRouter("/");
-  mockAny.module("../../lib/report/homePageAssemblyLoader", () => ({
+  mockAny.module("../../lib/report/home/homePageAssemblyLoader", () => ({
     ...realLoader,
     loadHomePageAssembly: async (params?: HomePageSearchParams) => {
       const operatorContext = parseOperatorContextFromCookies(cookie);

@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { describe, it } from "bun:test";
 import { stressTestDecisionPlan, type DecisionCategory, type LifecycleStage } from "../lib/decisionShield";
 import { buildWeekAgenda } from "../lib/export/calendarFeed";
-import { getPublishedBriefs } from "../lib/report/publishedBriefs";
+import { getPublishedBriefs } from "../lib/report/brief/publishedBriefs";
 import { macroSeries } from "../lib/macroSnapshot";
 import { buildOperatingSnapshot } from "../lib/operatingState/snapshot";
 import {
@@ -11,8 +11,8 @@ import {
   buildScopedVariantDecisionAdjustment,
   decisionAreaCorporateTransmission,
   startupVariantModes,
-} from "../lib/report/boundedDecisionRules";
-import type { RunwayBand } from "../lib/report/operatorRunway";
+} from "../lib/report/decisions/boundedDecisionRules";
+import type { RunwayBand } from "../lib/report/company/operatorRunway";
 import { snapshotData } from "../lib/snapshot";
 import type { RegimeKey } from "../lib/types";
 

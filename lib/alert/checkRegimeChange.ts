@@ -1,9 +1,9 @@
 import { getRegimePublicLabel, isRegimeKey } from "../regimePresentation";
-import { describeChangeTheRecordMade } from "../report/scoringBasis";
-import { getRegimeProjection } from "../report/regimeContext";
+import { describeChangeTheRecordMade } from "../report/scores/scoringBasis";
+import { getRegimeProjection } from "../report/history/regimeContext";
 import { getWhetherKv } from "../runtime/kv";
 import type { OperatingSnapshot } from "../operatingState/types";
-import type { WeeklyCallContract } from "../report/weeklyCallContract";
+import type { WeeklyCallContract } from "../report/brief/weeklyCallContract";
 import { assessReadingReadiness, resolveOperatingSnapshot } from "../operatingState/resolveSnapshot";
 import { slackAlertBlocks, slackChannel } from "../delivery/slack";
 import { teamsChannel } from "../delivery/teams";
@@ -11,7 +11,7 @@ import { teamsAlertMessage } from "../teams/teamsCard";
 import { evaluateFlashMoves, FLASH_EXPEDITE_LINE, FLASH_GUIDANCE, flashInputsFrom, type FlashMove } from "./flashMoves";
 import type { RolePreset } from "./alertEvaluator";
 import { formatExportConfidenceWord } from "../export/exportTerms";
-import { resolvePublishedConfidence } from "../report/confidence";
+import { resolvePublishedConfidence } from "../report/scores/confidence";
 
 type CheckRegimeChangeResult = {
   ok: boolean;

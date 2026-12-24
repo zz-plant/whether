@@ -5,11 +5,11 @@ import { WhatChangedSection } from "../app/components/home/WhatChangedSection";
 import { SignalsWhatChangedSection } from "../app/signals/components/evidenceReaderSections";
 import { buildSlackBrief } from "../lib/export/briefBuilders";
 import { buildScoreMovementLine, previousScoresFromDynamics } from "../lib/export/scoreReference";
-import { comparisonBasis } from "../lib/report/comparisonBasis";
-import { buildSignalReferenceRows } from "../lib/report/evidenceReaderModel";
+import { comparisonBasis } from "../lib/report/changes/comparisonBasis";
+import { buildSignalReferenceRows } from "../lib/report/signals/evidenceReaderModel";
 import { buildSignalChangeRows } from "../lib/report/home/homeSectionModel";
-import type { RegimeSignalIndicator } from "../lib/report/homeBriefModel";
-import type { ReportDynamics } from "../lib/report/reportDataTypes";
+import type { RegimeSignalIndicator } from "../lib/report/homeBrief/homeBriefModel";
+import type { ReportDynamics } from "../lib/report/data/reportDataTypes";
 import { assessment, fixtureBriefDocument } from "./factories/exportFixtures";
 
 /*

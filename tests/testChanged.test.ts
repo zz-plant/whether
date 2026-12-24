@@ -78,7 +78,7 @@ describe("changed-test selection", () => {
   });
 
   it("selects the real suite's owning tests for a hot module", () => {
-    const plan = planTestRun({ repoRoot: process.cwd(), changedFiles: ["lib/report/homeBriefModel.ts"] });
+    const plan = planTestRun({ repoRoot: process.cwd(), changedFiles: ["lib/report/homeBrief/homeBriefModel.ts"] });
 
     assert.equal(plan.full, false);
     assert.ok(plan.tests.includes("tests/homeBriefModel.test.ts"));
@@ -121,7 +121,7 @@ describe("changed-test selection", () => {
   it("prints the selected files for paths named on the command line", () => {
     const result = spawnSync(
       "bun",
-      ["scripts/test-changed.ts", "--path", "lib/report/homeBriefModel.ts", "--list"],
+      ["scripts/test-changed.ts", "--path", "lib/report/homeBrief/homeBriefModel.ts", "--list"],
       { encoding: "utf8" },
     );
 

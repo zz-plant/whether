@@ -5,7 +5,7 @@ import * as nextNavigation from "next/navigation";
 import { answerPages } from "../app/answers/decisionPages";
 import { decisionAnswerOutputSchema, runAgentTool } from "../lib/agent/tools";
 import { buildAnswerLead } from "../lib/answers/thisWeeksAnswer";
-import * as weeklyBriefSnapshot from "../lib/report/weeklyBriefSnapshot";
+import * as weeklyBriefSnapshot from "../lib/report/brief/weeklyBriefSnapshot";
 import { buildReportDataFixture } from "./fixtures/reportFixtures";
 import { jsonLdIn, questionNodesIn, visibleTextOf } from "./fixtures/questionMarkup";
 import { serveUnreachableUpstreams } from "./fixtures/unreachableUpstreams";
@@ -40,7 +40,7 @@ const heldReportData = buildReportDataFixture({
   },
 });
 
-mockAny.module("../lib/report/weeklyBriefSnapshot", () => ({
+mockAny.module("../lib/report/brief/weeklyBriefSnapshot", () => ({
   ...weeklyBriefSnapshot,
   loadWeeklyBriefSnapshot: async (...args: Parameters<typeof loadBundled>) =>
     reading === "bundled"

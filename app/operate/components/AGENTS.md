@@ -31,9 +31,9 @@ Use this guide when editing planning stepper content, guardrail approval, share/
 Treat these as upstream when changing semantics:
 - `lib/export/briefBuilders.ts`
 - `lib/export/weeklyOperatorBrief.ts`
-- `lib/report/canonicalDecisionCopy.ts`
-- `lib/report/decisionTransmissionCopy.ts`
-- `lib/report/homeBriefModel.ts`
+- `lib/report/wording/canonicalDecisionCopy.ts`
+- `lib/report/wording/decisionTransmissionCopy.ts`
+- `lib/report/homeBrief/homeBriefModel.ts`
 
 ## Working rules
 

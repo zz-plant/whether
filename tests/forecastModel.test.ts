@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { describe, it } from "bun:test";
 import { evaluateRegime } from "../lib/regimeEngine";
 import type { TreasuryData } from "../lib/types";
-import { buildForecastModel } from "../lib/report/forecastModel";
-import { buildReportDynamics } from "../lib/report/reportData";
+import { buildForecastModel } from "../lib/report/scores/forecastModel";
+import { buildReportDynamics } from "../lib/report/data/reportData";
 
 const makeTreasury = ({
   baseRate,

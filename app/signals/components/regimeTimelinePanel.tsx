@@ -6,7 +6,7 @@ import { formatMonthLabel, formatMonthShortLabel } from "../../../lib/timeMachin
 import { buildTimeMachineHref } from "../../../lib/timeMachine/timeMachineSelection";
 import { SectionPanelHeader } from "../../components/sectionPanelHeader";
 import { ConditionIcon } from "../../components/ui/conceptIcons";
-import { summarizeConditionRuns } from "../../../lib/report/evidenceInstrumentSummaries";
+import { summarizeConditionRuns } from "../../../lib/report/signals/evidenceInstrumentSummaries";
 import { toMonthKey } from "../../../lib/monthCursor";
 
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState, type KeyboardEvent, type PointerEvent } from "react";
-import type { RatesHistory } from "../../../lib/report/ratesHistory";
+import type { RatesHistory } from "../../../lib/report/signals/ratesHistory";
 import { formatDateUTC, formatMonthYearShortFromValue } from "../../../lib/formatters";
 import { linePath } from "../../components/charts/linePath";
 import { PlotScaleLabels } from "../../components/charts/plotScaleLabels";

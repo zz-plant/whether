@@ -10,7 +10,7 @@ import { ConditionsLegend } from "../app/components/home/ConditionsLegend";
 import { CompanyCalibration } from "../app/components/home/CompanyCalibration";
 import { SinceLastVisit, sinceLastVisitDelta } from "../app/components/home/SinceLastVisit";
 import { DecisionHero } from "../app/components/DecisionHero";
-import { buildRegimeAlert } from "../lib/report/reportFormatting";
+import { buildRegimeAlert } from "../lib/report/wording/reportFormatting";
 import { attributesOf, countOf, textsOf } from "./fixtures/htmlQuery";
 import { visibleTextOf } from "./fixtures/questionMarkup";
 import { homeElements, publishedArtifact, renderHome } from "./fixtures/renderHome";

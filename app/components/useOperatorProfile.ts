@@ -11,7 +11,7 @@ import {
   setOperatorProfileField,
   type OperatorProfile,
 } from "../../lib/operatorProfile";
-import { runwayBandForProfileEdit, runwayBandForProfileRunway, type RunwayBand } from "../../lib/report/operatorRunway";
+import { runwayBandForProfileEdit, runwayBandForProfileRunway, type RunwayBand } from "../../lib/report/company/operatorRunway";
 import { syncRunwayBandToFigures } from "./useOperatorRunway";
 
 /**

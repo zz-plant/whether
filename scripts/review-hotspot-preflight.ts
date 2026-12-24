@@ -190,7 +190,7 @@ async function addedTypeAssertions(base: string, head: string): Promise<string[]
 export const DECISION_SURFACES = [
   /^app\/page\.tsx$/,
   /^app\/components\/DecisionHero\.tsx$/,
-  /^lib\/report\/(homeBriefModel|reportData|decisionKnobs|operatingCalls|boundedDecisionRules|trustStatus|regimeDescription|briefDocument)\.ts$/,
+  /^lib\/report\/(homeBrief\/homeBriefModel|data\/reportData|decisions\/decisionKnobs|decisions\/operatingCalls|decisions\/boundedDecisionRules|data\/trustStatus|wording\/regimeDescription|brief\/briefDocument)\.ts$/,
   /^lib\/(playbook|thresholds|regimeEngine|regimeEngineCore|regimeEngineScoring|regimeStateMachine|decisionDomainCatalog)\.ts$/,
 ];
 

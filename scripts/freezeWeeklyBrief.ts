@@ -6,16 +6,16 @@
  * `--force` is passed, because a published brief that silently changes is not a
  * citable record.
  *
- * The record itself is built by `lib/report/publishedBriefRecord.ts`, which the
+ * The record itself is built by `lib/report/brief/publishedBriefRecord.ts`, which the
  * brief-freeze Workflow (worker/workflows/weeklyBriefFreeze.ts) shares, so the two
  * writers cannot drift. Readiness is judged there too — on the fallback and freshness
  * flags, not only on `degraded`, which stays false through a total live-data outage
- * (lib/report/briefPublishGuard.ts has the 2026-08-29 history of why).
+ * (lib/report/brief/briefPublishGuard.ts has the 2026-08-29 history of why).
  */
 import { appendFile, readFile, writeFile } from "node:fs/promises";
-import { parsePublishedBriefs } from "../lib/report/publishedBriefs";
-import { assessGovernedRegime } from "../lib/report/briefPublishGuard";
-import { assembleCurrentWeekBrief } from "../lib/report/publishedBriefRecord";
+import { parsePublishedBriefs } from "../lib/report/brief/publishedBriefs";
+import { assessGovernedRegime } from "../lib/report/brief/briefPublishGuard";
+import { assembleCurrentWeekBrief } from "../lib/report/brief/publishedBriefRecord";
 import { siteUrl } from "../lib/siteUrl";
 
 const OUTPUT_PATH = new URL("../data/published_briefs.json", import.meta.url);

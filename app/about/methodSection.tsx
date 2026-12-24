@@ -1,5 +1,5 @@
-import { DECISION_CONTRACT_LABELS } from "../../lib/report/reportCopy";
-import { sharedDecisionLines } from "../../lib/report/boundedDecisionRules";
+import { DECISION_CONTRACT_LABELS } from "../../lib/report/wording/reportCopy";
+import { sharedDecisionLines } from "../../lib/report/decisions/boundedDecisionRules";
 import { RISK_APPETITE_REGIME_THRESHOLD, TIGHTNESS_REGIME_THRESHOLD } from "../../lib/regimeEngine";
 import { CorridorStrip } from "./corridorStrip";
 import { TemplateActions } from "./templateActions";

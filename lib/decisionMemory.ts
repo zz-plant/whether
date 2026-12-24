@@ -206,7 +206,7 @@ import {
   assessDecisionStaleness,
   type MovedAssumption,
   type StalenessVerdict,
-} from "./report/decisionStaleness";
+} from "./report/decisions/decisionStaleness";
 
 type DecisionAssumptionVerdict = StalenessVerdict;
 

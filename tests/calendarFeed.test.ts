@@ -3,15 +3,15 @@ import { describe, it } from "bun:test";
 import { GET } from "../app/calendar.ics/route";
 import { GET as getMondayReview } from "../app/monday-review.ics/route";
 import { buildBriefCalendarFeed, buildMondayReviewFile, buildWeekAgenda } from "../lib/export/calendarFeed";
-import { MONDAY_AGENDA_STEPS, MONDAY_AGENDA_TITLE } from "../lib/report/briefArtifact";
-import { POLICY_OVERRIDE_CALL_UNNAMED } from "../lib/report/reportCopy";
+import { MONDAY_AGENDA_STEPS, MONDAY_AGENDA_TITLE } from "../lib/report/brief/briefArtifact";
+import { POLICY_OVERRIDE_CALL_UNNAMED } from "../lib/report/wording/reportCopy";
 import {
   findPublishedBrief,
   getPublishedBriefs,
   publishedBriefDisplay,
   publishedBriefHeadline,
   type PublishedBrief,
-} from "../lib/report/publishedBriefs";
+} from "../lib/report/brief/publishedBriefs";
 
 /*
  * The subscribed calendar carries each Monday's own guidance, which the

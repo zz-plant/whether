@@ -8,7 +8,7 @@ import {
 import { evaluateRegime } from "../lib/regimeEngine";
 import type { MonthlyRegimeHistoryEntry } from "../lib/summary/monthlyRegimeHistory";
 import type { TreasuryData } from "../lib/types";
-import { buildBriefDocument } from "../lib/report/briefDocument";
+import { buildBriefDocument } from "../lib/report/brief/briefDocument";
 import { fixtureWeeklyCall } from "./factories/exportFixtures";
 
 const treasury: TreasuryData = {

@@ -1,9 +1,9 @@
 import { ScreenshotCaption } from "../screenshotCaption";
 import { REGIME_LABELS, REGIME_SEVERITY_RANK, isRegimeKey } from "../../../lib/regimePresentation";
 import { regimeDataAttribute } from "../../../lib/regimeAccent";
-import { countRecord } from "../../../lib/report/trackRecord";
+import { countRecord } from "../../../lib/report/history/trackRecord";
 import { ConditionIcon, ConditionWord } from "../ui/conceptIcons";
-import { regimeSignalLabel } from "../../../lib/report/signalTranslations";
+import { regimeSignalLabel } from "../../../lib/report/wording/signalTranslations";
 import { buildMonthBriefHref } from "../../../lib/timeMachine/monthFormatting";
 
 /**

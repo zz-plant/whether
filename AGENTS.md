@@ -35,8 +35,8 @@ If guidance conflicts, obey the higher-priority source and note the conflict in 
 
 ## Architectural invariants
 
-- **Read deadlines**: `lib/report/reportData.ts` wraps assembly in `withDeadline(10s)` and aborts its owned fetches via `AbortController` on timeout; the health probe in `withDeadline(3s)` reads the shared homepage report cache. Do not remove or raise without commensurate fallback work.
-- **Read path stays warm**: report assembly overlaps independent KV reads and the regime-history prime, and the canonical input loader overlays the materialized model without fetching live macro series. Route context and `/api/health` share the homepage report cache (`lib/report/homePageData.ts`); a deadline-exceeded fallback is held briefly, while fast failures retry on the next request.
+- **Read deadlines**: `lib/report/data/reportData.ts` wraps assembly in `withDeadline(10s)` and aborts its owned fetches via `AbortController` on timeout; the health probe in `withDeadline(3s)` reads the shared homepage report cache. Do not remove or raise without commensurate fallback work.
+- **Read path stays warm**: report assembly overlaps independent KV reads and the regime-history prime, and the canonical input loader overlays the materialized model without fetching live macro series. Route context and `/api/health` share the homepage report cache (`lib/report/home/homePageData.ts`); a deadline-exceeded fallback is held briefly, while fast failures retry on the next request.
 - **Cron does not self-fetch**: `worker/index.ts` calls `executeIngest()`, `sendWeeklyBrief()`, `checkRegimeChange()` and `runScheduledAlertDelivery()` directly. The same functions power the manual authenticated HTTP routes. The one exception is the Monday screenshot step (`lib/export/briefScreenshot.ts`): Browser Rendering loads the public homepage because a picture needs the page as served; it carries nothing back and skips itself when unconfigured.
 - **Ingest stays off the read path**: the report read serves the materialized model and refreshes due signal families via detached `waitUntil` work behind a KV lock (`lib/runtime/backgroundWork.ts`); only a cold store ingests inline. A successful ingest calls `revalidateTag("report-data")`. `tests/architectureInvariants.test.ts` pins this (Invariants 1, 1b, 1c) against fixture upstreams; a test of this path owns the network.
 - **Materialized model includes history**: `recentHistory` carries the trailing 92-day window per signal key, so the read path never scans raw snapshot keys when it is present.
@@ -77,7 +77,7 @@ Three framings govern applying the guidance to one company:
 2. **Bounded decisions beat generic guidance.** Action, threshold, reversal condition — over "be cautious."
 3. **Artifact quality matters.** If a user cannot quickly copy, paste, screenshot or cite the output, the feature is incomplete.
 4. **Trust should be compact.** Provenance, confidence, freshness and fallback indicators reduce re-litigation; do not bury primary screens in method.
-5. **Reuse before adding.** Before a new route, model or export layer, check whether `/`, `lib/report/homeBriefModel.ts`, `lib/report/reportData.ts`, `lib/report/decisionKnobs.ts`, `lib/playbook.ts`, or existing export builders can carry it.
+5. **Reuse before adding.** Before a new route, model or export layer, check whether `/`, `lib/report/homeBrief/homeBriefModel.ts`, `lib/report/data/reportData.ts`, `lib/report/decisions/decisionKnobs.ts`, `lib/playbook.ts`, or existing export builders can carry it.
 
 ## Working rules
 
@@ -108,11 +108,11 @@ Delegate only bounded, reviewable, parallelizable subtasks. Resolve task shape a
 
 ## Implementation targets
 
-- **Core brief**: `app/page.tsx`, `app/components/DecisionHero.tsx`, `app/components/CadenceCallCard.tsx`, `lib/report/homeBriefModel.ts`, `lib/report/reportData.ts`, `lib/report/decisionKnobs.ts`
-- **Playbooks / bounded rules**: `lib/playbook.ts`, `lib/report/operatingCalls.ts`, `lib/thresholds.ts`, `lib/regimeEngine.ts`
-- **Export / transmission**: `lib/report/briefDocument.ts` (the one document every export renders), `app/operate/components/`, `lib/export*`, trust helpers in `lib/report/*`
+- **Core brief**: `app/page.tsx`, `app/components/DecisionHero.tsx`, `app/components/CadenceCallCard.tsx`, `lib/report/homeBrief/homeBriefModel.ts`, `lib/report/data/reportData.ts`, `lib/report/decisions/decisionKnobs.ts`
+- **Playbooks / bounded rules**: `lib/playbook.ts`, `lib/report/decisions/operatingCalls.ts`, `lib/thresholds.ts`, `lib/regimeEngine.ts`
+- **Export / transmission**: `lib/report/brief/briefDocument.ts` (the one document every export renders), `app/operate/components/`, `lib/export*`, trust helpers in `lib/report/data/`
 - **Agent interface** (`/llms.txt`, `/api/agent`, MCP tools): `lib/agentState.ts`, `lib/seo/llmsTxt.ts`, `lib/mcp/`, `lib/agent/tools.ts` — the router lists answer pages from the same data the routes serve, so it cannot drift
-- **Trust / continuity**: `lib/report/trustStatus.ts`, `lib/report/reportFormatting.ts`, `lib/timeMachine/*`, snapshot/fallback paths
+- **Trust / continuity**: `lib/report/data/trustStatus.ts`, `lib/report/wording/reportFormatting.ts`, `lib/timeMachine/*`, snapshot/fallback paths
 
 Only add a new module if the existing structure clearly cannot support the change.
 

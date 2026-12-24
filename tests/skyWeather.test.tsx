@@ -7,7 +7,7 @@ import { DecisionHero } from "../app/components/DecisionHero";
 import { SkyScores } from "../app/components/home/SkyScores";
 import { describeSkyNext, HOME_SECTIONS } from "../lib/report/home/homeSectionModel";
 import { buildSkyWeather, SKY_KEY } from "../lib/report/home/skyWeather";
-import type { LineState } from "../lib/report/operatingCalls";
+import type { LineState } from "../lib/report/decisions/operatingCalls";
 
 /*
  * The living sky (2026-12-22). The homepage's sky is drawn from the two scores, so every

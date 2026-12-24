@@ -1,4 +1,4 @@
-import type { ScoreCheck, ScoreCheckPart } from "../../../lib/report/scoreCheck";
+import type { ScoreCheck, ScoreCheckPart } from "../../../lib/report/scores/scoreCheck";
 
 /**
  * One score as a sum a reader can redo (`buildScoreCheck`): the rate it starts from and its

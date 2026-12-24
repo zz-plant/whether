@@ -1,16 +1,16 @@
 import { NextResponse } from "next/server";
-import { assembleHomePage } from "../../lib/report/homePageAssembler";
+import { assembleHomePage } from "../../lib/report/home/homePageAssembler";
 import { buildWeeklyOperatorBriefPayload, buildWeeklyOperatorBriefPlainText } from "../../lib/export/weeklyOperatorBrief";
-import { briefSourceFromReportData, buildBriefDocument } from "../../lib/report/briefDocument";
-import { DATA_CAVEAT_LABEL, DECISION_READINESS_LABEL, buildWeeklyTrustCueLine } from "../../lib/report/trustStatus";
+import { briefSourceFromReportData, buildBriefDocument } from "../../lib/report/brief/briefDocument";
+import { DATA_CAVEAT_LABEL, DECISION_READINESS_LABEL, buildWeeklyTrustCueLine } from "../../lib/report/data/trustStatus";
 import { siteUrl } from "../../lib/siteUrl";
-import { renderUseConstraintMarkdown } from "../../lib/report/useConstraint";
+import { renderUseConstraintMarkdown } from "../../lib/report/wording/useConstraint";
 import { getRegimePublicLabel } from "../../lib/regimePresentation";
-import { weeklyCallChangeLines } from "../../lib/report/weeklyCallContract";
-import { DECISION_CONTRACT_LABELS } from "../../lib/report/reportCopy";
-import { formatDecisionReversal } from "../../lib/report/reportFormatting";
+import { weeklyCallChangeLines } from "../../lib/report/brief/weeklyCallContract";
+import { DECISION_CONTRACT_LABELS } from "../../lib/report/wording/reportCopy";
+import { formatDecisionReversal } from "../../lib/report/wording/reportFormatting";
 import { describeConditions, pauseConditionOnly } from "../../lib/export/exportTerms";
-import { areaRuleLine } from "../../lib/report/operatingCalls";
+import { areaRuleLine } from "../../lib/report/decisions/operatingCalls";
 import { formatGuidance } from "../../lib/export/briefBuilders";
 
 type HomePage = Awaited<ReturnType<typeof assembleHomePage>>;

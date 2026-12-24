@@ -3,7 +3,7 @@ import { describe, it } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
 
 import { DecisionHero } from "../app/components/DecisionHero";
-import { comparisonBasis } from "../lib/report/comparisonBasis";
+import { comparisonBasis } from "../lib/report/changes/comparisonBasis";
 import {
   describeAreaPauseStatus,
   describeConditionsTrail,

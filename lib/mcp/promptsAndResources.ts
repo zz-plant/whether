@@ -1,7 +1,7 @@
 import { AgentInputError, type AgentToolTransport } from "../agent/registry";
 import { runAgentTool } from "../agent/tools";
 import { formatIsoWeekSlug, parseIsoWeekSlug } from "../isoWeek";
-import { findPublishedBrief, getPublishedBriefs } from "../report/publishedBriefs";
+import { findPublishedBrief, getPublishedBriefs } from "../report/brief/publishedBriefs";
 
 /**
  * MCP prompts and resources, over the same tools every transport serves.

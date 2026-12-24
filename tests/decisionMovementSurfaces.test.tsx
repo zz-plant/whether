@@ -4,8 +4,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { AreaTable } from "../app/components/ui/areaTable";
 import { DEFAULT_THRESHOLDS } from "../lib/regimeEngineCore";
 import type { RegimeKey } from "../lib/regimeEngine";
-import { buildCanonicalBoundedDecisionRules } from "../lib/report/boundedDecisionRules";
-import { areaLinesFromRules, buildDecisionMovement, describeMovementCause } from "../lib/report/decisionMovement";
+import { buildCanonicalBoundedDecisionRules } from "../lib/report/decisions/boundedDecisionRules";
+import { areaLinesFromRules, buildDecisionMovement, describeMovementCause } from "../lib/report/changes/decisionMovement";
 import { buildHomeAreaRows } from "../lib/report/home/homeSectionModel";
 
 /*

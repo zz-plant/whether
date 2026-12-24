@@ -4,7 +4,7 @@ import { useState } from "react";
 import { NumberDraftField } from "../../components/operatorProfileFields";
 import { parsePlainNumberInput } from "../../../lib/operatorProfile";
 import { formatCommitmentUsd, parseMoneyInput } from "../../../lib/planCommitment";
-import { DEFAULT_RAISE_CLOSE_MONTHS, DEFAULT_RAISE_CUSHION_MONTHS, describeHiresAgainstRaise, type RaiseLine } from "../../../lib/report/raiseDate";
+import { DEFAULT_RAISE_CLOSE_MONTHS, DEFAULT_RAISE_CUSHION_MONTHS, describeHiresAgainstRaise, type RaiseLine } from "../../../lib/report/company/raiseDate";
 
 const MAX_CLOSE_MONTHS = 24;
 const MAX_LINE_MONTHS = 60;

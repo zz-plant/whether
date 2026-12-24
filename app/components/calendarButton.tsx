@@ -2,7 +2,7 @@ import {
   MONDAY_AGENDA_MINUTES,
   MONDAY_AGENDA_STEPS,
   MONDAY_AGENDA_TITLE,
-} from "../../lib/report/briefArtifact";
+} from "../../lib/report/brief/briefArtifact";
 import { siteUrl } from "../../lib/siteUrl";
 
 export const MONDAY_HOLD_TITLE = "Whether: Monday review (3 min)";

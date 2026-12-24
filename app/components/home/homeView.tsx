@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useSyncExternalStore, type MouseEvent, type ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
-import { decisionAreaLabel, isDecisionArea, type DecisionArea } from "../../../lib/report/boundedDecisionRules";
+import { decisionAreaLabel, isDecisionArea, type DecisionArea } from "../../../lib/report/decisions/boundedDecisionRules";
 import { HOME_DECISION_PARAM, buildHomeDecisionCookie, parseHomeDecision } from "../../../lib/report/home/homeSectionModel";
 import { AreaIcon } from "../ui/conceptIcons";
 import { TabRow } from "../ui/tabRow";

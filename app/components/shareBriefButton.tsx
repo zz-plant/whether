@@ -1,6 +1,6 @@
 "use client";
 
-import { carrySharedView, formatWeekAnswer } from "../../lib/report/briefArtifact";
+import { carrySharedView, formatWeekAnswer } from "../../lib/report/brief/briefArtifact";
 import { HOME_DECISION_PARAM, buildSharedBriefQuery, parseHomeDecision } from "../../lib/report/home/homeSectionModel";
 import { useHomeView } from "./home/homeView";
 import { useHydrated } from "./browserSource";

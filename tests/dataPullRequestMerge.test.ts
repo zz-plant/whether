@@ -82,7 +82,7 @@ describe("mergeDataPullRequest", () => {
   });
 
   it("leaves open a pull request someone added another file to", async () => {
-    const { client, merges } = fakeGitHub({ files: [DATA_FILE, "lib/report/briefDocument.ts"] });
+    const { client, merges } = fakeGitHub({ files: [DATA_FILE, "lib/report/brief/briefDocument.ts"] });
     const result = await merge(client);
     assert.equal(result.merged, false);
     assert.match(result.merged ? "" : result.reason, /briefDocument\.ts beyond its data file/);

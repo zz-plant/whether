@@ -17,11 +17,11 @@
  * token roles mirrored in `lib/image/ogTheme.ts`, in both themes.
  */
 import type { HomePageAssembly } from "../report/home/contracts";
-import { briefArtifactOf, briefSourceFromReportData, buildBriefDocument } from "../report/briefDocument";
-import { resolveSharedBriefUrl } from "../report/briefArtifact";
-import { areaRuleLine } from "../report/operatingCalls";
-import { weeklyCallChangeLines } from "../report/weeklyCallContract";
-import { buildFlipProximity } from "../report/flipProximity";
+import { briefArtifactOf, briefSourceFromReportData, buildBriefDocument } from "../report/brief/briefDocument";
+import { resolveSharedBriefUrl } from "../report/brief/briefArtifact";
+import { areaRuleLine } from "../report/decisions/operatingCalls";
+import { weeklyCallChangeLines } from "../report/brief/weeklyCallContract";
+import { buildFlipProximity } from "../report/scores/flipProximity";
 import { REGIME_ORDER } from "../regimePresentation";
 import type { RegimeKey } from "../types";
 import { siteUrl } from "../siteUrl";

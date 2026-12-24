@@ -29,7 +29,7 @@ import {
   type RegimeMachineSnapshot,
   type RegimeMachineStep,
 } from "../lib/regimeStateMachine";
-import { buildCanonicalBoundedDecisionRules, isRuleConditionMet, sharedDecisionLines } from "../lib/report/boundedDecisionRules";
+import { buildCanonicalBoundedDecisionRules, isRuleConditionMet, sharedDecisionLines } from "../lib/report/decisions/boundedDecisionRules";
 import type { MacroSeriesId, MacroSeriesReading, SeriesHistoryPoint, TreasuryData } from "../lib/types";
 import { parseSeries } from "../lib/summary/regimeArchiveContext";
 
@@ -890,7 +890,7 @@ describe("regime engine properties: the state machine", () => {
 });
 
 // ---------------------------------------------------------------------------
-// The pause and restart lines (lib/report/boundedDecisionRules.ts)
+// The pause and restart lines (lib/report/decisions/boundedDecisionRules.ts)
 // ---------------------------------------------------------------------------
 
 const rulesFor = (thresholds: { tightnessRegime: number; riskAppetiteRegime: number }) =>

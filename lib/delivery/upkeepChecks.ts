@@ -10,7 +10,7 @@
  */
 import { formatDateUTC } from "../formatters";
 import { formatIsoWeekSlug, getIsoWeekInfo } from "../isoWeek";
-import { getPublishedBriefs, type PublishedBrief } from "../report/publishedBriefs";
+import { getPublishedBriefs, type PublishedBrief } from "../report/brief/publishedBriefs";
 import { readSetting } from "../runtime/settings";
 import { monthEndsMissing } from "../summary/monthEndLag";
 import { newestBundledMonthEnd } from "../summary/monthlyRegimeHistory";

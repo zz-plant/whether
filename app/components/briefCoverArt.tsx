@@ -1,7 +1,7 @@
-import { COVER_HEIGHT, COVER_WIDTH, type BriefCover } from "../../lib/report/briefCover";
+import { COVER_HEIGHT, COVER_WIDTH, type BriefCover } from "../../lib/report/brief/briefCover";
 
 /**
- * A published brief's artwork (`lib/report/briefCover.ts`, `app/styles/brief-cover.css`). It
+ * A published brief's artwork (`lib/report/brief/briefCover.ts`, `app/styles/brief-cover.css`). It
  * takes its colors from the `data-regime` around it, so it is a night sky after dark, and it is
  * drawn on the server with no script.
  */

@@ -1,6 +1,6 @@
 import type { DecisionAction, DecisionVerdict, VerdictDriver } from "./decisionShield";
 import { formatCommitmentUsd } from "./planCommitment";
-import type { DecisionArea } from "./report/boundedDecisionRules";
+import type { DecisionArea } from "./report/decisions/boundedDecisionRules";
 
 const AREA_RESTARTS: Record<DecisionArea, string> = {
   hiring: "hiring restarts",

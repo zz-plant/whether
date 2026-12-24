@@ -1,5 +1,5 @@
-import { loadWeeklyBriefSnapshot } from "../report/weeklyBriefSnapshot";
-import type { ReportSearchParams } from "../report/reportData";
+import { loadWeeklyBriefSnapshot } from "../report/brief/weeklyBriefSnapshot";
+import type { ReportSearchParams } from "../report/data/reportData";
 
 /* A route's query is read by `parseCliQuery` (`lib/cli/queryContracts.ts`). */
 export const loadCliRouteContext = async ({

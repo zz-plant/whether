@@ -2,10 +2,10 @@ import assert from "node:assert/strict";
 import { afterEach, beforeEach, describe, it } from "bun:test";
 import { GET as getSlackBriefRoute } from "../app/api/brief/slack/route";
 import { previousScoresFromDynamics } from "../lib/export/scoreReference";
-import { findSignalDelta } from "../lib/report/evidenceReaderModel";
+import { findSignalDelta } from "../lib/report/signals/evidenceReaderModel";
 import { buildSignalChangeRows } from "../lib/report/home/homeSectionModel";
-import type { RegimeSignalIndicator } from "../lib/report/homeBriefModel";
-import type { ReportDynamics } from "../lib/report/reportDataTypes";
+import type { RegimeSignalIndicator } from "../lib/report/homeBrief/homeBriefModel";
+import type { ReportDynamics } from "../lib/report/data/reportDataTypes";
 
 /*
  * "Last week" has one derivation, and every surface reads it: the homepage

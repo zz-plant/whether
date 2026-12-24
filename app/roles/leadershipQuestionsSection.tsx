@@ -1,6 +1,6 @@
 import { ReportCta } from "../components/reportCta";
-import { buildLeadershipQuestionsCopy, leadershipQuestions, runwayAnswers } from "../../lib/report/leadershipQuestions";
-import type { CompanyRole } from "../../lib/report/companyRoles";
+import { buildLeadershipQuestionsCopy, leadershipQuestions, runwayAnswers } from "../../lib/report/company/leadershipQuestions";
+import type { CompanyRole } from "../../lib/report/company/companyRoles";
 
 /** The way to learn a private company's position: ask, then read the answer against the rules. */
 export function LeadershipQuestionsSection({

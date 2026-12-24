@@ -1,4 +1,4 @@
-import { anyPauseLineMet, buildFlipThreshold, resolveWeeklyTone } from "../reportEvidence";
+import { anyPauseLineMet, buildFlipThreshold, resolveWeeklyTone } from "../data/reportEvidence";
 import {
   buildCanonicalBoundedDecisionRules,
   decisionAreaLabel,
@@ -6,20 +6,20 @@ import {
   formatBoundedDecisionReverse,
   formatSharedFlipCorridor,
   isRuleConditionMet,
-} from "../boundedDecisionRules";
+} from "../decisions/boundedDecisionRules";
 import {
   buildActionStripItems,
   buildRoleAwareOperatingTemplates,
-} from "../operatingCalls";
-import { FRESH_FALLBACK_HOURS, resolveDistanceToFlip, resolveLineGaps, resolvePublishedConfidence } from "../confidence";
-import { buildRegimeFlipState, boundaryDirectionForRegime } from "../regimeFlipState";
-import { type ReportDynamics } from "../reportData";
-import { comparisonBasis, type ComparisonBasis } from "../comparisonBasis";
-import { areaLinesFromRules, buildDecisionMovement, describeGuidanceChange } from "../decisionMovement";
+} from "../decisions/operatingCalls";
+import { FRESH_FALLBACK_HOURS, resolveDistanceToFlip, resolveLineGaps, resolvePublishedConfidence } from "../scores/confidence";
+import { buildRegimeFlipState, boundaryDirectionForRegime } from "../scores/regimeFlipState";
+import { type ReportDynamics } from "../data/reportData";
+import { comparisonBasis, type ComparisonBasis } from "../changes/comparisonBasis";
+import { areaLinesFromRules, buildDecisionMovement, describeGuidanceChange } from "../changes/decisionMovement";
 import { previousScoresFromDynamics } from "../../export/scoreReference";
 import { formatThresholdNumber } from "../../formatters";
-import { NO_LIVE_READING_CALL } from "../reportCopy";
-import { describePolicyHold } from "../regimeDescription";
+import { NO_LIVE_READING_CALL } from "../wording/reportCopy";
+import { describePolicyHold } from "../wording/regimeDescription";
 import {
   REGIME_SEVERITY_RANK,
   getRegimeDisplayLabel,
@@ -30,21 +30,21 @@ import {
   getTransitionVelocityEstimate,
   toForecastLabel,
   type TransitionVelocityEstimate,
-} from "../forecastModel";
+} from "../scores/forecastModel";
 import {
   formatConfidencePlainLabel,
   joinSentences,
-} from "../reportFormatting";
+} from "../wording/reportFormatting";
 import {
   buildDecisionReadinessState,
   buildTrustWarnings,
   couldCallChangeNextWeek,
-} from "../trustStatus";
+} from "../data/trustStatus";
 import {
   buildScopedVariantDecisionAdjustment,
   startupVariantModes,
-} from "../boundedDecisionRules";
-import { resolveRunwayBand, type RunwayBand } from "../operatorRunway";
+} from "../decisions/boundedDecisionRules";
+import { resolveRunwayBand, type RunwayBand } from "../company/operatorRunway";
 import { buildDecisionMatrixPayload } from "./decisionMatrix";
 import { buildPrimaryRiskLabel } from "./risk";
 import { extractExecutiveOperationalStance } from "./executiveOperationalStance";
@@ -71,7 +71,7 @@ import {
   buildInputInfluenceItems,
   buildRegimeSignalIndicators,
 } from "./signalIndicators";
-import { buildWeeklyLeadershipBriefModel, getNetDeltaLabel } from "../weeklyLeadershipBrief";
+import { buildWeeklyLeadershipBriefModel, getNetDeltaLabel } from "./weeklyLeadershipBrief";
 import type {
   CanonicalFlipCondition,
   HomeBriefTrustWarning,
@@ -80,10 +80,10 @@ import type {
   PostureTrajectoryState,
   StartupVariantPolicy,
   WeeklyDecisionCardViewModel,
-} from "../homeBriefModel";
-import type { WeeklyCallContract } from "../weeklyCallContract";
-import { regimeSignalLabel } from "../signalTranslations";
-import { isSavedCopy } from "../provenanceStatus";
+} from "./homeBriefModel";
+import type { WeeklyCallContract } from "../brief/weeklyCallContract";
+import { regimeSignalLabel } from "../wording/signalTranslations";
+import { isSavedCopy } from "../data/provenanceStatus";
 
 export { buildMemoryRail };
 

@@ -9,8 +9,8 @@
  */
 
 import type { PlanLines } from "../../lib/alert/planLines";
-import type { RunwayBand } from "../../lib/report/operatorRunway";
-import type { OperatorStage } from "../../lib/report/operatorStage";
+import type { RunwayBand } from "../../lib/report/company/operatorRunway";
+import type { OperatorStage } from "../../lib/report/company/operatorStage";
 
 type SubscribeResult = { ok: boolean; message: string };
 

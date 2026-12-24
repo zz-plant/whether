@@ -1,5 +1,5 @@
 import { ScreenshotCaption } from "../../components/screenshotCaption";
-import type { PaybackBar, ProjectPayback, SizedProjectPayback } from "../../../lib/report/projectPayback";
+import type { PaybackBar, ProjectPayback, SizedProjectPayback } from "../../../lib/report/company/projectPayback";
 
 /**
  * The runway planner's projects against the payback bar: one row per project,

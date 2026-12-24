@@ -1,5 +1,5 @@
 import { Fragment } from "react";
-import { areasGovernedBy, decisionAreaLabel, type RuleConditionMetric } from "../../../lib/report/boundedDecisionRules";
+import { areasGovernedBy, decisionAreaLabel, type RuleConditionMetric } from "../../../lib/report/decisions/boundedDecisionRules";
 import { emphasisWhenChosen } from "../home/chosenAreaInk";
 import { HOME_DECISION_PARAM, HOME_SECTIONS } from "../../../lib/report/home/homeSectionModel";
 import { AreaIcon } from "./conceptIcons";

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "bun:test";
-import { TERM_DEFINITIONS } from "../lib/report/reportCopy";
+import { TERM_DEFINITIONS } from "../lib/report/wording/reportCopy";
 
 describe("reportCopy", () => {
   it("defines each term once, in a sentence", () => {

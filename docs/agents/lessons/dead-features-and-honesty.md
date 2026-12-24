@@ -369,7 +369,7 @@ cache is monthly, the label was written for a weekly one, and nothing tied the t
 
 A word for a period ("last week", "this month", "since Monday") is only as true as the dates behind the
 figure, so it comes from them: `ReportDynamics.comparedWith` carries the earlier reading's date and
-`comparisonBasis` (`lib/report/comparisonBasis.ts`) is the one place it becomes words. A new surface that
+`comparisonBasis` (`lib/report/changes/comparisonBasis.ts`) is the one place it becomes words. A new surface that
 prints a comparison takes its label from there. Where a source has no date the wording stays "last week"
 rather than inventing one, which is also how a test can tell the two paths apart. Full account: `docs/decisions/feature-log/01-product-surfaces.md` §1.1.26.
 
@@ -417,7 +417,7 @@ whether anything crossed a line. A move of eight points while already past a pau
 a move of one point through it changes what four areas should do. Direction and size cannot tell those apart.
 
 - **Derive "what changed" from the same lines the table prints, through the same predicate**
-  (`lib/report/decisionMovement.ts` uses `isRuleConditionMet`), and give every surface that says it one
+  (`lib/report/changes/decisionMovement.ts` uses `isRuleConditionMet`), and give every surface that says it one
   function. There were three sentences for it (`weeklyMovement.summary`, `decisionShiftSummary`, the table's
   "Changed" cell) and each named a direction and prescribed an action.
 - **A sentence that prescribes belongs to the guidance, not to the change.** "Slow new commitments" was true of

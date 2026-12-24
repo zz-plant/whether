@@ -11,7 +11,7 @@ import {
   compositeSignalScales,
   scoreBandReference,
   signalPlainEnglish,
-} from "../lib/report/signalTranslations";
+} from "../lib/report/wording/signalTranslations";
 
 const mockAny: any = mock;
 

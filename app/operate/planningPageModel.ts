@@ -1,12 +1,12 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Fragment, createElement as h } from "react";
-import { DECISION_CONTRACT_LABELS } from "../../lib/report/reportCopy";
+import { DECISION_CONTRACT_LABELS } from "../../lib/report/wording/reportCopy";
 import { buildOperateStructuredData } from "../../lib/seo/reportPageStructuredData";
 import { answeredPlanQuestions, buildPlanQuestions, operatePageDescription, operatePageName } from "./planQuestions";
 import { operationsSectionLinks, parsePlanLinesWatch } from "../../lib/navigation/planningNavigation";
 import { formatDateUTC } from "../../lib/formatters";
-import { loadWeeklyBriefSnapshot } from "../../lib/report/weeklyBriefSnapshot";
+import { loadWeeklyBriefSnapshot } from "../../lib/report/brief/weeklyBriefSnapshot";
 import { HistoricalBanner } from "../components/historicalBanner";
 import { LiveDataFallbackAlert } from "../components/liveDataFallbackAlert";
 import { OperatorWorkflowRouteTracker } from "../components/operatorWorkflowRouteTracker";
@@ -14,8 +14,8 @@ import { FinanceStrategyPanel, financeStrategyFor } from "../components/appendix
 import { RulesBeforeCommit } from "./components/rulesBeforeCommit";
 import type { ReportShellModel } from "../components/reportShell";
 import { AreaTable } from "../components/ui/areaTable";
-import { buildTrustStripProps } from "../../lib/report/evidenceReaderModel";
-import { buildDegradedSourceRows } from "../../lib/report/sourceHealth";
+import { buildTrustStripProps } from "../../lib/report/signals/evidenceReaderModel";
+import { buildDegradedSourceRows } from "../../lib/report/data/sourceHealth";
 import { buildAreaRows } from "./areaRows";
 import { AskDecision } from "../components/home/AskDecision";
 import { findLeadAnswerForArea, matchDecisionPage } from "../answers/decisionPages";
@@ -23,19 +23,19 @@ import { buildAreaStrip, buildHomeAreaRows } from "../../lib/report/home/homeSec
 import { answerAskedDecision } from "../../lib/report/home/askDecision";
 import { EMPTY_OPERATOR_PROFILE } from "../../lib/operatorProfile";
 import { PlanLinesForm } from "./components/planLinesForm";
-import { buildCanonicalBoundedDecisionRules, decisionAreaLabel } from "../../lib/report/boundedDecisionRules";
+import { buildCanonicalBoundedDecisionRules, decisionAreaLabel } from "../../lib/report/decisions/boundedDecisionRules";
 import { planLinesFromRules } from "../../lib/alert/planLines";
 import { BriefArtifactScript } from "../components/briefArtifactScript";
 import { buildBriefArtifactFromSnapshot } from "../../lib/report/homeBrief/briefArtifactBuilder";
 import { OperationsExecutionStepper } from "./components/planningExecutionStepper";
 import { AreaStateHistory } from "./components/areaStateHistory";
 import { RuleRegionMap } from "../components/ui/ruleRegionMap";
-import { buildAreaStateHistory, buildRuleRegions, describeRegionsAt, ruleFromStripItem } from "../../lib/report/ruleRegions";
+import { buildAreaStateHistory, buildRuleRegions, describeRegionsAt, ruleFromStripItem } from "../../lib/report/decisions/ruleRegions";
 import { getMonthlyRegimeHistory, primeMonthlyRegimeHistoryForRead } from "../../lib/summary/monthlyRegimeHistory";
 import { ReportSection } from "../components/reportSection";
 import { UrlDetails } from "../components/ui/urlDetails";
 import { isDisclosureOpenInParams } from "../components/ui/disclosureUrlState";
-import { isSavedCopy } from "../../lib/report/provenanceStatus";
+import { isSavedCopy } from "../../lib/report/data/provenanceStatus";
 
 export type PlanningSearchParams = {
   month?: string;

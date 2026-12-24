@@ -8,8 +8,8 @@ import { z } from "zod";
 import { buildMonthlyStructured, getMonthlyActionGuidance, type MonthlySummary } from "./monthlySummary";
 import { getQuarterlyActionGuidance, type QuarterlySummary } from "./quarterlySummary";
 import { getRegimePublicLabel } from "../regimePresentation";
-import { getRegimeProfile } from "../report/regimeDescription";
-import { joinSentences } from "../report/reportFormatting";
+import { getRegimeProfile } from "../report/wording/regimeDescription";
+import { joinSentences } from "../report/wording/reportFormatting";
 import { buildCadenceSummarySentence } from "./cadenceSummaryBuilder";
 import {
   ARCHIVE_SOURCE_LABEL,

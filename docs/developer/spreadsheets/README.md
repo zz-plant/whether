@@ -89,7 +89,7 @@ to `""`. Refresh with **Data → Refresh All**, or set the query to refresh when
 
 Every area reads the same pause line per score; areas differ in which lines apply. Hiring's rule
 pauses net-new hiring when either score is past its pause line (`buildCanonicalBoundedDecisionRules`
-in `lib/report/boundedDecisionRules.ts`). To shade planned net-new hires while that holds, in Google
+in `lib/report/decisions/boundedDecisionRules.ts`). To shade planned net-new hires while that holds, in Google
 Sheets:
 
 1. Put `=WHETHER("pause_met", "tightness")` in `H1` and `=WHETHER("pause_met", "risk_appetite")` in `H2`.

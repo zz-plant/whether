@@ -1,9 +1,9 @@
-import type { loadHomePageAssembly } from "../lib/report/homePageAssemblyLoader";
+import type { loadHomePageAssembly } from "../lib/report/home/homePageAssemblyLoader";
 import type { getMonthlyRegimeHistory } from "../lib/summary/monthlyRegimeHistory";
 import { formatDateUTC } from "../lib/formatters";
-import { comparisonBasis } from "../lib/report/comparisonBasis";
+import { comparisonBasis } from "../lib/report/changes/comparisonBasis";
 import { describeConditionsTrail } from "../lib/report/home/homeSectionModel";
-import { describeScoreMovementCaveat } from "../lib/report/scoreMovement";
+import { describeScoreMovementCaveat } from "../lib/report/changes/scoreMovement";
 
 type ReportData = Awaited<ReturnType<typeof loadHomePageAssembly>>["reportData"];
 

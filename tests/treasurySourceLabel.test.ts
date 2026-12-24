@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "bun:test";
 
 import { TREASURY_SOURCE_LABEL } from "../lib/regimeEngineCore";
-import { TERM_DEFINITIONS } from "../lib/report/reportCopy";
+import { TERM_DEFINITIONS } from "../lib/report/wording/reportCopy";
 import { TREASURY_ENDPOINTS } from "../lib/treasury/treasuryClient";
 
 /*

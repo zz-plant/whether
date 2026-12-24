@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import { describe, it } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
 import { WhatChangedSection } from "../app/components/home/WhatChangedSection";
-import { compositeSignalScales } from "../lib/report/signalTranslations";
+import { compositeSignalScales } from "../lib/report/wording/signalTranslations";
 import type { SignalChangeRow } from "../lib/report/home/homeSectionModel";
-import { comparisonBasis } from "../lib/report/comparisonBasis";
+import { comparisonBasis } from "../lib/report/changes/comparisonBasis";
 
 /*
  * The four signals were drawn twice on the homepage — once as the hero's

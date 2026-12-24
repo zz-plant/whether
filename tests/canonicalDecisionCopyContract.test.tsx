@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import { describe, it } from "bun:test";
-import { buildCanonicalDecisionCopy, buildFlipConditionsWithoutTriggerDuplication } from "../lib/report/canonicalDecisionCopy";
+import { buildCanonicalDecisionCopy, buildFlipConditionsWithoutTriggerDuplication } from "../lib/report/wording/canonicalDecisionCopy";
 import { buildWeeklyOperatorBriefPayload, buildWeeklyOperatorBriefPlainText } from "../lib/export/weeklyOperatorBrief";
-import { buildHomeBriefModel } from "../lib/report/homeBriefModel";
-import { buildWeeklyCallContract } from "../lib/report/weeklyCallContract";
-import { buildBriefDocument } from "../lib/report/briefDocument";
+import { buildHomeBriefModel } from "../lib/report/homeBrief/homeBriefModel";
+import { buildWeeklyCallContract } from "../lib/report/brief/weeklyCallContract";
+import { buildBriefDocument } from "../lib/report/brief/briefDocument";
 import { buildAssessmentFixture, buildTreasuryFixture } from "./fixtures/reportFixtures";
-import type { PostureStateContract } from "../lib/report/postureStateContract";
+import type { PostureStateContract } from "../lib/report/brief/postureStateContract";
 
 const assessment = buildAssessmentFixture({
   regime: "DEFENSIVE",

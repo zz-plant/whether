@@ -3,11 +3,11 @@ import { siteUrl } from "../siteUrl";
 import { buildAuthorSchema, buildPublisherSchema, publishedDataLicenseUrl, weeklyPublicationName } from "../publisher";
 import { buildGroupBreadcrumbs, createBreadcrumbTrail } from "../navigation/breadcrumbs";
 import type { PostureArchivePeriod } from "../summary/postureArchiveTypes";
-import type { PublishedBrief } from "../report/publishedBriefs";
+import type { PublishedBrief } from "../report/brief/publishedBriefs";
 import { MARKET_DATA_PROVIDER_LABELS, type SaaSValuationSnapshot } from "../saasMultiples";
-import type { SeoDecisionPayload } from "../report/seoDecisionPayload";
-import { MONTH_END_RECORD_CSV_PATH, MONTH_END_RECORD_JSON_PATH } from "../report/monthEndRecordPaths";
-import { isDecisionArea, type DecisionArea } from "../report/boundedDecisionRules";
+import type { SeoDecisionPayload } from "../report/signals/seoDecisionPayload";
+import { MONTH_END_RECORD_CSV_PATH, MONTH_END_RECORD_JSON_PATH } from "../report/history/monthEndRecordPaths";
+import { isDecisionArea, type DecisionArea } from "../report/decisions/boundedDecisionRules";
 import { conditionTermSlug, definedTermReference, type DefinedTermSlug } from "./definedTerms";
 import { getRegimePublicLabel, isRegimeKey } from "../regimePresentation";
 
@@ -365,7 +365,7 @@ export const buildHistoryStructuredData = ({
         scoreVariable("Room to move"),
       ],
       measurementTechnique: buildCanonicalUrl("/about#method"),
-      /* The files that hold the whole record (`lib/report/monthEndRecordDownload.ts`), and this week's
+      /* The files that hold the whole record (`lib/report/history/monthEndRecordDownload.ts`), and this week's
          reading beside them. `/api/cli/history` was the download until 2026-12-04, and it answers the
          last 52 weeks without scores, short of the "every month-end since 2012" this node describes. */
       distribution: [

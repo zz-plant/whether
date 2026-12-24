@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "bun:test";
-import { buildWeeklyCallContract } from "../lib/report/weeklyCallContract";
-import { buildHomeBriefModel } from "../lib/report/homeBriefModel";
+import { buildWeeklyCallContract } from "../lib/report/brief/weeklyCallContract";
+import { buildHomeBriefModel } from "../lib/report/homeBrief/homeBriefModel";
 import { evaluateRegime } from "../lib/regimeEngine";
 import {
   auditCohortDecisions,

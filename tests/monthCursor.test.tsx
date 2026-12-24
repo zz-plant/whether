@@ -16,9 +16,9 @@ import {
   stepMonthKey,
   toMonthKey,
 } from "../lib/monthCursor";
-import { buildRecordCalendar } from "../lib/report/recordCalendar";
-import { buildTrackRecord } from "../lib/report/trackRecord";
-import { describeSpellLengths } from "../lib/report/lastTimeCallChanged";
+import { buildRecordCalendar } from "../lib/report/history/recordCalendar";
+import { buildTrackRecord } from "../lib/report/history/trackRecord";
+import { describeSpellLengths } from "../lib/report/history/lastTimeCallChanged";
 import { getTimeMachineRegimeSeries } from "../lib/timeMachine/timeMachineCache";
 import { GlobalHeader } from "../app/components/globalHeader";
 import { HelpModal } from "../app/components/home/HelpModal";
@@ -210,7 +210,7 @@ describe("one listener, two keys, one stylesheet", () => {
 
   it("keeps the client pieces off the data modules", () => {
     for (const path of ["app/components/monthCursor.tsx", "app/components/history/historyReadout.tsx", "app/components/history/latitudeChartReadout.tsx"]) {
-      assert.doesNotMatch(source(path), /timeMachineCache|publishedBriefs|report\/recordBand"|regimeHistory/);
+      assert.doesNotMatch(source(path), /timeMachineCache|publishedBriefs|report\/history\/recordBand"|regimeHistory/);
     }
     assert.doesNotMatch(source("lib/monthCursor.ts"), /^import /m, "the arithmetic imports nothing");
   });

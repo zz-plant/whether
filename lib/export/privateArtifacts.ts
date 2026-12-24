@@ -12,7 +12,7 @@
 import { formatDateUTC, formatThresholdNumber } from "../formatters";
 import { resolveProfileRunway, type OperatorProfile } from "../operatorProfile";
 import { formatCommitmentUsd } from "../planCommitment";
-import { DECISION_CONTRACT_LABELS } from "../report/reportCopy";
+import { DECISION_CONTRACT_LABELS } from "../report/wording/reportCopy";
 import { formatMonthAfter } from "../timeMachine/monthFormatting";
 
 /** The public half: this week's rules, as plain data a cached page can hand to the browser. */

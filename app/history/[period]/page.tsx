@@ -30,8 +30,8 @@ import { essaysPublishedIn, formatCanonAuthors, formatCanonPublished } from "../
 import { Breadcrumbs } from "../../components/ui/breadcrumbs";
 import { buildGroupBreadcrumbs, toVisibleBreadcrumbs } from "../../../lib/navigation/breadcrumbs";
 import { JsonLdScript } from "../../components/jsonLdScript";
-import { describeReconstructedPeriod } from "../../../lib/report/trackRecordCopy";
-import { getPublishedBriefs, publishedBriefWeekLabel } from "../../../lib/report/publishedBriefs";
+import { describeReconstructedPeriod } from "../../../lib/report/history/trackRecordCopy";
+import { getPublishedBriefs, publishedBriefWeekLabel } from "../../../lib/report/brief/publishedBriefs";
 
 type Params = { period: string };
 

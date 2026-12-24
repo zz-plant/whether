@@ -11,7 +11,7 @@
  * This is deliberately not a company model. It holds the handful of numbers
  * the engines already divide by, and nothing the product does not consume.
  */
-import type { PlannerSector } from "./report/runwayPlanner";
+import type { PlannerSector } from "./report/company/runwayPlanner";
 
 export const OPERATOR_PROFILE_STORAGE_KEY = "whether.operatorProfile";
 const OPERATOR_PROFILE_VERSION = 1;
@@ -37,7 +37,7 @@ export type PaybackProjectNumberKey =
 
 /**
  * One piece of engineering work the runway planner checks against the payback
- * bar (`lib/report/projectPayback.ts`). Every field is optional because a row
+ * bar (`lib/report/company/projectPayback.ts`). Every field is optional because a row
  * is filled in a field at a time; the model says what is still missing.
  */
 export type PaybackProjectEntry = { name?: string } & Partial<Record<PaybackProjectNumberKey, number>>;

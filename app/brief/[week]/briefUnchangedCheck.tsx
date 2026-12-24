@@ -2,13 +2,13 @@
 
 import { useState } from "react";
 import { formatDateUTC } from "../../../lib/formatters";
-import { BRIEF_HISTORY_URL, checkBriefUnchanged, describeTamperCheck, type TamperCheck } from "../../../lib/report/briefTamperCheck";
+import { BRIEF_HISTORY_URL, checkBriefUnchanged, describeTamperCheck, type TamperCheck } from "../../../lib/report/brief/briefTamperCheck";
 import { ActionLink } from "../../components/ui/actionLink";
 
 /**
  * Lets a reader confirm a published brief is the one that went out (2026-12-22): their browser
  * compares this page's record with the first dated copy in the public repository
- * (`lib/report/briefTamperCheck.ts`). GitHub is asked only on the press.
+ * (`lib/report/brief/briefTamperCheck.ts`). GitHub is asked only on the press.
  */
 export function BriefUnchangedCheck({ slug, publishedAt }: { slug: string; publishedAt: string }) {
   const [state, setState] = useState<"idle" | "checking" | TamperCheck>("idle");

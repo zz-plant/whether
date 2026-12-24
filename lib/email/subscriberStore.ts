@@ -2,8 +2,8 @@ import { getJson, getWhetherKv, parseStoredJson, readKvValues, type KvNamespace 
 import { selectStoreByBinding } from "../runtime/storeSelection";
 import { parsePlanLines, parsePlanRunway, type PlanLines, type PlanRunway } from "../alert/planLines";
 import { parseRolePresets, type RolePreset } from "../alert/alertEvaluator";
-import { isRunwayBand, type RunwayBand } from "../report/operatorRunway";
-import { isOperatorStage, type OperatorStage } from "../report/operatorStage";
+import { isRunwayBand, type RunwayBand } from "../report/company/operatorRunway";
+import { isOperatorStage, type OperatorStage } from "../report/company/operatorStage";
 /**
  * Subscriber storage using Cloudflare KV.
  * Stores individual subscriber records keyed by email

@@ -258,7 +258,7 @@ theme.
 The fills follow the weather each word names, not the two axes: gold sun, overcast grey-blue,
 storm slate and pale ice. Stormy is the one dense field; Sunny, Cloudy and Freezing are light, and
 the record band draws its lines dark on them and pale on Stormy (`isLightField`,
-`lib/report/recordBandCodec.ts`). The closest pair under simulated colour-vision deficiency is
+`lib/report/history/recordBandCodec.ts`). The closest pair under simulated colour-vision deficiency is
 Cloudy and Stormy, 16.5 apart in OKLab, so the glyph beside every word and the pattern in every
 field carry the condition as well. The fills are the same four hexes as `REGIME_HEX_COLORS`
 (`lib/regimePhaseSpace.ts`), `OG_CONDITION_INK` (`lib/image/ogTheme.ts`, for the inks) and the
@@ -593,7 +593,7 @@ no syntax colour, since colour means a condition or a crossed line.
 ### The record band (signature)
 
 One of the page's two fields of colour, with the homepage's sky, an `aside` labelled "The record" directly
-under the header on History (`app/components/recordBand.tsx`, `lib/report/recordBand.ts`,
+under the header on History (`app/components/recordBand.tsx`, `lib/report/history/recordBand.ts`,
 `app/styles/record-band.css`). It was on every route until 2026-11-25; elsewhere it was a second
 way into History beside the header's tab (`RecordBandRouteGate`). Server-rendered SVG from the bundled month-end series; the still
 image needs no script.
@@ -608,7 +608,7 @@ image needs no script.
   months. A dashed pale line marks where publication began.
 - **Line inks.** On a light field (Sunny, Cloudy, Freezing) the dark line ink at 0.62 opacity;
   on the dense field (Stormy) the pale line ink at 0.86. The same in both themes.
-- **Line pattern per condition** (`recordBandLineY`, `lib/report/recordBandCodec.ts`): plain for
+- **Line pattern per condition** (`recordBandLineY`, `lib/report/history/recordBandCodec.ts`): plain for
   Sunny, a slow sine wave for Stormy (four-month wavelength), a tight triangle ripple for Cloudy
   (four-thirds of a month), a zigzag for Freezing (two months). The band reads in greyscale.
 - **Sizes.** 68px on a phone, drawn with four plain lines a bundle and no pattern, which would
@@ -651,7 +651,7 @@ its month-end name different conditions, a caveat note states both facts and no 
 of runs under it, and under the week links at the foot of each `/brief/<week>` page, each stretch
 of weeks with no brief is one muted line with no link and no tag ("No brief was published for the
 weeks of Oct 12 and Oct 19, 2026."), followed by the reason where one is recorded
-(`UNPUBLISHED_WEEKS` in `lib/report/publishedBriefs.ts`). The weeks are never added to the archive.
+(`UNPUBLISHED_WEEKS` in `lib/report/brief/publishedBriefs.ts`). The weeks are never added to the archive.
 
 ### Brief covers
 
@@ -681,7 +681,7 @@ paper card over it says what the figure is, its source as a link and its date, a
 tinted while it shows. On a touch screen a tap does the same, except on a figure inside a link or a
 button. Escape, a scroll or a press elsewhere closes it. "Every number's source", in the margin,
 lists them all in a dialog for a keyboard and a screen reader. The figure is read from its own
-sentence (`lib/report/figureSources.ts`), so a new number needs no markup. One that fits two facts or
+sentence (`lib/report/home/figureSources.ts`), so a new number needs no markup. One that fits two facts or
 none shows nothing: a wrong source is worse than none. Ink on paper, no color.
 
 ### Area rows

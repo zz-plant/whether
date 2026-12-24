@@ -1,9 +1,9 @@
-import { comparisonBasis, describeGuidanceStands } from "../comparisonBasis";
+import { comparisonBasis, describeGuidanceStands } from "../changes/comparisonBasis";
 import { getWeeklyPostureHistory } from "../../summary/weeklyPostureHistory";
 import { formatThresholdNumber } from "../../formatters";
 import { REGIME_LABELS } from "../../regimePresentation";
-import { formatBoundaryDistance, joinSentences, regimeSignalLabelByKey } from "../reportFormatting";
-import { isImprovingSignalDelta } from "../reportData";
+import { formatBoundaryDistance, joinSentences, regimeSignalLabelByKey } from "../wording/reportFormatting";
+import { isImprovingSignalDelta } from "../data/reportData";
 import type {
   FlipRiskMeterState,
   HistoricalTimelineItem,
@@ -13,9 +13,9 @@ import type {
   Regime,
   SignalChange,
   WhyThisCallItem,
-} from "../homeBriefModel";
-import type { WeeklyDecisionCardViewModel } from "../homeBriefModel";
-import { regimeSignalLabel } from "../signalTranslations";
+} from "./homeBriefModel";
+import type { WeeklyDecisionCardViewModel } from "./homeBriefModel";
+import { regimeSignalLabel } from "../wording/signalTranslations";
 
 export const buildMemoryRail = (
   recordDateLabel: string | undefined,

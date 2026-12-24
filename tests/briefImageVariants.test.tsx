@@ -8,8 +8,8 @@ import { BriefPicture, buildBriefPictureHref } from "../app/share/shareFiles";
 import { buildScoreReadings } from "../lib/export/scoreReference";
 import { parseBriefImageVariant, renderBriefImage, type BriefImageProps } from "../lib/image/briefImageTemplate";
 import { OG_FONT_BODY, OG_FONT_DISPLAY, OG_FONT_STAMP } from "../lib/image/ogFonts";
-import { buildRuleCondition } from "../lib/report/boundedDecisionRules";
-import { buildSharedCorridorRails } from "../lib/report/operatingCalls";
+import { buildRuleCondition } from "../lib/report/decisions/boundedDecisionRules";
+import { buildSharedCorridorRails } from "../lib/report/decisions/operatingCalls";
 
 const textOf = (node: ReactNode): string => {
   if (typeof node === "string" || typeof node === "number") return String(node);

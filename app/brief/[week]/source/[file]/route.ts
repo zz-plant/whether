@@ -1,11 +1,11 @@
-import { getSourceDataBucket, readBriefSourceFile } from "../../../../../lib/report/briefSourceData";
-import { findPublishedBrief } from "../../../../../lib/report/publishedBriefs";
+import { getSourceDataBucket, readBriefSourceFile } from "../../../../../lib/report/brief/briefSourceData";
+import { findPublishedBrief } from "../../../../../lib/report/brief/publishedBriefs";
 
 const text = (message: string, status: number) =>
   new Response(message, { status, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
 
 /**
- * The file a week was published with, byte for byte (`lib/report/briefSourceData.ts`). Only files a
+ * The file a week was published with, byte for byte (`lib/report/brief/briefSourceData.ts`). Only files a
  * published record names are served, and only while they still match the hash it carries.
  */
 export async function GET(_request: Request, { params }: { params: Promise<{ week: string; file: string }> }) {

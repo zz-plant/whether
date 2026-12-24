@@ -4,10 +4,10 @@ import {
   type BoundedDecisionRule,
   type DecisionArea,
   type RuleCondition,
-} from "../boundedDecisionRules";
-import { asClause } from "../briefArtifact";
-import { describeLineNow, describeRateForLine } from "../scoreCheck";
-import { DECISION_CONTRACT_LABELS } from "../reportCopy";
+} from "../decisions/boundedDecisionRules";
+import { asClause } from "../brief/briefArtifact";
+import { describeLineNow, describeRateForLine } from "../scores/scoreCheck";
+import { DECISION_CONTRACT_LABELS } from "../wording/reportCopy";
 import type { TreasuryYields } from "../../types";
 import { AREA_TEST_PLANS } from "./homeSectionModel";
 import { buildPlanTestHref } from "../../navigation/planningNavigation";

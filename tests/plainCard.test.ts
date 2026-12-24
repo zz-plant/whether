@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "bun:test";
-import { describeConditionFacts, describeConditionsSince } from "../lib/report/lastTimeCallChanged";
+import { describeConditionFacts, describeConditionsSince } from "../lib/report/history/lastTimeCallChanged";
 import type { TimeMachineRegimeEntry } from "../lib/timeMachine/timeMachineCache";
 
 /*

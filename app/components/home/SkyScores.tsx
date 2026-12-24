@@ -2,8 +2,8 @@
 
 import { ChevronDown } from "../../../packages/ui/src/icons";
 import { Fragment, useId, useState } from "react";
-import type { RuleConditionMetric } from "../../../lib/report/boundedDecisionRules";
-import type { ScoreCheck } from "../../../lib/report/scoreCheck";
+import type { RuleConditionMetric } from "../../../lib/report/decisions/boundedDecisionRules";
+import type { ScoreCheck } from "../../../lib/report/scores/scoreCheck";
 
 type SkyScore = { metric: RuleConditionMetric; label: string; value: number; better: "higher" | "lower" };
 

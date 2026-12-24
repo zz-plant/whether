@@ -3,8 +3,8 @@ import { describe, it } from "bun:test";
 import {
   DATA_CURRENCY_ACTION,
   buildDataCurrencyNotice,
-} from "../lib/report/dataCurrencyNotice";
-import { evaluateSeoQualityGates, type SeoQualitySiblingInput } from "../lib/report/seoQualityGates";
+} from "../lib/report/signals/dataCurrencyNotice";
+import { evaluateSeoQualityGates, type SeoQualitySiblingInput } from "../lib/report/signals/seoQualityGates";
 
 /*
  * The defect this guards is not "the warning is worded badly". It is that the

@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { describe, it } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describeAnswerStanding } from "../lib/report/answerStanding";
+import { describeAnswerStanding } from "../lib/report/decisions/answerStanding";
 import { buildHomeAreaRows, describeAreaPauseStatus, describePauseLineCount, type HomeAreaRow } from "../lib/report/home/homeSectionModel";
-import { loadWeeklyBriefSnapshot } from "../lib/report/weeklyBriefSnapshot";
+import { loadWeeklyBriefSnapshot } from "../lib/report/brief/weeklyBriefSnapshot";
 import { getRegimePublicLabel } from "../lib/regimePresentation";
 import { answerPages } from "../app/answers/decisionPages";
 import { featuredAnswerPages } from "../app/answers/selectors";

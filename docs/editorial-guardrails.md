@@ -7,11 +7,11 @@ Use this guide for long-form governance resources, pillar pages, and board-facin
 | Concept | Use (reader-facing) | Never use | Canonical source |
 | --- | --- | --- | --- |
 | Conditions | `Freezing`, `Cloudy`, `Stormy`, `Sunny` | `SCARCITY`, `DEFENSIVE`, `VOLATILE`, `EXPANSION`, `Contraction`, `risk-off` | `lib/regimePresentation.ts` (`REGIME_LABELS`) |
-| Stance | `this week's guidance` / `weekly operating guidance` | `the call`, `posture`, `verdict`, `a guidance` | `lib/report/reportCopy.ts` |
-| Forward estimate | `forecast` | `outlook` (for forward estimate), deterministic `will` | `lib/report/forecastModel.ts` |
-| Bounded slots (UI) | `Do now`, `Pause if`, `Restart when`, `Conditions change if` | `Change course if`, `Re-open when`, `Stop or tighten if` | `lib/report/reportCopy.ts` (`DECISION_CONTRACT_LABELS`) |
-| Bounded slots (exports) | `Action`, `Pause line`, `Restart line` | `Threshold`, `Reversal`, `boundary`, `trigger` | `lib/report/reportCopy.ts` |
-| Tracked verdicts | `RECONSIDER`, `WATCH`, `No change` | `needs attention`, `attention needed`, `review now`, `stands` | `lib/report/localTrackedDecisions.ts` (`summarizeTrackedDecisions`) |
+| Stance | `this week's guidance` / `weekly operating guidance` | `the call`, `posture`, `verdict`, `a guidance` | `lib/report/wording/reportCopy.ts` |
+| Forward estimate | `forecast` | `outlook` (for forward estimate), deterministic `will` | `lib/report/scores/forecastModel.ts` |
+| Bounded slots (UI) | `Do now`, `Pause if`, `Restart when`, `Conditions change if` | `Change course if`, `Re-open when`, `Stop or tighten if` | `lib/report/wording/reportCopy.ts` (`DECISION_CONTRACT_LABELS`) |
+| Bounded slots (exports) | `Action`, `Pause line`, `Restart line` | `Threshold`, `Reversal`, `boundary`, `trigger` | `lib/report/wording/reportCopy.ts` |
+| Tracked verdicts | `RECONSIDER`, `WATCH`, `No change` | `needs attention`, `attention needed`, `review now`, `stands` | `lib/report/decisions/localTrackedDecisions.ts` (`summarizeTrackedDecisions`) |
 | Category line | `weekly operating guidance for startup leaders` | `macro dashboard`, `data platform`, `pacing authority`, `meeting shorthand` | `lib/seo.ts` (`canonicalPositioningLine`) |
 | Client-saved items | `saved in this browser` / `watch this decision` | `track staleness`, `tracked locally`, `attention queue` | `app/components/home/AskDecisionFollowUps.tsx` |
 
@@ -149,7 +149,7 @@ message. The register above says where the question comes from; this says how it
   Contraction / Transitional Mixed / Guarded Expansion / Expansion; it returns the weather name
   now (`lib/regimePresentation.ts`).
 - **Forecast outcomes render as weather names too** (2026-09-22). `ForecastRegimeLabel`
-  (Expansion / Mixed / Scarcity / Defensive, `lib/report/forecastModel.ts`) stays a typed
+  (Expansion / Mixed / Scarcity / Defensive, `lib/report/scores/forecastModel.ts`) stays a typed
   internal layer. Four names for four states was the second vocabulary a reader had to look up.
   Nothing prints an outcome since the interpretation layer went (2026-10-27), and with it
   `forecastWeatherLabel`; a surface that prints one again maps it to the weather name.
@@ -168,7 +168,7 @@ message. The register above says where the question comes from; this says how it
   "{regime} outlook" chip is a pass-through descriptor of current conditions, not a
   forecast synonym.
 - **Bounded-decision slot labels come from `DECISION_CONTRACT_LABELS`**
-  (`lib/report/reportCopy.ts`): general imperative forms on screens are Do now / Pause if /
+  (`lib/report/wording/reportCopy.ts`): general imperative forms on screens are Do now / Pause if /
   Restart when, and the line where conditions themselves change is Conditions change if. "Change
   course if" and "Re-open when" are retired (2026-09-22): the first read as the guidance changing,
   which it named only on some surfaces, and the second was a third name for the restart line.
@@ -179,7 +179,7 @@ message. The register above says where the question comes from; this says how it
   reintroduce Stop or tighten if / Open up again when, or the Keep this closed / Proceed with
   guardrails / Stage the next move / Move ahead now lane states.
 - **Decision-attention verdicts are `RECONSIDER` / `WATCH` / `No change`** (single source:
-  `lib/report/decisionStaleness.ts`). These label recorded decisions whose supporting
+  `lib/report/decisions/decisionStaleness.ts`). These label recorded decisions whose supporting
   assumptions have moved: RECONSIDER when two assumptions moved outside the recorded range,
   WATCH when one did, No change when all hold. Alert headlines reuse the same vocabulary
   (`buildDecisionVerdictHeadline` in `lib/alert/decisionDeltaRules.ts`: RECONSIDER / WATCH
@@ -197,7 +197,7 @@ message. The register above says where the question comes from; this says how it
   channel, and a category that changes per surface does not survive that retelling.
 - **The metric noun is "Room to move"** — the one proper noun in this vocabulary a
   competitor cannot use, so it is spelled out on first mention rather than shortened to
-  "the score". `buildBoldnessScore` in `lib/report/weeklyLeadershipBrief.ts` is the source.
+  "the score". `buildBoldnessScore` in `lib/report/homeBrief/weeklyLeadershipBrief.ts` is the source.
 - **The product noun is "Whether Weekly Brief"** (short "Weekly Brief", casual "the
   brief"). "Report" stays internal (function names, keys, docs). User-visible,
   shareable, and metadata surfaces must not print "Whether Report". Every paste opens on it
@@ -267,7 +267,7 @@ message. The register above says where the question comes from; this says how it
   size a reader meets in the news ("Less than one quarter-point Fed cut turns conditions Stormy")
   and names the instrument after it, with the count as a ratio ("about 1 month in 6 since 2012").
   Both are counts of past months in either direction, never a chance: no "likely", no odds.
-  `describeScoreMoveBand` and `describeRateMoveInFedSteps` in `lib/report/marketMoveScale.ts`.
+  `describeScoreMoveBand` and `describeRateMoveInFedSteps` in `lib/report/scores/marketMoveScale.ts`.
 - **One side of a rule per area** (2026-11-03). Only one side can change an area: an area on hold
   changes when it restarts, any other area when it pauses. A row, a paste and a score line print
   that side alone, with its number and distance ("restarts below 66 (24 pts away)", "Pause if:

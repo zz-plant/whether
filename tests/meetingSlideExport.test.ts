@@ -9,7 +9,7 @@ import {
 import { buildExportSlidePayload } from "../lib/export/exportSnapshot";
 import type { TreasuryData } from "../lib/types";
 import { macroSeries } from "../lib/macroSnapshot";
-import { POLICY_OVERRIDE_CALL } from "../lib/report/reportCopy";
+import { POLICY_OVERRIDE_CALL } from "../lib/report/wording/reportCopy";
 
 const mockTreasury: TreasuryData = {
   record_date: "2026-08-31",

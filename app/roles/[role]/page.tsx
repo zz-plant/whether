@@ -8,9 +8,9 @@ import {
   formatBoundedDecisionAction,
   formatBoundedDecisionReverse,
   formatBoundedDecisionThreshold,
-} from "../../../lib/report/boundedDecisionRules";
-import { askForThisWeek, findRole, formatRoleBriefText, paybackBarLine } from "../../../lib/report/companyRoles";
-import { conditionQuestionForRole, workSituationsForRole } from "../../../lib/report/workQuestions";
+} from "../../../lib/report/decisions/boundedDecisionRules";
+import { askForThisWeek, findRole, formatRoleBriefText, paybackBarLine } from "../../../lib/report/company/companyRoles";
+import { conditionQuestionForRole, workSituationsForRole } from "../../../lib/report/company/workQuestions";
 import { buildRolePageStructuredData } from "../../../lib/seo/pageStructuredData";
 import { RoleDecisionsSection, WeekConditionsLines } from "../../companies/companyPageSections";
 import { loadWeekConditions } from "../../companies/loadCompanyPage";
@@ -22,7 +22,7 @@ import { ContentPageShell } from "../../components/ui/contentPageShell";
 import { MondayCallCta } from "../../components/mondayCallCta";
 import { LeadershipQuestionsSection } from "../leadershipQuestionsSection";
 import { ConditionQuestionsSection, WorkSituationsSection } from "../workQuestionsSections";
-import { getRoleResources } from "../../../lib/report/roleResources";
+import { getRoleResources } from "../../../lib/report/company/roleResources";
 
 type Params = { role: string };
 

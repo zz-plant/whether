@@ -1,4 +1,4 @@
-import type { ChangeAlignment, buildAdvanceWarningMarks } from "../../../lib/report/advanceWarning";
+import type { ChangeAlignment, buildAdvanceWarningMarks } from "../../../lib/report/history/advanceWarning";
 import { UrlDetails } from "../ui/urlDetails";
 import { CALIBRATION_STUDY_ANCHOR } from "./calibrationStudy";
 import { ChangeAlignmentFigure } from "./changeAlignment";

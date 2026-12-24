@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { HomeSection } from "./HomeSection";
 import { getRegimePublicLabel } from "../../../lib/regimePresentation";
-import { NOT_COUNTED_REASON } from "../../../lib/report/scoringBasis";
+import { NOT_COUNTED_REASON } from "../../../lib/report/scores/scoringBasis";
 import { regimeAtCoordinates } from "../../../lib/regimePhaseSpace";
 import { DEFAULT_THRESHOLDS } from "../../../lib/regimeEngineCore";
 import { HOME_SECTIONS, describeWhyConditions, diagnosisHeading, type HomeQuestion } from "../../../lib/report/home/homeSectionModel";

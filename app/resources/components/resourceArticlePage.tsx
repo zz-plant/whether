@@ -10,8 +10,8 @@ import {
 import { formatDateUTC } from "../../../lib/formatters";
 import { buildAuthorSchema, buildPublisherSchema } from "../../../lib/publisher";
 import { graph } from "../../../lib/seo/pageStructuredData";
-import { formatDecisionReversal, formatDecisionThreshold, publicDecisionLabels } from "../../../lib/report/reportFormatting";
-import { decisionAreaLabel, type BoundedDecisionRule } from "../../../lib/report/boundedDecisionRules";
+import { formatDecisionReversal, formatDecisionThreshold, publicDecisionLabels } from "../../../lib/report/wording/reportFormatting";
+import { decisionAreaLabel, type BoundedDecisionRule } from "../../../lib/report/decisions/boundedDecisionRules";
 import type { ResourceArticle, ResourceArticleEmbed } from "../../../lib/resourceArticles";
 import { CopyAnchorButton } from "./copyAnchorButton";
 import { isIndexableResourceArticleSlug, noindexRobots } from "../../../lib/seo/indexationPolicy";

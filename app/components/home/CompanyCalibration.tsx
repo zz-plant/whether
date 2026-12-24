@@ -5,8 +5,8 @@ import { Hourglass } from "../../../packages/ui/src/icons";
 import { StagePersonaSelector } from "../StagePersonaSelector";
 import { RunwayPersonaSelector } from "../RunwayPersonaSelector";
 import { HOME_SECTIONS } from "../../../lib/report/home/homeSectionModel";
-import type { StartupVariantMode } from "../../../lib/report/boundedDecisionRules";
-import { DEFAULT_RUNWAY_BAND, runwayBandPhrase, type RunwayBand } from "../../../lib/report/operatorRunway";
+import type { StartupVariantMode } from "../../../lib/report/decisions/boundedDecisionRules";
+import { DEFAULT_RUNWAY_BAND, runwayBandPhrase, type RunwayBand } from "../../../lib/report/company/operatorRunway";
 
 /**
  * Whose lines these are, under the verdict (2026-10-09).

@@ -1,50 +1,50 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { dateDirectionLabel, weeklyHeadline } from "../../lib/report/reportEvidence";
-import { decisionAreaCorporateTransmission, decisionAreaLabel, describeRuleChange } from "../../lib/report/boundedDecisionRules";
+import { dateDirectionLabel, weeklyHeadline } from "../../lib/report/data/reportEvidence";
+import { decisionAreaCorporateTransmission, decisionAreaLabel, describeRuleChange } from "../../lib/report/decisions/boundedDecisionRules";
 import {
   answerPages,
   getDecisionPageContentMeasurement,
 } from "./decisionPages";
 import { findPublishedDecisionPage } from "../../lib/answers/answerContentStore";
-import { buildSeoDecisionPayload } from "../../lib/report/seoDecisionPayload";
+import { buildSeoDecisionPayload } from "../../lib/report/signals/seoDecisionPayload";
 import { selectRelatedAnswers } from "../../lib/seo/relatedAnswers";
 import { indexableSignalsClusters, signalScenarioTitle } from "../signals/clusterRoutes";
 import { buildAnswerFaqStructuredData } from "../../lib/seo/pageStructuredData";
 import { buildAnswerSectionHeadings } from "../../lib/seo/answerSectionHeadings";
 import { isIndexableAnswerSlug } from "../../lib/seo/indexationPolicy";
-import { loadWeeklyBriefSnapshot } from "../../lib/report/weeklyBriefSnapshot";
+import { loadWeeklyBriefSnapshot } from "../../lib/report/brief/weeklyBriefSnapshot";
 import { SecondaryPageSection } from "../components/secondaryPageShell";
 import { Breadcrumbs } from "../components/ui/breadcrumbs";
 import { buildGroupBreadcrumbs, toVisibleBreadcrumbs } from "../../lib/navigation/breadcrumbs";
 import { ActionLink } from "../components/ui/actionLink";
-import { ROLES } from "../../lib/report/companyRoles";
+import { ROLES } from "../../lib/report/company/companyRoles";
 import { ScoreLadder } from "../components/ui/scoreLadder";
 import { AreaTable } from "../components/ui/areaTable";
 import { buildHomeAreaRows } from "../../lib/report/home/homeSectionModel";
-import { resolveLineState } from "../../lib/report/operatingCalls";
+import { resolveLineState } from "../../lib/report/decisions/operatingCalls";
 import { DecisionHero } from "../components/DecisionHero";
-import { buildTrustStripProps } from "../../lib/report/evidenceReaderModel";
-import { buildDegradedSourceRows } from "../../lib/report/sourceHealth";
-import { formatDecisionReversal, formatDecisionThreshold, formatMarginStamp, publicDecisionLabels } from "../../lib/report/reportFormatting";
-import { DECISION_CONTRACT_LABELS } from "../../lib/report/reportCopy";
-import { buildFlipThreshold, buildWeekCallChangesIf } from "../../lib/report/reportEvidence";
+import { buildTrustStripProps } from "../../lib/report/signals/evidenceReaderModel";
+import { buildDegradedSourceRows } from "../../lib/report/data/sourceHealth";
+import { formatDecisionReversal, formatDecisionThreshold, formatMarginStamp, publicDecisionLabels } from "../../lib/report/wording/reportFormatting";
+import { DECISION_CONTRACT_LABELS } from "../../lib/report/wording/reportCopy";
+import { buildFlipThreshold, buildWeekCallChangesIf } from "../../lib/report/data/reportEvidence";
 import { formatThresholdNumber } from "../../lib/formatters";
 import { buildDecisionAnswerContextSummary } from "./decisionAnswerCopy";
 import {
   DATA_CURRENCY_ACTION,
   DATA_CURRENCY_ACTION_HREF,
   buildDataCurrencyNotice,
-} from "../../lib/report/dataCurrencyNotice";
+} from "../../lib/report/signals/dataCurrencyNotice";
 import { ContentMeasurementTracker } from "../components/contentMeasurementTracker";
 import { PlainEnglishScoreNote, SignalScaleNote } from "../components/ui/plainLanguage";
-import { signalPlainEnglish, type CompositeSignalKey } from "../../lib/report/signalTranslations";
+import { signalPlainEnglish, type CompositeSignalKey } from "../../lib/report/wording/signalTranslations";
 import { ReportCta } from "../components/reportCta";
 import { SubscribeForm } from "../components/SubscribeForm";
 import { planLinesFromRules } from "../../lib/alert/planLines";
 import { JsonLdScript } from "../components/jsonLdScript";
 import { ContentPageShell } from "../components/ui/contentPageShell";
-import { isSavedCopy } from "../../lib/report/provenanceStatus";
+import { isSavedCopy } from "../../lib/report/data/provenanceStatus";
 import { buildAnswerObject } from "../../lib/answers/answerObject";
 import { buildAnswerReading } from "../../lib/answers/answerReading";
 import { getTimeMachineRegimeSeries } from "../../lib/timeMachine/timeMachineCache";

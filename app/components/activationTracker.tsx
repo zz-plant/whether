@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { isSharedArrivalQuery } from "../../lib/report/briefArtifact";
+import { isSharedArrivalQuery } from "../../lib/report/brief/briefArtifact";
 import {
   activationLastWeekStorageKey,
   classifyArrival,

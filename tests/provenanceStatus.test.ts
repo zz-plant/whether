@@ -9,7 +9,7 @@ import {
   isSavedCopy,
   publisherSourceLabel,
   resolveProvenanceStatus,
-} from "../lib/report/provenanceStatus";
+} from "../lib/report/data/provenanceStatus";
 import { snapshotData } from "../lib/snapshot";
 
 /**

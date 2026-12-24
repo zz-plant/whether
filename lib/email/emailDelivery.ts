@@ -4,8 +4,8 @@
  * via a minimal adapter interface.
  */
 
-import type { OperatorStage } from "../report/operatorStage";
-import type { RunwayBand } from "../report/operatorRunway";
+import type { OperatorStage } from "../report/company/operatorStage";
+import type { RunwayBand } from "../report/company/operatorRunway";
 import type { PlanLines, PlanRunway } from "../alert/planLines";
 import type { DeliveryOutcome } from "../delivery/fanOut";
 

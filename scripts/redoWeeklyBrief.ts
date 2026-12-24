@@ -11,8 +11,8 @@
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { parseArgs } from "node:util";
-import { redoWeekFromFiles } from "../lib/report/briefSourceData";
-import { buildPublishedBriefPath, findPublishedBrief } from "../lib/report/publishedBriefs";
+import { redoWeekFromFiles } from "../lib/report/brief/briefSourceData";
+import { buildPublishedBriefPath, findPublishedBrief } from "../lib/report/brief/publishedBriefs";
 import { siteUrl } from "../lib/siteUrl";
 import { buildTreasuryRatesEndpoint } from "../lib/treasury/treasuryDailyRates";
 

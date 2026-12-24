@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { SignalReferenceRow } from "../../../lib/report/evidenceReaderModel";
+import type { SignalReferenceRow } from "../../../lib/report/signals/evidenceReaderModel";
 import { formatPoints } from "../../components/ui/scoreCell";
 
 /**

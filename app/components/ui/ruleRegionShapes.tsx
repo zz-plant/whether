@@ -1,4 +1,4 @@
-import type { AreaRuleRegions, RuleRegion } from "../../../lib/report/ruleRegions";
+import type { AreaRuleRegions, RuleRegion } from "../../../lib/report/decisions/ruleRegions";
 
 type Scale = { x: (riskAppetite: number) => number; y: (tightness: number) => number };
 
@@ -44,7 +44,7 @@ export function RuleRegionOutline({
 /**
  * An area's pause and restart regions, drawn inside a conditions chart's SVG.
  *
- * The geometry is the rule's (`buildRuleRegions`, lib/report/ruleRegions.ts); this only
+ * The geometry is the rule's (`buildRuleRegions`, lib/report/decisions/ruleRegions.ts); this only
  * maps it onto the caller's plot: `x` places a risk-appetite score, `y` a funding-pressure
  * score, so the brief's chart and the small multiples on /operate draw one shape at two
  * sizes. Colour is the line states' (§XVI): the front red where the area pauses, the

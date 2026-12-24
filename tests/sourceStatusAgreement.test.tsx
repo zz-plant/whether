@@ -8,8 +8,8 @@ import {
   buildSourceBoardRows,
   summarizeSourcesBehind,
   type SourceHealthRow,
-} from "../lib/report/sourceHealth";
-import { buildTrustStatus } from "../lib/report/trustStatus";
+} from "../lib/report/data/sourceHealth";
+import { buildTrustStatus } from "../lib/report/data/trustStatus";
 
 /*
  * On Dec 24, 2026 the runway planner said "All sources live" and /brief.md "all sources

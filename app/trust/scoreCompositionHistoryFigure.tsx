@@ -6,7 +6,7 @@ import {
   placeCompositionMonth,
   type CompositionHistoryScore,
   type ScoreCompositionHistory,
-} from "../../lib/report/scoreCompositionHistory";
+} from "../../lib/report/scores/scoreCompositionHistory";
 
 /* Ink only, as this week's bars: a part of a score is not a condition or a line state
    (ui-ux-standards §XVI). One shade per counted input, darkest first, in the engine's order. */

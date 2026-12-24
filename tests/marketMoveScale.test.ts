@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "bun:test";
-import { describeMarketMoveScale, describeRateMoveInFedSteps, describeScoreMoveBand, describeScoreMoveRanges } from "../lib/report/marketMoveScale";
+import { describeMarketMoveScale, describeRateMoveInFedSteps, describeScoreMoveBand, describeScoreMoveRanges } from "../lib/report/scores/marketMoveScale";
 import {
   getTimeMachineRegimeSeries,
   getTimeMachineYieldCurveSeries,

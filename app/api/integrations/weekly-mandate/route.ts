@@ -5,8 +5,8 @@ import {
   integrationTargets,
   parseIntegrationTarget,
 } from "../../../../lib/integrationBriefs";
-import { buildPostureState, readPostureDecisionEvents } from "../../../../lib/report/postureStateSource";
-import { buildBriefDocumentFromReport } from "../../../../lib/report/briefDocument";
+import { buildPostureState, readPostureDecisionEvents } from "../../../../lib/report/brief/postureStateSource";
+import { buildBriefDocumentFromReport } from "../../../../lib/report/brief/briefDocument";
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);

@@ -9,7 +9,7 @@ import {
   type ReactNode,
 } from "react";
 import type { LadderLine, LadderLineKind } from "./ladderLines";
-import { DECISION_CONTRACT_LABELS } from "../../../lib/report/reportCopy";
+import { DECISION_CONTRACT_LABELS } from "../../../lib/report/wording/reportCopy";
 import { ConditionIcon, LineStateIcon } from "./conceptIcons";
 import type { RegimeKey } from "../../../lib/types";
 import { travelTimeAt } from "../../../lib/report/home/weekMove";

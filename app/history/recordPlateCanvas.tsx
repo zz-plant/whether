@@ -8,7 +8,7 @@ import {
   recordBandLineY,
   recordBandMonthCount,
   smoothRecordSeries,
-} from "../../lib/report/recordBandCodec";
+} from "../../lib/report/history/recordBandCodec";
 import type { RegimeKey } from "../../lib/types";
 import { monthsAfter } from "../../lib/monthCursor";
 import { followPageMonth } from "../components/monthCursor";

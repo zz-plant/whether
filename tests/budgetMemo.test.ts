@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "bun:test";
 import { buildBudgetMemoMarkdown } from "../app/operate/components/budgetMemo";
-import { buildRunwayPlan, type RunwayPlannerRequest } from "../lib/report/runwayPlanner";
+import { buildRunwayPlan, type RunwayPlannerRequest } from "../lib/report/company/runwayPlanner";
 import type { MacroSeriesReading } from "../lib/types";
 import { assessment, macros, sensors } from "./factories/exportFixtures";
 

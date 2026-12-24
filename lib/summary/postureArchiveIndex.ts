@@ -11,7 +11,7 @@ import type { SummaryArchiveEntry } from "./summaryArchive";
 import { getRegimePublicLabel } from "../regimePresentation";
 import type { RegimeKey } from "../regimeEngine";
 import type { PostureArchivePeriod, PostureArchiveRegimeShare } from "./postureArchiveTypes";
-import { getRegimeProfile } from "../report/regimeDescription";
+import { getRegimeProfile } from "../report/wording/regimeDescription";
 import { buildCadenceSummarySentence } from "./cadenceSummaryBuilder";
 import { getQuarterlyActionGuidance } from "./quarterlySummary";
 import { getYearlyActionGuidance } from "./yearlySummary";

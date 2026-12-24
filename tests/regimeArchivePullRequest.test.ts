@@ -4,7 +4,7 @@ import { describe, it } from "bun:test";
 import { z } from "zod";
 
 import { GitHubApiError, GitHubRepoClient } from "../lib/github/repoClient";
-import { extractCalibrationMonths, extractCalibrationWeeks } from "../lib/report/confidenceCalibration";
+import { extractCalibrationMonths, extractCalibrationWeeks } from "../lib/report/scores/confidenceCalibration";
 import { parsePostureArchiveIndex } from "../lib/summary/postureArchive";
 import { buildPostureArchivePeriods } from "../lib/summary/postureArchiveIndex";
 import { REGIME_ARCHIVE_PATHS } from "../lib/summary/regimeArchiveFiles";

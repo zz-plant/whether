@@ -4,7 +4,7 @@
  * the consensus trap, the winning counter-intuitive move, and the reversal marker.
  */
 import type { RegimeScores } from "./regimeEngine";
-import { regimeSignalLabel } from "./report/signalTranslations";
+import { regimeSignalLabel } from "./report/wording/signalTranslations";
 
 type AnalogCoordinate = {
   key: "baseRate" | "curveSlope" | "tightness" | "riskAppetite";

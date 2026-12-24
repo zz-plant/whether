@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Collapsible } from "@base-ui/react/collapsible";
 import type { RegimeThresholds } from "../../../lib/regimeEngine";
-import type { InputChoiceModel } from "../../../lib/report/countedInputs";
+import type { InputChoiceModel } from "../../../lib/report/signals/countedInputs";
 import { ThresholdsPanel } from "./thresholdsPanel";
 import { InstrumentQuestion } from "./instrumentQuestion";
 import { ChevronDownIcon } from "../../components/uiIcons";

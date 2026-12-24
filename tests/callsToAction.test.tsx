@@ -5,7 +5,7 @@ import { SubscribeForm } from "../app/components/SubscribeForm";
 import { areaEmailLabel } from "../app/components/emailCallLabels";
 import { requestSubscription } from "../app/components/subscribeRequest";
 import type { PlanLines } from "../lib/alert/planLines";
-import { decisionAreaOrder } from "../lib/report/boundedDecisionRules";
+import { decisionAreaOrder } from "../lib/report/decisions/boundedDecisionRules";
 import { countOf, documentOrder } from "./fixtures/htmlQuery";
 import { mountRouter, renderToHtml } from "./fixtures/renderPage";
 import { serveUnreachableUpstreams } from "./fixtures/unreachableUpstreams";

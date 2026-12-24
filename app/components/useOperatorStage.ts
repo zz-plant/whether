@@ -4,7 +4,7 @@ import {
   buildOperatorStageCookie,
   readOperatorStageCookie,
   type OperatorStage,
-} from "../../lib/report/operatorStage";
+} from "../../lib/report/company/operatorStage";
 import { createBrowserSource, useBrowserSource, useHydrated } from "./browserSource";
 
 const STAGE_CHANGED_EVENT = "whether-operator-stage-changed";

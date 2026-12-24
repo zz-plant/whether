@@ -51,10 +51,10 @@ describe("decision surfaces", () => {
     for (const file of [
       "app/page.tsx",
       "app/components/DecisionHero.tsx",
-      "lib/report/decisionKnobs.ts",
-      "lib/report/homeBriefModel.ts",
-      "lib/report/operatingCalls.ts",
-      "lib/report/boundedDecisionRules.ts",
+      "lib/report/decisions/decisionKnobs.ts",
+      "lib/report/homeBrief/homeBriefModel.ts",
+      "lib/report/decisions/operatingCalls.ts",
+      "lib/report/decisions/boundedDecisionRules.ts",
       "lib/playbook.ts",
       "lib/thresholds.ts",
       "lib/regimeEngineCore.ts",
@@ -66,7 +66,7 @@ describe("decision surfaces", () => {
 
   it("does not flag copy, layout or docs", () => {
     for (const file of [
-      "lib/report/reportCopy.ts",
+      "lib/report/wording/reportCopy.ts",
       "app/trust/page.tsx",
       "app/components/TimelineBar.tsx",
       "docs/agents/README.md",

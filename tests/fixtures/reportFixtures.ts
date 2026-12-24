@@ -1,8 +1,8 @@
 import { macroSeries as snapshotMacroSeries } from "../../lib/macroSnapshot";
-import { buildFallbackForecastModel } from "../../lib/report/forecastModel";
-import type { ReportData } from "../../lib/report/reportData";
+import { buildFallbackForecastModel } from "../../lib/report/scores/forecastModel";
+import type { ReportData } from "../../lib/report/data/reportData";
 import { ENGINE_VERSION, type RegimeAssessment } from "../../lib/regimeEngine";
-import { resolveScoringBasis } from "../../lib/report/scoringBasis";
+import { resolveScoringBasis } from "../../lib/report/scores/scoringBasis";
 import type { MacroSeriesReading, TreasuryData } from "../../lib/types";
 
 /**

@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import { describe, it } from "bun:test";
 import { NextRequest } from "next/server";
 import { GET } from "../app/api/cli/[command]/route";
-import { loadReportDataSafe } from "../lib/report/reportData";
-import { resolvePublishedConfidence } from "../lib/report/confidence";
-import { formatConfidencePlainLabel } from "../lib/report/reportFormatting";
+import { loadReportDataSafe } from "../lib/report/data/reportData";
+import { resolvePublishedConfidence } from "../lib/report/scores/confidence";
+import { formatConfidencePlainLabel } from "../lib/report/wording/reportFormatting";
 import { serveUnreachableUpstreams } from "./fixtures/unreachableUpstreams";
 
 serveUnreachableUpstreams();

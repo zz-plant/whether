@@ -30,10 +30,10 @@ Use this guide when editing `/signals`, evidence-mode routing, threshold tuning,
 ## Canonical upstream sources
 
 Treat these as upstream:
-- `lib/report/reportData.ts`
-- `lib/report/trustStatus.ts`
+- `lib/report/data/reportData.ts`
+- `lib/report/data/trustStatus.ts`
 - `lib/report/homeBrief/signalIndicators.ts`
-- `lib/report/decisionKnobs.ts`
+- `lib/report/decisions/decisionKnobs.ts`
 - `app/signals/evidencePageModel.ts`
 
 ## Working rules

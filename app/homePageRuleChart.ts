@@ -1,10 +1,10 @@
-import type { loadHomePageAssembly } from "../lib/report/homePageAssemblyLoader";
-import type { HomePageSearchParams } from "../lib/report/homeMetadata";
-import type { DecisionArea } from "../lib/report/boundedDecisionRules";
-import { buildRuleChartModel } from "../lib/report/ruleRegions";
-import { parseRuleChartDecision, parseRuleChartReading } from "../lib/report/ruleChartParams";
-import { buildRateMoves, fundingPressureRateLookup } from "../lib/report/rateScenario";
-import { buildScoreComposition } from "../lib/report/scoreComposition";
+import type { loadHomePageAssembly } from "../lib/report/home/homePageAssemblyLoader";
+import type { HomePageSearchParams } from "../lib/report/home/homeMetadata";
+import type { DecisionArea } from "../lib/report/decisions/boundedDecisionRules";
+import { buildRuleChartModel } from "../lib/report/decisions/ruleRegions";
+import { parseRuleChartDecision, parseRuleChartReading } from "../lib/report/decisions/ruleChartParams";
+import { buildRateMoves, fundingPressureRateLookup } from "../lib/report/scores/rateScenario";
+import { buildScoreComposition } from "../lib/report/scores/scoreComposition";
 import { evaluateRegime } from "../lib/regimeEngine";
 import { countNearLineMonths } from "../lib/report/home/nearLineRecord";
 import type { WeatherMapProps } from "./components/home/WeatherMap";

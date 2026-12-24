@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { afterEach, describe, it, mock } from "bun:test";
 import { z } from "zod";
 import { readFileSync } from "node:fs";
-import { PUBLISHED_BRIEFS_FILE_PATH } from "../lib/report/publishedBriefPullRequest";
-import { PublishedBriefIndexSchema, PublishedBriefSchema, findPublishedBrief, getPublishedBriefs, type PublishedBrief } from "../lib/report/publishedBriefs";
+import { PUBLISHED_BRIEFS_FILE_PATH } from "../lib/report/brief/publishedBriefPullRequest";
+import { PublishedBriefIndexSchema, PublishedBriefSchema, findPublishedBrief, getPublishedBriefs, type PublishedBrief } from "../lib/report/brief/publishedBriefs";
 import { FakeGitHub } from "./fixtures/fakeGitHub";
 import { MemoryBucket } from "./fixtures/memoryBucket";
 

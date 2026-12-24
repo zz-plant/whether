@@ -1,5 +1,5 @@
-import type { RateDial } from "../../lib/report/rateScenario";
-import type { ScoreComposition } from "../../lib/report/scoreComposition";
+import type { RateDial } from "../../lib/report/scores/rateScenario";
+import type { ScoreComposition } from "../../lib/report/scores/scoreComposition";
 import { ScoreCompositionBar } from "./scoreCompositionBar";
 
 /**

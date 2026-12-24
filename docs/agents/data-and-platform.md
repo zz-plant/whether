@@ -90,7 +90,7 @@ and its history download now serves a JavaScript proof-of-work page, so it is no
 **`/api/health` reports degraded feeds (2026-10-13).** It used to ask only whether a report
 loaded, and a report built from stale inputs loads: it said "ok" while `/trust` read
 "Treasury · Stale · 14h old". It now lists every live source `/signals` counts as degraded
-(`listDegradedLiveSources`, `lib/report/sourceHealth.ts`) under `degradedSources`, each with a
+(`listDegradedLiveSources`, `lib/report/data/sourceHealth.ts`) under `degradedSources`, each with a
 `state`: `stale` (past its window), `unconfirmed` (no fetch on record) or `cached` (a fallback
 inside its window). `staleSources` is the `stale` subset. Any entry makes the overall status
 `"degraded"` (HTTP 200). `dependencies.dataFreshness` is `stale`, `ok`, or `unknown` when no
@@ -149,7 +149,7 @@ Promoted to production (`WHETHER_HISTORY_WORKFLOW=1`); needs `GITHUB_TOKEN`.
 `worker/workflows/weeklyBriefFreeze.ts` appends this week's brief to `data/published_briefs.json`
 behind a pull request, from inside Cloudflare. The routine it stands in for ran in a sandbox whose
 egress proxy denies FRED, so every run failed before it had a week to write. The record comes from
-`lib/report/publishedBriefRecord.ts`, which `scripts/freezeWeeklyBrief.ts` also uses, and passes
+`lib/report/brief/publishedBriefRecord.ts`, which `scripts/freezeWeeklyBrief.ts` also uses, and passes
 `assessPublishReadiness` before anything is built; a week that is not publishable makes the first
 step throw, and the platform retries it hourly up to five times. The archive is append-only at the
 merge: a slug the base branch already carries is left exactly as it is. Promoted to production
@@ -174,7 +174,7 @@ as its own Worker and is not part of the site's bundle.
 ## Source files for a published week
 
 Since 2026-12-22 the freeze also keeps the file a week's rates can be checked in
-(`lib/report/briefSourceData.ts`): Treasury's own daily rates CSV for the year, fetched when the week
+(`lib/report/brief/briefSourceData.ts`): Treasury's own daily rates CSV for the year, fetched when the week
 is published, stored in the `whether-source-data` R2 bucket under `weeks/<slug>/<sha256>.csv` and named
 in the week's record as `sourceFiles`. `/brief/<week>` links it, `/brief/<week>/source/<file>` serves
 it, and `bun run brief:redo <week>` downloads it, checks its hash and scores the week again.

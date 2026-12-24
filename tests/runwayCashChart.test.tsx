@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
 import { RunwayCashChart } from "../app/operate/components/runwayCashChart";
-import { buildRunwayCashChart, describePastStretches, pastStretches } from "../lib/report/runwayCashChart";
+import { buildRunwayCashChart, describePastStretches, pastStretches } from "../lib/report/company/runwayCashChart";
 
 const asOf = new Date("2026-12-23T12:00:00Z");
 const hold = { minMonths: 12, maxMonths: 21 };

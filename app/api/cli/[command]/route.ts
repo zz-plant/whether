@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { buildReportDynamics } from "../../../../lib/report/reportData";
+import { buildReportDynamics } from "../../../../lib/report/data/reportData";
 import { loadReportRouteContext } from "../../../../lib/api/reportRoute";
 import { loadCliRouteContext } from "../../../../lib/api/cliRoute";
 import {
@@ -14,9 +14,9 @@ import { applyScenarioOverridesToTreasury } from "../../../../lib/cli/scenarioIn
 import { CLI_QUERIES, parseCliQuery, resolveWeeksWindow } from "../../../../lib/cli/queryContracts";
 import { DEFAULT_THRESHOLDS, evaluateRegime } from "../../../../lib/regimeEngine";
 import { getRegimeDisplayLabel } from "../../../../lib/regimePresentation";
-import { resolvePublishedConfidence } from "../../../../lib/report/confidence";
-import { formatConfidencePlainLabel } from "../../../../lib/report/reportFormatting";
-import { monthEndComparisonReading } from "../../../../lib/report/weekComparison";
+import { resolvePublishedConfidence } from "../../../../lib/report/scores/confidence";
+import { formatConfidencePlainLabel } from "../../../../lib/report/wording/reportFormatting";
+import { monthEndComparisonReading } from "../../../../lib/report/changes/weekComparison";
 import { findTimeMachineGovernedAssessment } from "../../../../lib/timeMachine/timeMachineCache";
 
 export const revalidate = 0;

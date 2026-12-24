@@ -4,10 +4,10 @@ import {
   decisionAreaLabel,
   decisionAreaOrder,
   type DecisionArea,
-} from "../../../lib/report/boundedDecisionRules";
-import { AREA_STANDING_LABEL, NOTHING_TO_RESUME, type LineState } from "../../../lib/report/operatingCalls";
+} from "../../../lib/report/decisions/boundedDecisionRules";
+import { AREA_STANDING_LABEL, NOTHING_TO_RESUME, type LineState } from "../../../lib/report/decisions/operatingCalls";
 import type { Route } from "../../../lib/navigation/routeType";
-import { DECISION_CONTRACT_LABELS } from "../../../lib/report/reportCopy";
+import { DECISION_CONTRACT_LABELS } from "../../../lib/report/wording/reportCopy";
 import { AreaIcon, AreaLabel, LineStateBadge } from "./conceptIcons";
 import { OrdinalMarker } from "./ordinalMarker";
 import { CellLabel } from "./cellLabel";

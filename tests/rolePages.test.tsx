@@ -2,17 +2,17 @@ import assert from "node:assert/strict";
 import { describe, it, mock } from "bun:test";
 import * as nextNavigation from "next/navigation";
 import { renderToStaticMarkup } from "react-dom/server";
-import { findRole, ROLES } from "../lib/report/companyRoles";
+import { findRole, ROLES } from "../lib/report/company/companyRoles";
 import { MondayCallCta } from "../app/components/mondayCallCta";
-import { buildLeadershipQuestionsCopy, leadershipQuestions, runwayAnswers } from "../lib/report/leadershipQuestions";
-import { RUNWAY_BAND_OPTIONS } from "../lib/report/operatorRunway";
+import { buildLeadershipQuestionsCopy, leadershipQuestions, runwayAnswers } from "../lib/report/company/leadershipQuestions";
+import { RUNWAY_BAND_OPTIONS } from "../lib/report/company/operatorRunway";
 import {
   buildWorkSituationsCopy,
   conditionQuestionForRole,
   conditionQuestions,
   WORK_SITUATIONS,
   workSituationsForRole,
-} from "../lib/report/workQuestions";
+} from "../lib/report/company/workQuestions";
 
 /* The copy button reads the router, which nothing mounts in a static render. */
 const mockAny: any = mock;

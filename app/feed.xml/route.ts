@@ -6,7 +6,7 @@ import {
   buildPublishedBriefTitle,
   getPublishedBriefs,
   type PublishedBrief,
-} from "../../lib/report/publishedBriefs";
+} from "../../lib/report/brief/publishedBriefs";
 import { canonicalPositioningLine, escapeXml, organizationName } from "../../lib/seo";
 import { publisherAuthor, weeklyPublicationName } from "../../lib/publisher";
 import { siteUrl } from "../../lib/siteUrl";

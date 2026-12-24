@@ -1,14 +1,14 @@
 import { NextResponse } from "next/server";
 import { loadReportRouteContext } from "../../../../lib/api/reportRoute";
-import { buildHomeBriefModel } from "../../../../lib/report/homeBriefModel";
+import { buildHomeBriefModel } from "../../../../lib/report/homeBrief/homeBriefModel";
 import { siteUrl } from "../../../../lib/siteUrl";
 import type { PostureApiResponse } from "../../../../lib/types";
 import { POSTURE_API_VERSION } from "../../../../lib/types";
 import { describeConditions, describeWeeklyDirection } from "../../../../lib/export/exportTerms";
-import { formatSignalReading } from "../../../../lib/report/signalTranslations";
-import { comparisonBasis } from "../../../../lib/report/comparisonBasis";
+import { formatSignalReading } from "../../../../lib/report/wording/signalTranslations";
+import { comparisonBasis } from "../../../../lib/report/changes/comparisonBasis";
 import type { RegimeAssessment } from "../../../../lib/regimeEngine";
-import type { ReportDynamics } from "../../../../lib/report/reportDataTypes";
+import type { ReportDynamics } from "../../../../lib/report/data/reportDataTypes";
 
 export { type PostureApiResponse, POSTURE_API_VERSION };
 

@@ -18,7 +18,7 @@ import {
   publishedBriefWeekLabel,
   PUBLISHED_BRIEF_STALE_AFTER_DAYS,
   selectCitablePermalinkBrief,
-} from "../lib/report/publishedBriefs";
+} from "../lib/report/brief/publishedBriefs";
 import { formatIsoWeekSlug, getIsoWeekInfo, parseIsoWeekSlug } from "../lib/isoWeek";
 
 describe("iso week slugs", () => {

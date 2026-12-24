@@ -4,13 +4,13 @@ import { renderToStaticMarkup } from "react-dom/server";
 
 import { HomePageTail } from "../app/components/home/HomePageTail";
 import { ShareBriefButton } from "../app/components/shareBriefButton";
-import { assembleHomePage } from "../lib/report/homePageAssembler";
+import { assembleHomePage } from "../lib/report/home/homePageAssembler";
 import { deriveBriefCallFields } from "../lib/report/homeBrief/briefArtifactBuilder";
-import { weeklyHeadline } from "../lib/report/reportEvidence";
+import { weeklyHeadline } from "../lib/report/data/reportEvidence";
 import { formatGuidance } from "../lib/export/briefBuilders";
-import { getPublishedBriefs, publishedBriefHeadline } from "../lib/report/publishedBriefs";
-import { POLICY_OVERRIDE_CALL } from "../lib/report/reportCopy";
-import { loadWeeklyBriefSnapshot } from "../lib/report/weeklyBriefSnapshot";
+import { getPublishedBriefs, publishedBriefHeadline } from "../lib/report/brief/publishedBriefs";
+import { POLICY_OVERRIDE_CALL } from "../lib/report/wording/reportCopy";
+import { loadWeeklyBriefSnapshot } from "../lib/report/brief/weeklyBriefSnapshot";
 import { textsOf } from "./fixtures/htmlQuery";
 import { homeElements, readingAt, renderHome } from "./fixtures/renderHome";
 import { mountRouter, propsHandedTo } from "./fixtures/renderPage";

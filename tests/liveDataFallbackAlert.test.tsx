@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
 import { LiveDataFallbackAlert } from "../app/components/liveDataFallbackAlert";
-import { describeSavedCopyBanner, resolveDataStatusGuidance } from "../lib/report/trustStatus";
+import { describeSavedCopyBanner, resolveDataStatusGuidance } from "../lib/report/data/trustStatus";
 
 describe("live data fallback alert", () => {
   const now = new Date("2026-03-10T21:00:00Z");

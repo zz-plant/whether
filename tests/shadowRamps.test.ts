@@ -7,7 +7,7 @@ import { readRamp, replayRamp, trailingMonthEndWindow } from "../lib/research/ca
 import { buildTimeMachineReplaySteps } from "../lib/timeMachine/timeMachineCache";
 import { refreshOperatingState } from "../lib/operatingState/refreshOperatingState";
 import { KvOperatingSnapshotStore, resetOperatingSnapshotStore } from "../lib/operatingState/snapshotStore";
-import { briefSourceFromSnapshot, buildBriefDocument } from "../lib/report/briefDocument";
+import { briefSourceFromSnapshot, buildBriefDocument } from "../lib/report/brief/briefDocument";
 import { buildMaterializedReadModel } from "../lib/ingestion/materialized";
 import type { SignalEntitySnapshot, SignalFamily, SignalKey } from "../lib/ingestion/types";
 import { buildLineage } from "../lib/storage/lineage";

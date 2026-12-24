@@ -14,8 +14,8 @@ import {
   removeTrackedLocalDecision,
   summarizeTrackedDecisions,
   type TrackedLocalDecision,
-} from "../../../lib/report/localTrackedDecisions";
-import type { StalenessVerdict } from "../../../lib/report/decisionStaleness";
+} from "../../../lib/report/decisions/localTrackedDecisions";
+import type { StalenessVerdict } from "../../../lib/report/decisions/decisionStaleness";
 
 const trackedDecisionsSource = createBrowserSource<TrackedLocalDecision[]>({
   read: readTrackedDecisions,

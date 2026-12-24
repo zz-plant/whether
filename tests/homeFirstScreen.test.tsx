@@ -3,12 +3,12 @@ import { describe, it } from "bun:test";
 import { readFileSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
 
-import { buildDecisionMovement } from "../lib/report/decisionMovement";
-import { comparisonBasis } from "../lib/report/comparisonBasis";
+import { buildDecisionMovement } from "../lib/report/changes/decisionMovement";
+import { comparisonBasis } from "../lib/report/changes/comparisonBasis";
 import { LineStateBand } from "../app/components/home/LineStateBand";
 import { DecisionHero } from "../app/components/DecisionHero";
 import { describeLineStateBand, describeScoreFigureStanding, type HomeAreaLineSlot } from "../lib/report/home/homeSectionModel";
-import { buildCanonicalBoundedDecisionRules } from "../lib/report/boundedDecisionRules";
+import { buildCanonicalBoundedDecisionRules } from "../lib/report/decisions/boundedDecisionRules";
 import { attributesOf, countOf, documentOrder, textsOf } from "./fixtures/htmlQuery";
 import { readingAt, renderHome } from "./fixtures/renderHome";
 import { serveUnreachableUpstreams } from "./fixtures/unreachableUpstreams";

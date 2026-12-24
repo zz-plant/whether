@@ -5,7 +5,7 @@ import {
   companyFilingLookupSchema,
   describeLookupFailure,
   type companyFilingSchema,
-} from "../../../lib/report/companyFiling";
+} from "../../../lib/report/company/companyFiling";
 import type { z } from "zod";
 
 type CompanyFiling = z.infer<typeof companyFilingSchema>;

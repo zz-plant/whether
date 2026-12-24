@@ -1,9 +1,9 @@
 import type { RegimeAssessment } from "./regimeEngine";
-import type { PostureStateContract } from "./report/postureStateContract";
-import type { BriefDocument } from "./report/briefArtifact";
+import type { PostureStateContract } from "./report/brief/postureStateContract";
+import type { BriefDocument } from "./report/brief/briefArtifact";
 import { getRegimePublicLabel } from "./regimePresentation";
-import { formatSignalReading } from "./report/signalTranslations";
-import { DECISION_CONTRACT_LABELS } from "./report/reportCopy";
+import { formatSignalReading } from "./report/wording/signalTranslations";
+import { DECISION_CONTRACT_LABELS } from "./report/wording/reportCopy";
 import { briefResumeLine } from "./export/briefBuilders";
 
 type IntegrationTarget = "slack" | "notion" | "linear";

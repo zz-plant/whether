@@ -9,7 +9,7 @@ import HistoryPage from "../app/history/page";
 import RootLayout from "../app/layout";
 import { RECORD_BAND_PATH, showsRecordBand } from "../lib/navigation/globalHeader";
 
-import { RECORD_BAND_HEIGHT, buildRecordBand, findRecordDifferences } from "../lib/report/recordBand";
+import { RECORD_BAND_HEIGHT, buildRecordBand, findRecordDifferences } from "../lib/report/history/recordBand";
 import {
   decodeRecordBandMonth,
   encodeRecordBandMonth,
@@ -17,8 +17,8 @@ import {
   recordBandLineY,
   recordBandMonthAt,
   recordBandMonthCount,
-} from "../lib/report/recordBandCodec";
-import { getPublishedBriefs } from "../lib/report/publishedBriefs";
+} from "../lib/report/history/recordBandCodec";
+import { getPublishedBriefs } from "../lib/report/brief/publishedBriefs";
 import { getTimeMachineRegimeSeries } from "../lib/timeMachine/timeMachineCache";
 import type { RegimeKey } from "../lib/types";
 import { attributesOf, countOf, textsOf } from "./fixtures/htmlQuery";
@@ -217,8 +217,8 @@ describe("the band is the frame's, and takes nothing a route did not already hol
   it("keeps the two client pieces off the data: they read the band's own attribute", () => {
     for (const source of [readout, plate]) {
       assert.match(source, /^"use client";/);
-      assert.match(source, /from "\.\.\/\.\.\/lib\/report\/recordBandCodec"/);
-      assert.doesNotMatch(source, /timeMachineCache|publishedBriefs|report\/recordBand"/);
+      assert.match(source, /from "\.\.\/\.\.\/lib\/report\/history\/recordBandCodec"/);
+      assert.doesNotMatch(source, /timeMachineCache|publishedBriefs|report\/history\/recordBand"/);
     }
   });
 

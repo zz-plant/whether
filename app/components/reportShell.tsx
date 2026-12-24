@@ -33,7 +33,7 @@ import { PageShell } from "./pageShell";
 import { type ReportSectionLink } from "./reportShellNavigation";
 import { AppSidebar } from "./AppSidebar";
 import type { RegimeIconType } from "./pageShell";
-import { resolveTrustReadinessCopy } from "../../lib/report/trustStatus";
+import { resolveTrustReadinessCopy } from "../../lib/report/data/trustStatus";
 import { CommandCenterNavBlock } from "./report-shell/CommandCenterNavBlock";
 import { SectionTabs } from "./sectionTabs";
 import type { Route } from "../../lib/navigation/routeType";

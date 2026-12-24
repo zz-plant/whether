@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { describe, it } from "bun:test";
 
-import { deltaLabelBySignal } from "../lib/report/briefFormatting";
-import { regimeSignalLabelByKey } from "../lib/report/reportFormatting";
-import { regimeSignalLabel, signalPlainEnglish } from "../lib/report/signalTranslations";
-import { TERM_DEFINITIONS } from "../lib/report/reportCopy";
+import { deltaLabelBySignal } from "../lib/report/wording/briefFormatting";
+import { regimeSignalLabelByKey } from "../lib/report/wording/reportFormatting";
+import { regimeSignalLabel, signalPlainEnglish } from "../lib/report/wording/signalTranslations";
+import { TERM_DEFINITIONS } from "../lib/report/wording/reportCopy";
 
 /**
  * One signal, one reader-facing name.

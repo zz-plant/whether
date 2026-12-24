@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "bun:test";
-import { buildSeoDecisionPayload, type SeoDecisionPayload } from "../lib/report/seoDecisionPayload";
+import { buildSeoDecisionPayload, type SeoDecisionPayload } from "../lib/report/signals/seoDecisionPayload";
 
 const baseInput = {
   assessment: {

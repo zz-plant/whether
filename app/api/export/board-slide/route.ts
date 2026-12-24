@@ -15,8 +15,8 @@ import {
 import {
   isStartupVariantMode,
   type StartupVariantMode,
-} from "../../../../lib/report/boundedDecisionRules";
-import { findPublishedBrief } from "../../../../lib/report/publishedBriefs";
+} from "../../../../lib/report/decisions/boundedDecisionRules";
+import { findPublishedBrief } from "../../../../lib/report/brief/publishedBriefs";
 import type { MeetingSlidePayload } from "../../../../lib/export/meetingSlideExport";
 
 export const revalidate = 3600;

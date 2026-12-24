@@ -195,9 +195,9 @@ export const TOOL_HINTS: Array<{
 /** The canonical product surfaces the repo index lists as their own category. */
 export const CORE_SURFACES: string[] = [
   "app/page.tsx",
-  "lib/report/homeBriefModel.ts",
-  "lib/report/reportData.ts",
-  "lib/report/decisionKnobs.ts",
+  "lib/report/homeBrief/homeBriefModel.ts",
+  "lib/report/data/reportData.ts",
+  "lib/report/decisions/decisionKnobs.ts",
   "lib/playbook.ts",
 ];
 
@@ -211,7 +211,7 @@ export const PATH_PROFILE_HINTS: Array<{ profile: string; prefixes: string[] }> 
   { profile: "skill-mcp", prefixes: ["scripts/agent-workflow", ".claude/skills/", "docs/agents/mcp-and-skills-playbook"] },
   { profile: "visual-iteration", prefixes: ["app/styles/", "public/visual-assets/", "docs/assets/"] },
   { profile: "playbook-decision", prefixes: ["lib/regimeEngine", "lib/playbook", "lib/thresholds", "lib/decisionDomainCatalog"] },
-  { profile: "data-trust", prefixes: ["lib/report/reportData", "lib/report/trustStatus", "lib/report/reportFormatting", "lib/runtime/", "lib/timeMachine/", "lib/operatingState/", "lib/marketData/", "lib/summary/"] },
+  { profile: "data-trust", prefixes: ["lib/report/data/reportData", "lib/report/data/trustStatus", "lib/report/wording/reportFormatting", "lib/runtime/", "lib/timeMachine/", "lib/operatingState/", "lib/marketData/", "lib/summary/"] },
   { profile: "product-ui", prefixes: ["app/", "lib/report/", "lib/export/", "lib/navigation/"] },
   { profile: "docs-workflow", prefixes: ["docs/", "AGENTS.md", "CLAUDE.md", "README.md"] },
   { profile: "bugfix", prefixes: ["tests/"] },
@@ -343,9 +343,9 @@ export const TASK_PROFILES: TaskProfile[] = [
       "docs/agents/quality-and-pr.md",
     ],
     targets: [
-      "lib/report/reportData.ts",
-      "lib/report/trustStatus.ts",
-      "lib/report/reportFormatting.ts",
+      "lib/report/data/reportData.ts",
+      "lib/report/data/trustStatus.ts",
+      "lib/report/wording/reportFormatting.ts",
       "lib/timeMachine/",
     ],
     skills: ["signal-provenance-audit"],
@@ -378,7 +378,7 @@ export const TASK_PROFILES: TaskProfile[] = [
     ],
     targets: [
       "lib/playbook.ts",
-      "lib/report/operatingCalls.ts",
+      "lib/report/decisions/operatingCalls.ts",
       "lib/thresholds.ts",
       "lib/regimeEngine.ts",
     ],
@@ -417,8 +417,8 @@ export const TASK_PROFILES: TaskProfile[] = [
     targets: [
       "app/page.tsx",
       "app/components/DecisionHero.tsx",
-      "lib/report/homeBriefModel.ts",
-      "lib/report/decisionKnobs.ts",
+      "lib/report/homeBrief/homeBriefModel.ts",
+      "lib/report/decisions/decisionKnobs.ts",
     ],
     skills: ["whether-ui-standards", "whether-ui-loop"],
     checks: [
@@ -439,7 +439,7 @@ export const TASK_PROFILES: TaskProfile[] = [
     ],
     targets: [
       "app/page.tsx",
-      "lib/report/reportData.ts",
+      "lib/report/data/reportData.ts",
     ],
     skills: ["feature-audit"],
     checks: [

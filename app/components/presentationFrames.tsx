@@ -7,8 +7,8 @@ import { ClipboardActionRow } from "./clipboardActionRow";
 import { isTypingTarget } from "./KeyboardShortcuts";
 import { useBriefArtifact } from "./useBriefArtifact";
 import { useClipboardCopy } from "./useClipboardCopy";
-import { briefConditionEntries, formatBriefArtifact } from "../../lib/report/briefArtifact";
-import { DECISION_CONTRACT_LABELS } from "../../lib/report/reportCopy";
+import { briefConditionEntries, formatBriefArtifact } from "../../lib/report/brief/briefArtifact";
+import { DECISION_CONTRACT_LABELS } from "../../lib/report/wording/reportCopy";
 import { SignalReading } from "./ui/plainLanguage";
 import { CLOSE_CONTROL_CLASS } from "./ui/closeControl";
 

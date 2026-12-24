@@ -4,7 +4,7 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { handleMcpRequest } from "../lib/mcp/httpMcpServer";
 import { createWhetherMcpServer } from "../lib/mcp/server";
-import { getPublishedBriefs } from "../lib/report/publishedBriefs";
+import { getPublishedBriefs } from "../lib/report/brief/publishedBriefs";
 import { serveUnreachableUpstreams } from "./fixtures/unreachableUpstreams";
 
 const nth = <Item>(items: readonly Item[], index = 0): Item => {

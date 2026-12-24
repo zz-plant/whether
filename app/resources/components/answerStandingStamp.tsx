@@ -1,4 +1,4 @@
-import type { describeAnswerStanding } from "../../../lib/report/answerStanding";
+import type { describeAnswerStanding } from "../../../lib/report/decisions/answerStanding";
 import type { RegimeKey } from "../../../lib/types";
 import { ConditionIcon, LineStateBadge } from "../../components/ui/conceptIcons";
 

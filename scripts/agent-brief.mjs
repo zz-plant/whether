@@ -57,7 +57,7 @@ const headerRules = extractHeaderRules(relPath);
 const anchors = [];
 if (relPath.startsWith("app/") || relPath.startsWith("lib/report/")) {
   anchors.push("docs/editorial-guardrails.md (glossary at top)");
-  anchors.push("lib/report/reportCopy.ts (DECISION_CONTRACT_LABELS)");
+  anchors.push("lib/report/wording/reportCopy.ts (DECISION_CONTRACT_LABELS)");
   anchors.push("lib/regimePresentation.ts (REGIME_LABELS)");
 }
 if (relPath.startsWith("app/styles/") || relPath === "app/globals.css") {

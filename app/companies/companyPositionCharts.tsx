@@ -1,4 +1,4 @@
-import type { CompanyBalance, CompanyGrowth } from "../../lib/report/companySituation";
+import type { CompanyBalance, CompanyGrowth } from "../../lib/report/company/companySituation";
 import { ScreenshotCaption } from "../components/screenshotCaption";
 
 /* Ink only: neither a company's cash nor its growth is a condition or a crossed line (§XVI). */

@@ -9,13 +9,13 @@ import {
 } from "../app/companies/companyPageSections";
 import { pilotPeerGrowth, readCompanyRecord, refreshCompanyFilings } from "../lib/companies/companyFilingStore";
 import { COMPANIES, findCompany, type CompanyEntry } from "../lib/companies/companyRegistry";
-import { askForThisWeek, findRole, formatRoleBriefText, paybackBarLine } from "../lib/report/companyRoles";
+import { askForThisWeek, findRole, formatRoleBriefText, paybackBarLine } from "../lib/report/company/companyRoles";
 import { buildCompanyCalendarFeed } from "../lib/export/calendarFeed";
 import { findLeadAnswerForArea } from "../app/answers/decisionPages";
-import { buildCanonicalBoundedDecisionRules, formatBoundedDecisionAction } from "../lib/report/boundedDecisionRules";
+import { buildCanonicalBoundedDecisionRules, formatBoundedDecisionAction } from "../lib/report/decisions/boundedDecisionRules";
 import { DEFAULT_THRESHOLDS } from "../lib/regimeEngineCore";
 import type { SecCompanyFigures } from "../lib/marketData/secEdgar";
-import { buildCompanySituation, expectedReports } from "../lib/report/companySituation";
+import { buildCompanySituation, expectedReports } from "../lib/report/company/companySituation";
 import { companyFactsFixture } from "./fixtures/marketData";
 
 const NOW = new Date("2026-11-04T12:00:00.000Z");

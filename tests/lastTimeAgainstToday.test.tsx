@@ -3,7 +3,7 @@ import { describe, it } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
 import { LastTimeCallChangedCard } from "../app/components/home/LastTimeCallChangedCard";
 import type { RegimeKey } from "../lib/regimeEngine";
-import { describeAgainstToday, findCallChangeComparisons, findLastTimeCallChanged, parseCompareMonth } from "../lib/report/lastTimeCallChanged";
+import { describeAgainstToday, findCallChangeComparisons, findLastTimeCallChanged, parseCompareMonth } from "../lib/report/history/lastTimeCallChanged";
 import { getTimeMachineRegimeSeries, type TimeMachineRegimeEntry } from "../lib/timeMachine/timeMachineCache";
 
 /*

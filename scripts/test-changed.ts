@@ -10,7 +10,7 @@
  * Usage:
  *   bun run test:changed                 # vs HEAD (staged, unstaged and untracked)
  *   bun run test:changed -- --base main  # vs the merge-base with main
- *   bun run test:changed -- --path lib/report/homeBriefModel.ts   # name the files
+ *   bun run test:changed -- --path lib/report/homeBrief/homeBriefModel.ts   # name the files
  *   bun run test:changed -- --deep       # also tests one hop away (wider, safer)
  *   bun run test:changed -- --list       # print the files, run nothing
  *   bun run test:changed -- --full       # run the whole suite

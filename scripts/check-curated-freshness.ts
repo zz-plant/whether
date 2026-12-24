@@ -37,7 +37,7 @@ import { join } from 'node:path';
 const REPO_ROOT = join(import.meta.dirname ?? __dirname, '..');
 const SNAPSHOT_PATH = join(REPO_ROOT, 'data', 'macro_snapshot.json');
 
-/** Kept identical to `CURATED_SNAPSHOT_SLA_HOURS` in lib/report/sourceHealth.ts. */
+/** Kept identical to `CURATED_SNAPSHOT_SLA_HOURS` in lib/report/data/sourceHealth.ts. */
 const CURATED_SNAPSHOT_SLA_HOURS = 45 * 24;
 
 const CURATED_SERIES_IDS = [

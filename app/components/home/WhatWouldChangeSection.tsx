@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { HomeSection } from "./HomeSection";
 import { BoundedValue } from "../ui/boundedValue";
-import { DECISION_CONTRACT_LABELS, BOUNDED_CALL_CONTRAST } from "../../../lib/report/reportCopy";
+import { DECISION_CONTRACT_LABELS, BOUNDED_CALL_CONTRAST } from "../../../lib/report/wording/reportCopy";
 import { HOME_SECTIONS, type HomeLadderLine, type HomeQuestion } from "../../../lib/report/home/homeSectionModel";
 import { RegimeRadar, type RegimeRadarProps } from "./RegimeRadar";
 import { RuleChartLines, RuleLines } from "./RuleRegionsChart";
 import type { RegimeKey } from "../../../lib/types";
-import type { RuleChartModel } from "../../../lib/report/ruleRegions";
+import type { RuleChartModel } from "../../../lib/report/decisions/ruleRegions";
 import { regimeAtCoordinates } from "../../../lib/regimePhaseSpace";
 import { DEFAULT_THRESHOLDS } from "../../../lib/regimeEngineCore";
 import { Fold } from "../ui/fold";

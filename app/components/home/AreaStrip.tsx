@@ -2,7 +2,7 @@
 
 import { ChevronDown } from "../../../packages/ui/src/icons";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { decisionAreaLabel, type DecisionArea } from "../../../lib/report/boundedDecisionRules";
+import { decisionAreaLabel, type DecisionArea } from "../../../lib/report/decisions/boundedDecisionRules";
 import type { AreaDecision } from "../../../lib/report/home/areaDecision";
 import { HOME_DECISION_PARAM, HOME_SECTIONS, parseHomeDecision, type AreaStripModel } from "../../../lib/report/home/homeSectionModel";
 import type { WeekMove } from "../../../lib/report/home/weekMove";

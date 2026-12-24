@@ -16,11 +16,11 @@
  * The link carries `ref=share` like every chat paste (`resolveSharedBriefUrl`):
  * no campaign codes, no per-network marker.
  */
-import { briefConditionEntries, resolveSharedBriefUrl, type BriefDocument } from "../report/briefArtifact";
-import { decisionAreaLabel } from "../report/boundedDecisionRules";
-import { operatingLeverToDecisionArea } from "../report/businessAreaMap";
-import { DECISION_CONTRACT_LABELS } from "../report/reportCopy";
-import { formatSignalReading } from "../report/signalTranslations";
+import { briefConditionEntries, resolveSharedBriefUrl, type BriefDocument } from "../report/brief/briefArtifact";
+import { decisionAreaLabel } from "../report/decisions/boundedDecisionRules";
+import { operatingLeverToDecisionArea } from "../report/decisions/businessAreaMap";
+import { DECISION_CONTRACT_LABELS } from "../report/wording/reportCopy";
+import { formatSignalReading } from "../report/wording/signalTranslations";
 import { formatSourceFooter } from "./exportTerms";
 
 export type SocialNetwork = "linkedin" | "x" | "bluesky";

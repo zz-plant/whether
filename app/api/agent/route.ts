@@ -10,14 +10,14 @@ import { buildAgentStateResponse } from "../../../lib/agentState";
 import { buildPublishedChanges, InvalidSinceWeekError } from "../../../lib/agent/publishedChanges";
 import { buildJevHandoff } from "../../../lib/jev/jevHandoff";
 import { DECISION_MODELS, isDecisionModel } from "../../../lib/jev/jevClient";
-import { buildUseConstraint } from "../../../lib/report/useConstraint";
+import { buildUseConstraint } from "../../../lib/report/wording/useConstraint";
 import {
   findPublishedBrief,
   getPublishedBriefs,
   publishedBriefDisplay,
   publishedBriefHeadline,
   buildPublishedBriefPath,
-} from "../../../lib/report/publishedBriefs";
+} from "../../../lib/report/brief/publishedBriefs";
 import {
   findPostureArchivePeriod,
   getPostureArchivePeriods,

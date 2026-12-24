@@ -1,5 +1,5 @@
 import { BeeScene } from "../lib/image/beeMascot";
-import { loadCurrentRegime } from "../lib/report/currentRegime";
+import { loadCurrentRegime } from "../lib/report/data/currentRegime";
 
 /**
  * The 404's bee, posed by this week's label (2026-12-08). Its own async component

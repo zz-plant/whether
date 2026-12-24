@@ -1,7 +1,7 @@
 import type { TimeMachineRegimeEntry } from "../../../lib/timeMachine/timeMachineCache";
 import { buildRegimeTrackRecord } from "../../../lib/summary/regimeTrackRecord";
-import { countRecord } from "../../../lib/report/trackRecord";
-import { describeTrackRecordRescore } from "../../../lib/report/trackRecordCopy";
+import { countRecord } from "../../../lib/report/history/trackRecord";
+import { describeTrackRecordRescore } from "../../../lib/report/history/trackRecordCopy";
 import { getRegimePublicLabel, isRegimeKey } from "../../../lib/regimePresentation";
 import { ConditionWord } from "../ui/conceptIcons";
 import {
@@ -20,7 +20,7 @@ import {
   CHANGE_APPROACH_SCALE_PTS,
   buildChangeApproach,
   describeAdvanceWarning,
-} from "../../../lib/report/advanceWarning";
+} from "../../../lib/report/history/advanceWarning";
 import { ChangeApproachDrawing } from "./changeApproach";
 import type { HistoryQuestion } from "./historyQuestions";
 

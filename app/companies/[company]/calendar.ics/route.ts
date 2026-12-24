@@ -1,7 +1,7 @@
 import { readCompanyRecord, pilotPeerGrowth } from "../../../../lib/companies/companyFilingStore";
 import { findCompany } from "../../../../lib/companies/companyRegistry";
 import { buildCompanyCalendarFeed } from "../../../../lib/export/calendarFeed";
-import { buildCompanySituation } from "../../../../lib/report/companySituation";
+import { buildCompanySituation } from "../../../../lib/report/company/companySituation";
 
 export const revalidate = 3600;
 

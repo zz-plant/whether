@@ -3,7 +3,7 @@ import { loadReportRouteContext } from "../../../lib/api/reportRoute";
 import { buildMonthlySummary } from "../../../lib/summary/monthlySummary";
 import { buildSummaryDelta } from "../../../lib/summary/summaryDelta";
 import { buildWeeklySummary } from "../../../lib/summary/weeklySummary";
-import { buildPostureState, readPostureDecisionEvents } from "../../../lib/report/postureStateSource";
+import { buildPostureState, readPostureDecisionEvents } from "../../../lib/report/brief/postureStateSource";
 
 export const revalidate = 3600;
 

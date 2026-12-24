@@ -7,7 +7,7 @@ import { artifactAuditSchema, buildArtifactAudit, buildScreenshotAudit, buildEvi
 import { buildCounterevidenceAudit, buildCounterevidencePacket, counterevidenceInputSchema, summarizeCounterevidencePacket } from "../lib/jev/counterevidence";
 import { runJev, type DecisionModel, type JevRequest, type JevResult } from "../lib/jev/jevClient";
 import { validateDecisionMedia } from "../lib/jev/jevMedia";
-import type { BriefDocument } from "../lib/report/briefArtifact";
+import type { BriefDocument } from "../lib/report/brief/briefArtifact";
 
 const digest = (value: string | Uint8Array) => createHash("sha256").update(value).digest("hex");
 const QUESTION_VERSION = "whether-decision-audit-v1";

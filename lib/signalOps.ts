@@ -2,9 +2,9 @@ import type { RegimeAssessment, RegimeChangeReason } from "./regimeEngine";
 import { applyConfidenceGate, buildDecisionDeltaRules, buildDecisionVerdictHeadline } from "./alert/decisionDeltaRules";
 import { formatDateUTC, formatScoreValue, formatSignedDelta, formatThresholdNumber } from "./formatters";
 import { getRegimePublicLabel } from "./regimePresentation";
-import { ruleMetricLabel, type RuleConditionMetric } from "./report/boundedDecisionRules";
-import { DECISION_CONTRACT_LABELS } from "./report/reportCopy";
-import { joinSentences, withoutReadingsNow } from "./report/reportFormatting";
+import { ruleMetricLabel, type RuleConditionMetric } from "./report/decisions/boundedDecisionRules";
+import { DECISION_CONTRACT_LABELS } from "./report/wording/reportCopy";
+import { joinSentences, withoutReadingsNow } from "./report/wording/reportFormatting";
 
 type AlertChannel = "slack" | "email" | "webhook";
 

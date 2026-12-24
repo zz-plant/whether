@@ -1,11 +1,11 @@
-import { OPERATING_LATITUDE_GLOSS, OPERATING_LATITUDE_LABEL } from "../report/reportCopy";
+import { OPERATING_LATITUDE_GLOSS, OPERATING_LATITUDE_LABEL } from "../report/wording/reportCopy";
 import { formatDocumentMargin, pauseConditionOnly } from "./exportTerms";
-import type { BriefDocument } from "../report/briefArtifact";
-import { publicDecisionLabels } from "../report/reportFormatting";
+import type { BriefDocument } from "../report/brief/briefArtifact";
+import { publicDecisionLabels } from "../report/wording/reportFormatting";
 import { formatGuidance } from "./briefBuilders";
-import { weeklyCallChangeLines } from "../report/weeklyCallContract";
-import { comparisonBasis } from "../report/comparisonBasis";
-import type { ComparedWith } from "../report/reportDataTypes";
+import { weeklyCallChangeLines } from "../report/brief/weeklyCallContract";
+import { comparisonBasis } from "../report/changes/comparisonBasis";
+import type { ComparedWith } from "../report/data/reportDataTypes";
 
 type WeeklyOperatorBriefPayload = {
   date: string;

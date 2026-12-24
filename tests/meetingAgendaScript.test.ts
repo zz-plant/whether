@@ -11,7 +11,7 @@ import { createContext, runInContext } from "node:vm";
 import { describe, it } from "bun:test";
 import { GET as getAgenda } from "../app/api/brief/agenda/route";
 import { buildMeetingDescription } from "../lib/export/calendarFeed";
-import { findPublishedBrief } from "../lib/report/publishedBriefs";
+import { findPublishedBrief } from "../lib/report/brief/publishedBriefs";
 import { serveUnreachableUpstreams } from "./fixtures/unreachableUpstreams";
 
 serveUnreachableUpstreams();

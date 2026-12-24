@@ -3,8 +3,8 @@ import { describe, it } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
 import { AreaGroups } from "../app/components/home/AreaGroups";
 import { buildAreaGroups, type HomeAreaLineSlot, type HomeAreaRow } from "../lib/report/home/homeSectionModel";
-import { describeScoreMoveBand } from "../lib/report/marketMoveScale";
-import { describePastHolds } from "../lib/report/lastTimeCallChanged";
+import { describeScoreMoveBand } from "../lib/report/scores/marketMoveScale";
+import { describePastHolds } from "../lib/report/history/lastTimeCallChanged";
 import { buildPlanLinesWatchHref, parsePlanLinesWatch } from "../lib/navigation/planningNavigation";
 import type { TimeMachineRegimeEntry } from "../lib/timeMachine/timeMachineCache";
 

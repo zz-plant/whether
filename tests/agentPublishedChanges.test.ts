@@ -4,7 +4,7 @@ import { GET as getAgent } from "../app/api/agent/route";
 import { buildPublishedChanges } from "../lib/agent/publishedChanges";
 import { runAgentTool } from "../lib/agent/tools";
 import { AgentInputError } from "../lib/agent/registry";
-import { getPublishedBriefs, type PublishedBrief } from "../lib/report/publishedBriefs";
+import { getPublishedBriefs, type PublishedBrief } from "../lib/report/brief/publishedBriefs";
 
 const only = <Item>(items: readonly Item[], index = 0): Item => {
   const item = items[index];

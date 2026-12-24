@@ -2,10 +2,10 @@
  * Agent handoff helpers for autonomous PM assistants.
  * Provides structured payloads and prompts for downstream automation.
  */
-import { buildCanonicalBoundedDecisionRules, decisionAreaLabel } from "./report/boundedDecisionRules";
-import type { PostureStateContract } from "./report/postureStateContract";
-import type { ReportDynamics } from "./report/reportData";
-import { comparisonBasis } from "./report/comparisonBasis";
+import { buildCanonicalBoundedDecisionRules, decisionAreaLabel } from "./report/decisions/boundedDecisionRules";
+import type { PostureStateContract } from "./report/brief/postureStateContract";
+import type { ReportDynamics } from "./report/data/reportData";
+import { comparisonBasis } from "./report/changes/comparisonBasis";
 import type { RegimeAssessment } from "./regimeEngine";
 import { agentBriefingActions, agentPromptAsks, agentSkills } from "./agentSkills";
 import { getRegimePublicLabel } from "./regimePresentation";

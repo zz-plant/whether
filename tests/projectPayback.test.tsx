@@ -7,7 +7,7 @@ import {
   buildCanonicalBoundedDecisionRules,
   ROADMAP_PAYBACK_BAR_MONTHS,
   TIGHT_RUNWAY_PAYBACK_BAR_MONTHS,
-} from "../lib/report/boundedDecisionRules";
+} from "../lib/report/decisions/boundedDecisionRules";
 import {
   buildEngineeringPaybackLines,
   buildProjectPayback,
@@ -18,8 +18,8 @@ import {
   resolvePaybackBar,
   type ProjectPaybackContext,
   type SizedProjectPayback,
-} from "../lib/report/projectPayback";
-import { formatRunwayPlanCompactBlock, buildRunwayPlan } from "../lib/report/runwayPlanner";
+} from "../lib/report/company/projectPayback";
+import { formatRunwayPlanCompactBlock, buildRunwayPlan } from "../lib/report/company/runwayPlanner";
 import { getRegimePublicLabel } from "../lib/regimePresentation";
 
 /*

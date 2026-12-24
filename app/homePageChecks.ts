@@ -1,11 +1,11 @@
-import type { loadHomePageAssembly } from "../lib/report/homePageAssemblyLoader";
-import type { BoundedDecisionRule, RuleConditionMetric } from "../lib/report/boundedDecisionRules";
+import type { loadHomePageAssembly } from "../lib/report/home/homePageAssemblyLoader";
+import type { BoundedDecisionRule, RuleConditionMetric } from "../lib/report/decisions/boundedDecisionRules";
 import { buildAreaDecision } from "../lib/report/home/areaDecision";
-import { RATE_SERIES, buildScoreChecks } from "../lib/report/scoreCheck";
+import { RATE_SERIES, buildScoreChecks } from "../lib/report/scores/scoreCheck";
 import { computeCurveSlope } from "../lib/regimeEngineCore";
-import { formatShortRate } from "../lib/report/fedSteps";
-import type { FigureFacts, FigureInput } from "../lib/report/figureSources";
-import type { PublishedBrief } from "../lib/report/publishedBriefs";
+import { formatShortRate } from "../lib/report/scores/fedSteps";
+import type { FigureFacts, FigureInput } from "../lib/report/home/figureSources";
+import type { PublishedBrief } from "../lib/report/brief/publishedBriefs";
 import { ENGINE_VERSION } from "../lib/regimeEngine";
 import { formatDateUTC } from "../lib/formatters";
 import type { DecisionPickerOption } from "./components/home/DecisionPicker";

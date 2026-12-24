@@ -3,12 +3,12 @@
 import Link from "next/link";
 import { useId, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { classifyRegime } from "../../../lib/regimeEngineCore";
-import { decisionAreaLabel, type DecisionArea } from "../../../lib/report/boundedDecisionRules";
-import { areaChangesAt, describeAreaChanges, type Scores } from "../../../lib/report/ruleStates";
+import { decisionAreaLabel, type DecisionArea } from "../../../lib/report/decisions/boundedDecisionRules";
+import { areaChangesAt, describeAreaChanges, type Scores } from "../../../lib/report/decisions/ruleStates";
 import type { NearLineRecord } from "../../../lib/report/home/nearLineRecord";
-import type { RuleChartArea, RuleChartModel, RuleChartReading } from "../../../lib/report/ruleRegions";
+import type { RuleChartArea, RuleChartModel, RuleChartReading } from "../../../lib/report/decisions/ruleRegions";
 import type { RegimeKey } from "../../../lib/types";
-import { formatShortRate } from "../../../lib/report/fedSteps";
+import { formatShortRate } from "../../../lib/report/scores/fedSteps";
 import { getRegimePublicLabel } from "../../../lib/regimePresentation";
 import { ClipboardActionRow } from "../clipboardActionRow";
 import { AreaIcon, ConditionIcon } from "../ui/conceptIcons";

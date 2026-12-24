@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "bun:test";
 import { buildBriefPermalinkUrl } from "../lib/export/briefPermalink";
-import { buildPublishedBriefPath, latestPublishedBrief } from "../lib/report/publishedBriefs";
+import { buildPublishedBriefPath, latestPublishedBrief } from "../lib/report/brief/publishedBriefs";
 
 const shiftDays = (isoDate: string, days: number) =>
   new Date(Date.parse(isoDate) + days * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);

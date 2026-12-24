@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { REGIME_LABELS } from "../../lib/regimePresentation";
-import { decodeRecordBandMonth, recordBandMonthAt, recordBandMonthCount } from "../../lib/report/recordBandCodec";
+import { decodeRecordBandMonth, recordBandMonthAt, recordBandMonthCount } from "../../lib/report/history/recordBandCodec";
 import { monthsAfter, toMonthKey, type MonthKey } from "../../lib/monthCursor";
 import { followPageMonth, setPageMonth } from "./monthCursor";
 

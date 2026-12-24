@@ -1,4 +1,4 @@
-import { ROLES } from "../lib/report/companyRoles";
+import { ROLES } from "../lib/report/company/companyRoles";
 import assert from "node:assert/strict";
 import { afterEach, beforeEach, describe, it, setSystemTime } from "bun:test";
 import bundledFilings from "../data/company_filings.json";
@@ -15,7 +15,7 @@ import {
   indexableResourcePillarSlugs,
 } from "../lib/seo/indexationPolicy";
 import { buildPostureArchivePath, getPostureArchivePeriods } from "../lib/summary/postureArchive";
-import { buildPublishedBriefPath, getPublishedBriefs, publishedBriefModifiedAt } from "../lib/report/publishedBriefs";
+import { buildPublishedBriefPath, getPublishedBriefs, publishedBriefModifiedAt } from "../lib/report/brief/publishedBriefs";
 
 describe("sitemap", () => {
   it("returns canonical URLs and includes only the curated indexable routes", async () => {

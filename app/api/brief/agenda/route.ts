@@ -1,6 +1,6 @@
 import { buildVersionedApiEnvelope, jsonResponse } from "../../../../lib/api/edgeResponse";
 import { buildMeetingDescription } from "../../../../lib/export/calendarFeed";
-import { assembleCurrentWeekBrief } from "../../../../lib/report/publishedBriefRecord";
+import { assembleCurrentWeekBrief } from "../../../../lib/report/brief/publishedBriefRecord";
 import { buildCanonicalUrl } from "../../../../lib/seo";
 
 export const revalidate = 0;

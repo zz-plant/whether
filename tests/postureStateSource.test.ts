@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { beforeEach, describe, it } from "bun:test";
-import { buildPostureState } from "../lib/report/postureStateSource";
+import { buildPostureState } from "../lib/report/brief/postureStateSource";
 import {
   resetPostureTransitionEventRepository,
   type PostureTransitionEventRepository,

@@ -1,4 +1,4 @@
-import { MARGIN_LABEL } from "./report/reportFormatting";
+import { MARGIN_LABEL } from "./report/wording/reportFormatting";
 
 export const buildComplianceStamp = ({
   sourceLine,

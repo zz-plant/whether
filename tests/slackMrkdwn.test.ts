@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "bun:test";
-import { formatBriefArtifact } from "../lib/report/briefArtifact";
+import { formatBriefArtifact } from "../lib/report/brief/briefArtifact";
 import { parseSlackMrkdwn, slackMrkdwnHasFormatting } from "../lib/export/slackMrkdwn";
 import { fixtureBriefDocument } from "./factories/exportFixtures";
 
