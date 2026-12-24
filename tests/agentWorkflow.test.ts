@@ -175,7 +175,7 @@ describe("agent workflow helpers", () => {
       { task: "is this telemetry stream dead", command: "bun run telemetry:streams" },
       {
         task: "change a brief format string",
-        command: "WHETHER_UPDATE_BRIEF_GOLDEN=1 bun run test tests/briefFormatsPinned.test.ts",
+        command: "bun run pins",
       },
       { task: "OG image font", command: "node scripts/generate-og-fonts.mjs" },
     ];

@@ -309,9 +309,8 @@ describe("the budget only falls", () => {
     const message = describeBreaches(findBudgetBreaches({ ...baseline, buttons: baseline.buttons + 2 }, baseline));
 
     assert.ok(message.includes(`<button>s: ${baseline.buttons + 2}, budget ${baseline.buttons} (+2)`), message);
-    assert.match(message, /bun run check:home-load/);
-    assert.match(message, /HOME_LOAD_BASELINE \(scripts\/check-home-load\.ts\)/);
-    assert.match(message, /lower only/);
+    assert.match(message, /`bun run pins` lowers the budget \(scripts\/home-load\.budget\.json\)/);
+    assert.match(message, /The budget only falls/);
   });
 
   it("names the way down for a reading metric, and for no other", () => {

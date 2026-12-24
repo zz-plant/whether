@@ -103,7 +103,7 @@ export const TOOL_HINTS: Array<{
   {
     id: "brief-golden",
     keywords: ["brief format", "format string", "share format", "export format", "brief golden"],
-    command: "WHETHER_UPDATE_BRIEF_GOLDEN=1 bun run test tests/briefFormatsPinned.test.ts",
+    command: "bun run pins",
     why: "Every share format is pinned; regenerate the golden in the commit that means to move a string.",
   },
   {

@@ -51,7 +51,7 @@ import { macros, treasury as exportTreasury } from "./factories/exportFixtures";
  *
  * A change that means to move a string updates the golden file in the same
  * commit, and the diff is the list of strings it moved:
- *   WHETHER_UPDATE_BRIEF_GOLDEN=1 bun run test tests/briefFormatsPinned.test.ts
+ *   bun run pins
  */
 
 const GOLDEN_URL = new URL("./fixtures/briefFormats.golden.json", import.meta.url);
@@ -275,7 +275,7 @@ describe("every brief format, pinned", () => {
         return;
       }
       const expected = readGolden()[fixture.name];
-      assert.ok(expected, `no pin for "${fixture.name}"; run with WHETHER_UPDATE_BRIEF_GOLDEN=1`);
+      assert.ok(expected, `no pin for "${fixture.name}"; run bun run pins`);
       assert.deepEqual(Object.keys(actual).sort(), Object.keys(expected).sort(), "the same surfaces are pinned");
       for (const [surface, text] of Object.entries(expected)) {
         assert.equal(actual[surface], text, `${fixture.name} → ${surface}`);
