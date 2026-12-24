@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "bun:test";
-import { buildSharedRunwayPlanQuery, isSamePlan, readSharedRunwayPlan } from "../app/operate/components/runwayPlanLink";
+import { buildCopiedRunwayPlanQuery, buildSharedRunwayPlanQuery, isSamePlan, readSharedRunwayPlan } from "../app/operate/components/runwayPlanLink";
 import {
   EMPTY_OPERATOR_PROFILE,
   parseOperatorProfile,
@@ -62,6 +62,19 @@ describe("the date to start raising by", () => {
     assert.equal(raise(opened, new Date(2027, 3, 2)).headline, "Start raising by October 2027.");
     assert.equal(readSharedRunwayPlan(new URLSearchParams("cash=100&asOf=2026-02-31")).profile.cashAsOf, undefined, "no such day");
     assert.deepEqual(readSharedRunwayPlan(new URLSearchParams("asOf=2026-12-23")).profile, {}, "a day with no cash dates nothing");
+  });
+
+  it("travels in a link copied from figures saved before they had a day, as the day they were last saved", () => {
+    const { cashAsOf: _none, ...saved } = company(3_500_000, entered);
+    const copied = new Date(2027, 1, 10, 12);
+    const query = buildCopiedRunwayPlanQuery(saved, null, profileCashAsOf(saved, copied));
+    assert.match(query, /asOf=2026-12-23/);
+    const opened = { ...EMPTY_OPERATOR_PROFILE, ...readSharedRunwayPlan(new URLSearchParams(query)).profile };
+    assert.equal(raise(saved, copied).headline, "Start raising by October 2027.", "what the sender reads");
+    assert.equal(raise(opened, new Date(2027, 5, 2)).headline, "Start raising by October 2027.", "what the link says in June");
+    const typed = company(3_500_000, entered);
+    assert.equal(buildCopiedRunwayPlanQuery(typed, "seed", profileCashAsOf(typed, copied)), buildSharedRunwayPlanQuery(typed, "seed"));
+    assert.equal(buildCopiedRunwayPlanQuery(EMPTY_OPERATOR_PROFILE, null, copied), "", "no cash, no day");
   });
 
   it("knows a plan by its figures, not by the day of its cash", () => {

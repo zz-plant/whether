@@ -36,6 +36,7 @@ import {
   OPERATOR_PROFILE_LIMITS,
   PAYBACK_PROJECT_NUMBER_KEYS,
   parsePaybackProjects,
+  toCashDay,
   type OperatorProfile,
   type OperatorProfileNumberKey,
   type PaybackProjectEntry,
@@ -210,6 +211,14 @@ export const buildSharedRunwayPlanQuery = (profile: OperatorProfile, stage: Oper
 
   return params.toString();
 };
+
+/**
+ * The plan a copied link carries. `countedFrom` is the day the sender's page counts its dates from
+ * (`profileCashAsOf`). Figures saved before 2026-12-24 have no day of their own, and a link copied
+ * from them left it out, so it counted from whichever day it was opened.
+ */
+export const buildCopiedRunwayPlanQuery = (profile: OperatorProfile, stage: OperatorStage | null, countedFrom: Date): string =>
+  buildSharedRunwayPlanQuery({ ...profile, cashAsOf: toCashDay(countedFrom) }, stage);
 
 /** Whether two plans are the same company's, whichever day each one's cash is from. */
 export const isSamePlan = (

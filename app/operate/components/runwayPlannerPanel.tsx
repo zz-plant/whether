@@ -12,6 +12,7 @@ import { locationHashSource, useBrowserSource, useHydrated } from "../../compone
 import { applyCompanyFiling, isPlannerSector, profileCashAsOf, resolveProfileRunway, setOperatorProfileField } from "../../../lib/operatorProfile";
 import { useSearchParams } from "next/navigation";
 import {
+  buildCopiedRunwayPlanQuery,
   buildSharedRunwayPlanQuery,
   EMPTIED_PLAN_FRAGMENT,
   followOpenedPlan,
@@ -631,7 +632,7 @@ export function RunwayPlannerPanel({
                     state={linkClipboardState}
                     onClick={() => {
                       const { origin, pathname } = window.location;
-                      void copyToClipboard(`${origin}${pathname}${planFragment(buildSharedRunwayPlanQuery(profile, stage))}`, "plan-link");
+                      void copyToClipboard(`${origin}${pathname}${planFragment(buildCopiedRunwayPlanQuery(profile, stage, cashAsOf))}`, "plan-link");
                     }}
                   />
                   <p className="basis-full text-fluid-sm text-slate-400">Both include these figures. Whoever you send them to will see them.</p>
