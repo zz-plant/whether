@@ -10,7 +10,7 @@ git log --since=<date> --pretty=format: --name-only | rg -v '^$' \
 ```
 | File | Commits | What it owns | Read first |
 | --- | --- | --- | --- |
-| `app/page.tsx` | 93 | The homepage route and its data boundary. Suspends offline, so assertions about it stay source-level. | `app/components/home/AGENTS.md` |
+| `app/page.tsx` | 93 | The homepage route and its data boundary. Renders offline: test it with `renderHome()` from `tests/fixtures/renderHome.ts`. | `app/components/home/AGENTS.md` |
 | `app/components/DecisionHero.tsx` | 79 | The weekly hero: call, confidence, movement line. | `app/components/home/AGENTS.md`, `lib/report/AGENTS.md` |
 | `app/history/page.tsx` | 48 | Month-end archive views. Last *completed month*, never "now". | lessons: `tests-and-copy-rules` |
 | `app/operate/planningPageModel.ts` | 42 | The operate/plan page model. | `app/operate/components/AGENTS.md` |

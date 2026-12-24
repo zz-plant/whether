@@ -6,14 +6,18 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { MethodSection } from "../app/about/methodSection";
 import { BriefPreview } from "../app/components/briefFormatPicker";
 import { ShareRail } from "../app/components/shareRail";
+import SharePage from "../app/share/page";
+import { SharePageFormats } from "../app/share/sharePageFormats";
 import { utilityLinks } from "../lib/navigation/informationArchitecture";
 import { BRIEF_FORMATS, formatBriefArtifact } from "../lib/report/briefArtifact";
 import { siteUrl } from "../lib/siteUrl";
 import { publishedArtifact, renderHome } from "./fixtures/renderHome";
 import { renderOverlay } from "./fixtures/renderOverlay";
+import { mountRouter, propsHandedTo } from "./fixtures/renderPage";
 import { serveUnreachableUpstreams } from "./fixtures/unreachableUpstreams";
 
 serveUnreachableUpstreams();
+mountRouter();
 
 const appPath = (route: string) => new URL(`../app${route}`, import.meta.url).pathname;
 
@@ -122,9 +126,12 @@ describe("routes folded into the surface that owned them", () => {
     assert.ok(slack);
     const preview = renderToStaticMarkup(<BriefPreview label={`${slack.label} format`} text={formatBriefArtifact(artifact, slack.id, siteUrl)} />);
     assert.ok(renderOverlay(<ShareRail onClose={() => {}} />, { artifact }).includes(preview), "the rail frames the paste with it");
-    /* The page draws it once a reader picks a version that is not a chat post, which no render here does. */
-    const share = readFileSync(appPath("/share/sharePageFormats.tsx"), "utf8");
-    assert.match(share, /import \{ BriefPreview \} from "\.\.\/components\/briefFormatPicker"/);
+    /* The page frames every version that is not a chat post with it: handed one, it opens on it. */
+    const [formats] = propsHandedTo(await SharePage(), SharePageFormats);
+    const ticket = formats?.options.find((option) => option.id === "ticket-brief");
+    assert.ok(formats && ticket?.kind === "text");
+    const page = renderToStaticMarkup(<SharePageFormats {...formats} options={[ticket]} />);
+    assert.ok(page.includes(renderToStaticMarkup(<BriefPreview label={ticket.label} text={ticket.text} />)));
   });
 });
 

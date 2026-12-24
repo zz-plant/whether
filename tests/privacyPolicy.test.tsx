@@ -2,9 +2,18 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { describe, it } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
+import RootLayout from "../app/layout";
 import PrivacyPage from "../app/privacy/page";
+import sitemap from "../app/sitemap";
+import { siteUrl } from "../lib/siteUrl";
 import { STORAGE_KEYS } from "../lib/storage/keys";
 import { TELEMETRY_STREAMS } from "../lib/telemetry/analyticsEngine";
+import { attributesOf, countOf } from "./fixtures/htmlQuery";
+import { mountRouter, renderToHtml } from "./fixtures/renderPage";
+import { serveUnreachableUpstreams } from "./fixtures/unreachableUpstreams";
+
+serveUnreachableUpstreams();
+mountRouter();
 
 /**
  * The privacy page has to stay an inventory, not a document.
@@ -140,13 +149,13 @@ describe("privacy policy", () => {
 
   it("is reachable from the footer on every page", async () => {
     // A policy nobody can find is the state this replaced, one document along.
-    const layout = await readFile("app/layout.tsx", "utf8");
-    assert.match(layout, /href="\/privacy"/, "the footer does not link the privacy page");
+    const page = await renderToHtml(RootLayout({ children: null }));
+    assert.equal(countOf(page, 'footer a[href="/privacy"]'), 1, "the footer does not link the privacy page");
   });
 
   it("is in the sitemap beside the other legal pages", async () => {
-    const sitemap = await readFile("app/sitemap.ts", "utf8");
-    assert.match(sitemap, /path: "\/privacy"/);
+    const urls = (await sitemap({ programmaticEligible: true })).map((entry) => entry.url);
+    for (const path of ["/privacy", "/terms-of-service", "/acceptable-use-policy"]) assert.ok(urls.includes(`${siteUrl}${path}`), path);
   });
 
   /*
@@ -156,9 +165,14 @@ describe("privacy policy", () => {
    * checked rather than asserted.
    */
   it("does not claim an absence the app contradicts", async () => {
-    const layout = await readFile("app/layout.tsx", "utf8");
+    const page = await renderToHtml(RootLayout({ children: null }));
+    const loaded = [
+      ...attributesOf(page, "script[src], img[src], iframe[src]", "src"),
+      ...attributesOf(page, 'link[rel="stylesheet"], link[rel="preload"], link[rel="preconnect"]', "href"),
+    ];
+    assert.deepEqual(loaded.filter((address) => !address.startsWith("/") || address.startsWith("//")), [], "/privacy claims no third-party trackers");
     for (const vendor of ["googletagmanager", "google-analytics", "connect.facebook.net", "cdn.segment.com"]) {
-      assert.ok(!layout.includes(vendor), `/privacy claims no third-party trackers, but the layout loads ${vendor}`);
+      assert.ok(!page.includes(vendor), `/privacy claims no third-party trackers, but the layout loads ${vendor}`);
     }
     const fonts = await readFile("app/styles/fonts.css", "utf8");
     assert.doesNotMatch(

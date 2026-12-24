@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { describe, it } from "bun:test";
+import { createElement } from "react";
+import { ShareRail } from "../app/components/shareRail";
+import RootLayout from "../app/layout";
+import sitemap from "../app/sitemap";
+import { resolveGlobalHeaderRouteLabel } from "../lib/navigation/globalHeader";
 import {
   contentSections,
   headerNavigationGroups,
@@ -13,6 +17,14 @@ import {
   utilityLinks,
 } from "../lib/navigation/informationArchitecture";
 import { pathMatchesLink } from "../lib/navigation/pathMatching";
+import { siteUrl } from "../lib/siteUrl";
+import { attributesOf, textsOf } from "./fixtures/htmlQuery";
+import { renderOverlay } from "./fixtures/renderOverlay";
+import { mountRouter, renderToHtml } from "./fixtures/renderPage";
+import { serveUnreachableUpstreams } from "./fixtures/unreachableUpstreams";
+
+serveUnreachableUpstreams();
+mountRouter();
 
 /*
  * The 2026-10-08 regrouping: four groups in the header, each with a hub and its
@@ -169,8 +181,8 @@ describe("utility links", () => {
     const share = utilityLinks.find((link) => link.href === "/share");
     assert.ok(share, "/share remains in the utility links for footer, mobile sheet, and palette");
     assert.equal(share.header, null, "Share is not duplicated beside the masthead Share button");
-    const rail = readFileSync(new URL("../app/components/shareRail.tsx", import.meta.url), "utf8");
-    assert.match(rail, /href="\/share"/, "ShareRail links directly to /share");
+    const rail = renderOverlay(createElement(ShareRail, { onClose: () => {} }));
+    assert.ok(attributesOf(rail, "a", "href").includes("/share"), "ShareRail links directly to /share");
   });
 
   /* Until 2026-10-23 no page, nav or palette linked /contact — only the sitemap
@@ -196,31 +208,41 @@ describe("utility links", () => {
  * reachable solely from a header dropdown.
  */
 describe("footer mirrors the groups and the utility links", () => {
-  const source = readFileSync(new URL("../app/layout.tsx", import.meta.url), "utf8");
-  // The footer only: the <head> prefetches /operate and /signals by address, on purpose.
-  const layout = source.slice(source.indexOf("<footer"), source.indexOf("</footer>"));
+  /* The footer only: the header draws the same groups, and it has tests of its own. */
+  const linksIn = (page: string, nav: string) => {
+    const labels = textsOf(page, `footer nav[${nav}] a`);
+    return attributesOf(page, `footer nav[${nav}] a`, "href").map((href, index) => [labels[index], href]);
+  };
 
-  it("renders the groups and the utility links from the IA rather than restating them", () => {
-    assert.match(layout, /navigationGroups\.map\(/);
-    assert.match(layout, /pagesInGroup\(group\.key\)/);
-    assert.match(layout, /utilityLinks\.map\(/);
-    for (const entry of [...utilityLinks, ...navigationPages]) {
-      if (entry.href === "/") continue;
-      assert.doesNotMatch(layout, new RegExp(`href="${entry.href}"`), `${entry.href} is hard-coded in the footer`);
+  it("renders the groups and the utility links from the IA rather than restating them", async () => {
+    const page = await renderToHtml(RootLayout({ children: null }));
+    assert.deepEqual(
+      linksIn(page, 'aria-label="About Whether"').slice(0, utilityLinks.length),
+      utilityLinks.map((link) => [link.label, link.href]),
+    );
+    assert.deepEqual(
+      attributesOf(page, "footer nav[aria-labelledby]", "aria-labelledby"),
+      navigationGroups.map((group) => `footer-${group.key}-heading`),
+    );
+    for (const group of navigationGroups) {
+      assert.deepEqual(
+        linksIn(page, `aria-labelledby="footer-${group.key}-heading"`),
+        [...pagesInGroup(group.key), ...group.footerLinks].map((link) => [link.label, link.href]),
+        `${group.label}'s column`,
+      );
     }
   });
 
-  it("keeps every indexable linked page in the sitemap", () => {
-    const sitemap = readFileSync(new URL("../app/sitemap.ts", import.meta.url), "utf8");
+  it("keeps every indexable linked page in the sitemap", async () => {
+    const submitted = new Set((await sitemap({ programmaticEligible: true })).map((entry) => entry.url));
     // /search is deliberately noindex, so it is deliberately not in the sitemap, and
-    // /decisions is one browser's own record with nothing to submit. The two workstreams
-    // are submitted from WORKSTREAMS, not as string literals.
+    // /decisions is one browser's own record with nothing to submit.
     const indexable = [...utilityLinks, ...navigationPages]
       .map((entry) => entry.href)
-      .filter((href) => href !== "/search" && href !== "/decisions" && href !== "/" && !href.startsWith("/operate/"));
+      .filter((href) => href !== "/search" && href !== "/decisions" && href !== "/");
 
     for (const href of indexable) {
-      assert.ok(sitemap.includes(`"${href}"`), `${href} is linked in the navigation but missing from the sitemap`);
+      assert.ok(submitted.has(`${siteUrl}${href}`), `${href} is linked in the navigation but missing from the sitemap`);
     }
   });
 });
@@ -253,8 +275,8 @@ describe("content sections", () => {
   });
 
   it("keeps the header out of the business of naming routes", () => {
-    const header = readFileSync(new URL("../lib/navigation/globalHeader.ts", import.meta.url), "utf8");
-    assert.doesNotMatch(header, /sectionRouteLabels/, "the private fallback list is gone");
-    assert.match(header, /contentSections/);
+    for (const section of contentSections) {
+      assert.equal(resolveGlobalHeaderRouteLabel(section.prefix), section.label, `the header has a private name for ${section.prefix}`);
+    }
   });
 });

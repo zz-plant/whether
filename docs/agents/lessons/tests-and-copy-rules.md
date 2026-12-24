@@ -4,14 +4,14 @@ Moved out of the mechanics doc ([toolchain.md](../toolchain.md)). Read before wr
 
 ## Tests that read source instead of behaviour
 
-22 test files (counted 2026-09-16) match a regex against a file's source rather than asserting on
-what it does.
+96 of the suite's 584 test files read a file and name TypeScript under `app/`, `lib/`, `worker/` or
+`packages/` (counted 2026-12-24, 114 the day before the conversion below).
 That is not automatically wrong, and the split is sharp enough to state as a rule.
 
 **Legitimate, and most of them.** A `.husky` hook, a workflow YAML, `package.json`, `next.config.js`
 and a `scripts/*.mjs` are configuration: there is no behaviour to render, and the fact *is* the text.
-So is a module-level declaration a render cannot see — `"use client"`, `alternates.canonical`,
-`export const revalidate` — which `tests/crawlableRouteContract.test.ts` explains where it uses one.
+So is `"use client"`, a declaration no render shows. `metadata` and `revalidate` are exports, so
+import them and check the value (`tests/crawlableRouteContract.test.ts`).
 A third case is narrower and real: `tests/feedRoute.test.ts` reads its route to check no URL is
 hardcoded, which no rendered assertion can distinguish, because the hardcoded literal and the
 configured default are the same string.
@@ -25,13 +25,37 @@ passes on a behaviour change is answering a different question from the one in i
 Pages and components do: `renderToStaticMarkup` works for a component, and for a page that reads no
 upstream (`tests/toolkitHowToAnchors.test.tsx` renders `/toolkits/[slug]` and checks the HowTo's
 `#step-N` fragments resolve to real anchors). A route handler is even easier — call it and parse the
-response, as the feed test does for everything except that one literal. What does **not** render here
-is a page behind the report read path: the suite serves no upstreams, so `app/page.tsx` suspends at
-its data boundary and streams a shell. Assertions about that route stay source-level and say so at
-the site.
+response, as the feed test does for everything except that one literal.
 
-Two files were converted on 2026-09-16 under this rule; the remaining source reads were checked
-against it and left.
+**Every page tried renders here, the homepage included.** Until 2026-12-24 this section said that
+`app/page.tsx` suspends at its data boundary and streams a shell. It doesn't: with the upstreams
+unreachable the read path falls back to the bundled snapshot, and the whole page renders in about
+100 ms. `worker/index.ts` is the exception, because the suite cannot import `cloudflare:workers`.
+Use the shared fixtures, and call `serveUnreachableUpstreams()` first:
+
+- `tests/fixtures/renderHome.ts`: `renderHome()` is the finished homepage HTML. Options give it an
+  archived month, a cadence, a cookie, a saved copy, or a reading with other scores.
+- `tests/fixtures/renderPage.ts`: `renderToHtml()` waits for every Suspense boundary, so it takes any
+  page or the root layout. `propsHandedTo()` reads what a page hands a component that draws nothing
+  on the server.
+- `tests/fixtures/renderOverlay.tsx`: `renderOverlay()` draws the share panel, the command palette, a
+  slide panel or a picker as opened. They are portalled, so a plain server render draws nothing.
+- `tests/fixtures/htmlQuery.ts`: `countOf`, `textsOf`, `attributesOf` and `documentOrder` ask the HTML
+  by CSS selector, so a test does not depend on attribute order.
+
+39 files were converted on 2026-12-24, each converted claim checked by breaking the behaviour and
+watching it fail. 19 of them no longer read any TypeScript source. What remains:
+
+- **20 of the converted files**, for the part a render can't reach. That is mostly click handlers,
+  timers, scroll state and listeners, because the suite has no DOM. The rest is `"use client"`,
+  which modules a client component imports, and scans.
+- **34 repo-wide scans.** "No file may do X" is a claim about the source, and a render can't make it.
+- **9 that read the Worker's entry, its schedule or its deploy scripts.**
+- **33 others.** Most read a listener, a canvas drawing, a stylesheet contract or a document. A few
+  single assertions in them could still be converted. Do that when you next change the file.
+
+Before you trust a converted test, break the behaviour once and see it go red. A rendered assertion
+can be as empty as a regex: one that says a retired component's tag is absent passes forever.
 
 ## Who the copy is written for (2026-09-16)
 
@@ -74,7 +98,7 @@ panel has and fails on `/worker|cron|telemetry|binding|dataset/`, and
 `tests/dataCurrencyNotice.test.ts` drives the real gate and asserts no reason id it produces can
 reach a rendered sentence. The answer pages render offline because `loadWeeklyBriefSnapshot` falls
 back to the bundled snapshot — which is worth knowing generally: **a page that reads through a
-loader that degrades gracefully is testable here**, unlike one that suspends at a data boundary.
+loader that degrades gracefully is testable here**, and the homepage is one of them.
 
 ## One name per concept, counted (2026-09-22)
 

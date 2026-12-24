@@ -309,9 +309,8 @@ describe("/ and /brief.md agree on whether conditions could change next week", (
    * its near band on a different scale. Risk appetite sat 6 points from 50,
    * outside the engine's band, with nothing pending — so the strip was right.
    *
-   * /brief.md is built from the assembled homepage and renders here. `/` itself
-   * suspends at its data boundary offline, so its strip is rendered from the
-   * same props `app/page.tsx` builds for it, from the same reading.
+   * /brief.md is built from the assembled homepage. The strip is rendered on its
+   * own, from the same props `app/page.tsx` builds for it, from the same reading.
    */
   const thresholds = { baseRateTightness: 5, tightnessRegime: 70, riskAppetiteRegime: 50 };
   const freezingReading = ({ riskAppetite, pending, changedSinceMonthEnd = true }: { riskAppetite: number; pending: boolean; changedSinceMonthEnd?: boolean }) =>

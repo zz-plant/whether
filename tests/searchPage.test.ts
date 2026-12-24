@@ -6,6 +6,7 @@ import { resolveSearchCommandHref } from "../app/search/searchCommand";
 import { searchIndex } from "../lib/search/searchIndex";
 import { isSearchTelemetryEvent, trackSearch } from "../lib/searchTelemetry";
 import { noindexRobots } from "../lib/seo/indexationPolicy";
+import { requestUrl } from "./fixtures/requestTarget";
 import { attributesOf, countOf, textsOf } from "./fixtures/htmlQuery";
 import { mountRouter, renderToHtml } from "./fixtures/renderPage";
 
@@ -17,7 +18,7 @@ const originalFetch = globalThis.fetch;
 const recordRequests = () => {
   const requests: { url: string; body: unknown }[] = [];
   const answer = async (input: RequestInfo | URL, init?: RequestInit) => {
-    requests.push({ url: String(input), body: typeof init?.body === "string" ? JSON.parse(init.body) : null });
+    requests.push({ url: requestUrl(input), body: typeof init?.body === "string" ? JSON.parse(init.body) : null });
     return new Response("{}");
   };
   globalThis.fetch = Object.assign(answer, { preconnect: () => {} });

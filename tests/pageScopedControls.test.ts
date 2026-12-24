@@ -1,6 +1,15 @@
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { describe, it } from "bun:test";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { GlobalHeaderRouteGate } from "../app/components/globalHeaderRouteGate";
+import { textsOf } from "./fixtures/htmlQuery";
+import { renderHome } from "./fixtures/renderHome";
+import { mountRouter } from "./fixtures/renderPage";
+import { serveUnreachableUpstreams } from "./fixtures/unreachableUpstreams";
+
+serveUnreachableUpstreams();
 
 /**
  * A control that reloads the document belongs at the layer the document is.
@@ -82,18 +91,18 @@ describe("overlays open from the layer that owns them", () => {
     assert.deepEqual(hosts, ["app/components/globalShareRail.tsx"]);
   });
 
-  it("keeps the presentation control out of the hero's artifact row", () => {
-    const hero = stripComments(readFileSync(`${APP_DIR}/components/DecisionHero.tsx`, "utf8"));
-    const header = stripComments(
-      readFileSync(`${APP_DIR}/components/globalHeaderActionsClient.tsx`, "utf8"),
-    );
-
+  it("keeps the presentation control out of the hero's artifact row", async () => {
     // Copy Brief, Copy Meeting Slide and Track in Memory act on the brief.
     // Present changes the page's display mode, so it belongs beside theme.
-    assert.doesNotMatch(hero, /PresentModeButton/);
-    assert.match(header, /PresentModeButton/);
+    const present = (html: string) => textsOf(html, "button").filter((label) => label.startsWith("Present"));
+    assert.deepEqual(present(await renderHome()), []);
     // Gated: focus mode targets [data-home-shell-main], which only Shell renders.
-    assert.match(header, /showPresentMode/);
+    const headerAt = (pathname: string) => {
+      mountRouter(pathname);
+      return present(renderToStaticMarkup(createElement(GlobalHeaderRouteGate)));
+    };
+    assert.equal(headerAt("/").length, 1);
+    assert.deepEqual(headerAt("/signals"), []);
   });
 
   it("makes presentation mode present the brief rather than only restyle it", () => {

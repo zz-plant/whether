@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "bun:test";
+import { revalidate as answerRevalidate } from "../app/answers/[slug]/page";
+import { revalidate as scenarioRevalidate } from "../app/signals/[cluster]/[decision-scenario]/page";
 import { REPORT_DATA_CACHE_TAG } from "../lib/report/cacheTags";
 
 /**
@@ -36,13 +38,12 @@ describe("event-driven revalidation", () => {
   });
 
   it("treats the page timer as a fallback, not the freshness mechanism", () => {
-    for (const path of [
-      "app/answers/[slug]/page.tsx",
-      "app/signals/[cluster]/[decision-scenario]/page.tsx",
-    ]) {
-      const source = read(path);
-      assert.match(source, /revalidate = 3600/, `${path} should not re-render every 15 minutes`);
-      assert.match(source, /revalidateTag|tag invalidation|invalidates on ingest/i, `${path} should say the tag is primary`);
+    for (const [path, revalidate] of [
+      ["app/answers/[slug]/page.tsx", answerRevalidate],
+      ["app/signals/[cluster]/[decision-scenario]/page.tsx", scenarioRevalidate],
+    ] as const) {
+      assert.equal(revalidate, 3600, `${path} should not re-render every 15 minutes`);
+      assert.match(read(path), /revalidateTag|tag invalidation|invalidates on ingest/i, `${path} should say the tag is primary`);
     }
   });
 });

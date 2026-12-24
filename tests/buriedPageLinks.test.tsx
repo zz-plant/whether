@@ -26,6 +26,6 @@ describe("pages that sat too many clicks deep", () => {
 
   it("/share#embed, where /embed and the API page point, is a section the page draws", async () => {
     assert.equal(countOf(await renderToHtml(await SharePage()), "section#embed"), 1);
-    assert.equal(countOf(await renderToHtml(await ApiDocsPage()), "#embed"), 1);
+    assert.equal(countOf(await renderToHtml(ApiDocsPage()), "#embed"), 1);
   });
 });

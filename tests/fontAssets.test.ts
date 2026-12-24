@@ -4,7 +4,12 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { brotliDecompressSync } from "node:zlib";
 import { describe, it } from "bun:test";
+import RootLayout from "../app/layout";
 import { fetchStaticAsset, installAssetFetcher } from "../lib/runtime/staticAssets";
+import { attributesOf } from "./fixtures/htmlQuery";
+import { mountRouter, renderToHtml } from "./fixtures/renderPage";
+
+mountRouter();
 
 /*
  * The font files, read as files (ui-ux-standards §XXII).
@@ -166,13 +171,14 @@ describe("the web fonts", () => {
     }
   });
 
-  it("are the files the stylesheet and the preload ask for", () => {
+  it("are the files the stylesheet and the preload ask for", async () => {
     for (const { family, file } of fontFaces.filter((candidate) => candidate.family !== FALLBACK && candidate.family !== DISPLAY_FALLBACK)) {
       assert.ok(file && existsSync(join(FONT_DIR, file)), `${family}: ${file}`);
     }
     /* Both faces that set the first screen: Source Sans 3 its text, Bricolage the guidance. */
-    const preloads = [...readFileSync("app/layout.tsx", "utf8").matchAll(/<link rel="preload" href="\/fonts\/([^"]+)"/g)].flatMap(([, file]) => (file ? [file] : []));
-    assert.deepEqual(preloads, [face("Source Sans 3").file, face("Bricolage Grotesque").file], "the preloads are the two files the stylesheet loads first");
+    const page = await renderToHtml(RootLayout({ children: null }));
+    const preloads = attributesOf(page, 'link[rel="preload"][as="font"]', "href");
+    assert.deepEqual(preloads, [`/fonts/${face("Source Sans 3").file}`, `/fonts/${face("Bricolage Grotesque").file}`], "the preloads are the two files the stylesheet loads first");
   });
 
   it("draw the symbols the copy sets, and the stylesheet sends those symbols to them", () => {

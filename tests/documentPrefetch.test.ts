@@ -23,8 +23,8 @@ import { walkFiles } from "../scripts/walk-files.ts";
  *   clicked inside the site goes through the router, which prefetches its own
  *   payload.
  *
- * Source-level, and it has to be: the layout suspends in this suite and the
- * Worker entry does not load in it. The patterns are the browser's own names
+ * Source-level, and it has to be: the claim is about every file, and the
+ * Worker entry does not load in this suite. The patterns are the browser's own names
  * for the two hints, so a refactor cannot rename its way past them.
  * `dns-prefetch` (a host lookup) and `Next-Router-Prefetch` (the router's
  * header) are different things and do not match.

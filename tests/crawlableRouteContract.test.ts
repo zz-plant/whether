@@ -1,22 +1,36 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "bun:test";
+import { metadata as acceptableUseMetadata } from "../app/acceptable-use-policy/page";
+import { metadata as apiDocsMetadata } from "../app/api-docs/page";
+import { metadata as historyMetadata } from "../app/history/page";
+import RootLayout, { metadata as layoutMetadata } from "../app/layout";
+import { SaasMultiplesSection } from "../app/operate/components/saasMultiplesSection";
+import { metadata as adviceMetadata } from "../app/research/advice-vs-market/page";
+import { metadata as shareMetadata } from "../app/share/page";
+import { metadata as termsMetadata } from "../app/terms-of-service/page";
+import { countOf } from "./fixtures/htmlQuery";
+import { mountRouter, renderToHtml } from "./fixtures/renderPage";
+import { requestUrl } from "./fixtures/requestTarget";
+import { serveUnreachableUpstreams } from "./fixtures/unreachableUpstreams";
+
+serveUnreachableUpstreams();
+mountRouter();
 
 /*
  * Two properties a crawler depends on, both of which regressed silently before
  * because nothing asserted them: a page's substance has to be in the server-
  * rendered document, and a page has to name itself as its own canonical.
  *
- * Source assertions rather than rendered ones, deliberately. `"use client"` and
- * `alternates.canonical` are module-level facts — a render test would need a dev
- * server per route and would still be checking the same two declarations.
+ * The metadata is read as each page exports it. Only `"use client"` is read from
+ * the source: it is a module-level fact that no render shows.
  */
 
 const ROUTES_WITH_SELF_CANONICAL = [
-  ["app/history/page.tsx", "/history"],
-  ["app/share/page.tsx", "/share"],
-  ["app/api-docs/page.tsx", "/api-docs"],
-  ["app/research/advice-vs-market/page.tsx", "/research/advice-vs-market"],
+  [historyMetadata, "/history"],
+  [shareMetadata, "/share"],
+  [apiDocsMetadata, "/api-docs"],
+  [adviceMetadata, "/research/advice-vs-market"],
 ] as const;
 
 /**
@@ -48,25 +62,15 @@ describe("crawlable route contract", () => {
    * — submitted for indexing by one file and disowned by another.
    */
   it("gives every sitemap-listed page its own canonical rather than inheriting one", () => {
-    for (const [path, route] of ROUTES_WITH_SELF_CANONICAL) {
-      const source = codeOf(path);
-      assert.ok(
-        source.includes(`canonical: "${route}"`) || source.includes(`path: "${route}"`),
-        `${path} declares its own canonical (${route}) instead of inheriting the layout's`,
-      );
+    for (const [metadata, route] of ROUTES_WITH_SELF_CANONICAL) {
+      assert.equal(metadata.alternates?.canonical, route, `${route} declares its own canonical instead of inheriting the layout's`);
     }
   });
 
-  it("keeps the root layout from handing every page a canonical or an x-default", () => {
-    const layoutSource = codeOf("app/layout.tsx");
-    assert.ok(
-      !/alternates:\s*\{\s*canonical/.test(layoutSource),
-      "the root layout does not set a canonical that every page inherits",
-    );
-    assert.ok(
-      !layoutSource.includes('hrefLang="x-default"'),
-      "the root layout does not point every page's x-default at the homepage",
-    );
+  it("keeps the root layout from handing every page a canonical or an x-default", async () => {
+    assert.equal(layoutMetadata.alternates, undefined, "the root layout does not set a canonical that every page inherits");
+    const page = await renderToHtml(RootLayout({ children: null }));
+    assert.equal(countOf(page, 'link[rel="canonical"], link[hreflang]'), 0, "the root layout does not point every page's x-default at the homepage");
   });
 
   /*
@@ -78,17 +82,25 @@ describe("crawlable route contract", () => {
    * the page is served from, which is the rule the cron path already follows.
    */
   /* A section of the runway planner since 2026-11-25; the same rules hold for it. */
-  it("renders the SaaS comps basket on the server", () => {
-    const path = "app/operate/components/saasMultiplesSection.tsx";
-    const source = codeOf(path);
+  it("renders the SaaS comps basket on the server", async () => {
+    assert.ok(!declaresUseClient("app/operate/components/saasMultiplesSection.tsx"), "the basket is a server component");
 
-    assert.ok(!declaresUseClient(path), "the basket is a server component");
-    assert.ok(!source.includes('fetch("/api/comps")'), "the basket does not fetch the origin it is served from");
-    assert.ok(source.includes("fetchSaaSValuations"), "the basket is read through the library directly");
-    assert.ok(
-      source.includes("QuoteSourceUnavailableError"),
-      "the basket still distinguishes an upstream outage from a basket of zeroes",
-    );
+    const upstream = globalThis.fetch;
+    const asked: string[] = [];
+    const recorded = (input: RequestInfo | URL, init?: RequestInit) => {
+      asked.push(requestUrl(input));
+      return upstream(input, init);
+    };
+    globalThis.fetch = Object.assign(recorded, { preconnect: () => {} });
+    try {
+      const html = await renderToHtml(await SaasMultiplesSection());
+      assert.match(html, /can’t reach the market data sources/, "an upstream outage reads as one, not as a basket of zeroes");
+      assert.equal(countOf(html, "#saas-multiples"), 1);
+    } finally {
+      globalThis.fetch = upstream;
+    }
+    assert.ok(asked.length > 0, "the basket is read from the market data sources directly");
+    assert.deepEqual(asked.filter((url) => url.includes("/api/comps")), [], "the basket does not fetch the origin it is served from");
   });
 
   /*
@@ -96,17 +108,14 @@ describe("crawlable route contract", () => {
    * brand renders it twice ("Terms of Service — Whether | Whether").
    */
   it("does not carry the brand in page titles that the title template already suffixes", () => {
-    for (const path of [
-      "app/share/page.tsx",
-      "app/terms-of-service/page.tsx",
-      "app/acceptable-use-policy/page.tsx",
-      "app/history/page.tsx",
-    ]) {
-      const source = codeOf(path);
-      assert.ok(
-        !/title: "[^"]*(?:\||—) Whether"/.test(source),
-        `${path} leaves the brand suffix to the layout's title template`,
-      );
+    for (const [route, { title }] of [
+      ["/share", shareMetadata],
+      ["/terms-of-service", termsMetadata],
+      ["/acceptable-use-policy", acceptableUseMetadata],
+      ["/history", historyMetadata],
+    ] as const) {
+      assert.ok(typeof title === "string" && title.length > 0, `${route} leaves the suffix to the template, so its title is plain`);
+      assert.doesNotMatch(title, /Whether/, `${route} leaves the brand suffix to the layout's title template`);
     }
   });
 });

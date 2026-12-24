@@ -1,11 +1,12 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { describe, it, mock } from "bun:test";
+import { describe, it } from "bun:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import * as nextNavigation from "next/navigation";
 
 import { RecordBand } from "../app/components/recordBand";
+import HistoryPage from "../app/history/page";
+import RootLayout from "../app/layout";
 import { RECORD_BAND_PATH, showsRecordBand } from "../lib/navigation/globalHeader";
 
 import { RECORD_BAND_HEIGHT, buildRecordBand, findRecordDifferences } from "../lib/report/recordBand";
@@ -17,7 +18,12 @@ import {
   recordBandMonthAt,
   recordBandMonthCount,
 } from "../lib/report/recordBandCodec";
+import { getPublishedBriefs } from "../lib/report/publishedBriefs";
+import { getTimeMachineRegimeSeries } from "../lib/timeMachine/timeMachineCache";
 import type { RegimeKey } from "../lib/types";
+import { attributesOf, countOf, textsOf } from "./fixtures/htmlQuery";
+import { mountRouter, renderToHtml } from "./fixtures/renderPage";
+import { serveUnreachableUpstreams } from "./fixtures/unreachableUpstreams";
 
 /*
  * The record band (docs/design/rebuild-covenant.md): every month-end as one engraved
@@ -34,13 +40,19 @@ const month = (index: number) => {
 const series = (regimes: readonly RegimeKey[], scores: (index: number) => { tightness: number; riskAppetite: number }) =>
   regimes.map((regime, index) => ({ recordDate: month(index), regime, ...scores(index) }));
 
-/* The readout island asks for the router; a static render has none. Spread the real
-   module: `mock.module` is process-wide. */
-const mockAny: any = mock;
-mockAny.module("next/navigation", () => ({
-  ...nextNavigation,
-  useRouter: () => ({ push: () => {}, replace: () => {}, prefetch: () => {} }),
-}));
+/* The readout island asks for the router; a static render has none. */
+mountRouter();
+serveUnreachableUpstreams();
+
+/** The root layout as it is served at a path, with no page inside it. */
+const layoutAt = async (pathname: string) => {
+  mountRouter(pathname);
+  try {
+    return await renderToHtml(RootLayout({ children: null }));
+  } finally {
+    mountRouter();
+  }
+};
 
 const calm = { tightness: 0, riskAppetite: 100 };
 const tight = { tightness: 100, riskAppetite: 0 };
@@ -153,7 +165,17 @@ describe("the published briefs are marked apart from the month-ends", () => {
     ]);
     /* A brief whose month has no month-end yet is not a difference. */
     assert.deepEqual(findRecordDifferences(entries, briefs.slice(2)), []);
-    assert.doesNotMatch(readFileSync("app/history/page.tsx", "utf8"), /data-record-difference[\s\S]{0,700}\b(because|after we|re-scored)\b/i);
+  });
+
+  it("prints each difference on /history as two facts, with no cause", async () => {
+    const differences = findRecordDifferences(getTimeMachineRegimeSeries(Number.MAX_SAFE_INTEGER), getPublishedBriefs());
+    assert.ok(differences.length > 0);
+    const printed = textsOf(await renderToHtml(await HistoryPage({})), "[data-record-difference]");
+    assert.equal(printed.length, differences.length);
+    for (const sentence of printed) {
+      assert.match(sentence, /^We called .+ With today’s formula, .+ We’ve left the briefs? as written\.$/);
+      assert.doesNotMatch(sentence, /\b(because|after we|re-scored)\b/i);
+    }
   });
 });
 
@@ -183,12 +205,12 @@ describe("the band is the frame's, and takes nothing a route did not already hol
   const readout = readFileSync("app/components/recordBandReadout.tsx", "utf8");
   const plate = readFileSync("app/history/recordPlateCanvas.tsx", "utf8");
 
-  it("mounts once, under the header, and reads the bundled month-end series", () => {
-    assert.match(
-      readFileSync("app/layout.tsx", "utf8"),
-      /<GlobalHeader \/>[\s\S]{0,120}<RecordBandRouteGate band=\{<RecordBand \/>\} \/>/,
-    );
-    assert.match(component, /getTimeMachineRegimeSeries\(Number\.MAX_SAFE_INTEGER\)/);
+  it("mounts once, under the header, and reads the bundled month-end series", async () => {
+    const page = await layoutAt("/history");
+    assert.equal(countOf(page, "[data-record-band]"), 1);
+    assert.ok(page.indexOf("</header>") < page.indexOf("data-record-band"), "under the header");
+    const [months] = attributesOf(page, "[data-record-band]", "data-months");
+    assert.equal(recordBandMonthCount(months ?? ""), getTimeMachineRegimeSeries(Number.MAX_SAFE_INTEGER).length);
     assert.doesNotMatch(component, /"use client"|await |fetch\(/, "the still image is server-drawn and makes no request");
   });
 
@@ -305,10 +327,11 @@ describe("the band is History's, and no other route prints a strip under the hea
     }
   });
 
-  it("decides by the path, in a client gate fed a server-drawn band", () => {
+  it("decides by the path, in a client gate fed a server-drawn band", async () => {
+    assert.equal(countOf(await layoutAt("/history"), "[data-record-band]"), 1);
+    for (const path of ["/", "/signals", "/history/2022-09"]) assert.equal(countOf(await layoutAt(path), "[data-record-band]"), 0, path);
     const gate = readFileSync("app/components/recordBandRouteGate.tsx", "utf8");
     assert.match(gate, /^"use client";/);
-    assert.match(gate, /showsRecordBand\(usePathname\(\) \?\? "\/"\) \? <>\{band\}<\/> : null/);
     assert.doesNotMatch(gate, /timeMachineCache|publishedBriefs|from "next\/headers"/, "the gate holds no data and reads no request");
   });
 });
