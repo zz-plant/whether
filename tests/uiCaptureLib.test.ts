@@ -5,6 +5,7 @@ import { captureStorageSeeds, isoWeekSlug } from "../scripts/ui-capture.config.t
 import {
   buildCaptureGalleryHtml,
   captureFileName,
+  parseCaptureBrowser,
   parseCaptureOptions,
   parseCaptureTheme,
   parseCaptureVisitor,
@@ -31,6 +32,13 @@ describe("ui capture helpers", () => {
     assert.equal(parseCaptureOptions(["--visitor", "returning"]).visitor, "returning");
     assert.equal(captureFileName("home-mobile", "dark", "returning"), "home-mobile-returning.png");
     assert.equal(captureFileName("home-mobile", "light", "returning"), "home-mobile-returning-light.png");
+  });
+
+  it("captures in Chromium by default and in Safari's engine on request, in files of their own", () => {
+    assert.equal(parseCaptureBrowser([]), "chromium");
+    assert.equal(parseCaptureOptions(["--browser", "webkit"]).browser, "webkit");
+    assert.throws(() => parseCaptureBrowser(["--browser", "firefox"]), /--browser/);
+    assert.equal(captureFileName("home-mobile", "light", "returning", "webkit"), "home-mobile-returning-light-webkit.png");
   });
 
   /*
