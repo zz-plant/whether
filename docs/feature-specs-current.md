@@ -1,8 +1,8 @@
 # Current feature specs (as built)
 
 This is the short index by surface. The dated record behind it moved to
-[docs/decisions/feature-log/](decisions/feature-log/README.md) — search that log's headings
-when you need the why; do not read it end to end.
+[docs/decisions/feature-log/](decisions/feature-log/README.md) — open the file the
+table below links, or search the log's headings, when you need the why; do not read it end to end.
 
 Whether is an operator briefing system for leadership teams answering three recurring
 questions: what regime are we in, what should we do now, and which decisions are misaligned
@@ -24,18 +24,20 @@ Progressive disclosure on the homepage (2026-12-08): the evidence (what changed,
 
 | Surface | Canonical code | Tests | Log |
 | --- | --- | --- | --- |
-| Weekly brief / homepage | `app/page.tsx`, `app/components/DecisionHero.tsx`, `lib/report/homeBriefModel.ts`, `lib/report/decisionKnobs.ts` | `tests/homeBriefModel.test.ts`, `tests/homeRouteDecisionTransmissionContract.test.tsx` | [01](decisions/feature-log/01-product-surfaces.md) |
-| Plan / operate | `app/operate/`, `app/operate/planningPageModel.ts` | `tests/planningExecutionStepper.test.ts`, `tests/planningCliPage.test.tsx` | [01](decisions/feature-log/01-product-surfaces.md), [05](decisions/feature-log/05-playbooks-summaries-and-briefings.md) |
-| Share / export | `app/share/page.tsx`, `lib/export/`, `lib/report/briefDocument.ts` | `tests/briefFormatsPinned.test.ts`, `tests/briefDocument.test.ts` | [01](decisions/feature-log/01-product-surfaces.md), [05](decisions/feature-log/05-playbooks-summaries-and-briefings.md) |
-| Signals / evidence | `app/signals/`, `lib/report/reportEvidence.ts` | `tests/signalReadingPanelCopy.test.tsx`, `tests/signalClusterReading.test.ts` | [01](decisions/feature-log/01-product-surfaces.md), [02](decisions/feature-log/02-data-sourcing-and-provenance.md) |
-| Trust / provenance | `app/signals/components/guidanceChecks.tsx`, `app/trust/`, `lib/report/trustStatus.ts` | `tests/trustStatusFailureModes.test.ts` | [02](decisions/feature-log/02-data-sourcing-and-provenance.md), [09](decisions/feature-log/09-vocabulary-and-trust-state.md) |
-| History / archive | `app/history/page.tsx`, `lib/report/publishedBriefs.ts` | `tests/publishedBriefs.test.ts`, `tests/publishedBriefPageOrder.test.tsx` | [01](decisions/feature-log/01-product-surfaces.md), [05](decisions/feature-log/05-playbooks-summaries-and-briefings.md) |
-| Answers / SEO | `app/answers/`, `lib/seo/` | `tests/answerPageReaderCopy.test.tsx`, `tests/answerIndexationPolicy.test.ts` | [06](decisions/feature-log/06-apis.md) |
-| Companies / roles | `app/companies/`, `app/roles/`, `lib/report/companyRoles.ts` | `tests/companyPages.test.tsx`, `tests/rolePages.test.tsx` | [01](decisions/feature-log/01-product-surfaces.md) |
-| APIs / agent | `app/api/`, `lib/agent/`, `lib/mcp/` | `tests/agentInterface.test.ts`, `tests/agentDiscoveryParity.test.ts` | [06](decisions/feature-log/06-apis.md) |
-| Regime engine | `lib/regimeEngine.ts`, `lib/regimeEngineCore.ts`, `lib/regimeEngineScoring.ts`, `lib/report/regimeDescription.ts` | `tests/regimeEngine.test.ts`, `tests/regimeEngineProperties.test.ts` | [03](decisions/feature-log/03-regime-engine-and-scoring.md) |
+| Weekly brief / homepage | `app/page.tsx`, `app/components/DecisionHero.tsx`, `lib/report/homeBriefModel.ts`, `lib/report/decisionKnobs.ts` | `tests/homeBriefModel.test.ts`, `tests/homeRouteDecisionTransmissionContract.test.tsx` | [01 home-brief](decisions/feature-log/01-product-surfaces/home-brief.md), [01 guidance-and-lines](decisions/feature-log/01-product-surfaces/guidance-and-lines.md) |
+| Plan / operate | `app/operate/`, `app/operate/planningPageModel.ts` | `tests/planningExecutionStepper.test.ts`, `tests/planningCliPage.test.tsx` | [01 plan-and-runway](decisions/feature-log/01-product-surfaces/plan-and-runway.md), [05](decisions/feature-log/05-playbooks-summaries-and-briefings.md) |
+| Share / export | `app/share/page.tsx`, `lib/export/`, `lib/report/briefDocument.ts` | `tests/briefFormatsPinned.test.ts`, `tests/briefDocument.test.ts` | [01 share-and-exports](decisions/feature-log/01-product-surfaces/share-and-exports.md), [05](decisions/feature-log/05-playbooks-summaries-and-briefings.md) |
+| Signals / evidence | `app/signals/`, `lib/report/reportEvidence.ts` | `tests/signalReadingPanelCopy.test.tsx`, `tests/signalClusterReading.test.ts` | [01 signals-and-trust](decisions/feature-log/01-product-surfaces/signals-and-trust.md), [02](decisions/feature-log/02-data-sourcing-and-provenance.md) |
+| Trust / provenance | `app/signals/components/guidanceChecks.tsx`, `app/trust/`, `lib/report/trustStatus.ts` | `tests/trustStatusFailureModes.test.ts` | [01 signals-and-trust](decisions/feature-log/01-product-surfaces/signals-and-trust.md), [02](decisions/feature-log/02-data-sourcing-and-provenance.md), [09](decisions/feature-log/09-vocabulary-and-trust-state.md) |
+| History / archive | `app/history/page.tsx`, `lib/report/publishedBriefs.ts` | `tests/publishedBriefs.test.ts`, `tests/publishedBriefPageOrder.test.tsx` | [01 history-and-scoring](decisions/feature-log/01-product-surfaces/history-and-scoring.md), [05](decisions/feature-log/05-playbooks-summaries-and-briefings.md) |
+| Answers / SEO | `app/answers/`, `lib/seo/` | `tests/answerPageReaderCopy.test.tsx`, `tests/answerIndexationPolicy.test.ts` | [01 answers-and-guides](decisions/feature-log/01-product-surfaces/answers-and-guides.md), [01 agents-and-search](decisions/feature-log/01-product-surfaces/agents-and-search.md), [06](decisions/feature-log/06-apis.md) |
+| Companies / roles | `app/companies/`, `app/roles/`, `lib/report/companyRoles.ts` | `tests/companyPages.test.tsx`, `tests/rolePages.test.tsx` | [01 companies-and-roles](decisions/feature-log/01-product-surfaces/companies-and-roles.md) |
+| APIs / agent | `app/api/`, `lib/agent/`, `lib/mcp/` | `tests/agentInterface.test.ts`, `tests/agentDiscoveryParity.test.ts` | [01 agents-and-search](decisions/feature-log/01-product-surfaces/agents-and-search.md), [06](decisions/feature-log/06-apis.md) |
+| Regime engine | `lib/regimeEngine.ts`, `lib/regimeEngineCore.ts`, `lib/regimeEngineScoring.ts`, `lib/report/regimeDescription.ts` | `tests/regimeEngine.test.ts`, `tests/regimeEngineProperties.test.ts` | [01 history-and-scoring](decisions/feature-log/01-product-surfaces/history-and-scoring.md), [03](decisions/feature-log/03-regime-engine-and-scoring.md) |
 | Playbooks / bounded decisions | `lib/playbook.ts`, `lib/report/operatingCalls.ts`, `lib/thresholds.ts` | `tests/playbook.test.ts` | [04](decisions/feature-log/04-decision-support-tooling.md), [05](decisions/feature-log/05-playbooks-summaries-and-briefings.md) |
 | Data sourcing | `lib/marketData/`, `lib/fred.ts`, `data/` | `tests/macroSnapshot.test.ts` | [02](decisions/feature-log/02-data-sourcing-and-provenance.md) |
+| Email, Slack and alerts | `lib/email/`, `lib/delivery/`, `lib/alert/` | `tests/slackBriefDelivery.test.ts`, `tests/alertRouting.test.ts` | [01 alerts-and-email](decisions/feature-log/01-product-surfaces/alerts-and-email.md) |
+| Header, footer and page frames | `lib/navigation/informationArchitecture.ts`, `app/components/globalHeaderNavClient.tsx` | `tests/navigationInformationArchitecture.test.ts`, `tests/globalHeaderNavigation.test.ts` | [01 navigation-and-shell](decisions/feature-log/01-product-surfaces/navigation-and-shell.md) |
 
 ## Cross-cutting
 
@@ -43,7 +45,8 @@ Progressive disclosure on the homepage (2026-12-08): the evidence (what changed,
 - **Non-goals** — [07](decisions/feature-log/07-non-goals.md)
 - **Demo and interactive features** — [08](decisions/feature-log/08-demo-and-interactive-features.md)
 - **Vocabulary and trust-state consolidation** — [09](decisions/feature-log/09-vocabulary-and-trust-state.md)
-- **Editorial vocabulary** — [`docs/editorial-guardrails.md`](editorial-guardrails.md)
+- **Layout, type, color and controls** — [01 design-system](decisions/feature-log/01-product-surfaces/design-system.md)
+- **Editorial vocabulary** — [`docs/editorial-guardrails.md`](editorial-guardrails.md); log [01 wording](decisions/feature-log/01-product-surfaces/wording.md)
 - **One-screen brief contract** — [`docs/one-screen-weekly-brief-spec.md`](one-screen-weekly-brief-spec.md)
 
 ## Where old § references went
@@ -53,7 +56,7 @@ link, the entry is in the log file for its top-level section:
 
 | Old reference | Now |
 | --- | --- |
-| §1.x | [01-product-surfaces](decisions/feature-log/01-product-surfaces.md) |
+| §1.x | [01-product-surfaces](decisions/feature-log/01-product-surfaces.md), the index: find the number in its table |
 | §2.x | [02-data-sourcing-and-provenance](decisions/feature-log/02-data-sourcing-and-provenance.md) |
 | §3.x | [03-regime-engine-and-scoring](decisions/feature-log/03-regime-engine-and-scoring.md) |
 | §4.x | [04-decision-support-tooling](decisions/feature-log/04-decision-support-tooling.md) |
