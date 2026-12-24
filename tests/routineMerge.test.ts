@@ -87,7 +87,11 @@ const run = async (change: (state: State) => void = () => {}, { live = MAIN, run
     if (count > 0) between?.(state);
     await watchReleases({
       token: "t", repository: REPO, live, fetcher, now: NOW,
-      kv: { get: async (key) => store.get(key) ?? null, put: async (key, value) => void store.set(key, value) },
+      kv: {
+        get: async (key) => store.get(key) ?? null,
+        put: async (key, value) => void store.set(key, value),
+        list: async () => ({ keys: [], list_complete: true }),
+      },
       send: async ({ run: about, failures }) => {
         mail.push({ run: about, error: failures[0]?.error ?? "" });
         return { ok: true, sent: true };
