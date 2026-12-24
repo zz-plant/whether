@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { describe, it } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
+import type { ReactNode } from "react";
+import { DecisionHero } from "../app/components/DecisionHero";
 import { TrustStrip } from "../app/components/trustStrip";
+import { signalsClusterStaticParams } from "../app/signals/clusterRoutes";
 import { FormulaReference } from "../app/trust/formulaReference";
 import { buildAgentInterfaceFromContext, loadAgentInterfaceContext } from "../lib/agentInterface";
 import { agentStateSchema, buildAgentState } from "../lib/agentState";
@@ -15,14 +17,18 @@ import { DEFAULT_THRESHOLDS, ENGINE_VERSION, evaluateRegime } from "../lib/regim
 import { BRIEF_FORMATS, briefArtifactToSlidePayload, formatBriefArtifact } from "../lib/report/briefArtifact";
 import { briefArtifactOf, briefSourceFromSnapshot, buildBriefDocument } from "../lib/report/briefDocument";
 import { buildTrustStripProps } from "../lib/report/evidenceReaderModel";
-import { buildPublishedBriefEmailUpdate, buildPublishedBriefSlackUpdate, findPublishedBrief } from "../lib/report/publishedBriefs";
+import { buildPublishedBriefEmailUpdate, buildPublishedBriefSlackUpdate, describeCitableBriefBasis, findPublishedBrief, getPublishedBriefs } from "../lib/report/publishedBriefs";
 import { resolveScoringBasis } from "../lib/report/scoringBasis";
 import { formatMeetingSlideMarkdown } from "../lib/export/meetingSlideExport";
 import { snapshotData } from "../lib/snapshot";
+import { textsOf } from "./fixtures/htmlQuery";
+import { homeElements, readingAt, renderHome, type HomeReading, type HomeRenderOptions } from "./fixtures/renderHome";
+import { mountRouter, propsHandedTo, renderToHtml } from "./fixtures/renderPage";
 import { buildReportDataFixture, liveMacroSeries } from "./fixtures/reportFixtures";
 import { serveUnreachableUpstreams } from "./fixtures/unreachableUpstreams";
 
 serveUnreachableUpstreams();
+mountRouter();
 
 /*
  * Every call states its basis (2026-10-09): the status strip, the published
@@ -42,7 +48,7 @@ const liveSnapshot = () =>
   });
 
 describe("the basis on every surface", () => {
-  it("is in the status strip, with the warning, on every route that builds one", () => {
+  it("is in the status strip, with the warning, on every route that builds one", async () => {
     const assessment = evaluateRegime(snapshotData, DEFAULT_THRESHOLDS, macroSeries);
     const reportData = buildReportDataFixture({ assessment });
     assert.equal(reportData.scoringBasis.warning, WARNING);
@@ -99,17 +105,39 @@ describe("the basis on every surface", () => {
     assert.match(onCard, /Startup-market inputs left out/);
     assert.doesNotMatch(onCard, /(With them counted|Counting them), conditions would be/);
 
-    for (const path of [
-      "app/page.tsx",
-      "app/signals/evidencePageModel.ts",
-      "app/signals/[cluster]/page.tsx",
-      "app/operate/planningPageModel.ts",
-      "app/answers/decisionAnswerPageContent.tsx",
-    ]) {
-      assert.match(readFileSync(path, "utf8"), /scoringBasis: reportData\.scoringBasis/, `${path} hands the strip its basis`);
-    }
-    /* The homepage alone says why the live conditions differ from the published week's. */
-    assert.match(readFileSync("app/page.tsx", "utf8"), /basisNote: historicalSelection\s*\? null\s*: describeCitableBriefBasis\(/);
+    const strip = async (page: ReactNode) => textsOf(await renderToHtml(page), "[data-trust-strip]").join(" ");
+    const { default: SignalsPage } = await import("../app/signals/page");
+    const { default: ClusterPage } = await import("../app/signals/[cluster]/page");
+    const { default: OperatePage } = await import("../app/operate/page");
+    const { DecisionAnswerPageContent } = await import("../app/answers/decisionAnswerPageContent");
+    const slug = "should-startups-raise-capital-now";
+    const strips = {
+      "/signals": await strip(await SignalsPage({})),
+      "/signals/[cluster]": await strip(await ClusterPage({ params: Promise.resolve({ cluster: signalsClusterStaticParams[0]?.cluster ?? "" }) })),
+      "/operate": await strip(await OperatePage({})),
+      "/answers": await strip(await DecisionAnswerPageContent({ slug, route: `/answers/${slug}` })),
+    };
+    for (const [route, text] of Object.entries(strips)) assert.match(text, /Based on.*startup-market inputs/i, `${route} hands the strip its basis`);
+    /* The homepage's card says it in the line under the call, and its strip leaves it there. */
+    assert.match(textsOf(await renderHome(), "[data-hero-confidence]").join(" "), /Startup-market inputs aren't counted\./);
+  });
+
+  /* The homepage alone says why the live conditions differ from the published week's. */
+  it("says on the homepage why a live reading differs from the published week, and on no archived month", async () => {
+    /* A week published on more data than the record has: read again today, it is Cloudy. */
+    const live = "DEFENSIVE";
+    const noteOn = (recordDate: string) => describeCitableBriefBasis({ currentRecordDate: recordDate, live: { regime: live }, thresholds: DEFAULT_THRESHOLDS });
+    const brief = getPublishedBriefs().find((published) => noteOn(published.recordDate));
+    assert.ok(brief);
+    const cloudy = readingAt({ tightness: 90, riskAppetite: 55 }, { tightness: 0, riskAppetite: 1 }, live);
+    const reading = (data: HomeReading): HomeReading => {
+      const week = cloudy(data);
+      return { ...week, treasury: { ...week.treasury, record_date: brief.recordDate } };
+    };
+    const noteFor = async (options: HomeRenderOptions) => propsHandedTo(await homeElements(options), DecisionHero)[0]?.published;
+    assert.deepEqual(await noteFor({ reading }), { text: noteOn(brief.recordDate), href: `/brief/${brief.slug}` }, "the reason, and a link to what was published");
+    assert.ok(textsOf(await renderHome({ reading }), "#share-ready-artifact").join(" ").includes(noteOn(brief.recordDate) ?? "no note"), "on the card");
+    assert.equal(await noteFor({ reading, searchParams: { month: "3", year: "2023" } }), undefined);
   });
 
   it("is on a published brief, from the engine its record names, without editing the record", async () => {
@@ -186,6 +214,8 @@ describe("the basis on every surface", () => {
     const brief = buildAgentInterfaceFromContext("weekly", context);
     assert.deepEqual(brief.scoringBasis, state.scoringBasis, "the full brief carries the same field");
 
-    assert.match(readFileSync("app/api/scores/route.ts", "utf8"), /scoringBasis: toScoringBasisPayload\(reportData\.scoringBasis\),/, "/api/scores");
+    const { GET } = await import("../app/api/scores/route");
+    const scores: { scoringBasis?: unknown } = await (await GET()).json();
+    assert.deepEqual(scores.scoringBasis, state.scoringBasis, "/api/scores");
   });
 });

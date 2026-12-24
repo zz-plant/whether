@@ -9,6 +9,11 @@ import { LineStateBand } from "../app/components/home/LineStateBand";
 import { DecisionHero } from "../app/components/DecisionHero";
 import { describeLineStateBand, describeScoreFigureStanding, type HomeAreaLineSlot } from "../lib/report/home/homeSectionModel";
 import { buildCanonicalBoundedDecisionRules } from "../lib/report/boundedDecisionRules";
+import { attributesOf, countOf, documentOrder, textsOf } from "./fixtures/htmlQuery";
+import { readingAt, renderHome } from "./fixtures/renderHome";
+import { serveUnreachableUpstreams } from "./fixtures/unreachableUpstreams";
+
+serveUnreachableUpstreams();
 
 /*
  * The page's silhouette changes with the weather (2026-10-31).
@@ -133,11 +138,13 @@ describe("the band is drawn in the line state's ink", () => {
     assert.match(crossed, /color:\s*var\(--line-crossed-ink\)/);
   });
 
-  it("hands the exception to the card, and mounts no band above it", () => {
-    const routeSource = readFileSync("app/page.tsx", "utf8");
-    assert.ok(!routeSource.includes("<LineStateBand"), "the one-page brief prints the notice inside the call");
-    assert.match(routeSource, /notice=\{lineStateBand\}/);
-    assert.ok(routeSource.indexOf("notice={lineStateBand}") > routeSource.indexOf("<DecisionHero"), "the notice is the card's own");
+  it("hands the exception to the card, and mounts no band above it", async () => {
+    const near = await renderHome({ reading: readingAt({ tightness: 75, riskAppetite: 72 }, { tightness: 1, riskAppetite: 1 }, "DEFENSIVE") });
+    assert.deepEqual(attributesOf(near, "[data-line-state-band]", "data-line-state-band"), ["near"], "one notice on the page");
+    assert.equal(countOf(near, "#share-ready-artifact [data-line-state-band]"), 1, "the notice is the card's own");
+    const order = ["#weekly-call-title", "[data-line-state-band]"];
+    assert.deepEqual(documentOrder(near, order), order, "the one-page brief prints the notice inside the call");
+    assert.equal(countOf(await renderHome(), "[data-line-state-band]"), 0, "and a calm week has none");
   });
 });
 
@@ -291,24 +298,29 @@ describe("the figures say whose lines they draw, and that a restart needs both",
     assert.deepEqual(standing("riskAppetite"), { crossed: false, lead: "Hiring clear", rest: "Pauses below 44." });
   });
 
-  it("is what the figures print, at every width", () => {
-    const routeSource = readFileSync("app/page.tsx", "utf8");
-    assert.equal((routeSource.match(/standing: figureStanding\(ladder\.metric\)/g) ?? []).length, 1, "both figures take it");
+  it("is what the figures print, at every width", async () => {
+    const figures = (html: string) => textsOf(html, "#why-conditions [data-score-figures] [data-ladder-caption]");
+    /* An archived month has no area rows, so its figures say the whole of it. */
+    const archived = figures(await renderHome({ searchParams: { month: "3", year: "2023" } }));
+    assert.equal(archived.length, 2, "both figures take it, drawn once each");
+    assert.match(archived[0] ?? "", /Hiring paused above 76\. Restarts once funding pressure is below 66 and risk appetite is above 54\.$/);
+    assert.match(archived[1] ?? "", /Hiring paused below 44\. Restarts once risk appetite is above 54 and funding pressure is below 66\.$/);
     /* The hiring row beside the figures prints the restart, so the figures leave it to the row (2026-11-25). */
-    assert.match(routeSource, /standing && areaStripModel \? \{ \.\.\.standing, rest: "" \}/, "an area's line is said once, by its row");
+    const live = figures(await renderHome({ reading: readingAt({ tightness: 32, riskAppetite: 72 }, { tightness: -8, riskAppetite: 3 }) }));
+    assert.deepEqual(live, ["32 of 100. Hiring clear", "72 of 100. Hiring clear"], "an area's line is said once, by its row");
   });
 });
 
 describe("the page reads down one left edge", () => {
   /* The body under the call keeps its reading measure but not a centre of its own
      (2026-11-24): centred, it started 80px right of the call and the area rows. */
-  it("starts the reading body at the call's left edge", () => {
-    const routeSource = readFileSync("app/page.tsx", "utf8");
-    const flow = /className="weather-brief-flow ([^"]*)"/.exec(routeSource)?.[1] ?? "";
+  it("starts the reading body at the call's left edge", async () => {
+    const page = await renderHome();
+    const [flow] = attributesOf(page, ".weather-brief-flow.w-full", "class");
+    assert.equal(countOf(page, ".weather-brief-flow.w-full #what-changed"), 1, "the full-width flow is the one that holds the sections");
     /* The sheets take the brief's whole measure (2026-12-02): a 72rem reading column
        under an 84rem call stopped short of it and read as a second document. */
-    assert.doesNotMatch(flow, /max-w-\[72rem\]/, "the reading body takes the brief's measure");
-    assert.match(flow, /(?:^|\s)w-full(?:\s|$)/);
-    assert.doesNotMatch(flow, /(?:^|\s)mx-auto(?:\s|$)/, "centred, it drifts off the call's edge");
+    assert.doesNotMatch(flow ?? "", /(?:^|\s|:)max-w-/, "the reading body takes the brief's measure");
+    assert.doesNotMatch(flow ?? "", /(?:^|\s|:)mx-auto(?:\s|$)/, "centred, it drifts off the call's edge");
   });
 });

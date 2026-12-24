@@ -1,22 +1,17 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { describe, it, mock } from "bun:test";
+import { describe, it } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
 
 import { DecisionHero } from "../app/components/DecisionHero";
-import * as nextNavigation from "next/navigation";
+import snapshotFallback from "../data/snapshot_fallback.json";
+import { formatDateUTC } from "../lib/formatters";
+import { attributesOf, countOf, documentOrder, textsOf } from "./fixtures/htmlQuery";
+import { publishedArtifact, renderHome } from "./fixtures/renderHome";
+import { mountRouter } from "./fixtures/renderPage";
+import { serveUnreachableUpstreams } from "./fixtures/unreachableUpstreams";
 
-const mockAny: any = mock;
-
-/* The hero's descendants read the app router; renderToStaticMarkup mounts none.
-   Installed here so the file answers for its own dependencies rather than
-   passing on another suite's ordering luck. */
-mockAny.module("next/navigation", () => ({
-  ...nextNavigation,
-  usePathname: () => "/",
-  useSearchParams: () => new URLSearchParams(),
-  useRouter: () => ({ push: () => {}, replace: () => {}, prefetch: () => {} }),
-}));
+serveUnreachableUpstreams();
+mountRouter();
 
 /*
  * The homepage used to carry a visually hidden `h1` reading "Weekly Brief"
@@ -24,17 +19,12 @@ mockAny.module("next/navigation", () => ({
  * one heading a crawler and a screen-reader user meet first said nothing this
  * week that it did not say every week.
  *
- * Asserted against rendered markup wherever the markup is reachable. The first
- * version of this file matched every claim with a regex over `page.tsx` and
- * `DecisionHero.tsx`, and its own comment recorded what that costs: one
- * assertion "failed when the ternary became a `??`, with the rendered heading
- * unchanged". A test that breaks on a refactor and passes on a regression is
- * answering a different question from the one in its name.
- *
- * Two claims are still read from source, and they are the ones about the route
- * rather than a component: `app/page.tsx` renders only a shell in this suite,
- * because the suite serves no upstreams and the data boundary suspends. Those
- * two say so where they sit.
+ * Asserted against rendered markup. The first version of this file matched
+ * every claim with a regex over `page.tsx` and `DecisionHero.tsx`, and its own
+ * comment recorded what that costs: one assertion "failed when the ternary
+ * became a `??`, with the rendered heading unchanged". A test that breaks on a
+ * refactor and passes on a regression is answering a different question from
+ * the one in its name.
  */
 const heroProps = {
   tightness: 64,
@@ -52,7 +42,8 @@ const headingFor = (html: string, id: string) =>
   html.match(new RegExp(`<(h[1-6])[^>]*id="${id}"`))?.[1] ?? null;
 
 describe("homepage heading contract", () => {
-  const page = readFileSync(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const archivedMonth = { month: "3", year: "2023" };
+  const headingsOf = (html: string) => textsOf(html, "main h1, main h2, main h3, main h4");
 
   it("makes the hero's weekly call an h1 by default", () => {
     const html = renderToStaticMarkup(<DecisionHero {...heroProps} />);
@@ -70,59 +61,65 @@ describe("homepage heading contract", () => {
     assert.ok(html.indexOf("Tightening this week") < call, "the week's direction stays on the stamp line");
   });
 
-  it("anchors the share-ready artifact on the card that is the artifact", () => {
+  it("anchors the share-ready artifact on the card that is the artifact", async () => {
     const html = renderToStaticMarkup(<DecisionHero {...heroProps} />);
     assert.match(html, /id="share-ready-artifact"/);
-    assert.doesNotMatch(page, /id="share-ready-artifact"/, "the route no longer carries the anchor");
+    const page = await renderHome();
+    assert.equal(countOf(page, "#share-ready-artifact"), 1, "the page has one anchor");
+    assert.equal(countOf(page, "#share-ready-artifact #weekly-call-title"), 1, "and it is the card the call is in");
   });
 
-  /* Route-level, and `app/page.tsx` renders only a shell here — see the note above. */
-  it("leaves no competing h1 or heading above the call in the route", () => {
-    assert.doesNotMatch(page, /<h1\b/, "the route renders no h1 of its own");
-    assert.doesNotMatch(page, /weekly-call-heading/, "the sr-only label is an aria-label now");
-    assert.match(page, /aria-label="This week’s operating guidance"/);
+  it("leaves no competing h1 or heading above the call in the route", async () => {
+    const page = await renderHome();
+    assert.deepEqual(attributesOf(page, "h1", "id"), ["weekly-call-title"], "the call is the page's one h1");
+    assert.equal(headingsOf(page)[0], textsOf(page, "h1")[0], "and its first heading");
+    assert.deepEqual(attributesOf(page, "#weekly-call", "aria-label"), ["This week’s operating guidance"], "the region is named by a label, not by a heading");
   });
 
-  /* Also route-level. Matches the fallback label, not the operator that selects it:
-     this once asserted `: "Weekly Brief"` and so failed when the ternary became a
-     `??` against a shared cadence label, with the rendered heading unchanged. */
-  it("still names the horizon on the copied artifact", () => {
-    const artifact = readFileSync(new URL("../app/homePageArtifact.ts", import.meta.url), "utf8");
-    assert.match(artifact, /title: cadenceTitle \?\? "Whether Weekly Brief"/);
-    assert.match(artifact, /cadenceCall\.cadenceLabel, cadenceCall\.periodLabel/);
+  it("still names the horizon on the copied artifact", async () => {
+    const titleOf = async (cadence?: string) => publishedArtifact(await renderHome(cadence ? { searchParams: { cadence } } : {})).title;
+    assert.equal(await titleOf(), "Whether Weekly Brief");
+    assert.match(await titleOf("monthly"), /^Monthly\b.* — \S/, "the horizon, then the period it covers");
+    assert.match(await titleOf("quarterly"), /^Quarterly\b.* — \S/);
   });
 
-  it("keeps the hero's h1 at every horizon; the cadence card takes an h2 below it", () => {
+  it("keeps the hero's h1 at every horizon; the cadence card takes an h2 below it", async () => {
     /* 2026-10-29: the weekly call leads on every view, so the route no longer
        picks a heading level for either component. */
-    assert.match(page, /<CadenceCallCard model=\{cadenceCall\} \/>/);
-    assert.doesNotMatch(page, /titleLevel/);
-    assert.ok(
-      page.indexOf("<DecisionHero") < page.indexOf("<CadenceCallCard") &&
-        page.indexOf("<CadenceCallCard") < page.indexOf("<DecisionPicker"),
-      "the horizon card renders below the call, before the areas",
-    );
+    const call = textsOf(await renderHome(), "h1");
+    for (const cadence of ["monthly", "quarterly"]) {
+      const page = await renderHome({ searchParams: { cadence } });
+      assert.deepEqual(textsOf(page, "h1"), call, `${cadence}: the week's call is still the one h1`);
+      assert.equal(headingFor(page, `${cadence}-call-title`), "h2");
+      const order = ["#weekly-call-title", `#${cadence}-call-title`, "#ask-decision", "#what-changed"];
+      assert.deepEqual(documentOrder(page, order), order, "the horizon card renders below the call, before the sections");
+    }
   });
 
   /* The week picker printed "Week of Oct 7, 2026" as an h2 above the h1 (site review,
      2026-10-09), so the outline opened on a date. Every heading the route mounts
      above the sections is the verdict now, and the sections are h2s under it. */
-  it("puts no heading above the verdict: the week picker and the legend are labels", () => {
-    const picker = readFileSync("app/components/TimeMachineCalendarPicker.tsx", "utf8");
-    const legend = readFileSync("app/components/home/ConditionsLegend.tsx", "utf8");
-    assert.doesNotMatch(picker, /<h[1-6]\b/, "the week label is not a heading");
-    assert.doesNotMatch(legend, /<h[1-6]\b|<details/, "the legend is one line, with no heading or fold");
+  it("puts no heading above the verdict: the week picker and the legend are labels", async () => {
     // A live week is named by its Monday; an archived view by its month-end,
     // since the archive steps a month at a time (2026-10-14). Under a selected
     // horizon the stepper still names the week (2026-10-29): the horizon band
     // names its own period on its card below the call.
-    assert.match(page, /currentDateLabel=\{periodLabel\}/, "the stepper names the week at every horizon");
-    const timeMachineContext = readFileSync("lib/report/home/homeTimeMachineContext.ts", "utf8");
-    assert.match(page, /resolveHomeTimeMachineContext\(/, "the homepage derives periodLabel from resolveHomeTimeMachineContext");
-    assert.match(
-      timeMachineContext,
-      /const periodLabel = historicalSelection\s*\?\s*`Month-end \$\{formatDateUTC\(historicalSelection\.asOf\)\}`\s*:\s*weekOfLabel/,
-      "a live week is named by its Monday, an archived one by its month-end",
-    );
+    const monday = new Date(snapshotFallback.record_date);
+    monday.setUTCDate(monday.getUTCDate() - ((monday.getUTCDay() + 6) % 7));
+    const thisWeek = `Week of ${formatDateUTC(monday.toISOString())}`;
+    const views = [
+      { name: "a live week", options: {}, period: thisWeek },
+      { name: "a selected horizon", options: { searchParams: { cadence: "monthly" } }, period: thisWeek },
+      { name: "an archived month", options: { searchParams: archivedMonth }, period: "Month-end Mar 31, 2023" },
+      /* The one view with the legend above the call. */
+      { name: "a teammate's link", options: { searchParams: { ref: "share" } }, period: thisWeek },
+    ];
+    for (const { name, options, period } of views) {
+      const page = await renderHome(options);
+      assert.equal(headingsOf(page)[0], textsOf(page, "h1")[0], `${name}: the verdict is the first heading`);
+      assert.deepEqual(textsOf(page, ".weather-hero-period"), [period], `${name}: the stepper names the period`);
+      assert.ok(!headingsOf(page).includes(period), `${name}: as a label, not a heading`);
+    }
+    assert.equal(countOf(await renderHome({ searchParams: { ref: "share" } }), "[data-weather-first-run-orientation]"), 1, "the shared view did draw the legend");
   });
 });

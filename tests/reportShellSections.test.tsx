@@ -24,7 +24,13 @@ mockAny.module("next/link", () => ({
 }));
 
 import { CommandCenterNavBlock, ReportShell } from "../app/components/reportShell";
+import { RecordPlateCanvas } from "../app/history/recordPlateCanvas";
+import { attributesOf, countOf, textsOf } from "./fixtures/htmlQuery";
+import { renderToHtml } from "./fixtures/renderPage";
+import { serveUnreachableUpstreams } from "./fixtures/unreachableUpstreams";
 import * as nextNavigation from "next/navigation";
+
+serveUnreachableUpstreams();
 
 describe("ReportShell extracted sections", () => {
   it("renders the intro block: kicker, status line, title, summary, stamp, actions", () => {
@@ -229,24 +235,38 @@ describe("ReportShell extracted sections", () => {
  * these pins keep them from sliding back to enumeration.
  */
 describe("report route page summaries", () => {
+  /** What the intro prints under the h1, and the sections the page's own index lists. */
+  const introOf = (html: string) => ({
+    title: textsOf(html, "main h1"),
+    lines: textsOf(html.slice(html.indexOf("</h1>"), html.indexOf("</div>", html.indexOf("</h1>"))), "p"),
+    sections: attributesOf(html, "main section[id]", "aria-labelledby").flatMap((id) => textsOf(html, `#${id}`)),
+  });
+
   it("state the page's job, not the outline beneath them", async () => {
-    const signals = await readFile("app/signals/page.tsx", "utf8");
+    const { default: SignalsPage } = await import("../app/signals/page");
+    const signals = introOf(await renderToHtml(await SignalsPage({})));
     /* The title asks the page's question and the summary answers it (2026-11-25):
        "It follows two scores…", from the model, not a list of the sections. */
-    assert.match(signals, /pageTitle: model\.pageQuestion,\s*pageSummary: model\.pageAnswer,/);
-    assert.doesNotMatch(signals, /pageSummary: "What moved/);
+    assert.deepEqual(signals.title, ["Why this guidance?"]);
+    assert.match(signals.lines.at(-1) ?? "", /^It(?:'s| is) based on two scores\. .*funding pressure .*risk appetite /);
 
-    const history = await readFile("app/history/page.tsx", "utf8");
+    const { default: HistoryPage } = await import("../app/history/page");
+    const historyHtml = await renderToHtml(await HistoryPage({ searchParams: Promise.resolve({}) }));
+    const history = introOf(historyHtml);
     // No summary (2026-12-22): the page's first section is its answer, and a sentence in the
     // intro pushed it down the first screen. What the summary claimed heads the briefs.
-    assert.doesNotMatch(history, /pageSummary:/);
-    assert.match(history, /Every brief includes what would have changed the guidance\. We never edit one after it&rsquo;s published/);
-    assert.doesNotMatch(history, /Look up the guidance for any past month/);
-    assert.doesNotMatch(history, /Historical conditions and the weekly briefs/);
+    assert.deepEqual(history.title, ["History"]);
+    assert.equal(history.lines.length, 1, `only the status line: ${history.lines.join(" / ")}`);
+    assert.match(textsOf(historyHtml, "#published-briefs").join(" "), /Every brief includes what would have changed the guidance\. We never edit one after it’s published/);
 
-    const plan = await readFile("app/operate/planningPageModel.ts", "utf8");
-    assert.match(plan, /pageTitle: "This week's plan"/);
-    assert.doesNotMatch(plan, /Set the rules, check runway/);
+    const { default: OperatePage } = await import("../app/operate/page");
+    const plan = introOf(await renderToHtml(await OperatePage({})));
+    assert.deepEqual(plan.title, ["This week's plan"]);
+    for (const { lines, sections } of [signals, plan]) {
+      const summary = (lines.at(-1) ?? "").toLowerCase();
+      const named = sections.filter((section) => summary.includes(section.toLowerCase()));
+      assert.ok(named.length < 2, `the summary reads out the index: ${named.join(", ")}`);
+    }
   });
 });
 
@@ -255,11 +275,19 @@ describe("ReportShell section rows", () => {
      does not match a row holding a hidden element, so the row drew its padding and its
      rule: an empty band under the intro in every screenshot of the page's top. */
   it("take no room when all they hold is hidden", async () => {
-    const shell = await readFile("app/components/reportShell.tsx", "utf8");
-    assert.match(shell, /className="weather-report-section-row empty:hidden"/);
+    const html = renderToStaticMarkup(
+      <ReportShell
+        model={{
+          status: { statusLabel: "Sunny", recordDateLabel: "Mar 5, 2026" },
+          page: { pageTitle: "History", sectionLinks: [] },
+          trust: { trustStatusTone: "historical", degradedSourceRows: [] },
+        }}
+      >
+        <RecordPlateCanvas />
+      </ReportShell>,
+    );
+    assert.equal(countOf(html, ".weather-report-section-row > [data-record-plate][hidden]"), 1, "the marker the rule exists for is a hidden element in a row of its own");
     const css = await readFile("app/styles/layout-shells.css", "utf8");
     assert.match(css, /\.weather-report-section-row:not\(:has\(> :not\(\[hidden\]\)\)\) \{\s*display: none;/);
-    const plate = await readFile("app/history/recordPlateCanvas.tsx", "utf8");
-    assert.match(plate, /<span hidden data-record-plate \/>/, "the marker the rule exists for is still a hidden element");
   });
 });

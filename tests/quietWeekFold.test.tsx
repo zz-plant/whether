@@ -1,8 +1,12 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { describe, it } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
 import { QuietWeekFold } from "../app/components/home/QuietWeekFold";
+import { countOf } from "./fixtures/htmlQuery";
+import { readingAt, renderHome, type HomeRenderOptions } from "./fixtures/renderHome";
+import { serveUnreachableUpstreams } from "./fixtures/unreachableUpstreams";
+
+serveUnreachableUpstreams();
 
 /*
  * Most Mondays nothing moves (seven changes in 177 months), and the page printed
@@ -54,27 +58,57 @@ describe("a quiet week folds the explanation", () => {
     assert.doesNotMatch(summary, /Pause if|Restart when/, "the radar adds no rule copy to the row");
   });
 
-  it("is quiet only on a live, compared week where nothing moved and nothing is close", () => {
-    const page = readFileSync("app/page.tsx", "utf8");
-    const rule = page.slice(page.indexOf("const quietWeek ="), page.indexOf(";", page.indexOf("const quietWeek =")));
-    for (const guard of [
-      "!historicalSelection",
-      "!savedCopy",
-      "!isDegraded",
-      "!comparisonUnavailable",
-      'guidanceChange === "held"',
-      "!trustStripProps.couldChangeNextWeek",
-      'confidenceLabel !== "LOW"',
-      'lineStateBand?.state !== "near"',
-    ]) {
-      assert.ok(rule.includes(guard), `the quiet-week rule checks ${guard}`);
-    }
-    const fold = page.slice(page.indexOf("<QuietWeekFold"), page.indexOf("</QuietWeekFold>"));
-    for (const section of ["<WhatChangedSection", "<WhyConditionsSection", "<WhatWouldChangeSection", "<AreaDistances", "<RecordSection"]) {
-      assert.ok(fold.includes(section), `${section} folds on a quiet week`);
-    }
-    for (const answer of ["<DecisionHero", "<DecisionPicker", "<CompanyCalibration", "<SubscribeForm"]) {
-      assert.ok(!fold.includes(answer), `${answer} stays open: it is the answer, or the page's one email field`);
+  /** Well inside Sunny, moving without crossing a line. */
+  const quietReading = readingAt({ tightness: 32, riskAppetite: 72 }, { tightness: -8, riskAppetite: 3 });
+  const isQuiet = async (options: HomeRenderOptions) => countOf(await renderHome(options), "[data-quiet-week]") === 1;
+
+  it("is quiet only on a live, compared week where nothing moved and nothing is close", async () => {
+    assert.equal(await isQuiet({ reading: quietReading }), true, "a live week well inside its conditions is quiet");
+
+    /* The same week with one thing changed. */
+    const notQuiet: Record<string, HomeRenderOptions> = {
+      "an archived month": { reading: quietReading, searchParams: { month: "3", year: "2023" } },
+      "a reading filled from the saved copy": {
+        reading: (data) => {
+          const week = quietReading(data);
+          return { ...week, treasury: { ...week.treasury, fallback_at: week.treasury.fetched_at, fallback_reason: "late" } };
+        },
+      },
+      "a failed read": { savedCopy: true },
+      "a week with nothing to compare": {
+        reading: (data) => {
+          const week = quietReading(data);
+          return { ...week, reportDynamics: { ...week.reportDynamics, directionLabel: "unavailable" } };
+        },
+      },
+      "a week the conditions changed": {
+        reading: (data) => {
+          const week = quietReading(data);
+          return { ...week, reportDynamics: { ...week.reportDynamics, regimeChanged: true } };
+        },
+      },
+      "a week an area restarted": { reading: readingAt({ tightness: 32, riskAppetite: 72 }, { tightness: -8, riskAppetite: 30 }) },
+      "a week that could change next": {
+        reading: (data) => {
+          const week = quietReading(data);
+          return { ...week, assessment: { ...week.assessment, diagnostics: { ...week.assessment.diagnostics, transitionWatch: true } } };
+        },
+      },
+      "a score 3 points from its change line": { reading: readingAt({ tightness: 67, riskAppetite: 72 }, { tightness: -1, riskAppetite: 1 }) },
+      "a score at the edge of an area's pause": { reading: readingAt({ tightness: 76, riskAppetite: 72 }, { tightness: 1, riskAppetite: 1 }, "DEFENSIVE") },
+    };
+    for (const [week, options] of Object.entries(notQuiet)) assert.equal(await isQuiet(options), false, `${week} is not quiet`);
+  });
+
+  it("folds what explains the call, and leaves the answer and the email field open", async () => {
+    for (const page of [await renderHome(), await renderHome({ reading: quietReading })]) {
+      for (const section of ["#what-changed", "#why-conditions", "#what-would-change", "#how-close", "#has-this-happened-before"]) {
+        assert.equal(countOf(page, `[data-quiet-week-fold] ${section}`), 1, `${section} folds`);
+      }
+      for (const answer of ["#weekly-call-title", "#what-it-changes", "#company-calibration", "#email-monday input"]) {
+        assert.equal(countOf(page, answer), 1, `${answer} is on the page`);
+        assert.equal(countOf(page, `[data-quiet-week-fold] ${answer}`), 0, `${answer} stays open: it is the answer, or the page's one email field`);
+      }
     }
   });
 });

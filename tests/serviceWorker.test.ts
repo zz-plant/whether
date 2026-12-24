@@ -1,6 +1,14 @@
 import assert from "node:assert/strict";
 import { describe, it } from "bun:test";
 import { readFile } from "node:fs/promises";
+import { OfflineNotice } from "../app/components/offlineNotice";
+import { ServiceWorkerRegistrar } from "../app/components/serviceWorkerRegistrar";
+import RootLayout from "../app/layout";
+import { homeElements, publishedArtifact, renderHome } from "./fixtures/renderHome";
+import { propsHandedTo } from "./fixtures/renderPage";
+import { serveUnreachableUpstreams } from "./fixtures/unreachableUpstreams";
+
+serveUnreachableUpstreams();
 
 /**
  * A service worker is configuration, and the fact is the text.
@@ -83,8 +91,7 @@ describe("service worker", () => {
     assert.match(registrar, /navigator\.serviceWorker\.register\("\/sw\.js"\)/);
     assert.match(registrar, /process\.env\.NODE_ENV !== "production"\)\s*return;/);
 
-    const layout = await readFile("app/layout.tsx", "utf8");
-    assert.match(layout, /<ServiceWorkerRegistrar \/>/, "a worker nothing registers is a file, not a feature");
+    assert.equal(propsHandedTo(RootLayout({ children: null }), ServiceWorkerRegistrar).length, 1, "a worker nothing registers is a file, not a feature");
   });
 
   /* Called from the worker's fetch handler, clearAppBadge crashed the renderer of the
@@ -106,13 +113,16 @@ describe("service worker", () => {
    * that for a quieter, worse failure.
    */
   it("is paired with a notice naming the reading a cached page contains", async () => {
-    const home = await readFile("app/page.tsx", "utf8");
-    assert.match(home, /<OfflineNotice recordDateLabel=/);
+    const page = await homeElements();
+    const [notice, ...others] = propsHandedTo(page, OfflineNotice);
+    assert.equal(others.length, 0);
+    assert.equal(notice?.recordDateLabel, publishedArtifact(await renderHome()).recordDateLabel, "the date is the one the page printed, not one read independently");
 
-    const notice = await readFile("app/components/offlineNotice.tsx", "utf8");
-    assert.match(notice, /recordDateLabel/, "the date has to come from the page, not be read independently");
-    assert.match(notice, /addEventListener\("offline"/);
-    assert.match(notice, /removeEventListener\("offline"/);
+    /* It draws nothing while the browser is online, and what it listens for is an effect. */
+    const source = await readFile("app/components/offlineNotice.tsx", "utf8");
+    assert.match(source, /This is the guidance from \{recordDateLabel\}/);
+    assert.match(source, /addEventListener\("offline"/);
+    assert.match(source, /removeEventListener\("offline"/);
   });
 
   /*

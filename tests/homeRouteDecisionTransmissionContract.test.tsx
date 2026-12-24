@@ -1,42 +1,60 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "bun:test";
+import { renderToStaticMarkup } from "react-dom/server";
+
+import { CadenceCallCard } from "../app/components/CadenceCallCard";
+import { CadenceSelector } from "../app/components/cadenceSelector";
+import { CommandPalette } from "../app/components/commandPalette";
+import { DecisionHero } from "../app/components/DecisionHero";
+import { GlobalHeaderActionsClient } from "../app/components/globalHeaderActionsClient";
+import { ShareBriefButton } from "../app/components/shareBriefButton";
+import { ShareRail } from "../app/components/shareRail";
+import { navigationGroups, navigationPages } from "../lib/navigation/informationArchitecture";
+import { decisionAreaOrder } from "../lib/report/boundedDecisionRules";
+import { formatBriefArtifact, resolveSharedBriefUrl } from "../lib/report/briefArtifact";
+import { siteUrl } from "../lib/siteUrl";
+import { attributesOf, countOf, documentOrder, textsOf } from "./fixtures/htmlQuery";
+import { homeElements, publishedArtifact, renderHome } from "./fixtures/renderHome";
+import { renderOverlay } from "./fixtures/renderOverlay";
+import { propsHandedTo } from "./fixtures/renderPage";
+import { visibleTextOf } from "./fixtures/questionMarkup";
+import { serveUnreachableUpstreams } from "./fixtures/unreachableUpstreams";
+
+serveUnreachableUpstreams();
+
+const archivedMonth = { searchParams: { month: "3", year: "2023" } };
+const COPY_BRIEF = '[data-testid="copy-slack-brief-button"]';
+
+/** The one element a page hands a component, for a component it mounts exactly once. */
+const only = <Props,>(mounts: Props[], name: string): Props => {
+  const [first] = mounts;
+  assert.ok(first && mounts.length === 1, `${name} is mounted ${mounts.length} times`);
+  return first;
+};
 
 describe("home route render contract", () => {
-  it("folds the horizon control with stage and runway, after the call", () => {
+  it("folds the horizon control with stage and runway, after the call", async () => {
     // Set once, so it lives with the other settings (2026-11-03): beside Copy
     // Brief every reading of the call passed a control nobody changes weekly.
-    const source = readFileSync("app/page.tsx", "utf8");
-    assert.equal(source.split("<CadenceSelector").length - 1, 1);
-    assert.ok(
-      source.indexOf("<CadenceSelector") > source.indexOf("<DecisionHero"),
-      "the call must precede its secondary horizon control",
-    );
-    assert.match(
-      source,
-      /horizon=\{\{ control: <CadenceSelector \/>, current: activeCadence \}\}/,
-      "the control is CompanyCalibration's horizon slot, with the horizon in force for its folded line",
-    );
-    assert.ok(
-      source.indexOf("<CadenceSelector") > source.indexOf("<CompanyCalibration"),
-      "the horizon renders inside the calibration fold",
-    );
-    const header = readFileSync("app/components/globalHeaderRouteGate.tsx", "utf8");
-    assert.ok(!header.includes("<CadenceSelector"));
+    const page = await renderHome();
+    assert.equal(textsOf(page, "legend").filter((name) => name === "Planning horizon").length, 1);
+    assert.deepEqual(textsOf(page, "#company-calibration details legend"), ["Company stage", "Cash runway band", "Planning horizon"], "inside the calibration fold, with the other two settings");
+    const order = ["#weekly-call-title", "[data-plan-horizon]"];
+    assert.deepEqual(documentOrder(page, order), order, "the call must precede its secondary horizon control");
+    assert.doesNotMatch(renderToStaticMarkup(<GlobalHeaderActionsClient showPresentMode />), /Planning horizon/, "and none in the header");
   });
 
-  it("hands the client cadence selector data, never a function", () => {
+  it("hands the client cadence selector data, never a function", async () => {
     // `app/page.tsx` renders on the server. A function prop crossing into the
     // client control is not a warning: React refuses the whole render and the
-    // homepage shows "This brief isn't rendering right now".
-    const source = readFileSync("app/page.tsx", "utf8");
-    const tag = source.slice(source.indexOf("<CadenceSelector"), source.indexOf("/>", source.indexOf("<CadenceSelector")) + 2);
-    assert.doesNotMatch(tag, /=\{\s*(async\s*)?\(/, "no inline function crosses the server/client boundary");
-    assert.doesNotMatch(tag, /onNavigate=/, "the callback form is for client callers only");
-    /* The reveal prop is gone with the distance that required it. A control
-       adjacent to its target has nothing to scroll to. */
-    assert.doesNotMatch(tag, /revealTargetId/, "a control beside its target needs no reveal");
-    assert.ok(source.includes('id="weekly-call"'), "the call region still anchors the page");
+    // homepage shows "This brief isn't rendering right now". This suite renders
+    // both sides in one process, so the crossing is checked on the props.
+    const props = only(propsHandedTo(await homeElements(), CadenceSelector), "CadenceSelector");
+    for (const [name, value] of Object.entries(props ?? {})) {
+      assert.notEqual(typeof value, "function", `${name} is a function crossing the server/client boundary`);
+    }
+    assert.equal(countOf(await renderHome(), "#weekly-call"), 1, "the call region still anchors the page");
   });
 
   /*
@@ -56,49 +74,53 @@ describe("home route render contract", () => {
    * conditions are made of, and since 2026-12-23 there is one place to: the
    * decision box, which sizes the plan against their cash too.
    *
-   * A source read, and it has to be: the claim is about which file mounts what, in
-   * what order, and this page suspends at its data boundary in this suite.
+   * The whole list, so a section that returns, moves or is drawn twice fails here
+   * whatever its component is called.
    */
-  it("mounts the homepage's sections once each, in the reader's order", () => {
-    const routeSource = readFileSync("app/page.tsx", "utf8");
-    const order = [
-      "<DecisionHero",
-      "<CompanyCalibration",
+  it("mounts the homepage's sections once each, in the reader's order", async () => {
+    const live = await renderHome();
+    assert.deepEqual(attributesOf(live, "main section[id]", "id"), [
+      "share-ready-artifact",
+      "what-it-changes",
+      "company-calibration",
       /* Decision before evidence: the box that checks one, then what changed this
          week and what the reading is made of. */
-      "<AskDecision",
-      "<WhatChangedSection",
-      "<WhyConditionsSection",
-      "<WhatWouldChangeSection",
-      "<AreaDistances",
-      "<RecordSection",
-      /* A saved copy's and an archived month's alone: a live week's rows are the one list of areas. */
-      "<DecisionPicker",
-    ];
-    for (const section of order) {
-      assert.equal(routeSource.split(section).length - 1, 1, `${section} is mounted exactly once`);
-    }
-    const positions = order.map((tag) => routeSource.indexOf(tag));
-    assert.deepEqual([...positions].sort((a, b) => a - b), positions, "the sections read in the reader's order");
-    assert.match(routeSource, /\{areaStripModel \? null : \(\s*<DecisionPicker/, "no second list of the areas under the brief's own rows");
-    assert.equal(routeSource.split("groups={areaGroups}").length - 1, 2, "the picker and the distances are handed the same groups");
-    for (const retired of ["<RunwayFold", "<CommitmentTest", "<WhatItChangesSection", "<DoAndShareSection", "<FirstVisitExplainer", "offersFirstVisitFold", "<ShareLinks", "<CopyStandupButton", "<CopyExecSummaryButton", "<AlertSection", "<HeroScoreFigures"]) {
-      assert.ok(!routeSource.includes(retired), `${retired} has no place on /`);
+      "ask-decision",
+      "weather-map",
+      "what-changed",
+      "why-conditions",
+      "what-would-change",
+      "how-close",
+      "has-this-happened-before",
+    ]);
+
+    /* A saved copy's and an archived month's list of the areas closes the page; a live
+       week's rows under the call are the one list, so it draws no second. */
+    for (const options of [{ savedCopy: true }, archivedMonth]) {
+      const ids = attributesOf(await renderHome(options), "main section[id]", "id");
+      assert.equal(ids.at(-1), "what-it-changes");
+      assert.equal(ids.filter((id) => id === "what-it-changes").length, 1);
     }
 
-    // CSS must not reorder what the document says: no section carries an order class.
-    for (const file of ["WhatChangedSection", "WhatWouldChangeSection", "DecisionPicker", "AreaDistances", "RecordSection"]) {
-      const source = readFileSync(`app/components/home/${file}.tsx`, "utf8");
-      assert.doesNotMatch(source, /className="[^"]*\border-\d/, `${file} carries an order class`);
+    /* The distances (live) and the picker (archived) group the same five areas, each once. */
+    const sorted = (ids: string[]) => ids.toSorted();
+    const archived = await renderHome(archivedMonth);
+    assert.deepEqual(sorted(attributesOf(archived, "#what-it-changes [data-area-groups] [id^=area-]", "id")), sorted(decisionAreaOrder.map((area) => `area-${area}`)));
+    const grouped = textsOf(live, "#how-close [data-group-areas]").join(" ").match(/Hiring|Roadmap|Fundraising|New bets|Spending/g) ?? [];
+    assert.deepEqual(sorted(grouped), ["Fundraising", "Hiring", "New bets", "Roadmap", "Spending"]);
+
+    // CSS must not reorder what the document says: nothing carries an order class.
+    for (const page of [live, archived]) {
+      const classes = attributesOf(page, "main [class]", "class").flatMap((value) => value.split(/\s+/));
+      assert.deepEqual(classes.filter((name) => /(?:^|:)-?order-/.test(name)), []);
     }
 
     // The hero is the state tier: every number it used to carry is a section's now.
-    const heroSource = readFileSync("app/components/DecisionHero.tsx", "utf8");
+    const hero = Object.keys(only(propsHandedTo(await homeElements(), DecisionHero), "DecisionHero"));
     for (const prop of ["tightness", "riskAppetite", "boldnessScore", "signalData", "boundedConditions"]) {
-      assert.ok(!heroSource.includes(`${prop}?:`), `the hero no longer takes ${prop}`);
+      assert.ok(!hero.includes(prop), `the hero no longer takes ${prop}`);
     }
-    assert.ok(!routeSource.includes("<DeltaTrustStrip"), "trust is the one strip under the call, not a duplicate summary card");
-    assert.ok(!routeSource.includes("<FlipMeter"), "what would change the call is a section, not a barometer card");
+    assert.equal(countOf(live, "[data-trust-strip]"), 1, "trust is the one strip under the call, not a duplicate summary card");
   });
 
   it("gives the section headings in that order, from one table", async () => {
@@ -118,179 +140,129 @@ describe("home route render contract", () => {
     );
   });
 
-  it("keeps one canonical copy action in the homepage body", () => {
+  it("keeps one canonical copy action in the homepage body", async () => {
     // One one-tap `Copy Brief`, under `DecisionHero`. The header `Export` menu is the format picker and
     // `StickyCallStrip` is its on-scroll persistence — no third in-body copy button. The standup
     // and three-bullet copies beside it went on 2026-11-11: the bullets were the Copy Brief
     // block's own lines, and formats are the header panel's job.
-    const cadenceSource = readFileSync("app/components/CadenceCallCard.tsx", "utf8");
-
+    //
     // It sits directly under the call card (2026-09-30): on the first screen,
     // outside the card people screenshot. The hero is the state tier and carries
     // no controls, and the act section no longer repeats it — one button, one place.
-    const routeSource = readFileSync("app/page.tsx", "utf8");
-    assert.equal(routeSource.split("<ShareBriefButton").length - 1, 1, "one canonical copy action on the route");
-    const heroIndex = routeSource.indexOf("<DecisionHero");
-    const copyIndex = routeSource.indexOf("<ShareBriefButton");
-    assert.ok(heroIndex > -1 && copyIndex > heroIndex, "Copy Brief follows the call card");
-    const heroSource = readFileSync("app/components/DecisionHero.tsx", "utf8");
-    assert.ok(!heroSource.includes("<ShareBriefButton"), "no copy action inside the screenshot card");
+    const live = await renderHome();
+    assert.deepEqual(textsOf(live, `main ${COPY_BRIEF}`), ["Copy brief"], "one canonical copy action on the route");
+    assert.equal(countOf(live, `#share-ready-artifact ${COPY_BRIEF}`), 0, "no copy action inside the screenshot card");
+    const order = ["#weekly-call-title", COPY_BRIEF, "#ask-decision"];
+    assert.deepEqual(documentOrder(live, order), order, "Copy Brief follows the call card, ahead of the sections");
     // The cadence lead copies a different artifact — the month's or quarter's call, not the
     // week's — so it earns its own control. What DD-005 rules out is a second button under
     // the hero's name, which is why this one has to pass its own label.
-    assert.ok(
-      cadenceSource.includes("label={model.shareLabel}"),
-      "cadence lead must name the artifact it copies rather than reusing 'Copy Brief'",
-    );
+    assert.deepEqual(textsOf(await renderHome({ searchParams: { cadence: "monthly" } }), `main ${COPY_BRIEF}`), ["Copy brief", "Copy monthly guidance"]);
   });
 
-  it("copies the brief the reader is previewing, not a blurb about the product", () => {
-    const railSource = readFileSync("app/components/shareRail.tsx", "utf8");
-    const routeSource = readFileSync("app/page.tsx", "utf8");
+  it("copies the brief the reader is previewing, not a blurb about the product", async () => {
     // The panel copied a fixed marketing sentence plus a URL under both format
     // names, and its third control read the decision card out of
     // `[data-share-section="decision"]` — an attribute nothing in this app sets,
     // so it only ever copied its own not-found string.
-    assert.ok(
-      !railSource.includes("data-share-section"),
-      "no copy control may scrape a selector the app does not render",
-    );
-    assert.ok(railSource.includes("formatBriefArtifact"), "the panel formats the real brief");
-    assert.ok(
-      railSource.includes("{briefText}"),
-      "the preview renders the same string the copy button writes",
-    );
-    assert.ok(
-      routeSource.includes("<BriefArtifactScript"),
-      "the route publishes the brief the globally-mounted panel reads",
-    );
+    const artifact = publishedArtifact(await renderHome());
+    const panel = renderOverlay(<ShareRail onClose={() => {}} />, { artifact });
+    const preview = visibleTextOf(panel);
+    assert.ok(preview.includes(visibleTextOf(formatBriefArtifact(artifact, "slack", siteUrl))), "the preview is the brief the page publishes, as the paste formats it");
+    assert.ok(preview.includes(artifact.recordDateLabel) && preview.includes(resolveSharedBriefUrl(artifact, siteUrl)), "dated, with the week's own link");
   });
 
-  it("pastes the same artifact the share panel does, from the same formatter", () => {
-    const railSource = readFileSync("app/components/shareRail.tsx", "utf8");
-    const routeSource = readFileSync("app/page.tsx", "utf8");
-    const artifactSource = readFileSync("app/homePageArtifact.ts", "utf8");
-    const buttonSource = readFileSync("app/components/shareBriefButton.tsx", "utf8");
-
+  it("pastes the same artifact the share panel does, from the same formatter", async () => {
     // Copy Brief assembled its own block: an undated title over
     // `window.location.href`, which on `/` is the page that re-renders every week.
     // The panel beside it copied `formatBriefArtifact` — dated, with the signal and
     // provenance lines, and linking the frozen record. Two pastes of one artifact,
     // and the one on the card was the only one that could not be cited (2026-11-02).
-    assert.ok(
-      artifactSource.includes(`formatBriefArtifact(briefArtifact, "slack", siteUrl)`),
-      "the page's artifact builder formats the paste with the panel's own formatter",
-    );
-    assert.ok(routeSource.includes("slackBlock={briefSlackBlock}"), "and hands it to the copy control");
-    assert.ok(buttonSource.includes("slackBlock"), "the copy control accepts a whole-artifact block");
-    const copyCall = routeSource.slice(routeSource.indexOf("<ShareBriefButton")).split("/>")[0] ?? "";
-    assert.ok(copyCall.includes("slackBlock="), "the canonical copy action passes the block");
+    const artifact = publishedArtifact(await renderHome());
+    const button = only(propsHandedTo(await homeElements(), ShareBriefButton), "ShareBriefButton");
+    assert.equal(button.slackBlock, formatBriefArtifact(artifact, "slack", siteUrl), "the paste is the panel's own, to the byte");
+    assert.ok(button.slackBlock?.includes(artifact.recordDateLabel), "so it is dated");
     /* Its link is the paste's own, built by the same formatter from the same origin, so the
        share sheet and the area it carries (2026-11-18) never fall back to the host it was
        made on, or to the page's address with every view of the page in it. */
-    assert.ok(
-      artifactSource.includes("resolveSharedBriefUrl(briefArtifact, siteUrl)"),
-      "the share link is the paste's link, from the canonical origin",
-    );
-    assert.ok(!/\burl=\{(?!briefShareUrl\})/.test(copyCall), "so it never falls back to the host it was made on");
-    assert.ok(
-      railSource.includes("formatBriefArtifact(artifact, format, siteUrl)"),
-      "the panel and the card must agree on the origin the paste points at",
-    );
+    assert.equal(button.url, resolveSharedBriefUrl(artifact, siteUrl));
+    assert.ok(button.slackBlock?.includes(button.url ?? "no link"), "the share link is the link in the paste");
+    /* What a press writes is decided in the click handler, which nothing here can press. */
+    assert.match(readFileSync("app/components/shareBriefButton.tsx", "utf8"), /slackBlock \?\?/, "the button copies the whole block when it is given one");
   });
 
-  it("gives every copy path a dated title and an address that outlives the host", () => {
-    const cadenceSource = readFileSync("app/components/CadenceCallCard.tsx", "utf8");
-    const modelSource = readFileSync("lib/report/cadenceCallModel.ts", "utf8");
-
+  it("gives every copy path a dated title and an address that outlives the host", async () => {
     // The horizon card copied `*Whether Monthly Guidance*` over the request host,
     // so a paste was undated and its link became a different month's call. No
     // record freezes a horizon derived at render, so the model dates the title
     // and names the view instead (2026-11-02).
-    assert.ok(cadenceSource.includes("url={model.shareUrl}"), "the horizon card cites the model's address");
-    assert.ok(modelSource.includes("siteUrl"), "built off the canonical origin, not the request host");
-    assert.ok(
-      modelSource.includes('url.searchParams.set("cadence", horizon)'),
-      "and pointing at the view that reproduces the card",
-    );
-    assert.ok(
-      modelSource.includes("shareTitle: periodLabel ? `${copy.shareTitle} — ${periodLabel}` : copy.shareTitle"),
-      "with the period in the title, which is the only thing that dates a paste with no frozen record",
-    );
-  });
-
-  it("keeps transition forecasting internal and off the hero surface", () => {
-    const routeSource = readFileSync("app/page.tsx", "utf8");
-    const heroSource = readFileSync("app/components/DecisionHero.tsx", "utf8");
-
-    assert.ok(!routeSource.includes("transitionForecast="), "the route no longer passes a transition forecast into the hero");
-    assert.ok(!heroSource.includes("transitionForecast"), "the hero no longer renders the transition forecast");
-    assert.ok(!heroSource.includes("transitionProbability"), "a bare probability cannot be appended to the flip condition");
-  });
-
-  it("keeps the lower home handoff to the one-screen loop without a peer-route rail", () => {
-    const routeSource = readFileSync("app/page.tsx", "utf8");
-    const paletteSource = readFileSync("app/components/commandPalette.tsx", "utf8");
-
-    assert.ok(!routeSource.includes("<DecisionRouteRail"), "home route no longer mounts a peer-route handoff rail");
-    assert.ok(!routeSource.includes("<StageSwitcher"), "the interpretation-layer switch is gone from /");
-    assert.ok(!routeSource.includes("<ViewSelector"), "the view selector is gone from /");
-
-    // Every group and page stays reachable on demand: the command palette mounts
-    // the IA's groups and pages and its own history shortcut.
-    assert.ok(paletteSource.includes("navigationGroups") && paletteSource.includes("navigationPages"), "command palette mounts the IA groups and pages");
-    assert.ok(paletteSource.includes('navigateTo("/history")'), "command palette keeps the history deep link");
-  });
-
-  it("keeps the 2026-09-15 declutter: one control per job, one timeline, one plan CTA", () => {
-    const routeSource = readFileSync("app/page.tsx", "utf8");
-
-    // Each of these restated something the hero already carries, or recreated a
-    // downstream page inline. The restatement it resolved is recorded in
-    // docs/feature-specs-current.md; a render site returning here is a regression.
-    for (const tag of [
-      "<TimelineBar",
-      "<SwipeableWeek",
-      "<StressTestQuickCard",
-      "<DirectAnswersStrip",
-      "<WeeklyRetrospectiveCard",
-      "<SectionSignpost",
-      "<BriefSectionNav",
-    ]) {
-      assert.ok(!routeSource.includes(tag), `${tag} has no render site on /`);
+    for (const cadence of ["monthly", "quarterly"]) {
+      const { model } = only(propsHandedTo(await homeElements({ searchParams: { cadence } }), CadenceCallCard), "CadenceCallCard");
+      const copy = only(propsHandedTo(CadenceCallCard({ model }), ShareBriefButton), "the horizon card's copy button");
+      const url = new URL(copy.url ?? "");
+      assert.equal(url.origin, new URL(siteUrl).origin, "built off the canonical origin, not the request host");
+      assert.equal(url.searchParams.get("cadence"), cadence, "and pointing at the view that reproduces the card");
+      assert.ok(model.periodLabel);
+      assert.ok(copy.title?.endsWith(` — ${model.periodLabel}`), "with the period in the title, which is the only thing that dates a paste with no frozen record");
     }
+  });
+
+  it("keeps transition forecasting internal and off the hero surface", async () => {
+    const hero = Object.keys(only(propsHandedTo(await homeElements(), DecisionHero), "DecisionHero"));
+    assert.deepEqual(hero.filter((prop) => /transition|probability/i.test(prop)), [], "the route passes no transition forecast into the hero");
+    assert.doesNotMatch(textsOf(await renderHome(), "#share-ready-artifact").join(" "), /\d\s?%|probability/i, "a bare probability cannot be appended to the flip condition");
+  });
+
+  it("keeps every page reachable from the command palette, with no route rail on the brief", () => {
+    // Every group and page stays reachable on demand: the command palette mounts
+    // the IA's groups and pages and its own history shortcut. (The brief's own section
+    // list, above, is what keeps a peer-route rail off it.)
+    const rows = textsOf(renderOverlay(<CommandPalette onClose={() => {}} />), "nav li button");
+    const lists = (label: string) => rows.some((row) => row.startsWith(label));
+    const hubs = new Set(navigationGroups.map((group) => group.href));
+    for (const { label } of [...navigationGroups, ...navigationPages.filter((page) => !hubs.has(page.href))]) {
+      assert.ok(lists(label), `the palette does not list ${label}`);
+    }
+    assert.ok(lists("View history & track record"), "command palette keeps the history deep link");
+  });
+
+  it("keeps the 2026-09-15 declutter: one control per job, one timeline, one plan CTA", async () => {
+    // Each block that left restated something the hero already carries, or recreated a
+    // downstream page inline. The restatement it resolved is recorded in
+    // docs/feature-specs-current.md; the section list above fails if one returns.
+    const live = await renderHome();
 
     /* One control per axis at every width: the card's "Rules for · change" line opens the
        calibration (folded out of sight under that line since 2026-11-25), so the header
-       asks nothing and the calibration is the one control. */
-    const calibrationSource = readFileSync("app/components/home/CompanyCalibration.tsx", "utf8");
-    assert.match(
-      calibrationSource,
-      /<details[\s\S]*?className=\{`group [^`]*`\}[\s\S]*?>[\s\S]*?<StagePersonaSelector[^>]*\/>\s*<RunwayPersonaSelector/,
-      "the sm+ tablists lead the areas they reshape, folded under the line that names them",
-    );
-    const explainerSource = readFileSync("app/components/home/ConditionsLegend.tsx", "utf8");
-    assert.ok(!explainerSource.includes("OPERATOR_STAGE_OPTIONS"), "the legend does not ask the stage a third time");
+       asks nothing and the calibration is the one control, in the legend of a shared link too. */
+    const shared = await renderHome({ searchParams: { ref: "share" } });
+    assert.equal(countOf(shared, "[data-weather-first-run-orientation]"), 1);
+    for (const page of [live, shared]) {
+      const legends = textsOf(page, "legend");
+      for (const axis of ["Company stage", "Cash runway band"]) assert.equal(legends.filter((name) => name === axis).length, 1, `${axis} is asked once`);
+    }
 
     // One planning CTA: the card's next step, on the first screen (2026-12-08).
-    assert.equal(routeSource.split("Build this week’s plan →").length - 1, 1);
-    assert.ok(!routeSource.includes("Open in Planning"), "no second plan CTA above the handoff");
+    const planLinks = textsOf(live, 'main a[href="/operate"]');
+    assert.deepEqual(planLinks, ["Build this week’s plan →"], "no second plan CTA above the handoff");
 
     // The record date prints once, in the hero's trust line.
-    assert.ok(!routeSource.includes("Data through {"), "the meta row does not restate the record date");
+    const { recordDateLabel } = publishedArtifact(live);
+    assert.equal(textsOf(live, "main").join(" ").split(recordDateLabel).length - 1, 1, "nothing restates the record date");
+    assert.match(textsOf(live, "[data-trust-strip]").join(" "), new RegExp(recordDateLabel));
 
-    // The sticky strip is the desktop floating pill; phones have the tab bar.
+    // The sticky strip is the desktop floating pill; phones have the tab bar. It draws
+    // nothing until the reader scrolls, which no render here does, so this reads its source.
     const stripSource = readFileSync("app/components/StickyCallStrip.tsx", "utf8");
     assert.match(stripSource, /className="[^"]*\bhidden\b[^"]*\bmd:block\b/, "the strip renders from md up");
     assert.ok(!stripSource.includes("h-[4.75rem]"), "no spacer reserved for a strip phones no longer show");
   });
 
   it("opens the shared command palette from the header search button", () => {
+    assert.equal(countOf(renderToStaticMarkup(<GlobalHeaderActionsClient />), 'button[aria-label="Search"]'), 1, "header has a search button");
+    assert.deepEqual(attributesOf(renderOverlay(<CommandPalette onClose={() => {}} />), "dialog", "aria-label"), ["Command palette"], "command palette is accessible");
+    // What the press does is an event the palette's owner listens for; nothing here can press it.
     const actionsSource = readFileSync("app/components/globalHeaderActionsClient.tsx", "utf8");
-    const paletteSource = readFileSync("app/components/commandPalette.tsx", "utf8");
-
-    assert.ok(actionsSource.includes('aria-label="Search"'), "header has a search button");
     assert.ok(actionsSource.includes('new CustomEvent("whether-open-command-palette")'), "header uses the same palette as mobile and keyboard shortcuts");
-    assert.ok(paletteSource.includes("aria-label=\"Command palette\""), "command palette is accessible");
   });
 });

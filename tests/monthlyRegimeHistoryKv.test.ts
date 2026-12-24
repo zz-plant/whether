@@ -1,5 +1,4 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
 import { afterEach, beforeEach, describe, it } from "bun:test";
 import {
   getBundledMonthlyRegimeHistory,
@@ -14,7 +13,13 @@ import {
 } from "../lib/summary/monthlyRegimeHistory";
 import { refreshMonthlyRegimeHistory } from "../lib/summary/refreshMonthlyRegimeHistory";
 import type { KvNamespace } from "../lib/runtime/kv";
+import { PeriodControl } from "../app/components/home/PeriodControl";
+import { homeElements } from "./fixtures/renderHome";
+import { propsHandedTo } from "./fixtures/renderPage";
 import { liveMacroSeries } from "./fixtures/reportFixtures";
+import { serveUnreachableUpstreams } from "./fixtures/unreachableUpstreams";
+
+serveUnreachableUpstreams();
 
 class FakeKv implements KvNamespace {
   readonly entries = new Map<string, string>();
@@ -156,16 +161,13 @@ describe("monthly regime history read path", () => {
     assert.deepEqual(getMonthlyRegimeHistory().at(-1), future);
   });
 
-  // Source-level, because app/page.tsx suspends at the report read in this suite and does not
-  // render. Its history read sits outside the cached report loader, which is where the report
+  // The page's history read sits outside the cached report loader, which is where the report
   // path primes, so on a cache hit nothing else has primed the module before the page reads it.
   it("is primed by the homepage before the page reads it", async () => {
-    const page = await readFile("app/page.tsx", "utf8");
-    const prime = page.indexOf("await primeMonthlyRegimeHistoryForRead()");
-    const read = page.indexOf("getMonthlyRegimeHistory()");
-
-    assert.ok(prime > -1, "app/page.tsx no longer primes the history");
-    assert.ok(prime < read, "app/page.tsx reads the history before priming it");
+    const future = entry("2099-01-29", "SCARCITY");
+    await kv.put(MONTHLY_REGIME_HISTORY_KV_KEY, JSON.stringify([future]));
+    const [calendar] = propsHandedTo(await homeElements(), PeriodControl);
+    assert.deepEqual(calendar?.history.at(-1), future, "the calendar reaches the month the cron wrote");
   });
 
   it("keeps the floor when there is no KV binding at all", async () => {
