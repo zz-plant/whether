@@ -242,7 +242,7 @@ export default async function HistoryPage({
           sectionLinks: historySectionLinks,
           currentPath: "/history",
         },
-        trust: { trustStatusTone: "historical" },
+        trust: { trustStatusTone: "historical", degradedSourceRows: [] },
         chrome: { sidebarVariant: "full" },
         payloads: { structuredData },
       }}

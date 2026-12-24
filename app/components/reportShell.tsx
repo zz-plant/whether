@@ -72,7 +72,10 @@ export type ReportShellModel = {
   };
   trust: {
     trustStatusTone: "stable" | "warning" | "historical";
-    degradedSourceRows?: Array<{ sourceName: string; modeLabel: string; freshnessStatus: string }>;
+    /** The sources that are behind (`buildDegradedSourceRows`). Required: left out, the intro said every source was live. */
+    degradedSourceRows: ReadonlyArray<{ sourceName: string; modeLabel: string; freshnessStatus: string }>;
+    /** Which source is behind and whether a score uses it (`summarizeSourcesBehind`), under the status line of a page with no strip. */
+    sourcesNote?: string | null;
     showOfflineBadge?: boolean;
     offlineBadgeLabel?: string;
     /** The route's trust strip, drawn in the intro under the h1 in place of
@@ -113,6 +116,7 @@ export const ReportShell = ({ model, children }: ReportShellProps) => {
     trust: {
       trustStatusTone,
       degradedSourceRows,
+      sourcesNote = null,
       showOfflineBadge = false,
       offlineBadgeLabel = "Saved copy",
       strip: trustStrip,
@@ -186,6 +190,7 @@ export const ReportShell = ({ model, children }: ReportShellProps) => {
             statusPrefix={statusPrefix}
             statusRegime={statusRegime}
             trustStatusLabel={trustReadiness.headline}
+            sourcesNote={sourcesNote}
             fetchedAtLabel={fetchedAtLabel}
             showOfflineBadge={showOfflineBadge}
             offlineBadgeLabel={offlineBadgeLabel}

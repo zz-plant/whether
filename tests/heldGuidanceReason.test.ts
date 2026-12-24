@@ -180,6 +180,7 @@ const heldText = (assessment: RegimeAssessment): string[] => {
   const trust = buildTrustStatus({
     historicalSelection: false,
     isFallback: false,
+    sourcesBehind: { count: 0, detail: null, affectsGuidance: false },
     historicalAction: "",
     fallbackAction: "",
     stableAction: "",

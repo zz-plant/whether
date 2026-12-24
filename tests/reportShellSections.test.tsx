@@ -100,6 +100,7 @@ describe("ReportShell extracted sections", () => {
           },
           trust: {
             trustStatusTone: "stable",
+            degradedSourceRows: [],
           },
         }}
       >
@@ -132,6 +133,7 @@ describe("ReportShell extracted sections", () => {
           },
           trust: {
             trustStatusTone: "stable",
+            degradedSourceRows: [],
           },
           actions: {
             primaryCta: { href: "/history/compare", label: "Compare periods" },
@@ -163,6 +165,7 @@ describe("ReportShell extracted sections", () => {
           },
           trust: {
             trustStatusTone: "stable",
+            degradedSourceRows: [],
           },
           actions: {
             exportCta: {
@@ -206,6 +209,7 @@ describe("ReportShell extracted sections", () => {
           },
           trust: {
             trustStatusTone: "stable",
+            degradedSourceRows: [],
           },
         }}
       >

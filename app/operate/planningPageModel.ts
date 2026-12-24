@@ -89,6 +89,7 @@ export async function buildPlanningPageModel(
     treasury,
   } = reportData;
   const isFallback = isSavedCopy(treasury);
+  const degradedSourceRows = buildDegradedSourceRows(reportData.sourceHealth);
   const { trustStatusTone } = snapshot.trustStatus;
 
   const showAllActionLanes = resolvedSearchParams?.actions === "all";
@@ -197,7 +198,7 @@ export async function buildPlanningPageModel(
       recordDateLabel,
       isFallback,
       isHistorical: Boolean(historicalSelection),
-      degradedSourceCount: buildDegradedSourceRows(reportData.sourceHealth).length,
+      degradedSourceCount: degradedSourceRows.length,
       confidenceLabel: snapshot.homeBriefModel.confidenceLabel,
       assessment,
       scoringBasis: reportData.scoringBasis,
@@ -235,6 +236,7 @@ export async function buildPlanningPageModel(
       },
       trust: {
         trustStatusTone,
+        degradedSourceRows,
         showOfflineBadge: isFallback && !historicalSelection,
         strip: trustStrip,
       },

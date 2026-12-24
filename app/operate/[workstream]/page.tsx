@@ -13,6 +13,7 @@ import { operationsSectionLinks } from "../../../lib/navigation/planningNavigati
 import { buildGroupBreadcrumbs } from "../../../lib/navigation/breadcrumbs";
 
 import { WORKSTREAMS, isWorkstream, workstreamSlugs } from "../workstreams";
+import { buildDegradedSourceRows, summarizeSourcesBehind } from "../../../lib/report/sourceHealth";
 import { isSavedCopy } from "../../../lib/report/provenanceStatus";
 
 type Params = { workstream: string };
@@ -72,6 +73,8 @@ export default async function OperateWorkstreamPage({
         },
         trust: {
           trustStatusTone,
+          degradedSourceRows: buildDegradedSourceRows(reportData.sourceHealth),
+          sourcesNote: isFallback || reportData.historicalSelection ? null : summarizeSourcesBehind(reportData.sourceHealth).detail,
           showOfflineBadge: isFallback && !reportData.historicalSelection,
         },
         /* The trail as structured data only. A visible "Decide / Runway planner"

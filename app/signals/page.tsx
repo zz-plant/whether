@@ -60,6 +60,7 @@ export default async function SignalsPage({
         },
         trust: {
           trustStatusTone: model.trust.trustStatusTone,
+          degradedSourceRows: model.degradedSourceRows,
           showOfflineBadge: model.isFallback && !model.historicalSelection,
           // No link, since it points at this page, and no months held: "What would make this
           // guidance wrong?" counts them for this distance and every other.

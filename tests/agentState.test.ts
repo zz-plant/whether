@@ -194,7 +194,15 @@ describe("the agent state", () => {
     const ready = buildAgentState(live, now);
     assert.deepEqual(ready.automation, { ready: true, refusal: null });
     assert.deepEqual(ready.freshness, { fetchedAt: live.reportData.treasury.fetched_at, recordAgeDays: 4, live: true, fallback: false, nextCallDue: "2026-10-05T14:00:00.000Z" });
-    assert.match(ready.headline, /The data is live and current\.$/);
+    assert.match(ready.headline, /The reading is live and current\./);
+
+    /* A live reading that carries an old source names it, and says no score uses it. */
+    const withOldSource = buildAgentState(
+      { ...live, reportData: { ...live.reportData, sourceHealth: [{ sourceName: "Startup/private markets", cadenceLabel: "Curated snapshot", freshnessStatus: "stale", freshnessSlaHours: 1080, lastSuccessfulFetchAt: "2026-06-14T18:00:00.000Z", ageLabel: "4mo", activeFallbackReason: null, mode: "snapshot", expectsLive: false }] } },
+      now,
+    );
+    assert.equal(withOldSource.automation.ready, true);
+    assert.ok(withOldSource.headline.endsWith("The reading is live and current. The startup market data is out of date (4 months old), but the scores don't use it."));
 
     const savedCopy = buildAgentState(
       { ...live, reportData: { ...live.reportData, treasury: { ...live.reportData.treasury, isLive: false, fallback_reason: "FRED unreachable" } } },
