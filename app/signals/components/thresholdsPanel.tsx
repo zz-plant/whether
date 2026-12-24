@@ -13,13 +13,13 @@ import { toRoute, type Route } from "../../../lib/navigation/routeType";
 import type { RegimeThresholds } from "../../../lib/regimeEngine";
 import { DEFAULT_THRESHOLDS } from "../../../lib/regimeEngine";
 import { buildThresholdSearchParams, THRESHOLD_PARAM_KEYS } from "../../../lib/thresholds";
-import { formatChangeLines } from "../../../lib/report/evidenceInstrumentSummaries";
+import { formatChangeLines } from "../../../lib/report/signals/evidenceInstrumentSummaries";
 import {
   writeInputChoiceParams,
   type InputChoice,
   type InputChoiceModel,
   type InputChoiceOption,
-} from "../../../lib/report/countedInputs";
+} from "../../../lib/report/signals/countedInputs";
 import { SectionPanelHeader } from "../../components/sectionPanelHeader";
 import { ActionLink } from "../../components/ui/actionLink";
 import { SpinnerIcon } from "../../components/uiIcons";

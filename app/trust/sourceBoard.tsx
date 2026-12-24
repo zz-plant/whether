@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ReportSection } from "../components/reportSection";
 import { CopyTextButton } from "../components/copyTextButton";
-import type { SourceBoardRow } from "../../lib/report/sourceHealth";
+import type { SourceBoardRow } from "../../lib/report/data/sourceHealth";
 
 const stateTone = (row: SourceBoardRow) =>
   !row.asIntended

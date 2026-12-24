@@ -1,5 +1,5 @@
 import { stageGuides } from "./stageGuides";
-import type { DecisionArea } from "../../lib/report/boundedDecisionRules";
+import type { DecisionArea } from "../../lib/report/decisions/boundedDecisionRules";
 
 /*
  * Written for the person in the role, about what they would do differently this

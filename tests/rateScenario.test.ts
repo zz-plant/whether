@@ -1,17 +1,17 @@
 import assert from "node:assert/strict";
 import { describe, it } from "bun:test";
 import { DEFAULT_THRESHOLDS, ENGINE_VERSION, evaluateRegime } from "../lib/regimeEngine";
-import { buildCanonicalBoundedDecisionRules } from "../lib/report/boundedDecisionRules";
+import { buildCanonicalBoundedDecisionRules } from "../lib/report/decisions/boundedDecisionRules";
 import {
   describeFedSteps,
   describeRateDialAnswer,
   describeWholeFedSteps,
   formatShortRate,
   parseRateParam,
-} from "../lib/report/fedSteps";
-import { buildRateDial, buildRateMoves, fundingPressureRateLookup, type RateDialStop } from "../lib/report/rateScenario";
-import { buildScoreComposition } from "../lib/report/scoreComposition";
-import { resolveScoringBasis } from "../lib/report/scoringBasis";
+} from "../lib/report/scores/fedSteps";
+import { buildRateDial, buildRateMoves, fundingPressureRateLookup, type RateDialStop } from "../lib/report/scores/rateScenario";
+import { buildScoreComposition } from "../lib/report/scores/scoreComposition";
+import { resolveScoringBasis } from "../lib/report/scores/scoringBasis";
 import type { TreasuryData } from "../lib/types";
 
 /*

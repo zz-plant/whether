@@ -3,7 +3,7 @@ import { describe, it } from "bun:test";
 import { SIGNAL_CADENCE } from "../lib/ingestion/cadence";
 import type { SignalKey } from "../lib/ingestion/types";
 import { macroSeries as snapshotMacroSeries } from "../lib/macroSnapshot";
-import { CURATED_STALE_AFTER_DAYS, SIGNAL_ROW_ORDER, buildInputFreshness } from "../lib/report/inputFreshness";
+import { CURATED_STALE_AFTER_DAYS, SIGNAL_ROW_ORDER, buildInputFreshness } from "../lib/report/data/inputFreshness";
 import type { TreasuryData } from "../lib/types";
 
 /*

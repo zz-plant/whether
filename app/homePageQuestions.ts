@@ -1,8 +1,8 @@
-import type { loadHomePageAssembly } from "../lib/report/homePageAssemblyLoader";
-import type { ComparisonBasis } from "../lib/report/comparisonBasis";
+import type { loadHomePageAssembly } from "../lib/report/home/homePageAssemblyLoader";
+import type { ComparisonBasis } from "../lib/report/changes/comparisonBasis";
 import { getRegimePublicLabel, isRegimeKey } from "../lib/regimePresentation";
-import { describeSpellLengths } from "../lib/report/lastTimeCallChanged";
-import type { RunwayBand } from "../lib/report/operatorRunway";
+import { describeSpellLengths } from "../lib/report/history/lastTimeCallChanged";
+import type { RunwayBand } from "../lib/report/company/operatorRunway";
 import type { TimeMachineRegimeEntry } from "../lib/timeMachine/timeMachineCache";
 import {
   buildHomeQuestions,

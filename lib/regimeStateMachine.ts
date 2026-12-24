@@ -10,7 +10,7 @@ import {
  * The engine's flip governance. It decides; it does not say. Every sentence a
  * reader meets about a transition ("Funding pressure crossed above 70. Transition
  * committed.") is written from the `cause` this returns, by
- * `describeRegimeAssessment` in `lib/report/regimeDescription.ts`. Wording lives
+ * `describeRegimeAssessment` in `lib/report/wording/regimeDescription.ts`. Wording lives
  * there so an edit to it is visibly a copy change, never a scoring one.
  */
 

@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { describe, it } from "bun:test";
-import { buildFlipProximity } from "../lib/report/flipProximity";
-import { buildStandupLine } from "../lib/report/decisionMovement";
-import { buildCallChangeLine, buildCallChangeLines, buildFlipThreshold, buildWeekCallChangesIf } from "../lib/report/reportEvidence";
-import { describePolicyHold } from "../lib/report/regimeDescription";
+import { buildFlipProximity } from "../lib/report/scores/flipProximity";
+import { buildStandupLine } from "../lib/report/changes/decisionMovement";
+import { buildCallChangeLine, buildCallChangeLines, buildFlipThreshold, buildWeekCallChangesIf } from "../lib/report/data/reportEvidence";
+import { describePolicyHold } from "../lib/report/wording/regimeDescription";
 import { evaluateRegime, type RegimeAssessment } from "../lib/regimeEngine";
 import { macroSeries } from "../lib/macroSnapshot";
 import { snapshotData } from "../lib/snapshot";

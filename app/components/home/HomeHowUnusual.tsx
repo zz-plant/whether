@@ -1,5 +1,5 @@
 import { isRegimeKey } from "../../../lib/regimePresentation";
-import { COMPARE_PARAM, findCallChangeComparisons, findRecentCallChanges, parseCompareMonth } from "../../../lib/report/lastTimeCallChanged";
+import { COMPARE_PARAM, findCallChangeComparisons, findRecentCallChanges, parseCompareMonth } from "../../../lib/report/history/lastTimeCallChanged";
 import { formatMonthLabel } from "../../../lib/timeMachine/monthFormatting";
 import { getTimeMachineRegimeSeries } from "../../../lib/timeMachine/timeMachineCache";
 import { buildTimeMachineHref } from "../../../lib/timeMachine/timeMachineSelection";

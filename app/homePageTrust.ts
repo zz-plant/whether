@@ -1,7 +1,7 @@
-import { buildTrustStripProps } from "../lib/report/evidenceReaderModel";
-import { describeGuidanceChange } from "../lib/report/decisionMovement";
-import { formatNearestChange } from "../lib/report/reportFormatting";
-import { buildPublishedBriefPath, describeCitableBriefBasis, selectCitablePermalinkBrief } from "../lib/report/publishedBriefs";
+import { buildTrustStripProps } from "../lib/report/signals/evidenceReaderModel";
+import { describeGuidanceChange } from "../lib/report/changes/decisionMovement";
+import { formatNearestChange } from "../lib/report/wording/reportFormatting";
+import { buildPublishedBriefPath, describeCitableBriefBasis, selectCitablePermalinkBrief } from "../lib/report/brief/publishedBriefs";
 import type { buildHomeAreas } from "./homePageAreas";
 import type { HomeReading } from "./homePageReading";
 

@@ -4,7 +4,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import * as baseDialog from "@base-ui/react/dialog";
 import * as basePopover from "@base-ui/react/popover";
 import * as briefArtifactHook from "../../app/components/useBriefArtifact";
-import type { BriefArtifact } from "../../lib/report/briefArtifact";
+import type { BriefArtifact } from "../../lib/report/brief/briefArtifact";
 import { mountRouter } from "./renderPage";
 
 const mockAny: any = mock;

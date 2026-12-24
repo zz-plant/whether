@@ -1,4 +1,4 @@
-import type { SourceDataBucket } from "../../lib/report/briefSourceData";
+import type { SourceDataBucket } from "../../lib/report/brief/briefSourceData";
 
 /** The R2 bucket a published week's source files go to, in memory. */
 export class MemoryBucket implements SourceDataBucket {

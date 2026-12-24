@@ -1,5 +1,5 @@
 import { MarkReadout } from "../ui/markReadout";
-import type { ScoreMoveHistogram } from "../../../lib/report/marketMoveScale";
+import type { ScoreMoveHistogram } from "../../../lib/report/scores/marketMoveScale";
 import { buildMonthBriefHref, formatMonthLabel } from "../../../lib/timeMachine/monthFormatting";
 import { Fold } from "../ui/fold";
 

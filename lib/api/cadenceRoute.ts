@@ -1,8 +1,8 @@
 import { buildAgentPayload, buildAgentPrompt } from "../agentHandoff";
-import { buildPostureState, readPostureDecisionEvents } from "../report/postureStateSource";
+import { buildPostureState, readPostureDecisionEvents } from "../report/brief/postureStateSource";
 import type { PostureTransitionEvent } from "../storage/postureTransitionEventRepository";
-import type { ReportData, ReportDataFallback } from "../report/reportData";
-import { resolveWeekGuidance } from "../report/weeklyBriefSnapshot";
+import type { ReportData, ReportDataFallback } from "../report/data/reportData";
+import { resolveWeekGuidance } from "../report/brief/weeklyBriefSnapshot";
 import { buildSummaryHash } from "../summary/summaryHash";
 import { loadReportRouteContext } from "./reportRoute";
 import { buildVersionedApiEnvelope, jsonResponse } from "./edgeResponse";

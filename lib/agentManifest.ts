@@ -4,7 +4,7 @@ import { describeToolParams } from "./agent/registry";
 import { describeAgentTools } from "./agent/tools";
 import { supportedAgentCadences } from "./agentInterface";
 import { MCP_PROTOCOL_VERSIONS, MCP_SERVER_INFO, MCP_SERVER_INSTRUCTIONS } from "./mcp/serverIdentity";
-import { PUBLISH_MAX_RECORD_AGE_DAYS } from "./report/briefPublishGuard";
+import { PUBLISH_MAX_RECORD_AGE_DAYS } from "./report/brief/briefPublishGuard";
 import {
   REVISABLE_DELEGATION_RECORD_SCHEMA_VERSION,
   REVISABLE_DELEGATION_SCHEMA_URL,
@@ -12,7 +12,7 @@ import {
   REVISABLE_DELEGATION_STANDARD_URL,
   WHETHER_REVISABLE_DELEGATION_CONFORMANCE_LEVEL,
 } from "./export/revisableDelegationRecord";
-import { buildUseConstraint } from "./report/useConstraint";
+import { buildUseConstraint } from "./report/wording/useConstraint";
 
 /**
  * The agent discovery manifest, and the one path that can actually serve it.

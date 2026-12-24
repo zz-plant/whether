@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
 import { LineStateBadge } from "../../components/ui/conceptIcons";
-import { AREA_STANDING_LABEL } from "../../../lib/report/operatingCalls";
-import { DECISION_CONTRACT_LABELS } from "../../../lib/report/reportCopy";
-import { asClause } from "../../../lib/report/briefArtifact";
-import { decisionAreaLabel, describeSideFromNow, isRuleConditionMet, type BoundedDecisionRule } from "../../../lib/report/boundedDecisionRules";
-import { describeRunwayAgainstBand } from "../../../lib/report/runwayPlanner";
+import { AREA_STANDING_LABEL } from "../../../lib/report/decisions/operatingCalls";
+import { DECISION_CONTRACT_LABELS } from "../../../lib/report/wording/reportCopy";
+import { asClause } from "../../../lib/report/brief/briefArtifact";
+import { decisionAreaLabel, describeSideFromNow, isRuleConditionMet, type BoundedDecisionRule } from "../../../lib/report/decisions/boundedDecisionRules";
+import { describeRunwayAgainstBand } from "../../../lib/report/company/runwayPlanner";
 
 /** Past ten years a month count is no planning horizon (`runwayConditionedNotes`). */
 const DECADE_MONTHS = 120;

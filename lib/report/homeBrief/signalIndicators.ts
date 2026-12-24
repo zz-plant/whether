@@ -1,21 +1,21 @@
 import { DEFAULT_THRESHOLDS } from "../../regimeEngine";
 import { formatThresholdNumber } from "../../formatters";
-import { buildSignalInfluence } from "../regimeDescription";
+import { buildSignalInfluence } from "../wording/regimeDescription";
 import {
   formatRegimeSignalValue,
   formatTrendArrow,
   regimeSignalLabelByKey,
   type RegimeSignalKey,
-} from "../reportFormatting";
-import { comparisonBasis } from "../comparisonBasis";
-import { signalOrder } from "../briefFormatting";
-import { normalizeSignalContributions } from "../signalFormatting";
-import type { NormalizedSignalContribution } from "../signalFormatting";
+} from "../wording/reportFormatting";
+import { comparisonBasis } from "../changes/comparisonBasis";
+import { signalOrder } from "../wording/briefFormatting";
+import { normalizeSignalContributions } from "../wording/signalFormatting";
+import type { NormalizedSignalContribution } from "../wording/signalFormatting";
 import type {
   HomeReportData,
   InputInfluenceItem,
   RegimeSignalIndicator,
-} from "../homeBriefModel";
+} from "./homeBriefModel";
 
 export const buildRegimeSignalIndicators = ({
   assessment,

@@ -277,7 +277,7 @@ const securityHeaders = [
  * dynamic, and vinext stamps `no-store, must-revalidate` on a dynamic response
  * over whatever this config says (node_modules/vinext/dist/server/cache-control.js).
  * The homepage one would have been a bug the day it did ship: `/` renders from the
- * stage and runway cookies (lib/report/operatorContext.ts), so a shared edge cache
+ * stage and runway cookies (lib/report/company/operatorContext.ts), so a shared edge cache
  * would serve one reader's tailored page to the next. Measured 2026-09-23, warm
  * responses are 80-180ms on every route; the slow tail is cold starts, which a
  * header cannot fix. `tests/pageCacheHeaders.test.ts` keeps them out.

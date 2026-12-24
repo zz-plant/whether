@@ -8,7 +8,7 @@ import {
   runwayBandForProfileRunway,
   type RunwayBand,
   type RunwayBandAge,
-} from "../../lib/report/operatorRunway";
+} from "../../lib/report/company/operatorRunway";
 import {
   OPERATOR_PROFILE_STORAGE_KEY,
   parseOperatorProfile,

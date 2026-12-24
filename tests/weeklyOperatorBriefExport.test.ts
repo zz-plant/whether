@@ -4,8 +4,8 @@ import {
   buildWeeklyOperatorBriefPayload,
   buildWeeklyOperatorBriefPlainText,
 } from "../lib/export/weeklyOperatorBrief";
-import type { WeeklyCallContract } from "../lib/report/weeklyCallContract";
-import { buildBriefDocument } from "../lib/report/briefDocument";
+import type { WeeklyCallContract } from "../lib/report/brief/weeklyCallContract";
+import { buildBriefDocument } from "../lib/report/brief/briefDocument";
 import { getClipboardUiState } from "../app/components/useClipboardCopy";
 import { buildAssessmentFixture, buildTreasuryFixture } from "./fixtures/reportFixtures";
 

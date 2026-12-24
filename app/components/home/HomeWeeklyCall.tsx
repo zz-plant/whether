@@ -1,13 +1,13 @@
 import { frameFactsAttributes } from "../../../lib/navigation/runningHead";
 import { resolveGlobalHeaderRouteLabel } from "../../../lib/navigation/globalHeader";
 import { getRegimePublicLabel, isRegimeKey } from "../../../lib/regimePresentation";
-import { ruleMetricLabel } from "../../../lib/report/boundedDecisionRules";
+import { ruleMetricLabel } from "../../../lib/report/decisions/boundedDecisionRules";
 import { HOME_SECTIONS, describeSkyNext } from "../../../lib/report/home/homeSectionModel";
 import { buildSkyTravelRecord } from "../../../lib/report/home/skyTravel";
 import { buildSkyWeather } from "../../../lib/report/home/skyWeather";
-import { DEFAULT_RUNWAY_BAND, runwayBandLabel } from "../../../lib/report/operatorRunway";
-import { buildPublishedBriefPath } from "../../../lib/report/publishedBriefs";
-import { dateDirectionLabel } from "../../../lib/report/reportEvidence";
+import { DEFAULT_RUNWAY_BAND, runwayBandLabel } from "../../../lib/report/company/operatorRunway";
+import { buildPublishedBriefPath } from "../../../lib/report/brief/publishedBriefs";
+import { dateDirectionLabel } from "../../../lib/report/data/reportEvidence";
 import { buildHomeHero } from "../../homePageHero";
 import type { HomeWeek } from "../../homePageModel";
 import { DecisionHero } from "../DecisionHero";

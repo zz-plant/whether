@@ -155,7 +155,7 @@ nowhere rather than invented.
 
 **Rules:**
 - Keep to one row.
-- The confidence band is `resolvePublishedConfidence` (`lib/report/confidence.ts`) on every route
+- The confidence band is `resolvePublishedConfidence` (`lib/report/scores/confidence.ts`) on every route
   and export; no surface prints the engine's `diagnostics.confidence`.
 - Do not append methodological footnotes here.
 
@@ -190,13 +190,13 @@ Implementation guardrails:
 - The weekly call's reversal side is two fields, printed under two labels (2026-09-22). `weeklyCall.callChangesIf` is where the call itself changes — the regime flip trigger — under `Call changes if`; a stage never replaces it. `weeklyCall.resumeWhen` is set only when a stage or runway is calibrated and carries that stage's `reversalTriggerDiscipline` under `Restart when`, beside the call-change line. They used to share one field (`changeCourseIf`), so choosing a stage swapped the flip trigger out for a resume condition while every surface still labelled it `Call changes if`. Surfaces print both through `weeklyCallChangeLines`. A read that projects the stored `OperatingSnapshot` lays the reader's stage over the stored (stage-agnostic) call with `applyStageToWeeklyCall`; before that, a chosen stage reached the brief only when the store was empty.
 - Action-strip contract requirement: every surfaced item (homepage, operations, export payload) must include non-empty `action`, `threshold`, and `reversalCondition` fields.
 - The homepage action strip translates structured lane states into explicit action phrases (`Keep this closed`, `Proceed with guardrails`, `Stage the next move`, `Move ahead now`). The underlying `Closed` / `Guarded` / `Staged` / `Open` values remain stable for model consumers.
-- Canonical bounded-decision phrasing must come from `lib/report/reportFormatting.ts` (`formatDecisionTriplet` and friends), with exact scan labels:
+- Canonical bounded-decision phrasing must come from `lib/report/wording/reportFormatting.ts` (`formatDecisionTriplet` and friends), with exact scan labels:
   - **Action**: what to do now.
   - **Threshold**: the trip line that pauses/tightens the current call.
   - **Reversal** (displayed as “Flip condition” in some surfaces): what must recover/hold before loosening or re-opening.
   - Prefix normalization (`Pause ...`, `Resume ...`) is handled centrally; consumers should pass raw rule text and avoid custom string assembly.
 - Dynamic fallback copy must remain decision-complete. Do not emit placeholders such as `Stay the course`, `current track`, `standard guardrails`, or `trigger confirmation` without naming the held decision, measurable threshold, and reversal condition.
-- Flat-week and returning-user summaries must state `No change. Last week's calls stand.`, name at least one decision that remains in force, and include the nearest recheck condition. Since 2026-09-29 the sentence is derived, not fixed: `Conditions held steady since <date>; no pause or restart line was crossed. Last week's guidance stands.` (`lib/report/decisionMovement.ts`, `docs/decisions/feature-log/01-product-surfaces.md` §1.1.28), followed on a quiet week by the nearest line. A week that crossed a line says which areas it moved and through which line, and never a figure in a unit of its own or an instruction the guidance does not carry.
+- Flat-week and returning-user summaries must state `No change. Last week's calls stand.`, name at least one decision that remains in force, and include the nearest recheck condition. Since 2026-09-29 the sentence is derived, not fixed: `Conditions held steady since <date>; no pause or restart line was crossed. Last week's guidance stands.` (`lib/report/changes/decisionMovement.ts`, `docs/decisions/feature-log/01-product-surfaces.md` §1.1.28), followed on a quiet week by the nearest line. A week that crossed a line says which areas it moved and through which line, and never a figure in a unit of its own or an instruction the guidance does not carry.
 - Boundary commentary must name the signal, current distance, threshold direction, and decision consequence. Qualitative watch language alone (`worth watching`, `next release`) does not satisfy the bounded-decision contract.
 - Trust readiness describes whether the current read can support this week's approvals; it must point operators back to the thresholds in the current call rather than independently declaring decisions safe.
 - Decision readiness and trust must use structured freshness state, not display copy. Consumers should gate on machine-readable staleness (`fresh`, `stale`, `unknown`) and source mode (`live`, `cached`, `historical`) rather than inferring trust from a rendered timestamp string.
@@ -217,7 +217,7 @@ Implementation guardrails:
 - When every bounded rule clears on the same conditions, state that corridor once above the ledger (`sharedFlipCorridor`). The per-lane `Pause if` / `Clears when` logic stays — it is non-negotiable top-fold content — but the shared corridor tells the operator these lanes flip together, which no single row can. Suppress the line when the rules genuinely diverge.
 - The weekly call and the score that grades it must share the first viewport at 375px. The hero orders call → score → supporting detail when stacked, and restores the two-column grid at `sm` and above.
 - Above the fold, trust and rationale copy must stay compressed: keep posture, action now, confidence, flip risk, and the bounded call visible; move trajectory, continuity, and longer explanation into disclosure content below the primary scan path.
-- "Could change next week" is one flag, `couldCallChangeNextWeek` (`lib/report/trustStatus.ts`): a score inside the engine's near band, or a change held for its confirming reading. The trust strip reads it, and the home model's `transitionWatch` is computed from it for `/brief.md`'s trust line, the memo lines, the change-watch row and the exports. No surface derives its own (`docs/decisions/feature-log/01-product-surfaces.md` §1.1.31a).
+- "Could change next week" is one flag, `couldCallChangeNextWeek` (`lib/report/data/trustStatus.ts`): a score inside the engine's near band, or a change held for its confirming reading. The trust strip reads it, and the home model's `transitionWatch` is computed from it for `/brief.md`'s trust line, the memo lines, the change-watch row and the exports. No surface derives its own (`docs/decisions/feature-log/01-product-surfaces.md` §1.1.31a).
 - `/brief.md` prints the `Decision readiness` verdict directly under its trust line: the home model's `decisionReadiness`, label then detail. `buildDecisionReadinessState` runs once, in the home brief builder, and `/share` reads the same value. The provenance `Data caveat` stays about the data, so a live week close to a line reads `Hold` above a caveat of `None.` (`docs/decisions/feature-log/01-product-surfaces.md` §1.1.77). As of 2026-10-14 the homepage card does not draw the verdict that the rule above asks of it.
 - Trust on `/` should remain compact: keep one inline verdict in the action lane and avoid duplicating trust as a separate summary card.
 - On `/`, the first scan should read as one dominant weekly decision card. Detailed per-area rules should stay available, but behind a closed-by-default disclosure instead of an always-open matrix.
@@ -321,7 +321,7 @@ Track adoption signals tied to ritualization:
 
 ## Contract note: `/` ↔ canonical rules ↔ `/answers`
 
-Homepage weekly brief and answer pages now share one canonical bounded-rule policy model (`lib/report/boundedDecisionRules.ts`). `buildHomeBriefModel` exposes `decisionRules` and `revisitDecisions`; `/` renders the weekly artifact view, and `/answers/[slug]` maps relevant decision areas into direct-answer pages with shared pause/resume triggers and citation continuity.
+Homepage weekly brief and answer pages now share one canonical bounded-rule policy model (`lib/report/decisions/boundedDecisionRules.ts`). `buildHomeBriefModel` exposes `decisionRules` and `revisitDecisions`; `/` renders the weekly artifact view, and `/answers/[slug]` maps relevant decision areas into direct-answer pages with shared pause/resume triggers and citation continuity.
 
 - Canonical bounded rules now include threshold-aware pause/resume triggers (risk appetite + tightness) and power both homepage cards and /answers page recommendations.
 
@@ -336,8 +336,8 @@ To preserve semantic consistency while allowing company-stage tuning, the weekly
 
 Implementation scope:
 
-- Data shaping and mode payload construction live in `lib/report/homeBriefModel.ts`.
-- Bounded mode adjustments and reversal-trigger discipline live in `lib/report/boundedDecisionRules.ts`.
+- Data shaping and mode payload construction live in `lib/report/homeBrief/homeBriefModel.ts`.
+- Bounded mode adjustments and reversal-trigger discipline live in `lib/report/decisions/boundedDecisionRules.ts`.
 - The first screen is rendered by `app/components/DecisionHero.tsx`; stage and runway are chosen in `app/components/StagePersonaSelector.tsx` and `app/components/RunwayPersonaSelector.tsx`.
 
 Behavior contract:

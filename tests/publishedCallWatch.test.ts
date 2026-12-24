@@ -6,7 +6,7 @@ import {
   describePublishedCallChange,
   parsePublishedCallState,
   PUBLISHED_CALL_POLL_MS,
-} from "../lib/report/publishedCallWatch";
+} from "../lib/report/home/publishedCallWatch";
 import { serveUnreachableUpstreams } from "./fixtures/unreachableUpstreams";
 
 serveUnreachableUpstreams();

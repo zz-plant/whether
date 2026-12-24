@@ -3,12 +3,12 @@ import { describe, it } from "bun:test";
 import {
   buildCanonicalBoundedDecisionRules,
   type BoundedDecisionRule,
-} from "../lib/report/boundedDecisionRules";
+} from "../lib/report/decisions/boundedDecisionRules";
 import {
   decisionLatencyByArea,
   formatDecisionLatencyLine,
-} from "../lib/report/decisionLatency";
-import { buildActionStripItems } from "../lib/report/operatingCalls";
+} from "../lib/report/decisions/decisionLatency";
+import { buildActionStripItems } from "../lib/report/decisions/operatingCalls";
 
 const RULE_CONTEXT = {
   regime: "DEFENSIVE" as const,

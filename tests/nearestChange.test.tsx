@@ -5,7 +5,7 @@ import { DecisionHero } from "../app/components/DecisionHero";
 import { HomeSection } from "../app/components/home/HomeSection";
 import { regimeAcrossLine, regimeAtCoordinates } from "../lib/regimePhaseSpace";
 import { DEFAULT_THRESHOLDS } from "../lib/regimeEngineCore";
-import { formatMarginReading, formatNearestChange } from "../lib/report/reportFormatting";
+import { formatMarginReading, formatNearestChange } from "../lib/report/wording/reportFormatting";
 import type { RegimeKey } from "../lib/types";
 
 /*

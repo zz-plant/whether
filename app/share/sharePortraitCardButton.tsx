@@ -2,8 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { trackActivationEvent } from "../../lib/activationFunnel";
-import { resolveSharedBriefUrl } from "../../lib/report/briefArtifact";
-import { buildImageBriefApiPath } from "../../lib/report/imageBriefSearchParams";
+import { resolveSharedBriefUrl } from "../../lib/report/brief/briefArtifact";
+import { buildImageBriefApiPath } from "../../lib/report/home/imageBriefSearchParams";
 import { ClipboardActionRow } from "../components/clipboardActionRow";
 import { useHydrated } from "../components/browserSource";
 import { CheckIcon, ShareIcon, SpinnerIcon } from "../components/uiIcons";

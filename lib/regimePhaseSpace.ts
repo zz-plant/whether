@@ -32,7 +32,7 @@
 import type { RegimeKey } from "./types";
 import { REGIME_ORDER, REGIME_LABELS } from "./regimePresentation";
 import { DEFAULT_THRESHOLDS, type RegimeThresholds } from "./regimeEngineCore";
-import { regimeSignalLabel } from "./report/signalTranslations";
+import { regimeSignalLabel } from "./report/wording/signalTranslations";
 
 /**
  * Regime hues, in hex, for canvases that cannot resolve a CSS class — SVG fills

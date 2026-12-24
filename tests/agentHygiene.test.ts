@@ -67,7 +67,7 @@ describe("agent hygiene contracts", () => {
     const bannedUiPatterns: { pattern: RegExp; fix: string }[] = [
       {
         pattern: /\b(decision needs|decisions need|needs)\s+attention\b/i,
-        fix: "Use canonical verdict copy via summarizeTrackedDecisions() in lib/report/localTrackedDecisions.ts (RECONSIDER / WATCH / No change; docs/editorial-guardrails.md).",
+        fix: "Use canonical verdict copy via summarizeTrackedDecisions() in lib/report/decisions/localTrackedDecisions.ts (RECONSIDER / WATCH / No change; docs/editorial-guardrails.md).",
       },
       {
         pattern: /\btrack\s+staleness\b/i,

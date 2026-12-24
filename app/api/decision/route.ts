@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { assembleHomePage } from "../../../lib/report/homePageAssembler";
+import { assembleHomePage } from "../../../lib/report/home/homePageAssembler";
 import { buildDecisionMemo } from "../../../lib/report/homeBrief/briefArtifactBuilder";
 
 export const revalidate = 300;

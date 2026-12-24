@@ -14,7 +14,7 @@ import {
 import {
   describeMissingRunwayInputs,
   resolveRunwayPlannerRequest,
-} from "../lib/report/runwayPlannerInputs";
+} from "../lib/report/company/runwayPlannerInputs";
 
 describe("operator profile: the figures the reader gave, and nothing else", () => {
   it("keeps valid fields and drops the rest one at a time", () => {

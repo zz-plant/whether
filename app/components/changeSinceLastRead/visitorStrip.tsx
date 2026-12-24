@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import type { RegimeAssessment } from "../../../lib/regimeEngine";
 import { formatScoreValue } from "../../../lib/formatters";
-import { formatDateLabel } from "../../../lib/report/signalFormatting";
+import { formatDateLabel } from "../../../lib/report/wording/signalFormatting";
 import { TrendGlyph, trendDirectionFromDelta } from "../illustrations/TrendGlyph";
 import { useBrowserSource } from "../browserSource";
 import {

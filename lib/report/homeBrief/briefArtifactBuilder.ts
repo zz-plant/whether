@@ -1,14 +1,14 @@
-import type { assembleHomePage } from "../homePageAssembler";
-import type { BriefArtifact } from "../briefArtifact";
-import type { WeeklyCallContract } from "../weeklyCallContract";
-import type { ReportData, ReportDataFallback } from "../reportData";
-import { decisionAreaLabel } from "../boundedDecisionRules";
+import type { assembleHomePage } from "../home/homePageAssembler";
+import type { BriefArtifact } from "../brief/briefArtifact";
+import type { WeeklyCallContract } from "../brief/weeklyCallContract";
+import type { ReportData, ReportDataFallback } from "../data/reportData";
+import { decisionAreaLabel } from "../decisions/boundedDecisionRules";
 import { getRegimePublicLabel } from "../../regimePresentation";
-import { DECISION_CONTRACT_LABELS } from "../reportCopy";
-import { buildPublishedBriefPath, selectCitablePermalinkBrief } from "../publishedBriefs";
-import { briefArtifactOf, briefSourceFromReportData, buildBriefDocument } from "../briefDocument";
-import { publisherSourceLabel } from "../provenanceStatus";
-import { weeklyHeadline } from "../reportEvidence";
+import { DECISION_CONTRACT_LABELS } from "../wording/reportCopy";
+import { buildPublishedBriefPath, selectCitablePermalinkBrief } from "../brief/publishedBriefs";
+import { briefArtifactOf, briefSourceFromReportData, buildBriefDocument } from "../brief/briefDocument";
+import { publisherSourceLabel } from "../data/provenanceStatus";
+import { weeklyHeadline } from "../data/reportEvidence";
 import { formatGuidance } from "../../export/briefBuilders";
 
 type HomePageAssembly = Awaited<ReturnType<typeof assembleHomePage>>;
@@ -142,7 +142,7 @@ export const buildBriefArtifact = ({
  * which reads cookies and may refresh upstream. The snapshot's call contract
  * has every field the copy formats print; only the revisit queue is absent,
  * which the formats already treat as optional. It is the artifact half of the
- * brief document (`lib/report/briefDocument.ts`), so the island /operate
+ * brief document (`lib/report/brief/briefDocument.ts`), so the island /operate
  * publishes and the formats /share renders are one derivation.
  */
 export const buildBriefArtifactFromSnapshot = ({

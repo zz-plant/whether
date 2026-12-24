@@ -6,15 +6,15 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { RouteLoadingShell } from "./components/routeLoadingShell";
-import { buildHomeMetadata, type HomePageSearchParams } from "../lib/report/homeMetadata";
+import { buildHomeMetadata, type HomePageSearchParams } from "../lib/report/home/homeMetadata";
 import { BriefArtifactScript } from "./components/briefArtifactScript";
 import { deriveBriefCallFields } from "../lib/report/homeBrief/briefArtifactBuilder";
-import { loadHomePageAssembly } from "../lib/report/homePageAssemblyLoader";
+import { loadHomePageAssembly } from "../lib/report/home/homePageAssemblyLoader";
 import { Shell } from "./components/Shell";
 import { ActivationTracker } from "./components/activationTracker";
 import { OperatorWorkflowRouteTracker } from "./components/operatorWorkflowRouteTracker";
 import { CadenceCallCard } from "./components/CadenceCallCard";
-import { formatStripMargin } from "../lib/report/reportFormatting";
+import { formatStripMargin } from "../lib/report/wording/reportFormatting";
 import { getMonthlyRegimeHistory, primeMonthlyRegimeHistoryForRead } from "../lib/summary/monthlyRegimeHistory";
 import { withHomeQuestions } from "../lib/report/home/structuredData";
 import { buildHomePageModel } from "./homePageModel";

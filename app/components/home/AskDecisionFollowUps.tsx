@@ -3,10 +3,10 @@
 import { useState } from "react";
 import { netMonthlyBurnUsd, resolveProfileRunway, type OperatorProfile } from "../../../lib/operatorProfile";
 import type { RegimeAssessment } from "../../../lib/regimeEngine";
-import type { DecisionArea } from "../../../lib/report/boundedDecisionRules";
+import type { DecisionArea } from "../../../lib/report/decisions/boundedDecisionRules";
 import type { AskedDecision } from "../../../lib/report/home/askDecision";
-import { saveTrackedLocalDecision } from "../../../lib/report/localTrackedDecisions";
-import { describeProfileRunway } from "../../../lib/report/runwayConditionedNotes";
+import { saveTrackedLocalDecision } from "../../../lib/report/decisions/localTrackedDecisions";
+import { describeProfileRunway } from "../../../lib/report/company/runwayConditionedNotes";
 import { OperatorProfileNumberField } from "../operatorProfileFields";
 import type { useOperatorProfile } from "../useOperatorProfile";
 import { Fold } from "../ui/fold";

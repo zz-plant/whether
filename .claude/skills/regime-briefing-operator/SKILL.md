@@ -33,9 +33,9 @@ Produce a delta-first operating brief from existing Whether artifacts.
 
 - `docs/one-screen-weekly-brief-spec.md`
 - `docs/feature-specs-current.md`
-- `lib/report/homeBriefModel.ts`
-- `lib/report/reportData.ts`
-- `lib/report/decisionKnobs.ts`
+- `lib/report/homeBrief/homeBriefModel.ts`
+- `lib/report/data/reportData.ts`
+- `lib/report/decisions/decisionKnobs.ts`
 
 ## Workflow
 

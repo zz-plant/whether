@@ -5,7 +5,7 @@ import {
   formatTrackedDecisionsMarkdown,
   summarizeTrackedDecisions,
   type TrackedLocalDecision,
-} from "../lib/report/localTrackedDecisions";
+} from "../lib/report/decisions/localTrackedDecisions";
 
 const sampleDecision = (overrides: Partial<TrackedLocalDecision>): TrackedLocalDecision => ({
   id: "d-1",

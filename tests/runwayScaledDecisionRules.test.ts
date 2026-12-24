@@ -6,9 +6,9 @@ import {
   SPENDING_PAYBACK_BAR_MONTHS,
   startupVariantModes,
   type StartupVariantMode,
-} from "../lib/report/boundedDecisionRules";
-import { buildHomeBriefModel } from "../lib/report/homeBriefModel";
-import { buildWeeklyCallContract } from "../lib/report/weeklyCallContract";
+} from "../lib/report/decisions/boundedDecisionRules";
+import { buildHomeBriefModel } from "../lib/report/homeBrief/homeBriefModel";
+import { buildWeeklyCallContract } from "../lib/report/brief/weeklyCallContract";
 import { evaluateRegime } from "../lib/regimeEngine";
 import type { MacroSeriesReading, TreasuryData } from "../lib/types";
 

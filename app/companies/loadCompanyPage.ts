@@ -1,10 +1,10 @@
 import { cache } from "react";
 import { pilotGrowthByTicker, pilotPeerGrowth, readCompanyRecord } from "../../lib/companies/companyFilingStore";
 import type { CompanyEntry } from "../../lib/companies/companyRegistry";
-import { buildCompanySituation } from "../../lib/report/companySituation";
+import { buildCompanySituation } from "../../lib/report/company/companySituation";
 import { getRegimePublicLabel, getRegimeWeatherRationale } from "../../lib/regimePresentation";
-import { loadWeeklyBriefSnapshot } from "../../lib/report/weeklyBriefSnapshot";
-import { describeSavedCopyBanner } from "../../lib/report/trustStatus";
+import { loadWeeklyBriefSnapshot } from "../../lib/report/brief/weeklyBriefSnapshot";
+import { describeSavedCopyBanner } from "../../lib/report/data/trustStatus";
 import { isCallStaleForIndexing } from "../../lib/seo/freshnessIndexation";
 import type { WeekConditions } from "./companyPageSections";
 

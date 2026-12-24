@@ -2,14 +2,14 @@
 
 import { useState } from "react";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
-import type { StartupVariantMode } from "../../lib/report/boundedDecisionRules";
+import type { StartupVariantMode } from "../../lib/report/decisions/boundedDecisionRules";
 import {
   DEFAULT_OPERATOR_STAGE,
   OPERATOR_STAGE_OPTIONS,
   choiceSublabel,
   operatorStageForVariantMode,
   type OperatorStage,
-} from "../../lib/report/operatorStage";
+} from "../../lib/report/company/operatorStage";
 import { persistOperatorStage } from "./useOperatorStage";
 import { LabeledSegmentedControl, type SegmentedOption } from "./ui/segmentedControl";
 

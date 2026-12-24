@@ -3,8 +3,8 @@ import { afterEach, beforeEach, describe, it, setSystemTime } from "bun:test";
 import { GET } from "../app/api/company-filing/route";
 import { deriveSecCompanyFigures, deriveSecRestructurings, fetchSecCompanyFiling } from "../lib/marketData/secEdgar";
 import { applyCompanyFiling, parseOperatorProfile, resolveProfileRunway, setOperatorProfileField } from "../lib/operatorProfile";
-import { companyFilingLookupSchema, describeProfileFiling } from "../lib/report/companyFiling";
-import { runwayBandForProfileRunway } from "../lib/report/operatorRunway";
+import { companyFilingLookupSchema, describeProfileFiling } from "../lib/report/company/companyFiling";
+import { runwayBandForProfileRunway } from "../lib/report/company/operatorRunway";
 import { companyFactsFixture } from "./fixtures/marketData";
 
 const NOW = new Date("2026-10-09T12:00:00.000Z");

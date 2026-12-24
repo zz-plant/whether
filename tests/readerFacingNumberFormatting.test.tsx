@@ -6,9 +6,9 @@ import { AreaTable } from "../app/components/ui/areaTable";
 import * as nextNavigation from "next/navigation";
 import { DecisionHero } from "../app/components/DecisionHero";
 import { ThresholdLadder } from "../app/components/illustrations/ThresholdLadder";
-import { formatMarginBand } from "../lib/report/reportFormatting";
-import { parenthesizePointsToLine } from "../lib/report/operatingCalls";
-import { compositeSignalScales } from "../lib/report/signalTranslations";
+import { formatMarginBand } from "../lib/report/wording/reportFormatting";
+import { parenthesizePointsToLine } from "../lib/report/decisions/operatingCalls";
+import { compositeSignalScales } from "../lib/report/wording/signalTranslations";
 
 const mockAny: any = mock;
 

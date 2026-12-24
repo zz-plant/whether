@@ -1,5 +1,5 @@
 import { formatCommitmentUsd } from "../../../lib/planCommitment";
-import type { RunwayCashChart as RunwayCashChartModel } from "../../../lib/report/runwayCashChart";
+import type { RunwayCashChart as RunwayCashChartModel } from "../../../lib/report/company/runwayCashChart";
 import { linePath } from "../../components/charts/linePath";
 import { PlotScaleLabels } from "../../components/charts/plotScaleLabels";
 import { HRule } from "../../components/charts/rules";

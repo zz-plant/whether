@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { DECISION_CONTRACT_LABELS } from "../lib/report/reportCopy";
+import { DECISION_CONTRACT_LABELS } from "../lib/report/wording/reportCopy";
 import { describe, it } from "bun:test";
 import { readFileSync } from "node:fs";
 import { formatMeetingSlideMarkdown } from "../lib/export/meetingSlideExport";
@@ -15,7 +15,7 @@ import {
   resolveBriefUrl,
   resolveSharedBriefUrl,
   type BriefArtifact,
-} from "../lib/report/briefArtifact";
+} from "../lib/report/brief/briefArtifact";
 
 const origin = "https://whether.work";
 
@@ -115,7 +115,7 @@ describe("brief artifact formats", () => {
     for (const format of BRIEF_FORMATS) {
       assert.match(
         formatBriefArtifact(cached, format.id, origin),
-        // The export layer says "saved copy"; lib/report/briefArtifact.ts says "a saved copy, not live data".
+        // The export layer says "saved copy"; lib/report/brief/briefArtifact.ts says "a saved copy, not live data".
         /saved copy, not live data|saved copy, not a live reading/,
         `${format.id} format hides that the reading was cached`,
       );

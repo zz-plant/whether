@@ -4,8 +4,8 @@ import { describe, it } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
 import { createElement } from "react";
 import { REGIME_ICONS, REGIME_LABELS, REGIME_ORDER } from "../lib/regimePresentation";
-import { DECISION_AREA_ICONS, decisionAreaLabel, decisionAreaOrder } from "../lib/report/boundedDecisionRules";
-import { LINE_STATE_ICONS } from "../lib/report/operatingCalls";
+import { DECISION_AREA_ICONS, decisionAreaLabel, decisionAreaOrder } from "../lib/report/decisions/boundedDecisionRules";
+import { LINE_STATE_ICONS } from "../lib/report/decisions/operatingCalls";
 import { createVisualAssets, buildVisualAssetGallery, buildVisualAssetMotionExample, VISUAL_ASSET_THEMES } from "../lib/image/visualAssetKit";
 
 describe("downloadable visual asset kit", () => {

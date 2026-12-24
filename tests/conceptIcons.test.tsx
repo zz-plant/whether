@@ -27,8 +27,8 @@ import {
   decisionAreaLabel,
   decisionAreaOrder,
   type DecisionArea,
-} from "../lib/report/boundedDecisionRules";
-import { LINE_STATE_ICONS, resolveLineState, type LineState } from "../lib/report/operatingCalls";
+} from "../lib/report/decisions/boundedDecisionRules";
+import { LINE_STATE_ICONS, resolveLineState, type LineState } from "../lib/report/decisions/operatingCalls";
 import { REGIME_CONFIDENCE_NEAR_THRESHOLD } from "../lib/regimeEngineCore";
 import { AreaLabel, ConditionLabel, LineStateBadge } from "../app/components/ui/conceptIcons";
 import { GovernedAreas } from "../app/components/ui/governedAreas";
@@ -45,19 +45,19 @@ import { formatMeetingSlideHtml, formatMeetingSlideMarkdown, formatMeetingSlideS
 import { buildExportSlidePayload } from "../lib/export/exportSnapshot";
 import { buildWeeklyOperatorBriefPayload, buildWeeklyOperatorBriefPlainText } from "../lib/export/weeklyOperatorBrief";
 import { buildInvestorUpdateSnippetParts, formatInvestorUpdateSnippet } from "../lib/export/investorUpdateSnippet";
-import { BRIEF_FORMATS, formatBriefArtifact } from "../lib/report/briefArtifact";
+import { BRIEF_FORMATS, formatBriefArtifact } from "../lib/report/brief/briefArtifact";
 import { buildWeeklySummary } from "../lib/summary/weeklySummary";
 import { evaluateRegime } from "../lib/regimeEngine";
 import { buildOperatingSnapshot } from "../lib/operatingState/snapshot";
 import { macroSeries } from "../lib/macroSnapshot";
 import { snapshotData } from "../lib/snapshot";
-import { buildPublishedBriefEmailUpdate, buildPublishedBriefSlackUpdate, latestPublishedBrief } from "../lib/report/publishedBriefs";
+import { buildPublishedBriefEmailUpdate, buildPublishedBriefSlackUpdate, latestPublishedBrief } from "../lib/report/brief/publishedBriefs";
 import { fixtureBriefDocument } from "./factories/exportFixtures";
 import { GET as getFeed } from "../app/feed.xml/route";
 import { GET as getLlms } from "../app/llms.txt/route";
 import { GET as getLlmsFull } from "../app/llms-full.txt/route";
 import { buildBriefMarkdown } from "../app/brief.md/route";
-import { assembleHomePage } from "../lib/report/homePageAssembler";
+import { assembleHomePage } from "../lib/report/home/homePageAssembler";
 import { buildReportDataFixture } from "./fixtures/reportFixtures";
 import { serveUnreachableUpstreams } from "./fixtures/unreachableUpstreams";
 
@@ -338,15 +338,15 @@ describe("no page builds its own glyph for these concepts", () => {
   /* The three mappings, and the theme toggle's sun, which is a lamp, not the weather. */
   const ALLOWED: Record<string, readonly string[]> = {
     "lib/regimePresentation.ts": ["Sun", "Cloud", "CloudLightning", "Snowflake"],
-    "lib/report/boundedDecisionRules.ts": ["Users", "Route", "Landmark", "Wallet", "Sprout"],
-    "lib/report/operatingCalls.ts": ["Pause", "Play", "CircleDashed"],
+    "lib/report/decisions/boundedDecisionRules.ts": ["Users", "Route", "Landmark", "Wallet", "Sprout"],
+    "lib/report/decisions/operatingCalls.ts": ["Pause", "Play", "CircleDashed"],
     "app/components/uiIcons.tsx": ["Sun"],
   };
   const MAPPINGS = ["REGIME_ICONS", "DECISION_AREA_ICONS", "LINE_STATE_ICONS"];
   const DEFINED_IN: Record<string, string> = {
     REGIME_ICONS: "lib/regimePresentation.ts",
-    DECISION_AREA_ICONS: "lib/report/boundedDecisionRules.ts",
-    LINE_STATE_ICONS: "lib/report/operatingCalls.ts",
+    DECISION_AREA_ICONS: "lib/report/decisions/boundedDecisionRules.ts",
+    LINE_STATE_ICONS: "lib/report/decisions/operatingCalls.ts",
   };
 
   const sourceFiles = (dir: string): string[] =>
@@ -514,7 +514,7 @@ describe("text that leaves the site carries no glyph", () => {
    */
   it("in any module that builds a paste, a slide, a Slack post or an email", () => {
     const BUILDER_DIRS = ["lib/export", "lib/slack", "lib/email", "lib/alert", "lib/delivery", "lib/summary", "app/api"];
-    const BUILDER_FILES = ["lib/report/briefArtifact.ts", "lib/report/briefDocument.ts", "lib/report/publishedBriefs.ts", "lib/integrationBriefs.ts"];
+    const BUILDER_FILES = ["lib/report/brief/briefArtifact.ts", "lib/report/brief/briefDocument.ts", "lib/report/brief/publishedBriefs.ts", "lib/integrationBriefs.ts"];
     const sources = (dir: string): string[] =>
       readdirSync(dir).flatMap((name) => {
         const path = join(dir, name);

@@ -282,7 +282,7 @@ describe("agent workflow helpers", () => {
       assert.ok(index.skillsMap.skills.some((skill) => skill.name === "subagent-handoff"));
       assert.ok(index.testMap.tests.includes("tests/agentWorkflow.test.ts"));
       assert.ok(
-        index.testMap.sourceToTests["lib/report/homeBriefModel.ts"]?.includes("tests/homeBriefModel.test.ts"),
+        index.testMap.sourceToTests["lib/report/homeBrief/homeBriefModel.ts"]?.includes("tests/homeBriefModel.test.ts"),
         "the index does not map a source file to its tests",
       );
 
@@ -349,7 +349,7 @@ describe("agent workflow helpers", () => {
 
   it("infers the profile from the files when the task words do not", () => {
     const cases: Array<{ path: string; profile: string }> = [
-      { path: "lib/report/homeBriefModel.ts", profile: "product-ui" },
+      { path: "lib/report/homeBrief/homeBriefModel.ts", profile: "product-ui" },
       { path: "lib/runtime/storeSelection.ts", profile: "data-trust" },
       { path: "lib/regimeEngineCore.ts", profile: "playbook-decision" },
       { path: "docs/agents/README.md", profile: "docs-workflow" },
@@ -365,13 +365,13 @@ describe("agent workflow helpers", () => {
   });
 
   it("lets the files outvote a weak keyword match", () => {
-    const route = classifyTask("fix a bug", { inputPaths: ["lib/report/homeBriefModel.ts"] });
+    const route = classifyTask("fix a bug", { inputPaths: ["lib/report/homeBrief/homeBriefModel.ts"] });
     assert.equal(route.id, "product-ui");
     assert.equal(route.source, "path-router");
   });
 
   it("names the nested AGENTS.md that governs a named file", () => {
-    const route = classifyTask("change the hero copy", { inputPaths: ["lib/report/homeBriefModel.ts"] });
+    const route = classifyTask("change the hero copy", { inputPaths: ["lib/report/homeBrief/homeBriefModel.ts"] });
 
     assert.ok(route.agentGuides.includes("AGENTS.md"));
     assert.ok(route.agentGuides.includes("lib/report/AGENTS.md"));

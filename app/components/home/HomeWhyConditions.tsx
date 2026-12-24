@@ -1,6 +1,6 @@
 import { describeScoreFigureStanding } from "../../../lib/report/home/homeSectionModel";
-import { describeScoreDistribution } from "../../../lib/report/lastTimeCallChanged";
-import { buildCountedChartHref } from "../../../lib/report/ruleChartParams";
+import { describeScoreDistribution } from "../../../lib/report/history/lastTimeCallChanged";
+import { buildCountedChartHref } from "../../../lib/report/decisions/ruleChartParams";
 import type { HomeWeek } from "../../homePageModel";
 import { ScoreFigures } from "./ScoreFigures";
 import { WhyConditionsSection } from "./WhyConditionsSection";

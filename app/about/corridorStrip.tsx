@@ -1,4 +1,4 @@
-import { DECISION_CONTRACT_LABELS } from "../../lib/report/reportCopy";
+import { DECISION_CONTRACT_LABELS } from "../../lib/report/wording/reportCopy";
 
 /**
  * The three lines of one decision, drawn on the axis they share.

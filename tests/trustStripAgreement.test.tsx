@@ -5,8 +5,8 @@ import type { unstable_cache } from "next/cache";
 import { renderToStaticMarkup } from "react-dom/server";
 import * as nextNavigation from "next/navigation";
 import { answerPages } from "../app/answers/decisionPages";
-import { resolvePublishedConfidence } from "../lib/report/confidence";
-import { buildTrustStripProps } from "../lib/report/evidenceReaderModel";
+import { resolvePublishedConfidence } from "../lib/report/scores/confidence";
+import { buildTrustStripProps } from "../lib/report/signals/evidenceReaderModel";
 import { resetFredCircuitBreaker } from "../lib/fred";
 import { buildMaterializedReadModel } from "../lib/ingestion/materialized";
 import type { SignalEntitySnapshot, SignalFamily, SignalKey } from "../lib/ingestion/types";
@@ -225,14 +225,14 @@ describe("one reading's margin across routes and exports", () => {
       { loadWeeklyBriefSnapshot },
       { createHomePageReportDataLoader },
     ] = await Promise.all([
-      import("../lib/report/homePageAssembler"),
+      import("../lib/report/home/homePageAssembler"),
       import("../app/signals/evidencePageModel"),
       import("../app/operate/planningPageModel"),
       import("../app/share/page"),
       import("../app/share/sharePageFormats"),
       import("../app/components/briefArtifactScript"),
-      import("../lib/report/weeklyBriefSnapshot"),
-      import("../lib/report/homePageData"),
+      import("../lib/report/brief/weeklyBriefSnapshot"),
+      import("../lib/report/home/homePageData"),
     ]);
 
     const surfaces = await withReading(async () => {

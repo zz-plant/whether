@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import { describe, it } from "bun:test";
 import { answerPages } from "../app/answers/decisionPages";
 import { scoreAnswerLaunchReadiness, summarizeAnswerLaunchReadiness, type AnswerLaunchReadinessLiveInputs } from "../lib/seo/answerLaunchReadiness";
-import { buildWeeklyBriefSnapshot } from "../lib/report/weeklyBriefSnapshot";
+import { buildWeeklyBriefSnapshot } from "../lib/report/brief/weeklyBriefSnapshot";
 import { buildReportDataFixture } from "./fixtures/reportFixtures";
-import { PROVENANCE_STATUS, type ProvenanceStatusLabel } from "../lib/report/provenanceStatus";
+import { PROVENANCE_STATUS, type ProvenanceStatusLabel } from "../lib/report/data/provenanceStatus";
 
 const buildLiveInputs = ({
   degraded = false,

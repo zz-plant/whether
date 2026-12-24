@@ -7,11 +7,11 @@ import { buildScoreReadings, buildScoreReferenceLines, scoreReadingDetail, type 
 import { renderBriefImage, type BriefImageProps } from "../lib/image/briefImageTemplate";
 import { toImageSafeText } from "../lib/image/ogFonts";
 import { DISPLAY_EM, SANS_EM, wrappedLines } from "../lib/image/textFit";
-import { buildRuleCondition } from "../lib/report/boundedDecisionRules";
-import { parseImageBriefRequestContext } from "../lib/report/imageBriefSearchParams";
-import { buildSharedCorridorRails, type ActionStripItem } from "../lib/report/operatingCalls";
-import { PROVENANCE_STATUS } from "../lib/report/provenanceStatus";
-import type { ReportDynamics } from "../lib/report/reportDataTypes";
+import { buildRuleCondition } from "../lib/report/decisions/boundedDecisionRules";
+import { parseImageBriefRequestContext } from "../lib/report/home/imageBriefSearchParams";
+import { buildSharedCorridorRails, type ActionStripItem } from "../lib/report/decisions/operatingCalls";
+import { PROVENANCE_STATUS } from "../lib/report/data/provenanceStatus";
+import type { ReportDynamics } from "../lib/report/data/reportDataTypes";
 import { getPreviousTimeMachineSnapshot } from "../lib/timeMachine/timeMachineCache";
 import { buildWeeklyDecisionCardModel } from "./factories/weeklyDecisionCardModel";
 import { findSatoriLayoutViolations, ogFontFaces } from "./fixtures/ogCardLayout";
@@ -397,7 +397,7 @@ describe("brief chart OG template", () => {
 
   it("draws the article images at 16:9, 4:3 and 1:1, and every other card at 1200x630", async () => {
     const { readOgSize } = await import("../app/api/og/renderOgElement");
-    const { buildPublishedBriefImageUrls, getPublishedBriefs } = await import("../lib/report/publishedBriefs");
+    const { buildPublishedBriefImageUrls, getPublishedBriefs } = await import("../lib/report/brief/publishedBriefs");
     const brief = getPublishedBriefs()[0];
     assert.ok(brief);
     const sizes = buildPublishedBriefImageUrls(brief).map((url) => readOgSize(new URL(url).searchParams));

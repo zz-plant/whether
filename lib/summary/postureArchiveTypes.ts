@@ -6,7 +6,7 @@
  */
 import { z } from "zod";
 import { getRegimePublicLabel } from "../regimePresentation";
-import { getRegimeProfile } from "../report/regimeDescription";
+import { getRegimeProfile } from "../report/wording/regimeDescription";
 import { buildCadenceSummarySentence } from "./cadenceSummaryBuilder";
 import { getQuarterlyActionGuidance } from "./quarterlySummary";
 import { ARCHIVE_SOURCE_LABEL, SERIES_SOURCE_URLS } from "./regimeArchiveContext";

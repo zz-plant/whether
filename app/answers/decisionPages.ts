@@ -1,4 +1,4 @@
-import type { DecisionArea } from "../../lib/report/boundedDecisionRules";
+import type { DecisionArea } from "../../lib/report/decisions/boundedDecisionRules";
 import type { ContentCluster, ContentIntent } from "../../lib/contentMeasurement";
 import type { AnswerPageData } from "../../lib/answerContentSource";
 import { answerPageContent } from "../../lib/answerContentSource";

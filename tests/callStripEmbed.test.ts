@@ -9,7 +9,7 @@ import {
   renderCallStripEmbedUnavailable,
 } from "../lib/export/callStripEmbed";
 import { OG_CONDITION_INK, OG_CONDITION_INK_LIGHT } from "../lib/image/ogTheme";
-import { assembleHomePage } from "../lib/report/homePageAssembler";
+import { assembleHomePage } from "../lib/report/home/homePageAssembler";
 import { siteUrl } from "../lib/siteUrl";
 import { buildReportDataFixture } from "./fixtures/reportFixtures";
 

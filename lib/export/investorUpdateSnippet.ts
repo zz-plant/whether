@@ -13,16 +13,16 @@
  * the one paragraph that depends on the reader's company. The page builds the
  * reading; the client composes the block with whichever band the browser holds.
  */
-import { weeklyHeadline } from "../report/reportEvidence";
-import type { BriefDocument } from "../report/briefArtifact";
+import { weeklyHeadline } from "../report/data/reportEvidence";
+import type { BriefDocument } from "../report/brief/briefArtifact";
 import type { MonthlyRegimeHistoryEntry } from "../summary/monthlyRegimeHistory";
 import { monthKeyFor } from "../summary/monthlyRegimeHistory";
 import { getRegimePublicLabel, getRegimeWeatherRationale } from "../regimePresentation";
-import { DECISION_CONTRACT_LABELS } from "../report/reportCopy";
+import { DECISION_CONTRACT_LABELS } from "../report/wording/reportCopy";
 import { formatSourceFooter } from "./exportTerms";
-import { signalReadingMeaning } from "../report/signalTranslations";
+import { signalReadingMeaning } from "../report/wording/signalTranslations";
 import { formatMonthYearShortFromValue, formatThresholdNumber } from "../formatters";
-import type { RunwayBand } from "../report/operatorRunway";
+import type { RunwayBand } from "../report/company/operatorRunway";
 
 export type InvestorUpdateSnippetParts = {
   /** Paragraph one: the regime, and how the two scores moved since the prior month-end. */

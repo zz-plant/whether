@@ -7,7 +7,7 @@ import {
   decisionAreaLabel,
   type DecisionArea,
   type DecisionAreaCorporateTransmission,
-} from "../../../lib/report/boundedDecisionRules";
+} from "../../../lib/report/decisions/boundedDecisionRules";
 import {
   AREA_TEST_PLANS,
   HOME_DECISION_PARAM,
@@ -22,12 +22,12 @@ import {
 import {
   runwayBandLabel,
   type RunwayBand,
-} from "../../../lib/report/operatorRunway";
+} from "../../../lib/report/company/operatorRunway";
 import { buildPlanTestHref } from "../../../lib/navigation/planningNavigation";
 import { ActionLink, PlainActionLink } from "../ui/actionLink";
 import { AreaGroups } from "./AreaGroups";
 import type { KnownDate } from "../ui/datedText";
-import { asClause } from "../../../lib/report/briefArtifact";
+import { asClause } from "../../../lib/report/brief/briefArtifact";
 import { RunwayAreaNote } from "../RunwayConditionedNotes";
 import type { RegimeKey } from "../../../lib/regimeEngine";
 import { useClipboardCopy } from "../useClipboardCopy";

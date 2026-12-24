@@ -1,4 +1,4 @@
-import type { DecisionArea } from "../../lib/report/boundedDecisionRules";
+import type { DecisionArea } from "../../lib/report/decisions/boundedDecisionRules";
 
 /*
  * What the email buttons say, in a module of its own: a server component cannot read a

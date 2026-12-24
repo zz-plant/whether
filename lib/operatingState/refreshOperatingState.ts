@@ -2,7 +2,7 @@ import { loadCanonicalReportInputs, ingestCanonicalSignals } from "../ingestion/
 import { loadRegimeMachineSnapshot, saveRegimeMachineSnapshot } from "../storage/regimeMachineSnapshotStore";
 import { getPostureTransitionEventRepository, buildPostureTransitionEvent } from "../storage/postureTransitionEventRepository";
 import { refreshMonthlyRegimeHistory } from "../summary/refreshMonthlyRegimeHistory";
-import { revalidateReportDataCaches } from "../report/cacheTags";
+import { revalidateReportDataCaches } from "../report/data/cacheTags";
 import { writeAnalytics } from "../telemetry/analyticsEngine";
 import { scoreShadowRamps } from "../research/shadowRamps";
 import { buildOperatingSnapshot } from "./snapshot";

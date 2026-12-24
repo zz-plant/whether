@@ -8,8 +8,8 @@ import {
   readBriefSourceFile,
   redoWeekFromFiles,
   saveBriefSourceFiles,
-} from "../lib/report/briefSourceData";
-import { PublishedBriefSchema, findPublishedBrief, getPublishedBriefs, type PublishedBrief } from "../lib/report/publishedBriefs";
+} from "../lib/report/brief/briefSourceData";
+import { PublishedBriefSchema, findPublishedBrief, getPublishedBriefs, type PublishedBrief } from "../lib/report/brief/publishedBriefs";
 import { GET } from "../app/brief/[week]/source/[file]/route";
 import { MemoryBucket } from "./fixtures/memoryBucket";
 

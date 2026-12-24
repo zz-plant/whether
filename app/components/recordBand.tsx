@@ -1,10 +1,10 @@
 import Link from "next/link";
-import { RECORD_BAND_HEIGHT, buildRecordBand } from "../../lib/report/recordBand";
-import { isLightField } from "../../lib/report/recordBandCodec";
+import { RECORD_BAND_HEIGHT, buildRecordBand } from "../../lib/report/history/recordBand";
+import { isLightField } from "../../lib/report/history/recordBandCodec";
 import { REGIME_LABELS } from "../../lib/regimePresentation";
 import type { RegimeKey } from "../../lib/types";
 import { ConditionIcon } from "./ui/conceptIcons";
-import { getPublishedBriefs } from "../../lib/report/publishedBriefs";
+import { getPublishedBriefs } from "../../lib/report/brief/publishedBriefs";
 import { getTimeMachineRegimeSeries } from "../../lib/timeMachine/timeMachineCache";
 import { RecordBandReadout } from "./recordBandReadout";
 import { categorySentence } from "../../lib/seo";

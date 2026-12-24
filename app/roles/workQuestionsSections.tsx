@@ -7,7 +7,7 @@ import {
   type ConditionQuestion,
   type QuestionTool,
   type WorkSituation,
-} from "../../lib/report/workQuestions";
+} from "../../lib/report/company/workQuestions";
 import { ReportCta } from "../components/reportCta";
 
 const panel = "weather-panel space-y-3 px-6 max-sm:px-0 py-6";

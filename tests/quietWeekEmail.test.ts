@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { describe, it } from "bun:test";
 import { briefIsQuietWeek } from "../lib/export/briefBuilders";
 import { buildOperatingSnapshot } from "../lib/operatingState/snapshot";
-import { briefSourceFromSnapshot, buildBriefDocument } from "../lib/report/briefDocument";
-import type { BriefDocument } from "../lib/report/briefArtifact";
+import { briefSourceFromSnapshot, buildBriefDocument } from "../lib/report/brief/briefDocument";
+import type { BriefDocument } from "../lib/report/brief/briefArtifact";
 import { snapshotData } from "../lib/snapshot";
 import { liveMacroSeries } from "./fixtures/reportFixtures";
 

@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
 
 import { DecisionHero } from "../app/components/DecisionHero";
-import { isLightField } from "../lib/report/recordBandCodec";
+import { isLightField } from "../lib/report/history/recordBandCodec";
 import type { RegimeKey } from "../lib/types";
 
 /*

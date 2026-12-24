@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import { describe, it } from "bun:test";
-import { buildReportDynamics } from "../lib/report/reportEvidence";
-import { buildWeeklyBriefSnapshot } from "../lib/report/weeklyBriefSnapshot";
+import { buildReportDynamics } from "../lib/report/data/reportEvidence";
+import { buildWeeklyBriefSnapshot } from "../lib/report/brief/weeklyBriefSnapshot";
 import { buildReportDataFixture } from "./fixtures/reportFixtures";
 import { evaluateRegime } from "../lib/regimeEngine";
 import { snapshotData } from "../lib/snapshot";
-import type { ReportDynamics } from "../lib/report/reportData";
+import type { ReportDynamics } from "../lib/report/data/reportData";
 
 /*
  * "No previous reading" and "a week that moved nothing" arrive as the same

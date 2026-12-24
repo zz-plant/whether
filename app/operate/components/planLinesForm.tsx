@@ -5,11 +5,11 @@ import Link from "next/link";
 import { Check } from "../../../packages/ui/src/icons";
 import { requestSubscription } from "../../components/subscribeRequest";
 import { trackActivationEvent } from "../../../lib/activationFunnel";
-import { decisionAreaLabel, ruleMetricLabel, type DecisionArea } from "../../../lib/report/boundedDecisionRules";
-import { DECISION_CONTRACT_LABELS } from "../../../lib/report/reportCopy";
+import { decisionAreaLabel, ruleMetricLabel, type DecisionArea } from "../../../lib/report/decisions/boundedDecisionRules";
+import { DECISION_CONTRACT_LABELS } from "../../../lib/report/wording/reportCopy";
 import type { PlanLineCondition, PlanLines } from "../../../lib/alert/planLines";
-import { runwayBandLabel } from "../../../lib/report/operatorRunway";
-import { compareOwnRule } from "../../../lib/report/ruleRegions";
+import { runwayBandLabel } from "../../../lib/report/company/operatorRunway";
+import { compareOwnRule } from "../../../lib/report/decisions/ruleRegions";
 import { useOperatorRunway } from "../../components/useOperatorRunway";
 import { RuleRegionMap } from "../../components/ui/ruleRegionMap";
 

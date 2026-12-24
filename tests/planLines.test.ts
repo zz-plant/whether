@@ -336,7 +336,7 @@ describe("the /operate step", () => {
     const { renderToStaticMarkup } = await import("react-dom/server");
     const { createElement } = await import("react");
     const { PlanLinesForm } = await import("../app/operate/components/planLinesForm");
-    const { buildCanonicalBoundedDecisionRules } = await import("../lib/report/boundedDecisionRules");
+    const { buildCanonicalBoundedDecisionRules } = await import("../lib/report/decisions/boundedDecisionRules");
     const { planLinesFromRules } = await import("../lib/alert/planLines");
 
     const defaults = planLinesFromRules(buildCanonicalBoundedDecisionRules({

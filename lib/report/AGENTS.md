@@ -9,6 +9,24 @@ Use this guide when editing:
 - weekly brief model shape
 - export payload semantics that downstream UI renders
 
+## The folders
+
+Each file sits in the folder of its subject, and nothing sits loose here but this guide. Put a new file in the folder whose line describes it. File names are unique across the folders, so a bare `trustStatus.ts` below is easy to find.
+
+| Folder | What belongs there | Start with |
+| --- | --- | --- |
+| `brief/` | The week's brief as a document: what every export renders, the snapshot and posture state other surfaces read, and the published record with its source files and checks | `briefDocument.ts`, `publishedBriefs.ts` |
+| `changes/` | What moved since the earlier reading, which reading that is, and what the move did to the decisions | `comparisonBasis.ts`, `decisionMovement.ts` |
+| `company/` | The reader's own company: stage, runway, role, sector and filed figures, and the runway planner built on them | `operatorRunway.ts`, `runwayPlanner.ts` |
+| `data/` | Loading the week's report, its types and evidence, and how fresh, live and trustworthy each source is | `reportData.ts`, `trustStatus.ts` |
+| `decisions/` | The five areas (hiring, roadmap, fundraising, spending, new bets) and the lines that pause or restart each one | `boundedDecisionRules.ts`, `operatingCalls.ts` |
+| `history/` | The month-end record: past conditions, how often they changed, and the charts and downloads made from it | `trackRecord.ts` |
+| `home/` | The homepage alone: its sections, sky, share preview, metadata and cached data | `homeSectionModel.ts`, `homePageAssembler.ts` |
+| `homeBrief/` | The weekly brief's model, which the homepage, the brief document and the API share, and the builders that fill it | `homeBriefModel.ts` |
+| `scores/` | The two scores and the conditions: how they add up, how sure they are, and what would change them | `scoreComposition.ts`, `confidence.ts` |
+| `signals/` | What the evidence pages (`/signals`) and the answer pages found through search say, and whether a page may be indexed | `evidenceReaderModel.ts`, `seoDecisionPayload.ts` |
+| `wording/` | Labels, formatters and sentences shared across surfaces. A name for a concept is defined here | `reportCopy.ts`, `reportFormatting.ts` |
+
 ## What this directory owns
 
 - Canonical report semantics and typed contracts
@@ -27,15 +45,15 @@ Use this guide when editing:
 ## Canonical upstream and downstream files
 
 Prefer editing these sources before changing consumers:
-- `lib/report/homeBriefModel.ts`
+- `lib/report/homeBrief/homeBriefModel.ts`
 - `lib/report/homeBrief/builders.ts`
-- `lib/report/reportData.ts`
-- `lib/report/reportFormatting.ts`
-- `lib/report/trustStatus.ts`
-- `lib/report/decisionTransmissionCopy.ts`
-- `lib/report/canonicalDecisionCopy.ts`
-- `lib/report/operatingCalls.ts`
-- `lib/report/decisionKnobs.ts`
+- `lib/report/data/reportData.ts`
+- `lib/report/wording/reportFormatting.ts`
+- `lib/report/data/trustStatus.ts`
+- `lib/report/wording/decisionTransmissionCopy.ts`
+- `lib/report/wording/canonicalDecisionCopy.ts`
+- `lib/report/decisions/operatingCalls.ts`
+- `lib/report/decisions/decisionKnobs.ts`
 
 Typical downstream renderers:
 - `app/page.tsx` (top fold: `DecisionHero`, mounted in `app/components/home/HomeWeeklyCall.tsx`, the h1 at every horizon; a non-weekly cadence adds `CadenceCallCard` below it)

@@ -16,8 +16,8 @@
  * cannot double the letter.
  */
 import type { OperatingSnapshot } from "../operatingState/types";
-import type { WeeklyCallContract } from "../report/weeklyCallContract";
-import { briefSourceFromSnapshot, buildBriefDocument } from "../report/briefDocument";
+import type { WeeklyCallContract } from "../report/brief/weeklyCallContract";
+import { briefSourceFromSnapshot, buildBriefDocument } from "../report/brief/briefDocument";
 import type { MonthlyRegimeHistoryEntry } from "../summary/monthlyRegimeHistory";
 import { getMonthlyRegimeHistory } from "../summary/monthlyRegimeHistory";
 import {

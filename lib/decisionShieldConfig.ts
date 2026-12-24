@@ -4,7 +4,7 @@
  */
 import type { DecisionAction, DecisionVerdict } from "./decisionShield";
 import type { RegimeKey } from "./regimeEngine";
-import type { DecisionArea } from "./report/boundedDecisionRules";
+import type { DecisionArea } from "./report/decisions/boundedDecisionRules";
 
 export const DECISION_VERDICT_MATRIX: Record<
   DecisionAction,

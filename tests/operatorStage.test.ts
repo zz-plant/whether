@@ -8,8 +8,8 @@ import {
   operatorStageForVariantMode,
   plannerStageForOperatorStage,
   readOperatorStageCookie,
-} from "../lib/report/operatorStage";
-import { parseOperatorContextFromCookies } from "../lib/report/operatorContext";
+} from "../lib/report/company/operatorStage";
+import { parseOperatorContextFromCookies } from "../lib/report/company/operatorContext";
 import { STAGE_PERSONA_OPTIONS } from "../app/components/StagePersonaSelector";
 
 describe("operator stage: one vocabulary for every stage control", () => {

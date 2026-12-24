@@ -3,7 +3,7 @@ import { describe, it } from "bun:test";
 
 import { answerPageContent } from "../lib/answerContentSource";
 import { indexableAnswerSlugs, isIndexableAnswerSlug } from "../lib/seo/indexationPolicy";
-import { buildAnswerInterpretationLabel } from "../lib/report/seoDecisionPayload";
+import { buildAnswerInterpretationLabel } from "../lib/report/signals/seoDecisionPayload";
 
 /**
  * The allowlist and the quality gate have to agree.

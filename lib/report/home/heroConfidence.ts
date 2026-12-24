@@ -1,4 +1,4 @@
-import { decisionAreaLabel, decisionAreaOrder, type DecisionArea } from "../boundedDecisionRules";
+import { decisionAreaLabel, decisionAreaOrder, type DecisionArea } from "../decisions/boundedDecisionRules";
 
 /**
  * How far to trust this week's call, in one line under it (2026-12-08).

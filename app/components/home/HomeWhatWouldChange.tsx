@@ -1,7 +1,7 @@
-import { buildFlipProximity } from "../../../lib/report/flipProximity";
-import { describeMarketMoveScale } from "../../../lib/report/marketMoveScale";
-import { anyPauseLineMet } from "../../../lib/report/reportEvidence";
-import { formatDecisionReversal } from "../../../lib/report/reportFormatting";
+import { buildFlipProximity } from "../../../lib/report/scores/flipProximity";
+import { describeMarketMoveScale } from "../../../lib/report/scores/marketMoveScale";
+import { anyPauseLineMet } from "../../../lib/report/data/reportEvidence";
+import { formatDecisionReversal } from "../../../lib/report/wording/reportFormatting";
 import { getTimeMachineYieldCurveSeries } from "../../../lib/timeMachine/timeMachineCache";
 import type { HomeWeek } from "../../homePageModel";
 import { buildV2HeroSignalData } from "../../viewModel";

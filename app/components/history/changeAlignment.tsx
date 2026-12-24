@@ -1,4 +1,4 @@
-import { spreadLabelPositions, type ChangeAlignment, type ChangeAlignmentTrace } from "../../../lib/report/advanceWarning";
+import { spreadLabelPositions, type ChangeAlignment, type ChangeAlignmentTrace } from "../../../lib/report/history/advanceWarning";
 import { ScreenshotCaption } from "../screenshotCaption";
 import { linePath } from "../charts/linePath";
 import { PlotScaleLabels } from "../charts/plotScaleLabels";

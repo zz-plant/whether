@@ -1181,7 +1181,7 @@ const callMcpTool = async (settings, name, args) => {
   return parsedBody.result.structuredContent;
 };
 
-/* Slot labels are DECISION_CONTRACT_LABELS' nouns (lib/report/reportCopy.ts). */
+/* Slot labels are DECISION_CONTRACT_LABELS' nouns (lib/report/wording/reportCopy.ts). */
 const checkText = ({ reading, result, use }) => {
   const lines = [`Whether check, reading of ${reading.recordDate ?? "an unknown date"}${reading.conditions?.label ? ` (${reading.conditions.label})` : ""}`];
   if (reading.automation && reading.automation.ready !== true) {

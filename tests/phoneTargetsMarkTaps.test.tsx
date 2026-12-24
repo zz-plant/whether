@@ -6,8 +6,8 @@ import { ConditionsByYear } from "../app/components/history/conditionsByYear";
 import { ScoreMoveBars } from "../app/components/home/ScoreMoveBars";
 import { PlainActionLink } from "../app/components/ui/actionLink";
 import { CLOSE_CONTROL_CLASS } from "../app/components/ui/closeControl";
-import { describeScoreMoveHistogram } from "../lib/report/marketMoveScale";
-import { buildRecordCalendar } from "../lib/report/recordCalendar";
+import { describeScoreMoveHistogram } from "../lib/report/scores/marketMoveScale";
+import { buildRecordCalendar } from "../lib/report/history/recordCalendar";
 import { getTimeMachineRegimeSeries } from "../lib/timeMachine/timeMachineCache";
 
 /*

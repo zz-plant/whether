@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import {
   buildReportDataMemoizationKey,
   REPORT_DATA_CACHE_BUCKET_SECONDS,
-} from "../lib/report/reportData";
+} from "../lib/report/data/reportData";
 
 describe("report data memoization", () => {
   it("uses the same cache bucket key within the revalidation window", () => {

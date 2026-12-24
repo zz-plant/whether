@@ -2,8 +2,8 @@ import { buildComplianceStamp } from "../exportNotices";
 import { formatExportConfidenceWord } from "../export/exportTerms";
 import type { RegimeAssessment } from "../regimeEngine";
 import { getRegimePublicLabel } from "../regimePresentation";
-import type { ConfidenceRecord } from "../report/confidence";
-import { joinSentences } from "../report/reportFormatting";
+import type { ConfidenceRecord } from "../report/scores/confidence";
+import { joinSentences } from "../report/wording/reportFormatting";
 import { formatSourceLine, resolveSummaryConfidence } from "./summaryFormatting";
 
 export type CadenceSummaryProvenance = {

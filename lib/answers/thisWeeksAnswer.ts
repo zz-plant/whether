@@ -1,5 +1,5 @@
 import type { DecisionPageDefinition } from "../../app/answers/decisionPages";
-import { decisionAreaLabel, ruleMetricLabel, type BoundedDecisionRule, type DecisionArea } from "../report/boundedDecisionRules";
+import { decisionAreaLabel, ruleMetricLabel, type BoundedDecisionRule, type DecisionArea } from "../report/decisions/boundedDecisionRules";
 import { buildHomeAreaRows, type HomeAreaRow } from "../report/home/homeSectionModel";
 
 /*

@@ -1,7 +1,7 @@
-import type { ReportData } from "../reportData";
-import type { buildWeeklyDecisionCardViewModel } from "../homeBriefModel";
-import type { loadHomePageReportData } from "../homePageData";
-import type { WeeklyCallContract } from "../weeklyCallContract";
+import type { ReportData } from "../data/reportData";
+import type { buildWeeklyDecisionCardViewModel } from "../homeBrief/homeBriefModel";
+import type { loadHomePageReportData } from "./homePageData";
+import type { WeeklyCallContract } from "../brief/weeklyCallContract";
 
 export type HomePageAssembly = {
   reportShell: {

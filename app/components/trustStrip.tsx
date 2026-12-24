@@ -1,7 +1,7 @@
 import { DefinedTerm } from "./ui/definedTerm";
 import Link from "next/link";
-import { MARGIN_LABEL, NEXT_CHANGE_LABEL, formatMarginBand, formatMarginReading, type MarginReading } from "../../lib/report/reportFormatting";
-import { NOT_COUNTED_REASON, SCORING_BASIS_LABEL, type ScoringBasisKey } from "../../lib/report/scoringBasis";
+import { MARGIN_LABEL, NEXT_CHANGE_LABEL, formatMarginBand, formatMarginReading, type MarginReading } from "../../lib/report/wording/reportFormatting";
+import { NOT_COUNTED_REASON, SCORING_BASIS_LABEL, type ScoringBasisKey } from "../../lib/report/scores/scoringBasis";
 import { MarkReadout } from "./ui/markReadout";
 import { DatedText } from "./ui/datedText";
 

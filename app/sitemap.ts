@@ -8,11 +8,11 @@ import { readAnswerPages } from "../lib/answers/answerContentStore";
 import { signalScenarioRoutes } from "./seoRouteClusters";
 import { readCompanyRecord } from "../lib/companies/companyFilingStore";
 import { COMPANIES } from "../lib/companies/companyRegistry";
-import { ROLES } from "../lib/report/companyRoles";
-import { buildCompanySituation } from "../lib/report/companySituation";
-import { evaluateSeoQualityGates } from "../lib/report/seoQualityGates";
+import { ROLES } from "../lib/report/company/companyRoles";
+import { buildCompanySituation } from "../lib/report/company/companySituation";
+import { evaluateSeoQualityGates } from "../lib/report/signals/seoQualityGates";
 import { isRetiredSitemapPath } from "./sitemapExclusions";
-import { loadWeeklyBriefSnapshot } from "../lib/report/weeklyBriefSnapshot";
+import { loadWeeklyBriefSnapshot } from "../lib/report/brief/weeklyBriefSnapshot";
 import { readProgrammaticPayload } from "../lib/seo/programmaticPayloadBuilder";
 import { isCallStaleForIndexing, shouldNoindexPayload } from "../lib/seo/freshnessIndexation";
 import { resolveAnswerUpdatedAt } from "../lib/answers/contentLedger";
@@ -25,7 +25,7 @@ import {
   isIndexableResourcePillarSlug,
 } from "../lib/seo/indexationPolicy";
 import { buildPostureArchivePath, getPostureArchivePeriods } from "../lib/summary/postureArchive";
-import { buildPublishedBriefPath, getPublishedBriefs, publishedBriefModifiedAt } from "../lib/report/publishedBriefs";
+import { buildPublishedBriefPath, getPublishedBriefs, publishedBriefModifiedAt } from "../lib/report/brief/publishedBriefs";
 
 type ChangeFrequency = NonNullable<MetadataRoute.Sitemap[number]["changeFrequency"]>;
 

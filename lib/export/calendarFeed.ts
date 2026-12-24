@@ -14,9 +14,9 @@
  * the event in the meeting instead of preparing for it.
  */
 import { DEFAULT_THRESHOLDS } from "../regimeEngineCore";
-import { MONDAY_AGENDA_STEPS, MONDAY_AGENDA_TITLE } from "../report/briefArtifact";
-import { decisionAreaLabel, decisionAreaOrder, isDecisionArea, ruleMetricLabel } from "../report/boundedDecisionRules";
-import { comparisonBasis } from "../report/comparisonBasis";
+import { MONDAY_AGENDA_STEPS, MONDAY_AGENDA_TITLE } from "../report/brief/briefArtifact";
+import { decisionAreaLabel, decisionAreaOrder, isDecisionArea, ruleMetricLabel } from "../report/decisions/boundedDecisionRules";
+import { comparisonBasis } from "../report/changes/comparisonBasis";
 import {
   areaStateAt,
   buildDecisionMovement,
@@ -26,20 +26,20 @@ import {
   describeStandupStatus,
   type DecisionMovement,
   type MovementGroup,
-} from "../report/decisionMovement";
+} from "../report/changes/decisionMovement";
 import { formatPoints } from "../report/home/homeSectionModel";
-import { DECISION_CONTRACT_LABELS } from "../report/reportCopy";
-import { isImprovingSignalDelta } from "../report/reportEvidence";
+import { DECISION_CONTRACT_LABELS } from "../report/wording/reportCopy";
+import { isImprovingSignalDelta } from "../report/data/reportEvidence";
 import {
   buildPublishedBriefPath,
   isHeldPublishedBrief,
   publishedBriefDisplay,
   publishedBriefHeadline,
   type PublishedBrief,
-} from "../report/publishedBriefs";
+} from "../report/brief/publishedBriefs";
 import { buildCanonicalUrl } from "../seo";
 import { formatDateUTC } from "../formatters";
-import type { CompanySituation } from "../report/companySituation";
+import type { CompanySituation } from "../report/company/companySituation";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 /** About six months of Mondays: enough to scroll back through, small enough to refresh quickly. */

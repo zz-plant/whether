@@ -9,12 +9,12 @@
  * Jira and Linear both consume the `markdown` form; they differ only in the
  * button that copies them, not in the bytes produced.
  */
-import type { BriefDocument } from "../report/briefArtifact";
+import type { BriefDocument } from "../report/brief/briefArtifact";
 import { formatNumberWithUnit } from "../formatters";
 import { buildComplianceStamp } from "../exportNotices";
 import { EXPORT_SECTION_HEADINGS, RECESSION_GAUGE_LABEL, buildAreaRowLines, briefReadingLines, buildCallLines } from "./briefBuilders";
 import { describeBaseRateSource, formatExportConfidenceWord } from "./exportTerms";
-import { regimeSignalLabel } from "../report/signalTranslations";
+import { regimeSignalLabel } from "../report/wording/signalTranslations";
 
 type IssueTrackerFormat = "markdown" | "wiki";
 

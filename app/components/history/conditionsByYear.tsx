@@ -1,5 +1,5 @@
-import type { RecordCalendar } from "../../../lib/report/recordCalendar";
-import { isLightField } from "../../../lib/report/recordBandCodec";
+import type { RecordCalendar } from "../../../lib/report/history/recordCalendar";
+import { isLightField } from "../../../lib/report/history/recordBandCodec";
 import { formatMonthShortUtc } from "../../../lib/formatters";
 import { ConditionIcon, ConditionWord } from "../ui/conceptIcons";
 import { HistoryReadout } from "./historyReadout";

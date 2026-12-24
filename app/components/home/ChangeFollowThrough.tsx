@@ -1,10 +1,10 @@
 import { ScoreCell } from "../ui/scoreCell";
 import { MarkReadout } from "../ui/markReadout";
-import { DECISION_CONTRACT_LABELS } from "../../../lib/report/reportCopy";
-import { regimeSignalLabel } from "../../../lib/report/signalTranslations";
+import { DECISION_CONTRACT_LABELS } from "../../../lib/report/wording/reportCopy";
+import { regimeSignalLabel } from "../../../lib/report/wording/signalTranslations";
 import { formatMonthLabel } from "../../../lib/timeMachine/monthFormatting";
 import { buildTimeMachineHref } from "../../../lib/timeMachine/timeMachineSelection";
-import type { LastTimeCallChanged } from "../../../lib/report/lastTimeCallChanged";
+import type { LastTimeCallChanged } from "../../../lib/report/history/lastTimeCallChanged";
 
 /**
  * The last change and this one, set side by side from the moment each began (2026-11-18):

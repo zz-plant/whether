@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "bun:test";
-import { businessAreaOrder, businessAreaOwner } from "../lib/report/decisionKnobs";
+import { businessAreaOrder, businessAreaOwner } from "../lib/report/decisions/decisionKnobs";
 
 /**
  * The owner map is the role-split of the artifact: each lever's line names the

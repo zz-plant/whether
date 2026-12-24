@@ -2,7 +2,7 @@
  * Tells a page that has been open a while that the call moved.
  *
  * The polling lives here and the judgement lives in
- * `lib/report/publishedCallWatch.ts`, which is what makes the interesting part
+ * `lib/report/home/publishedCallWatch.ts`, which is what makes the interesting part
  * testable without a DOM: what counts as a change, and what a reader is told
  * about it.
  *
@@ -22,7 +22,7 @@ import {
   PUBLISHED_CALL_POLL_MS,
   type PublishedCallChange,
   type PublishedCallState,
-} from "../../lib/report/publishedCallWatch";
+} from "../../lib/report/home/publishedCallWatch";
 
 const POSTURE_ENDPOINT = "/api/posture/current";
 

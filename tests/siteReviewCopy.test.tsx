@@ -4,7 +4,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 
 import { RegimeRadar } from "../app/components/home/RegimeRadar";
 import { formatWeekMondayUTC } from "../lib/formatters";
-import { buildPublishedBriefTitle, findPublishedBrief } from "../lib/report/publishedBriefs";
+import { buildPublishedBriefTitle, findPublishedBrief } from "../lib/report/brief/publishedBriefs";
 import { serveUnreachableUpstreams } from "./fixtures/unreachableUpstreams";
 
 serveUnreachableUpstreams();

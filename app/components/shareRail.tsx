@@ -13,7 +13,7 @@ import {
   MONDAY_AGENDA_TITLE,
   formatBriefArtifact,
   type BriefFormatId,
-} from "../../lib/report/briefArtifact";
+} from "../../lib/report/brief/briefArtifact";
 import { siteUrl } from "../../lib/siteUrl";
 import { buildAssistantLinks } from "../../lib/export/askAssistant";
 import { Switch } from "@base-ui/react/switch";

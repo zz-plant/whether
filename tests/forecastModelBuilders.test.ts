@@ -5,7 +5,7 @@ import { evaluateRegime } from "../lib/regimeEngine";
 import rawArchive from "../data/summary_archive.json";
 import type { MacroSeriesReading, TreasuryData } from "../lib/types";
 import { getTimeMachineRegimeSeries } from "../lib/timeMachine/timeMachineCache";
-import { buildReportDynamics } from "../lib/report/reportData";
+import { buildReportDynamics } from "../lib/report/data/reportData";
 import {
   buildFallbackForecastModel,
   buildForecastModel,
@@ -13,7 +13,7 @@ import {
   classifyBoundaryMomentum,
   classifyCrossingRisk,
   toMonthlyRegimePoints,
-} from "../lib/report/forecastModel";
+} from "../lib/report/scores/forecastModel";
 
 const buildTreasury = ({
   baseRate,

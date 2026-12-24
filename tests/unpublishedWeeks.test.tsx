@@ -12,7 +12,7 @@ import {
   isPublishedBriefSlug,
   listPublishedRecord,
   type PublishedBrief,
-} from "../lib/report/publishedBriefs";
+} from "../lib/report/brief/publishedBriefs";
 import { buildBriefCalendarFeed } from "../lib/export/calendarFeed";
 
 const mockAny: any = mock;

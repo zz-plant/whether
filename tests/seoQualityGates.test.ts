@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "bun:test";
-import { evaluateSeoQualityGates } from "../lib/report/seoQualityGates";
+import { evaluateSeoQualityGates } from "../lib/report/signals/seoQualityGates";
 
 describe("seo quality gates", () => {
   it("passes when decision, freshness, uniqueness, thin-page, and trust gates pass", () => {

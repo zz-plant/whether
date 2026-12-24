@@ -1,5 +1,5 @@
 import { GitHubRepoClient, fromBase64Utf8, toBase64Utf8 } from "../../lib/github/repoClient";
-import { PUBLISHED_BRIEFS_FILE_PATH } from "../../lib/report/publishedBriefPullRequest";
+import { PUBLISHED_BRIEFS_FILE_PATH } from "../../lib/report/brief/publishedBriefPullRequest";
 
 /** Enough of GitHub's REST API, in memory, to land the archive behind a pull request. */
 export class FakeGitHub {

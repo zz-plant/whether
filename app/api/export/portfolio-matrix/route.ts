@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { loadExportSnapshot } from "../../../../lib/export/exportSnapshot";
-import { evaluatePortfolioHealth } from "../../../../lib/report/portfolioMatrix";
-import { SECTOR_KEYS } from "../../../../lib/report/sectorOverlays";
+import { evaluatePortfolioHealth } from "../../../../lib/report/company/portfolioMatrix";
+import { SECTOR_KEYS } from "../../../../lib/report/company/sectorOverlays";
 import { readJsonObject } from "../../../../lib/api/jsonBody";
 
 const portfolioRequestSchema = z.object({

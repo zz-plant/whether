@@ -10,10 +10,10 @@ import { RegimePhaseMap } from "../app/components/history/RegimePhaseMap";
 import type { RegimeKey } from "../lib/types";
 import { TrustStrip } from "../app/components/trustStrip";
 import { computeDiagnostics } from "../lib/regimeEngineDiagnostics";
-import { buildTrustStripProps } from "../lib/report/evidenceReaderModel";
-import { assembleHomePage } from "../lib/report/homePageAssembler";
-import { DECISION_CONTRACT_LABELS } from "../lib/report/reportCopy";
-import { TRACK_RECORD_MIN_MONTHS, buildTrackRecord } from "../lib/report/trackRecord";
+import { buildTrustStripProps } from "../lib/report/signals/evidenceReaderModel";
+import { assembleHomePage } from "../lib/report/home/homePageAssembler";
+import { DECISION_CONTRACT_LABELS } from "../lib/report/wording/reportCopy";
+import { TRACK_RECORD_MIN_MONTHS, buildTrackRecord } from "../lib/report/history/trackRecord";
 import type { TimeMachineRegimeEntry } from "../lib/timeMachine/timeMachineCache";
 import { FormulaReference } from "../app/trust/formulaReference";
 import { RISK_GAP_TO_TIGHTNESS_EQUIVALENT } from "../lib/regimeEngine";
@@ -426,7 +426,7 @@ describe("an area row prints the line that explains its state", () => {
    */
   it("shows a crossed pause line, and the furthest unmet restart line", async () => {
     const { buildHomeAreaRows } = await import("../lib/report/home/homeSectionModel");
-    const { buildCanonicalBoundedDecisionRules } = await import("../lib/report/boundedDecisionRules");
+    const { buildCanonicalBoundedDecisionRules } = await import("../lib/report/decisions/boundedDecisionRules");
     const scores = { tightness: 90, riskAppetite: 44 };
     const rows = buildHomeAreaRows({
       decisionRules: buildCanonicalBoundedDecisionRules({ regime: "SCARCITY", thresholds: { tightnessRegime: 70, riskAppetiteRegime: 50 }, scores }),

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
 
-import { buildRecordCalendar, describeMonthReading } from "../lib/report/recordCalendar";
+import { buildRecordCalendar, describeMonthReading } from "../lib/report/history/recordCalendar";
 import {
   CHANGE_APPROACH_SCALE_PTS,
   buildAdvanceWarningMarks,
@@ -11,10 +11,10 @@ import {
   describeAdvanceWarning,
   describeChangeApproach,
   spreadLabelPositions,
-} from "../lib/report/advanceWarning";
-import { buildLatitudeChart } from "../lib/report/latitudeChart";
-import { buildTrackRecord } from "../lib/report/trackRecord";
-import { describeLatitudeAgainstConditions, latitudeConditionLine } from "../lib/report/trackRecordCopy";
+} from "../lib/report/history/advanceWarning";
+import { buildLatitudeChart } from "../lib/report/history/latitudeChart";
+import { buildTrackRecord } from "../lib/report/history/trackRecord";
+import { describeLatitudeAgainstConditions, latitudeConditionLine } from "../lib/report/history/trackRecordCopy";
 import { buildRegimeTrackRecord } from "../lib/summary/regimeTrackRecord";
 import { getTimeMachineRegimeSeries, type TimeMachineRegimeEntry } from "../lib/timeMachine/timeMachineCache";
 import { REGIME_LABELS, isRegimeKey } from "../lib/regimePresentation";

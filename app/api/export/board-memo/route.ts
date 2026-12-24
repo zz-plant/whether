@@ -7,8 +7,8 @@ import {
   buildBoardPreReadMemoPdf,
   isBoardMemoFormat,
 } from "../../../../lib/export/boardPreReadMemo";
-import { isStartupVariantMode, type StartupVariantMode } from "../../../../lib/report/boundedDecisionRules";
-import { isRunwayBand, type RunwayBand } from "../../../../lib/report/operatorRunway";
+import { isStartupVariantMode, type StartupVariantMode } from "../../../../lib/report/decisions/boundedDecisionRules";
+import { isRunwayBand, type RunwayBand } from "../../../../lib/report/company/operatorRunway";
 
 export const revalidate = 3600;
 

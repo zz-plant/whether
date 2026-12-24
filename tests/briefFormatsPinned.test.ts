@@ -11,7 +11,7 @@ import { GET as getSlideImage } from "../app/api/image/slide/route";
 import { GET as getBoardSlide } from "../app/api/export/board-slide/route";
 import { GET as getWeeklyMandate } from "../app/api/integrations/weekly-mandate/route";
 import { GET as getSlackBriefRoute } from "../app/api/brief/slack/route";
-import { BRIEF_FORMATS, briefArtifactToSlidePayload, formatBriefArtifact } from "../lib/report/briefArtifact";
+import { BRIEF_FORMATS, briefArtifactToSlidePayload, formatBriefArtifact } from "../lib/report/brief/briefArtifact";
 import { formatInvestorUpdateSnippet } from "../lib/export/investorUpdateSnippet";
 import {
   formatMeetingSlideHtml,
@@ -20,17 +20,17 @@ import {
 import { buildExportSlidePayload } from "../lib/export/exportSnapshot";
 import { buildWeeklyOperatorBriefPayload, buildWeeklyOperatorBriefPlainText } from "../lib/export/weeklyOperatorBrief";
 import { buildSlackBrief } from "../lib/export/briefBuilders";
-import { briefSourceFromSnapshot, buildBriefDocument, buildBriefDocumentFromReport } from "../lib/report/briefDocument";
+import { briefSourceFromSnapshot, buildBriefDocument, buildBriefDocumentFromReport } from "../lib/report/brief/briefDocument";
 import { deliverSlackBrief } from "../lib/slack/deliverSlackBrief";
 import { sendWeeklyBrief } from "../lib/email/sendWeeklyBrief";
 import { getSubscriberStore, resetSubscriberStore } from "../lib/email/subscriberStore";
 import { buildOperatingSnapshot } from "../lib/operatingState/snapshot";
 import { resetOperatingSnapshotStore } from "../lib/operatingState/snapshotStore";
 import type { OperatingSnapshot } from "../lib/operatingState/types";
-import { loadReportData } from "../lib/report/reportData";
-import { loadWeeklyBriefSnapshot } from "../lib/report/weeklyBriefSnapshot";
-import { applyStageToWeeklyCall } from "../lib/report/weeklyCallContract";
-import type { RunwayBand } from "../lib/report/operatorRunway";
+import { loadReportData } from "../lib/report/data/reportData";
+import { loadWeeklyBriefSnapshot } from "../lib/report/brief/weeklyBriefSnapshot";
+import { applyStageToWeeklyCall } from "../lib/report/brief/weeklyCallContract";
+import type { RunwayBand } from "../lib/report/company/operatorRunway";
 import { macroSeries } from "../lib/macroSnapshot";
 import { liveMacroSeries } from "./fixtures/reportFixtures";
 import { snapshotData } from "../lib/snapshot";

@@ -1,6 +1,6 @@
 import type { ComponentProps } from "react";
-import type { RuleConditionMetric } from "../../../lib/report/boundedDecisionRules";
-import type { ScoreCheck } from "../../../lib/report/scoreCheck";
+import type { RuleConditionMetric } from "../../../lib/report/decisions/boundedDecisionRules";
+import type { ScoreCheck } from "../../../lib/report/scores/scoreCheck";
 import { ScoreCheckNote } from "../ui/scoreCheckNote";
 import { ScoreLadder } from "../ui/scoreLadder";
 

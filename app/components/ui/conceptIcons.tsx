@@ -1,8 +1,8 @@
 import type { HTMLAttributes, ReactNode } from "react";
 import type { IconProps } from "../../../packages/ui/src/icons";
 import { REGIME_ICONS, REGIME_LABELS } from "../../../lib/regimePresentation";
-import { DECISION_AREA_ICONS, decisionAreaLabel, type DecisionArea } from "../../../lib/report/boundedDecisionRules";
-import { LINE_STATE_ICONS, type LineState } from "../../../lib/report/operatingCalls";
+import { DECISION_AREA_ICONS, decisionAreaLabel, type DecisionArea } from "../../../lib/report/decisions/boundedDecisionRules";
+import { LINE_STATE_ICONS, type LineState } from "../../../lib/report/decisions/operatingCalls";
 import type { RegimeKey } from "../../../lib/types";
 import { cn } from "../../../lib/utils";
 import { ICON_STROKE_WIDTH } from "../uiIcons";
@@ -12,8 +12,8 @@ import { ICON_STROKE_WIDTH } from "../uiIcons";
  * and where an area stands against its pause line. One component per concept,
  * each reading the one mapping that concept has — `REGIME_ICONS`
  * (lib/regimePresentation.ts), `DECISION_AREA_ICONS` (the area metadata in
- * lib/report/boundedDecisionRules.ts) and `LINE_STATE_ICONS`
- * (lib/report/operatingCalls.ts) — so a page cannot pick its own sun.
+ * lib/report/decisions/boundedDecisionRules.ts) and `LINE_STATE_ICONS`
+ * (lib/report/decisions/operatingCalls.ts) — so a page cannot pick its own sun.
  *
  * The rules every caller inherits:
  * - A glyph sits beside its words and never replaces them. Each is

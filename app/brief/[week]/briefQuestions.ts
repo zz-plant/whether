@@ -1,6 +1,6 @@
-import type { describeBriefOutcome } from "../../../lib/report/publishedBriefs";
+import type { describeBriefOutcome } from "../../../lib/report/brief/publishedBriefs";
 import { HOME_DECISION_PARAM, parseHomeDecision } from "../../../lib/report/home/homeSectionModel";
-import type { DecisionArea } from "../../../lib/report/boundedDecisionRules";
+import type { DecisionArea } from "../../../lib/report/decisions/boundedDecisionRules";
 
 /** The area a copied link names (`?decision=hiring`), or nothing for none or an unknown slug. */
 export const chosenAreaFromSearch = (search: string): DecisionArea | undefined =>

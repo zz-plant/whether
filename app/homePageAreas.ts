@@ -1,4 +1,4 @@
-import { decisionAreaOrder } from "../lib/report/boundedDecisionRules";
+import { decisionAreaOrder } from "../lib/report/decisions/boundedDecisionRules";
 import { buildAreaGroups, buildAreaStrip, buildHomeAreaRows, describeLineStateBand } from "../lib/report/home/homeSectionModel";
 import { findLeadAnswerForArea } from "./answers/decisionPages";
 import type { DecisionPickerOption } from "./components/home/DecisionPicker";

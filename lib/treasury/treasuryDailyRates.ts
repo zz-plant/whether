@@ -3,7 +3,7 @@
  *
  * Two readers share it. The yield-curve client falls back to it when FRED does not answer
  * (`treasuryClient.ts`), and the weekly freeze saves a copy beside the published brief
- * (`lib/report/briefSourceData.ts`), so the rates a week was scored on are read one way.
+ * (`lib/report/brief/briefSourceData.ts`), so the rates a week was scored on are read one way.
  */
 
 /**

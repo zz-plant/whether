@@ -1,4 +1,4 @@
-import type { WeeklyDecisionCardViewModel } from "../homeBriefModel";
+import type { WeeklyDecisionCardViewModel } from "./homeBriefModel";
 
 type ExecutiveOperationalStance = {
   expand: string[];

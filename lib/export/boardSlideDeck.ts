@@ -15,7 +15,7 @@
  */
 import { slideConditionColors, slideConditions, slideFooterLine, slideReadingLines, slideResumeLine, type MeetingSlidePayload } from "./meetingSlideExport";
 import { getRegimePublicLabel } from "../regimePresentation";
-import { DECISION_CONTRACT_LABELS } from "../report/reportCopy";
+import { DECISION_CONTRACT_LABELS } from "../report/wording/reportCopy";
 import { REGIME_HEX_COLORS } from "../regimePhaseSpace";
 import { escapeXml } from "../seo";
 import {

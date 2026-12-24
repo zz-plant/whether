@@ -56,7 +56,7 @@ Representative files:
 - `app/planning/page.tsx`
 - `app/trust/page.tsx`
 - `app/components/reportShell.tsx`
-- `lib/report/reportCopy.ts`
+- `lib/report/wording/reportCopy.ts`
 - `lib/navigation/informationArchitecture.ts`
 
 Impact:
@@ -94,8 +94,8 @@ Representative files:
 - `app/components/reportShell.tsx`
 - `app/components/RegimeCommandBar.tsx`
 - `app/components/actionStrip.tsx`
-- `lib/report/decisionTransmissionCopy.ts`
-- `lib/report/reportCopy.ts`
+- `lib/report/wording/decisionTransmissionCopy.ts`
+- `lib/report/wording/reportCopy.ts`
 - `lib/literacyAssist.ts`
 - `lib/navigation/informationArchitecture.ts`
 
@@ -147,7 +147,7 @@ Representative files:
 - `app/answers/decisionAnswerPageContent.tsx`
 - `lib/signalOps.ts`
 - `lib/report/homeBrief/historyAndContext.ts`
-- `lib/report/homeMetadata.ts`
+- `lib/report/home/homeMetadata.ts`
 
 Representative patterns:
 
@@ -167,7 +167,7 @@ User-visible copy is not limited to page bodies.
 
 Representative files:
 
-- `lib/report/homeMetadata.ts`
+- `lib/report/home/homeMetadata.ts`
 - `app/manifest.ts`
 - `app/api/og/reportImageTemplate.tsx`
 - `app/api/og/route.ts`
@@ -189,7 +189,7 @@ Highest-volume files from the extraction pass:
 5. `lib/resourceArticles.ts`
 6. `app/planning/components/exportBriefPanel.tsx`
 7. `app/planning/page.tsx`
-8. `lib/report/reportCopy.ts`
+8. `lib/report/wording/reportCopy.ts`
 9. `app/evidence/evidencePageModel.ts`
 10. `app/about/page.tsx`
 

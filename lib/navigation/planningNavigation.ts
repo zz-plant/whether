@@ -1,5 +1,5 @@
 import type { ReportSectionLink } from "../../app/components/reportShellNavigation";
-import { isDecisionArea, type DecisionArea } from "../report/boundedDecisionRules";
+import { isDecisionArea, type DecisionArea } from "../report/decisions/boundedDecisionRules";
 
 /*
  * "Email me when they restart" (2026-11-03): a link from a group of held areas on `/` to

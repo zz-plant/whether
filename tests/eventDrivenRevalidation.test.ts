@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { describe, it } from "bun:test";
 import { revalidate as answerRevalidate } from "../app/answers/[slug]/page";
 import { revalidate as scenarioRevalidate } from "../app/signals/[cluster]/[decision-scenario]/page";
-import { REPORT_DATA_CACHE_TAG } from "../lib/report/cacheTags";
+import { REPORT_DATA_CACHE_TAG } from "../lib/report/data/cacheTags";
 
 /**
  * Event-driven revalidation is the primary freshness mechanism: an ingest that

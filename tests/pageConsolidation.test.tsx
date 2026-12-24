@@ -9,7 +9,7 @@ import { ShareRail } from "../app/components/shareRail";
 import SharePage from "../app/share/page";
 import { SharePageFormats } from "../app/share/sharePageFormats";
 import { utilityLinks } from "../lib/navigation/informationArchitecture";
-import { BRIEF_FORMATS, formatBriefArtifact } from "../lib/report/briefArtifact";
+import { BRIEF_FORMATS, formatBriefArtifact } from "../lib/report/brief/briefArtifact";
 import { siteUrl } from "../lib/siteUrl";
 import { publishedArtifact, renderHome } from "./fixtures/renderHome";
 import { renderOverlay } from "./fixtures/renderOverlay";

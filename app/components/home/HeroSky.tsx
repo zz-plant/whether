@@ -6,7 +6,7 @@ import { toMonthKey } from "../../../lib/monthCursor";
 import { REGIME_LABELS, REGIME_WEATHER_RATIONALES } from "../../../lib/regimePresentation";
 import type { SkyTravelRecord } from "../../../lib/report/home/skyTravel";
 import { buildSkyWeather, type SkyWeather } from "../../../lib/report/home/skyWeather";
-import { decodeRecordBandMonth, recordBandMonthAt, recordBandMonthCount } from "../../../lib/report/recordBandCodec";
+import { decodeRecordBandMonth, recordBandMonthAt, recordBandMonthCount } from "../../../lib/report/history/recordBandCodec";
 import type { RegimeKey } from "../../../lib/types";
 import { followPageMonth, setPageMonth } from "../monthCursor";
 import { ConditionIcon } from "../ui/conceptIcons";

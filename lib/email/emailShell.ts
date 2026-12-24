@@ -14,7 +14,7 @@
  */
 import { siteUrl } from "../siteUrl";
 import { OG_BG, OG_RULE, OG_TEXT, OG_TEXT_MUTED, OG_TEXT_SECONDARY } from "../image/ogTheme";
-import { SHARE_REFERRAL_PARAM, SHARE_REFERRAL_VALUE } from "../report/briefArtifact";
+import { SHARE_REFERRAL_PARAM, SHARE_REFERRAL_VALUE } from "../report/brief/briefArtifact";
 import { HOME_MONDAY_EMAIL_HASH } from "../report/home/homeSectionModel";
 
 /** Escapes text for an HTML body or a quoted attribute. The one copy every email uses. */

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "bun:test";
 import { buildWeeklyEmailReadings } from "../lib/email/sendWeeklyBrief";
 import { buildOperatingSnapshot } from "../lib/operatingState/snapshot";
-import { briefSourceFromSnapshot, buildBriefDocument } from "../lib/report/briefDocument";
+import { briefSourceFromSnapshot, buildBriefDocument } from "../lib/report/brief/briefDocument";
 import { macroSeries } from "../lib/macroSnapshot";
 import { snapshotData } from "../lib/snapshot";
 

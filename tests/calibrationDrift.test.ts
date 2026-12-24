@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "bun:test";
 
-import { calculateCalibrationDrift, type CalibrationDriftResult } from "../lib/report/calibrationDrift";
-import { calibrationMonthRows } from "../lib/report/confidenceCalibration";
+import { calculateCalibrationDrift, type CalibrationDriftResult } from "../lib/report/scores/calibrationDrift";
+import { calibrationMonthRows } from "../lib/report/scores/confidenceCalibration";
 
 /*
  * `confidenceCalibration.ts` grades the whole archive; this grades the recent window of it.

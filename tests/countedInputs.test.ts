@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "bun:test";
 import { DEFAULT_THRESHOLDS, ENGINE_VERSION, evaluateRegime } from "../lib/regimeEngine";
-import { buildScoreComposition } from "../lib/report/scoreComposition";
-import { resolveScoringBasis } from "../lib/report/scoringBasis";
+import { buildScoreComposition } from "../lib/report/scores/scoreComposition";
+import { resolveScoringBasis } from "../lib/report/scores/scoringBasis";
 import {
   buildInputChoiceModel,
   describeLinesAndInputsAnswer,
@@ -11,7 +11,7 @@ import {
   parseInputChoice,
   writeInputChoiceParams,
   type InputChoice,
-} from "../lib/report/countedInputs";
+} from "../lib/report/signals/countedInputs";
 import type { MacroSeriesReading, TreasuryData } from "../lib/types";
 
 /*

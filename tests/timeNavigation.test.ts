@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { afterEach, beforeEach, describe, it } from "bun:test";
-import { loadReportDataSafe } from "../lib/report/reportData";
-import { getPublishedBriefs, buildPublishedBriefPath } from "../lib/report/publishedBriefs";
+import { loadReportDataSafe } from "../lib/report/data/reportData";
+import { getPublishedBriefs, buildPublishedBriefPath } from "../lib/report/brief/publishedBriefs";
 import { buildTimeMachineHref, parseTimeMachineRequest } from "../lib/timeMachine/timeMachineSelection";
 
 // Without this the historical-replay case calls the real global fetch and waits

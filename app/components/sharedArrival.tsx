@@ -1,6 +1,6 @@
 "use client";
 
-import { isSharedArrivalQuery } from "../../lib/report/briefArtifact";
+import { isSharedArrivalQuery } from "../../lib/report/brief/briefArtifact";
 import { locationSearchSource, useBrowserSource } from "./browserSource";
 import { ActionLink } from "./ui/actionLink";
 

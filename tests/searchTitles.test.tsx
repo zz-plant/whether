@@ -9,8 +9,8 @@ import { generateMetadata as workstreamMetadata } from "../app/operate/[workstre
 import { workstreamSlugs } from "../app/operate/workstreams";
 import { resourceArticles } from "../lib/resourceArticles";
 import { formatMonthYearShortFromValue } from "../lib/formatters";
-import { loadWeeklyBriefSnapshot } from "../lib/report/weeklyBriefSnapshot";
-import type { buildSeoDecisionPayload } from "../lib/report/seoDecisionPayload";
+import { loadWeeklyBriefSnapshot } from "../lib/report/brief/weeklyBriefSnapshot";
+import type { buildSeoDecisionPayload } from "../lib/report/signals/seoDecisionPayload";
 import { serveUnreachableUpstreams } from "./fixtures/unreachableUpstreams";
 
 serveUnreachableUpstreams();

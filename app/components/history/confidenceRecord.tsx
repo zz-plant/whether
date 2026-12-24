@@ -4,12 +4,12 @@ import {
   confidenceCalibration,
   confidenceCalibrationTotals,
   formatCalibrationGroup,
-} from "../../../lib/report/confidenceCalibration";
-import { calculateCalibrationDrift } from "../../../lib/report/calibrationDrift";
-import { resolveConfidencePercentFromDistance } from "../../../lib/report/confidence";
-import { describeCalibrationRescore } from "../../../lib/report/trackRecordCopy";
+} from "../../../lib/report/scores/confidenceCalibration";
+import { calculateCalibrationDrift } from "../../../lib/report/scores/calibrationDrift";
+import { resolveConfidencePercentFromDistance } from "../../../lib/report/scores/confidence";
+import { describeCalibrationRescore } from "../../../lib/report/history/trackRecordCopy";
 import { getTimeMachineRegimeSeries } from "../../../lib/timeMachine/timeMachineCache";
-import { buildAdvanceWarningMarks } from "../../../lib/report/advanceWarning";
+import { buildAdvanceWarningMarks } from "../../../lib/report/history/advanceWarning";
 import { formatMonthYearShortFromValue } from "../../../lib/formatters";
 import { HistoryReadout } from "./historyReadout";
 import {

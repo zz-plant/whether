@@ -11,8 +11,8 @@ import { GlobalHeaderActionsClient } from "../app/components/globalHeaderActions
 import { ShareBriefButton } from "../app/components/shareBriefButton";
 import { ShareRail } from "../app/components/shareRail";
 import { navigationGroups, navigationPages } from "../lib/navigation/informationArchitecture";
-import { decisionAreaOrder } from "../lib/report/boundedDecisionRules";
-import { formatBriefArtifact, resolveSharedBriefUrl } from "../lib/report/briefArtifact";
+import { decisionAreaOrder } from "../lib/report/decisions/boundedDecisionRules";
+import { formatBriefArtifact, resolveSharedBriefUrl } from "../lib/report/brief/briefArtifact";
 import { siteUrl } from "../lib/siteUrl";
 import { attributesOf, countOf, documentOrder, textsOf } from "./fixtures/htmlQuery";
 import { homeElements, publishedArtifact, renderHome } from "./fixtures/renderHome";

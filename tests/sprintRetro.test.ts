@@ -5,7 +5,7 @@ import {
   DECISION_CATEGORY_TO_AREA,
   type SprintDecisionCandidate,
   type SprintRetroReport,
-} from "../lib/report/sprintRetro";
+} from "../lib/report/decisions/sprintRetro";
 import { buildDecisionMemoryEntry } from "../lib/decisionMemory";
 import { DEFAULT_THRESHOLDS } from "../lib/regimeEngineCore";
 

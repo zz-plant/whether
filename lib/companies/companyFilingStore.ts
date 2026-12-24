@@ -14,7 +14,7 @@ import {
   secCompanyFiguresSchema,
   secRestructuringFilingSchema,
 } from "../marketData/secEdgar";
-import { medianOf, type PeerGrowth } from "../report/companySituation";
+import { medianOf, type PeerGrowth } from "../report/company/companySituation";
 import { getJson, getWhetherKv, type KvNamespace } from "../runtime/kv";
 import { COMPANIES, type CompanyEntry } from "./companyRegistry";
 

@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { formatDateUTC } from "../../../lib/formatters";
 import { getRegimePublicLabel } from "../../../lib/regimePresentation";
-import { SHARE_REFERRAL_PARAM, SHARE_REFERRAL_VALUE } from "../../../lib/report/briefArtifact";
-import { buildPublishedBriefPath, getPublishedBriefs, publishedBriefWeekLabel } from "../../../lib/report/publishedBriefs";
-import { describeSavedCopyBanner, resolveDataStatusGuidance } from "../../../lib/report/trustStatus";
+import { SHARE_REFERRAL_PARAM, SHARE_REFERRAL_VALUE } from "../../../lib/report/brief/briefArtifact";
+import { buildPublishedBriefPath, getPublishedBriefs, publishedBriefWeekLabel } from "../../../lib/report/brief/publishedBriefs";
+import { describeSavedCopyBanner, resolveDataStatusGuidance } from "../../../lib/report/data/trustStatus";
 import type { HomeWeek } from "../../homePageModel";
 import { HistoricalBanner } from "../historicalBanner";
 import { OfflineNotice } from "../offlineNotice";

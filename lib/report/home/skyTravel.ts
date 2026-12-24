@@ -1,10 +1,10 @@
 import { findTimeMachineGovernedAssessment, getTimeMachineRegimeSeries } from "../../timeMachine/timeMachineCache";
-import { getPublishedBriefs } from "../publishedBriefs";
-import { encodeRecordBandMonth } from "../recordBandCodec";
+import { getPublishedBriefs } from "../brief/publishedBriefs";
+import { encodeRecordBandMonth } from "../history/recordBandCodec";
 import { buildOperatingStanceLine } from "../homeBrief/decisionNarrative";
 import { REGIME_SEVERITY_RANK } from "../../regimePresentation";
-import { describePolicyHold } from "../regimeDescription";
-import { buildReportDynamics } from "../reportEvidence";
+import { describePolicyHold } from "../wording/regimeDescription";
+import { buildReportDynamics } from "../data/reportEvidence";
 
 /**
  * Every month on the record as the homepage's sky can show it (2026-12-22): its conditions, its

@@ -3,7 +3,7 @@ import publishedBriefs from "../../../../data/published_briefs.json";
 /**
  * A published brief as the record stores it, key for key: the file entry itself, before any
  * parsing, so it can be laid beside the same entry in the public repository
- * (`lib/report/briefTamperCheck.ts`).
+ * (`lib/report/brief/briefTamperCheck.ts`).
  */
 export async function GET(_request: Request, { params }: { params: Promise<{ week: string }> }) {
   const { week } = await params;

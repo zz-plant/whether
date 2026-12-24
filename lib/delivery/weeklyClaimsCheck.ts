@@ -14,8 +14,8 @@
 import { z } from "zod";
 import { ENGINE_VERSION } from "../regimeEngine";
 import { formatDateUTC } from "../formatters";
-import { getPublishedBriefs, type PublishedBrief } from "../report/publishedBriefs";
-import { findWeeklyComparisonReading } from "../report/comparisonReading";
+import { getPublishedBriefs, type PublishedBrief } from "../report/brief/publishedBriefs";
+import { findWeeklyComparisonReading } from "../report/changes/comparisonReading";
 
 type ServeSurface = (path: string) => Promise<Response>;
 

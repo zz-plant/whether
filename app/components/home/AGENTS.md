@@ -88,9 +88,9 @@ Evidence, trust, replay, and tools are exception paths.
 
 Prefer changing these before changing home presentation:
 - `app/homePageModel.ts` and the files it is built from
-- `lib/report/homePageAssembler.ts`
+- `lib/report/home/homePageAssembler.ts`
 - `lib/report/home/contracts.ts`
-- `lib/report/homeBriefModel.ts`
+- `lib/report/homeBrief/homeBriefModel.ts`
 
 ## Working rules
 

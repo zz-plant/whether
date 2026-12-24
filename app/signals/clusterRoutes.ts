@@ -1,4 +1,4 @@
-import type { ReportEvidenceItem } from "../../lib/report/reportDataTypes";
+import type { ReportEvidenceItem } from "../../lib/report/data/reportDataTypes";
 import { snapshotData } from "../../lib/snapshot";
 
 type SignalClusterDefinition = {

@@ -2,11 +2,11 @@ import assert from "node:assert/strict";
 import { describe, it } from "bun:test";
 import { FLASH_BASE_RATE_MOVE, FLASH_CURVE_MOVE } from "../lib/alert/flashMoves";
 import { REGIME_CONFIDENCE_NEAR_THRESHOLD } from "../lib/regimeEngineCore";
-import { comparisonBasis } from "../lib/report/comparisonBasis";
-import { describeInputMovement } from "../lib/report/inputMovement";
-import { describeRateMoveInFedSteps } from "../lib/report/marketMoveScale";
-import type { RegimeSignalKey } from "../lib/report/reportFormatting";
-import { describeSignalMoveMeaning } from "../lib/report/signalMoveMeaning";
+import { comparisonBasis } from "../lib/report/changes/comparisonBasis";
+import { describeInputMovement } from "../lib/report/changes/inputMovement";
+import { describeRateMoveInFedSteps } from "../lib/report/scores/marketMoveScale";
+import type { RegimeSignalKey } from "../lib/report/wording/reportFormatting";
+import { describeSignalMoveMeaning } from "../lib/report/changes/signalMoveMeaning";
 
 /*
  * The homepage's "What changed" rows open on what a move means in everyday words

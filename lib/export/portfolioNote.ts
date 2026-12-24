@@ -1,9 +1,9 @@
-import type { BriefDocument } from "../report/briefArtifact";
-import { decisionAreaLabel, type DecisionArea } from "../report/boundedDecisionRules";
-import type { LineState } from "../report/operatingCalls";
-import { DECISION_CONTRACT_LABELS } from "../report/reportCopy";
+import type { BriefDocument } from "../report/brief/briefArtifact";
+import { decisionAreaLabel, type DecisionArea } from "../report/decisions/boundedDecisionRules";
+import type { LineState } from "../report/decisions/operatingCalls";
+import { DECISION_CONTRACT_LABELS } from "../report/wording/reportCopy";
 import { formatThresholdNumber, formatWeekMondayUTC } from "../formatters";
-import { signalReadingMeaning } from "../report/signalTranslations";
+import { signalReadingMeaning } from "../report/wording/signalTranslations";
 import { formatDocumentMargin, formatSourceFooter } from "./exportTerms";
 import { buildCanonicalUrl } from "../seo";
 

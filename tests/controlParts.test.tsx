@@ -12,7 +12,7 @@ import { ShareRail } from "../app/components/shareRail";
 import { TimeMachineCalendarPicker } from "../app/components/TimeMachineCalendarPicker";
 import { TimeMachineDatePicker } from "../app/components/timeMachineDatePicker";
 import { CLOSE_CONTROL_CLASS } from "../app/components/ui/closeControl";
-import { BRIEF_FORMATS } from "../lib/report/briefArtifact";
+import { BRIEF_FORMATS } from "../lib/report/brief/briefArtifact";
 import { attributesOf, countOf, textsOf } from "./fixtures/htmlQuery";
 import { renderOverlay } from "./fixtures/renderOverlay";
 

@@ -1,7 +1,7 @@
 import type { CSSProperties, ReactElement } from "react";
 import { scoreReadingDetail, type ScoreReadingParts } from "../export/scoreReference";
 import { getRegimePublicLabel, isRegimeKey } from "../regimePresentation";
-import { formatMarginStamp } from "../report/reportFormatting";
+import { formatMarginStamp } from "../report/wording/reportFormatting";
 import { OG_FONT_BODY, OG_FONT_DISPLAY, OG_FONT_STAMP, toImageSafeText } from "./ogFonts";
 import { OG_BG, OG_SKY, OG_SKY_PAPER, OG_TEXT, OG_TEXT_MUTED, ogSkyGround } from "./ogTheme";
 import { SANS_EM, DISPLAY_EM, fitLines, wrappedLines } from "./textFit";

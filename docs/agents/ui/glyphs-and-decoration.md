@@ -10,8 +10,8 @@ decision areas, and where an area stands against its pause line. Everything else
 | Concept | Glyphs | The one mapping | The one component |
 | --- | --- | --- | --- |
 | Conditions | Sunny `Sun`, Cloudy `Cloud`, Stormy `CloudLightning`, Freezing `Snowflake` | `REGIME_ICONS` (`lib/regimePresentation.ts`) | `ConditionIcon`, `ConditionLabel`, and `Tag regime` |
-| Areas | Hiring `Users`, Roadmap `Route`, Fundraising `Landmark`, Spending `Wallet`, New bets `Sprout` | `DECISION_AREA_ICONS` (`lib/report/boundedDecisionRules.ts`) | `AreaIcon`, `AreaLabel`, `GovernedAreas` |
-| Line state | crossed `Pause`, close `CircleDashed`, clear or restart met `Play` | `LINE_STATE_ICONS` (`lib/report/operatingCalls.ts`), state from `resolveLineState` | `LineStateBadge`, `LineStateIcon` |
+| Areas | Hiring `Users`, Roadmap `Route`, Fundraising `Landmark`, Spending `Wallet`, New bets `Sprout` | `DECISION_AREA_ICONS` (`lib/report/decisions/boundedDecisionRules.ts`) | `AreaIcon`, `AreaLabel`, `GovernedAreas` |
+| Line state | crossed `Pause`, close `CircleDashed`, clear or restart met `Play` | `LINE_STATE_ICONS` (`lib/report/decisions/operatingCalls.ts`), state from `resolveLineState` | `LineStateBadge`, `LineStateIcon` |
 
 The components live in `app/components/ui/conceptIcons.tsx`.
 

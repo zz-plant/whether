@@ -1,4 +1,4 @@
-import { ruleMetricLabel } from "../lib/report/boundedDecisionRules";
+import { ruleMetricLabel } from "../lib/report/decisions/boundedDecisionRules";
 import { buildSignalChangeRows } from "../lib/report/home/homeSectionModel";
 import { buildHomeHistoryModels } from "./homePageHistory";
 import type { HomeReading } from "./homePageReading";

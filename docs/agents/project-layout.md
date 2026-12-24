@@ -21,12 +21,12 @@
 - `app/loading.tsx` and `app/*/loading.tsx` are the route Suspense fallbacks. Use `RouteLoadingShell` for the report routes and `PageLoadingShell` for content, hub and report frames; never give a loading fallback `<main>` or `main-content` (the landmark test holds this).
 - `app/components/assetWarmup.ts` warms `/api/` artifact routes on intent. Keep `tests/documentPrefetch.test.ts` green: no `<link rel="prefetch">` or speculation rules.
 - `app/search/page.tsx` renders results instantly from the bundled index; the empty-state bee loads after paint in `app/search/searchResults.tsx`.
-- `lib/report/reportData.ts` owns the 10s read deadline and cancellation; `lib/report/homePageData.ts` owns the shared homepage report cache and deadline fallback cooldown.
+- `lib/report/data/reportData.ts` owns the 10s read deadline and cancellation; `lib/report/home/homePageData.ts` owns the shared homepage report cache and deadline fallback cooldown.
 
 ## Nested agent guides in high-churn areas
 
 Check local `AGENTS.md` files before editing these directories:
-- `lib/report/` — canonical report semantics, trust states, and shared decision copy
+- `lib/report/` — canonical report semantics, trust states, and shared decision copy, in folders by subject (the guide maps them)
 - `app/components/home/` — homepage orchestration and route handoffs
 - `app/operate/components/` — planning/export checkpoint behavior
 - `app/signals/` — evidence-route scope and signal diagnostics

@@ -6,13 +6,13 @@ import {
   buildBoundedConditionRails,
   formatPointsToLine,
   toThresholdDistance,
-} from "../lib/report/operatingCalls";
+} from "../lib/report/decisions/operatingCalls";
 import {
   buildCanonicalBoundedDecisionRules,
   buildRuleCondition,
   formatBoundedDecisionThreshold,
   guardrailMatchesRule,
-} from "../lib/report/boundedDecisionRules";
+} from "../lib/report/decisions/boundedDecisionRules";
 
 const scores = { tightness: 32, riskAppetite: 52 };
 
@@ -126,7 +126,7 @@ describe("buildBoundedConditionRails", () => {
 
 describe("buildSharedCorridorRails", () => {
   it("draws the corridor once from the first line each lever states per signal", async () => {
-    const { buildActionStripItems, buildSharedCorridorRails, formatPointsToLine } = await import("../lib/report/operatingCalls");
+    const { buildActionStripItems, buildSharedCorridorRails, formatPointsToLine } = await import("../lib/report/decisions/operatingCalls");
     const rules = buildCanonicalBoundedDecisionRules({
       regime: "EXPANSION",
       thresholds: { tightnessRegime: 70, riskAppetiteRegime: 50 },

@@ -4,9 +4,9 @@
  */
 import type { RegimeAssessment } from "../regimeEngine";
 import { getRegimePublicLabel, getRegimeWeatherRationale } from "../regimePresentation";
-import { joinSentences } from "../report/reportFormatting";
+import { joinSentences } from "../report/wording/reportFormatting";
 import { renderWeeklySummaryCopy } from "./summaryCopyRenderer";
-import type { ConfidenceRecord } from "../report/confidence";
+import type { ConfidenceRecord } from "../report/scores/confidence";
 import {
   formatConditionsChangeLine,
   formatConfidenceSentence,

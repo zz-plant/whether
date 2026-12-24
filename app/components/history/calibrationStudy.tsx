@@ -5,8 +5,8 @@ import { PremiseOutcomeScatterChart } from "./premiseOutcomeScatterChart";
 import { describePremiseAnswer } from "./calibrationQuestions";
 import { buildCalibrationStudyStructuredData } from "../../../lib/seo/pageStructuredData";
 import { loadPremiseTestBacktestModel } from "../../../lib/research/premiseBacktestModel";
-import { confidenceCalibration, confidenceCalibrationTotals } from "../../../lib/report/confidenceCalibration";
-import { countRecord } from "../../../lib/report/trackRecord";
+import { confidenceCalibration, confidenceCalibrationTotals } from "../../../lib/report/scores/confidenceCalibration";
+import { countRecord } from "../../../lib/report/history/trackRecord";
 import { getTimeMachineRegimeSeries } from "../../../lib/timeMachine/timeMachineCache";
 import { formatMonthYearShortFromValue } from "../../../lib/formatters";
 

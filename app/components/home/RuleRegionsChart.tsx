@@ -10,9 +10,9 @@ import {
   type MouseEvent,
   type ReactNode,
 } from "react";
-import { decisionAreaLabel, type DecisionArea } from "../../../lib/report/boundedDecisionRules";
+import { decisionAreaLabel, type DecisionArea } from "../../../lib/report/decisions/boundedDecisionRules";
 import { buildHomeDecisionCookie } from "../../../lib/report/home/homeSectionModel";
-import { DECISION_CONTRACT_LABELS } from "../../../lib/report/reportCopy";
+import { DECISION_CONTRACT_LABELS } from "../../../lib/report/wording/reportCopy";
 import {
   RULE_CHART_AREA_PARAM,
   RULE_CHART_COUNTED_PARAM,
@@ -20,8 +20,8 @@ import {
   RULE_CHART_READING_PARAM,
   buildRuleChartHref,
   type RuleChartReadingKey,
-} from "../../../lib/report/ruleChartParams";
-import type { RuleChartArea, RuleChartReading } from "../../../lib/report/ruleRegions";
+} from "../../../lib/report/decisions/ruleChartParams";
+import type { RuleChartArea, RuleChartReading } from "../../../lib/report/decisions/ruleRegions";
 import { TabRow, type TabRowItem } from "../ui/tabRow";
 import { BoundedValue } from "../ui/boundedValue";
 

@@ -9,8 +9,8 @@ import { loadAgentInterfaceContext } from "../lib/agentInterface";
 import { answerPages, matchDecisionPage } from "../app/answers/decisionPages";
 import { buildAgentState } from "../lib/agentState";
 import { getTimeMachineRegimeSeries } from "../lib/timeMachine/timeMachineCache";
-import { buildAdvanceWarningMarks, buildChangeAlignment } from "../lib/report/advanceWarning";
-import { buildScoreCompositionHistory } from "../lib/report/scoreCompositionHistory";
+import { buildAdvanceWarningMarks, buildChangeAlignment } from "../lib/report/history/advanceWarning";
+import { buildScoreCompositionHistory } from "../lib/report/scores/scoreCompositionHistory";
 import { serveUnreachableUpstreams } from "./fixtures/unreachableUpstreams";
 
 serveUnreachableUpstreams();

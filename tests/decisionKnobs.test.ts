@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "bun:test";
-import { buildWeeklyLockCommitment, deriveDecisionKnobs } from "../lib/report/decisionKnobs";
+import { buildWeeklyLockCommitment, deriveDecisionKnobs } from "../lib/report/decisions/decisionKnobs";
 
 describe("deriveDecisionKnobs", () => {
   it("uses committed state labels and rationale", () => {

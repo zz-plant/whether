@@ -6,10 +6,10 @@
  * wrote the production origin until the shell stopped being a copy.
  */
 
-import { DECISION_CONTRACT_LABELS } from "../report/reportCopy";
+import { DECISION_CONTRACT_LABELS } from "../report/wording/reportCopy";
 import { FLASH_EXPEDITE_LINE, FLASH_GUIDANCE, type FlashMove } from "./flashMoves";
 import { sideOfLine, type PublishedLine } from "./alertEvaluator";
-import { regimeSignalLabel } from "../report/signalTranslations";
+import { regimeSignalLabel } from "../report/wording/signalTranslations";
 import { emailTextFooter, renderEmailShell } from "../email/emailShell";
 import { siteUrl } from "../siteUrl";
 import { formatPointsMove, formatScoreValue } from "../formatters";

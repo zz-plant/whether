@@ -3,7 +3,7 @@
 import { useCallback, useRef, useState } from "react";
 import { ClipboardActionRow } from "./clipboardActionRow";
 import { trackActivationEvent } from "../../lib/activationFunnel";
-import { buildImageBriefApiPath } from "../../lib/report/imageBriefSearchParams";
+import { buildImageBriefApiPath } from "../../lib/report/home/imageBriefSearchParams";
 import { CheckIcon, CopyIcon, SpinnerIcon } from "./uiIcons";
 import { useBriefArtifact } from "./useBriefArtifact";
 import { writeClipboard } from "./useClipboardCopy";

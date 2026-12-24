@@ -1,6 +1,6 @@
 "use client";
 
-import { BRIEF_FORMATS, type BriefFormatId } from "../../lib/report/briefArtifact";
+import { BRIEF_FORMATS, type BriefFormatId } from "../../lib/report/brief/briefArtifact";
 import { SegmentedControl } from "./ui/segmentedControl";
 
 /**

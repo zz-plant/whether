@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import { describe, it } from "bun:test";
-import { buildHomeBriefModel } from "../lib/report/homeBriefModel";
-import { buildPostureStateContract } from "../lib/report/postureStateContract";
+import { buildHomeBriefModel } from "../lib/report/homeBrief/homeBriefModel";
+import { buildPostureStateContract } from "../lib/report/brief/postureStateContract";
 import { buildWeeklyOperatorBriefPayload } from "../lib/export/weeklyOperatorBrief";
-import { buildCanonicalDecisionCopy, buildFlipConditionsWithoutTriggerDuplication } from "../lib/report/canonicalDecisionCopy";
-import { buildWeeklyCallContract } from "../lib/report/weeklyCallContract";
+import { buildCanonicalDecisionCopy, buildFlipConditionsWithoutTriggerDuplication } from "../lib/report/wording/canonicalDecisionCopy";
+import { buildWeeklyCallContract } from "../lib/report/brief/weeklyCallContract";
 import { buildWeeklyMandateEnvelope } from "../lib/integrationBriefs";
-import { buildBriefDocument } from "../lib/report/briefDocument";
+import { buildBriefDocument } from "../lib/report/brief/briefDocument";
 import { buildPostureTransitionEvent } from "../lib/storage/postureTransitionEventRepository";
 import type { RegimeAssessment } from "../lib/regimeEngine";
 import { buildAssessmentFixture, buildTreasuryFixture } from "./fixtures/reportFixtures";

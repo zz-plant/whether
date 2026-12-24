@@ -3,7 +3,7 @@ import { describe, it } from "bun:test";
 import { formatIsoWeekSlug, getIsoWeekInfo } from "../lib/isoWeek";
 import { macroSeries } from "../lib/macroSnapshot";
 import { ENGINE_VERSION, evaluateRegime } from "../lib/regimeEngine";
-import { PublishedBriefIndexSchema, PublishedBriefSchema, getPublishedBriefs, type PublishedBrief } from "../lib/report/publishedBriefs";
+import { PublishedBriefIndexSchema, PublishedBriefSchema, getPublishedBriefs, type PublishedBrief } from "../lib/report/brief/publishedBriefs";
 import {
   PUBLISHED_BRIEFS_FILE_PATH,
   buildPublishedBriefFileUpdate,
@@ -11,10 +11,10 @@ import {
   openPublishedBriefPullRequest,
   publishedBriefBranchName,
   readPublishedBriefsFromBranch,
-} from "../lib/report/publishedBriefPullRequest";
-import { assembleCurrentWeekBrief, buildPublishedBriefRecord } from "../lib/report/publishedBriefRecord";
-import { findWeeklyComparisonReading, rescoreStoredInputs } from "../lib/report/comparisonReading";
-import { buildWeeklyBriefSnapshot } from "../lib/report/weeklyBriefSnapshot";
+} from "../lib/report/brief/publishedBriefPullRequest";
+import { assembleCurrentWeekBrief, buildPublishedBriefRecord } from "../lib/report/brief/publishedBriefRecord";
+import { findWeeklyComparisonReading, rescoreStoredInputs } from "../lib/report/changes/comparisonReading";
+import { buildWeeklyBriefSnapshot } from "../lib/report/brief/weeklyBriefSnapshot";
 import { FakeGitHub } from "./fixtures/fakeGitHub";
 import { buildReportDataFixture, buildTreasuryFixture } from "./fixtures/reportFixtures";
 

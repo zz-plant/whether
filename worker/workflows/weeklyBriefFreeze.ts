@@ -21,7 +21,7 @@
  * regime-history Workflow uses, with the same reasons for reading the base branch at run time.
  *
  * Between them, and only for a week the base does not carry yet, it saves Treasury's rates file
- * for the week to R2 (lib/report/briefSourceData.ts) and names it in the record. That step may
+ * for the week to R2 (lib/report/brief/briefSourceData.ts) and names it in the record. That step may
  * fail without costing the week: the brief is published either way, and a missing file reports
  * itself in its own `brief-source-file` row and notice.
  */
@@ -31,15 +31,15 @@ import { writeAnalytics } from "../../lib/telemetry/analyticsEngine";
 import { GitHubRepoClient } from "../../lib/github/repoClient";
 import { sendOpsFailureNotice } from "../../lib/delivery/opsNotice";
 import { recordRunOutcome } from "../../lib/delivery/runOutcomes";
-import { assembleCurrentWeekBrief } from "../../lib/report/publishedBriefRecord";
-import { getSourceDataBucket, saveBriefSourceFiles } from "../../lib/report/briefSourceData";
-import type { PublishedBrief } from "../../lib/report/publishedBriefs";
+import { assembleCurrentWeekBrief } from "../../lib/report/brief/publishedBriefRecord";
+import { getSourceDataBucket, saveBriefSourceFiles } from "../../lib/report/brief/briefSourceData";
+import type { PublishedBrief } from "../../lib/report/brief/publishedBriefs";
 import {
   buildPublishedBriefUpdateAgainstBase,
   openPublishedBriefPullRequest,
   PUBLISHED_BRIEFS_FILE_PATH,
   type OpenPublishedBriefPullRequestResult,
-} from "../../lib/report/publishedBriefPullRequest";
+} from "../../lib/report/brief/publishedBriefPullRequest";
 import { isDataPullRequestAutoMergeOn, landDataPullRequest } from "./landDataPullRequest";
 import { DEFAULT_GITHUB_REPOSITORY } from "./regimeHistoryRefresh";
 

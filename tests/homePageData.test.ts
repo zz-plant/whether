@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "bun:test";
-import { buildHomePageCacheKey, createHomePageReportDataLoader } from "../lib/report/homePageData";
-import { readHomePageCacheObservation, resetHomePageCacheObservationForTests } from "../lib/report/homePageCacheDiagnostics";
-import type { LoadReportDataSafeResult } from "../lib/report/reportData";
+import { buildHomePageCacheKey, createHomePageReportDataLoader } from "../lib/report/home/homePageData";
+import { readHomePageCacheObservation, resetHomePageCacheObservationForTests } from "../lib/report/home/homePageCacheDiagnostics";
+import type { LoadReportDataSafeResult } from "../lib/report/data/reportData";
 import { DeadlineExceededError } from "../lib/withDeadline";
 import { buildReportDataFixture } from "./fixtures/reportFixtures";
 

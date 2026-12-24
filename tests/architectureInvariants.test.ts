@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
 import { describe, it, beforeEach } from "bun:test";
-import { loadReportData } from "../lib/report/reportData";
-import { assessDecisionStaleness, stalenessVerdictLabel } from "../lib/report/decisionStaleness";
+import { loadReportData } from "../lib/report/data/reportData";
+import { assessDecisionStaleness, stalenessVerdictLabel } from "../lib/report/decisions/decisionStaleness";
 import { evaluateDecisionAssumptionHealth, buildDecisionMemoryEntry } from "../lib/decisionMemory";
 import { buildOperatingSnapshot, hashOperatingInputs } from "../lib/operatingState/snapshot";
 import { resetOperatingSnapshotStore } from "../lib/operatingState/snapshotStore";
 import { getWhetherKv } from "../lib/runtime/kv";
 import { buildWeeklyOperatorBriefPayload } from "../lib/export/weeklyOperatorBrief";
-import { briefSourceFromSnapshot, buildBriefDocument } from "../lib/report/briefDocument";
+import { briefSourceFromSnapshot, buildBriefDocument } from "../lib/report/brief/briefDocument";
 import { DEFAULT_THRESHOLDS } from "../lib/regimeEngine";
 import { snapshotData } from "../lib/snapshot";
 import { macroSeries as snapshotMacroSeries } from "../lib/macroSnapshot";
@@ -15,7 +15,7 @@ import type { KvNamespace } from "../lib/runtime/kv";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
-import { DECISION_CONTRACT_LABELS } from "../lib/report/reportCopy";
+import { DECISION_CONTRACT_LABELS } from "../lib/report/wording/reportCopy";
 import { buildMaterializedReadModel } from "../lib/ingestion/materialized";
 import type { SignalEntitySnapshot, SignalFamily, SignalKey } from "../lib/ingestion/types";
 import { resetFredCircuitBreaker } from "../lib/fred";
@@ -428,7 +428,7 @@ describe("Architecture Invariants", () => {
     });
 
     const files = [...collectSourceFiles(join(repoRoot, "app")), ...collectSourceFiles(join(repoRoot, "lib"))]
-      .filter((file) => !file.endsWith("lib/report/reportCopy.ts"));
+      .filter((file) => !file.endsWith("lib/report/wording/reportCopy.ts"));
 
     const violations: string[] = [];
     for (const file of files) {
@@ -590,7 +590,7 @@ describe("Architecture Invariants", () => {
     const libSources = collectSourceFiles(join(repoRoot, "lib")).map((file) => readFileSync(file, "utf8"));
 
     // Queries inside comments do not run. `briefArtifactScript.tsx` and
-    // `lib/report/briefArtifact.ts` both describe a retired `[data-share-section]`
+    // `lib/report/brief/briefArtifact.ts` both describe a retired `[data-share-section]`
     // approach in prose, and counting those as live queries reported a defect that
     // does not exist.
     const queried = new Map<string, string>();
@@ -737,7 +737,7 @@ describe("Architecture Invariants", () => {
 
     // The scan is not vacuous: the composition layer is where the report and data imports went.
     const composition = scan(["lib/regimeEngine.ts"]).violations;
-    assert.ok(composition.some((line) => line.includes("lib/report/regimeDescription.ts")), composition.join("\n"));
+    assert.ok(composition.some((line) => line.includes("lib/report/wording/regimeDescription.ts")), composition.join("\n"));
     assert.ok(composition.some((line) => line.includes("data/time_machine_cache.json")), composition.join("\n"));
   });
 });

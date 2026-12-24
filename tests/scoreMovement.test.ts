@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { describe, it } from "bun:test";
 import { DEFAULT_THRESHOLDS, evaluateRegime } from "../lib/regimeEngine";
-import { comparisonBasis } from "../lib/report/comparisonBasis";
-import type { ScoreMovement } from "../lib/report/reportDataTypes";
-import { describeScoreMovement, describeScoreMovementLine, explainScoreMovement } from "../lib/report/scoreMovement";
+import { comparisonBasis } from "../lib/report/changes/comparisonBasis";
+import type { ScoreMovement } from "../lib/report/data/reportDataTypes";
+import { describeScoreMovement, describeScoreMovementLine, explainScoreMovement } from "../lib/report/changes/scoreMovement";
 import type { MacroSeriesReading, TreasuryData } from "../lib/types";
 
 /*

@@ -4,9 +4,9 @@ import * as nextNavigation from "next/navigation";
 
 import { describePremiseVerdict } from "../app/components/history/calibrationQuestions";
 import { buildRecordChecks, describeTrackRecordAnswer } from "../app/components/history/historyQuestions";
-import { buildAdvanceWarningMarks, buildChangeAlignment } from "../lib/report/advanceWarning";
-import { getPublishedBriefs } from "../lib/report/publishedBriefs";
-import { countPublishedAgainstRecord, findRecordDifferences } from "../lib/report/recordBand";
+import { buildAdvanceWarningMarks, buildChangeAlignment } from "../lib/report/history/advanceWarning";
+import { getPublishedBriefs } from "../lib/report/brief/publishedBriefs";
+import { countPublishedAgainstRecord, findRecordDifferences } from "../lib/report/history/recordBand";
 import { loadPremiseTestBacktestModel } from "../lib/research/premiseBacktestModel";
 import { getTimeMachineRegimeSeries } from "../lib/timeMachine/timeMachineCache";
 

@@ -174,7 +174,7 @@ describe("/history/[period] says what its own split says", () => {
 describe("/history/[period] says it is reconstructed", () => {
   it("states at the top of every year and quarter page that today's formula produced it, and when publication began", async () => {
     const { postureArchiveStaticParams } = await import("../lib/summary/postureArchive");
-    const { getPublishedBriefs, publishedBriefWeekLabel } = await import("../lib/report/publishedBriefs");
+    const { getPublishedBriefs, publishedBriefWeekLabel } = await import("../lib/report/brief/publishedBriefs");
     const page = await import("../app/history/[period]/page");
     const oldest = [...getPublishedBriefs()].sort((a, b) => a.recordDate.localeCompare(b.recordDate))[0];
     assert.ok(oldest, "a published brief exists");

@@ -1,7 +1,7 @@
-import { revisitDecisionPhrase } from "../../lib/report/decisionTransmissionCopy";
-import { comparisonBasis } from "../../lib/report/comparisonBasis";
-import { describeScoresMovement } from "../../lib/report/evidenceReaderModel";
-import { loadWeeklyBriefSnapshot } from "../../lib/report/weeklyBriefSnapshot";
+import { revisitDecisionPhrase } from "../../lib/report/wording/decisionTransmissionCopy";
+import { comparisonBasis } from "../../lib/report/changes/comparisonBasis";
+import { describeScoresMovement } from "../../lib/report/signals/evidenceReaderModel";
+import { loadWeeklyBriefSnapshot } from "../../lib/report/brief/weeklyBriefSnapshot";
 
 /* This week's conditions and direction in one sentence, for a page that is not
    the brief: the articles' live-guidance block, the pillars' header and the

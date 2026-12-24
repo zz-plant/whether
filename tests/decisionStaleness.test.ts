@@ -3,7 +3,7 @@ import { describe, it } from "bun:test";
 import {
   assessDecisionStaleness,
   stalenessVerdictLabel,
-} from "../lib/report/decisionStaleness";
+} from "../lib/report/decisions/decisionStaleness";
 import { buildDecisionMemoryEntry } from "../lib/decisionMemory";
 import { DEFAULT_THRESHOLDS } from "../lib/regimeEngine";
 

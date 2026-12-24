@@ -1,7 +1,7 @@
 import { classifyRegime } from "../../regimeEngineCore";
 import type { RegimeKey } from "../../types";
-import type { DecisionArea } from "../boundedDecisionRules";
-import type { LineState } from "../operatingCalls";
+import type { DecisionArea } from "../decisions/boundedDecisionRules";
+import type { LineState } from "../decisions/operatingCalls";
 import type { AreaStripModel } from "./homeSectionModel";
 
 /**

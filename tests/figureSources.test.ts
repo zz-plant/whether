@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "bun:test";
-import { findFigures, resolveFigure, type FigureFacts, type FigurePlace } from "../lib/report/figureSources";
+import { findFigures, resolveFigure, type FigureFacts, type FigurePlace } from "../lib/report/home/figureSources";
 
 const facts: FigureFacts = {
   asOf: "Dec 18, 2026",

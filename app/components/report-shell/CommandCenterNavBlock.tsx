@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ReportCta } from "../reportCta";
 import { frameFactsAttributes } from "../../../lib/navigation/runningHead";
 import { isRegimeKey } from "../../../lib/regimePresentation";
-import { formatNearestChange } from "../../../lib/report/reportFormatting";
+import { formatNearestChange } from "../../../lib/report/wording/reportFormatting";
 import type { ExportCtaProps, ReportCtaProps } from "./types";
 import type { RegimeKey } from "../../../lib/types";
 import { TrustStrip, type TrustStripProps } from "../trustStrip";

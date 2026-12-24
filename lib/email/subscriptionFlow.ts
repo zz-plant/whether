@@ -3,8 +3,8 @@ import { confirmationMailCapped, getSubscriberStore, withPendingApplied, type Su
 import { checkRateLimit, clientKeyFor, RateLimitedError } from "../runtime/rateLimit";
 import { describePlanLines, type PlanLines, type PlanRunway } from "../alert/planLines";
 import type { RolePreset } from "../alert/alertEvaluator";
-import { runwayBandPhrase, type RunwayBand } from "../report/operatorRunway";
-import type { OperatorStage } from "../report/operatorStage";
+import { runwayBandPhrase, type RunwayBand } from "../report/company/operatorRunway";
+import type { OperatorStage } from "../report/company/operatorStage";
 import { escapeHtml } from "./emailShell";
 import { buildEmailActionUrl } from "./publicBaseUrl";
 

@@ -4,9 +4,9 @@ import {
   buildCompactTrustSummary,
   buildDecisionReadinessState,
   buildTrustStatus,
-} from "../lib/report/trustStatus";
-import { buildCompactFreshnessMeta } from "../lib/report/reportFormatting";
-import { DECISION_CONTRACT_LABELS, POLICY_OVERRIDE_CALL, type PolicyHoldCall } from "../lib/report/reportCopy";
+} from "../lib/report/data/trustStatus";
+import { buildCompactFreshnessMeta } from "../lib/report/wording/reportFormatting";
+import { DECISION_CONTRACT_LABELS, POLICY_OVERRIDE_CALL, type PolicyHoldCall } from "../lib/report/wording/reportCopy";
 
 const NONE_BEHIND = { count: 0, detail: null, affectsGuidance: false };
 

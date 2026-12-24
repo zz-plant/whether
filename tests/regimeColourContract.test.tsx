@@ -15,7 +15,7 @@ import { ClimateBackdrop } from "../app/components/climateBackdrop";
 import { HistoricalBanner } from "../app/components/historicalBanner";
 import { Shell } from "../app/components/Shell";
 import { SignalReadingPanel } from "../app/signals/components/signalReadingPanel";
-import { loadWeeklyBriefSnapshot } from "../lib/report/weeklyBriefSnapshot";
+import { loadWeeklyBriefSnapshot } from "../lib/report/brief/weeklyBriefSnapshot";
 import { getTimeMachineRegimeSeries } from "../lib/timeMachine/timeMachineCache";
 import { attributesOf, countOf, markupOf } from "./fixtures/htmlQuery";
 import { homeElements, readingAt, renderHome } from "./fixtures/renderHome";

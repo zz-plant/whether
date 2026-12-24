@@ -231,7 +231,7 @@ was frozen that way as Cloudy (risk appetite 53, three over its line) while prod
 Freezing: a reading of 42 on Nov 6 had committed it (posture event `2026-11-06:SCARCITY`), and 53
 is inside the band that holds it. The page, the email and `/api/agent?view=state` said Freezing;
 `/brief/2026-w46` said Cloudy. The script now asks production's state before writing and refuses
-on any disagreement or when it cannot ask (`assessGovernedRegime`, `lib/report/briefPublishGuard.ts`).
+on any disagreement or when it cannot ask (`assessGovernedRegime`, `lib/report/brief/briefPublishGuard.ts`).
 To see what production committed and why, read the posture events in the durable KV namespace:
 `cf kv keys list --prefix posture-event` and `cf kv keys get regime:machine-snapshot`.
 
@@ -257,7 +257,7 @@ The rebuild Workflow can merge only a pull request that changes data files and w
 green, so these tests could never have passed its gate, with or without `GITHUB_TOKEN`. They now read
 the clock and the newest month from the data, the vocabulary test counts one named week, and the
 fixture supplies the missing print. The cost: a newer week's stored text is no longer counted, so a
-retired word in `lib/report/reportEvidence.ts` reaches the archive unnoticed. Rehearse both after
+retired word in `lib/report/data/reportEvidence.ts` reaches the archive unnoticed. Rehearse both after
 changing anything they touch; a conditions change was not rehearsed.
 
 **A Tuesday run cannot land a month that ended Saturday to Monday, and October went red for it
@@ -298,7 +298,7 @@ week `2026-w25` from a `2026-06-17` record date, ten weeks old, and exited 0. A 
 `data/published_briefs.json` is not recoverable in the way that matters — the archive is append-only
 and citable, so the correction is visible forever.
 
-`lib/report/briefPublishGuard.ts` now judges readiness on the flags that actually move under an
+`lib/report/brief/briefPublishGuard.ts` now judges readiness on the flags that actually move under an
 outage — `isFallback`, `isLive`, and the age of the record date — and exits non-zero, so the routine
 reports FAILED instead of publishing a stale week. **If you are debugging a routine that writes data,
 check what it does on fallback, not only what it does on error.**

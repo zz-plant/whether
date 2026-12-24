@@ -37,7 +37,7 @@ Three framings govern applying the guidance to one company:
 2. **Bounded decisions beat generic guidance.** Action, threshold, reversal condition — over "be cautious."
 3. **Artifact quality matters.** If a user cannot quickly copy, paste, screenshot or cite the output, the feature is incomplete.
 4. **Trust should be compact.** Provenance, confidence, freshness and fallback indicators reduce re-litigation; do not bury primary screens in method.
-5. **Reuse before adding.** Before a new route, model or export layer, check whether `/`, `lib/report/homeBriefModel.ts`, `lib/report/reportData.ts`, `lib/report/decisionKnobs.ts`, `lib/playbook.ts`, or existing export builders can carry it.
+5. **Reuse before adding.** Before a new route, model or export layer, check whether `/`, `lib/report/homeBrief/homeBriefModel.ts`, `lib/report/data/reportData.ts`, `lib/report/decisions/decisionKnobs.ts`, `lib/playbook.ts`, or existing export builders can carry it.
 
 ## Ambiguous changes, choose in order
 
@@ -53,11 +53,11 @@ Three framings govern applying the guidance to one company:
 
 ## Implementation targets
 
-- **Core brief**: `app/page.tsx` (the route; its sections are mapped in `app/components/home/AGENTS.md`), `app/components/DecisionHero.tsx`, `app/components/CadenceCallCard.tsx`, `lib/report/homeBriefModel.ts`, `lib/report/reportData.ts`, `lib/report/decisionKnobs.ts`
-- **Playbooks / bounded rules**: `lib/playbook.ts`, `lib/report/operatingCalls.ts`, `lib/thresholds.ts`, `lib/regimeEngine.ts`
-- **Export / transmission**: `lib/report/briefDocument.ts` (the one document every export renders), `app/operate/components/`, `lib/export*`, trust helpers in `lib/report/*`
+- **Core brief**: `app/page.tsx` (the route; its sections are mapped in `app/components/home/AGENTS.md`), `app/components/DecisionHero.tsx`, `app/components/CadenceCallCard.tsx`, `lib/report/homeBrief/homeBriefModel.ts`, `lib/report/data/reportData.ts`, `lib/report/decisions/decisionKnobs.ts`
+- **Playbooks / bounded rules**: `lib/playbook.ts`, `lib/report/decisions/operatingCalls.ts`, `lib/thresholds.ts`, `lib/regimeEngine.ts`
+- **Export / transmission**: `lib/report/brief/briefDocument.ts` (the one document every export renders), `app/operate/components/`, `lib/export*`, trust helpers in `lib/report/data/`
 - **Agent interface** (`/llms.txt`, `/api/agent`, MCP tools): `lib/agentState.ts`, `lib/seo/llmsTxt.ts`, `lib/mcp/`, `lib/agent/tools.ts` — the router lists answer pages from the same data the routes serve, so it cannot drift
-- **Trust / continuity**: `lib/report/trustStatus.ts`, `lib/report/reportFormatting.ts`, `lib/timeMachine/*`, snapshot/fallback paths
+- **Trust / continuity**: `lib/report/data/trustStatus.ts`, `lib/report/wording/reportFormatting.ts`, `lib/timeMachine/*`, snapshot/fallback paths
 
 Only add a new module if the existing structure clearly cannot support the change.
 

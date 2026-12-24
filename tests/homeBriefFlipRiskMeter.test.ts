@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "bun:test";
-import { buildFlipRiskMeterState } from "../lib/report/homeBriefModel";
+import { buildFlipRiskMeterState } from "../lib/report/homeBrief/homeBriefModel";
 
 describe("buildFlipRiskMeterState", () => {
   it("marks near-boundary distances as high urgency", () => {

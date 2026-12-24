@@ -5,7 +5,7 @@ import { ActionLink } from "../ui/actionLink";
 import { MONDAY_EMAIL_LABEL } from "../emailCallLabels";
 import { ScoreMoveBars } from "./ScoreMoveBars";
 import { DatedText, type KnownDate } from "../ui/datedText";
-import type { DecisionArea } from "../../../lib/report/boundedDecisionRules";
+import type { DecisionArea } from "../../../lib/report/decisions/boundedDecisionRules";
 import { HOME_MONDAY_EMAIL_HASH, type AreaGroup } from "../../../lib/report/home/homeSectionModel";
 import { buildPlanLinesWatchHref } from "../../../lib/navigation/planningNavigation";
 

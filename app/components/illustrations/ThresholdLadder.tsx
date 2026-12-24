@@ -1,5 +1,5 @@
 import { scaleLinear } from "d3-scale";
-import { DECISION_CONTRACT_LABELS } from "../../../lib/report/reportCopy";
+import { DECISION_CONTRACT_LABELS } from "../../../lib/report/wording/reportCopy";
 import { ChartFrame } from "../charts/chartFrame";
 type ThresholdLadderProps = {
   idPrefix: string;

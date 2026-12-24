@@ -2,7 +2,7 @@ import { WHETHER_AGENT_MANIFEST_PATH } from "../agent/discovery";
 import { answerPageContent } from "../answerContentSource";
 import { resourceArticles } from "../resourceArticles";
 import { resourcePillarPages } from "../resourcesContent";
-import { TERM_DEFINITIONS } from "../report/reportCopy";
+import { TERM_DEFINITIONS } from "../report/wording/reportCopy";
 import { canonicalPositioningLine } from "../seo";
 import {
   isIndexableAnswerSlug,

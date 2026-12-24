@@ -1,5 +1,5 @@
-import { CALL_FRESHNESS_WINDOW_HOURS, DEFAULT_FRESHNESS_WINDOW_HOURS } from "../report/seoQualityGates";
-import type { SeoDecisionPayload } from "../report/seoDecisionPayload";
+import { CALL_FRESHNESS_WINDOW_HOURS, DEFAULT_FRESHNESS_WINDOW_HOURS } from "../report/signals/seoQualityGates";
+import type { SeoDecisionPayload } from "../report/signals/seoDecisionPayload";
 
 /**
  * One rule for "is this live-posture page fresh enough to be indexed".

@@ -2,9 +2,9 @@
 
 import Image from "next/image";
 import { useMemo, useState } from "react";
-import { DEFAULT_OPERATOR_STAGE, operatorStageLabel, type OperatorStage } from "../../lib/report/operatorStage";
+import { DEFAULT_OPERATOR_STAGE, operatorStageLabel, type OperatorStage } from "../../lib/report/company/operatorStage";
 import { parseBriefImageVariant, type BriefImageLayout, type BriefImageTheme } from "../../lib/image/briefImageTemplate";
-import { buildSupportedImageBriefSearchParams } from "../../lib/report/imageBriefSearchParams";
+import { buildSupportedImageBriefSearchParams } from "../../lib/report/home/imageBriefSearchParams";
 import { useOperatorStage } from "../components/useOperatorStage";
 import { locationSearchSource, useBrowserSource } from "../components/browserSource";
 import { ActionLink, PlainActionLink } from "../components/ui/actionLink";

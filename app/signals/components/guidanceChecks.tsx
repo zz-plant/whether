@@ -9,12 +9,12 @@ import { SourceBoard } from "../../trust/sourceBoard";
 import { DistanceHeldChoice } from "../../trust/distanceHeldChoice";
 import { RunHistorySection } from "../../trust/runHistorySection";
 import { ReaderReturnsSection } from "../../trust/readerReturnsSection";
-import { PRIMARY_AUDIENCE_SUMMARY } from "../../../lib/report/reportCopy";
-import { buildCalibrationChoice, buildCalibrationChoiceHref, CALIBRATION_DISTANCE_PARAM } from "../../../lib/report/confidenceCalibration";
-import { describeBaseRateMonth } from "../../../lib/report/evidenceReaderModel";
-import { buildScoreCompositionHistory } from "../../../lib/report/scoreCompositionHistory";
-import { RATE_PARAM, parseRateParam } from "../../../lib/report/fedSteps";
-import { latestPublishedBrief } from "../../../lib/report/publishedBriefs";
+import { PRIMARY_AUDIENCE_SUMMARY } from "../../../lib/report/wording/reportCopy";
+import { buildCalibrationChoice, buildCalibrationChoiceHref, CALIBRATION_DISTANCE_PARAM } from "../../../lib/report/scores/confidenceCalibration";
+import { describeBaseRateMonth } from "../../../lib/report/signals/evidenceReaderModel";
+import { buildScoreCompositionHistory } from "../../../lib/report/scores/scoreCompositionHistory";
+import { RATE_PARAM, parseRateParam } from "../../../lib/report/scores/fedSteps";
+import { latestPublishedBrief } from "../../../lib/report/brief/publishedBriefs";
 import type { SignalsPageModel, SignalsPageSearchParams } from "../evidencePageModel";
 
 /**

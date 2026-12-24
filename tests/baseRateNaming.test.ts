@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "bun:test";
 import { evaluateDecision } from "../lib/decisionShield";
 import { getBaseRate } from "../lib/regimeEngineCore";
-import { BASE_RATE_SOURCE_LABELS, buildRegimeInputs } from "../lib/report/regimeDescription";
+import { BASE_RATE_SOURCE_LABELS, buildRegimeInputs } from "../lib/report/wording/regimeDescription";
 import { evaluateRegime } from "../lib/regimeEngine";
 import type { TreasuryData } from "../lib/types";
 

@@ -5,7 +5,7 @@ import { GET as getCliStatus } from "../app/api/cli/[command]/route";
 import { GET as getMcpShim } from "../app/api/mcp/route";
 import { GET as getFeed } from "../app/feed.xml/route";
 import { buildAgentInterfaceFromContext, loadAgentInterfaceContext } from "../lib/agentInterface";
-import { resolvePublishedConfidence } from "../lib/report/confidence";
+import { resolvePublishedConfidence } from "../lib/report/scores/confidence";
 import { formatConfidenceSentence } from "../lib/summary/summaryFormatting";
 import { NextRequest } from "next/server";
 import { serveUnreachableUpstreams } from "./fixtures/unreachableUpstreams";

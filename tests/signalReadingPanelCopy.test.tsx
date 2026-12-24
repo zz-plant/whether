@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
 import { SignalReadingPanel } from "../app/signals/components/signalReadingPanel";
-import { buildSignalClusterReading, type SignalReadingSource } from "../lib/report/signalClusterReading";
+import { buildSignalClusterReading, type SignalReadingSource } from "../lib/report/signals/signalClusterReading";
 
 /*
  * /signals/[cluster] is a primary surface (docs/archive/glossary-retirement-plan.md): most

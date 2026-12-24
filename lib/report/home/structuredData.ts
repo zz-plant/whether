@@ -12,7 +12,7 @@ import {
 } from "../../seo";
 import { siteUrl } from "../../siteUrl";
 import { buildAuthorSchema, publishedDataLicenseUrl } from "../../publisher";
-import { MARGIN_LABEL, formatMarginBand } from "../reportFormatting";
+import { MARGIN_LABEL, formatMarginBand } from "../wording/reportFormatting";
 import { wikipediaTopic } from "../../seo/pageStructuredData";
 import {
   SITE_VOCABULARY,

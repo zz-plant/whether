@@ -8,12 +8,12 @@
  * each in its own shape, and the page that explained them was the glossary.
  */
 import type { RegimeScores } from "../regimeEngineCore";
-import { BASE_RATE_SOURCE_LABELS } from "../report/regimeDescription";
+import { BASE_RATE_SOURCE_LABELS } from "../report/wording/regimeDescription";
 import { getRegimePublicLabel, isRegimeKey, REGIME_WEATHER_RATIONALES } from "../regimePresentation";
-import { MARGIN_LABEL, NEXT_CHANGE_LABEL, describeMoveToChange, formatMargin, formatMarginBand } from "../report/reportFormatting";
-import { resolveNearestLineMargin } from "../report/confidence";
-import type { BriefDocument } from "../report/briefArtifact";
-import { basisClause } from "../report/scoringBasis";
+import { MARGIN_LABEL, NEXT_CHANGE_LABEL, describeMoveToChange, formatMargin, formatMarginBand } from "../report/wording/reportFormatting";
+import { resolveNearestLineMargin } from "../report/scores/confidence";
+import type { BriefDocument } from "../report/brief/briefArtifact";
+import { basisClause } from "../report/scores/scoringBasis";
 
 /**
  * The margin band ("Little") from either spelling of the engine's

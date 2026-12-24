@@ -31,8 +31,8 @@ Audit whether surfaced signals are trustable enough to ship or cite.
 ## Repo anchors
 
 - `docs/agents/data-and-platform.md`
-- `lib/report/trustStatus.ts`
-- `lib/report/reportFormatting.ts`
+- `lib/report/data/trustStatus.ts`
+- `lib/report/wording/reportFormatting.ts`
 - `lib/treasury/`
 - `lib/report/`
 

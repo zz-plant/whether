@@ -1,8 +1,8 @@
 import { nextWeeklyCallDue } from "../agentState";
 import { formatIsoWeekSlug, getIsoWeekInfo } from "../isoWeek";
 import { getRegimePublicLabel } from "../regimePresentation";
-import { decisionAreaLabel, decisionAreaOrder, isDecisionArea, type DecisionArea } from "../report/boundedDecisionRules";
-import { areaMovementKind, areaStateAt, type AreaMovementKind, type AreaState } from "../report/decisionMovement";
+import { decisionAreaLabel, decisionAreaOrder, isDecisionArea, type DecisionArea } from "../report/decisions/boundedDecisionRules";
+import { areaMovementKind, areaStateAt, type AreaMovementKind, type AreaState } from "../report/changes/decisionMovement";
 import {
   buildPublishedBriefPath,
   findUnpublishedWeeks,
@@ -11,8 +11,8 @@ import {
   publishedBriefModifiedAt,
   weekMonday,
   type PublishedBrief,
-} from "../report/publishedBriefs";
-import { buildUseConstraint } from "../report/useConstraint";
+} from "../report/brief/publishedBriefs";
+import { buildUseConstraint } from "../report/wording/useConstraint";
 import { buildCanonicalUrl } from "../seo";
 
 /**

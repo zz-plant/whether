@@ -1,4 +1,4 @@
-import { describeScoreMoveRanges } from "../../../lib/report/marketMoveScale";
+import { describeScoreMoveRanges } from "../../../lib/report/scores/marketMoveScale";
 import { INPUT_TRAIL_PARAM, buildInputTrails, parseInputTrailSpan } from "../../../lib/report/home/inputTrail";
 import { getTimeMachineYieldCurveSeries } from "../../../lib/timeMachine/timeMachineCache";
 import type { HomeWeek } from "../../homePageModel";

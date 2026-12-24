@@ -33,7 +33,7 @@ describe("the card's call assumes no prior visit, process or business model", ()
 
   it("tells a held or late week to keep the reader's current plan, not last week's", () => {
     // "Keep last week's plan" assumed the reader saw last week's (2026-10-14).
-    for (const path of ["lib/report/reportCopy.ts", "lib/report/trustStatus.ts", "lib/report/boundedDecisionRules.ts", "lib/playbook.ts", "lib/report/operatingCalls.ts"]) {
+    for (const path of ["lib/report/wording/reportCopy.ts", "lib/report/data/trustStatus.ts", "lib/report/decisions/boundedDecisionRules.ts", "lib/playbook.ts", "lib/report/decisions/operatingCalls.ts"]) {
       assert.doesNotMatch(readFileSync(path, "utf8"), /last week's plan/i, path);
     }
   });

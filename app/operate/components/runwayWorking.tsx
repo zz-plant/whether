@@ -1,6 +1,6 @@
 import { ScoreCell } from "../../components/ui/scoreCell";
-import type { RaiseLine } from "../../../lib/report/raiseDate";
-import type { buildRunwayPlan } from "../../../lib/report/runwayPlanner";
+import type { RaiseLine } from "../../../lib/report/company/raiseDate";
+import type { buildRunwayPlan } from "../../../lib/report/company/runwayPlanner";
 
 /**
  * A number against its scale, drawn: a point on a 0–100 gauge, or a point inside a floor–ceiling

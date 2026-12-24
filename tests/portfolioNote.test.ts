@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import { describe, it } from "bun:test";
 import { buildPortfolioNote } from "../lib/export/portfolioNote";
 import { evaluateRegime } from "../lib/regimeEngine";
-import { RUNWAY_BAND_OPTIONS } from "../lib/report/operatorRunway";
+import { RUNWAY_BAND_OPTIONS } from "../lib/report/company/operatorRunway";
 import type { TreasuryData } from "../lib/types";
-import { buildBriefDocument } from "../lib/report/briefDocument";
+import { buildBriefDocument } from "../lib/report/brief/briefDocument";
 import { fixtureWeeklyCall } from "./factories/exportFixtures";
 
 /*

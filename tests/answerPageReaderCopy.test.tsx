@@ -4,10 +4,10 @@ import { renderToStaticMarkup } from "react-dom/server";
 import * as nextNavigation from "next/navigation";
 import { answerPages } from "../app/answers/decisionPages";
 import { indexableSignalsClusters } from "../app/signals/clusterRoutes";
-import { compositeSignalScales } from "../lib/report/signalTranslations";
+import { compositeSignalScales } from "../lib/report/wording/signalTranslations";
 import { decisionAnswerOutputSchema, runAgentTool } from "../lib/agent/tools";
 import { buildAnswerObject } from "../lib/answers/answerObject";
-import { loadWeeklyBriefSnapshot } from "../lib/report/weeklyBriefSnapshot";
+import { loadWeeklyBriefSnapshot } from "../lib/report/brief/weeklyBriefSnapshot";
 import { serveUnreachableUpstreams } from "./fixtures/unreachableUpstreams";
 
 serveUnreachableUpstreams();

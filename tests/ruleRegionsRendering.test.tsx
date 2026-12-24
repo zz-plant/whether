@@ -13,9 +13,9 @@ import { AreaStateHistory } from "../app/operate/components/areaStateHistory";
 import { PlanLinesForm } from "../app/operate/components/planLinesForm";
 import { buildAreaRows } from "../app/operate/areaRows";
 import { planLinesFromRules } from "../lib/alert/planLines";
-import { buildCanonicalBoundedDecisionRules, type DecisionArea } from "../lib/report/boundedDecisionRules";
-import type { RuleChartReadingKey } from "../lib/report/ruleChartParams";
-import { buildActionStripItems } from "../lib/report/operatingCalls";
+import { buildCanonicalBoundedDecisionRules, type DecisionArea } from "../lib/report/decisions/boundedDecisionRules";
+import type { RuleChartReadingKey } from "../lib/report/decisions/ruleChartParams";
+import { buildActionStripItems } from "../lib/report/decisions/operatingCalls";
 import {
   buildAreaStateHistory,
   buildRuleChartModel,
@@ -23,7 +23,7 @@ import {
   compareOwnRule,
   describeRegionsAt,
   ruleFromStripItem,
-} from "../lib/report/ruleRegions";
+} from "../lib/report/decisions/ruleRegions";
 
 /* The section's client pieces mount no router; spread the real module, as every stub here does. */
 const mockAny: any = mock;

@@ -82,7 +82,7 @@ the task instead of reading them all.
 - **Check the undrawn fields.** A value computed and rendered nowhere is where invented data survives.
 - **Read a default's comment before calling it a defect.** Rendering tells you what a reader sees, not whether someone chose it.
 - **Render before asserting** for UI: `whether-ui-loop`, or `renderToStaticMarkup` where the page renders offline.
-- **The engine writes no copy and reads no data.** Wording goes in `lib/report/regimeDescription.ts`; Invariant 12 in `tests/architectureInvariants.test.ts` rejects engine imports of `lib/report/`, React or `data/`. A scoring change bumps `ENGINE_VERSION` (`tests/engineVersion.test.ts`).
+- **The engine writes no copy and reads no data.** Wording goes in `lib/report/wording/regimeDescription.ts`; Invariant 12 in `tests/architectureInvariants.test.ts` rejects engine imports of `lib/report/`, React or `data/`. A scoring change bumps `ENGINE_VERSION` (`tests/engineVersion.test.ts`).
 - **Runtime plumbing goes through `lib/runtime/`.** `readSetting` for a binding-or-env value, `getWhetherKv` for KV, `getJson`/`parseStoredJson` for JSON out of KV, `selectStoreByBinding` for a store singleton, `withRetry`/`createCircuitBreaker` for upstream retries. `constantTimeCompare(supplied, expected)`: supplied value first.
 - **A send goes through `lib/delivery/` and `renderEmailShell`.** A sender that resolves its own Slack targets or copies the email shell is how the 2026-09-17 `siteUrl` fix missed the alert mail.
 
@@ -150,28 +150,28 @@ recapture correctly.
 Canonical modules — extend these before creating new ones:
 
 - **Weekly brief / homepage** — `app/page.tsx`, `app/components/DecisionHero.tsx`,
-  `lib/report/homeBriefModel.ts`, `lib/report/reportData.ts`, `lib/report/decisionKnobs.ts`
-- **Bounded rules / playbooks** — `lib/playbook.ts`, `lib/report/operatingCalls.ts`,
+  `lib/report/homeBrief/homeBriefModel.ts`, `lib/report/data/reportData.ts`, `lib/report/decisions/decisionKnobs.ts`
+- **Bounded rules / playbooks** — `lib/playbook.ts`, `lib/report/decisions/operatingCalls.ts`,
   `lib/thresholds.ts`, `lib/regimeEngine.ts`
-- **Company calibration (stage, runway)** — `lib/report/operatorStage.ts`,
-  `lib/report/operatorRunway.ts`, `buildScopedVariantDecisionAdjustment` and
-  `scaleAdjustmentToRunway` in `lib/report/boundedDecisionRules.ts`; one cookie each, read by
-  `lib/report/operatorContext.ts`. A public company fills its figures from a ticker:
-  `lib/report/companyFiling.ts`, `fetchSecCompanyFiling` in `lib/marketData/secEdgar.ts`
+- **Company calibration (stage, runway)** — `lib/report/company/operatorStage.ts`,
+  `lib/report/company/operatorRunway.ts`, `buildScopedVariantDecisionAdjustment` and
+  `scaleAdjustmentToRunway` in `lib/report/decisions/boundedDecisionRules.ts`; one cookie each, read by
+  `lib/report/company/operatorContext.ts`. A public company fills its figures from a ticker:
+  `lib/report/company/companyFiling.ts`, `fetchSecCompanyFiling` in `lib/marketData/secEdgar.ts`
 - **Company and role pages** — `app/companies/`, `lib/companies/` (the pilot list, the stored
-  filings), `lib/report/companySituation.ts` (what a page may say beside a company's name),
-  `lib/report/companyRoles.ts` (each role's decisions and what it can ask for)
-- **Role pages (any company)** — `app/roles/`, `lib/report/companyRoles.ts` (`ROLES`),
-  `lib/report/leadershipQuestions.ts` (what to ask, and what the answer means),
-  `lib/report/workQuestions.ts` (what comes up under each set of conditions, and which tool helps).
+  filings), `lib/report/company/companySituation.ts` (what a page may say beside a company's name),
+  `lib/report/company/companyRoles.ts` (each role's decisions and what it can ask for)
+- **Role pages (any company)** — `app/roles/`, `lib/report/company/companyRoles.ts` (`ROLES`),
+  `lib/report/company/leadershipQuestions.ts` (what to ask, and what the answer means),
+  `lib/report/company/workQuestions.ts` (what comes up under each set of conditions, and which tool helps).
   The stage variants (`/roles/<role>/<stage>`) were deleted on 2026-12-13 and redirect to the role hub
 - **Share artifacts** — `/share` owns every copy, file and image format; builders in
   `lib/export/*` (`briefBuilders`, `investorUpdateSnippet`, `portfolioNote`, `meetingSlideExport`,
-  `boardSlideDeck`). The page reads `lib/report/weeklyBriefSnapshot.ts`; the slide and image
+  `boardSlideDeck`). The page reads `lib/report/brief/weeklyBriefSnapshot.ts`; the slide and image
   routes read `lib/export/exportSnapshot.ts`. Both resolve the stored operating snapshot first,
   so they draw the same week unless report assembly falls back. Every format renders one
-  `BriefDocument` (`lib/report/briefArtifact.ts`), built once by `buildBriefDocument` /
-  `buildBriefDocumentFromReport` (`lib/report/briefDocument.ts`) from a reading and its
+  `BriefDocument` (`lib/report/brief/briefArtifact.ts`), built once by `buildBriefDocument` /
+  `buildBriefDocumentFromReport` (`lib/report/brief/briefDocument.ts`) from a reading and its
   `WeeklyCallContract`; add a format as `(document) => text`, never from the assessment directly.
   `tests/briefFormatsPinned.test.ts` pins every format; `bun run pins` updates them and prints
   what moved, in the commit that means to move a string
@@ -183,12 +183,12 @@ Canonical modules — extend these before creating new ones:
   (the one email shell and `escapeHtml`), and `resolveOperatingSnapshot` / `assessReadingReadiness`
   in `lib/operatingState/resolveSnapshot.ts` for which reading a send acts on
 - **Regime engine** — `lib/regimeEngineScoring.ts` (`scoreRegime`, codes only),
-  `lib/regimeStateMachine.ts`, `lib/regimeEngineCore.ts`; the copy in `lib/report/regimeDescription.ts`;
+  `lib/regimeStateMachine.ts`, `lib/regimeEngineCore.ts`; the copy in `lib/report/wording/regimeDescription.ts`;
   `lib/regimeEngine.ts` composes them (`evaluateRegime`). One replay walk:
   `lib/timeMachine/regimeReplay.ts`; the archive generators' cadence logic: `lib/summary/regimeArchiveReplay.ts`, the files they write: `lib/summary/regimeArchiveFiles.ts`
 - **Runtime helpers** — `lib/runtime/` (settings, KV and stored JSON, store selection, retry and
   circuit breaker, background work), `lib/crypto.ts`, `lib/constantTimeCompare.ts`
-- **Trust / continuity** — `lib/report/trustStatus.ts`, `lib/report/reportFormatting.ts`,
+- **Trust / continuity** — `lib/report/data/trustStatus.ts`, `lib/report/wording/reportFormatting.ts`,
   `lib/timeMachine/*`
 - **Agent surfaces** — the state (`lib/agentState.ts`, served at `/api/agent?view=state`), and every tool an
   agent can call in `lib/agent/tools.ts`: the two MCP transports (`lib/mcp/`), the `/api/mcp?tool=` shim, the

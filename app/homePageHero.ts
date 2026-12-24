@@ -1,8 +1,8 @@
 import { getRegimePublicLabel, isRegimeKey } from "../lib/regimePresentation";
-import { describeMovementCause } from "../lib/report/decisionMovement";
-import { WEEKLY_DIRECTION_LABEL } from "../lib/report/reportEvidence";
-import { describeConditionFacts, describeConditionsSince } from "../lib/report/lastTimeCallChanged";
-import { DEFAULT_RUNWAY_BAND, runwayBandLabel, runwayBandSublabel } from "../lib/report/operatorRunway";
+import { describeMovementCause } from "../lib/report/changes/decisionMovement";
+import { WEEKLY_DIRECTION_LABEL } from "../lib/report/data/reportEvidence";
+import { describeConditionFacts, describeConditionsSince } from "../lib/report/history/lastTimeCallChanged";
+import { DEFAULT_RUNWAY_BAND, runwayBandLabel, runwayBandSublabel } from "../lib/report/company/operatorRunway";
 import { describeHeroConfidence } from "../lib/report/home/heroConfidence";
 import { HOME_SECTIONS, buildAreaStrip, buildHomeAreaRows, describeEarlierConditions } from "../lib/report/home/homeSectionModel";
 import { buildWeekMove } from "../lib/report/home/weekMove";

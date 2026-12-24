@@ -6,9 +6,9 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { BriefCoverArt } from "../app/components/briefCoverArt";
 import { GET as getRecord } from "../app/brief/[week]/record.json/route";
 import records from "../data/published_briefs.json";
-import { buildBriefCover, describeBriefCover } from "../lib/report/briefCover";
-import { checkBriefUnchanged, compareBriefRecords, describeTamperCheck } from "../lib/report/briefTamperCheck";
-import { getPublishedBriefs } from "../lib/report/publishedBriefs";
+import { buildBriefCover, describeBriefCover } from "../lib/report/brief/briefCover";
+import { checkBriefUnchanged, compareBriefRecords, describeTamperCheck } from "../lib/report/brief/briefTamperCheck";
+import { getPublishedBriefs } from "../lib/report/brief/publishedBriefs";
 
 const briefs = getPublishedBriefs();
 const coverOf = (slug: string) => {

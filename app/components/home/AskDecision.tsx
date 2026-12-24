@@ -4,7 +4,7 @@ import { ArrowRight } from "../../../packages/ui/src/icons";
 import { useEffect, useId, useMemo, useRef, useState, type FormEvent, type MouseEvent, type ReactNode } from "react";
 import { buildPlanTestHref } from "../../../lib/navigation/planningNavigation";
 import type { RegimeAssessment } from "../../../lib/regimeEngine";
-import { decisionAreaLabel } from "../../../lib/report/boundedDecisionRules";
+import { decisionAreaLabel } from "../../../lib/report/decisions/boundedDecisionRules";
 import type { AreaDecision } from "../../../lib/report/home/areaDecision";
 import type { AskedDecision, answerAskedDecision as AnswerAskedDecision } from "../../../lib/report/home/askDecision";
 import { HOME_SECTIONS, type AreaStripModel } from "../../../lib/report/home/homeSectionModel";

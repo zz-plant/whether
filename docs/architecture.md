@@ -172,7 +172,7 @@ The core classification engine. It takes normalized market inputs and decides wh
 
 `evaluateRegime()` is a composition of two steps. `scoreRegime()` (`lib/regimeEngineScoring.ts`) is the
 deterministic scorer and writes no copy: profile, contributors, warnings, the machine's transition cause and
-policy refusals come out as codes. `describeRegimeAssessment()` (`lib/report/regimeDescription.ts`) writes
+policy refusals come out as codes. `describeRegimeAssessment()` (`lib/report/wording/regimeDescription.ts`) writes
 those codes into the stored `RegimeAssessment`, string for string, so every caller and every stored shape
 is unchanged. A wording edit is therefore a commit to `lib/report/`, never to a scoring file — but the
 strings are still stored (the month walk keeps `description`, the generators write the archives), so it
@@ -221,7 +221,7 @@ type OperatingLeverKey =
   | "product-tempo";
 ```
 
-### `lib/report/homeBriefModel.ts`
+### `lib/report/homeBrief/homeBriefModel.ts`
 
 Builds the main homepage brief model. It combines the regime call, operating guidance, and recent context into a structure the UI can render cleanly.
 
@@ -229,7 +229,7 @@ Builds the main homepage brief model. It combines the regime call, operating gui
 - `buildHomeBriefModel()` — Core assembly function
 - `buildWeeklyDecisionCardViewModel()` — UI view model builder
 
-### `lib/report/homePageAssembler.ts`
+### `lib/report/home/homePageAssembler.ts`
 
 Composes the full homepage. It coordinates data loading, model assembly, and section-level output so the weekly brief arrives as one coherent page.
 
@@ -318,8 +318,8 @@ The API layer exposes the same core reasoning in machine-readable form.
 
 ## Read path, caching and perceived latency
 
-- **Assembly**: `lib/report/reportData.ts` wraps report assembly in `withDeadline(10s)` and aborts its owned fetches on timeout through `AbortController` + `runWithRequestDeadline` (`lib/runtime/requestContext.ts`). `lib/report/reportDataLoader.ts` overlaps the regime-history prime, operating-snapshot read and machine-snapshot read; the canonical input loader (`lib/ingestion/materialized.ts`) overlays the materialized model without fetching live macro series. Only a cold store ingests inline, behind the refresh lock.
-- **Shared cache**: the homepage's report read is a `"use cache"` entry keyed by search params and deploy version (`lib/report/homePageData.ts`). Current-week route context (`lib/api/reportRoute.ts`) and `/api/health` read the same entry instead of re-assembling per request; historical selections keep their own loader. A deadline-exceeded fallback is held briefly per isolate, while fast upstream failures still retry.
+- **Assembly**: `lib/report/data/reportData.ts` wraps report assembly in `withDeadline(10s)` and aborts its owned fetches on timeout through `AbortController` + `runWithRequestDeadline` (`lib/runtime/requestContext.ts`). `lib/report/data/reportDataLoader.ts` overlaps the regime-history prime, operating-snapshot read and machine-snapshot read; the canonical input loader (`lib/ingestion/materialized.ts`) overlays the materialized model without fetching live macro series. Only a cold store ingests inline, behind the refresh lock.
+- **Shared cache**: the homepage's report read is a `"use cache"` entry keyed by search params and deploy version (`lib/report/home/homePageData.ts`). Current-week route context (`lib/api/reportRoute.ts`) and `/api/health` read the same entry instead of re-assembling per request; historical selections keep their own loader. A deadline-exceeded fallback is held briefly per isolate, while fast upstream failures still retry.
 - **Streaming shells**: every route can stream a route-shaped fallback before its data resolves — `RouteLoadingShell` for report routes, `PageLoadingShell` for content/hub/report frames. Fallbacks carry no loading sentence and never own `<main id="main-content">`.
 - **Perceived latency**: server-round-trip controls show the chosen state immediately with a pending mark; decorative data (the `/search` empty-state bee) loads after paint; slow artifact endpoints warm on intent (`app/components/assetWarmup.ts`); the shared segmented control prefetches on pointer/touch intent. Document prefetch links and speculation rules are deliberately absent (Cloudflare refuses `Sec-Purpose: prefetch` for Worker routes).
 
@@ -363,12 +363,12 @@ flowchart TD
 Hard lines between data prep, decision logic, and presentation:
 
 ### 1) Signals (normalize and readiness)
-- **Owner modules:** `lib/report/reportData.ts`, `lib/fred.ts`, `lib/sensors.ts`
+- **Owner modules:** `lib/report/data/reportData.ts`, `lib/fred.ts`, `lib/sensors.ts`
 - **What this layer does:** fetch, clean, and normalize signals; prepare data for downstream scoring
 - **Must not depend on:** React UI modules, route rendering
 
 ### 2) Posture + decision derivation
-- **Owner modules:** `lib/report/homeBriefModel.ts`, `lib/report/decisionKnobs.ts`, `lib/report/operatingCalls.ts`, `lib/playbook.ts`
+- **Owner modules:** `lib/report/homeBrief/homeBriefModel.ts`, `lib/report/decisions/decisionKnobs.ts`, `lib/report/decisions/operatingCalls.ts`, `lib/playbook.ts`
 - **What this layer does:** classify environment, derive posture and bounded rules, produce stable view models
 - **Must not depend on:** React UI modules
 

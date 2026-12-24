@@ -1,6 +1,6 @@
-import { FALLBACK_PAUSE_THRESHOLD } from "../reportCopy";
-import { buildWeeklyLockCommitment } from "../decisionKnobs";
-import { DECISION_CONTRACT_LABELS } from "../reportCopy";
+import { FALLBACK_PAUSE_THRESHOLD } from "../wording/reportCopy";
+import { buildWeeklyLockCommitment } from "../decisions/decisionKnobs";
+import { DECISION_CONTRACT_LABELS } from "../wording/reportCopy";
 import {
   decisionAreaLabel,
   extractCompactClause,
@@ -8,8 +8,8 @@ import {
   formatBoundedDecisionReverse,
   formatBoundedDecisionThreshold,
   type BoundedDecisionRule,
-} from "../boundedDecisionRules";
-import type { DecisionMatrixPayload, DecisionMatrixRow, DecisionMatrixRowKey, Regime } from "../homeBriefModel";
+} from "../decisions/boundedDecisionRules";
+import type { DecisionMatrixPayload, DecisionMatrixRow, DecisionMatrixRowKey, Regime } from "./homeBriefModel";
 
 const compactMatrixText = (value: string, fallback: string) => extractCompactClause(value, fallback);
 

@@ -6,7 +6,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { AreaStrip } from "../app/components/home/AreaStrip";
 import { DecisionHero } from "../app/components/DecisionHero";
 import { ScoreLadder } from "../app/components/ui/scoreLadder";
-import { decisionAreaOrder } from "../lib/report/boundedDecisionRules";
+import { decisionAreaOrder } from "../lib/report/decisions/boundedDecisionRules";
 import type { AreaStripModel } from "../lib/report/home/homeSectionModel";
 import { buildWeekMove, travelTimeAt } from "../lib/report/home/weekMove";
 

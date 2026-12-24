@@ -2,7 +2,7 @@ import { Fragment } from "react";
 import { ConditionLabel } from "../ui/conceptIcons";
 import { MarkReadout } from "../ui/markReadout";
 import { DatedText } from "../ui/datedText";
-import type { SpellLengthPlot as SpellLengthPlotModel } from "../../../lib/report/lastTimeCallChanged";
+import type { SpellLengthPlot as SpellLengthPlotModel } from "../../../lib/report/history/lastTimeCallChanged";
 import { buildTimeMachineHref } from "../../../lib/timeMachine/timeMachineSelection";
 import { shiftMonthKey, toMonthKey } from "../../../lib/monthCursor";
 import { Fold } from "../ui/fold";

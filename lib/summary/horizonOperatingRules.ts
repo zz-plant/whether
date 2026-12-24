@@ -9,9 +9,9 @@
  */
 import type { RegimeAssessment } from "../regimeEngine";
 import { formatThresholdNumber } from "../formatters";
-import { sharedDecisionLines } from "../report/boundedDecisionRules";
-import { deltaLabelBySignal } from "../report/briefFormatting";
-import { compositeSignalScales } from "../report/signalTranslations";
+import { sharedDecisionLines } from "../report/decisions/boundedDecisionRules";
+import { deltaLabelBySignal } from "../report/wording/briefFormatting";
+import { compositeSignalScales } from "../report/wording/signalTranslations";
 
 type HorizonNoun = "month" | "quarter";
 

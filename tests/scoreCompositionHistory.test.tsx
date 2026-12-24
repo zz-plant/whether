@@ -8,7 +8,7 @@ import {
   buildScoreCompositionHistory,
   placeCompositionMonth,
   type CompositionHistoryMonth,
-} from "../lib/report/scoreCompositionHistory";
+} from "../lib/report/scores/scoreCompositionHistory";
 import { getTimeMachineRegimeSeries } from "../lib/timeMachine/timeMachineCache";
 
 /*

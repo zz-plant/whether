@@ -3,7 +3,7 @@ import { describe, it } from "bun:test";
 import {
   buildImageBriefApiPath,
   parseImageBriefRequestContext,
-} from "../lib/report/imageBriefSearchParams";
+} from "../lib/report/home/imageBriefSearchParams";
 
 describe("image brief search params", () => {
   it("carries only supported current params into the image API URL", () => {
