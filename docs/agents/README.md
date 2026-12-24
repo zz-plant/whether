@@ -81,7 +81,7 @@ Read:
 Usually also inspect:
 - `../one-screen-weekly-brief-spec.md`
 - the perceived-latency rules in `ui-ux-standards.md` §I when adding loading states, prefetch or optimistic controls
-- one entry from `../decisions/feature-log/`: section 1 has one file per area of the site (`01-product-surfaces/`), listed in `../decisions/feature-log/01-product-surfaces.md`, which also says where a new entry goes; or run `rg -n '^### ' ../decisions/feature-log/`. Read the matching entry, not the log
+- one entry from `../decisions/feature-log/`: run `rg -n '^### ' ../decisions/feature-log/` and read the matching entry, not the log
 
 ### Data, provenance, or trust changes
 
