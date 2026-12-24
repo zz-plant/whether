@@ -5,8 +5,8 @@ import path from "node:path";
 import { NextRequest } from "next/server";
 import { GET as getCliCommand } from "../../../app/api/cli/[command]/route";
 import { DEFAULT_THRESHOLDS } from "../../../lib/regimeEngineCore";
-import { buildCanonicalBoundedDecisionRules } from "../../../lib/report/boundedDecisionRules";
-import { buildActionStripItems } from "../../../lib/report/operatingCalls";
+import { buildCanonicalBoundedDecisionRules } from "../../../lib/report/decisions/boundedDecisionRules";
+import { buildActionStripItems } from "../../../lib/report/decisions/operatingCalls";
 import {
   buildCliCallContract,
   buildCliChangesContract,

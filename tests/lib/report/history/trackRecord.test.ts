@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "bun:test";
-import { TRACK_RECORD_MIN_MONTHS, buildTrackRecord } from "../../../../lib/report/trackRecord";
-import { describeSlideRecord } from "../../../../lib/report/trackRecordCopy";
+import { TRACK_RECORD_MIN_MONTHS, buildTrackRecord } from "../../../../lib/report/history/trackRecord";
+import { describeSlideRecord } from "../../../../lib/report/history/trackRecordCopy";
 import type { TimeMachineRegimeEntry } from "../../../../lib/timeMachine/timeMachineCache";
 
 const entry = (

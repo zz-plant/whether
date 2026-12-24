@@ -11,7 +11,7 @@ import type { InstrumentQuestions } from "../signalsQuestions";
 import { InstrumentQuestion } from "./instrumentQuestion";
 import { ConditionCellsPreview } from "./instrumentPreviews";
 import { THRESHOLD_PARAM_KEYS } from "../../../lib/thresholds";
-import { hasInputChoiceParams, type InputChoiceModel } from "../../../lib/report/countedInputs";
+import { hasInputChoiceParams, type InputChoiceModel } from "../../../lib/report/signals/countedInputs";
 
 /**
  * The two instruments for a reader who wants to try the method: other lines or inputs, and an

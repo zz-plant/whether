@@ -1,4 +1,4 @@
-import { yearLabels, type MonthAxis as MonthAxisModel } from "../../../lib/report/latitudeChart";
+import { yearLabels, type MonthAxis as MonthAxisModel } from "../../../lib/report/history/latitudeChart";
 
 /**
  * What sits under a plot of the month-end record: each month's conditions as a strip,

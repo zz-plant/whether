@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "bun:test";
-import { RUNWAY_BAND_OPTIONS } from "../../../../lib/report/operatorRunway";
+import { RUNWAY_BAND_OPTIONS } from "../../../../lib/report/company/operatorRunway";
 import {
-  buildCommitmentImpact, buildRunwayConditionedNotes, describeProfileRunway, resolveRunwayForNotes } from "../../../../lib/report/runwayConditionedNotes";
+  buildCommitmentImpact, buildRunwayConditionedNotes, describeProfileRunway, resolveRunwayForNotes } from "../../../../lib/report/company/runwayConditionedNotes";
 import { netMonthlyBurnUsd, resolveProfileRunway, resolveProfileRunwayMonths } from "../../../../lib/operatorProfile";
 import { formatMonthAfter } from "../../../../lib/timeMachine/monthFormatting";
 

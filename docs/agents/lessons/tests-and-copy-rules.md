@@ -67,7 +67,7 @@ Four surfaces were addressed to the wrong reader, all in the same way: they rend
   identifiers — into the sentence. Someone searching a hiring question could land on an amber box
   reading "Degraded data mode: cluster-duplicate-no-distinct-datapoint-or-interpretation; this
   answer is marked noindex." Whether a page is indexed is a fact about a crawler; the gate ids are a
-  fact about our own editorial bar. `lib/report/dataCurrencyNotice.ts` now splits the reasons: the
+  fact about our own editorial bar. `lib/report/signals/dataCurrencyNotice.ts` now splits the reasons: the
   four that mean the reading is not current become one sentence in the reader's terms, and the rest
   — thin section, duplicate cluster, missing copy button — render nothing at all, because a warning
   about data that is fine is the one that teaches a reader to ignore the next one. It takes the
@@ -312,7 +312,7 @@ the next one. The two rules also disagreed the other way: 3 raw points from the 
 is inside the engine's band and 13.5 on the scaled distance, so the strip said Yes and the brief said
 "not close to changing".
 
-`couldCallChangeNextWeek` (`lib/report/trustStatus.ts`) is the one rule now, and the home model's
+`couldCallChangeNextWeek` (`lib/report/data/trustStatus.ts`) is the one rule now, and the home model's
 `transitionWatch` is computed from it, so the brief, the memo lines, the change-watch row and the
 exports that read the model all agree with the strip. **When two surfaces print the same claim,
 trace each to its flag before you choose a wording.** The words differed only because the flags did.

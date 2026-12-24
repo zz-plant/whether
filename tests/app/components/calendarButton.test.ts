@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "bun:test";
 
 import { buildMondayAgendaDescription, buildMondayCalendarUrl } from "../../../app/components/calendarButton";
-import { MONDAY_AGENDA_STEPS } from "../../../lib/report/briefArtifact";
+import { MONDAY_AGENDA_STEPS } from "../../../lib/report/brief/briefArtifact";
 
 describe("buildMondayCalendarUrl", () => {
   /**

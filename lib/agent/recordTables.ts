@@ -1,10 +1,10 @@
 import { z } from "zod";
 import rawFlipDates from "../../data/regime_flip_dates.json";
 import { getRegimePublicLabel } from "../regimePresentation";
-import { buildChangeAlignment } from "../report/advanceWarning";
-import { weeklyConfidenceCalibration, weeklyConfidenceCalibrationTotals } from "../report/confidenceCalibration";
-import { buildScoreCompositionHistory } from "../report/scoreCompositionHistory";
-import { buildUseConstraint } from "../report/useConstraint";
+import { buildChangeAlignment } from "../report/history/advanceWarning";
+import { weeklyConfidenceCalibration, weeklyConfidenceCalibrationTotals } from "../report/scores/confidenceCalibration";
+import { buildScoreCompositionHistory } from "../report/scores/scoreCompositionHistory";
+import { buildUseConstraint } from "../report/wording/useConstraint";
 import { buildCanonicalUrl } from "../seo";
 import { getTimeMachineRegimeSeries } from "../timeMachine/timeMachineCache";
 

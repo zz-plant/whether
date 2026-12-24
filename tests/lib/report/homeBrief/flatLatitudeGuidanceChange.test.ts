@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import { describe, it } from "bun:test";
-import { buildHomeBriefModel } from "../../../../lib/report/homeBriefModel";
-import { buildStandupLine } from "../../../../lib/report/decisionMovement";
-import { buildFlipThreshold } from "../../../../lib/report/reportEvidence";
+import { buildHomeBriefModel } from "../../../../lib/report/homeBrief/homeBriefModel";
+import { buildStandupLine } from "../../../../lib/report/changes/decisionMovement";
+import { buildFlipThreshold } from "../../../../lib/report/data/reportEvidence";
 import { buildWeeklyOperatorBriefPayload, buildWeeklyOperatorBriefPlainText } from "../../../../lib/export/weeklyOperatorBrief";
-import { buildBriefDocument } from "../../../../lib/report/briefDocument";
-import { buildWeeklyCallContract } from "../../../../lib/report/weeklyCallContract";
+import { buildBriefDocument } from "../../../../lib/report/brief/briefDocument";
+import { buildWeeklyCallContract } from "../../../../lib/report/brief/weeklyCallContract";
 import { evaluateRegime } from "../../../../lib/regimeEngine";
 import { snapshotData } from "../../../../lib/snapshot";
 

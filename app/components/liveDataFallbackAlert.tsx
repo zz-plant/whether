@@ -1,5 +1,5 @@
 import { formatTimestampUTC } from "../../lib/formatters";
-import { describeSavedCopyBanner, resolveDataStatusGuidance } from "../../lib/report/trustStatus";
+import { describeSavedCopyBanner, resolveDataStatusGuidance } from "../../lib/report/data/trustStatus";
 import { ManualRefreshButton } from "./manualRefreshButton";
 import { ActionLink } from "./ui/actionLink";
 

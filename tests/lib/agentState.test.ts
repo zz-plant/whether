@@ -4,7 +4,7 @@ import { GET as getAgent } from "../../app/api/agent/route";
 import { loadAgentInterfaceContext, type AgentInterfaceContext } from "../../lib/agentInterface";
 import { agentStateSchema, buildAgentState, nextWeeklyCallDue } from "../../lib/agentState";
 import { buildCliStatusContract } from "../../lib/cli/contracts";
-import { resolvePublishedConfidence } from "../../lib/report/confidence";
+import { resolvePublishedConfidence } from "../../lib/report/scores/confidence";
 import { asLiveMacroSeries } from "../fixtures/reportFixtures";
 import { serveUnreachableUpstreams } from "../fixtures/unreachableUpstreams";
 

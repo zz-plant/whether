@@ -1,5 +1,5 @@
 import { siteUrl } from "../siteUrl";
-import { OPERATING_LATITUDE_LABEL, TERM_DEFINITIONS } from "../report/reportCopy";
+import { OPERATING_LATITUDE_LABEL, TERM_DEFINITIONS } from "../report/wording/reportCopy";
 import { REGIME_LABELS, REGIME_WEATHER_RATIONALES } from "../regimePresentation";
 import type { RegimeKey } from "../types";
 

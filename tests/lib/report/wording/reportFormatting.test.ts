@@ -6,7 +6,7 @@ import {
   formatDecisionTriplet,
   formatRegimeSignalValue,
   formatTrendArrow,
-} from "../../../../lib/report/reportFormatting";
+} from "../../../../lib/report/wording/reportFormatting";
 
 describe("reportFormatting regime signal helpers", () => {
   it("formats regime signal values with score vs decimal precision", () => {

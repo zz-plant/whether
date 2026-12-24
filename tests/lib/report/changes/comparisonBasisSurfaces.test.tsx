@@ -6,11 +6,11 @@ import { WhatWouldChangeSection } from "../../../../app/components/home/WhatWoul
 import { SignalsWhatChangedSection } from "../../../../app/signals/components/evidenceReaderSections";
 import { previousScoresFromDynamics } from "../../../../lib/export/scoreReference";
 import { evaluateRegime } from "../../../../lib/regimeEngine";
-import { comparisonBasis } from "../../../../lib/report/comparisonBasis";
-import { buildSignalReferenceRows } from "../../../../lib/report/evidenceReaderModel";
+import { comparisonBasis } from "../../../../lib/report/changes/comparisonBasis";
+import { buildSignalReferenceRows } from "../../../../lib/report/signals/evidenceReaderModel";
 import { buildSignalChangeRows, describeWeeklyMovement } from "../../../../lib/report/home/homeSectionModel";
-import type { RegimeSignalIndicator } from "../../../../lib/report/homeBriefModel";
-import type { ReportDynamics } from "../../../../lib/report/reportDataTypes";
+import type { RegimeSignalIndicator } from "../../../../lib/report/homeBrief/homeBriefModel";
+import type { ReportDynamics } from "../../../../lib/report/data/reportDataTypes";
 import { snapshotData } from "../../../../lib/snapshot";
 
 /*
@@ -19,7 +19,7 @@ import { snapshotData } from "../../../../lib/snapshot";
  * These render each surface from a week that records that date and hold that
  * none of them still says "last week" over it, and from a week that does not
  * record one and hold that the wording it always had is unchanged
- * (`lib/report/comparisonBasis.ts`).
+ * (`lib/report/changes/comparisonBasis.ts`).
  */
 const comparedWith = { recordDate: "2026-08-31", label: "Aug 31" };
 

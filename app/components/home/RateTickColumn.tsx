@@ -1,5 +1,5 @@
 import { formatThresholdNumber } from "../../../lib/formatters";
-import { formatShortRate } from "../../../lib/report/fedSteps";
+import { formatShortRate } from "../../../lib/report/scores/fedSteps";
 
 /**
  * The short rate beside the conditions chart's funding-pressure lines (2026-11-18), drawn

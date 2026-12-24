@@ -12,7 +12,7 @@ import { buildExportSlidePayload } from "../../../lib/export/exportSnapshot";
 import { formatInvestorUpdateSnippet } from "../../../lib/export/investorUpdateSnippet";
 import { buildPortfolioNote } from "../../../lib/export/portfolioNote";
 import { buildRecordSummary } from "../../../app/components/history/ExportBoardAnnexButton";
-import type { TrackRecord } from "../../../lib/report/trackRecord";
+import type { TrackRecord } from "../../../lib/report/history/trackRecord";
 import { fixtureBriefDocument, treasury, macros } from "../../factories/exportFixtures";
 
 /**

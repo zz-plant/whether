@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ROLES } from "../../lib/report/companyRoles";
-import { conditionQuestions } from "../../lib/report/workQuestions";
+import { ROLES } from "../../lib/report/company/companyRoles";
+import { conditionQuestions } from "../../lib/report/company/workQuestions";
 import { buildPageMetadata } from "../../lib/seo";
 import { buildHubStructuredData } from "../../lib/seo/pageStructuredData";
 import { WeekConditionsLines } from "../companies/companyPageSections";

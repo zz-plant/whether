@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
-import { publishedBriefWeekLabel } from "../../lib/report/publishedBriefs";
+import { publishedBriefWeekLabel } from "../../lib/report/brief/publishedBriefs";
 import { describe, it } from "bun:test";
 
 import { generateMetadata as scenarioMetadata } from "../../app/signals/[cluster]/[decision-scenario]/page";
 import { generateMetadata as briefMetadata } from "../../app/brief/[week]/page";
 import { signalScenarioRoutes } from "../../app/seoRouteClusters";
-import { buildPublishedBriefDescription, getPublishedBriefs } from "../../lib/report/publishedBriefs";
+import { buildPublishedBriefDescription, getPublishedBriefs } from "../../lib/report/brief/publishedBriefs";
 
 /*
  * A search result shows about 160 characters of a description. The templated

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "bun:test";
-import { ROLES } from "../../lib/report/companyRoles";
+import { ROLES } from "../../lib/report/company/companyRoles";
 import { COMPANIES } from "../../lib/companies/companyRegistry";
 import { signalsClusterStaticParams } from "../../app/signals/clusterRoutes";
 

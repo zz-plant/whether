@@ -1,12 +1,12 @@
 import { buildAgentGuidance } from "../agentState";
 import { deriveRegimeStage } from "../regimePresentation";
-import type { RuleCondition } from "../report/boundedDecisionRules";
-import { comparisonBasis } from "../report/comparisonBasis";
-import { buildDecisionMovementForReport } from "../report/decisionMovement";
-import type { PostureStateContract } from "../report/postureStateContract";
-import type { ReportData, ReportDynamics } from "../report/reportData";
-import { buildCompactFreshnessMeta } from "../report/reportFormatting";
-import { listScoreMovementParts } from "../report/scoreMovement";
+import type { RuleCondition } from "../report/decisions/boundedDecisionRules";
+import { comparisonBasis } from "../report/changes/comparisonBasis";
+import { buildDecisionMovementForReport } from "../report/changes/decisionMovement";
+import type { PostureStateContract } from "../report/brief/postureStateContract";
+import type { ReportData, ReportDynamics } from "../report/data/reportData";
+import { buildCompactFreshnessMeta } from "../report/wording/reportFormatting";
+import { listScoreMovementParts } from "../report/changes/scoreMovement";
 
 type CliFreshnessContract = {
   updatedAt: string;

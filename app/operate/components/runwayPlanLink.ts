@@ -42,8 +42,8 @@ import {
   type PaybackProjectEntry,
 } from "../../../lib/operatorProfile";
 
-import { DEFAULT_OPERATOR_STAGE, isOperatorStage, type OperatorStage } from "../../../lib/report/operatorStage";
-import { isRunwayBand } from "../../../lib/report/operatorRunway";
+import { DEFAULT_OPERATOR_STAGE, isOperatorStage, type OperatorStage } from "../../../lib/report/company/operatorStage";
+import { isRunwayBand } from "../../../lib/report/company/operatorRunway";
 
 /** Short names, because this ends up in something a person pastes into Slack. */
 const NUMBER_PARAMS: Record<OperatorProfileNumberKey, string> = {

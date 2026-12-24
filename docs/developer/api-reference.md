@@ -145,7 +145,7 @@ Since 2026-10-09 no page, paste or email prints "Confidence". The number measure
 | `confidence.percent` / `confidencePercent` | 30 to 92 | Not printed on pages; the calibration study's "Published %" column |
 | (derived from `scores` and `thresholds`) | the nearer score, chosen as the band chooses it | "Freezing if risk appetite falls 1 pt" on the trust strip and in the running head (`formatMarginReading`, 2026-12-22); "(risk appetite is 1 point away)" in pastes, after "Room before a change: little" |
 
-The band still steps down a level on a saved copy older than 48 hours, as `confidence.label` always has; the strip's Sources cell names the saved copy. Wording lives in `lib/report/reportFormatting.ts` (`MARGIN_LABEL`, `formatMarginBand`, `formatMargin`); the points come from `resolveNearestLineMargin` in `lib/report/confidence.ts`.
+The band still steps down a level on a saved copy older than 48 hours, as `confidence.label` always has; the strip's Sources cell names the saved copy. Wording lives in `lib/report/wording/reportFormatting.ts` (`MARGIN_LABEL`, `formatMarginBand`, `formatMargin`); the points come from `resolveNearestLineMargin` in `lib/report/scores/confidence.ts`.
 
 The nested `agentHandoff.payload` now exposes:
 

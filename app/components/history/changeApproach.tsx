@@ -3,7 +3,7 @@ import {
   CHANGE_APPROACH_SCALE_PTS,
   describeChangeApproach,
   type ChangeApproach,
-} from "../../../lib/report/advanceWarning";
+} from "../../../lib/report/history/advanceWarning";
 import { ChartFrame } from "../charts/chartFrame";
 import { linePath } from "../charts/linePath";
 import { HRule, ThresholdBand } from "../charts/rules";

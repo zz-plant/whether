@@ -7,11 +7,11 @@ import { HeroSky } from "../../../../app/components/home/HeroSky";
 import { DEFAULT_THRESHOLDS } from "../../../../lib/regimeEngineCore";
 import { buildSkyTravelRecord, type SkyTravelRecord } from "../../../../lib/report/home/skyTravel";
 import { buildSkyWeather } from "../../../../lib/report/home/skyWeather";
-import { getPublishedBriefs } from "../../../../lib/report/publishedBriefs";
-import { decodeRecordBandMonth, recordBandMonthAt, recordBandMonthCount } from "../../../../lib/report/recordBandCodec";
-import { loadReportData } from "../../../../lib/report/reportData";
-import { weeklyHeadline } from "../../../../lib/report/reportEvidence";
-import { buildWeeklyBriefSnapshot } from "../../../../lib/report/weeklyBriefSnapshot";
+import { getPublishedBriefs } from "../../../../lib/report/brief/publishedBriefs";
+import { decodeRecordBandMonth, recordBandMonthAt, recordBandMonthCount } from "../../../../lib/report/history/recordBandCodec";
+import { loadReportData } from "../../../../lib/report/data/reportData";
+import { weeklyHeadline } from "../../../../lib/report/data/reportEvidence";
+import { buildWeeklyBriefSnapshot } from "../../../../lib/report/brief/weeklyBriefSnapshot";
 import { findTimeMachineGovernedAssessment, getTimeMachineRegimeSeries } from "../../../../lib/timeMachine/timeMachineCache";
 
 /*

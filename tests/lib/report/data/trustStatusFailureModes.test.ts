@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "bun:test";
-import { buildTrustWarnings } from "../../../../lib/report/trustStatus";
+import { buildTrustWarnings } from "../../../../lib/report/data/trustStatus";
 
 describe("buildTrustWarnings", () => {
   it("activates boundary-whipsaw when confidence is low near transition with multiple changes", () => {

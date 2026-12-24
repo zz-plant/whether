@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
 import { RatesHistoryChart } from "../../../../app/signals/components/ratesHistoryChart";
-import { buildRatesHistory } from "../../../../lib/report/ratesHistory";
+import { buildRatesHistory } from "../../../../lib/report/signals/ratesHistory";
 import { getTimeMachineYieldCurveSeries } from "../../../../lib/timeMachine/timeMachineCache";
 
 const reading = (tenYear: number | null, twoYear: number | null, record_date = "2002-02-15") => ({

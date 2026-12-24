@@ -22,8 +22,8 @@ import {
 } from "../../lib/publisher";
 
 import { getTimeMachineRegimeSeries } from "../../lib/timeMachine/timeMachineCache";
-import { buildTrackRecord } from "../../lib/report/trackRecord";
-import { describeRecordCadence } from "../../lib/report/trackRecordCopy";
+import { buildTrackRecord } from "../../lib/report/history/trackRecord";
+import { describeRecordCadence } from "../../lib/report/history/trackRecordCopy";
 import { ContentPageShell } from "../components/ui/contentPageShell";
 import { MethodSection } from "./methodSection";
 

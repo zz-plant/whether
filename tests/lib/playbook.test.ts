@@ -4,8 +4,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "bun:test";
 import { getPlaybookForRegime } from "../../lib/playbook";
-import { buildCanonicalBoundedDecisionRules } from "../../lib/report/boundedDecisionRules";
-import { buildRoleAwareOperatingTemplates } from "../../lib/report/operatingCalls";
+import { buildCanonicalBoundedDecisionRules } from "../../lib/report/decisions/boundedDecisionRules";
+import { buildRoleAwareOperatingTemplates } from "../../lib/report/decisions/operatingCalls";
 
 describe("playbook selector", () => {
   it("returns playbook for known regime", () => {

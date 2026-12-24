@@ -4,7 +4,7 @@ import { useCallback } from "react";
 import { ClipboardActionRow } from "./clipboardActionRow";
 import { CopyIcon, CheckIcon } from "./uiIcons";
 import { formatMeetingSlideHtml, formatMeetingSlideMarkdown } from "../../lib/export/meetingSlideExport";
-import { briefArtifactToSlidePayload } from "../../lib/report/briefArtifact";
+import { briefArtifactToSlidePayload } from "../../lib/report/brief/briefArtifact";
 import { useBriefArtifact } from "./useBriefArtifact";
 import { useClipboardCopy } from "./useClipboardCopy";
 

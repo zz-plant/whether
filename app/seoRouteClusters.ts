@@ -1,5 +1,5 @@
-import type { DecisionArea } from "../lib/report/boundedDecisionRules";
-import { decisionAreaLabel } from "../lib/report/boundedDecisionRules";
+import type { DecisionArea } from "../lib/report/decisions/boundedDecisionRules";
+import { decisionAreaLabel } from "../lib/report/decisions/boundedDecisionRules";
 import { indexableSignalsClusters } from "./signals/clusterRoutes";
 
 type DecisionScenarioDefinition = {

@@ -1,15 +1,15 @@
 import type { RegimeAssessment, RegimeThresholds } from "../../lib/regimeEngine";
 import { DEFAULT_THRESHOLDS } from "../../lib/regimeEngine";
 import type { TimeMachineRegimeEntry } from "../../lib/timeMachine/timeMachineCache";
-import type { ComparisonBasis } from "../../lib/report/comparisonBasis";
-import type { SignalReferenceRow } from "../../lib/report/evidenceReaderModel";
-import { describeSourcesBehind, type SourceBoardRow } from "../../lib/report/sourceHealth";
+import type { ComparisonBasis } from "../../lib/report/changes/comparisonBasis";
+import type { SignalReferenceRow } from "../../lib/report/signals/evidenceReaderModel";
+import { describeSourcesBehind, type SourceBoardRow } from "../../lib/report/data/sourceHealth";
 import {
   describeConditionChanges,
   formatChangeLines,
   summarizeConditionRuns,
-} from "../../lib/report/evidenceInstrumentSummaries";
-import { describeLinesAndInputsAnswer, hasCustomLines, type InputChoiceModel } from "../../lib/report/countedInputs";
+} from "../../lib/report/signals/evidenceInstrumentSummaries";
+import { describeLinesAndInputsAnswer, hasCustomLines, type InputChoiceModel } from "../../lib/report/signals/countedInputs";
 
 /**
  * The questions `/signals` asks, and the answer each prints first

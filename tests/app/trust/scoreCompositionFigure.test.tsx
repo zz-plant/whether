@@ -2,10 +2,10 @@ import assert from "node:assert/strict";
 import { describe, it } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
 import { DEFAULT_THRESHOLDS, ENGINE_VERSION, evaluateRegime } from "../../../lib/regimeEngine";
-import { buildScoreComposition } from "../../../lib/report/scoreComposition";
-import { buildCanonicalBoundedDecisionRules } from "../../../lib/report/boundedDecisionRules";
-import { buildRateDial } from "../../../lib/report/rateScenario";
-import { resolveScoringBasis } from "../../../lib/report/scoringBasis";
+import { buildScoreComposition } from "../../../lib/report/scores/scoreComposition";
+import { buildCanonicalBoundedDecisionRules } from "../../../lib/report/decisions/boundedDecisionRules";
+import { buildRateDial } from "../../../lib/report/scores/rateScenario";
+import { resolveScoringBasis } from "../../../lib/report/scores/scoringBasis";
 import type { MacroSeriesReading, TreasuryData } from "../../../lib/types";
 import { FormulaReference } from "../../../app/trust/formulaReference";
 

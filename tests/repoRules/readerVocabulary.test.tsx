@@ -16,13 +16,13 @@ import {
 import { buildExportSlidePayload } from "../../lib/export/exportSnapshot";
 import { buildInvestorUpdateSnippetParts, formatInvestorUpdateSnippet } from "../../lib/export/investorUpdateSnippet";
 import { buildPortfolioNote } from "../../lib/export/portfolioNote";
-import { buildPublishedBriefEmailUpdate, buildPublishedBriefSlackUpdate, findPublishedBrief } from "../../lib/report/publishedBriefs";
+import { buildPublishedBriefEmailUpdate, buildPublishedBriefSlackUpdate, findPublishedBrief } from "../../lib/report/brief/publishedBriefs";
 import { decisionVerdictEmail, flashMoveEmail, planLineEmail, thresholdCrossingEmail } from "../../lib/alert/alertTemplates";
 import { publishedScoreLines } from "../../lib/alert/alertEvaluator";
 import { buildOperatingSnapshot } from "../../lib/operatingState/snapshot";
 import { buildRecordSummary } from "../../app/components/history/ExportBoardAnnexButton";
-import type { TrackRecord } from "../../lib/report/trackRecord";
-import type { RunwayBand } from "../../lib/report/operatorRunway";
+import type { TrackRecord } from "../../lib/report/history/trackRecord";
+import type { RunwayBand } from "../../lib/report/company/operatorRunway";
 import { assessment, fixtureBriefDocument, fixtureWeeklyCall, treasury, macros } from "../factories/exportFixtures";
 import { renderOgElement } from "../../app/api/og/renderOgElement";
 import { collectPageShareCards } from "../fixtures/pageShareCards";
@@ -41,7 +41,7 @@ import { getTimeMachineRegimeSeries } from "../../lib/timeMachine/timeMachineCac
 import { ConditionsLegend } from "../../app/components/home/ConditionsLegend";
 import { CompanyCalibration } from "../../app/components/home/CompanyCalibration";
 import { SubscribeForm } from "../../app/components/SubscribeForm";
-import { decisionAreaOrder } from "../../lib/report/boundedDecisionRules";
+import { decisionAreaOrder } from "../../lib/report/decisions/boundedDecisionRules";
 import { serveUnreachableUpstreams } from "../fixtures/unreachableUpstreams";
 import { presupposedObjections, sentencesIn } from "../fixtures/presupposedObjections";
 
@@ -478,7 +478,7 @@ describe("reader vocabulary", () => {
     assert.deepEqual(
       violations,
       [],
-      `\n${violations.join("\n")}\nFix: replace banned/retired words using the glossary table at the top of docs/editorial-guardrails.md (single source: lib/report/reportCopy.ts, lib/regimePresentation.ts).\n`,
+      `\n${violations.join("\n")}\nFix: replace banned/retired words using the glossary table at the top of docs/editorial-guardrails.md (single source: lib/report/wording/reportCopy.ts, lib/regimePresentation.ts).\n`,
     );
   });
 
@@ -502,7 +502,7 @@ describe("reader vocabulary", () => {
       rose,
       [],
       `\nratcheted words rose:\n${rose.join("\n")}\n(${summary})\n` +
-        "Fix: check the glossary table at the top of docs/editorial-guardrails.md and reuse canonical labels from lib/report/reportCopy.ts or lib/regimePresentation.ts.\n" +
+        "Fix: check the glossary table at the top of docs/editorial-guardrails.md and reuse canonical labels from lib/report/wording/reportCopy.ts or lib/regimePresentation.ts.\n" +
         "WHETHER_VOCABULARY_REPORT=1 bun run test tests/repoRules/readerVocabulary.test.tsx lists each surface's count.\n",
     );
   });
@@ -541,7 +541,7 @@ describe("reader vocabulary", () => {
     assert.deepEqual(
       violations,
       [],
-      `\n${violations.join("\n")}\nFix: replace banned/retired words using the glossary table at the top of docs/editorial-guardrails.md (single source: lib/report/reportCopy.ts, lib/regimePresentation.ts).\n`,
+      `\n${violations.join("\n")}\nFix: replace banned/retired words using the glossary table at the top of docs/editorial-guardrails.md (single source: lib/report/wording/reportCopy.ts, lib/regimePresentation.ts).\n`,
     );
   });
 
@@ -559,7 +559,7 @@ describe("reader vocabulary", () => {
     assert.deepEqual(
       violations,
       [],
-      `\n${violations.join("\n")}\nFix: replace banned/retired words using the glossary table at the top of docs/editorial-guardrails.md (single source: lib/report/reportCopy.ts, lib/regimePresentation.ts).\n`,
+      `\n${violations.join("\n")}\nFix: replace banned/retired words using the glossary table at the top of docs/editorial-guardrails.md (single source: lib/report/wording/reportCopy.ts, lib/regimePresentation.ts).\n`,
     );
   });
 
@@ -576,7 +576,7 @@ describe("reader vocabulary", () => {
     assert.deepEqual(
       violations,
       [],
-      `\n${violations.join("\n")}\nFix: replace banned/retired words using the glossary table at the top of docs/editorial-guardrails.md (single source: lib/report/reportCopy.ts, lib/regimePresentation.ts).\n`,
+      `\n${violations.join("\n")}\nFix: replace banned/retired words using the glossary table at the top of docs/editorial-guardrails.md (single source: lib/report/wording/reportCopy.ts, lib/regimePresentation.ts).\n`,
     );
   });
 });

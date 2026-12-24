@@ -9,7 +9,7 @@ import {
   classifyScoreBand,
   scoreBandReference,
   scoreBandScaleLabel,
-} from "../../../../lib/report/signalTranslations";
+} from "../../../../lib/report/wording/signalTranslations";
 import { WhatChangedSection } from "../../../../app/components/home/WhatChangedSection";
 
 const mockAny: any = mock;

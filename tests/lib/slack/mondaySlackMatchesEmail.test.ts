@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
-import { weeklyHeadline } from "../../../lib/report/reportEvidence";
-import { formatWeekAnswer } from "../../../lib/report/briefArtifact";
+import { weeklyHeadline } from "../../../lib/report/data/reportEvidence";
+import { formatWeekAnswer } from "../../../lib/report/brief/briefArtifact";
 import { describe, it } from "bun:test";
 import { buildOperatingSnapshot } from "../../../lib/operatingState/snapshot";
 import type { OperatingSnapshot } from "../../../lib/operatingState/types";
-import { POLICY_OVERRIDE_CALL } from "../../../lib/report/reportCopy";
+import { POLICY_OVERRIDE_CALL } from "../../../lib/report/wording/reportCopy";
 import { liveMacroSeries } from "../../fixtures/reportFixtures";
 import { snapshotData } from "../../../lib/snapshot";
 import { macros, treasury as fixtureTreasury } from "../../factories/exportFixtures";

@@ -1,14 +1,14 @@
 import assert from "node:assert/strict";
 import { describe, it } from "bun:test";
-import { buildHomeBriefModel, buildWeeklyDecisionCardViewModel } from "../../../../lib/report/homeBriefModel";
+import { buildHomeBriefModel, buildWeeklyDecisionCardViewModel } from "../../../../lib/report/homeBrief/homeBriefModel";
 import {
   buildActionNowShort,
   buildReportDynamics,
   buildWeekActionNow,
   resolveWeeklyTone,
   splitWeeklyCall,
-} from "../../../../lib/report/reportEvidence";
-import type { ReportDynamics } from "../../../../lib/report/reportDataTypes";
+} from "../../../../lib/report/data/reportEvidence";
+import type { ReportDynamics } from "../../../../lib/report/data/reportDataTypes";
 import { assessment } from "../../../factories/exportFixtures";
 
 /*

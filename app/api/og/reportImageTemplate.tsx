@@ -1,7 +1,7 @@
 import type { CSSProperties, ReactElement } from "react";
-import type { HomeSharePreview } from "../../../lib/report/homeSharePreview";
-import { DECISION_CONTRACT_LABELS } from "../../../lib/report/reportCopy";
-import { formatMarginStamp } from "../../../lib/report/reportFormatting";
+import type { HomeSharePreview } from "../../../lib/report/home/homeSharePreview";
+import { DECISION_CONTRACT_LABELS } from "../../../lib/report/wording/reportCopy";
+import { formatMarginStamp } from "../../../lib/report/wording/reportFormatting";
 import { BeeScene } from "../../../lib/image/beeMascot";
 import { SANS_EM, DISPLAY_EM, fitLines, wrappedLines } from "../../../lib/image/textFit";
 import { CARD_PAPER, GlyphMotif, OG_FONT_BODY, OG_FONT_DISPLAY, OG_FONT_STAMP, cardSky } from "./ogTheme";

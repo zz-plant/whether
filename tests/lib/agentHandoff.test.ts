@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "bun:test";
 import { buildAgentPayload, buildAgentPrompt } from "../../lib/agentHandoff";
 import { evaluateRegime, type RegimeAssessment } from "../../lib/regimeEngine";
-import { buildPostureStateContract } from "../../lib/report/postureStateContract";
+import { buildPostureStateContract } from "../../lib/report/brief/postureStateContract";
 import { buildSensorReadings } from "../../lib/sensors";
 import { snapshotData } from "../../lib/snapshot";
 import { buildAssessmentFixture, buildTreasuryFixture } from "../fixtures/reportFixtures";

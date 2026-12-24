@@ -58,7 +58,7 @@ const DEFAULT_RETRY_BACKOFF_MS = isTestRuntime() ? 0 : 500;
 /**
  * Wall-clock ceiling for every attempt of one series fetch combined.
  *
- * Report assembly runs under `withDeadline(10s)` (lib/report/reportData.ts), and
+ * Report assembly runs under `withDeadline(10s)` (lib/report/data/reportData.ts), and
  * that deadline is documented as sized against upstream fetches "individually
  * capped at 8s". Retrying does not get free time on top of that: `withDeadline`
  * abandons work rather than cancelling it, so an attempt that begins after the

@@ -1,5 +1,5 @@
-import { DECISION_CONTRACT_LABELS } from "../report/reportCopy";
-import { MARGIN_LABEL } from "../report/reportFormatting";
+import { DECISION_CONTRACT_LABELS } from "../report/wording/reportCopy";
+import { MARGIN_LABEL } from "../report/wording/reportFormatting";
 import { buildComplianceStamp } from "../exportNotices";
 import { formatExportConfidenceWord } from "../export/exportTerms";
 import { formatSourceLine, type SummaryConfidence } from "./summaryFormatting";

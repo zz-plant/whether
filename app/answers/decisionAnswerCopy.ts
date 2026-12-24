@@ -1,8 +1,8 @@
 import { getRegimePublicLabel } from "../../lib/regimePresentation";
 import type { RegimeKey } from "../../lib/regimeEngine";
-import { comparisonBasis } from "../../lib/report/comparisonBasis";
-import { revisitDecisionPhrase } from "../../lib/report/decisionTransmissionCopy";
-import { describeScoresMovement, type SignalDynamicsSource } from "../../lib/report/evidenceReaderModel";
+import { comparisonBasis } from "../../lib/report/changes/comparisonBasis";
+import { revisitDecisionPhrase } from "../../lib/report/wording/decisionTransmissionCopy";
+import { describeScoresMovement, type SignalDynamicsSource } from "../../lib/report/signals/evidenceReaderModel";
 
 /*
  * This used to render as a key:value line — "Operating posture: Cloudy ·

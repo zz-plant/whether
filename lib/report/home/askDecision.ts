@@ -9,10 +9,10 @@ import { DECISION_ACTION_AREA, DECISION_VERDICT_LABELS } from "../../decisionShi
 import { netMonthlyBurnUsd, resolveProfileRunway, type OperatorProfile } from "../../operatorProfile";
 import type { RegimeAssessment } from "../../regimeEngine";
 import { REGIME_LABELS } from "../../regimePresentation";
-import { decisionAreaLabel, type DecisionArea } from "../boundedDecisionRules";
-import type { LineState } from "../operatingCalls";
-import { lifecycleStageForOperatorStage, type OperatorStage } from "../operatorStage";
-import { buildCommitmentImpact } from "../runwayConditionedNotes";
+import { decisionAreaLabel, type DecisionArea } from "../decisions/boundedDecisionRules";
+import type { LineState } from "../decisions/operatingCalls";
+import { lifecycleStageForOperatorStage, type OperatorStage } from "../company/operatorStage";
+import { buildCommitmentImpact } from "../company/runwayConditionedNotes";
 
 /**
  * "Check a decision": a reader types the decision they came with and gets the site's own

@@ -1,4 +1,4 @@
-import { assembleHomePage } from "../../../lib/report/homePageAssembler";
+import { assembleHomePage } from "../../../lib/report/home/homePageAssembler";
 import {
   buildCallStripEmbedModel,
   renderCallStripEmbedDocument,

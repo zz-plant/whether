@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "bun:test";
 import { checkWeeklyClaims } from "../../../lib/delivery/weeklyClaimsCheck";
 import { ENGINE_VERSION } from "../../../lib/regimeEngine";
-import { getPublishedBriefs } from "../../../lib/report/publishedBriefs";
+import { getPublishedBriefs } from "../../../lib/report/brief/publishedBriefs";
 
 /*
  * The live check on hand-written surfaces. That it agrees with real ones, on an ordinary and a

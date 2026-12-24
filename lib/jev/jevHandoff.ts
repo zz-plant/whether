@@ -1,5 +1,5 @@
 import type { buildAgentPayload } from "../agentHandoff";
-import { decisionAreaLabel, type DecisionArea } from "../report/boundedDecisionRules";
+import { decisionAreaLabel, type DecisionArea } from "../report/decisions/boundedDecisionRules";
 import { DECISION_MODELS, type DecisionModel, type JevQuestion } from "./jevClient";
 
 /**

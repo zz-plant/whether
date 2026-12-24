@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
-import { NO_LIVE_READING_CALL } from "../../lib/report/reportCopy";
+import { NO_LIVE_READING_CALL } from "../../lib/report/wording/reportCopy";
 import type { RegimeKey } from "../../lib/types";
 import { REGIME_LABELS, REGIME_WEATHER_RATIONALES, getRegimePublicLabel, isRegimeKey } from "../../lib/regimePresentation";
 import { TrustStrip, type TrustStripProps } from "./trustStrip";

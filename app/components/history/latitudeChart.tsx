@@ -1,5 +1,5 @@
-import type { LatitudeChart as LatitudeChartModel } from "../../../lib/report/latitudeChart";
-import { OPERATING_LATITUDE_LABEL } from "../../../lib/report/reportCopy";
+import type { LatitudeChart as LatitudeChartModel } from "../../../lib/report/history/latitudeChart";
+import { OPERATING_LATITUDE_LABEL } from "../../../lib/report/wording/reportCopy";
 import { buildSparklinePath } from "../ui/sparkline";
 import { HRule } from "../charts/rules";
 import { PlotScaleLabels } from "../charts/plotScaleLabels";

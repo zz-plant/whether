@@ -19,7 +19,7 @@ import { UrlDetails } from "../ui/urlDetails";
 import { ConditionIcon } from "../ui/conceptIcons";
 import { RuleRegionShapes } from "../ui/ruleRegionShapes";
 import { planeQuadrants, scorePlane } from "../charts/scorePlane";
-import type { AreaRuleRegions } from "../../../lib/report/ruleRegions";
+import type { AreaRuleRegions } from "../../../lib/report/decisions/ruleRegions";
 import type { RegimeKey } from "../../../lib/types";
 import { DatedText } from "../ui/datedText";
 import {

@@ -1,8 +1,8 @@
 import type { TimeMachineRegimeEntry } from "../../../lib/timeMachine/timeMachineCache";
 import { buildRegimeTrackRecord } from "../../../lib/summary/regimeTrackRecord";
-import { countRecord } from "../../../lib/report/trackRecord";
+import { countRecord } from "../../../lib/report/history/trackRecord";
 import { formatMonthYearShortFromValue } from "../../../lib/formatters";
-import type { ChangeAlignment, buildAdvanceWarningMarks } from "../../../lib/report/advanceWarning";
+import type { ChangeAlignment, buildAdvanceWarningMarks } from "../../../lib/report/history/advanceWarning";
 import { describePremiseVerdict } from "./calibrationQuestions";
 
 /**

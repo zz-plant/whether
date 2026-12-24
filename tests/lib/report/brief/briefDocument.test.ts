@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { describe, it } from "bun:test";
 import { buildOperatingSnapshot } from "../../../../lib/operatingState/snapshot";
-import { briefArtifactOf, briefSourceFromSnapshot, buildBriefDocument } from "../../../../lib/report/briefDocument";
-import { parseBriefArtifact } from "../../../../lib/report/briefArtifact";
-import { resolvePublishedConfidence, type ConfidenceInputs } from "../../../../lib/report/confidence";
-import { POLICY_OVERRIDE_CALL } from "../../../../lib/report/reportCopy";
+import { briefArtifactOf, briefSourceFromSnapshot, buildBriefDocument } from "../../../../lib/report/brief/briefDocument";
+import { parseBriefArtifact } from "../../../../lib/report/brief/briefArtifact";
+import { resolvePublishedConfidence, type ConfidenceInputs } from "../../../../lib/report/scores/confidence";
+import { POLICY_OVERRIDE_CALL } from "../../../../lib/report/wording/reportCopy";
 import { macroSeries } from "../../../../lib/macroSnapshot";
 import { snapshotData } from "../../../../lib/snapshot";
 import { macros, treasury as exportTreasury } from "../../../factories/exportFixtures";

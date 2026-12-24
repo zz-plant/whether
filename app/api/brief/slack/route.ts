@@ -1,8 +1,8 @@
 import { buildVersionedApiEnvelope, jsonResponse } from "../../../../lib/api/edgeResponse";
 import { buildSlackBrief } from "../../../../lib/export/briefBuilders";
 import { loadReportRouteContext } from "../../../../lib/api/reportRoute";
-import { buildPostureState, readPostureDecisionEvents } from "../../../../lib/report/postureStateSource";
-import { buildBriefDocumentFromReport } from "../../../../lib/report/briefDocument";
+import { buildPostureState, readPostureDecisionEvents } from "../../../../lib/report/brief/postureStateSource";
+import { buildBriefDocumentFromReport } from "../../../../lib/report/brief/briefDocument";
 
 export const revalidate = 0;
 export const dynamic = "force-dynamic";

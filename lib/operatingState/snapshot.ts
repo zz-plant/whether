@@ -1,12 +1,12 @@
 import type { MacroSeriesReading, TreasuryData } from "../types";
 import { ENGINE_VERSION, evaluateRegime, type RegimeThresholds } from "../regimeEngine";
 import type { RegimeMachineSnapshot } from "../regimeStateMachine";
-import { buildWeeklyCallContract } from "../report/weeklyCallContract";
-import { buildHomeBriefModel } from "../report/homeBriefModel";
-import { buildGuidanceBundleFromAssessment, buildWeekActionNow } from "../report/reportEvidence";
-import { resolveWeekDynamics } from "../report/weekComparison";
-import { buildRegimeAlert } from "../report/reportFormatting";
-import { FRED_SOURCE_LABEL, PROVENANCE_STATUS } from "../report/provenanceStatus";
+import { buildWeeklyCallContract } from "../report/brief/weeklyCallContract";
+import { buildHomeBriefModel } from "../report/homeBrief/homeBriefModel";
+import { buildGuidanceBundleFromAssessment, buildWeekActionNow } from "../report/data/reportEvidence";
+import { resolveWeekDynamics } from "../report/changes/weekComparison";
+import { buildRegimeAlert } from "../report/wording/reportFormatting";
+import { FRED_SOURCE_LABEL, PROVENANCE_STATUS } from "../report/data/provenanceStatus";
 import { buildSensorReadings } from "../sensors";
 import { formatAgeHours, formatDateUTC, formatTimestampUTC, formatWeekEndingUTC } from "../formatters";
 import type { OperatingSnapshot } from "./types";

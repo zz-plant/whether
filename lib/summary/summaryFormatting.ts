@@ -1,7 +1,7 @@
 import type { RegimeAssessment } from "../regimeEngine";
-import { resolvePublishedConfidence, type ConfidenceInputs, type ConfidenceRecord } from "../report/confidence";
-import { buildWeekCallChangesIf } from "../report/reportEvidence";
-import { DECISION_CONTRACT_LABELS } from "../report/reportCopy";
+import { resolvePublishedConfidence, type ConfidenceInputs, type ConfidenceRecord } from "../report/scores/confidence";
+import { buildWeekCallChangesIf } from "../report/data/reportEvidence";
+import { DECISION_CONTRACT_LABELS } from "../report/wording/reportCopy";
 
 /* The margin in a sentence: how far the scores sit from a change line, which is
    all the band measures (2026-10-09). It read "The read is solid / shaky", a claim

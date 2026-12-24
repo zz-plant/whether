@@ -7,7 +7,7 @@ import { DecisionHero } from "../../../app/components/DecisionHero";
 import { PhoneCallCopyButton } from "../../../app/components/phoneCallCopyButton";
 import { ScoreLadder } from "../../../app/components/ui/scoreLadder";
 import { SourceBoard } from "../../../app/trust/sourceBoard";
-import type { SourceBoardRow } from "../../../lib/report/sourceHealth";
+import type { SourceBoardRow } from "../../../lib/report/data/sourceHealth";
 
 const sourceRow = (overrides: Partial<SourceBoardRow>): SourceBoardRow => ({
   sourceName: "Treasury",

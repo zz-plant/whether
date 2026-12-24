@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { describe, it } from "bun:test";
 import { DEFAULT_THRESHOLDS, evaluateRegime } from "../../../../lib/regimeEngine";
-import { buildComparedWith, comparisonBasis } from "../../../../lib/report/comparisonBasis";
-import { findSignalDelta } from "../../../../lib/report/evidenceReaderModel";
-import { loadReportDataSafe } from "../../../../lib/report/reportData";
-import { buildReportDynamics } from "../../../../lib/report/reportEvidence";
+import { buildComparedWith, comparisonBasis } from "../../../../lib/report/changes/comparisonBasis";
+import { findSignalDelta } from "../../../../lib/report/signals/evidenceReaderModel";
+import { loadReportDataSafe } from "../../../../lib/report/data/reportData";
+import { buildReportDynamics } from "../../../../lib/report/data/reportEvidence";
 import { getPreviousTimeMachineSnapshot } from "../../../../lib/timeMachine/timeMachineCache";
 import { serveUnreachableUpstreams } from "../../../fixtures/unreachableUpstreams";
 
@@ -14,7 +14,7 @@ serveUnreachableUpstreams();
  * Every "last week" the product printed for a score was the change since the
  * previous Time Machine snapshot, and that cache is monthly, so on a Sep 25 read
  * it was Aug 31. The loader now records the date it compared with, and every
- * surface names it (`lib/report/comparisonBasis.ts`). These pin the vocabulary
+ * surface names it (`lib/report/changes/comparisonBasis.ts`). These pin the vocabulary
  * and the loader's half of the contract; each surface's own test pins what it
  * prints.
  */

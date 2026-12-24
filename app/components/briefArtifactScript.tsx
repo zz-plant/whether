@@ -1,4 +1,4 @@
-import type { BriefArtifact } from "../../lib/report/briefArtifact";
+import type { BriefArtifact } from "../../lib/report/brief/briefArtifact";
 import { JsonLdScript } from "./jsonLdScript";
 
 export const BRIEF_ARTIFACT_ELEMENT_ID = "whether-brief-artifact";

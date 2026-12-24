@@ -8,8 +8,8 @@ import {
   isRetiredAnswerSlug,
 } from "../decisionPages";
 import { DecisionAnswerPageContent } from "../decisionAnswerPageContent";
-import { buildSeoDecisionPayload } from "../../../lib/report/seoDecisionPayload";
-import { loadWeeklyBriefSnapshot } from "../../../lib/report/weeklyBriefSnapshot";
+import { buildSeoDecisionPayload } from "../../../lib/report/signals/seoDecisionPayload";
+import { loadWeeklyBriefSnapshot } from "../../../lib/report/brief/weeklyBriefSnapshot";
 import { isIndexableAnswerSlug, noindexRobots } from "../../../lib/seo/indexationPolicy";
 import type { RegimeKey } from "../../../lib/regimeEngine";
 

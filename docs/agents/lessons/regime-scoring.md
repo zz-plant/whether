@@ -23,7 +23,7 @@ of them, which is less obvious.
   For the same reason, `pressure − score` is not the points a pinned score hides, and neither is
   `pressure − 100`; the margin has shipped both. Pressure keeps the inversion past its 25-point cap,
   which a falling rate never sheds, and it leaves out the add-on the score carries.
-  `resolveTightnessGap` (`lib/report/confidence.ts`) counts along the base rate, and
+  `resolveTightnessGap` (`lib/report/scores/confidence.ts`) counts along the base rate, and
   `tests/lib/regimeMath.test.ts` holds it to the scorer (spec §1.1.80).
 
   The delta row used to render only when the delta was non-zero, so at the ceiling it vanished:
@@ -78,7 +78,7 @@ of them, which is less obvious.
   fitted to the base rate would report ~97% every week and discriminate nothing.
 
   So the percent keeps measuring distance, which is honest, and the record is published beside it
-  rather than folded into it (`lib/report/confidenceCalibration.ts`, rendered at
+  rather than folded into it (`lib/report/scores/confidenceCalibration.ts`, rendered at
   `/trust#confidence-record`). It is derived from the bundled archive at module load, so the monthly
   refresh improves it instead of dating it. `tests/lib/report/scores/confidenceCalibration.test.ts` asserts the two
   findings as properties rather than pinning the counts, and fails if a later archive ever makes
@@ -97,7 +97,7 @@ of them, which is less obvious.
   from the risk line, so the rules disagreed, and the brief model preferred the contract's label on
   every route that built one. Every surface that prints the word or the percent (pages, the posture
   state the APIs serve, every export, the email, the confidence-drop alert, the CLI) now reads
-  `resolvePublishedConfidence` in `lib/report/confidence.ts`, which also decides once what counts as
+  `resolvePublishedConfidence` in `lib/report/scores/confidence.ts`, which also decides once what counts as
   a stale fallback. `tests/app/components/trustStripAgreement.test.tsx` runs `/`, `/signals`, `/operate`, `/trust`,
   the posture state and every `/share` paste through the real loader against that week's reading.
 
@@ -146,7 +146,7 @@ run on.
 
 - **Only `RECORD_BASIS_MARKET_INPUTS` move a published score** (`engine-2026-10-09`). The rest are
   scored into `scores.offRecord` (the previous engine's numbers, and which inputs moved them) and
-  shown: `ScoringBasis` in `lib/report/scoringBasis.ts` says what they would make each score, and
+  shown: `ScoringBasis` in `lib/report/scores/scoringBasis.ts` says what they would make each score, and
   warns when they would cross a line. Add an input to the basis only in the change that puts its
   month-end history in the archive; `tests/lib/report/scores/recordBasis.test.ts` checks every cached month carries it.
 - **"Backtestable" is a property of the public series, not of the input's importance.** FRED's
@@ -173,7 +173,7 @@ move a published score, above). On the Sep 25 read risk appetite fell 13: 2 from
 and 11 from startup-market inputs the earlier score never had, and the "pause line crossed" it triggered
 (43 against 44) was those inputs, not the market moving. Before printing or acting on a difference between two
 readings, ask whether the readings share their inputs; if they do not, say which part of the difference is
-the inputs. `explainScoreMovement` (`lib/report/scoreMovement.ts`) does that for the two scores, and
+the inputs. `explainScoreMovement` (`lib/report/changes/scoreMovement.ts`) does that for the two scores, and
 `docs/decisions/feature-log/01-product-surfaces.md` §1.1.27 has the numbers and the like-for-like question it leaves open.
 
 ## The engine decides; `lib/report/` says it (2026-10-06)
@@ -187,7 +187,7 @@ layer imported each other.
 
 The scorer (`scoreRegime`, `lib/regimeEngineScoring.ts`) now returns codes: the regime key, contributor codes,
 warning codes, a transition `cause` (`held` / `pending` / `committed`, with the lines crossed and whether it
-was a shock), refusal codes. `describeRegimeAssessment` (`lib/report/regimeDescription.ts`) writes them into
+was a shock), refusal codes. `describeRegimeAssessment` (`lib/report/wording/regimeDescription.ts`) writes them into
 the same `RegimeAssessment`, field for field and in the same key order — a stored snapshot is JSON, and a
 re-read one must equal the one written. `evaluateRegime` composes the two and kept its signature. The state
 machine lives at `lib/regimeStateMachine.ts`, and `advanceRegimeState` returns the step with its `cause`;
@@ -259,7 +259,7 @@ change looked the same in `data/`. `ENGINE_VERSION` (`lib/regimeEngineCore.ts`) 
   engine), append-only.
 - A bump no longer drops "what changed this week" to the month-end (2026-10-07). Published briefs store
   the inputs their scores were scored from (`inputs`), and the week after a bump scores last week's again
-  with the new engine (`rescoreStoredInputs`, `lib/report/comparisonReading.ts`; spec §1.1.53). A
+  with the new engine (`rescoreStoredInputs`, `lib/report/changes/comparisonReading.ts`; spec §1.1.53). A
   calibration that starts reading an input records do not store has to add it to the stored inputs
   (`PublishedBriefInputsSchema`, `buildStoredInputs`); `tests/lib/report/changes/weeklyComparison.test.tsx` fails when the
   set of market series that moves a score changes.

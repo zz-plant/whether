@@ -5,8 +5,8 @@ import { readJsonObject } from "../../../../lib/api/jsonBody";
 import { InvalidEmailError } from "../../../../lib/email/subscriberStore";
 import { parsePlanLines } from "../../../../lib/alert/planLines";
 import { parseRolePresets } from "../../../../lib/alert/alertEvaluator";
-import { isRunwayBand } from "../../../../lib/report/operatorRunway";
-import { isOperatorStage } from "../../../../lib/report/operatorStage";
+import { isRunwayBand } from "../../../../lib/report/company/operatorRunway";
+import { isOperatorStage } from "../../../../lib/report/company/operatorStage";
 
 export async function POST(request: Request) {
   try {

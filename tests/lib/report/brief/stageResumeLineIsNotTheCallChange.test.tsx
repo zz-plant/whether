@@ -6,12 +6,12 @@ import { WhatWouldChangeSection } from "../../../../app/components/home/WhatWoul
 import { macroSeries } from "../../../../lib/macroSnapshot";
 import { buildOperatingSnapshot } from "../../../../lib/operatingState/snapshot";
 import { KvOperatingSnapshotStore } from "../../../../lib/operatingState/snapshotStore";
-import { buildScopedVariantDecisionAdjustment } from "../../../../lib/report/boundedDecisionRules";
+import { buildScopedVariantDecisionAdjustment } from "../../../../lib/report/decisions/boundedDecisionRules";
 import { deriveBriefCallFields } from "../../../../lib/report/homeBrief/briefArtifactBuilder";
-import { buildPostureStateContract } from "../../../../lib/report/postureStateContract";
-import { DECISION_CONTRACT_LABELS } from "../../../../lib/report/reportCopy";
-import { buildWeeklyBriefSnapshot } from "../../../../lib/report/weeklyBriefSnapshot";
-import { weeklyCallChangeLines } from "../../../../lib/report/weeklyCallContract";
+import { buildPostureStateContract } from "../../../../lib/report/brief/postureStateContract";
+import { DECISION_CONTRACT_LABELS } from "../../../../lib/report/wording/reportCopy";
+import { buildWeeklyBriefSnapshot } from "../../../../lib/report/brief/weeklyBriefSnapshot";
+import { weeklyCallChangeLines } from "../../../../lib/report/brief/weeklyCallContract";
 import { snapshotData } from "../../../../lib/snapshot";
 import type { KvNamespace } from "../../../../lib/runtime/kv";
 import { buildReportDataFixture } from "../../../fixtures/reportFixtures";

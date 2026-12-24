@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { findFigures, resolveFigure, type FigureFacts, type FigureSource } from "../../../lib/report/figureSources";
+import { findFigures, resolveFigure, type FigureFacts, type FigureSource } from "../../../lib/report/home/figureSources";
 import { DataTable, DataTableBody, DataTableCell, DataTableColumnHeader, DataTableHead, DataTableRow, DataTableRowHeader } from "../../../packages/ui/src/dataTable";
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "../../../packages/ui/src/dialog";
 

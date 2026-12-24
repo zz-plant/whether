@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { afterEach, describe, it } from "bun:test";
 import { GET } from "../../app/news-sitemap.xml/route";
-import { buildPublishedBriefPath, buildPublishedBriefTitle, getPublishedBriefs } from "../../lib/report/publishedBriefs";
+import { buildPublishedBriefPath, buildPublishedBriefTitle, getPublishedBriefs } from "../../lib/report/brief/publishedBriefs";
 import { robotsSitemapPaths } from "../../lib/seo/robotsTxt";
 import { siteUrl } from "../../lib/siteUrl";
 

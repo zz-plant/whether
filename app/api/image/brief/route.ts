@@ -1,14 +1,14 @@
 import { ImageResponse } from "next/og";
-import { weeklyHeadline } from "../../../../lib/report/reportEvidence";
-import { assembleHomePage } from "../../../../lib/report/homePageAssembler";
+import { weeklyHeadline } from "../../../../lib/report/data/reportEvidence";
+import { assembleHomePage } from "../../../../lib/report/home/homePageAssembler";
 import { parseBriefImageVariant, renderBriefImage, type BriefImageProps } from "../../../../lib/image/briefImageTemplate";
 import { loadOgFonts } from "../../../../lib/image/ogFonts";
 import { buildScoreReadings, previousScoresFromDynamics } from "../../../../lib/export/scoreReference";
-import { notLiveReadingLabel, readerSourceLabel } from "../../../../lib/report/homeSharePreview";
-import { parseImageBriefRequestContext } from "../../../../lib/report/imageBriefSearchParams";
-import { buildSharedCorridorRails } from "../../../../lib/report/operatingCalls";
-import { SECTOR_TAXONOMY, type SectorKey } from "../../../../lib/report/sectorSensitivity";
-import { operatorStageLabel } from "../../../../lib/report/operatorStage";
+import { notLiveReadingLabel, readerSourceLabel } from "../../../../lib/report/home/homeSharePreview";
+import { parseImageBriefRequestContext } from "../../../../lib/report/home/imageBriefSearchParams";
+import { buildSharedCorridorRails } from "../../../../lib/report/decisions/operatingCalls";
+import { SECTOR_TAXONOMY, type SectorKey } from "../../../../lib/report/company/sectorSensitivity";
+import { operatorStageLabel } from "../../../../lib/report/company/operatorStage";
 
 const cadenceLabel: Record<string, string> = {
   weekly: "Weekly Brief",

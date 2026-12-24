@@ -1,4 +1,4 @@
-import type { DecisionArea } from "./report/boundedDecisionRules";
+import type { DecisionArea } from "./report/decisions/boundedDecisionRules";
 import { getResourceArticleDecisionAreas, resourceArticles, type ResourceArticle } from "./resourceArticles";
 import { resourcePillarPages } from "./resourcesContent";
 import { isIndexableResourceArticleSlug, isIndexableResourcePillarSlug } from "./seo/indexationPolicy";

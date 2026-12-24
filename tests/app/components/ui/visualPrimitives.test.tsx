@@ -10,7 +10,7 @@ import { TrustStrip } from "../../../../app/components/trustStrip";
 import { TermDefinitionLayer } from "../../../../app/components/ui/definedTerm";
 import { MonthStrip, describeCurrentRun } from "../../../../app/components/history/monthStrip";
 import { RecordSection } from "../../../../app/components/home/RecordSection";
-import { decisionAreaOrder } from "../../../../lib/report/boundedDecisionRules";
+import { decisionAreaOrder } from "../../../../lib/report/decisions/boundedDecisionRules";
 
 /*
  * The five primitives the visual-organization pass converges on. Each is judged
@@ -64,7 +64,7 @@ describe("ScoreLadder", () => {
 
   it("names the hollow dot by the date of the reading it is drawn from", () => {
     /* The reading routes compare with the previous monthly snapshot, so the
-       dot is "Aug 31", not "Last week" (`lib/report/comparisonBasis.ts`). */
+       dot is "Aug 31", not "Last week" (`lib/report/changes/comparisonBasis.ts`). */
     const html = renderToStaticMarkup(
       <ScoreLadder label="Funding pressure" value={72} previous={61} previousLabel="Aug 31" lines={lines} />,
     );
@@ -618,7 +618,7 @@ describe("MonthStrip", () => {
 describe("BriefFormatPicker preview framing", () => {
   it("renders a channel format header bar", () => {
     const { BriefFormatPicker } = require("../../../../app/components/briefFormatPicker");
-    const { BRIEF_FORMATS } = require("../../../../lib/report/briefArtifact");
+    const { BRIEF_FORMATS } = require("../../../../lib/report/brief/briefArtifact");
     const html = renderToStaticMarkup(
       <BriefFormatPicker
         format="slack"

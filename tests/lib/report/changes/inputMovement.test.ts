@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "bun:test";
-import { describeInputMovement } from "../../../../lib/report/inputMovement";
+import { describeInputMovement } from "../../../../lib/report/changes/inputMovement";
 
 describe("describeInputMovement", () => {
   it("calls inputs steady only when neither moved a notable amount", () => {

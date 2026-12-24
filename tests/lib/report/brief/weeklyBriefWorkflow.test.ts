@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "bun:test";
-import { assessPublishReadiness } from "../../../../lib/report/briefPublishGuard";
-import { type PublishedBrief } from "../../../../lib/report/publishedBriefs";
+import { assessPublishReadiness } from "../../../../lib/report/brief/briefPublishGuard";
+import { type PublishedBrief } from "../../../../lib/report/brief/publishedBriefs";
 
 describe("freeze script append-only & correction semantics", () => {
   const sampleBrief: PublishedBrief = {

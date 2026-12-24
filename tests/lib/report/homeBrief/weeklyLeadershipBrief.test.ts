@@ -5,8 +5,8 @@ import {
   buildWeeklyLeadershipBriefModel,
   getNetDeltaLabel,
   toTrendLabel,
-} from "../../../../lib/report/weeklyLeadershipBrief";
-import { comparisonBasis } from "../../../../lib/report/comparisonBasis";
+} from "../../../../lib/report/homeBrief/weeklyLeadershipBrief";
+import { comparisonBasis } from "../../../../lib/report/changes/comparisonBasis";
 import { evaluateRegime } from "../../../../lib/regimeEngine";
 import { snapshotData } from "../../../../lib/snapshot";
 

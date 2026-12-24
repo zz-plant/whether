@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { buildBreadcrumbList, buildPageMetadata } from "../../../lib/seo";
 import { buildWorkstreamStructuredData, graph } from "../../../lib/seo/pageStructuredData";
 import { ReportShell } from "../../components/reportShell";
-import { loadWeeklyBriefSnapshot } from "../../../lib/report/weeklyBriefSnapshot";
+import { loadWeeklyBriefSnapshot } from "../../../lib/report/brief/weeklyBriefSnapshot";
 import { RunwayPlannerPanel } from "../components/runwayPlannerPanel";
 import { splitPlanFromQuery } from "../components/runwayPlanLink";
 import { PlainActionLink } from "../../components/ui/actionLink";
@@ -13,8 +13,8 @@ import { operationsSectionLinks } from "../../../lib/navigation/planningNavigati
 import { buildGroupBreadcrumbs } from "../../../lib/navigation/breadcrumbs";
 
 import { WORKSTREAMS, isWorkstream, workstreamSlugs } from "../workstreams";
-import { buildDegradedSourceRows, summarizeSourcesBehind } from "../../../lib/report/sourceHealth";
-import { isSavedCopy } from "../../../lib/report/provenanceStatus";
+import { buildDegradedSourceRows, summarizeSourcesBehind } from "../../../lib/report/data/sourceHealth";
+import { isSavedCopy } from "../../../lib/report/data/provenanceStatus";
 
 type Params = { workstream: string };
 

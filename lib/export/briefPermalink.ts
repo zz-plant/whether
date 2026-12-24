@@ -14,7 +14,7 @@
  * itself, which needs nothing attached to the link.
  */
 import { buildCanonicalUrl } from "../seo";
-import { buildPublishedBriefPath, selectCitablePermalinkBrief } from "../report/publishedBriefs";
+import { buildPublishedBriefPath, selectCitablePermalinkBrief } from "../report/brief/publishedBriefs";
 
 /**
  * The most specific stable URL for a given week: the frozen copy when the

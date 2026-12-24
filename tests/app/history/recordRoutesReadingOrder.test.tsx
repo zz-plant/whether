@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it, mock } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
 import * as nextNavigation from "next/navigation";
-import { CALL_CHANGE_RULE } from "../../../lib/report/trackRecordCopy";
+import { CALL_CHANGE_RULE } from "../../../lib/report/history/trackRecordCopy";
 import { serveUnreachableUpstreams } from "../../fixtures/unreachableUpstreams";
 
 serveUnreachableUpstreams();
@@ -73,9 +73,9 @@ describe("/history leads with the record's answer", () => {
     /* The strip ends at a month-end and says what held; every other route shows
        the week. Without this line /history read Sunny while the brief read
        Freezing, one click apart, and nothing said why. */
-    const { getPublishedBriefs, publishedBriefDisplay } = await import("../../../lib/report/publishedBriefs");
+    const { getPublishedBriefs, publishedBriefDisplay } = await import("../../../lib/report/brief/publishedBriefs");
     const { getTimeMachineRegimeSeries } = await import("../../../lib/timeMachine/timeMachineCache");
-    const { buildTrackRecord } = await import("../../../lib/report/trackRecord");
+    const { buildTrackRecord } = await import("../../../lib/report/history/trackRecord");
     const page = await import("../../../app/history/page");
     const html = renderToStaticMarkup(await page.default({ searchParams: Promise.resolve({}) }));
     const latest = [...getPublishedBriefs()].sort((a, b) => b.recordDate.localeCompare(a.recordDate))[0];

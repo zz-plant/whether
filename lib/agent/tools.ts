@@ -15,24 +15,24 @@ import { loadCanonicalReportInputs } from "../ingestion/materialized";
 import { buildPublishedChanges, InvalidSinceWeekError } from "./publishedChanges";
 import { buildRecordTables } from "./recordTables";
 import { DEFAULT_THRESHOLDS } from "../regimeEngineCore";
-import { buildCanonicalBoundedDecisionRules, formatStandingRuleTriplet } from "../report/boundedDecisionRules";
+import { buildCanonicalBoundedDecisionRules, formatStandingRuleTriplet } from "../report/decisions/boundedDecisionRules";
 import { EMPTY_OPERATOR_PROFILE } from "../operatorProfile";
-import { getRegimeContext, projectRegimeFromPace } from "../report/regimeContext";
-import { buildUseConstraint } from "../report/useConstraint";
+import { getRegimeContext, projectRegimeFromPace } from "../report/history/regimeContext";
+import { buildUseConstraint } from "../report/wording/useConstraint";
 import { fetchSaaSValuations, SAAS_BASKET } from "../saasMultiples";
 import { EXTENDED_AGENT_TOOLS } from "./extendedTools";
 import { getTimeMachineMonthsByYear, getTimeMachineRegimeSeries } from "../timeMachine/timeMachineCache";
-import { buildStandupLine } from "../report/decisionMovement";
-import { assessDecisionStaleness } from "../report/decisionStaleness";
-import { auditSprintDecisions, type SprintDecisionCandidate } from "../report/sprintRetro";
-import { loadWeeklyBriefSnapshot } from "../report/weeklyBriefSnapshot";
+import { buildStandupLine } from "../report/changes/decisionMovement";
+import { assessDecisionStaleness } from "../report/decisions/decisionStaleness";
+import { auditSprintDecisions, type SprintDecisionCandidate } from "../report/decisions/sprintRetro";
+import { loadWeeklyBriefSnapshot } from "../report/brief/weeklyBriefSnapshot";
 import {
   findPublishedBrief,
   getPublishedBriefs,
   publishedBriefDisplay,
   publishedBriefHeadline,
   buildPublishedBriefPath,
-} from "../report/publishedBriefs";
+} from "../report/brief/publishedBriefs";
 import {
   findPostureArchivePeriod,
   getPostureArchivePeriods,

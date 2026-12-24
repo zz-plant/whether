@@ -8,7 +8,7 @@ import { macroSeries } from "../../../../lib/macroSnapshot";
 import { buildOperatingSnapshot } from "../../../../lib/operatingState/snapshot";
 import { resetOperatingSnapshotStore } from "../../../../lib/operatingState/snapshotStore";
 import { DEFAULT_THRESHOLDS, ENGINE_VERSION, evaluateRegime } from "../../../../lib/regimeEngine";
-import { buildComparedWith, comparisonBasis } from "../../../../lib/report/comparisonBasis";
+import { buildComparedWith, comparisonBasis } from "../../../../lib/report/changes/comparisonBasis";
 import {
   buildStoredInputs,
   findWeeklyComparisonReading,
@@ -16,22 +16,22 @@ import {
   scoreStoredInputs,
   type ComparisonReading,
   type RescoreStoredInputs,
-} from "../../../../lib/report/comparisonReading";
-import { findSignalDelta } from "../../../../lib/report/evidenceReaderModel";
+} from "../../../../lib/report/changes/comparisonReading";
+import { findSignalDelta } from "../../../../lib/report/signals/evidenceReaderModel";
 import {
   buildSignalChangeRows,
   describeWeeklyMovement,
 } from "../../../../lib/report/home/homeSectionModel";
-import { createHomePageReportDataLoader } from "../../../../lib/report/homePageData";
-import { assembleHomePage } from "../../../../lib/report/homePageAssembler";
-import { findPublishedBrief, getPublishedBriefs, PublishedBriefSchema, type PublishedBrief } from "../../../../lib/report/publishedBriefs";
-import { assembleCurrentWeekBrief } from "../../../../lib/report/publishedBriefRecord";
-import { loadReportData } from "../../../../lib/report/reportData";
-import { buildActionNowShort, buildReportDynamics, buildReportEvidenceItems } from "../../../../lib/report/reportEvidence";
-import { buildRegimeAlert } from "../../../../lib/report/reportFormatting";
-import { describeScoreMovementCaveat } from "../../../../lib/report/scoreMovement";
+import { createHomePageReportDataLoader } from "../../../../lib/report/home/homePageData";
+import { assembleHomePage } from "../../../../lib/report/home/homePageAssembler";
+import { findPublishedBrief, getPublishedBriefs, PublishedBriefSchema, type PublishedBrief } from "../../../../lib/report/brief/publishedBriefs";
+import { assembleCurrentWeekBrief } from "../../../../lib/report/brief/publishedBriefRecord";
+import { loadReportData } from "../../../../lib/report/data/reportData";
+import { buildActionNowShort, buildReportDynamics, buildReportEvidenceItems } from "../../../../lib/report/data/reportEvidence";
+import { buildRegimeAlert } from "../../../../lib/report/wording/reportFormatting";
+import { describeScoreMovementCaveat } from "../../../../lib/report/changes/scoreMovement";
 import { snapshotData } from "../../../../lib/snapshot";
-import { selectWeekComparison } from "../../../../lib/report/weekComparison";
+import { selectWeekComparison } from "../../../../lib/report/changes/weekComparison";
 import type { TreasuryData } from "../../../../lib/types";
 import { buildAssessmentFixture, liveMacroSeries } from "../../../fixtures/reportFixtures";
 import { serveUnreachableUpstreams } from "../../../fixtures/unreachableUpstreams";

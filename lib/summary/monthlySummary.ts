@@ -6,9 +6,9 @@ import type { RegimeAssessment } from "../regimeEngine";
 import { formatThresholdNumber } from "../formatters";
 import { getRegimePublicLabel } from "../regimePresentation";
 import { buildHorizonOperatingRule, buildHorizonThresholdBands } from "./horizonOperatingRules";
-import { joinSentences } from "../report/reportFormatting";
+import { joinSentences } from "../report/wording/reportFormatting";
 import { renderMonthlySummaryCopy } from "./summaryCopyRenderer";
-import type { ConfidenceRecord } from "../report/confidence";
+import type { ConfidenceRecord } from "../report/scores/confidence";
 import {
   formatConditionsChangeLine,
   formatConfidenceSentence,

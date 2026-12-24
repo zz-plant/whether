@@ -13,7 +13,7 @@ import {
   type PrivateArtifactKind,
   type PrivateArtifactWeek,
 } from "../../lib/export/privateArtifacts";
-import { RUNWAY_BAND_OPTIONS } from "../../lib/report/operatorRunway";
+import { RUNWAY_BAND_OPTIONS } from "../../lib/report/company/operatorRunway";
 import { BriefPreview } from "../components/briefFormatPicker";
 import { ChatPreview } from "./chatPreview";
 import { locationHashSource, useBrowserSource } from "../components/browserSource";

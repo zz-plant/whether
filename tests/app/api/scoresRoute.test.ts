@@ -3,7 +3,7 @@ import { describe, it } from "bun:test";
 import { GET } from "../../../app/api/scores/route";
 import snapshotFallback from "../../../data/snapshot_fallback.json";
 import { formatDateUTC } from "../../../lib/formatters";
-import { assembleHomePage } from "../../../lib/report/homePageAssembler";
+import { assembleHomePage } from "../../../lib/report/home/homePageAssembler";
 import { buildReportDataFixture } from "../../fixtures/reportFixtures";
 import { serveUnreachableUpstreams } from "../../fixtures/unreachableUpstreams";
 

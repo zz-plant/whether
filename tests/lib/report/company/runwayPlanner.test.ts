@@ -6,8 +6,8 @@ import {
   describeRunwayPlanInYourNumbers,
   formatRunwayPlanCompactBlock,
   plannerSafeBand,
-} from "../../../../lib/report/runwayPlanner";
-import { resolveRaiseLine } from "../../../../lib/report/raiseDate";
+} from "../../../../lib/report/company/runwayPlanner";
+import { resolveRaiseLine } from "../../../../lib/report/company/raiseDate";
 
 describe("runway planner", () => {
   it("computes actionable financial outputs for expansion with short runway", () => {

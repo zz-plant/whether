@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { publishedBriefWeekLabel, type PublishedBrief } from "../../../lib/report/publishedBriefs";
+import { publishedBriefWeekLabel, type PublishedBrief } from "../../../lib/report/brief/publishedBriefs";
 
 /**
  * A published week's date in `<time dateTime>` (docs/seo/quality-gates.md, "Dates are

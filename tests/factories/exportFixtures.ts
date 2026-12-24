@@ -8,9 +8,9 @@
 import type { RegimeAssessment } from "../../lib/regimeEngine";
 import type { MacroSeriesReading, SensorReading, TreasuryData } from "../../lib/types";
 import type { PreviousReading } from "../../lib/export/scoreReference";
-import { buildBriefDocument } from "../../lib/report/briefDocument";
-import { buildHomeBriefModel } from "../../lib/report/homeBriefModel";
-import { buildWeeklyCallContract, type WeeklyCallContract } from "../../lib/report/weeklyCallContract";
+import { buildBriefDocument } from "../../lib/report/brief/briefDocument";
+import { buildHomeBriefModel } from "../../lib/report/homeBrief/homeBriefModel";
+import { buildWeeklyCallContract, type WeeklyCallContract } from "../../lib/report/brief/weeklyCallContract";
 import { buildAssessmentFixture } from "../fixtures/reportFixtures";
 
 export const assessment: RegimeAssessment = buildAssessmentFixture({

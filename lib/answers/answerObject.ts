@@ -1,5 +1,5 @@
 import type { DecisionPageDefinition } from "../../app/answers/decisionPages";
-import type { BoundedDecisionRule, DecisionArea } from "../report/boundedDecisionRules";
+import type { BoundedDecisionRule, DecisionArea } from "../report/decisions/boundedDecisionRules";
 import { getRegimePublicLabel } from "../regimePresentation";
 import { buildCanonicalUrl } from "../seo";
 import { resolveAnswerUpdatedAt } from "./contentLedger";

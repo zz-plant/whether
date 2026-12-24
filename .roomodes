@@ -39,9 +39,9 @@ customModes:
       Prefer these repo anchors:
       - `docs/one-screen-weekly-brief-spec.md`
       - `docs/feature-specs-current.md`
-      - `lib/report/homeBriefModel.ts`
-      - `lib/report/reportData.ts`
-      - `lib/report/decisionKnobs.ts`
+      - `lib/report/homeBrief/homeBriefModel.ts`
+      - `lib/report/data/reportData.ts`
+      - `lib/report/decisions/decisionKnobs.ts`
 
   - slug: whether-audit
     name: Whether Audit
@@ -82,8 +82,8 @@ customModes:
       - `docs/one-screen-weekly-brief-spec.md`
       - `docs/feature-specs-current.md`
       - `docs/agents/ui-ux-standards.md`
-      - `lib/report/trustStatus.ts`
-      - `lib/report/reportFormatting.ts`
+      - `lib/report/data/trustStatus.ts`
+      - `lib/report/wording/reportFormatting.ts`
 
   - slug: whether-research
     name: Whether Research

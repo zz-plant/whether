@@ -1,0 +1,201 @@
+/**
+ * Multi-company / VC portfolio health matrix evaluator.
+ * Runs the existing single-company runway & burn calibration math across a portfolio,
+ * applies optional sector overlays, and renders a Markdown/CSV broadcast summary.
+ */
+import type { RegimeAssessment } from "../../regimeEngine";
+import { getRegimePublicLabel } from "../../regimePresentation";
+import {
+  EMPTY_OPERATOR_PROFILE,
+  netMonthlyBurnUsd,
+  resolveProfileRunwayMonths,
+  type OperatorProfile,
+} from "../../operatorProfile";
+import { getSectorOverlay, type SectorKey } from "./sectorOverlays";
+
+type PortfolioCompanyInput = {
+  name: string;
+  stage?: "seed" | "series-a" | "growth" | "bootstrapped";
+  sector?: SectorKey;
+  cashUsd?: number;
+  monthlySpendUsd?: number;
+  monthlyRevenueUsd?: number;
+  runwayMonths?: number;
+  headcount?: number;
+};
+
+type PortfolioRiskBand = "CRITICAL" | "WATCH" | "RESILIENT";
+
+type PortfolioCompanyEvaluation = {
+  name: string;
+  stage: string;
+  sector: SectorKey | null;
+  runwayMonths: number | null;
+  netMonthlyBurnUsd: number | null;
+  burnMultipleCapped: number | null;
+  arrPerEmployeeUsd: number | null;
+  riskBand: PortfolioRiskBand;
+  action: string;
+  flags: string[];
+};
+
+type PortfolioMatrixReport = {
+  recordDate: string;
+  regime: RegimeAssessment["regime"];
+  conditionsLabel: string;
+  scores: { tightness: number; riskAppetite: number };
+  summary: {
+    total: number;
+    critical: number;
+    watch: number;
+    resilient: number;
+  };
+  companies: PortfolioCompanyEvaluation[];
+  markdown: string;
+  csv: string;
+};
+
+const MAX_BURN_MULTIPLE = 4;
+
+const csvCell = (value: string | number | null): string => {
+  if (value === null) return "";
+  const str = String(value);
+  return /[",\n]/.test(str) ? `"${str.replace(/"/g, '""')}"` : str;
+};
+
+export const evaluatePortfolioHealth = (
+  assessment: Pick<RegimeAssessment, "regime" | "scores">,
+  recordDate: string,
+  companies: readonly PortfolioCompanyInput[],
+): PortfolioMatrixReport => {
+  const tightMarket = assessment.regime === "SCARCITY" || assessment.regime === "DEFENSIVE";
+  const conditionsLabel = getRegimePublicLabel(assessment.regime);
+
+  const evaluations: PortfolioCompanyEvaluation[] = companies.map((company) => {
+    const profile: OperatorProfile = {
+      ...EMPTY_OPERATOR_PROFILE,
+      cashUsd: company.cashUsd,
+      monthlyBurnUsd: company.monthlySpendUsd,
+      monthlyRevenueUsd: company.monthlyRevenueUsd,
+      runwayMonths: company.runwayMonths,
+    };
+
+    const runwayMonths = resolveProfileRunwayMonths(profile) ?? null;
+    const netBurn = netMonthlyBurnUsd(profile) ?? null;
+    const annualRevenue = company.monthlyRevenueUsd !== undefined ? company.monthlyRevenueUsd * 12 : null;
+    const arrPerEmployeeUsd =
+      annualRevenue !== null && company.headcount && company.headcount > 0
+        ? Math.round(annualRevenue / company.headcount)
+        : null;
+    const burnMultipleCapped =
+      netBurn !== null && netBurn > 0 && company.monthlyRevenueUsd !== undefined
+        ? company.monthlyRevenueUsd > 0
+          ? Math.min(MAX_BURN_MULTIPLE, Number((netBurn / company.monthlyRevenueUsd).toFixed(2)))
+          : MAX_BURN_MULTIPLE
+        : netBurn !== null && netBurn <= 0
+          ? 0
+          : null;
+
+    const overlay = company.sector ? getSectorOverlay(company.sector, assessment.regime) : null;
+    const flags: string[] = [];
+
+    if (runwayMonths !== null && runwayMonths < (tightMarket ? 12 : 9)) {
+      flags.push(`Runway ${runwayMonths.toFixed(1)}m below ${tightMarket ? "12m" : "9m"} floor`);
+    } else if (runwayMonths !== null && runwayMonths < (tightMarket ? 18 : 12)) {
+      flags.push(`Runway ${runwayMonths.toFixed(1)}m in watch window`);
+    }
+
+    if (overlay && burnMultipleCapped !== null && burnMultipleCapped > overlay.benchmarks.maxBurnMultiple) {
+      flags.push(`Burn multiple ${burnMultipleCapped}x exceeds ${overlay.benchmarks.maxBurnMultiple}x ${overlay.label} cap`);
+    }
+    if (overlay && arrPerEmployeeUsd !== null && arrPerEmployeeUsd < overlay.benchmarks.arrPerEmployeeFloorUsd) {
+      flags.push(`ARR/employee $${arrPerEmployeeUsd.toLocaleString("en-US")} below $${overlay.benchmarks.arrPerEmployeeFloorUsd.toLocaleString("en-US")} benchmark`);
+    }
+
+    let riskBand: PortfolioRiskBand = "RESILIENT";
+    if (
+      (runwayMonths !== null && runwayMonths < (tightMarket ? 12 : 9)) ||
+      (flags.length >= 2 && tightMarket)
+    ) {
+      riskBand = "CRITICAL";
+    } else if (
+      flags.length > 0 ||
+      (runwayMonths !== null && runwayMonths < (tightMarket ? 18 : 12))
+    ) {
+      riskBand = "WATCH";
+    }
+
+    const action =
+      riskBand === "CRITICAL"
+        ? "Review burn and raise timing now. Cut non-essential fixed spend and extend runway past 18 months."
+        : riskBand === "WATCH"
+          ? overlay?.actionNow ?? "Hold new fixed costs, and check payback and runway monthly."
+          : overlay?.actionNow ?? "Healthy buffer for current conditions. Stick to commitments you can undo.";
+
+    return {
+      name: company.name,
+      stage: company.stage ?? "unspecified",
+      sector: company.sector ?? null,
+      runwayMonths: runwayMonths !== null ? Number(runwayMonths.toFixed(1)) : null,
+      netMonthlyBurnUsd: netBurn !== null ? Math.round(netBurn) : null,
+      burnMultipleCapped,
+      arrPerEmployeeUsd,
+      riskBand,
+      action,
+      flags,
+    };
+  });
+
+  const summary = {
+    total: evaluations.length,
+    critical: evaluations.filter((c) => c.riskBand === "CRITICAL").length,
+    watch: evaluations.filter((c) => c.riskBand === "WATCH").length,
+    resilient: evaluations.filter((c) => c.riskBand === "RESILIENT").length,
+  };
+
+  const markdown = [
+    `# Portfolio Health Matrix (${recordDate})`,
+    "",
+    `**Conditions:** ${conditionsLabel} (${assessment.regime}) · **Funding pressure:** ${assessment.scores.tightness}/100 · **Risk appetite:** ${assessment.scores.riskAppetite}/100`,
+    `**Summary:** ${summary.total} companies — ${summary.critical} critical, ${summary.watch} watch, ${summary.resilient} resilient`,
+    "",
+    "| Company | Stage | Sector | Runway (mo) | Burn Multiple | ARR / Emp | Risk | Next Action |",
+    "| --- | --- | --- | ---: | ---: | ---: | --- | --- |",
+    ...evaluations.map(
+      (c) =>
+        `| ${c.name} | ${c.stage} | ${c.sector ?? "—"} | ${c.runwayMonths ?? "—"} | ${c.burnMultipleCapped !== null ? `${c.burnMultipleCapped}x` : "—"} | ${c.arrPerEmployeeUsd !== null ? `$${c.arrPerEmployeeUsd.toLocaleString("en-US")}` : "—"} | **${c.riskBand}** | ${c.action} |`,
+    ),
+  ].join("\n");
+
+  const csvHeader = "company,stage,sector,runway_months,net_monthly_burn_usd,burn_multiple,arr_per_employee_usd,risk_band,flags,action";
+  const csvRows = evaluations.map((c) =>
+    [
+      c.name,
+      c.stage,
+      c.sector,
+      c.runwayMonths,
+      c.netMonthlyBurnUsd,
+      c.burnMultipleCapped,
+      c.arrPerEmployeeUsd,
+      c.riskBand,
+      c.flags.join("; "),
+      c.action,
+    ]
+      .map(csvCell)
+      .join(","),
+  );
+
+  return {
+    recordDate,
+    regime: assessment.regime,
+    conditionsLabel,
+    scores: {
+      tightness: assessment.scores.tightness,
+      riskAppetite: assessment.scores.riskAppetite,
+    },
+    summary,
+    companies: evaluations,
+    markdown,
+    csv: [csvHeader, ...csvRows].join("\n"),
+  };
+};

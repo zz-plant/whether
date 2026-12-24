@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { getBaseRate } from "../../regimeEngine";
 import type { TreasuryData } from "../../types";
-import { formatRegimeSignalValue } from "../reportFormatting";
+import { formatRegimeSignalValue } from "../wording/reportFormatting";
 import { formatMonthLabel } from "../../timeMachine/monthFormatting";
 import type { TimeMachineYieldCurveEntry } from "../../timeMachine/timeMachineCache";
 import type { SignalChangeRow } from "./homeSectionModel";

@@ -32,7 +32,7 @@ bootstrap script in `app/layout.tsx`, `app/components/themeToggleButton.tsx`).
 - MUST: draw a condition from the condition tokens and a line state from the line-state tokens,
   never one from the other. Since 2026-11-12 the fills follow the weather each word names (gold
   sun, overcast grey-blue, storm slate, pale ice) rather than the two axes; Stormy is the one
-  dense fill (`isLightField`, `lib/report/recordBandCodec.ts`). The closest pair under simulated
+  dense fill (`isLightField`, `lib/report/history/recordBandCodec.ts`). The closest pair under simulated
   protan, deutan and tritan vision is Cloudy and Stormy, 16.5 apart in OKLab, which is why every
   condition also carries a glyph (§XXIV) and, where it fills an area, a pattern (§XXX). Covenant's
   fills encoded the axes (warm for risk on, light for cheap money). A cleared

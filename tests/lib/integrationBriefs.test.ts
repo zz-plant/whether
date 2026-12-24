@@ -6,7 +6,7 @@ import {
   integrationTargets,
   parseIntegrationTarget,
 } from "../../lib/integrationBriefs";
-import { buildBriefDocument } from "../../lib/report/briefDocument";
+import { buildBriefDocument } from "../../lib/report/brief/briefDocument";
 import { fixtureWeeklyCall } from "../factories/exportFixtures";
 import type { RegimeAssessment } from "../../lib/regimeEngine";
 import { buildAssessmentFixture, buildTreasuryFixture } from "../fixtures/reportFixtures";

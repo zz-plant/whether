@@ -4,7 +4,7 @@ import Link from "next/link";
 import type { RegimeKey } from "../../../lib/regimeEngine";
 import { CONDITION_SIDE_MEANINGS, getOrderedRegimeLegend, REGIME_STYLE_TOKENS } from "../../../lib/regimePresentation";
 import { ConditionIcon } from "../ui/conceptIcons";
-import { regimeSignalLabel } from "../../../lib/report/signalTranslations";
+import { regimeSignalLabel } from "../../../lib/report/wording/signalTranslations";
 import { STORAGE_KEYS } from "../../../lib/storage/keys";
 import { formatThresholdNumber } from "../../../lib/formatters";
 import { createBrowserSource, useBrowserSource } from "../browserSource";

@@ -8,7 +8,7 @@ import { BEE_EMAIL_SIZE, BEE_POSES, BeeScene, beeMascotImagePath, beeMascotLabel
 import { OG_SKY } from "../../../lib/image/ogTheme";
 import { REGIME_LABELS, REGIME_ORDER } from "../../../lib/regimePresentation";
 import { renderReportOgImage } from "../../../app/api/og/reportImageTemplate";
-import type { HomeSharePreview } from "../../../lib/report/homeSharePreview";
+import type { HomeSharePreview } from "../../../lib/report/home/homeSharePreview";
 
 const root = join(import.meta.dirname, "../../..");
 

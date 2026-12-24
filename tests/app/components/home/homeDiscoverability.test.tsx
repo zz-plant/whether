@@ -9,7 +9,7 @@ import { FooterAgentColophon } from "../../../../app/components/footerAgentColop
 import { isActivationEvent } from "../../../../lib/activationFunnel";
 import { stressTestDecisionPlan } from "../../../../lib/decisionShield";
 import { buildPlanTestHref } from "../../../../lib/navigation/planningNavigation";
-import { decisionAreaOrder } from "../../../../lib/report/boundedDecisionRules";
+import { decisionAreaOrder } from "../../../../lib/report/decisions/boundedDecisionRules";
 import { AREA_TEST_PLANS, HOME_MONDAY_EMAIL_HASH, ROLE_FORMAT_LINKS } from "../../../../lib/report/home/homeSectionModel";
 import { evaluateRegime } from "../../../../lib/regimeEngine";
 import SharePage from "../../../../app/share/page";

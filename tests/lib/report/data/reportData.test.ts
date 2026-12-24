@@ -10,12 +10,12 @@ import {
   buildReportEvidenceItems,
   buildWeeklyConfidenceSeries,
   classifyConfidenceTrend,
-} from "../../../../lib/report/reportData";
+} from "../../../../lib/report/data/reportData";
 import type { TreasuryData } from "../../../../lib/types";
 import type { RegimeAssessment } from "../../../../lib/regimeEngine";
-import { resolveConfidencePercent, resolvePublishedConfidence } from "../../../../lib/report/confidence";
-import { buildCanonicalBoundedDecisionRules } from "../../../../lib/report/boundedDecisionRules";
-import { formatConfidencePlainLabel } from "../../../../lib/report/reportFormatting";
+import { resolveConfidencePercent, resolvePublishedConfidence } from "../../../../lib/report/scores/confidence";
+import { buildCanonicalBoundedDecisionRules } from "../../../../lib/report/decisions/boundedDecisionRules";
+import { formatConfidencePlainLabel } from "../../../../lib/report/wording/reportFormatting";
 import { assessment as fixtureAssessment } from "../../../factories/exportFixtures";
 
 const makeTreasury = (

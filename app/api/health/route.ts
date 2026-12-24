@@ -1,15 +1,15 @@
 import { NextResponse } from "next/server";
-import { loadHomePageReportData } from "../../../lib/report/homePageData";
+import { loadHomePageReportData } from "../../../lib/report/home/homePageData";
 import { withDeadline } from "../../../lib/withDeadline";
 import { getBuildCommit, getDeployedVersion } from "../../../lib/runtime/versionMetadata";
-import { judgeDataFreshness, listDegradedLiveSources } from "../../../lib/report/sourceHealth";
+import { judgeDataFreshness, listDegradedLiveSources } from "../../../lib/report/data/sourceHealth";
 import { getDefaultIngestionStore, type IngestionStoreStatus } from "../../../lib/ingestion/store";
 import { classifyIngestModelFreshness, type IngestModelFreshness } from "../../../lib/ingestion/cadence";
 import { missingRequiredSecrets } from "../../../lib/runtime/deploymentSecrets";
 import { readSetting } from "../../../lib/runtime/settings";
 import { getRequestBinding } from "../../../lib/runtime/requestContext";
 import { readRunOutcomes } from "../../../lib/delivery/runOutcomes";
-import { readHomePageCacheObservation } from "../../../lib/report/homePageCacheDiagnostics";
+import { readHomePageCacheObservation } from "../../../lib/report/home/homePageCacheDiagnostics";
 import { getDecisionEventStore } from "../../../lib/events/decisionEventStore";
 
 export const revalidate = 0;

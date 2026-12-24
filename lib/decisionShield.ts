@@ -4,10 +4,10 @@
  */
 import type { RegimeAssessment } from "./regimeEngine";
 import { REGIME_REVERSAL_DAYS } from "./regimeEngine";
-import { BASE_RATE_SOURCE_LABELS } from "./report/regimeDescription";
+import { BASE_RATE_SOURCE_LABELS } from "./report/wording/regimeDescription";
 import { REGIME_LABELS } from "./regimePresentation";
-import { formatSignalReading } from "./report/signalTranslations";
-import { anyPauseConditionMet, buildCanonicalBoundedDecisionRules, decisionAreaLabel, type DecisionArea } from "./report/boundedDecisionRules";
+import { formatSignalReading } from "./report/wording/signalTranslations";
+import { anyPauseConditionMet, buildCanonicalBoundedDecisionRules, decisionAreaLabel, type DecisionArea } from "./report/decisions/boundedDecisionRules";
 import {
   DECISION_ACTION_AREA,
   DECISION_ACTION_LABELS,

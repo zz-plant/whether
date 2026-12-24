@@ -9,8 +9,8 @@ import {
   setOperatorProfileField,
   type OperatorProfile,
 } from "../../../../lib/operatorProfile";
-import { buildCanonicalBoundedDecisionRules } from "../../../../lib/report/boundedDecisionRules";
-import { describeHiresAgainstRaise, describePastHolds, describeRaiseDate, pastHoldMonths, resolveRaiseLine } from "../../../../lib/report/raiseDate";
+import { buildCanonicalBoundedDecisionRules } from "../../../../lib/report/decisions/boundedDecisionRules";
+import { describeHiresAgainstRaise, describePastHolds, describeRaiseDate, pastHoldMonths, resolveRaiseLine } from "../../../../lib/report/company/raiseDate";
 import { dateAfterMonths, monthsElapsed } from "../../../../lib/timeMachine/monthFormatting";
 import { getTimeMachineRegimeSeries } from "../../../../lib/timeMachine/timeMachineCache";
 

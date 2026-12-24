@@ -1,24 +1,24 @@
 import { z } from "zod";
-import { formatMarginStamp } from "./report/reportFormatting";
+import { formatMarginStamp } from "./report/wording/reportFormatting";
 import { buildAgentEndpoints } from "./agent/discovery";
 import { REGIME_KEYS } from "./agent/inputs";
 import { loadAgentInterfaceContext, type AgentInterfaceContext } from "./agentInterface";
 import { REGIME_WEATHER_RATIONALES } from "./regimePresentation";
-import { decisionAreaLabel, ruleMetricLabel, type DecisionArea, type RuleCondition } from "./report/boundedDecisionRules";
-import { operatingLeverToDecisionArea } from "./report/businessAreaMap";
-import { assessPublishReadiness } from "./report/briefPublishGuard";
-import { comparisonBasis } from "./report/comparisonBasis";
-import { areaStateAt, buildDecisionMovementForReport } from "./report/decisionMovement";
-import { findSignalDelta } from "./report/evidenceReaderModel";
-import { buildSharedCorridorRails } from "./report/operatingCalls";
-import { describeScoreMovementCaveat, listScoreMovementParts } from "./report/scoreMovement";
-import { toScoringBasisPayload } from "./report/scoringBasis";
-import { summarizeSourcesBehind } from "./report/sourceHealth";
-import { signalReadingMeaning } from "./report/signalTranslations";
-import { buildUseConstraint } from "./report/useConstraint";
+import { decisionAreaLabel, ruleMetricLabel, type DecisionArea, type RuleCondition } from "./report/decisions/boundedDecisionRules";
+import { operatingLeverToDecisionArea } from "./report/decisions/businessAreaMap";
+import { assessPublishReadiness } from "./report/brief/briefPublishGuard";
+import { comparisonBasis } from "./report/changes/comparisonBasis";
+import { areaStateAt, buildDecisionMovementForReport } from "./report/changes/decisionMovement";
+import { findSignalDelta } from "./report/signals/evidenceReaderModel";
+import { buildSharedCorridorRails } from "./report/decisions/operatingCalls";
+import { describeScoreMovementCaveat, listScoreMovementParts } from "./report/changes/scoreMovement";
+import { toScoringBasisPayload } from "./report/scores/scoringBasis";
+import { summarizeSourcesBehind } from "./report/data/sourceHealth";
+import { signalReadingMeaning } from "./report/wording/signalTranslations";
+import { buildUseConstraint } from "./report/wording/useConstraint";
 import { siteUrl } from "./siteUrl";
-import { isSavedCopy } from "./report/provenanceStatus";
-import { resolveWeekGuidance } from "./report/weeklyBriefSnapshot";
+import { isSavedCopy } from "./report/data/provenanceStatus";
+import { resolveWeekGuidance } from "./report/brief/weeklyBriefSnapshot";
 
 /**
  * The compact state an agent decides from.
@@ -71,7 +71,7 @@ const scoreSchema = z.object({
     .describe("What `delta` is made of, signed. The points add up to `delta`. Empty when nothing moved or the split is not available."),
 });
 
-/** Which inputs set the scores (`lib/report/scoringBasis.ts`), shared by the state and the full brief. */
+/** Which inputs set the scores (`lib/report/scores/scoringBasis.ts`), shared by the state and the full brief. */
 const scoringBasisSchema = z
   .object({
     key: z

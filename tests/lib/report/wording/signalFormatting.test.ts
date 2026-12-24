@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "bun:test";
-import { normalizeSignalContributions } from "../../../../lib/report/signalFormatting";
+import { normalizeSignalContributions } from "../../../../lib/report/wording/signalFormatting";
 
 describe("normalizeSignalContributions", () => {
   it("normalizes contribution weights to percentages and sorts descending", () => {

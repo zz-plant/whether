@@ -5,7 +5,7 @@ import {
   resolveOperatingSnapshot,
   type OperatingReading,
 } from "../operatingState/resolveSnapshot";
-import { briefSourceFromSnapshot, buildBriefDocument, buildBriefDocumentFromReport } from "../report/briefDocument";
+import { briefSourceFromSnapshot, buildBriefDocument, buildBriefDocumentFromReport } from "../report/brief/briefDocument";
 import type { OperatingSnapshot } from "../operatingState/types";
 import { siteUrl } from "../siteUrl";
 import { slackChannel } from "../delivery/slack";

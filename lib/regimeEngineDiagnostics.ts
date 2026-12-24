@@ -103,7 +103,7 @@ export const RECORD_BASIS_MARKET_INPUTS: readonly MacroSeriesId[] = ["VIX_INDEX"
  * risk-appetite point is a 4.5x larger move than a funding-pressure point, and
  * its only job is to tell the state machine how many confirming reads a flip
  * needs (and the alert rules whether to downgrade). Every surface that prints a
- * confidence reads `resolvePublishedConfidence` in `lib/report/confidence.ts`,
+ * confidence reads `resolvePublishedConfidence` in `lib/report/scores/confidence.ts`,
  * which normalises the two gaps first and cuts at 5 and 12. The field keeps its
  * name because it is stored in every operating snapshot and transition event.
  */
@@ -141,7 +141,7 @@ export const MACRO_ADJUSTMENT_CONSTANTS = {
 /**
  * Which corroborating read moved a score, as a code. The engine records that a
  * read contributed; the sentence a reader sees for each one is written in
- * `lib/report/regimeDescription.ts`, so rewording it never touches scoring.
+ * `lib/report/wording/regimeDescription.ts`, so rewording it never touches scoring.
  */
 export type MacroContributorCode =
   | "high-yield-stress"

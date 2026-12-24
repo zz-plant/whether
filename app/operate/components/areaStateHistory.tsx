@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
-import type { LineState } from "../../../lib/report/operatingCalls";
-import type { AreaStateMonth } from "../../../lib/report/ruleRegions";
-import { regimeSignalLabel } from "../../../lib/report/signalTranslations";
+import type { LineState } from "../../../lib/report/decisions/operatingCalls";
+import type { AreaStateMonth } from "../../../lib/report/decisions/ruleRegions";
+import { regimeSignalLabel } from "../../../lib/report/wording/signalTranslations";
 import { buildTimeMachineHref } from "../../../lib/timeMachine/timeMachineSelection";
 import { hasTimeMachineEntry } from "../../../lib/timeMachine/timeMachineCache";
 import { formatMonthShortUtc } from "../../../lib/formatters";

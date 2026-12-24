@@ -5,8 +5,8 @@ import {
   DEFAULT_RUNWAY_BAND,
   RUNWAY_BAND_OPTIONS,
   type RunwayBand,
-} from "../../lib/report/operatorRunway";
-import { choiceSublabel } from "../../lib/report/operatorStage";
+} from "../../lib/report/company/operatorRunway";
+import { choiceSublabel } from "../../lib/report/company/operatorStage";
 import { resolveProfileRunway } from "../../lib/operatorProfile";
 import { useOperatorProfile } from "./useOperatorProfile";
 import { persistOperatorRunway } from "./useOperatorRunway";

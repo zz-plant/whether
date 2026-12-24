@@ -14,11 +14,11 @@ import { buildWeeklyOperatorBriefPayload, buildWeeklyOperatorBriefPlainText } fr
 import { macroSeries } from "../../../../lib/macroSnapshot";
 import { buildOperatingSnapshot } from "../../../../lib/operatingState/snapshot";
 import { DEFAULT_THRESHOLDS, ENGINE_VERSION, evaluateRegime } from "../../../../lib/regimeEngine";
-import { BRIEF_FORMATS, briefArtifactToSlidePayload, formatBriefArtifact } from "../../../../lib/report/briefArtifact";
-import { briefArtifactOf, briefSourceFromSnapshot, buildBriefDocument } from "../../../../lib/report/briefDocument";
-import { buildTrustStripProps } from "../../../../lib/report/evidenceReaderModel";
-import { buildPublishedBriefEmailUpdate, buildPublishedBriefSlackUpdate, describeCitableBriefBasis, findPublishedBrief, getPublishedBriefs } from "../../../../lib/report/publishedBriefs";
-import { resolveScoringBasis } from "../../../../lib/report/scoringBasis";
+import { BRIEF_FORMATS, briefArtifactToSlidePayload, formatBriefArtifact } from "../../../../lib/report/brief/briefArtifact";
+import { briefArtifactOf, briefSourceFromSnapshot, buildBriefDocument } from "../../../../lib/report/brief/briefDocument";
+import { buildTrustStripProps } from "../../../../lib/report/signals/evidenceReaderModel";
+import { buildPublishedBriefEmailUpdate, buildPublishedBriefSlackUpdate, describeCitableBriefBasis, findPublishedBrief, getPublishedBriefs } from "../../../../lib/report/brief/publishedBriefs";
+import { resolveScoringBasis } from "../../../../lib/report/scores/scoringBasis";
 import { formatMeetingSlideMarkdown } from "../../../../lib/export/meetingSlideExport";
 import { snapshotData } from "../../../../lib/snapshot";
 import { textsOf } from "../../../fixtures/htmlQuery";

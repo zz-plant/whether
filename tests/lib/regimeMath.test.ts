@@ -15,7 +15,7 @@ import {
   resolveDistanceToFlip,
   resolveLineGaps,
   resolveNearestLineMargin,
-} from "../../lib/report/confidence";
+} from "../../lib/report/scores/confidence";
 import { buildReplayChicagoFciReading } from "../../lib/timeMachine/regimeReplay";
 import { getHistoricalAnalogPlaybook, type AnalogPlaybookInput } from "../../lib/analogPlaybook";
 import type { TreasuryData } from "../../lib/types";

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { SignalFlow } from "../../../lib/report/signalFlow";
+import type { SignalFlow } from "../../../lib/report/signals/signalFlow";
 import { AreaIcon } from "../../components/ui/conceptIcons";
 import { TrendGlyph, trendDirectionFromDelta, trendToneClass } from "../../components/illustrations/TrendGlyph";
 

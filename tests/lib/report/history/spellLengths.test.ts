@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "bun:test";
-import { describeSpellLengths } from "../../../../lib/report/lastTimeCallChanged";
+import { describeSpellLengths } from "../../../../lib/report/history/lastTimeCallChanged";
 import { getTimeMachineRegimeSeries, type TimeMachineRegimeEntry } from "../../../../lib/timeMachine/timeMachineCache";
 import type { RegimeKey } from "../../../../lib/regimeEngine";
 

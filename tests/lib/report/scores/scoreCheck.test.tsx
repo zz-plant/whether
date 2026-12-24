@@ -4,11 +4,11 @@ import { renderToStaticMarkup } from "react-dom/server";
 import * as nextNavigation from "next/navigation";
 import { AreaStrip } from "../../../../app/components/home/AreaStrip";
 import { DEFAULT_THRESHOLDS, computeRiskAppetiteScore, computeTightnessScore } from "../../../../lib/regimeEngineCore";
-import { buildCanonicalBoundedDecisionRules, buildRuleCondition } from "../../../../lib/report/boundedDecisionRules";
+import { buildCanonicalBoundedDecisionRules, buildRuleCondition } from "../../../../lib/report/decisions/boundedDecisionRules";
 import { buildAreaDecision, formatAreaNote } from "../../../../lib/report/home/areaDecision";
-import { getPublishedBriefs } from "../../../../lib/report/publishedBriefs";
-import { dateDirectionLabel } from "../../../../lib/report/reportEvidence";
-import { buildScoreChecks, describeRateForLine, type ScoreCheckPart } from "../../../../lib/report/scoreCheck";
+import { getPublishedBriefs } from "../../../../lib/report/brief/publishedBriefs";
+import { dateDirectionLabel } from "../../../../lib/report/data/reportEvidence";
+import { buildScoreChecks, describeRateForLine, type ScoreCheckPart } from "../../../../lib/report/scores/scoreCheck";
 
 const mockAny: any = mock;
 mockAny.module("next/navigation", () => ({

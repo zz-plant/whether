@@ -1,4 +1,4 @@
-import { buildPostureState } from "../../lib/report/postureStateSource";
+import { buildPostureState } from "../../lib/report/brief/postureStateSource";
 import { buildReportDataFixture } from "./reportFixtures";
 
 /*

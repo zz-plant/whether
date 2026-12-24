@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import { planLineEmail } from "../../../lib/alert/alertTemplates";
 import { runMonthEndPulse } from "../../../lib/alert/monthEndPulse";
 import { emailTextFooter, escapeHtml, renderEmailShell, unsubscribeHeaders } from "../../../lib/email/emailShell";
-import { isSharedArrivalQuery } from "../../../lib/report/briefArtifact";
+import { isSharedArrivalQuery } from "../../../lib/report/brief/briefArtifact";
 import { HOME_MONDAY_EMAIL_HASH } from "../../../lib/report/home/homeSectionModel";
 import { sendWeeklyBrief } from "../../../lib/email/sendWeeklyBrief";
 import { resolveEmailBaseUrl } from "../../../lib/email/publicBaseUrl";

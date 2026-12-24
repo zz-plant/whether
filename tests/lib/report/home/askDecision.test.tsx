@@ -7,7 +7,7 @@ import { matchDecisionPage } from "../../../../app/answers/decisionPages";
 import { ToolRunner } from "../../../../app/api-docs/ToolRunner";
 import { describeAgentTools } from "../../../../lib/agent/tools";
 import type { OperatorProfile } from "../../../../lib/operatorProfile";
-import { anyPauseConditionMet, buildCanonicalBoundedDecisionRules } from "../../../../lib/report/boundedDecisionRules";
+import { anyPauseConditionMet, buildCanonicalBoundedDecisionRules } from "../../../../lib/report/decisions/boundedDecisionRules";
 import { stressTestDecisionPlan } from "../../../../lib/decisionShield";
 import { evaluateRegime } from "../../../../lib/regimeEngine";
 import { answerAskedDecision } from "../../../../lib/report/home/askDecision";

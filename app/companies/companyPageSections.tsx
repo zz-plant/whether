@@ -4,15 +4,15 @@ import { companyCalendarPath } from "../../lib/export/calendarFeed";
 import { findLeadAnswerForArea } from "../answers/decisionPages";
 import { isIndexableAnswerSlug } from "../../lib/seo/indexationPolicy";
 import type { CompanyEntry } from "../../lib/companies/companyRegistry";
-import { nextReportLine, type CompanyRole } from "../../lib/report/companyRoles";
-import { DECISION_CONTRACT_LABELS } from "../../lib/report/reportCopy";
+import { nextReportLine, type CompanyRole } from "../../lib/report/company/companyRoles";
+import { DECISION_CONTRACT_LABELS } from "../../lib/report/wording/reportCopy";
 import {
   decisionAreaLabel,
   describeRuleChange,
   formatBoundedDecisionAction,
   type BoundedDecisionRule,
-} from "../../lib/report/boundedDecisionRules";
-import type { CompanySituation } from "../../lib/report/companySituation";
+} from "../../lib/report/decisions/boundedDecisionRules";
+import type { CompanySituation } from "../../lib/report/company/companySituation";
 import type { RegimeKey } from "../../lib/types";
 import { ConditionIcon } from "../components/ui/conceptIcons";
 import { CompanyPositionCharts } from "./companyPositionCharts";

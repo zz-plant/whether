@@ -8,10 +8,10 @@ import { DecisionHero } from "../../../../app/components/DecisionHero";
 import { WhatChangedSection } from "../../../../app/components/home/WhatChangedSection";
 import { describeWeeklyMovement } from "../../../../lib/report/home/homeSectionModel";
 import { CadenceCallCard } from "../../../../app/components/CadenceCallCard";
-import { buildCadenceCallModel } from "../../../../lib/report/cadenceCallModel";
-import { buildHomeBriefModel } from "../../../../lib/report/homeBriefModel";
-import { NO_LIVE_READING_CALL, POLICY_OVERRIDE_CALL, POLICY_OVERRIDE_CALL_UNNAMED } from "../../../../lib/report/reportCopy";
-import { buildWeeklyCallContract } from "../../../../lib/report/weeklyCallContract";
+import { buildCadenceCallModel } from "../../../../lib/report/home/cadenceCallModel";
+import { buildHomeBriefModel } from "../../../../lib/report/homeBrief/homeBriefModel";
+import { NO_LIVE_READING_CALL, POLICY_OVERRIDE_CALL, POLICY_OVERRIDE_CALL_UNNAMED } from "../../../../lib/report/wording/reportCopy";
+import { buildWeeklyCallContract } from "../../../../lib/report/brief/weeklyCallContract";
 import { evaluateRegime, type PolicyRefusalCode, type RegimeKey } from "../../../../lib/regimeEngine";
 import type { TreasuryData } from "../../../../lib/types";
 

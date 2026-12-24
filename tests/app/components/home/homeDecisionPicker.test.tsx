@@ -4,8 +4,8 @@ import { describe, it } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
 import { DecisionPicker, type DecisionPickerOption } from "../../../../app/components/home/DecisionPicker";
 import { findLeadAnswerForArea } from "../../../../app/answers/decisionPages";
-import { findRecentCallChanges } from "../../../../lib/report/lastTimeCallChanged";
-import { decisionAreaOrder } from "../../../../lib/report/boundedDecisionRules";
+import { findRecentCallChanges } from "../../../../lib/report/history/lastTimeCallChanged";
+import { decisionAreaOrder } from "../../../../lib/report/decisions/boundedDecisionRules";
 import {
   buildAreaGroups,
   buildHomeDecisionCookie,
@@ -15,13 +15,13 @@ import {
   readHomeDecisionCookie,
   resolveHomeDecision,
 } from "../../../../lib/report/home/homeSectionModel";
-import { carrySharedView } from "../../../../lib/report/briefArtifact";
-import { areasMovedBy } from "../../../../lib/report/signalFlow";
+import { carrySharedView } from "../../../../lib/report/brief/briefArtifact";
+import { areasMovedBy } from "../../../../lib/report/signals/signalFlow";
 import { AreaGroups } from "../../../../app/components/home/AreaGroups";
 import { AreaDistances } from "../../../../app/components/home/AreaDistances";
 import { WhatChangedSection } from "../../../../app/components/home/WhatChangedSection";
 import type { SignalChangeRow } from "../../../../lib/report/home/homeSectionModel";
-import type { ScoreMoveHistogram } from "../../../../lib/report/marketMoveScale";
+import type { ScoreMoveHistogram } from "../../../../lib/report/scores/marketMoveScale";
 import { getTimeMachineRegimeSeries } from "../../../../lib/timeMachine/timeMachineCache";
 import RootLayout from "../../../../app/layout";
 import { ShareBriefButton } from "../../../../app/components/shareBriefButton";

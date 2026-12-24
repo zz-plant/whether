@@ -1,10 +1,10 @@
 import type { RegimeConfidenceLabel } from "../../regimePresentation";
-import { isImprovingSignalDelta } from "../reportData";
-import type { Regime, SignalChange } from "../homeBriefModel";
-import type { ReportDynamics } from "../reportDataTypes";
-import type { WeeklyTone } from "../reportEvidence";
-import { comparisonBasis, type ComparisonBasis, describeConditionsUnchanged, describeGuidanceStands } from "../comparisonBasis";
-import { DECISION_CONTRACT_LABELS } from "../reportCopy";
+import { isImprovingSignalDelta } from "../data/reportData";
+import type { Regime, SignalChange } from "./homeBriefModel";
+import type { ReportDynamics } from "../data/reportDataTypes";
+import type { WeeklyTone } from "../data/reportEvidence";
+import { comparisonBasis, type ComparisonBasis, describeConditionsUnchanged, describeGuidanceStands } from "../changes/comparisonBasis";
+import { DECISION_CONTRACT_LABELS } from "../wording/reportCopy";
 
 const regimeShiftTargets = {
   SCARCITY: { defensive: "DEFENSIVE" },

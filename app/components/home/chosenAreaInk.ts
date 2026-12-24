@@ -1,4 +1,4 @@
-import { decisionAreaOrder, type DecisionArea } from "../../../lib/report/boundedDecisionRules";
+import { decisionAreaOrder, type DecisionArea } from "../../../lib/report/decisions/boundedDecisionRules";
 
 /*
  * The ink "What changed" gives the area open on the page (2026-11-18). `ChosenAreaScope`

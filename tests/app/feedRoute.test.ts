@@ -10,7 +10,7 @@ import {
   findPublishedBrief,
   getPublishedBriefs,
   labelForArea,
-} from "../../lib/report/publishedBriefs";
+} from "../../lib/report/brief/publishedBriefs";
 import { siteUrl } from "../../lib/siteUrl";
 import { escapeXml } from "../../lib/seo";
 import { attributesOf } from "../fixtures/htmlQuery";

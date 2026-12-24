@@ -1,9 +1,9 @@
 import { matchDecisionPage } from "../../app/answers/decisionPages";
 import { loadAgentInterfaceContext } from "../agentInterface";
 import { buildAgentState } from "../agentState";
-import { describeStandupStatus } from "../report/decisionMovement";
-import { buildCallChangeLine } from "../report/reportEvidence";
-import { loadWeeklyBriefSnapshot } from "../report/weeklyBriefSnapshot";
+import { describeStandupStatus } from "../report/changes/decisionMovement";
+import { buildCallChangeLine } from "../report/data/reportEvidence";
+import { loadWeeklyBriefSnapshot } from "../report/brief/weeklyBriefSnapshot";
 import { buildSlackPlanReply, buildSlackStandupReply, SLACK_HELP, type SlackReply } from "./planCheck";
 
 /** This week's reading, loaded, in the words a Slack reply needs. */

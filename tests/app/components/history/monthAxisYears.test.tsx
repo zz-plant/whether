@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MonthAxis } from "../../../../app/components/history/monthAxis";
-import { buildMonthAxis, yearLabels } from "../../../../lib/report/latitudeChart";
+import { buildMonthAxis, yearLabels } from "../../../../lib/report/history/latitudeChart";
 
 /* Every year printed from 40rem until 2026-12-23, so once the record reached back to 1990 the labels ran together. */
 const recordFrom = (first: number, last: number, lastMonth = 12) =>

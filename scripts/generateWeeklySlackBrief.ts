@@ -16,10 +16,10 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { parseArgs } from "node:util";
 import { buildSlackBrief } from "../lib/export/briefBuilders";
-import { loadReportData } from "../lib/report/reportData";
-import { assessPublishReadiness } from "../lib/report/briefPublishGuard";
-import { buildBriefDocumentFromReport } from "../lib/report/briefDocument";
-import { isSavedCopy } from "../lib/report/provenanceStatus";
+import { loadReportData } from "../lib/report/data/reportData";
+import { assessPublishReadiness } from "../lib/report/brief/briefPublishGuard";
+import { buildBriefDocumentFromReport } from "../lib/report/brief/briefDocument";
+import { isSavedCopy } from "../lib/report/data/provenanceStatus";
 import { ENGINE_VERSION } from "../lib/regimeEngine";
 import { buildBriefAuditBundle } from "./jev-artifact-audit";
 

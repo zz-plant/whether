@@ -3,7 +3,7 @@ import { describe, it } from "bun:test";
 import {
   formatConfidencePlainLabel,
   resolveConfidenceTone,
-} from "../../../../lib/report/reportFormatting";
+} from "../../../../lib/report/wording/reportFormatting";
 
 describe("resolveConfidenceTone", () => {
   it("maps each confidence code to its own tone", () => {

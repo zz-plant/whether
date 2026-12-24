@@ -3,11 +3,11 @@ import { describe, it, mock } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
 import * as nextNavigation from "next/navigation";
 import { DEFAULT_THRESHOLDS, ENGINE_VERSION, evaluateRegime } from "../../../lib/regimeEngine";
-import { buildScoreComposition } from "../../../lib/report/scoreComposition";
-import { resolveScoringBasis } from "../../../lib/report/scoringBasis";
-import { buildInputChoiceModel } from "../../../lib/report/countedInputs";
-import { buildCalibrationChoice } from "../../../lib/report/confidenceCalibration";
-import { describeBaseRateMonth } from "../../../lib/report/evidenceReaderModel";
+import { buildScoreComposition } from "../../../lib/report/scores/scoreComposition";
+import { resolveScoringBasis } from "../../../lib/report/scores/scoringBasis";
+import { buildInputChoiceModel } from "../../../lib/report/signals/countedInputs";
+import { buildCalibrationChoice } from "../../../lib/report/scores/confidenceCalibration";
+import { describeBaseRateMonth } from "../../../lib/report/signals/evidenceReaderModel";
 import type { MacroSeriesReading, TreasuryData } from "../../../lib/types";
 
 const mockAny: any = mock;

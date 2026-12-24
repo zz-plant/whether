@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { AreaRuleRegions } from "../../../lib/report/ruleRegions";
+import type { AreaRuleRegions } from "../../../lib/report/decisions/ruleRegions";
 import { RuleRegionShapes } from "../ui/ruleRegionShapes";
 import { Fold } from "../ui/fold";
 

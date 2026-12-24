@@ -3,7 +3,7 @@ import { describe, it } from "bun:test";
 import { GET as getHealthRoute } from "../../../app/api/health/route";
 import { serveUnreachableUpstreams } from "../../fixtures/unreachableUpstreams";
 import { FakeKv } from "../../fixtures/fakeKv";
-import { recordHomePageCacheObservation, resetHomePageCacheObservationForTests } from "../../../lib/report/homePageCacheDiagnostics";
+import { recordHomePageCacheObservation, resetHomePageCacheObservationForTests } from "../../../lib/report/home/homePageCacheDiagnostics";
 import { runWithRequestContext } from "../../../lib/runtime/requestContext";
 
 serveUnreachableUpstreams();

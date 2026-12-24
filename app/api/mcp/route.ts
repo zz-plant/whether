@@ -10,7 +10,7 @@ import { handleMcpRequest, isMcpStreamOpenRequest } from "../../../lib/mcp/httpM
 import { RateLimitedError, rateLimitedResponse } from "../../../lib/runtime/rateLimit";
 import { siteUrl } from "../../../lib/siteUrl";
 import { QuoteSourceUnavailableError } from "../../../lib/saasMultiples";
-import { buildUseConstraint } from "../../../lib/report/useConstraint";
+import { buildUseConstraint } from "../../../lib/report/wording/useConstraint";
 
 /* Two transports share this route:
 

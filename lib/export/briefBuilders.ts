@@ -1,25 +1,25 @@
 import { formatNumberWithUnit } from "../formatters";
-import { weeklyHeadline } from "../report/reportEvidence";
+import { weeklyHeadline } from "../report/data/reportEvidence";
 import type { RegimeAssessment } from "../regimeEngine";
-import { formatWeekAnswer, type BriefDocument } from "../report/briefArtifact";
+import { formatWeekAnswer, type BriefDocument } from "../report/brief/briefArtifact";
 import { buildComplianceStamp } from "../exportNotices";
-import { buildSharedCorridorRails, formatPointsToLine, selectPauseCondition, type ActionStripItem } from "../report/operatingCalls";
-import { DECISION_CONTRACT_LABELS } from "../report/reportCopy";
-import { MARGIN_LABEL, formatDecisionReversal, formatDecisionThreshold, joinSentences, publicDecisionLabels } from "../report/reportFormatting";
-import { regimeSignalLabel } from "../report/signalTranslations";
-import { decisionAreaLabel, decisionAreaOrder } from "../report/boundedDecisionRules";
-import { operatingLeverToDecisionArea } from "../report/businessAreaMap";
+import { buildSharedCorridorRails, formatPointsToLine, selectPauseCondition, type ActionStripItem } from "../report/decisions/operatingCalls";
+import { DECISION_CONTRACT_LABELS } from "../report/wording/reportCopy";
+import { MARGIN_LABEL, formatDecisionReversal, formatDecisionThreshold, joinSentences, publicDecisionLabels } from "../report/wording/reportFormatting";
+import { regimeSignalLabel } from "../report/wording/signalTranslations";
+import { decisionAreaLabel, decisionAreaOrder } from "../report/decisions/boundedDecisionRules";
+import { operatingLeverToDecisionArea } from "../report/decisions/businessAreaMap";
 import { buildScoreMovementLine, buildScoreReferenceLines, type PreviousReading } from "./scoreReference";
-import { areaLinesFromActionStrip, buildDecisionMovement } from "../report/decisionMovement";
+import { areaLinesFromActionStrip, buildDecisionMovement } from "../report/changes/decisionMovement";
 import { describeBaseRateSource, formatDocumentMargin, formatExportConfidence } from "./exportTerms";
-import { describeNotCountedLine, NOT_COUNTED_REASON } from "../report/scoringBasis";
+import { describeNotCountedLine, NOT_COUNTED_REASON } from "../report/scores/scoringBasis";
 
 /*
  * Every paste reads in the page's order: the call, what changed, what it
  * changes for you (one row per area, in the page's row order), what would
  * change the call, then sources. The headings are the page's own.
  *
- * Each builder here renders a `BriefDocument` (`lib/report/briefDocument.ts`).
+ * Each builder here renders a `BriefDocument` (`lib/report/brief/briefDocument.ts`).
  * They used to take the assessment, the treasury record, the sensors and the
  * macro series, plus an options bag (`ExportLayerOptions`, with a
  * `ModeledExportDecisionPayload` inside it) carrying a fallback chain of its
@@ -201,7 +201,7 @@ export const briefWeekChangeLine = (document: BriefDocument): string | null =>
  * no area paused or restarted, the conditions held, the room before a change is
  * plenty, and the guidance is not on hold. Most Mondays are (seven changes in 177 months), and on them the Monday email
  * leaves out the two readings and their basis, which say again what held. The homepage
- * folds the same sections on the same kind of week (`quietWeek` in `app/page.tsx`).
+ * folds the same sections on the same kind of week (`quietWeek` in `app/homePageTrust.ts`).
  */
 export const briefIsQuietWeek = (document: BriefDocument): boolean => {
   const movement = buildDecisionMovement({

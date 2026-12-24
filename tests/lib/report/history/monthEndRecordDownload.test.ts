@@ -5,9 +5,9 @@ import {
   buildMonthEndRecordCsv,
   buildMonthEndRecordJson,
   buildMonthEndRecordRows,
-} from "../../../../lib/report/monthEndRecordDownload";
-import { MONTH_END_RECORD_CSV_PATH, MONTH_END_RECORD_JSON_PATH } from "../../../../lib/report/monthEndRecordPaths";
-import { buildTrackRecord } from "../../../../lib/report/trackRecord";
+} from "../../../../lib/report/history/monthEndRecordDownload";
+import { MONTH_END_RECORD_CSV_PATH, MONTH_END_RECORD_JSON_PATH } from "../../../../lib/report/history/monthEndRecordPaths";
+import { buildTrackRecord } from "../../../../lib/report/history/trackRecord";
 import { getTimeMachineRegimeSeries } from "../../../../lib/timeMachine/timeMachineCache";
 
 /*

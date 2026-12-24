@@ -12,7 +12,7 @@ import type {
   TreasuryData,
 } from "./types";
 import { computeCurveSlope, DEFAULT_THRESHOLDS, getBaseRate, TREASURY_SOURCE_LABEL } from "./regimeEngine";
-import { buildSignalInfluence } from "./report/regimeDescription";
+import { buildSignalInfluence } from "./report/wording/regimeDescription";
 import { getTimeMachineRollingYieldSeries } from "./timeMachine/timeMachineCache";
 
 const BASE_RATE_EXPLANATION =

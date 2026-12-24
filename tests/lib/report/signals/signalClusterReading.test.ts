@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "bun:test";
-import { buildSignalClusterReading, isSignalClusterSlug } from "../../../../lib/report/signalClusterReading";
+import { buildSignalClusterReading, isSignalClusterSlug } from "../../../../lib/report/signals/signalClusterReading";
 import { buildAssessmentFixture } from "../../../fixtures/reportFixtures";
-import type { SignalReadingSource } from "../../../../lib/report/signalClusterReading";
+import type { SignalReadingSource } from "../../../../lib/report/signals/signalClusterReading";
 
 /*
  * The three cluster pages used to render the same site-wide call under different

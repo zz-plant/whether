@@ -46,7 +46,7 @@ Scope: any surface that states a reading, a threshold, or the distance between t
   Where two signals trip in opposite directions, `invert` the falling one so trouble sits on the
   same side of both rails; the rail ends label themselves, so the flip stays visible.
 - NEVER: draw a graphic whose numbers are derived separately from the copy beside it. Parse the
-  displayed sentence (`buildBoundedConditionRails` in `lib/report/operatingCalls.ts`) or pass one
+  displayed sentence (`buildBoundedConditionRails` in `lib/report/decisions/operatingCalls.ts`) or pass one
   source to both. A second derivation eventually disagrees with the sentence under it, and a
   graphic that contradicts its own caption costs more trust than no graphic at all — so copy that
   will not parse renders nothing.
@@ -74,8 +74,8 @@ line alone until 2026-12-22 and print nothing there now (`RecordBandRouteGate`, 
 §XXV). Since 2026-11-12 it is the Forecast's weather strip: each field is a small sky, and the
 readout shows the month as a card with its scores as large figures.
 
-Its parts are `app/components/recordBand.tsx` (the server drawing), `lib/report/recordBand.ts`
-(its model), `lib/report/recordBandCodec.ts` (the month tokens and the line geometry),
+Its parts are `app/components/recordBand.tsx` (the server drawing), `lib/report/history/recordBand.ts`
+(its model), `lib/report/history/recordBandCodec.ts` (the month tokens and the line geometry),
 `app/components/recordBandReadout.tsx` (the month readout), `app/styles/record-band.css` and, on
 `/history`, `app/history/recordPlateCanvas.tsx`. `tests/lib/report/history/recordBand.test.ts` holds the drawing and
 the frame.

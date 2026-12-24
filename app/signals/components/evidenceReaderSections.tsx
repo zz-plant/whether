@@ -16,12 +16,12 @@ import {
   DataTableRowHeader,
 } from "../../components/ui/dataTable";
 import { toRoute } from "../../../lib/navigation/routeType";
-import { DECISION_CONTRACT_LABELS } from "../../../lib/report/reportCopy";
-import type { SignalReferenceRow } from "../../../lib/report/evidenceReaderModel";
-import { comparisonBasis, type ComparisonBasis } from "../../../lib/report/comparisonBasis";
+import { DECISION_CONTRACT_LABELS } from "../../../lib/report/wording/reportCopy";
+import type { SignalReferenceRow } from "../../../lib/report/signals/evidenceReaderModel";
+import { comparisonBasis, type ComparisonBasis } from "../../../lib/report/changes/comparisonBasis";
 import { buildSignalsFocusHref, focusTabs, type FocusTab } from "../evidenceQueryState";
-import { describeSignalRelations, type SignalFlow } from "../../../lib/report/signalFlow";
-import { regimeSignalLabelByKey } from "../../../lib/report/reportFormatting";
+import { describeSignalRelations, type SignalFlow } from "../../../lib/report/signals/signalFlow";
+import { regimeSignalLabelByKey } from "../../../lib/report/wording/reportFormatting";
 import { SignalRail } from "./signalRail";
 import { SignalFlowDiagram } from "./signalFlowDiagram";
 

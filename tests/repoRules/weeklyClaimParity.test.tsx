@@ -20,16 +20,16 @@ import { liveMacroSeries } from "../fixtures/reportFixtures";
 import { buildOperatingSnapshot } from "../../lib/operatingState/snapshot";
 import { resetOperatingSnapshotStore } from "../../lib/operatingState/snapshotStore";
 import { getRegimePublicLabel, REGIME_SEVERITY_RANK } from "../../lib/regimePresentation";
-import { briefSourceFromReportData, buildBriefDocument } from "../../lib/report/briefDocument";
-import { asClause, formatWeekAnswer } from "../../lib/report/briefArtifact";
-import { buildFlipProximity } from "../../lib/report/flipProximity";
+import { briefSourceFromReportData, buildBriefDocument } from "../../lib/report/brief/briefDocument";
+import { asClause, formatWeekAnswer } from "../../lib/report/brief/briefArtifact";
+import { buildFlipProximity } from "../../lib/report/scores/flipProximity";
 import { describeWeeklyMemoLead } from "../../lib/report/homeBrief/decisionNarrative";
 import { buildDecisionMemo, deriveBriefCallFields } from "../../lib/report/homeBrief/briefArtifactBuilder";
-import { createHomePageReportDataLoader } from "../../lib/report/homePageData";
-import { assembleHomePage } from "../../lib/report/homePageAssembler";
-import { assembleCurrentWeekBrief } from "../../lib/report/publishedBriefRecord";
-import { publishedBriefHeadline } from "../../lib/report/publishedBriefs";
-import { describePolicyHold } from "../../lib/report/regimeDescription";
+import { createHomePageReportDataLoader } from "../../lib/report/home/homePageData";
+import { assembleHomePage } from "../../lib/report/home/homePageAssembler";
+import { assembleCurrentWeekBrief } from "../../lib/report/brief/publishedBriefRecord";
+import { publishedBriefHeadline } from "../../lib/report/brief/publishedBriefs";
+import { describePolicyHold } from "../../lib/report/wording/regimeDescription";
 import {
   anyPauseLineMet,
   buildCallChangeLine,
@@ -39,8 +39,8 @@ import {
   resolveWeeklyTone,
   splitWeeklyCall,
   weeklyHeadline,
-} from "../../lib/report/reportEvidence";
-import { buildWeeklyBriefSnapshot } from "../../lib/report/weeklyBriefSnapshot";
+} from "../../lib/report/data/reportEvidence";
+import { buildWeeklyBriefSnapshot } from "../../lib/report/brief/weeklyBriefSnapshot";
 import { snapshotData } from "../../lib/snapshot";
 import type { MacroSeriesReading, TreasuryData } from "../../lib/types";
 import { macros, treasury as fixtureTreasury } from "../factories/exportFixtures";

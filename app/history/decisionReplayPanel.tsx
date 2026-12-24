@@ -2,8 +2,8 @@
 
 import { useId, useState } from "react";
 import { z } from "zod";
-import { MONTH_END_RECORD_JSON_PATH } from "../../lib/report/monthEndRecordPaths";
-import type { DecisionReplay, ReplayedDecision } from "../../lib/report/decisionReplay";
+import { MONTH_END_RECORD_JSON_PATH } from "../../lib/report/history/monthEndRecordPaths";
+import type { DecisionReplay, ReplayedDecision } from "../../lib/report/decisions/decisionReplay";
 import { CopyTextButton } from "../components/copyTextButton";
 import { formatCommitmentUsd, parseMoneyInput } from "../../lib/planCommitment";
 import { NumberDraftField } from "../components/operatorProfileFields";
@@ -33,7 +33,7 @@ const recordSchema = z.object({
 const formatBurn = (value: number | undefined) => (value === undefined ? "" : formatCommitmentUsd(value));
 
 const loadReplay = async () => {
-  const [rules, response] = await Promise.all([import("../../lib/report/decisionReplay"), fetch(MONTH_END_RECORD_JSON_PATH)]);
+  const [rules, response] = await Promise.all([import("../../lib/report/decisions/decisionReplay"), fetch(MONTH_END_RECORD_JSON_PATH)]);
   if (!response.ok) throw new Error(`The month-end record answered ${response.status}.`);
   return { rules, months: recordSchema.parse(await response.json()).rows };
 };

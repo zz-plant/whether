@@ -17,7 +17,7 @@
  * month is a trend, and the brief already reports trends.
  */
 
-import { regimeSignalLabel } from "../report/signalTranslations";
+import { regimeSignalLabel } from "../report/wording/signalTranslations";
 import { formatPointsMove } from "../formatters";
 
 /** A policy-sized move of the short rate between two consecutive reads, in percentage points. */

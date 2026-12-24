@@ -1,11 +1,11 @@
 import { formatThresholdNumber } from "../../../../lib/formatters";
 import assert from "node:assert/strict";
 import { describe, it } from "bun:test";
-import { buildCadenceCallModel } from "../../../../lib/report/cadenceCallModel";
+import { buildCadenceCallModel } from "../../../../lib/report/home/cadenceCallModel";
 import { evaluateRegime } from "../../../../lib/regimeEngine";
 import { getMonthlyActionGuidance } from "../../../../lib/summary/monthlySummary";
 import { getQuarterlyActionGuidance } from "../../../../lib/summary/quarterlySummary";
-import { POLICY_OVERRIDE_CALL } from "../../../../lib/report/reportCopy";
+import { POLICY_OVERRIDE_CALL } from "../../../../lib/report/wording/reportCopy";
 import type { PolicyRefusalCode, RegimeKey } from "../../../../lib/regimeEngine";
 
 const rawAssessment = evaluateRegime({

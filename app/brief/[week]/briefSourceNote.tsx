@@ -1,5 +1,5 @@
 import { formatDateUTC } from "../../../lib/formatters";
-import { buildPublishedBriefPath, type PublishedBrief } from "../../../lib/report/publishedBriefs";
+import { buildPublishedBriefPath, type PublishedBrief } from "../../../lib/report/brief/publishedBriefs";
 import { buildTreasuryRatesEndpoint } from "../../../lib/treasury/treasuryDailyRates";
 
 const linkClass =

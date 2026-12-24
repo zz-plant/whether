@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "bun:test";
-import { findPublishedBrief, getPublishedBriefs, publishedBriefDisplay, publishedBriefModifiedAt } from "../../../../lib/report/publishedBriefs";
+import { findPublishedBrief, getPublishedBriefs, publishedBriefDisplay, publishedBriefModifiedAt } from "../../../../lib/report/brief/publishedBriefs";
 import { getRegimePublicLabel } from "../../../../lib/regimePresentation";
-import { buildActionNowShort } from "../../../../lib/report/reportEvidence";
+import { buildActionNowShort } from "../../../../lib/report/data/reportEvidence";
 
 /*
  * The archive is append-only, so a record whose Do-now line was written for a

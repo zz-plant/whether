@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { beforeEach, describe, it, mock } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
 import * as nextNavigation from "next/navigation";
-import { buildCanonicalBoundedDecisionRules } from "../../../lib/report/boundedDecisionRules";
+import { buildCanonicalBoundedDecisionRules } from "../../../lib/report/decisions/boundedDecisionRules";
 import { DEFAULT_THRESHOLDS, evaluateRegime } from "../../../lib/regimeEngine";
 import { RunwayAction } from "../../../app/operate/components/runwayAnswer";
 import { RunwayPlannerPanel } from "../../../app/operate/components/runwayPlannerPanel";

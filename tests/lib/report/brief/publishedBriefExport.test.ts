@@ -7,17 +7,17 @@ import {
   findPublishedBrief,
   publishedBriefDisplay,
   type PublishedBrief,
-} from "../../../../lib/report/publishedBriefs";
+} from "../../../../lib/report/brief/publishedBriefs";
 import { buildCanonicalUrl } from "../../../../lib/seo";
-import { DECISION_CONTRACT_LABELS } from "../../../../lib/report/reportCopy";
+import { DECISION_CONTRACT_LABELS } from "../../../../lib/report/wording/reportCopy";
 import { serveUnreachableUpstreams } from "../../../fixtures/unreachableUpstreams";
 
 serveUnreachableUpstreams();
 
 describe("published brief readings block", () => {
   it("prints a reading line per signal when the record carries scores and lines", async () => {
-    const { buildPublishedBriefReadingLines } = await import("../../../../lib/report/publishedBriefs");
-    const { buildRuleCondition } = await import("../../../../lib/report/boundedDecisionRules");
+    const { buildPublishedBriefReadingLines } = await import("../../../../lib/report/brief/publishedBriefs");
+    const { buildRuleCondition } = await import("../../../../lib/report/decisions/boundedDecisionRules");
     const base = findPublishedBrief("2026-w31");
     assert.ok(base);
     const [baseDecision] = base.decisions;
@@ -294,7 +294,7 @@ describe("published brief date-pinned exports", () => {
     const baselineBoard = buildPublishedBriefBoardUpdate(july30Brief);
 
     // Even if we import live report modules and inspect reportData, PublishedBrief remains pure
-    const { loadReportData } = await import("../../../../lib/report/reportData");
+    const { loadReportData } = await import("../../../../lib/report/data/reportData");
     const liveReport = await loadReportData();
 
     // Verify live data has a different record date or live attributes

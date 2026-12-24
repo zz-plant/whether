@@ -19,7 +19,7 @@ import {
   runwayBandForProfileEdit,
   runwayBandForProfileRunway,
   RUNWAY_BAND_OPTIONS,
-} from "../../../../lib/report/operatorRunway";
+} from "../../../../lib/report/company/operatorRunway";
 import {
   EMPTY_OPERATOR_PROFILE,
   resolveProfileRunway,

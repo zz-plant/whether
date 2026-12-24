@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "bun:test";
-import { buildReplayReview, replayDecisions, type ReplayMonth } from "../../../../lib/report/decisionReplay";
-import { buildMonthEndRecordRows } from "../../../../lib/report/monthEndRecordDownload";
+import { buildReplayReview, replayDecisions, type ReplayMonth } from "../../../../lib/report/decisions/decisionReplay";
+import { buildMonthEndRecordRows } from "../../../../lib/report/history/monthEndRecordDownload";
 import { getTimeMachineRegimeSeries } from "../../../../lib/timeMachine/timeMachineCache";
 
 /** The committed record as the page's own file carries it. */

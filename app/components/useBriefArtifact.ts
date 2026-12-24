@@ -1,6 +1,6 @@
 "use client";
 
-import { parseBriefArtifact, type BriefArtifact } from "../../lib/report/briefArtifact";
+import { parseBriefArtifact, type BriefArtifact } from "../../lib/report/brief/briefArtifact";
 import { BRIEF_ARTIFACT_ELEMENT_ID } from "./briefArtifactScript";
 import { createBrowserSource, useBrowserSource } from "./browserSource";
 

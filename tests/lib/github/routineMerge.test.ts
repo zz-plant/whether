@@ -211,7 +211,7 @@ describe("what a routine pull request may change", () => {
     const held = [
       ...engine,
       "data/published_briefs.json", "data/summary_archive.json", "data/macro_snapshot.json",
-      "lib/report/publishedBriefRecord.ts", "lib/report/trackRecord.ts", "lib/snapshot.ts",
+      "lib/report/brief/publishedBriefRecord.ts", "lib/report/history/trackRecord.ts", "lib/snapshot.ts",
       "lib/github/routinePaths.ts", "lib/github/routineMerge.ts", "lib/github/dataPullRequestMerge.ts", "lib/delivery/releaseWatch.ts",
       "scripts/release-check.ts", "scripts/cloudflare-run.ts", "scripts/check-tasks.ts", "scripts/test-network-guard.ts",
       "worker/index.ts", "cloudflare.config.ts", "vite.config.ts", "package.json", "bun.lock", "bunfig.toml", "tsconfig.json",

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "bun:test";
-import { buildHomeMetadata } from "../../../../lib/report/homeMetadata";
+import { buildHomeMetadata } from "../../../../lib/report/home/homeMetadata";
 import { buildHomeStructuredData, withHomeQuestions } from "../../../../lib/report/home/structuredData";
 import { HOME_SECTIONS } from "../../../../lib/report/home/homeSectionModel";
 import { buildSlackBrief } from "../../../../lib/export/briefBuilders";

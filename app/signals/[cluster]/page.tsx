@@ -1,28 +1,28 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { DecisionHero } from "../../components/DecisionHero";
-import { DECISION_CONTRACT_LABELS } from "../../../lib/report/reportCopy";
-import { buildTrustStripProps } from "../../../lib/report/evidenceReaderModel";
-import { buildDegradedSourceRows } from "../../../lib/report/sourceHealth";
-import { resolvePublishedConfidence } from "../../../lib/report/confidence";
+import { DECISION_CONTRACT_LABELS } from "../../../lib/report/wording/reportCopy";
+import { buildTrustStripProps } from "../../../lib/report/signals/evidenceReaderModel";
+import { buildDegradedSourceRows } from "../../../lib/report/data/sourceHealth";
+import { resolvePublishedConfidence } from "../../../lib/report/scores/confidence";
 import { buildPageMetadata } from "../../../lib/seo";
 import { buildSignalWatchStructuredData } from "../../../lib/seo/pageStructuredData";
 import { JsonLdScript } from "../../components/jsonLdScript";
-import { loadReportDataSafe } from "../../../lib/report/reportData";
+import { loadReportDataSafe } from "../../../lib/report/data/reportData";
 import { isCallStaleForIndexing, isStaleForIndexing } from "../../../lib/seo/freshnessIndexation";
 import { findSignalsCluster, isSignalsClusterSlug, signalScenarioTitle, signalsClusterStaticParams } from "../clusterRoutes";
 import { ContentPageShell } from "../../components/ui/contentPageShell";
 import { RatesHistoryChart } from "../components/ratesHistoryChart";
 import { SignalReadingPanel } from "../components/signalReadingPanel";
-import { buildRatesHistory } from "../../../lib/report/ratesHistory";
+import { buildRatesHistory } from "../../../lib/report/signals/ratesHistory";
 import { getTimeMachineYieldCurveSeries } from "../../../lib/timeMachine/timeMachineCache";
-import { buildSignalClusterReading, isSignalClusterSlug } from "../../../lib/report/signalClusterReading";
+import { buildSignalClusterReading, isSignalClusterSlug } from "../../../lib/report/signals/signalClusterReading";
 import { Breadcrumbs } from "../../components/ui/breadcrumbs";
 import { buildGroupBreadcrumbs, toVisibleBreadcrumbs } from "../../../lib/navigation/breadcrumbs";
 import Link from "next/link";
 import { decisionScenarioDefinitions, signalScenarioRoutes } from "../../seoRouteClusters";
 import { toRoute } from "../../../lib/navigation/routeType";
-import { isSavedCopy } from "../../../lib/report/provenanceStatus";
+import { isSavedCopy } from "../../../lib/report/data/provenanceStatus";
 
 type Params = { cluster: string };
 
@@ -83,7 +83,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
    * authority and appeared in no crawlable path — an inverted hierarchy. They
    * were also thin enough to deserve it: a heading, a sentence, and the
    * site-wide call. Now that each carries its own signal's reading they clear
-   * the bar in AGENTS.md (current posture, immediate implication, citeable
+   * the bar in docs/agents/product-stance.md (current posture, immediate implication, citeable
    * summary, link back), so the remaining reason to withhold them is staleness,
    * which is the same rule the scenario pages already follow.
    *

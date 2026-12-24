@@ -5,7 +5,7 @@ import { MonthStrip } from "../history/monthStrip";
 import { SpellLengthPlot } from "./SpellLengthPlot";
 import { HOME_SECTIONS, type HomeQuestion } from "../../../lib/report/home/homeSectionModel";
 import { DatedText } from "../ui/datedText";
-import type { LastTimeCallChanged, SpellLengthPlot as SpellLengthPlotModel } from "../../../lib/report/lastTimeCallChanged";
+import type { LastTimeCallChanged, SpellLengthPlot as SpellLengthPlotModel } from "../../../lib/report/history/lastTimeCallChanged";
 
 /**
  * "Has this happened before?", seventh (2026-10-09): on a week conditions changed,

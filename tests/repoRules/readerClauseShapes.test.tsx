@@ -4,11 +4,11 @@ import { renderToStaticMarkup } from "react-dom/server";
 import * as nextNavigation from "next/navigation";
 
 import goldenFormats from "../fixtures/briefFormats.golden.json";
-import { buildCanonicalBoundedDecisionRules, buildScopedVariantDecisionAdjustment, isStartupVariantMode } from "../../lib/report/boundedDecisionRules";
-import { buildFlipThreshold } from "../../lib/report/reportEvidence";
-import { buildPublishedBriefEmailUpdate, buildPublishedBriefSlackUpdate, getPublishedBriefs } from "../../lib/report/publishedBriefs";
+import { buildCanonicalBoundedDecisionRules, buildScopedVariantDecisionAdjustment, isStartupVariantMode } from "../../lib/report/decisions/boundedDecisionRules";
+import { buildFlipThreshold } from "../../lib/report/data/reportEvidence";
+import { buildPublishedBriefEmailUpdate, buildPublishedBriefSlackUpdate, getPublishedBriefs } from "../../lib/report/brief/publishedBriefs";
 import { navigationGroups, navigationPages, utilityLinks } from "../../lib/navigation/informationArchitecture";
-import { decisionTransmissionSearchDescription } from "../../lib/report/decisionTransmissionCopy";
+import { decisionTransmissionSearchDescription } from "../../lib/report/wording/decisionTransmissionCopy";
 import { buildLlmsTxt } from "../../lib/seo/llmsTxt";
 import { buildLlmsFullCorpus } from "../../lib/seo/llmsFullCorpus";
 import { postureArchiveStaticParams } from "../../lib/summary/postureArchive";

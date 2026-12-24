@@ -94,7 +94,7 @@ const manifest = {
   gallery: "index.html",
   font: { family: "Source Sans 3", editableSvg: true, svgFallback: "Arial, sans-serif", rasterFontSource: "public/fonts/og", note: "SVG text stays editable. Install Source Sans 3 for an exact match in another application. PNGs use the bundled font instances." },
   usage: "References define concepts. Templates are visibly illustrative and contain no current readings or advice. Replace placeholder material with a cited, dated reading before using it as a decision artifact. Keep glyphs paired with their words.",
-  sourceOfTruth: ["lib/regimePresentation.ts", "lib/regimePhaseSpace.ts", "lib/report/boundedDecisionRules.ts", "lib/report/operatingCalls.ts", "lib/report/trustStatus.ts", "lib/image/ogTheme.ts", "app/styles/tokens.css"],
+  sourceOfTruth: ["lib/regimePresentation.ts", "lib/regimePhaseSpace.ts", "lib/report/decisions/boundedDecisionRules.ts", "lib/report/decisions/operatingCalls.ts", "lib/report/data/trustStatus.ts", "lib/image/ogTheme.ts", "app/styles/tokens.css"],
   themes: ["dark", "light"],
   groups: [...new Set(assets.map((asset) => asset.group))],
   assetCount: assets.length,

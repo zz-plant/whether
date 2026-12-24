@@ -1,6 +1,6 @@
 "use client";
 
-import type { TrackRecord } from "../../../lib/report/trackRecord";
+import type { TrackRecord } from "../../../lib/report/history/trackRecord";
 import { ClipboardActionRow } from "../clipboardActionRow";
 import { CheckIcon, CopyIcon } from "../uiIcons";
 import { getClipboardUiState, useClipboardCopy } from "../useClipboardCopy";

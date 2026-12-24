@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "bun:test";
-import { assembleHomePage } from "../../../../lib/report/homePageAssembler";
+import { assembleHomePage } from "../../../../lib/report/home/homePageAssembler";
 import { buildWeeklyOperatorBriefPayload, buildWeeklyOperatorBriefPlainText } from "../../../../lib/export/weeklyOperatorBrief";
-import { briefSourceFromReportData, buildBriefDocument } from "../../../../lib/report/briefDocument";
+import { briefSourceFromReportData, buildBriefDocument } from "../../../../lib/report/brief/briefDocument";
 import { buildReportDataFixture } from "../../../fixtures/reportFixtures";
 
 const dependencies = {

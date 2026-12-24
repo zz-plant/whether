@@ -6,7 +6,7 @@ import type { z } from "zod";
 import { GET as getAgent } from "../../../app/api/agent/route";
 import { loadAgentInterfaceContext } from "../../../lib/agentInterface";
 import { agentStateSchema, buildAgentState } from "../../../lib/agentState";
-import { areaLinesFromActionStrip, areaStateAt } from "../../../lib/report/decisionMovement";
+import { areaLinesFromActionStrip, areaStateAt } from "../../../lib/report/changes/decisionMovement";
 import { serveUnreachableUpstreams } from "../../fixtures/unreachableUpstreams";
 
 serveUnreachableUpstreams();

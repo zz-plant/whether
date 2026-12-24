@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import { describe, it } from "bun:test";
 import { buildBoardSlideBullets, buildCallCitation, buildSlackBrief } from "../../../lib/export/briefBuilders";
-import { regimeSignalLabel } from "../../../lib/report/signalTranslations";
-import { POLICY_OVERRIDE_CALL } from "../../../lib/report/reportCopy";
-import { joinSentences } from "../../../lib/report/reportFormatting";
-import { weeklyHeadline } from "../../../lib/report/reportEvidence";
-import { formatWeekAnswer } from "../../../lib/report/briefArtifact";
+import { regimeSignalLabel } from "../../../lib/report/wording/signalTranslations";
+import { POLICY_OVERRIDE_CALL } from "../../../lib/report/wording/reportCopy";
+import { joinSentences } from "../../../lib/report/wording/reportFormatting";
+import { weeklyHeadline } from "../../../lib/report/data/reportEvidence";
+import { formatWeekAnswer } from "../../../lib/report/brief/briefArtifact";
 
 import { assessment, fixtureBriefDocument, fixtureWeeklyCall } from "../../factories/exportFixtures";
 

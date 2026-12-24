@@ -10,7 +10,7 @@
  * Usage:
  *   bun run test:changed                 # vs HEAD (staged, unstaged and untracked)
  *   bun run test:changed -- --base main  # vs the merge-base with main
- *   bun run test:changed -- --path lib/report/homeBriefModel.ts   # name the files
+ *   bun run test:changed -- --path lib/report/homeBrief/homeBriefModel.ts   # name the files
  *   bun run test:changed -- --deep       # also tests one hop away (wider, safer)
  *   bun run test:changed -- --list       # print the files, run nothing
  *   bun run test:changed -- --full       # run the whole suite
@@ -47,6 +47,20 @@ const SURFACE_CONTRACT_TESTS = [
       "tests/repoRules/readerVocabulary.test.tsx",
       "tests/repoRules/readerClauseShapes.test.tsx",
       "tests/repoRules/sizeAgnosticGuidance.test.ts",
+      "tests/repoRules/agentHygiene.test.ts",
+    ],
+  },
+  {
+    /* The home page's model and sections: the tests that render the page reach them only
+       through `app/page.tsx` and the fixture, further than the import graph is followed. */
+    match: /^app\/(?:homePage\w+\.ts|components\/home\/Home\w+\.tsx)$/,
+    tests: [
+      "tests/app/components/home/homeRouteDecisionTransmissionContract.test.tsx",
+      "tests/app/components/home/homeFirstScreen.test.tsx",
+      "tests/app/components/home/homeLoadBudget.test.tsx",
+      "tests/app/components/home/onePlacePerFact.test.tsx",
+      "tests/app/components/home/quietWeekFold.test.tsx",
+      "tests/app/components/home/savedCopyHomepage.test.tsx",
       "tests/repoRules/agentHygiene.test.ts",
     ],
   },

@@ -1,6 +1,6 @@
 import { TabRow } from "../components/ui/tabRow";
 import { BaseRateMarks, type BaseRateMark } from "../components/trustStrip";
-import type { CalibrationChoiceGroup } from "../../lib/report/confidenceCalibration";
+import type { CalibrationChoiceGroup } from "../../lib/report/scores/confidenceCalibration";
 
 /**
  * How often conditions held at each distance from a change (2026-11-18), on `/trust`

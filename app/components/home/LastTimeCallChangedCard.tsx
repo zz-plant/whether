@@ -1,7 +1,7 @@
 import { ChangeFollowThrough } from "./ChangeFollowThrough";
 import { ViewSwitch, ViewSwitchChoices } from "./homeView";
 import { buildHomeViewHref } from "../../../lib/report/home/homeSectionModel";
-import { COMPARE_PARAM, describeAgainstToday, type LastTimeCallChanged } from "../../../lib/report/lastTimeCallChanged";
+import { COMPARE_PARAM, describeAgainstToday, type LastTimeCallChanged } from "../../../lib/report/history/lastTimeCallChanged";
 
 /** Where a compare link lands on a full load: the card, not the top of the section. */
 const CARD_ID = "last-change";

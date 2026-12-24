@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "bun:test";
 import { GET } from "../../../app/api/oembed/route";
 import { buildOEmbed, buildOEmbedDiscoveryUrl } from "../../../lib/export/oembed";
-import { buildHomeMetadata } from "../../../lib/report/homeMetadata";
+import { buildHomeMetadata } from "../../../lib/report/home/homeMetadata";
 import { metadata as shareMetadata } from "../../../app/share/page";
 import { siteUrl } from "../../../lib/siteUrl";
 

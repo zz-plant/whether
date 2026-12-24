@@ -1,4 +1,4 @@
-import { formatDateLabel } from "../../../lib/report/signalFormatting";
+import { formatDateLabel } from "../../../lib/report/wording/signalFormatting";
 import { formatMonthInput, parseMonthInput } from "../../../lib/timeMachine/monthFormatting";
 
 export { formatDateLabel, formatMonthInput, parseMonthInput };

@@ -2,11 +2,11 @@ import Link from "next/link";
 import type {
   TrackRecord as TrackRecordModel,
   TrackRecordRow,
-} from "../../../lib/report/trackRecord";
+} from "../../../lib/report/history/trackRecord";
 import { formatDateUTC, formatMonthYearShortFromValue } from "../../../lib/formatters";
-import { OPERATING_LATITUDE_LABEL } from "../../../lib/report/reportCopy";
-import { OPERATING_LATITUDE_RISK_WEIGHT } from "../../../lib/report/weeklyLeadershipBrief";
-import { CALL_CHANGE_RULE, describeLatitudeAgainstConditions } from "../../../lib/report/trackRecordCopy";
+import { OPERATING_LATITUDE_LABEL } from "../../../lib/report/wording/reportCopy";
+import { OPERATING_LATITUDE_RISK_WEIGHT } from "../../../lib/report/homeBrief/weeklyLeadershipBrief";
+import { CALL_CHANGE_RULE, describeLatitudeAgainstConditions } from "../../../lib/report/history/trackRecordCopy";
 import { Fact, FactList } from "../ui/factList";
 import { UrlDetails } from "../ui/urlDetails";
 import {
@@ -18,10 +18,10 @@ import {
   DataTableRow,
 } from "../ui/dataTable";
 import { ConditionWord } from "../ui/conceptIcons";
-import { buildLatitudeChart } from "../../../lib/report/latitudeChart";
+import { buildLatitudeChart } from "../../../lib/report/history/latitudeChart";
 import { LatitudeChart } from "./latitudeChart";
 import { ExportBoardAnnexButton } from "./ExportBoardAnnexButton";
-import { MONTH_END_RECORD_CSV_PATH, MONTH_END_RECORD_JSON_PATH } from "../../../lib/report/monthEndRecordPaths";
+import { MONTH_END_RECORD_CSV_PATH, MONTH_END_RECORD_JSON_PATH } from "../../../lib/report/history/monthEndRecordPaths";
 import { publishedDataLicenseUrl } from "../../../lib/publisher";
 
 /**

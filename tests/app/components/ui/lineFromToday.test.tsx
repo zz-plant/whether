@@ -4,9 +4,9 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { AreaTable } from "../../../../app/components/ui/areaTable";
 import { TrustStrip } from "../../../../app/components/trustStrip";
 import { buildAreaRows } from "../../../../app/operate/areaRows";
-import { buildCanonicalBoundedDecisionRules, describeRuleChange, describeSideFromNow } from "../../../../lib/report/boundedDecisionRules";
-import { buildTrustStripProps } from "../../../../lib/report/evidenceReaderModel";
-import { buildActionStripItems } from "../../../../lib/report/operatingCalls";
+import { buildCanonicalBoundedDecisionRules, describeRuleChange, describeSideFromNow } from "../../../../lib/report/decisions/boundedDecisionRules";
+import { buildTrustStripProps } from "../../../../lib/report/signals/evidenceReaderModel";
+import { buildActionStripItems } from "../../../../lib/report/decisions/operatingCalls";
 import { DEFAULT_THRESHOLDS } from "../../../../lib/regimeEngine";
 
 /*

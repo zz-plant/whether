@@ -3,10 +3,10 @@ import { describe, it, mock } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
 import * as nextNavigation from "next/navigation";
 
-import { buildTrackRecord, countRecord } from "../../../../lib/report/trackRecord";
+import { buildTrackRecord, countRecord } from "../../../../lib/report/history/trackRecord";
 import { buildRegimeTrackRecord } from "../../../../lib/summary/regimeTrackRecord";
-import { confidenceCalibrationTotals } from "../../../../lib/report/confidenceCalibration";
-import { describeRecordCadence } from "../../../../lib/report/trackRecordCopy";
+import { confidenceCalibrationTotals } from "../../../../lib/report/scores/confidenceCalibration";
+import { describeRecordCadence } from "../../../../lib/report/history/trackRecordCopy";
 import { getTimeMachineRegimeSeries } from "../../../../lib/timeMachine/timeMachineCache";
 import { formatMonthYearShortFromValue } from "../../../../lib/formatters";
 

@@ -3,8 +3,8 @@ import { describe, it } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
 import { ConditionsLegend } from "../../../app/components/home/ConditionsLegend";
 import { SharedArrivalNote } from "../../../app/components/sharedArrival";
-import { isSharedArrivalQuery, SHARE_REFERRAL_PARAM, SHARE_REFERRAL_VALUE } from "../../../lib/report/briefArtifact";
-import { latestPublishedBrief, getPublishedBriefs } from "../../../lib/report/publishedBriefs";
+import { isSharedArrivalQuery, SHARE_REFERRAL_PARAM, SHARE_REFERRAL_VALUE } from "../../../lib/report/brief/briefArtifact";
+import { latestPublishedBrief, getPublishedBriefs } from "../../../lib/report/brief/publishedBriefs";
 
 /*
  * A reader who follows a pasted brief knows who sent it and nothing else. Most

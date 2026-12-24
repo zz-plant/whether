@@ -6,9 +6,9 @@ import {
   isRuleConditionMet,
   type RuleCondition,
   type RuleConditionMetric,
-} from "../report/boundedDecisionRules";
-import { DECISION_CONTRACT_LABELS } from "../report/reportCopy";
-import { buildWeekCallChangesIf } from "../report/reportEvidence";
+} from "../report/decisions/boundedDecisionRules";
+import { DECISION_CONTRACT_LABELS } from "../report/wording/reportCopy";
+import { buildWeekCallChangesIf } from "../report/data/reportEvidence";
 
 type DecisionArea = "posture" | "hiring" | "spend" | "risk";
 type ConfidenceLevel = RegimeAssessment["diagnostics"]["confidence"];

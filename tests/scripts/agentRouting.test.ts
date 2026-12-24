@@ -18,7 +18,7 @@ const REAL_CHANGES: Array<[subject: string, changed: string]> = [
   ["Back up saved data daily and read weekly Safari checks", "worker/index.ts"],
   ["Date plan links copied from older saved figures", "app/operate/components/runwayPlanLink.ts"],
   ["Give founders one date to start raising by", "app/operate/components/raisePlan.tsx"],
-  ["Say when a source is out of date on every page that states source status", "lib/report/sourceHealth.ts"],
+  ["Say when a source is out of date on every page that states source status", "lib/report/data/sourceHealth.ts"],
   ["Let the decision box follow its own rule in a held week", "lib/decisionShield.ts"],
   ["Draw cash against debt and growth against the other companies", "app/companies/companyPositionCharts.tsx"],
   ["Draw the falling cash first on the runway planner, with the raise window", "app/operate/components/runwayCashChart.tsx"],
@@ -28,13 +28,13 @@ const REAL_CHANGES: Array<[subject: string, changed: string]> = [
   ["Check a plan in Slack, with /whether or on a message", "lib/slack/planCheck.ts"],
   ["Put each week's agenda in a meeting you already have", "lib/export/calendarFeed.ts"],
   ["Let a caller send a plan as figures, so its words stay private", "lib/agent/tools.ts"],
-  ["Use three plainer names", "lib/report/reportCopy.ts"],
+  ["Use three plainer names", "lib/report/wording/reportCopy.ts"],
   ["Drag the sky back to 1990, and carry it from page to page", "app/components/home/"],
   ["Give each brief its own cover, and let a reader check it hasn't changed", "app/brief/[week]/briefUnchangedCheck.tsx"],
   ["Draw whether.work's own icons and drop the stock set", "packages/ui/src/index.ts"],
   ["Check each release and undo a broken one; merge what the owner marks routine", "scripts/cloudflare-run.ts"],
   ["Ask who /share is for, and give each audience one version ready to send", "app/share/page.tsx"],
-  ["Keep runway figures in the browser, and fix two planner readings", "lib/report/runwayPlanner.ts"],
+  ["Keep runway figures in the browser, and fix two planner readings", "lib/report/company/runwayPlanner.ts"],
 ];
 
 describe("routing a plainly worded request", () => {

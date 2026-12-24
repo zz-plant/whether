@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "bun:test";
-import { buildHomeMetadata, describeHomeSearchAnswer } from "../../../../lib/report/homeMetadata";
-import { buildHomeSharePath, notLiveReadingLabel, readerSourceLabel } from "../../../../lib/report/homeSharePreview";
+import { buildHomeMetadata, describeHomeSearchAnswer } from "../../../../lib/report/home/homeMetadata";
+import { buildHomeSharePath, notLiveReadingLabel, readerSourceLabel } from "../../../../lib/report/home/homeSharePreview";
 import { serveUnreachableUpstreams } from "../../../fixtures/unreachableUpstreams";
 
 serveUnreachableUpstreams();
@@ -121,7 +121,7 @@ describe("buildHomeMetadata", () => {
  */
 describe("what the share preview says changed", () => {
   it("carries the consequence whole, not the sentence cut through its evidence", async () => {
-    const { loadHomeSharePreview } = await import("../../../../lib/report/homeSharePreview");
+    const { loadHomeSharePreview } = await import("../../../../lib/report/home/homeSharePreview");
     const preview = await loadHomeSharePreview();
 
     assert.ok(preview.changeSummary.length <= 140);

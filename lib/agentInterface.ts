@@ -2,10 +2,10 @@ import { WHETHER_AGENT_MANIFEST_PATH } from "./agent/discovery";
 import { buildAgentPayload, buildAgentPrompt } from "./agentHandoff";
 import { loadReportRouteContext } from "./api/reportRoute";
 import type { RegimeAssessment } from "./regimeEngine";
-import { assessPublishReadiness } from "./report/briefPublishGuard";
-import type { PostureStateContract } from "./report/postureStateContract";
-import { buildPostureState, readPostureDecisionEvents } from "./report/postureStateSource";
-import type { ReportData, ReportDataFallback } from "./report/reportData";
+import { assessPublishReadiness } from "./report/brief/briefPublishGuard";
+import type { PostureStateContract } from "./report/brief/postureStateContract";
+import { buildPostureState, readPostureDecisionEvents } from "./report/brief/postureStateSource";
+import type { ReportData, ReportDataFallback } from "./report/data/reportData";
 import { fetchWithTimeout } from "./fetchWithTimeout";
 import { buildSummaryHash } from "./summary/summaryHash";
 import { buildMonthlySummary } from "./summary/monthlySummary";
@@ -13,9 +13,9 @@ import { buildQuarterlySummary, getQuarterLabel } from "./summary/quarterlySumma
 import { buildWeeklySummary } from "./summary/weeklySummary";
 import { buildYearlySummary, getYearLabel } from "./summary/yearlySummary";
 import { resolveSiteUrl } from "./siteUrl";
-import { isSavedCopy } from "./report/provenanceStatus";
-import { toScoringBasisPayload } from "./report/scoringBasis";
-import { resolveWeekGuidance } from "./report/weeklyBriefSnapshot";
+import { isSavedCopy } from "./report/data/provenanceStatus";
+import { toScoringBasisPayload } from "./report/scores/scoringBasis";
+import { resolveWeekGuidance } from "./report/brief/weeklyBriefSnapshot";
 
 export const supportedAgentCadences = ["weekly", "monthly", "quarterly", "yearly"] as const;
 
@@ -49,7 +49,7 @@ type SummaryByCadence = {
    Under a total live-data outage treasury and macro fall back to their own snapshots,
    assembly succeeds, and this flag stays false — the trap docs/agents/lessons/automation-and-deploy-gate.md records, where a script
    read through a gracefully degrading loader and froze a ten-week-old brief while exiting 0.
-   `lib/report/briefPublishGuard.ts` is what judges publish readiness, on the fallback and
+   `lib/report/brief/briefPublishGuard.ts` is what judges publish readiness, on the fallback and
    record-age flags that do move under an outage. Anything that writes from this payload
    gates there, not on this flag. Every caller today only reads.
 
@@ -68,7 +68,7 @@ export type AgentInterfaceContext = {
  * builders so a test (or a second view of the same week) can hand them a
  * crafted context instead of going through the loader.
  *
- * It is the first half of `loadWeeklyBriefSnapshot` (`lib/report/weeklyBriefSnapshot.ts`):
+ * It is the first half of `loadWeeklyBriefSnapshot` (`lib/report/brief/weeklyBriefSnapshot.ts`):
  * the same `loadReportDataSafe` call, the same bundled snapshot behind `degraded` when
  * assembly fails, the same posture state. It stops there, because nothing an agent is
  * answered from reads the homepage model that loader goes on to build. It takes no search

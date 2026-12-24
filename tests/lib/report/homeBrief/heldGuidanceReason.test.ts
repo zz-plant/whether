@@ -2,13 +2,13 @@ import assert from "node:assert/strict";
 import { describe, it } from "bun:test";
 
 import { evaluateRegime, type PolicyRefusalCode, type RegimeAssessment } from "../../../../lib/regimeEngine";
-import { buildCadenceCallModel } from "../../../../lib/report/cadenceCallModel";
-import { buildHomeBriefModel } from "../../../../lib/report/homeBriefModel";
-import { describePolicyHold } from "../../../../lib/report/regimeDescription";
-import { POLICY_OVERRIDE_CALL, POLICY_OVERRIDE_CALL_UNNAMED } from "../../../../lib/report/reportCopy";
-import { buildDecisionReadinessState, buildTrustStatus } from "../../../../lib/report/trustStatus";
-import { buildWeeklyCallContract } from "../../../../lib/report/weeklyCallContract";
-import { loadWeeklyBriefSnapshot } from "../../../../lib/report/weeklyBriefSnapshot";
+import { buildCadenceCallModel } from "../../../../lib/report/home/cadenceCallModel";
+import { buildHomeBriefModel } from "../../../../lib/report/homeBrief/homeBriefModel";
+import { describePolicyHold } from "../../../../lib/report/wording/regimeDescription";
+import { POLICY_OVERRIDE_CALL, POLICY_OVERRIDE_CALL_UNNAMED } from "../../../../lib/report/wording/reportCopy";
+import { buildDecisionReadinessState, buildTrustStatus } from "../../../../lib/report/data/trustStatus";
+import { buildWeeklyCallContract } from "../../../../lib/report/brief/weeklyCallContract";
+import { loadWeeklyBriefSnapshot } from "../../../../lib/report/brief/weeklyBriefSnapshot";
 import {
   findTimeMachineGovernedAssessment,
   getTimeMachineRegimeSeries,

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { describe, it } from "bun:test";
-import { PUBLISH_MAX_RECORD_AGE_DAYS, assessGovernedRegime, assessPublishReadiness } from "../../../../lib/report/briefPublishGuard";
+import { PUBLISH_MAX_RECORD_AGE_DAYS, assessGovernedRegime, assessPublishReadiness } from "../../../../lib/report/brief/briefPublishGuard";
 import { liveMacroSeries } from "../../../fixtures/reportFixtures";
 
 const NOW = new Date("2026-08-29T04:00:00Z");
@@ -136,13 +136,13 @@ describe("wiring", () => {
     // needed it keep it — a future edit that drops the import is the regression.
     //
     // The freeze has two writers now — the script and the Workflow — and both build
-    // their record through lib/report/publishedBriefRecord.ts, which is where the guard
+    // their record through lib/report/brief/publishedBriefRecord.ts, which is where the guard
     // is consulted for them. So the chain is asserted link by link: the shared builder
     // checks readiness, and each writer goes through the shared builder.
-    const recordBuilder = await readFile("lib/report/publishedBriefRecord.ts", "utf8");
+    const recordBuilder = await readFile("lib/report/brief/publishedBriefRecord.ts", "utf8");
     assert.ok(
       recordBuilder.includes("assessPublishReadiness"),
-      "lib/report/publishedBriefRecord.ts no longer checks publish readiness",
+      "lib/report/brief/publishedBriefRecord.ts no longer checks publish readiness",
     );
 
     for (const writer of ["scripts/freezeWeeklyBrief.ts", "worker/workflows/weeklyBriefFreeze.ts"]) {
@@ -165,7 +165,7 @@ describe("wiring", () => {
   it("keeps the record-age limit aligned with the homepage permalink gate", async () => {
     // Same threshold, deliberately: what may enter the archive and what the
     // homepage will advertise from it are the same judgment.
-    const { PUBLISHED_BRIEF_STALE_AFTER_DAYS } = await import("../../../../lib/report/publishedBriefs");
+    const { PUBLISHED_BRIEF_STALE_AFTER_DAYS } = await import("../../../../lib/report/brief/publishedBriefs");
     assert.equal(PUBLISH_MAX_RECORD_AGE_DAYS, PUBLISHED_BRIEF_STALE_AFTER_DAYS);
   });
 });

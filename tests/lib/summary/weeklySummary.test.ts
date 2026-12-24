@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "bun:test";
 import { evaluateRegime } from "../../../lib/regimeEngine";
 import { macroSeries } from "../../../lib/macroSnapshot";
-import { resolvePublishedConfidence } from "../../../lib/report/confidence";
+import { resolvePublishedConfidence } from "../../../lib/report/scores/confidence";
 import { buildMonthlySummary } from "../../../lib/summary/monthlySummary";
 import { buildQuarterlySummary } from "../../../lib/summary/quarterlySummary";
 import { SHOCK_CROSSING_CUE } from "../../../lib/summary/summaryFormatting";

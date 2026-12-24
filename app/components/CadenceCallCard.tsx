@@ -4,10 +4,10 @@ import {
   formatBandHeadroom,
   formatBandReading,
   type CadenceCallModel,
-} from "../../lib/report/cadenceCallModel";
+} from "../../lib/report/home/cadenceCallModel";
 import type { HorizonSignalBand } from "../../lib/summary/horizonOperatingRules";
-import { DECISION_CONTRACT_LABELS } from "../../lib/report/reportCopy";
-import { signalReadingMeaning } from "../../lib/report/signalTranslations";
+import { DECISION_CONTRACT_LABELS } from "../../lib/report/wording/reportCopy";
+import { signalReadingMeaning } from "../../lib/report/wording/signalTranslations";
 import { REGIME_STYLE_TOKENS } from "../../lib/regimePresentation";
 
 /**

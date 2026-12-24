@@ -26,7 +26,7 @@ const BRIEF_SCREENSHOT_KEY_PREFIX = "artifact:brief-screenshot:";
 export const BRIEF_SCREENSHOT_LATEST_KEY = `${BRIEF_SCREENSHOT_KEY_PREFIX}latest`;
 /** Two months keeps the current quarter's posts resolvable; the archive page is the permanent record. */
 export const BRIEF_SCREENSHOT_TTL_SECONDS = 60 * 24 * 60 * 60;
-/** The weekly-call block on the homepage (app/page.tsx), which screenshot mode leaves visible. */
+/** The weekly-call block on the homepage (app/components/home/HomeWeeklyCall.tsx), which screenshot mode leaves visible. */
 export const BRIEF_SCREENSHOT_SELECTOR = "#weekly-call";
 
 export const isRecordDate = (value: string) => /^\d{4}-\d{2}-\d{2}$/.test(value);

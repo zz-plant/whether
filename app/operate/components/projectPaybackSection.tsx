@@ -11,8 +11,8 @@ import {
   type PaybackProjectNumberKey,
 } from "../../../lib/operatorProfile";
 import { parseMoneyInput } from "../../../lib/planCommitment";
-import { SPENDING_PAYBACK_BAR_MONTHS } from "../../../lib/report/boundedDecisionRules";
-import { describePaybackBar, describeWhatMovesPaybackBar, paybackChartMonths, type PaybackBar, type ProjectPayback } from "../../../lib/report/projectPayback";
+import { SPENDING_PAYBACK_BAR_MONTHS } from "../../../lib/report/decisions/boundedDecisionRules";
+import { describePaybackBar, describeWhatMovesPaybackBar, paybackChartMonths, type PaybackBar, type ProjectPayback } from "../../../lib/report/company/projectPayback";
 import type { RegimeKey } from "../../../lib/regimeEngine";
 import { ProjectPaybackChart } from "./projectPaybackChart";
 import { Fold } from "../../components/ui/fold";

@@ -1,26 +1,26 @@
-import { ageRunwayBand, describeRunwayBandAge } from "../report/operatorRunway";
+import { ageRunwayBand, describeRunwayBandAge } from "../report/company/operatorRunway";
 import { createCloudflareEmailAdapter, emailDeliveryOutcome, getActiveSubscriptions, recordRefusedRecipient } from "./emailDelivery";
 import { emailTextFooter, escapeHtml, renderEmailShell, unsubscribeHeaders } from "./emailShell";
 import { resolveEmailBaseUrl } from "./publicBaseUrl";
 import type { OperatingSnapshot } from "../operatingState/types";
-import { weeklyCallChangeLines, type WeeklyCallContract } from "../report/weeklyCallContract";
+import { weeklyCallChangeLines, type WeeklyCallContract } from "../report/brief/weeklyCallContract";
 import { assessSnapshotReadiness, resolveOperatingSnapshot } from "../operatingState/resolveSnapshot";
-import { DECISION_CONTRACT_LABELS } from "../report/reportCopy";
-import { asClause, formatWeekAnswer } from "../report/briefArtifact";
+import { DECISION_CONTRACT_LABELS } from "../report/wording/reportCopy";
+import { asClause, formatWeekAnswer } from "../report/brief/briefArtifact";
 import { getRegimePublicLabel, getRegimeWeatherRationale } from "../regimePresentation";
 import { BEE_EMAIL_SIZE, beeMascotImagePath } from "../image/beeMascot";
 import { describeDocumentNextChange } from "../export/exportTerms";
-import { weeklyHeadline } from "../report/reportEvidence";
-import { regimeSignalLabel, signalReadingMeaning } from "../report/signalTranslations";
+import { weeklyHeadline } from "../report/data/reportEvidence";
+import { regimeSignalLabel, signalReadingMeaning } from "../report/wording/signalTranslations";
 import { fanOut } from "../delivery/fanOut";
 import { onceFor, weeklyPeriodKey } from "../delivery/onceFor";
-import type { BriefDocument } from "../report/briefArtifact";
-import { briefSourceFromSnapshot, buildBriefDocument } from "../report/briefDocument";
-import { applyStageToWeeklyCall } from "../report/weeklyCallContract";
+import type { BriefDocument } from "../report/brief/briefArtifact";
+import { briefSourceFromSnapshot, buildBriefDocument } from "../report/brief/briefDocument";
+import { applyStageToWeeklyCall } from "../report/brief/weeklyCallContract";
 import { describePlanLineStates, planRunwayAgesFrom } from "../alert/planLines";
 import { briefIsQuietWeek, briefWeekChangeLine, EXPORT_SECTION_HEADINGS } from "../export/briefBuilders";
-import { operatingLeverToDecisionArea } from "../report/businessAreaMap";
-import { decisionAreaOrder } from "../report/boundedDecisionRules";
+import { operatingLeverToDecisionArea } from "../report/decisions/businessAreaMap";
+import { decisionAreaOrder } from "../report/decisions/boundedDecisionRules";
 import { OG_CONDITION_INK, OG_LINE_CROSSED, OG_PANEL, OG_RULE, OG_TEXT, OG_TEXT_MUTED, OG_TEXT_SECONDARY } from "../image/ogTheme";
 
 /**

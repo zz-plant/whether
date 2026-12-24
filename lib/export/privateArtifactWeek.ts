@@ -1,8 +1,8 @@
 /** The public half of the private artifacts (`privateArtifacts.ts`), built on the server so the rules it reads stay out of the browser bundle. */
 import { formatThresholdNumber } from "../formatters";
-import { decisionAreaLabel, sharedDecisionLines, type DecisionArea } from "../report/boundedDecisionRules";
-import type { BriefDocument } from "../report/briefArtifact";
-import type { LineState } from "../report/operatingCalls";
+import { decisionAreaLabel, sharedDecisionLines, type DecisionArea } from "../report/decisions/boundedDecisionRules";
+import type { BriefDocument } from "../report/brief/briefArtifact";
+import type { LineState } from "../report/decisions/operatingCalls";
 import { formatSourceFooter } from "./exportTerms";
 import type { PrivateArtifactWeek } from "./privateArtifacts";
 

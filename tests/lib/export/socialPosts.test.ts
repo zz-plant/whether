@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "bun:test";
 import { buildSocialComposeUrl, formatSocialPost } from "../../../lib/export/socialPosts";
 import { evaluateRegime } from "../../../lib/regimeEngine";
-import { buildBriefDocument } from "../../../lib/report/briefDocument";
+import { buildBriefDocument } from "../../../lib/report/brief/briefDocument";
 import type { TreasuryData } from "../../../lib/types";
 import { fixtureWeeklyCall } from "../../factories/exportFixtures";
 

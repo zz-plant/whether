@@ -9,9 +9,9 @@ import {
   formatBoundedDecisionReverse,
   formatBoundedDecisionTriplet,
   formatSharedFlipCorridor,
-} from "../../../../lib/report/boundedDecisionRules";
-import type { BoundedDecisionRule } from "../../../../lib/report/boundedDecisionRules";
-import { buildActionStripItems, buildRoleAwareOperatingTemplates } from "../../../../lib/report/operatingCalls";
+} from "../../../../lib/report/decisions/boundedDecisionRules";
+import type { BoundedDecisionRule } from "../../../../lib/report/decisions/boundedDecisionRules";
+import { buildActionStripItems, buildRoleAwareOperatingTemplates } from "../../../../lib/report/decisions/operatingCalls";
 
 describe("bounded decision rule formatting", () => {
   it("preserves decimals for low-magnitude score displays", () => {

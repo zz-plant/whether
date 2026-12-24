@@ -2,8 +2,8 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ActionLink } from "../../components/ui/actionLink";
-import { DECISION_CONTRACT_LABELS } from "../../../lib/report/reportCopy";
-import { MARGIN_LABEL, publicDecisionLabels } from "../../../lib/report/reportFormatting";
+import { DECISION_CONTRACT_LABELS } from "../../../lib/report/wording/reportCopy";
+import { MARGIN_LABEL, publicDecisionLabels } from "../../../lib/report/wording/reportFormatting";
 import { BoundedValue } from "../../components/ui/boundedValue";
 import { Breadcrumbs } from "../../components/ui/breadcrumbs";
 import { buildGroupBreadcrumbs, toVisibleBreadcrumbs } from "../../../lib/navigation/breadcrumbs";
@@ -39,26 +39,26 @@ import {
   publishedBriefStaticParams,
   type PublishedBrief,
   type PublishedRuleLine,
-} from "../../../lib/report/publishedBriefs";
+} from "../../../lib/report/brief/publishedBriefs";
 import { formatDateUTC } from "../../../lib/formatters";
 import { BriefUnchangedCheck } from "./briefUnchangedCheck";
 import { PublishedBriefCopyControls } from "./publishedBriefCopyControls";
 import { ThresholdLadder } from "../../components/illustrations/ThresholdLadder";
 import { DecisionHero } from "../../components/DecisionHero";
 import { BriefCoverArt } from "../../components/briefCoverArt";
-import { buildBriefCover, describeBriefCover } from "../../../lib/report/briefCover";
+import { buildBriefCover, describeBriefCover } from "../../../lib/report/brief/briefCover";
 import { RuleLines } from "../../components/boundedRuleLines";
 import {
   buildBoundedConditionRails,
   parenthesizePointsToLine,
   toThresholdDistance,
   type RuleThresholdDistance,
-} from "../../../lib/report/operatingCalls";
+} from "../../../lib/report/decisions/operatingCalls";
 import { ContentPageShell } from "../../components/ui/contentPageShell";
 import { AreaLabel, LineStateIcon } from "../../components/ui/conceptIcons";
-import { isDecisionArea, ruleMetricLabel } from "../../../lib/report/boundedDecisionRules";
-import { buildScoreChecks } from "../../../lib/report/scoreCheck";
-import { dateDirectionLabel } from "../../../lib/report/reportEvidence";
+import { isDecisionArea, ruleMetricLabel } from "../../../lib/report/decisions/boundedDecisionRules";
+import { buildScoreChecks } from "../../../lib/report/scores/scoreCheck";
+import { dateDirectionLabel } from "../../../lib/report/data/reportEvidence";
 import { DEFAULT_THRESHOLDS } from "../../../lib/regimeEngine";
 import { ScoreCheckNote } from "../../components/ui/scoreCheckNote";
 import { emphasisWhenChosen, quietUnlessMoves } from "../../components/home/chosenAreaInk";
@@ -142,7 +142,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
 import { SubscribeForm } from "../../components/SubscribeForm";
 import { SharedArrivalNote } from "../../components/sharedArrival";
 import { JsonLdScript } from "../../components/jsonLdScript";
-import { compositeSignalScales, regimeSignalLabel, signalReadingMeaning } from "../../../lib/report/signalTranslations";
+import { compositeSignalScales, regimeSignalLabel, signalReadingMeaning } from "../../../lib/report/wording/signalTranslations";
 import {
   DataTable,
   DataTableBody,

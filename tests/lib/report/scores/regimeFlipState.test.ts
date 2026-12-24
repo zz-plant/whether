@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "bun:test";
 import type { RegimeAssessment } from "../../../../lib/regimeEngine";
-import { buildRegimeFlipState } from "../../../../lib/report/regimeFlipState";
+import { buildRegimeFlipState } from "../../../../lib/report/scores/regimeFlipState";
 
 const EXPANSION_READINGS = {
   scores: { tightness: 74, riskAppetite: 56 },

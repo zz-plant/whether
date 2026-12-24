@@ -32,7 +32,7 @@ import {
   operatorStageLabel,
   plannerStageForOperatorStage,
   type OperatorStage,
-} from "../../../lib/report/operatorStage";
+} from "../../../lib/report/company/operatorStage";
 import {
   buildRunwayPlan,
   describeRunwayPlanInYourNumbers,
@@ -40,28 +40,28 @@ import {
   plannerSafeBand,
   type PlannerPosture,
   type PlannerSector,
-} from "../../../lib/report/runwayPlanner";
+} from "../../../lib/report/company/runwayPlanner";
 import {
   CASH_FLOW_POSITIVE_PLANNER_NOTE,
   describeMissingRunwayInputs,
   resolveRunwayPlannerRequest,
-} from "../../../lib/report/runwayPlannerInputs";
+} from "../../../lib/report/company/runwayPlannerInputs";
 import type { RegimeAssessment } from "../../../lib/regimeEngine";
-import type { ReportData } from "../../../lib/report/reportData";
-import { describeProfileFiling } from "../../../lib/report/companyFiling";
+import type { ReportData } from "../../../lib/report/data/reportData";
+import { describeProfileFiling } from "../../../lib/report/company/companyFiling";
 import { CompanyFilingLookup } from "./companyFilingLookup";
-import { buildEngineeringPaybackLines, buildProjectPaybacks, resolvePaybackBar } from "../../../lib/report/projectPayback";
-import { runwayBandForMonths } from "../../../lib/report/operatorRunway";
+import { buildEngineeringPaybackLines, buildProjectPaybacks, resolvePaybackBar } from "../../../lib/report/company/projectPayback";
+import { runwayBandForMonths } from "../../../lib/report/company/operatorRunway";
 import { ProjectPaybackSection } from "./projectPaybackSection";
 import { HiresAgainstRaise, RaiseLineFields } from "./raisePlan";
 import { RunwayCashChart } from "./runwayCashChart";
 import { isAreaHeld, RunwayAction, RunwayHeadline } from "./runwayAnswer";
 import { paybackStrictness, RunwayWorking } from "./runwayWorking";
-import { buildRunwayCashChart, describePastStretches, pastStretches } from "../../../lib/report/runwayCashChart";
-import { buildCanonicalBoundedDecisionRules } from "../../../lib/report/boundedDecisionRules";
+import { buildRunwayCashChart, describePastStretches, pastStretches } from "../../../lib/report/company/runwayCashChart";
+import { buildCanonicalBoundedDecisionRules } from "../../../lib/report/decisions/boundedDecisionRules";
 import { getRegimePublicLabel } from "../../../lib/regimePresentation";
 import { formatCommitmentUsd } from "../../../lib/planCommitment";
-import { describePastHolds, pastHoldMonths, resolveRaiseLine } from "../../../lib/report/raiseDate";
+import { describePastHolds, pastHoldMonths, resolveRaiseLine } from "../../../lib/report/company/raiseDate";
 import { monthsElapsed } from "../../../lib/timeMachine/monthFormatting";
 import { getTimeMachineRegimeSeries } from "../../../lib/timeMachine/timeMachineCache";
 import { Fold } from "../../components/ui/fold";

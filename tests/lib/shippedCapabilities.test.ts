@@ -8,8 +8,8 @@ import {
   buildBoardPreReadMemoPdf,
 } from "../../lib/export/boardPreReadMemo";
 import type { MeetingSlidePayload } from "../../lib/export/meetingSlideExport";
-import { getSectorOverlay, SECTOR_KEYS } from "../../lib/report/sectorOverlays";
-import { evaluatePortfolioHealth } from "../../lib/report/portfolioMatrix";
+import { getSectorOverlay, SECTOR_KEYS } from "../../lib/report/company/sectorOverlays";
+import { evaluatePortfolioHealth } from "../../lib/report/company/portfolioMatrix";
 import { evaluateRegime } from "../../lib/regimeEngine";
 import { buildMonthlySummary } from "../../lib/summary/monthlySummary";
 import { runAgentTool } from "../../lib/agent/tools";

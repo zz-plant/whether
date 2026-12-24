@@ -10,9 +10,9 @@
 import { formatNumberWithUnit } from "../../../lib/formatters";
 import type { RegimeAssessment } from "../../../lib/regimeEngine";
 import { getRegimePublicLabel } from "../../../lib/regimePresentation";
-import { paceLabel } from "../../../lib/report/paceLabels";
-import type { EngineeringPaybackLines } from "../../../lib/report/projectPayback";
-import { describeRaiseForCopy, type buildRunwayPlan, type describeRunwayPlanInYourNumbers, type RunwayPlannerRequest } from "../../../lib/report/runwayPlanner";
+import { paceLabel } from "../../../lib/report/wording/paceLabels";
+import type { EngineeringPaybackLines } from "../../../lib/report/company/projectPayback";
+import { describeRaiseForCopy, type buildRunwayPlan, type describeRunwayPlanInYourNumbers, type RunwayPlannerRequest } from "../../../lib/report/company/runwayPlanner";
 import type { MacroSeriesReading, SensorReading } from "../../../lib/types";
 
 const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });

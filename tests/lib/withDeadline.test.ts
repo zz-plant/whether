@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "bun:test";
 import { DeadlineExceededError, withDeadline } from "../../lib/withDeadline";
-import { loadReportDataSafe } from "../../lib/report/reportData";
+import { loadReportDataSafe } from "../../lib/report/data/reportData";
 import { serveUnreachableUpstreams } from "../fixtures/unreachableUpstreams";
 
 serveUnreachableUpstreams();

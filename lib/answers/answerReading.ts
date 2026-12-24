@@ -1,10 +1,10 @@
 import type { AnswerPageData } from "../answerContentSource";
 import type { RegimeAssessment } from "../regimeEngine";
-import type { ScopedVariantDecisionAdjustment } from "../report/boundedDecisionRules";
+import type { ScopedVariantDecisionAdjustment } from "../report/decisions/boundedDecisionRules";
 import { isRegimeKey, getRegimePublicLabel } from "../regimePresentation";
-import { BASE_RATE_SOURCE_LABELS } from "../report/regimeDescription";
-import { describeSpellLengths, describeWhatFollowed } from "../report/lastTimeCallChanged";
-import { stageRunwayBand } from "../report/runwayPlanner";
+import { BASE_RATE_SOURCE_LABELS } from "../report/wording/regimeDescription";
+import { describeSpellLengths, describeWhatFollowed } from "../report/history/lastTimeCallChanged";
+import { stageRunwayBand } from "../report/company/runwayPlanner";
 import type { TimeMachineRegimeEntry } from "../timeMachine/timeMachineCache";
 import { formatThresholdNumber } from "../formatters";
 

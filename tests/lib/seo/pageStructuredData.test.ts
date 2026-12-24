@@ -21,7 +21,7 @@ import { buildPublisherSchema, publishedDataLicenseUrl } from "../../../lib/publ
 import { buildPageMetadata, organizationId, organizationSameAs, websiteId } from "../../../lib/seo";
 import { findToolkitDefinition } from "../../../lib/decisionDomainCatalog";
 import { getPostureArchivePeriods } from "../../../lib/summary/postureArchive";
-import { getPublishedBriefs } from "../../../lib/report/publishedBriefs";
+import { getPublishedBriefs } from "../../../lib/report/brief/publishedBriefs";
 import { getRegimePublicLabel } from "../../../lib/regimePresentation";
 
 type Node = Record<string, unknown>;

@@ -1,16 +1,16 @@
 import { mock, setSystemTime } from "bun:test";
-import { isValidElement, type ReactNode } from "react";
+import { cloneElement, isValidElement, type ReactNode } from "react";
 import type { unstable_cache } from "next/cache";
 import snapshotFallback from "../../data/snapshot_fallback.json";
 import { BRIEF_ARTIFACT_ELEMENT_ID } from "../../app/components/briefArtifactScript";
 import { resetOperatingSnapshotStore } from "../../lib/operatingState/snapshotStore";
-import { parseBriefArtifact, type BriefArtifact } from "../../lib/report/briefArtifact";
-import type { HomePageSearchParams } from "../../lib/report/homeMetadata";
-import { assembleHomePage } from "../../lib/report/homePageAssembler";
-import * as homePageAssemblyLoader from "../../lib/report/homePageAssemblyLoader";
-import { createHomePageReportDataLoader } from "../../lib/report/homePageData";
-import { parseOperatorContextFromCookies } from "../../lib/report/operatorContext";
-import { loadReportDataSafe } from "../../lib/report/reportData";
+import { parseBriefArtifact, type BriefArtifact } from "../../lib/report/brief/briefArtifact";
+import type { HomePageSearchParams } from "../../lib/report/home/homeMetadata";
+import { assembleHomePage } from "../../lib/report/home/homePageAssembler";
+import * as homePageAssemblyLoader from "../../lib/report/home/homePageAssemblyLoader";
+import { createHomePageReportDataLoader } from "../../lib/report/home/homePageData";
+import { parseOperatorContextFromCookies } from "../../lib/report/company/operatorContext";
+import { loadReportDataSafe } from "../../lib/report/data/reportData";
 import type { RegimeKey } from "../../lib/regimeEngine";
 import { mountRouter, renderToHtml } from "./renderPage";
 
@@ -80,7 +80,7 @@ const withHome = async <Result>(
     return { ...result, data: reading ? reading(live) : live };
   };
   mountRouter("/");
-  mockAny.module("../../lib/report/homePageAssemblyLoader", () => ({
+  mockAny.module("../../lib/report/home/homePageAssemblyLoader", () => ({
     ...realLoader,
     loadHomePageAssembly: async (params?: HomePageSearchParams) => {
       const operatorContext = parseOperatorContextFromCookies(cookie);
@@ -132,8 +132,24 @@ const resolveServerComponents = async (node: ReactNode): Promise<ReactNode> => {
   return typeof node.type === "symbol" ? resolveServerComponents(node.props.children) : node;
 };
 
+/**
+ * Opens the page's own sections (`app/components/home/Home*.tsx`) where they stand, so the
+ * elements each one draws are in the tree. A section is what is handed the whole `week`
+ * (`app/homePageModel.ts`), which stays on the server and goes to nothing else.
+ */
+const openSections = (node: ReactNode): ReactNode => {
+  if (Array.isArray(node)) return node.map(openSections);
+  if (!isValidElement<Record<string, unknown>>(node)) return node;
+  if (typeof node.type === "function" && "week" in node.props) {
+    return openSections(Reflect.apply(node.type, undefined, [node.props]));
+  }
+  const props = Object.entries(node.props).map(([name, prop]) => [name, isValidElement(prop) || Array.isArray(prop) ? openSections(prop) : prop]);
+  return cloneElement(node, Object.fromEntries(props));
+};
+
 /** The homepage as the elements it hands its components, for `propsHandedTo`. */
-export const homeElements = (options: HomeRenderOptions = {}): Promise<ReactNode> => withHome(options, resolveServerComponents);
+export const homeElements = (options: HomeRenderOptions = {}): Promise<ReactNode> =>
+  withHome(options, async (page) => openSections(await resolveServerComponents(page)));
 
 /** The brief the page publishes for the share panel, the palette and the presentation frames. */
 export const publishedArtifact = (html: string): BriefArtifact => {

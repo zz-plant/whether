@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
-import { MARGIN_LABEL } from "../../lib/report/reportFormatting";
+import { MARGIN_LABEL } from "../../lib/report/wording/reportFormatting";
 import { ReportSection } from "../components/reportSection";
 import { SCORES_QUESTION } from "../signals/signalsQuestions";
 import { UrlDetails } from "../components/ui/urlDetails";
-import { compositeSignalScales, signalPlainEnglish } from "../../lib/report/signalTranslations";
+import { compositeSignalScales, signalPlainEnglish } from "../../lib/report/wording/signalTranslations";
 import {
   BASE_RATE_TIGHTNESS_MULTIPLIER,
   BASE_RATE_TIGHTNESS_THRESHOLD,
@@ -27,18 +27,18 @@ import type { RegimeKey } from "../../lib/regimeEngine";
 import { REGIME_HEX_COLORS } from "../../lib/regimePhaseSpace";
 import { SHOCK_CROSSING_POINTS } from "../../lib/regimeStateMachine";
 import { REGIME_LABELS } from "../../lib/regimePresentation";
-import { OPERATING_LATITUDE_GLOSS, OPERATING_LATITUDE_LABEL } from "../../lib/report/reportCopy";
-import { ruleMetricLabel } from "../../lib/report/boundedDecisionRules";
+import { OPERATING_LATITUDE_GLOSS, OPERATING_LATITUDE_LABEL } from "../../lib/report/wording/reportCopy";
+import { ruleMetricLabel } from "../../lib/report/decisions/boundedDecisionRules";
 import {
   describeRecordBasisInputs,
   isCountedMarketInput,
   type ScoringBasis,
-} from "../../lib/report/scoringBasis";
-import type { ScoreComposition } from "../../lib/report/scoreComposition";
+} from "../../lib/report/scores/scoringBasis";
+import type { ScoreComposition } from "../../lib/report/scores/scoreComposition";
 import { ScoreCompositionFigure } from "./scoreCompositionFigure";
 import { ScoreCompositionHistoryFigure } from "./scoreCompositionHistoryFigure";
-import type { ScoreCompositionHistory } from "../../lib/report/scoreCompositionHistory";
-import type { RateDial } from "../../lib/report/rateScenario";
+import type { ScoreCompositionHistory } from "../../lib/report/scores/scoreCompositionHistory";
+import type { RateDial } from "../../lib/report/scores/rateScenario";
 
 /** The month-by-month split's own key, from when it had a fold of its own: it opens the method. */
 export const COMPOSITION_HISTORY_QUERY_KEY = "split-record";

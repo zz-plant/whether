@@ -3,14 +3,14 @@ import { afterEach, beforeEach, describe, it } from "bun:test";
 import { buildWeeklyOperatorBriefPayload } from "../../../lib/export/weeklyOperatorBrief";
 import { loadExportSnapshot } from "../../../lib/export/exportSnapshot";
 import { pauseConditionOnly } from "../../../lib/export/exportTerms";
-import { briefSourceFromReportData, buildBriefDocument } from "../../../lib/report/briefDocument";
+import { briefSourceFromReportData, buildBriefDocument } from "../../../lib/report/brief/briefDocument";
 import { GET as getWeeklyRoute } from "../../../app/api/weekly/route";
 import { checkRegimeChange } from "../../../lib/alert/checkRegimeChange";
 import { macroSeries } from "../../../lib/macroSnapshot";
 import { buildOperatingSnapshot } from "../../../lib/operatingState/snapshot";
 import { resetOperatingSnapshotStore } from "../../../lib/operatingState/snapshotStore";
-import { loadReportData } from "../../../lib/report/reportData";
-import { loadWeeklyBriefSnapshot } from "../../../lib/report/weeklyBriefSnapshot";
+import { loadReportData } from "../../../lib/report/data/reportData";
+import { loadWeeklyBriefSnapshot } from "../../../lib/report/brief/weeklyBriefSnapshot";
 import { snapshotData } from "../../../lib/snapshot";
 import type { KvNamespace } from "../../../lib/runtime/kv";
 

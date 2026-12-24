@@ -8,10 +8,10 @@ import { WhatChangedSection } from "../../../../app/components/home/WhatChangedS
 import { ScoreLadder } from "../../../../app/components/ui/scoreLadder";
 import { AreaStrip } from "../../../../app/components/home/AreaStrip";
 import { buildAreaStrip, buildHomeAreaRows, formatAreaLineForPaste, type SignalChangeRow } from "../../../../lib/report/home/homeSectionModel";
-import { buildCanonicalBoundedDecisionRules } from "../../../../lib/report/boundedDecisionRules";
-import { buildActionStripItems } from "../../../../lib/report/operatingCalls";
+import { buildCanonicalBoundedDecisionRules } from "../../../../lib/report/decisions/boundedDecisionRules";
+import { buildActionStripItems } from "../../../../lib/report/decisions/operatingCalls";
 import { DEFAULT_THRESHOLDS } from "../../../../lib/regimeEngineCore";
-import { describeLatitudeAgainstConditions } from "../../../../lib/report/trackRecordCopy";
+import { describeLatitudeAgainstConditions } from "../../../../lib/report/history/trackRecordCopy";
 
 /*
  * What a first reader could not work out from the page alone (2026-10-14):

@@ -10,8 +10,8 @@ import {
   confidenceCalibrationTotals,
   formatCalibrationDistance,
   formatCalibrationGroup,
-} from "../../../../lib/report/confidenceCalibration";
-import { resolveConfidencePercentFromDistance } from "../../../../lib/report/confidence";
+} from "../../../../lib/report/scores/confidenceCalibration";
+import { resolveConfidencePercentFromDistance } from "../../../../lib/report/scores/confidence";
 
 /*
  * The published confidence percent is `55 + distance-to-boundary`, capped at 92,
@@ -172,7 +172,7 @@ describe("buildCalibrationChoice", () => {
 
 describe("the confidence record's archive extract", () => {
   it("is exactly what the full archive yields, so `bun run archive:index` was run after the archive changed", async () => {
-    const { extractCalibrationMonths } = await import("../../../../lib/report/confidenceCalibration");
+    const { extractCalibrationMonths } = await import("../../../../lib/report/scores/confidenceCalibration");
     const archive: unknown = JSON.parse(readFileSync(new URL("../../../../data/summary_archive.json", import.meta.url), "utf8"));
     const extract: unknown = JSON.parse(readFileSync(new URL("../../../../data/confidence_record_months.json", import.meta.url), "utf8"));
     assert.deepEqual(extract, extractCalibrationMonths(archive));

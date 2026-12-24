@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "bun:test";
 import { DEFAULT_THRESHOLDS, evaluateRegime } from "../../../../lib/regimeEngine";
 import { macroSeries as snapshotMacroSeries } from "../../../../lib/macroSnapshot";
-import { buildWeekInputMoves, weekStartFor } from "../../../../lib/report/weekInputMoves";
+import { buildWeekInputMoves, weekStartFor } from "../../../../lib/report/changes/weekInputMoves";
 import type { MacroSeriesReading, TreasuryData } from "../../../../lib/types";
 
 /*

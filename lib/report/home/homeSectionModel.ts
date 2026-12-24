@@ -1,7 +1,7 @@
-import { DECISION_CONTRACT_LABELS } from "../reportCopy";
-import { formatDecisionReversal, formatDecisionThreshold, formatRegimeSignalValue, type RegimeSignalKey } from "../reportFormatting";
-import { classifyScoreBand, scoreBandScaleLabel } from "../signalTranslations";
-import { describeInputMovement } from "../inputMovement";
+import { DECISION_CONTRACT_LABELS } from "../wording/reportCopy";
+import { formatDecisionReversal, formatDecisionThreshold, formatRegimeSignalValue, type RegimeSignalKey } from "../wording/reportFormatting";
+import { classifyScoreBand, scoreBandScaleLabel } from "../wording/signalTranslations";
+import { describeInputMovement } from "../changes/inputMovement";
 import {
   AREA_STANDING_LABEL,
   NOTHING_TO_RESUME,
@@ -12,18 +12,18 @@ import {
   type ActionStripItem,
   type LineState,
   type RuleThresholdDistance,
-} from "../operatingCalls";
-import { operatingLeverToDecisionArea } from "../businessAreaMap";
-import { decisionAreaLabel, decisionAreaOrder, describeSideFromNow, formatStandingRuleTriplet, isDecisionArea, isRuleConditionMet, ruleMetricLabel, type BoundedDecisionRule, type DecisionArea, type RuleCondition, type RuleConditionMetric } from "../boundedDecisionRules";
-import type { RegimeSignalIndicator } from "../homeBriefModel";
-import { findSignalDelta, type SignalDynamicsSource } from "../evidenceReaderModel";
-import { comparisonBasis, type ComparisonBasis } from "../comparisonBasis";
-import { readCookieValue } from "../cookieValue";
-import { describeScoreMovement } from "../scoreMovement";
-import { describeScoreMoveBand, describeScoreMoveHistogram, type ScoreMoveHistogram } from "../marketMoveScale";
-import { describePastHolds } from "../lastTimeCallChanged";
+} from "../decisions/operatingCalls";
+import { operatingLeverToDecisionArea } from "../decisions/businessAreaMap";
+import { decisionAreaLabel, decisionAreaOrder, describeSideFromNow, formatStandingRuleTriplet, isDecisionArea, isRuleConditionMet, ruleMetricLabel, type BoundedDecisionRule, type DecisionArea, type RuleCondition, type RuleConditionMetric } from "../decisions/boundedDecisionRules";
+import type { RegimeSignalIndicator } from "../homeBrief/homeBriefModel";
+import { findSignalDelta, type SignalDynamicsSource } from "../signals/evidenceReaderModel";
+import { comparisonBasis, type ComparisonBasis } from "../changes/comparisonBasis";
+import { readCookieValue } from "../company/cookieValue";
+import { describeScoreMovement } from "../changes/scoreMovement";
+import { describeScoreMoveBand, describeScoreMoveHistogram, type ScoreMoveHistogram } from "../scores/marketMoveScale";
+import { describePastHolds } from "../history/lastTimeCallChanged";
 import type { TimeMachineRegimeEntry } from "../../timeMachine/timeMachineCache";
-import { describeMovementCause, type AreaMovementKind, type DecisionMovement } from "../decisionMovement";
+import { describeMovementCause, type AreaMovementKind, type DecisionMovement } from "../changes/decisionMovement";
 import { isRegimeKey, REGIME_WEATHER_LINES } from "../../regimePresentation";
 
 /**

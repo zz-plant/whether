@@ -1,4 +1,4 @@
-import type { AreaRuleRegions, RuleRegion } from "../../../lib/report/ruleRegions";
+import type { AreaRuleRegions, RuleRegion } from "../../../lib/report/decisions/ruleRegions";
 import { RuleRegionOutline, RuleRegionShapes } from "./ruleRegionShapes";
 
 /* The plot is 0–100 on both scores with a little room for the edge strokes and the dot. */

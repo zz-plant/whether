@@ -11,7 +11,7 @@ import {
   judgeDataFreshness,
   listDegradedLiveSources,
   type SourceHealthRow,
-} from "../../../../lib/report/sourceHealth";
+} from "../../../../lib/report/data/sourceHealth";
 
 const buildTreasury = (overrides: Partial<TreasuryData> = {}): TreasuryData => ({
   yields: {

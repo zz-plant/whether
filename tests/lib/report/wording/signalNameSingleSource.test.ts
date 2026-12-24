@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { describe, it } from "bun:test";
-import { buildSignalInfluence } from "../../../../lib/report/regimeDescription";
+import { buildSignalInfluence } from "../../../../lib/report/wording/regimeDescription";
 import { DEFAULT_THRESHOLDS } from "../../../../lib/regimeEngineCore";
-import { buildRuleCondition, ruleMetricLabel } from "../../../../lib/report/boundedDecisionRules";
-import { regimeSignalLabel } from "../../../../lib/report/signalTranslations";
+import { buildRuleCondition, ruleMetricLabel } from "../../../../lib/report/decisions/boundedDecisionRules";
+import { regimeSignalLabel } from "../../../../lib/report/wording/signalTranslations";
 
 /*
  * The two composite scores were named in about thirty label positions — rule

@@ -1,4 +1,4 @@
-import type { SignalClusterReading } from "../../../lib/report/signalClusterReading";
+import type { SignalClusterReading } from "../../../lib/report/signals/signalClusterReading";
 
 /**
  * The reading a signal cluster page is named for.

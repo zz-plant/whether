@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MethodSection } from "../../../app/about/methodSection";
-import { TERM_DEFINITIONS } from "../../../lib/report/reportCopy";
+import { TERM_DEFINITIONS } from "../../../lib/report/wording/reportCopy";
 import { REGIME_WEATHER_RATIONALES } from "../../../lib/regimePresentation";
 import { DEFINED_TERM_SET_ID, SITE_VOCABULARY, buildDefinedTermSet, definedTermId, definedTermReference } from "../../../lib/seo/definedTerms";
 

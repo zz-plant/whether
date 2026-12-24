@@ -1,12 +1,12 @@
-import { loadWeeklyBriefSnapshot, type WeeklyBriefSnapshot } from "../../lib/report/weeklyBriefSnapshot";
-import type { ReportData } from "../../lib/report/reportData";
+import { loadWeeklyBriefSnapshot, type WeeklyBriefSnapshot } from "../../lib/report/brief/weeklyBriefSnapshot";
+import type { ReportData } from "../../lib/report/data/reportData";
 import { buildSignalsStructuredData } from "../../lib/seo/reportPageStructuredData";
-import { buildTrustStatus, buildTrustWarnings } from "../../lib/report/trustStatus";
+import { buildTrustStatus, buildTrustWarnings } from "../../lib/report/data/trustStatus";
 import { loadCronRunHistory } from "../../lib/telemetry/runHistory";
 import { readRunOutcomes } from "../../lib/delivery/runOutcomes";
 import { formatActivationFunnelLine, formatLandingPathsLine } from "../../lib/telemetry/activationFunnelReport";
 import { readStoredActivationFunnel } from "../../lib/telemetry/recordActivationFunnel";
-import { buildRateDial } from "../../lib/report/rateScenario";
+import { buildRateDial } from "../../lib/report/scores/rateScenario";
 import {
   SCORES_QUESTION,
   SIGNALS_PAGE_QUESTION,
@@ -14,19 +14,19 @@ import {
   describeGuidanceChange,
   describeSourcesAnswer,
 } from "./signalsQuestions";
-import type { RegimeSignalKey } from "../../lib/report/reportFormatting";
+import type { RegimeSignalKey } from "../../lib/report/wording/reportFormatting";
 import {
   buildSignalReferenceRows,
   buildTrustStripProps,
-} from "../../lib/report/evidenceReaderModel";
-import { buildDegradedSourceRows, buildSourceBoardRows, summarizeSourcesBehind } from "../../lib/report/sourceHealth";
-import { comparisonBasis } from "../../lib/report/comparisonBasis";
-import { buildSignalFlow } from "../../lib/report/signalFlow";
+} from "../../lib/report/signals/evidenceReaderModel";
+import { buildDegradedSourceRows, buildSourceBoardRows, summarizeSourcesBehind } from "../../lib/report/data/sourceHealth";
+import { comparisonBasis } from "../../lib/report/changes/comparisonBasis";
+import { buildSignalFlow } from "../../lib/report/signals/signalFlow";
 import { evaluateRegime } from "../../lib/regimeEngine";
-import { buildScoreComposition } from "../../lib/report/scoreComposition";
-import { buildInputChoiceModel, parseInputChoice } from "../../lib/report/countedInputs";
+import { buildScoreComposition } from "../../lib/report/scores/scoreComposition";
+import { buildInputChoiceModel, parseInputChoice } from "../../lib/report/signals/countedInputs";
 import { resolveSignalsFocus, type FocusTab } from "./evidenceQueryState";
-import { isSavedCopy } from "../../lib/report/provenanceStatus";
+import { isSavedCopy } from "../../lib/report/data/provenanceStatus";
 
 export type SignalsPageSearchParams = {
   month?: string;

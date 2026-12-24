@@ -100,7 +100,7 @@ const buildWorker = (shape: Shape): WorkerConfig => {
             // stand-in, so vite.config.ts and scripts/serve-worker.mjs turn remote bindings off:
             // otherwise serving the site anywhere would stop to ask for a Cloudflare sign-in.
             AI: bindings.ai(),
-            // Treasury's rates file for each published week (lib/report/briefSourceData.ts). The
+            // Treasury's rates file for each published week (lib/report/brief/briefSourceData.ts). The
             // bucket and its lock rule are made by hand before the first deploy that binds it
             // (docs/cloudflare-deployment-runbook.md, "Source files"); this only names it. Previews
             // get none, so branch code cannot write to it.

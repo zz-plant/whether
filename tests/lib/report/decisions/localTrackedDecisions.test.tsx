@@ -11,7 +11,7 @@ import {
   saveTrackedLocalDecision,
   summarizeTrackedDecisions,
   type TrackedLocalDecision,
-} from "../../../../lib/report/localTrackedDecisions";
+} from "../../../../lib/report/decisions/localTrackedDecisions";
 import { TrackedDecisionsQueue } from "../../../../app/components/home/TrackedDecisionsQueue";
 
 const makeDecision = (overrides: Partial<TrackedLocalDecision>): TrackedLocalDecision => ({

@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { describe, it } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describeAnswerStanding } from "../../../../lib/report/answerStanding";
+import { describeAnswerStanding } from "../../../../lib/report/decisions/answerStanding";
 import { buildHomeAreaRows, describeAreaPauseStatus, describePauseLineCount, type HomeAreaRow } from "../../../../lib/report/home/homeSectionModel";
-import { loadWeeklyBriefSnapshot } from "../../../../lib/report/weeklyBriefSnapshot";
+import { loadWeeklyBriefSnapshot } from "../../../../lib/report/brief/weeklyBriefSnapshot";
 import { getRegimePublicLabel } from "../../../../lib/regimePresentation";
 import { answerPages } from "../../../../app/answers/decisionPages";
 import { featuredAnswerPages } from "../../../../app/answers/selectors";
@@ -76,7 +76,7 @@ describe("Guides prints each answer's standing", async () => {
   const html = renderToStaticMarkup(await GuidesPage({}));
   const { reportData, snapshot } = await loadWeeklyBriefSnapshot(undefined, { route: "/resources" });
   const model = snapshot.weeklyDecisionCardModel;
-  /* Fed as app/page.tsx feeds the homepage's picker. */
+  /* Fed as app/homePageAreas.ts feeds the homepage's picker. */
   const rows = buildHomeAreaRows({
     actionStripItems: model.decision.actionStripItems,
     decisionRules: model.decision.decisionRules ?? [],

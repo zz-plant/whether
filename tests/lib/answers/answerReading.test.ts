@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "bun:test";
 import { answerPages } from "../../../app/answers/decisionPages";
 import { buildAnswerReading } from "../../../lib/answers/answerReading";
-import { stageRunwayBand } from "../../../lib/report/runwayPlanner";
+import { stageRunwayBand } from "../../../lib/report/company/runwayPlanner";
 import type { TimeMachineRegimeEntry } from "../../../lib/timeMachine/timeMachineCache";
 
 const month = (index: number, regime: TimeMachineRegimeEntry["regime"]): TimeMachineRegimeEntry => {

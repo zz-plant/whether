@@ -4,9 +4,9 @@ import {
   buildAnswerInterpretationLabel,
   buildSeoDecisionPayload,
   type SeoDecisionPayload,
-} from "../report/seoDecisionPayload";
-import { loadWeeklyBriefSnapshot, type WeeklyBriefSnapshotResult } from "../report/weeklyBriefSnapshot";
-import { evaluateSeoQualityGates, type SeoQualityGateResult, type SeoQualitySiblingInput } from "../report/seoQualityGates";
+} from "../report/signals/seoDecisionPayload";
+import { loadWeeklyBriefSnapshot, type WeeklyBriefSnapshotResult } from "../report/brief/weeklyBriefSnapshot";
+import { evaluateSeoQualityGates, type SeoQualityGateResult, type SeoQualitySiblingInput } from "../report/signals/seoQualityGates";
 
 type AnswerLaunchReadinessRecord = {
   slug: string;

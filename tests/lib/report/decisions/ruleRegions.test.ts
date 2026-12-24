@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "bun:test";
 
-import { buildCanonicalBoundedDecisionRules, buildRuleCondition } from "../../../../lib/report/boundedDecisionRules";
-import { buildActionStripItems, resolveLineState, selectPauseCondition } from "../../../../lib/report/operatingCalls";
+import { buildCanonicalBoundedDecisionRules, buildRuleCondition } from "../../../../lib/report/decisions/boundedDecisionRules";
+import { buildActionStripItems, resolveLineState, selectPauseCondition } from "../../../../lib/report/decisions/operatingCalls";
 import {
   buildAreaStateHistory,
   buildRuleChartModel,
@@ -12,8 +12,8 @@ import {
   describeRegionsAt,
   ruleFromNumbers,
   ruleFromStripItem,
-} from "../../../../lib/report/ruleRegions";
-import { areaChangesAt, describeAreaChanges, type AreaRule } from "../../../../lib/report/ruleStates";
+} from "../../../../lib/report/decisions/ruleRegions";
+import { areaChangesAt, describeAreaChanges, type AreaRule } from "../../../../lib/report/decisions/ruleStates";
 import { planLinesFromRules } from "../../../../lib/alert/planLines";
 import {
   buildCountedChartHref,
@@ -21,7 +21,7 @@ import {
   parseRuleChartArea,
   parseRuleChartDecision,
   parseRuleChartReading,
-} from "../../../../lib/report/ruleChartParams";
+} from "../../../../lib/report/decisions/ruleChartParams";
 
 /* This week's reading when the layer was built: Freezing, every rule but Roadmap's paused. */
 const week = { tightness: 90, riskAppetite: 44 };

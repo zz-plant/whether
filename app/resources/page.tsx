@@ -9,10 +9,10 @@ import { PageShell } from "../components/pageShell";
 import { SectionTabs } from "../components/sectionTabs";
 import { ActionLink } from "../components/ui/actionLink";
 import type { Route } from "../../lib/navigation/routeType";
-import { loadWeeklyBriefSnapshot } from "../../lib/report/weeklyBriefSnapshot";
+import { loadWeeklyBriefSnapshot } from "../../lib/report/brief/weeklyBriefSnapshot";
 import { buildHomeAreaRows, describePauseLineCount } from "../../lib/report/home/homeSectionModel";
-import { describeAnswerStanding } from "../../lib/report/answerStanding";
-import { decisionAreaLabel, decisionAreaOrder } from "../../lib/report/boundedDecisionRules";
+import { describeAnswerStanding } from "../../lib/report/decisions/answerStanding";
+import { decisionAreaLabel, decisionAreaOrder } from "../../lib/report/decisions/boundedDecisionRules";
 import { getRegimePublicLabel } from "../../lib/regimePresentation";
 import { situationUseCaseDefinitions, toolkitDefinitions } from "../../lib/decisionDomainCatalog";
 import { featuredAnswerPages } from "../answers/selectors";
@@ -80,7 +80,7 @@ export default async function ResourcesHubPage({
   const { reportData, snapshot } = await loadWeeklyBriefSnapshot(undefined, { route: "/resources" });
   const { weeklyDecisionCardModel } = snapshot;
   /* Each answer's standing this week, from the area rows the homepage's "What
-     are you deciding?" choices print, fed the way app/page.tsx feeds them. No
+     are you deciding?" choices print, fed the way app/homePageAreas.ts feeds them. No
      reader calibration: the answer page a row opens reads the published lines
      too, so the row and the page it leads to say the same thing. */
   const { currentScores } = weeklyDecisionCardModel.diagnostics;

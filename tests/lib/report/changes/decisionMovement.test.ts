@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "bun:test";
 import { DEFAULT_THRESHOLDS } from "../../../../lib/regimeEngineCore";
-import { buildCanonicalBoundedDecisionRules } from "../../../../lib/report/boundedDecisionRules";
-import { areaLinesFromRules, buildDecisionMovement, describeMovementCause, fitMovementHeadline } from "../../../../lib/report/decisionMovement";
+import { buildCanonicalBoundedDecisionRules } from "../../../../lib/report/decisions/boundedDecisionRules";
+import { areaLinesFromRules, buildDecisionMovement, describeMovementCause, fitMovementHeadline } from "../../../../lib/report/changes/decisionMovement";
 import type { RegimeKey } from "../../../../lib/regimeEngine";
 import { REGIME_ORDER } from "../../../../lib/regimePresentation";
 

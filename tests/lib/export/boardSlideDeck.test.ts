@@ -197,7 +197,7 @@ describe("board slide route handler", () => {
     // A July slide printed with today's record would count month-ends it never saw.
     const { GET: getBoardSlide } = await import("../../../app/api/export/board-slide/route");
     const { NextRequest } = await import("next/server");
-    const { buildTrackRecord } = await import("../../../lib/report/trackRecord");
+    const { buildTrackRecord } = await import("../../../lib/report/history/trackRecord");
     const { getTimeMachineRegimeSeries } = await import("../../../lib/timeMachine/timeMachineCache");
     const res = await getBoardSlide(new NextRequest("https://whether.work/api/export/board-slide?week=2026-w31&format=pptx"));
     const slide = readStoredZip(new Uint8Array(await res.arrayBuffer())).get("ppt/slides/slide1.xml")?.content ?? "";

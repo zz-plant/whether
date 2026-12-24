@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "bun:test";
-import { describeConditionChanges, formatChangeLines, summarizeConditionRuns } from "../../../../lib/report/evidenceInstrumentSummaries";
+import { describeConditionChanges, formatChangeLines, summarizeConditionRuns } from "../../../../lib/report/signals/evidenceInstrumentSummaries";
 
 /*
  * The answers the two "Try it yourself" questions carry on /signals. The page-level agreement

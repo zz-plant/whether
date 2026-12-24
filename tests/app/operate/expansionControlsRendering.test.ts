@@ -45,8 +45,8 @@ describe("expansion controls rendering", () => {
   });
 
   it("tabulates each area's lines with a distance instead of reprinting the corridor per area", () => {
-    const { buildCanonicalBoundedDecisionRules } = require("../../../lib/report/boundedDecisionRules");
-    const { buildActionStripItems } = require("../../../lib/report/operatingCalls");
+    const { buildCanonicalBoundedDecisionRules } = require("../../../lib/report/decisions/boundedDecisionRules");
+    const { buildActionStripItems } = require("../../../lib/report/decisions/operatingCalls");
     const { buildAreaRows } = require("../../../app/operate/areaRows");
     const { AreaTable } = require("../../../app/components/ui/areaTable");
     const scores = { tightness: 32, riskAppetite: 52 };
@@ -70,8 +70,8 @@ describe("expansion controls rendering", () => {
   });
 
   it("links each area row to the answer the homepage offers for that area", () => {
-    const { buildCanonicalBoundedDecisionRules } = require("../../../lib/report/boundedDecisionRules");
-    const { buildActionStripItems } = require("../../../lib/report/operatingCalls");
+    const { buildCanonicalBoundedDecisionRules } = require("../../../lib/report/decisions/boundedDecisionRules");
+    const { buildActionStripItems } = require("../../../lib/report/decisions/operatingCalls");
     const { buildAreaRows } = require("../../../app/operate/areaRows");
     const { findLeadAnswerForArea } = require("../../../app/answers/decisionPages");
     const scores = { tightness: 32, riskAppetite: 52 };

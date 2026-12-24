@@ -5,9 +5,9 @@
  */
 
 import { DEFAULT_THRESHOLDS } from "../regimeEngineCore";
-import { MARGIN_LABEL } from "../report/reportFormatting";
+import { MARGIN_LABEL } from "../report/wording/reportFormatting";
 import { getRegimePublicLabel, isRegimeKey } from "../regimePresentation";
-import { DECISION_CONTRACT_LABELS } from "../report/reportCopy";
+import { DECISION_CONTRACT_LABELS } from "../report/wording/reportCopy";
 import { buildScoreReferenceLines } from "./scoreReference";
 import { describeConditions, formatExportConfidence, formatSourceFooter } from "./exportTerms";
 import { fitLines, wrappedLines } from "../image/textFit";
@@ -93,7 +93,7 @@ export interface MeetingSlidePayload {
 
 /*
  * Every slide comes through `briefArtifactToSlidePayload` in
- * `lib/report/briefArtifact.ts`: the share panel's "Slide" format and
+ * `lib/report/brief/briefArtifact.ts`: the share panel's "Slide" format and
  * `CopyMeetingSlideButton` from the published island, and the SVG, PPTX and PDF
  * routes from a `BriefDocument`, which extends the same artifact. The adapter
  * lives there rather than here because this module is the lower layer.

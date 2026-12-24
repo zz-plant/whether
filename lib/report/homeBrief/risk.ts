@@ -1,4 +1,4 @@
-import { isImprovingSignalDelta } from "../reportData";
+import { isImprovingSignalDelta } from "../data/reportData";
 
 type HomeBriefFailureMode = { warning: string };
 type SignalChange = {
