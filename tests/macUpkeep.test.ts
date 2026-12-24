@@ -86,6 +86,10 @@ describe("the Mac's weekly run", () => {
     assert.equal((await run(NOW))?.backup, "saved");
     assert.equal(await run(new Date("2026-12-29T23:00:00Z")), null, "ran again the next day");
     assert.ok(await run(new Date("2027-01-04T23:00:00Z")), "skipped the next week");
+    /* The Cloudflare check reports too, or its silence would be the news. */
+    const safari = bucket.files.get("browser-checks/safari.json");
+    assert.ok(safari);
+    bucket.files.set("browser-checks/webkit.json", safari);
     assert.deepEqual(await readBrowserChecks({ bucket: bucket.site, kv: new FakeKv(), now: new Date() }), { ok: true });
     assert.doesNotMatch(await readFile(join(home, "last-run"), "utf8"), /@/);
   });
