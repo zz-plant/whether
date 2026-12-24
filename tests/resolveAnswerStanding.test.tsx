@@ -76,7 +76,7 @@ describe("Guides prints each answer's standing", async () => {
   const html = renderToStaticMarkup(await GuidesPage({}));
   const { reportData, snapshot } = await loadWeeklyBriefSnapshot(undefined, { route: "/resources" });
   const model = snapshot.weeklyDecisionCardModel;
-  /* Fed as app/page.tsx feeds the homepage's picker. */
+  /* Fed as app/homePageAreas.ts feeds the homepage's picker. */
   const rows = buildHomeAreaRows({
     actionStripItems: model.decision.actionStripItems,
     decisionRules: model.decision.decisionRules ?? [],

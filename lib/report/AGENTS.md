@@ -56,7 +56,7 @@ Prefer editing these sources before changing consumers:
 - `lib/report/decisions/decisionKnobs.ts`
 
 Typical downstream renderers:
-- `app/page.tsx` (top fold: `DecisionHero`, the h1 at every horizon; a non-weekly cadence adds `CadenceCallCard` below it)
+- `app/page.tsx` (top fold: `DecisionHero`, mounted in `app/components/home/HomeWeeklyCall.tsx`, the h1 at every horizon; a non-weekly cadence adds `CadenceCallCard` below it)
 - `app/components/home/*`
 - `app/operate/components/*`
 

@@ -30,3 +30,9 @@ Check local `AGENTS.md` files before editing these directories:
 - `app/components/home/` — homepage orchestration and route handoffs
 - `app/operate/components/` — planning/export checkpoint behavior
 - `app/signals/` — evidence-route scope and signal diagnostics
+- `app/styles/` — which stylesheet sits in which layer
+- `app/api/` — how a route reads input, checks who is asking and answers
+- `lib/email/` and `lib/alert/` — what reaches an inbox or a channel, and when it must not
+- `lib/export/` — every format a reader copies or downloads
+- `lib/agent/` — the tools an AI agent can call
+- `worker/` — the entry point and the scheduled runs

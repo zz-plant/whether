@@ -409,6 +409,7 @@ export const TASK_PROFILES: TaskProfile[] = [
     ],
     docs: [
       "AGENTS.md",
+      "docs/agents/product-stance.md",
       "docs/agents/README.md",
       "docs/agents/project-layout.md",
       "docs/agents/engineering-principles.md",
@@ -416,6 +417,8 @@ export const TASK_PROFILES: TaskProfile[] = [
     ],
     targets: [
       "app/page.tsx",
+      "app/components/home/",
+      "app/homePageModel.ts",
       "app/components/DecisionHero.tsx",
       "lib/report/homeBrief/homeBriefModel.ts",
       "lib/report/decisions/decisionKnobs.ts",

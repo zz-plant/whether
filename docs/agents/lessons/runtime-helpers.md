@@ -129,5 +129,5 @@ already prefetches on touchstart.
 
 The worker entry installs the active request's `ctx.waitUntil` on `globalThis` so library code can
 keep work alive past the response without importing worker types; outside Workers the work runs
-detached in-process. The read path's background refresh (AGENTS.md, "Ingest stays off the read path")
+detached in-process. The read path's background refresh (`docs/agents/invariants.md`, "Ingest stays off the read path")
 goes through it.

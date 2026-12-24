@@ -47,7 +47,7 @@ export default async function Page() {
   const pagePath = path;
   /* The week the reader is in, from the same helper the pillars and articles
      use: an authority page arrived at from search must meet the current
-     posture before the essay (AGENTS.md, "Thin SEO page"). */
+     posture before the essay (docs/agents/product-stance.md, "Thin SEO page"). */
   const { reportData, postureSummary } = await loadPostureLine(pagePath);
 
   return (

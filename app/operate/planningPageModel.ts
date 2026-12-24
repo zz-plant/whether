@@ -221,7 +221,7 @@ export async function buildPlanningPageModel(
         /* The page is the product's authority claim made operable: the reader
            sets the lines ahead of time, so changing course later is a line being
            crossed rather than a meeting. It read as a settings page — a list of
-           tools — while the stance it enacts (`AGENTS.md`, "A policy agreed in
+           tools — while the stance it enacts (`docs/agents/product-stance.md`, "A policy agreed in
            advance") was stated nowhere on it. */
         pageSummary:
           "Agree on the pause and restart lines now, and changing course later won't take a meeting.",

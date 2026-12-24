@@ -6,7 +6,7 @@ import { loadWeeklyBriefSnapshot } from "../../lib/report/brief/weeklyBriefSnaps
 /* This week's conditions and direction in one sentence, for a page that is not
    the brief: the articles' live-guidance block, the pillars' header and the
    standalone resource pages all print it, so a reader arriving from search
-   meets the current posture before the essay (AGENTS.md, "Thin SEO page"). */
+   meets the current posture before the essay (docs/agents/product-stance.md, "Thin SEO page"). */
 export const loadPostureLine = async (route: string) => {
   const { reportData, snapshot } = await loadWeeklyBriefSnapshot(undefined, { route });
   const { homeBriefModel, displayRegime } = snapshot;

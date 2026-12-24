@@ -51,6 +51,20 @@ const SURFACE_CONTRACT_TESTS = [
     ],
   },
   {
+    /* The home page's model and sections: the tests that render the page reach them only
+       through `app/page.tsx` and the fixture, further than the import graph is followed. */
+    match: /^app\/(?:homePage\w+\.ts|components\/home\/Home\w+\.tsx)$/,
+    tests: [
+      "tests/homeRouteDecisionTransmissionContract.test.tsx",
+      "tests/homeFirstScreen.test.tsx",
+      "tests/homeLoadBudget.test.tsx",
+      "tests/onePlacePerFact.test.tsx",
+      "tests/quietWeekFold.test.tsx",
+      "tests/savedCopyHomepage.test.tsx",
+      "tests/agentHygiene.test.ts",
+    ],
+  },
+  {
     match: /^app\/operate\//,
     tests: [
       "tests/readerVocabulary.test.tsx",

@@ -50,6 +50,10 @@ describe("decision surfaces", () => {
   it("flags the canonical decision modules", () => {
     for (const file of [
       "app/page.tsx",
+      "app/homePageReading.ts",
+      "app/homePageHero.ts",
+      "app/components/home/HomeWeeklyCall.tsx",
+      "app/components/home/HomeWhatWouldChange.tsx",
       "app/components/DecisionHero.tsx",
       "lib/report/decisions/decisionKnobs.ts",
       "lib/report/homeBrief/homeBriefModel.ts",
