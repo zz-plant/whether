@@ -106,7 +106,7 @@ the task instead of reading them all.
 | Command | What it does |
 | --- | --- |
 | `bun run agent:doctor` | Preflight: branch, dirty-worktree, relevant `AGENTS.md`, task-profile check, owning tests for the changed files. |
-| `bun run agent:route -- "<task>"` | Recommends docs, sections, first files, owning tests, skills, lessons, specialised tools and minimum checks. Lessons come from the table in `docs/agents/lessons/README.md`; sections from `DOC_SECTIONS`; tools from `TOOL_HINTS` in `scripts/agent-workflow.config.ts`. Add `--path <file>` to name the files the task will touch, or `--changed` to read the working tree; when the task words match no profile, the paths pick one. |
+| `bun run agent:route -- "<task>"` | Recommends docs, sections, first files, tests, skills, lessons, specialised tools and minimum checks, and shows up to three past commits worded like the task with the files each changed. First files come from the area the words name (`scripts/agent-workflow.areas.ts`); the kind of work from `TASK_PROFILES`, lessons from the table in `docs/agents/lessons/README.md`, sections from `DOC_SECTIONS` and tools from `TOOL_HINTS` (`scripts/agent-workflow.config.ts`). Add `--path <file>` to name the files the task will touch, or `--changed` to read the working tree. When it says no area matched, name the page or the file. |
 | `bun run agent:handoff -- --job "<job>"` | Generates a canonical subagent handoff packet with repo defaults. |
 | `bun run agent:index` | Refreshes the repo cache under `artifacts/agent/`, including source→test edges. |
 | `bun run agent:worktrees` | Lists git worktrees with age, dirty count, ahead/merged and size. `-- --prune --yes` removes clean worktrees older than 14 days; a branch keeps its commits. |

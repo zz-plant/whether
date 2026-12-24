@@ -19,6 +19,9 @@ import {
   TOOL_HINTS,
 } from "./agent-workflow.config.ts";
 import { execOutput, execText, parseGitStatus } from "./exec.ts";
+import { TASK_AREAS, type TaskArea } from "./agent-workflow.areas.ts";
+import { findSimilarChanges, type SimilarChange } from "./similar-changes.ts";
+import { normalizeText, phraseMatches, taskStems } from "./task-words.ts";
 import { buildImportGraph, sourceToTestsMap, testsForChangedFiles } from "./test-changed.ts";
 import { walkFiles } from "./walk-files.ts";
 
@@ -55,8 +58,12 @@ export type TaskRoute = TaskProfile & {
   owningTests: string[];
   /** Sections of a long doc the task's words point at. */
   sections: Array<{ doc: string; section: string; title: string }>;
-  /** The root and nested AGENTS.md files that govern the files the caller named. */
+  /** The root and nested AGENTS.md files that govern the files the caller named or the areas matched. */
   agentGuides: string[];
+  /** The parts of the site or repo the task's words name, best match first. */
+  areas: Array<Pick<TaskArea, "id" | "label" | "tests">>;
+  /** Past commits whose subjects read most like the task, with the files each changed. */
+  similarChanges: SimilarChange[];
 };
 
 export type RepoIndex = {
@@ -162,10 +169,6 @@ const SKIP_DIRECTORIES = new Set([
 /** `.claude/skills/<name>/SKILL.md`, as a repo-relative path prefix. */
 const SKILLS_PREFIX = `${SKILLS_DIRECTORY}/`;
 
-function normalizeText(value: string | null | undefined): string {
-  return (value ?? "").trim().toLowerCase();
-}
-
 function countMatches(text: string, keyword: string): number {
   if (!keyword) return 0;
   const normalizedKeyword = normalizeText(keyword);
@@ -189,51 +192,6 @@ function listTaskProfiles(): RouteProfile[] {
     checks: profile.checks,
   }));
 }
-
-// Words a topic phrase carries for grammar, not meaning: "a retry" asks only for "retry".
-const PHRASE_STOPWORDS = new Set(["a", "an", "the", "any", "anything", "of", "or", "and", "to", "in", "on", "for", "with", "this", "that", "is", "it"]);
-
-/** Drops plural and -ed/-ing endings, so "streams", "stream" and "streaming" compare equal. */
-function stem(word: string): string {
-  let stemmed = word;
-  if (stemmed.length > 4 && stemmed.endsWith("ies")) stemmed = `${stemmed.slice(0, -3)}y`;
-  else if (stemmed.length > 3 && stemmed.endsWith("s") && !stemmed.endsWith("ss")) stemmed = stemmed.slice(0, -1);
-  if (stemmed.length > 4 && stemmed.endsWith("ed")) stemmed = stemmed.slice(0, -2);
-  else if (stemmed.length > 5 && stemmed.endsWith("ing")) stemmed = stemmed.slice(0, -3);
-  if (stemmed.length > 3 && stemmed.endsWith("e")) stemmed = stemmed.slice(0, -1);
-  return stemmed;
-}
-
-const splitWords = (text: string): string[] => normalizeText(text).split(/[^a-z0-9]+/).filter(Boolean);
-
-/**
- * The word sets a phrase matches, one per alternative. A backticked path is named by its
- * last segment (`lib/runtime/` by "runtime"); a slash between words is a choice
- * ("email/Slack send" is "email send" or "slack send").
- */
-function phraseAlternatives(phrase: string): string[][] {
-  const trimmed = phrase.trim();
-  const codePath = /^`([^`]+)`$/.exec(trimmed);
-  if (codePath) {
-    const pathText = codePath[1] ?? "";
-    const segment = pathText.split("/").filter(Boolean).at(-1) ?? "";
-    const name = segment.replace(/\.[a-z]+$/i, "").toLowerCase();
-    return name ? [[stem(name)]] : [];
-  }
-
-  const words = normalizeText(trimmed).split(/\s+/).filter(Boolean);
-  const choiceIndex = words.findIndex((word) => word.includes("/"));
-  const choiceWord = choiceIndex === -1 ? undefined : words[choiceIndex];
-  const variants = choiceWord === undefined
-    ? [words]
-    : choiceWord.split("/").filter(Boolean).map((choice) => words.with(choiceIndex, choice));
-  return variants
-    .map((variant) => splitWords(variant.join(" ")).filter((word) => !PHRASE_STOPWORDS.has(word)).map(stem))
-    .filter((required) => required.length > 0);
-}
-
-const phraseMatches = (taskWords: Set<string>, phrase: string): boolean =>
-  phraseAlternatives(phrase).some((required) => required.every((word) => taskWords.has(word)));
 
 /** Splits a table cell on commas, keeping a quoted phrase ("green here, red there") whole. */
 function splitTopics(cell: string): string[] {
@@ -288,7 +246,7 @@ function readLessonsTable(repoRoot: string): Array<{ topics: string[]; file: str
 }
 
 function matchLessons(task: string, repoRoot: string): string[] {
-  const taskWords = new Set(splitWords(task).map(stem));
+  const taskWords = taskStems(task);
   return unique(
     readLessonsTable(repoRoot)
       .filter((row) => row.topics.some((topic) => phraseMatches(taskWords, topic)))
@@ -297,15 +255,38 @@ function matchLessons(task: string, repoRoot: string): string[] {
 }
 
 function matchTools(task: string): ToolHint[] {
-  const taskWords = new Set(splitWords(task).map(stem));
+  const taskWords = taskStems(task);
   return TOOL_HINTS.filter((hint) => hint.keywords.some((keyword) => phraseMatches(taskWords, keyword))).map(
     ({ id, command, why }) => ({ id, command, why }),
   );
 }
 
+const MAX_AREAS = 3;
+
+/** The areas a task's words name. A longer phrase says more than a single word, so it counts for more. */
+function matchAreas(task: string): TaskArea[] {
+  const words = taskStems(task);
+  return TASK_AREAS.map((area) => ({
+    area,
+    score: area.keywords
+      .filter((keyword) => phraseMatches(words, keyword))
+      .reduce((total, keyword) => total + keyword.split(" ").length ** 2, 0),
+  }))
+    .filter(({ score }) => score > 0)
+    .toSorted((left, right) => right.score - left.score)
+    .slice(0, MAX_AREAS)
+    .map(({ area }) => area);
+}
+
+/** Each area's first file, then each one's second: two areas share the short list a reader opens. */
+function areaTargets(areas: TaskArea[]): string[] {
+  const depth = Math.max(0, ...areas.map((area) => area.targets.length));
+  return unique(Array.from({ length: depth }, (_, index) => areas.map((area) => area.targets[index])).flat());
+}
+
 /** The sections of a long doc a task's words point at, so it reads 40 lines, not 900. */
 function matchSections(task: string): Array<{ doc: string; section: string; title: string }> {
-  const taskWords = new Set(splitWords(task).map(stem));
+  const taskWords = taskStems(task);
   return DOC_SECTIONS.filter((entry) => entry.keywords.some((keyword) => phraseMatches(taskWords, keyword))).map(
     ({ doc, section, title }) => ({ doc, section, title }),
   );
@@ -349,48 +330,37 @@ function profileForPaths(paths: string[]): string {
   return best;
 }
 
+/** What a task's words and files matched, whatever profile wins. */
+type RouteFindings = Pick<TaskRoute, "lessons" | "tools" | "owningTests" | "sections" | "agentGuides" | "similarChanges"> & {
+  task: string;
+  source: string;
+  areas: TaskArea[];
+};
+
 /** A route built from a profile, with the task-specific findings attached. */
-function routeFromProfile(
-  profile: RouteProfile,
-  {
-    task,
-    source,
-    lessons,
-    tools,
-    owningTests,
-    sections,
-    agentGuides,
-  }: {
-    task: string;
-    source: string;
-    lessons: string[];
-    tools: ToolHint[];
-    owningTests: string[];
-    sections: Array<{ doc: string; section: string; title: string }>;
-    agentGuides: string[];
-  },
-): TaskRoute {
-  // A route that knows the files can name the one command that checks them.
-  const checks = owningTests.length > 0 ? unique(["bun run test:changed", ...profile.checks]) : profile.checks;
+function routeFromProfile(profile: RouteProfile, { areas, ...found }: RouteFindings): TaskRoute {
+  // A route that knows the files can name the one command that checks them; one that knows the area, its tests.
+  const areaTests = unique(areas.slice(0, 2).flatMap((area) => area.tests));
+  const targeted = found.owningTests.length > 0
+    ? ["bun run test:changed"]
+    : areaTests.map((test) => `bun run test ${test}`);
   return {
     id: profile.id,
     label: profile.label,
     rationale: profile.rationale,
     docs: profile.docs,
-    targets: profile.targets,
+    // Where the work is beats where this kind of work usually is.
+    targets: areas.length > 0 ? areaTargets(areas) : profile.targets,
     skills: profile.skills,
-    checks,
+    checks: unique([...targeted, ...profile.checks]),
     matchedKeywords: [],
     score: 0,
-    task,
-    source,
-    lessons,
-    tools,
-    owningTests,
-    sections,
-    agentGuides,
+    ...found,
+    areas: areas.map(({ id, label, tests }) => ({ id, label, tests })),
   };
 }
+
+const profileById = (id: string | undefined): RouteProfile | undefined => TASK_PROFILES.find((entry) => entry.id === id);
 
 export function classifyTask(
   task: string,
@@ -398,63 +368,37 @@ export function classifyTask(
 ): TaskRoute {
   const normalizedTask = normalizeText(task);
   const paths = normalizeInputPaths(repoRoot, inputPaths);
-  const owningTests = testsForPaths(repoRoot, paths);
-  const sections = matchSections(task);
-  const agentGuides = paths.length > 0 ? findRelevantAgentFiles(repoRoot, paths) : [];
-  const pathProfile = profileForPaths(paths);
-
-  if (!normalizedTask) {
-    const profile = TASK_PROFILES.find((entry) => entry.id === pathProfile) ?? DEFAULT_PROFILE;
-    return routeFromProfile(profile, {
-      task: "",
-      source: pathProfile ? "path-router" : "keyword-router",
-      lessons: [],
-      tools: [],
-      owningTests,
-      sections,
-      agentGuides,
-    });
-  }
-
-  const lessons = matchLessons(task, repoRoot);
-  const tools = matchTools(task);
+  const areas = matchAreas(task);
+  const guided = [...paths, ...areaTargets(areas)];
+  const found: Omit<RouteFindings, "source"> = {
+    task: normalizedTask ? task : "",
+    lessons: matchLessons(task, repoRoot),
+    tools: matchTools(task),
+    owningTests: testsForPaths(repoRoot, paths),
+    sections: matchSections(task),
+    agentGuides: guided.length > 0 ? findRelevantAgentFiles(repoRoot, guided) : [],
+    areas,
+    similarChanges: findSimilarChanges(task, repoRoot),
+  };
+  const pathProfile = profileById(profileForPaths(paths));
 
   const scored = TASK_PROFILES.map((profile) => {
     const matchedKeywords = profile.keywords.filter((keyword) => countMatches(normalizedTask, keyword) > 0);
     const score = matchedKeywords.reduce((total, keyword) => total + countMatches(normalizedTask, keyword), 0);
     return { profile, matchedKeywords, score };
   }).sort((left, right) => right.score - left.score);
-
   const winner = scored[0];
 
   if (!winner || winner.score === 0) {
-    const profile = TASK_PROFILES.find((entry) => entry.id === pathProfile) ?? DEFAULT_PROFILE;
-    return routeFromProfile(profile, {
-      task,
-      source: pathProfile ? "path-router" : "keyword-router",
-      lessons,
-      tools,
-      owningTests,
-      sections,
-      agentGuides,
-    });
+    if (pathProfile) return routeFromProfile(pathProfile, { ...found, source: "path-router" });
+    return routeFromProfile(profileById(areas[0]?.profile) ?? DEFAULT_PROFILE, { ...found, source: areas.length > 0 ? "area-router" : "keyword-router" });
   }
 
   // A weak keyword match ("fix", "bug") should not outvote the files the task names:
   // `agent:route --changed "fix a bug"` in lib/report/ is a product-UI change.
-  if (pathProfile && winner.score <= 2) {
-    const profile = TASK_PROFILES.find((entry) => entry.id === pathProfile);
-    if (profile && profile.id !== winner.profile.id) {
-      return {
-        ...routeFromProfile(profile, { task, source: "path-router", lessons, tools, owningTests, sections, agentGuides }),
-        matchedKeywords: winner.matchedKeywords,
-        score: winner.score,
-      };
-    }
-  }
-
+  const outvoted = pathProfile && winner.score <= 2 && pathProfile.id !== winner.profile.id;
   return {
-    ...routeFromProfile(winner.profile, { task, source: "keyword-router", lessons, tools, owningTests, sections, agentGuides }),
+    ...routeFromProfile(outvoted ? pathProfile : winner.profile, { ...found, source: outvoted ? "path-router" : "keyword-router" }),
     matchedKeywords: winner.matchedKeywords,
     score: winner.score,
   };
@@ -718,21 +662,20 @@ export function writeRepoIndex({ repoRoot, outDir }: { repoRoot?: string; outDir
 }
 
 export function formatRouteReport(route: TaskRoute, { agentGuides = true }: { agentGuides?: boolean } = {}): string {
-  const lines = [
-    `Task profile: ${route.label} (${route.id})`,
-    route.source === "path-router"
-      ? `Why: ${route.rationale} (inferred from the files you named)`
-      : `Why: ${route.rationale}`,
-  ];
+  const why = route.source === "path-router" ? " (inferred from the files you named)" : route.source === "area-router" ? " (inferred from the area)" : "";
+  const lines = [`Task profile: ${route.label} (${route.id})`, `Why: ${route.rationale}${why}`];
 
   if (route.matchedKeywords?.length) {
     lines.push(`Matched keywords: ${route.matchedKeywords.join(", ")}`);
   }
 
-  const readAnchors = unique([
-    ...(route.docs || []),
-    ...(route.targets || []).slice(0, 2),
-  ]).slice(0, 5);
+  if (route.areas.length > 0) {
+    lines.push(`Area: ${route.areas.map((area) => area.label).join("; ")}`);
+  } else if (route.owningTests.length === 0) {
+    lines.push("Area: none of these words name one. Say which page or file, or add `--path <file>` or `--changed`, for first files.");
+  }
+
+  const readAnchors = unique(route.docs).slice(0, 5);
 
   if (readAnchors.length > 0) {
     lines.push("", "Read Anchors:");
@@ -773,6 +716,13 @@ export function formatRouteReport(route: TaskRoute, { agentGuides = true }: { ag
     lines.push("", "Work Targets:");
     for (const target of route.targets) {
       lines.push(`- ${target}`);
+    }
+  }
+
+  if (route.similarChanges.length > 0) {
+    lines.push("", "Similar Past Changes (`git show <commit>` for a worked example):");
+    for (const change of route.similarChanges) {
+      lines.push(`- ${change.commit} ${change.subject}`, `  ${change.files.join(", ")}`);
     }
   }
 
