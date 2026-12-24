@@ -20,6 +20,11 @@ import { buildRecordCalendar } from "../lib/report/recordCalendar";
 import { buildTrackRecord } from "../lib/report/trackRecord";
 import { describeSpellLengths } from "../lib/report/lastTimeCallChanged";
 import { getTimeMachineRegimeSeries } from "../lib/timeMachine/timeMachineCache";
+import { GlobalHeader } from "../app/components/globalHeader";
+import { HelpModal } from "../app/components/home/HelpModal";
+import { MonthCursor } from "../app/components/monthCursor";
+import { RecordBandRouteGate } from "../app/components/recordBandRouteGate";
+import RootLayout from "../app/layout";
 import { ConditionsByYear } from "../app/components/history/conditionsByYear";
 import { ConfidenceRecordSummary } from "../app/components/history/confidenceRecord";
 import { TrackRecordSection } from "../app/components/history/TrackRecordSection";
@@ -27,6 +32,8 @@ import { TrackRecordTable } from "../app/components/history/TrackRecord";
 import { SpellLengthPlot } from "../app/components/home/SpellLengthPlot";
 import { TrustStrip } from "../app/components/trustStrip";
 import { ConditionCellsPreview } from "../app/signals/components/instrumentPreviews";
+import { renderOverlay } from "./fixtures/renderOverlay";
+import { mountOrder, propsHandedTo } from "./fixtures/renderPage";
 
 /*
  * One month at a time, across every drawing on a page (2026-11-18). A mark that stands
@@ -34,8 +41,8 @@ import { ConditionCellsPreview } from "../app/signals/components/instrumentPrevi
  * listener, mounted beside the record band, marks every drawing's month when any of
  * them is read, and `[` and `]` step through the months the page draws. There is no DOM
  * in this suite, so the arithmetic is tested directly, each drawing is rendered and held
- * to its own links (a mark's month is the month it opens), and the wiring is read from
- * source.
+ * to its own links (a mark's month is the month it opens), and the keys' wiring is read
+ * from source.
  */
 
 const record = getTimeMachineRegimeSeries(Number.MAX_SAFE_INTEGER);
@@ -186,9 +193,10 @@ describe("one listener, two keys, one stylesheet", () => {
   const source = (path: string) => readFileSync(path, "utf8");
 
   it("is mounted once, beside the record band, under the header", () => {
-    const layout = source("app/layout.tsx");
-    assert.match(layout, /<RecordBand \/>[\s\S]{0,200}<MonthCursor \/>/);
-    assert.equal(layout.match(/<MonthCursor \/>/g)?.length, 1);
+    const layout = RootLayout({ children: null });
+    const mounts = [GlobalHeader, RecordBandRouteGate, MonthCursor];
+    assert.deepEqual(mountOrder(layout, mounts), mounts);
+    assert.equal(propsHandedTo(layout, MonthCursor).length, 1);
   });
 
   it("binds [ and ] to step and Escape to let go, and lists them in plain words", () => {
@@ -196,7 +204,8 @@ describe("one listener, two keys, one stylesheet", () => {
     assert.match(shortcuts, /e\.key === "\[" \|\| e\.key === "\]"/);
     assert.match(shortcuts, /stepPageMonth\(/);
     assert.match(shortcuts, /e\.key === "Escape"[\s\S]{0,120}clearPageMonth\(\)/);
-    assert.match(source("app/components/home/HelpModal.tsx"), /\["\[ \]", "Step through the months on this page"\]/);
+    const help = renderOverlay(<HelpModal open onClose={() => {}} />);
+    assert.match(help, /<kbd[^>]*>\[ \]<\/kbd><span[^>]*>Step through the months on this page<\/span>/);
   });
 
   it("keeps the client pieces off the data modules", () => {

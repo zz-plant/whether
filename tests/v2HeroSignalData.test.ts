@@ -1,7 +1,11 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { describe, it } from "bun:test";
 import { buildV2HeroSignalData } from "../app/viewModel";
+import { countOf, textsOf } from "./fixtures/htmlQuery";
+import { publishedArtifact, renderHome, type HomeReading } from "./fixtures/renderHome";
+import { serveUnreachableUpstreams } from "./fixtures/unreachableUpstreams";
+
+serveUnreachableUpstreams();
 
 describe("v2 hero signal data", () => {
   it("builds hero macro inputs from assembled report data", () => {
@@ -34,41 +38,34 @@ describe("v2 hero signal data", () => {
     });
   });
 
-  it("states the record date and the source once, in the strip under the call", () => {
+  it("states the record date and the source once, in the strip under the call", async () => {
     /* The hero's metadata row became the trust strip on 2026-09-22: as-of,
        sources, confidence, whether the call could change. The rule is the same
        one this case has always held — each fact prints once, in one place. */
-    const { createElement } = require("react");
-    const { renderToStaticMarkup } = require("react-dom/server");
-    const { TrustStrip } = require("../app/components/trustStrip");
-    const html = renderToStaticMarkup(
-      createElement(TrustStrip, {
-        recordDateLabel: "Sep 18, 2026",
-        sourcesLive: true,
-        sourcesLabel: "Live",
-        confidenceLabel: "HIGH",
-        couldChangeNextWeek: false,
-        basis: { key: "record", value: "The record's inputs", warning: null },
-      }),
-    );
-
-    assert.match(html, /Sep 18, 2026/);
-    assert.match(html, /Live/);
-    const heroSource = readFileSync("app/components/DecisionHero.tsx", "utf8");
-    assert.ok(!heroSource.includes("{recordDate}"), "the hero does not restate the record date beside the strip");
-    assert.ok(!heroSource.includes("dataStatus"), "freshness is the strip's, not a second chip in the card");
+    for (const options of [{}, { savedCopy: true }]) {
+      const page = await renderHome(options);
+      const { recordDateLabel } = publishedArtifact(page);
+      const strip = textsOf(page, "[data-trust-strip]").join(" ");
+      const card = textsOf(page, "#share-ready-artifact").join(" ");
+      assert.ok(strip.startsWith(`Data as of ${recordDateLabel}`), strip);
+      assert.equal(countOf(page, "#share-ready-artifact [data-trust-strip]"), 1);
+      /* A saved copy's banner says how old the reading is; the card itself says it once more, in the strip. */
+      const restated = card.replace(/Live data is late, so this is from [^(]+\([^)]*\)\./, "").split(recordDateLabel).length - 1;
+      assert.equal(restated, 1, "the hero does not restate the record date beside the strip");
+      assert.equal(card.split("Saved copy").length - 1, options.savedCopy ? 1 : 0, "freshness is the strip's, not a second chip in the card");
+    }
   });
 
-  it("keeps the route from inventing macro values", () => {
-    const source = readFileSync("app/page.tsx", "utf8");
-
-    // The hero takes no signal data at all now — the changed-signals table
-    // reads the indicator model — so the rule is simply that no literal
-    // reading is typed into the route.
-    const heroCall = source.match(/<DecisionHero[\s\S]*?\/>/)?.[0] ?? "";
-    assert.doesNotMatch(heroCall, /signalData=/);
-    assert.doesNotMatch(source, /baseRate:\s*4\.33/);
-    assert.doesNotMatch(source, /baseRateUsed:\s*["']FED["']/);
-    assert.match(source, /buildV2HeroSignalData\(reportData\)/, "what it does read is derived from the reading");
+  it("keeps the route from inventing macro values", async () => {
+    const withRate = (baseRate: number) => (data: HomeReading): HomeReading => ({
+      ...data,
+      assessment: { ...data.assessment, scores: { ...data.assessment.scores, baseRate } },
+    });
+    /* What the page prints beside the rate is the reading's own, whatever the reading says. */
+    for (const rate of [2.17, 5.83]) {
+      const changed = textsOf(await renderHome({ reading: withRate(rate) }), "#what-changed").join(" ");
+      assert.match(changed, new RegExp(`Short-term borrowing rate.*?${rate}`), `the changes table prints ${rate}`);
+      assert.doesNotMatch(changed, /4\.33/, "and no rate typed into the route");
+    }
   });
 });

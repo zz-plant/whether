@@ -1,6 +1,36 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { describe, it } from "bun:test";
+import { afterEach, describe, it } from "bun:test";
+import SearchPage, { metadata } from "../app/search/page";
+import { resolveSearchCommandHref } from "../app/search/searchCommand";
+import { searchIndex } from "../lib/search/searchIndex";
+import { isSearchTelemetryEvent, trackSearch } from "../lib/searchTelemetry";
+import { noindexRobots } from "../lib/seo/indexationPolicy";
+import { requestUrl } from "./fixtures/requestTarget";
+import { attributesOf, countOf, textsOf } from "./fixtures/htmlQuery";
+import { mountRouter, renderToHtml } from "./fixtures/renderPage";
+
+mountRouter("/search");
+
+const originalFetch = globalThis.fetch;
+
+/** Records what would leave the browser or the server, and answers it. */
+const recordRequests = () => {
+  const requests: { url: string; body: unknown }[] = [];
+  const answer = async (input: RequestInfo | URL, init?: RequestInit) => {
+    requests.push({ url: requestUrl(input), body: typeof init?.body === "string" ? JSON.parse(init.body) : null });
+    return new Response("{}");
+  };
+  globalThis.fetch = Object.assign(answer, { preconnect: () => {} });
+  return requests;
+};
+
+afterEach(() => {
+  globalThis.fetch = originalFetch;
+});
+
+const search = async (q?: string, job?: string) =>
+  renderToHtml(await SearchPage({ searchParams: Promise.resolve({ ...(q ? { q } : {}), ...(job ? { job } : {}) }) }));
 
 /*
  * /search answered every request with a 308: to the toolkit library on an empty
@@ -9,12 +39,16 @@ import { describe, it } from "bun:test";
  * search left no trace anywhere.
  */
 describe("/search", () => {
-  const source = readFileSync(new URL("../app/search/page.tsx", import.meta.url), "utf8");
-  const code = source.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
+  it("renders results instead of redirecting", async () => {
+    const matches = searchIndex("hiring");
+    assert.ok(matches.length > 1);
+    const html = await search("hiring");
+    assert.deepEqual(textsOf(html, "main output"), [`${matches.length} results`]);
+    const hrefs = attributesOf(html, "main li a", "href");
+    for (const match of matches) assert.ok(hrefs.includes(match.href), `${match.title} is not on the page`);
 
-  it("renders results instead of redirecting", () => {
-    assert.ok(!code.includes("permanentRedirect"), "no redirect remains in the route");
-    assert.match(code, /<PageShell/);
+    assert.match(textsOf(await search(), "main").join(" "), /Start from what you're deciding/, "an empty query is a page too");
+    assert.match(textsOf(await search("zzzz"), "main").join(" "), /Nothing matched “zzzz”/, "and so is one that matches nothing");
   });
 
   /*
@@ -22,26 +56,19 @@ describe("/search", () => {
    * a prefetch, a retry after an error boundary, or a crawler following the
    * page each add a row to the zero-result rate the stream exists to measure.
    */
-  it("records the shape of a search from the client, not during the render", () => {
-    assert.ok(!code.includes("writeAnalytics"), "the route writes no telemetry while rendering");
-    /* The emitter moved into the results component when search became instant,
-       because what it records has to be a query the reader stopped changing. */
-    const results = readFileSync(new URL("../app/search/searchResults.tsx", import.meta.url), "utf8");
-    assert.match(results, /<SearchTelemetry/);
+  it("records the shape of a search from the client, not during the render", async () => {
+    const requests = recordRequests();
+    await search("hiring");
+    await search("zzzz");
+    assert.deepEqual(requests, [], "the route writes no telemetry while rendering");
 
-    const emitter = readFileSync(new URL("../lib/searchTelemetry.ts", import.meta.url), "utf8");
-    const emitterCode = emitter.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
-    const payload = emitterCode.slice(
-      emitterCode.indexOf("type SearchTelemetryEvent"),
-      emitterCode.indexOf("export const isSearchTelemetryEvent"),
-    );
-    assert.ok(payload.length > 0);
-    assert.ok(!/query/i.test(payload), "the event type has no field that could hold the query");
-    assert.match(emitter, /zeroResults/);
+    trackSearch({ routedJob: null, resultCount: 0, filtered: false, zeroResults: true });
+    assert.deepEqual(requests, [
+      { url: "/api/telemetry/search", body: { type: "search", routedJob: null, resultCount: 0, filtered: false, zeroResults: true } },
+    ]);
   });
 
-  it("refuses a payload carrying any key beyond the four it promises to hold", async () => {
-    const { isSearchTelemetryEvent } = await import("../lib/searchTelemetry");
+  it("refuses a payload carrying any key beyond the four it promises to hold", () => {
     const valid = { type: "search", routedJob: "check", resultCount: 3, filtered: false, zeroResults: false };
 
     assert.ok(isSearchTelemetryEvent(valid));
@@ -50,14 +77,16 @@ describe("/search", () => {
     assert.ok(!isSearchTelemetryEvent({ ...valid, type: "other" }));
   });
 
-  /* The routing heuristic and the results list both moved when search became
-     instant: the page renders a client component, which Next still renders into
-     the initial HTML. Reading the files that hold them now, rather than the one
-     that used to. */
-  it("keeps the redirect target as an offered action rather than a forced one", () => {
-    const results = readFileSync(new URL("../app/search/searchResults.tsx", import.meta.url), "utf8");
-    assert.match(results, /resolveSearchCommandHref/);
-    assert.match(results, /Go straight there/);
+  it("keeps the redirect target as an offered action rather than a forced one", async () => {
+    for (const query of ["rollback", "confidence", "hiring"]) {
+      const html = await search(query);
+      assert.equal(textsOf(html, "#search-command-heading")[0], "Go straight there");
+      assert.deepEqual(
+        attributesOf(html, "[aria-labelledby=search-command-heading] a", "href"),
+        [resolveSearchCommandHref(query, searchIndex(query))],
+        `${query}: the link goes where the redirect used to`,
+      );
+    }
   });
 
   /*
@@ -65,21 +94,26 @@ describe("/search", () => {
    * JavaScript still gets the GET form the page always was — and the page still
    * renders `?q=` on the server. Typing is the improvement, not the mechanism.
    */
-  it("still works as a plain GET form", () => {
-    const results = readFileSync(new URL("../app/search/searchResults.tsx", import.meta.url), "utf8");
-    assert.match(results, /action="\/search"/);
-    assert.match(results, /type="submit"/);
-    assert.match(code, /initialQuery=\{query\}/, "the server still resolves the query it was given");
+  it("still works as a plain GET form", async () => {
+    const html = await search(" hiring ", "check");
+    const form = 'form[action="/search"]:not([method])';
+    assert.equal(countOf(html, `${form} button[type=submit]`), 1);
+    assert.deepEqual(attributesOf(html, `${form} input[name=q]`, "value"), ["hiring"], "the server still resolves the query it was given");
+    assert.deepEqual(attributesOf(html, `${form} input[name=job]`, "value"), ["check"], "and keeps the filter it was given");
   });
 
   /*
+   * The two below are timers and navigations in effects, which run in a browser
+   * alone, so they are read from the source.
+   *
    * The trap instant search sets for this stream. It measures a zero-result
    * *rate*, and every prefix of every word is a zero-result, so recording per
    * keystroke would make "hirin" count as someone failing to find anything and
    * the denominator meaningless.
    */
+  const results = readFileSync(new URL("../app/search/searchResults.tsx", import.meta.url), "utf8");
+
   it("records a settled query rather than a keystroke", () => {
-    const results = readFileSync(new URL("../app/search/searchResults.tsx", import.meta.url), "utf8");
     assert.match(results, /<SearchTelemetry\s+query=\{settledQuery\}/);
     assert.match(results, /setTimeout\(\(\) => setSettledQuery/);
     assert.doesNotMatch(results, /<SearchTelemetry\s+query=\{query\}/);
@@ -88,12 +122,11 @@ describe("/search", () => {
   /* A history entry per keystroke turns the back button into a rubout key, and
      a search nobody can send anyone is not a result. */
   it("keeps the URL as the result, without a history entry per keystroke", () => {
-    const results = readFileSync(new URL("../app/search/searchResults.tsx", import.meta.url), "utf8");
     assert.match(results, /router\.replace\(/);
     assert.doesNotMatch(results, /router\.push\(/);
   });
 
   it("stays out of the index", () => {
-    assert.match(code, /metadata\.robots = noindexRobots/);
+    assert.deepEqual(metadata.robots, noindexRobots);
   });
 });

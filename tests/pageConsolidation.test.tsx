@@ -4,7 +4,20 @@ import { describe, it } from "bun:test";
 import { readFileSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MethodSection } from "../app/about/methodSection";
+import { BriefPreview } from "../app/components/briefFormatPicker";
+import { ShareRail } from "../app/components/shareRail";
+import SharePage from "../app/share/page";
+import { SharePageFormats } from "../app/share/sharePageFormats";
 import { utilityLinks } from "../lib/navigation/informationArchitecture";
+import { BRIEF_FORMATS, formatBriefArtifact } from "../lib/report/briefArtifact";
+import { siteUrl } from "../lib/siteUrl";
+import { publishedArtifact, renderHome } from "./fixtures/renderHome";
+import { renderOverlay } from "./fixtures/renderOverlay";
+import { mountRouter, propsHandedTo } from "./fixtures/renderPage";
+import { serveUnreachableUpstreams } from "./fixtures/unreachableUpstreams";
+
+serveUnreachableUpstreams();
+mountRouter();
 
 const appPath = (route: string) => new URL(`../app${route}`, import.meta.url).pathname;
 
@@ -104,20 +117,26 @@ describe("routes folded into the surface that owned them", () => {
     assert.equal(hrefs.includes("/embed"), false);
   });
 
-  it("draws the share page's preview with the share panel's component", () => {
-    const share = readFileSync(appPath("/share/sharePageFormats.tsx"), "utf8");
-    const rail = readFileSync(appPath("/components/shareRail.tsx"), "utf8");
+  it("draws the share page's preview with the share panel's component", async () => {
     // One preview, imported by both — not a page and an overlay that frame the
     // paste two ways, which 1.1.9 of the specs left as the follow-up. The page
     // offers more formats than the rail; the payload is drawn the same way.
-    assert.match(share, /import \{ BriefPreview \} from "\.\.\/components\/briefFormatPicker"/);
-    assert.match(rail, /from "\.\/briefFormatPicker"/);
-    assert.doesNotMatch(rail, /^const BriefFormatPicker/m, "the rail no longer defines its own picker");
+    const artifact = publishedArtifact(await renderHome());
+    const [slack] = BRIEF_FORMATS;
+    assert.ok(slack);
+    const preview = renderToStaticMarkup(<BriefPreview label={`${slack.label} format`} text={formatBriefArtifact(artifact, slack.id, siteUrl)} />);
+    assert.ok(renderOverlay(<ShareRail onClose={() => {}} />, { artifact }).includes(preview), "the rail frames the paste with it");
+    /* The page frames every version that is not a chat post with it: handed one, it opens on it. */
+    const [formats] = propsHandedTo(await SharePage(), SharePageFormats);
+    const ticket = formats?.options.find((option) => option.id === "ticket-brief");
+    assert.ok(formats && ticket?.kind === "text");
+    const page = renderToStaticMarkup(<SharePageFormats {...formats} options={[ticket]} />);
+    assert.ok(page.includes(renderToStaticMarkup(<BriefPreview label={ticket.label} text={ticket.text} />)));
   });
 });
 
 describe("resources static params", () => {
-  it("emits no slug the dynamic route cannot render", () => {
+  it("emits no slug the dynamic route cannot render", async () => {
     /*
      * `generateStaticParams` spread `resourceSupportingPages`, whose only
      * contribution beyond the downloadables is decision-shield-overview — not a
@@ -126,12 +145,13 @@ describe("resources static params", () => {
      * the page worked and the phantom param never showed. It was a trap for
      * whoever tried to delete that sibling believing `[slug]` covered it.
      */
-    const route = readFileSync(appPath("/resources/[slug]/page.tsx"), "utf8");
-    const params = route.slice(
-      route.indexOf("export function generateStaticParams"),
-      route.indexOf("const buildSectionAnchor"),
-    );
-    assert.ok(!params.includes("resourceSupportingPages"), "supporting pages are not all renderable here");
+    const { default: ResourcePage, generateStaticParams } = await import("../app/resources/[slug]/page");
+    const slugs = generateStaticParams().map((entry) => entry.slug);
+    assert.ok(slugs.length > 0);
+    for (const slug of slugs) {
+      await assert.doesNotReject(async () => ResourcePage({ params: Promise.resolve({ slug }) }), `/resources/${slug} is not a page`);
+    }
+    await assert.rejects(async () => ResourcePage({ params: Promise.resolve({ slug: "decision-shield-overview" }) }), /404/, "supporting pages are not all renderable here");
 
     // The sibling is what actually serves it, so it has to stay until the route
     // grows a branch that can.

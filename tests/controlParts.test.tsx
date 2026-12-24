@@ -8,9 +8,23 @@ import { describe, it } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
 import { RegimePhaseMap } from "../app/components/history/RegimePhaseMap";
 import { BriefFormatPicker } from "../app/components/briefFormatPicker";
+import { ShareRail } from "../app/components/shareRail";
+import { TimeMachineCalendarPicker } from "../app/components/TimeMachineCalendarPicker";
+import { TimeMachineDatePicker } from "../app/components/timeMachineDatePicker";
+import { CLOSE_CONTROL_CLASS } from "../app/components/ui/closeControl";
 import { BRIEF_FORMATS } from "../lib/report/briefArtifact";
+import { attributesOf, countOf, textsOf } from "./fixtures/htmlQuery";
+import { renderOverlay } from "./fixtures/renderOverlay";
 
 const source = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
+
+const shareRail = () => renderOverlay(<ShareRail onClose={() => {}} />);
+/* The time machine, open on the live week or on an archived month. */
+const timeMachine = (search = "") => renderOverlay(<TimeMachineDatePicker onClose={() => {}} />, { search });
+const calendar = renderOverlay(
+  <TimeMachineCalendarPicker currentDateLabel="Month-end Mar 31, 2023" isHistorical history={[{ record_date: "2023-03-31", regime: "SCARCITY" }]} />,
+  { search: "month=3&year=2023" },
+);
 
 describe("the phase map's window", () => {
   /* It set aria-current="true", which `.weather-pill[aria-current="page"]` never matches,
@@ -59,8 +73,14 @@ describe("pick-one choices", () => {
   });
 
   it("keeps the share presets and the time machine's years on it too", () => {
-    assert.match(source("app/components/shareRail.tsx"), /<SegmentedControl[\s\S]*?ariaLabel="Preset"/);
-    assert.match(source("app/components/timeMachineDatePicker.tsx"), /<SegmentedControl[\s\S]*?ariaLabel="Year"/);
+    for (const [name, html] of [["Preset", shareRail()], ["Year", timeMachine()]] as const) {
+      const fields = [...html.matchAll(/<fieldset[\s\S]*?<\/fieldset>/g)].map((match) => match[0]);
+      const field = fields.find((candidate) => textsOf(candidate, "legend")[0] === name);
+      assert.ok(field, `no ${name} control`);
+      assert.ok(countOf(field, 'input[type="radio"]') > 1);
+      assert.equal(countOf(field, 'input[type="radio"][checked]'), 1, `${name}: one chosen, and said to a screen reader`);
+      assert.equal(countOf(field, ".weather-segment-option"), countOf(field, 'input[type="radio"]'));
+    }
   });
 });
 
@@ -81,8 +101,9 @@ describe("one close key", () => {
   ];
 
   it("closes both slide panels with the panel's own close key", () => {
-    for (const path of ["app/components/shareRail.tsx", "app/components/timeMachineDatePicker.tsx"]) {
-      assert.match(source(path), /<SlidePanel\b/, `${path} builds its own panel again`);
+    for (const [name, label, html] of [["the share rail", "Close share panel", shareRail()], ["the time machine", "Close", timeMachine()]] as const) {
+      assert.equal(countOf(html, "dialog.weather-slide-panel"), 1, `${name} builds its own panel again`);
+      assert.deepEqual(attributesOf(html, `button[aria-label="${label}"]`, "class"), [CLOSE_CONTROL_CLASS], name);
     }
   });
 
@@ -93,41 +114,33 @@ describe("one close key", () => {
   });
 
   it("is a 44px key on the control radius", () => {
-    const shared = source("packages/ui/src/closeControl.ts");
-    assert.match(shared, /min-h-11 min-w-11/);
-    assert.match(shared, /rounded-lg/);
-    assert.doesNotMatch(shared, /rounded-md/);
+    assert.match(CLOSE_CONTROL_CLASS, /\bmin-h-11 min-w-11\b/);
+    assert.match(CLOSE_CONTROL_CLASS, /\brounded-lg\b/);
+    assert.doesNotMatch(CLOSE_CONTROL_CLASS, /\brounded-md\b/);
   });
 });
 
 describe("buttons the size of a finger", () => {
   it("makes the share panel's switch rows the target, not the 20px switch", () => {
-    const rail = source("app/components/shareRail.tsx");
+    const rail = shareRail();
     /* One row component since 2026-12-16, drawn for both settings. */
-    assert.equal(rail.match(/<label className="flex min-h-11 cursor-pointer/g)?.length, 1);
-    assert.match(rail, /const SwitchRow = [\s\S]*?<label className="flex min-h-11 cursor-pointer[\s\S]*?<Switch\.Root/);
-    assert.equal(rail.match(/<SwitchRow\b/g)?.length, 2);
-    assert.doesNotMatch(rail, /<Switch\.Root[\s\S]*<Switch\.Root/, "a second switch drawn outside the row");
+    assert.equal(countOf(rail, "[role=switch]"), 2);
+    assert.equal(countOf(rail, "label.min-h-11.cursor-pointer [role=switch]"), 2, "a switch drawn outside the row");
   });
 });
 
 describe("links that go somewhere", () => {
   it("leaves no router push behind 'Back to this week'", () => {
-    for (const path of ["app/components/timeMachineDatePicker.tsx", "app/components/TimeMachineCalendarPicker.tsx"]) {
-      const file = source(path);
-      assert.match(file, /Back to this week/);
-      assert.doesNotMatch(file, /router\.push\("\/"\)/, `${path} still pushes the router to go home`);
+    for (const [name, html] of [["the time machine", timeMachine("month=3&year=2023")], ["the calendar picker", calendar]] as const) {
+      const links = attributesOf(html, "a", "href").map((href, index) => [textsOf(html, "a")[index], href]);
+      assert.ok(links.some(([label, href]) => label === "Back to this week" && href === "/"), `${name}'s way home is a link`);
+      assert.ok(!textsOf(html, "button").includes("Back to this week"), `${name} still pushes the router to go home`);
     }
-    assert.match(
-      source("app/components/TimeMachineCalendarPicker.tsx"),
-      /<ActionLink href="\/" variant="inline"[^\n]*\n\s*Back to this week/,
-      "the calendar picker's way home is a link, not a stamp-styled button",
-    );
   });
 
   it("names History by its own name", () => {
-    const picker = source("app/components/timeMachineDatePicker.tsx");
-    assert.doesNotMatch(picker, /Go to History Dashboard/);
-    assert.match(picker, /Open History &rarr;/);
+    const picker = textsOf(timeMachine(), "a");
+    assert.ok(picker.includes("Open History →"), picker.join(", "));
+    assert.ok(!picker.some((label) => /Dashboard/.test(label)));
   });
 });

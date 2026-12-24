@@ -1,11 +1,17 @@
 import assert from "node:assert/strict";
 import { describe, it } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
-import { readFileSync } from "node:fs";
 import { ConditionsLegend } from "../app/components/home/ConditionsLegend";
+import { RecordBand } from "../app/components/recordBand";
+import { categorySentence } from "../lib/seo";
 import type { RegimeKey } from "../lib/regimeEngine";
 import { regimeAtCoordinates } from "../lib/regimePhaseSpace";
 import { DEFAULT_THRESHOLDS } from "../lib/regimeEngineCore";
+import { countOf, textsOf } from "./fixtures/htmlQuery";
+import { renderHome } from "./fixtures/renderHome";
+import { serveUnreachableUpstreams } from "./fixtures/unreachableUpstreams";
+
+serveUnreachableUpstreams();
 
 /*
  * The one-line legend above the week (site review, 2026-10-09). It replaced a
@@ -101,12 +107,15 @@ describe("conditions legend", () => {
 /* The category line is the record band's caption on History (recordBand.tsx), and since
    2026-12-22 no other route prints it under the header. The homepage
    mounts the legend for a shared arrival's greeting alone, with no definitions. */
-it("keeps the homepage's legend to the share greeting, and leaves the category line to the band", () => {
-  const html = renderToStaticMarkup(<ConditionsLegend compact arrival="share" thresholds={THRESHOLDS} currentRegime="DEFENSIVE" />);
-  assert.match(text(html), /^This is this week's guidance from Whether\./);
-  assert.doesNotMatch(html, /data-conditions-definitions|data-orientation-line/);
-  const route = readFileSync("app/page.tsx", "utf8");
-  assert.match(route, /\{arrivedFromShare \? \(\s*<ConditionsLegend\s+compact\s+arrival="share"/, "mounted for a shared arrival only");
-  assert.doesNotMatch(route, /orientation=\{/, "the homepage passes no orientation line");
-  assert.match(readFileSync("app/components/recordBand.tsx", "utf8"), /\{categorySentence\}/);
+it("keeps the homepage's legend to the share greeting, and leaves the category line to the band", async () => {
+  const shared = await renderHome({ searchParams: { ref: "share" } });
+  const [legend, ...others] = textsOf(shared, "[data-weather-first-run-orientation]");
+  assert.equal(others.length, 0);
+  assert.match(legend ?? "", /^This is this week's guidance from Whether\./);
+  assert.equal(countOf(shared, "[data-conditions-definitions], [data-orientation-line]"), 0, "the greeting alone, with no definitions and no orientation line");
+  for (const options of [{}, { searchParams: { ref: "newsletter" } }, { searchParams: { cadence: "monthly" } }, { savedCopy: true }]) {
+    assert.equal(countOf(await renderHome(options), "[data-weather-first-run-orientation]"), 0, "mounted for a shared arrival only");
+  }
+  const band = renderToStaticMarkup(<RecordBand />);
+  assert.ok(text(band).includes(categorySentence), "the band prints the category line");
 });

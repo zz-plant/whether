@@ -1,51 +1,18 @@
 import assert from "node:assert/strict";
-import { describe, it, mock } from "bun:test";
-import { renderToReadableStream, renderToStaticMarkup } from "react-dom/server";
-import type { unstable_cache } from "next/cache";
-import * as nextNavigation from "next/navigation";
+import { describe, it } from "bun:test";
+import { renderToStaticMarkup } from "react-dom/server";
 import snapshotFallback from "../data/snapshot_fallback.json";
 import { TrustStrip } from "../app/components/trustStrip";
 import { formatDateUTC } from "../lib/formatters";
-import { resetOperatingSnapshotStore } from "../lib/operatingState/snapshotStore";
-import { assembleHomePage } from "../lib/report/homePageAssembler";
-import * as homePageAssemblyLoader from "../lib/report/homePageAssemblyLoader";
-import { createHomePageReportDataLoader } from "../lib/report/homePageData";
-import { parseOperatorContextFromCookies } from "../lib/report/operatorContext";
 import { buildTrustStripProps } from "../lib/report/evidenceReaderModel";
 import { buildHomeAreaRows, describePauseLineCount } from "../lib/report/home/homeSectionModel";
 import { describeSavedCopyBanner } from "../lib/report/trustStatus";
 import { buildCanonicalBoundedDecisionRules } from "../lib/report/boundedDecisionRules";
 import { DEFAULT_THRESHOLDS } from "../lib/regimeEngineCore";
+import { renderHome } from "./fixtures/renderHome";
 import { serveUnreachableUpstreams } from "./fixtures/unreachableUpstreams";
 
 serveUnreachableUpstreams();
-
-const mockAny: any = mock;
-
-/* Spread the real modules and override only what a render outside a request
-   needs: `mock.module` is process-wide, and a narrower stub breaks other suites. */
-mockAny.module("next/navigation", () => ({
-  ...nextNavigation,
-  usePathname: () => "/",
-  useSearchParams: () => new URLSearchParams(),
-  useRouter: () => ({ push: () => {}, replace: () => {}, prefetch: () => {} }),
-}));
-
-/* The route's own loader reads the request's cookies and the data cache, neither of
-   which exists outside a request; this is the same assembly with no cookie and no
-   cache. Only `app/page` imports the module, and no other suite renders it. */
-const uncached: typeof unstable_cache = (load) => load;
-mockAny.module("../lib/report/homePageAssemblyLoader", () => ({
-  ...homePageAssemblyLoader,
-  loadHomePageAssembly: async (searchParams?: Parameters<typeof homePageAssemblyLoader.loadHomePageAssembly>[0]) => {
-    const operatorContext = parseOperatorContextFromCookies("");
-    const homepage = await assembleHomePage(
-      { searchParams, operatorContext },
-      { loadHomePageReportData: createHomePageReportDataLoader({ testCache: uncached }) },
-    );
-    return { homepage, reportData: homepage.reportResult.ok ? homepage.reportResult.data : homepage.reportResult.fallback, operatorContext };
-  },
-}));
 
 /*
  * A saved copy says one thing (2026-11-02).
@@ -63,30 +30,12 @@ mockAny.module("../lib/report/homePageAssemblyLoader", () => ({
  * snapshot, so the read fails whatever the binding or the file order. Each
  * assertion is a property that was false.
  */
-let rendered: Promise<string> | undefined;
-const renderSavedCopy = () =>
-  (rendered ??= (async () => {
-    Object.assign(resetOperatingSnapshotStore(), {
-      readLatest: async () => {
-        throw new Error("operating state unavailable");
-      },
-    });
-    try {
-      const { default: HomePage } = await import("../app/page");
-      const stream = await renderToReadableStream(HomePage({ searchParams: Promise.resolve({}) }));
-      await stream.allReady;
-      return await new Response(stream).text();
-    } finally {
-      resetOperatingSnapshotStore();
-    }
-  })());
-
 const decode = (html: string) =>
   html.replace(/<[^>]+>/g, " ").replace(/&#x27;/g, "'").replace(/&gt;/g, ">").replace(/&lt;/g, "<").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
 const firstMatch = (html: string, pattern: RegExp) => decode(pattern.exec(html)?.[1] ?? "");
 
 const page = async () => {
-  const html = await renderSavedCopy();
+  const html = await renderHome({ savedCopy: true });
   return {
     html,
     text: decode(html),

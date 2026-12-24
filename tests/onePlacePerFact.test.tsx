@@ -1,26 +1,25 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { describe, it, mock } from "bun:test";
+import { describe, it } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
-import * as nextNavigation from "next/navigation";
-
-/* The stage selector and the subscribe form read the router. Spread, so the next
-   file still gets the real module's other exports. */
-const mockAny: any = mock;
-mockAny.module("next/navigation", () => ({
-  ...nextNavigation,
-  useRouter: () => ({ push: () => {}, replace: () => {}, prefetch: () => {} }),
-  usePathname: () => "/",
-  useSearchParams: () => new URLSearchParams(),
-}));
-
 import { ScoreFigures } from "../app/components/home/ScoreFigures";
 import { RegimeRadar } from "../app/components/home/RegimeRadar";
 import { WhatWouldChangeSection } from "../app/components/home/WhatWouldChangeSection";
 import { WhatChangedSection } from "../app/components/home/WhatChangedSection";
 import { ConditionsLegend } from "../app/components/home/ConditionsLegend";
 import { CompanyCalibration } from "../app/components/home/CompanyCalibration";
-import { sinceLastVisitDelta } from "../app/components/home/SinceLastVisit";
+import { SinceLastVisit, sinceLastVisitDelta } from "../app/components/home/SinceLastVisit";
+import { DecisionHero } from "../app/components/DecisionHero";
+import { buildRegimeAlert } from "../lib/report/reportFormatting";
+import { attributesOf, countOf, textsOf } from "./fixtures/htmlQuery";
+import { visibleTextOf } from "./fixtures/questionMarkup";
+import { homeElements, publishedArtifact, renderHome } from "./fixtures/renderHome";
+import { mountRouter, propsHandedTo } from "./fixtures/renderPage";
+import { serveUnreachableUpstreams } from "./fixtures/unreachableUpstreams";
+
+serveUnreachableUpstreams();
+/* The stage selector and the subscribe form read the router. */
+mountRouter();
 
 /*
  * Each fact once per page, in its most useful form (2026-10-09). The homepage
@@ -29,8 +28,8 @@ import { sinceLastVisitDelta } from "../app/components/home/SinceLastVisit";
  * as a sentence over the two controls that show them; /history printed "Cloudy,
  * held 1 month" four times. These pin which element keeps each fact.
  *
- * `/` suspends at its data boundary in this suite, so its sections render here
- * from the props `app/page.tsx` builds, and the wiring is read from the route.
+ * What one section says is rendered from props a week can be made of; what the
+ * page prints once, and where, is asked of the whole page.
  */
 
 const text = (html: string) =>
@@ -41,7 +40,6 @@ const text = (html: string) =>
     .replace(/\s+/g, " ")
     .trim();
 
-const route = readFileSync("app/page.tsx", "utf8");
 const lines = { tightness: 70, riskAppetite: 50 };
 const changeLines = { tightnessRegime: 70, riskAppetiteRegime: 50 };
 const ladders = [
@@ -58,34 +56,44 @@ describe("/ draws the two scores once", () => {
     <WhatWouldChangeSection ladders={ladders} flipProximity={[]} callChangeLines={lines} regime="SCARCITY" conditionsTrail={trail} />,
   );
 
-  it("on the sky, with their ladders inside the reasons and none in the margin", () => {
+  it("on the sky, with their ladders inside the reasons and none in the margin", async () => {
     assert.match(why, /data-score-figures="true"[\s\S]*?data-ladder-figure[\s\S]*?>90<[\s\S]*?data-ladder-figure[\s\S]*?>49</);
-    const fold = route.slice(route.indexOf("<QuietWeekFold"), route.indexOf("</QuietWeekFold>"));
-    assert.equal(route.split("<ScoreFigures").length - 1, 1);
-    assert.ok(fold.includes("<ScoreFigures"), "the ladders are behind the reasons, not under the sky");
-    assert.match(route, /<WhatChangedSection[\s\S]*?drawnAbove/, "the changes table is told the section after it draws the two scores");
+    const page = await renderHome();
+    assert.equal(countOf(page, "[data-score-figures]"), 1);
+    assert.equal(countOf(page, "[data-quiet-week-fold] #why-conditions [data-score-figures]"), 1, "the ladders are behind the reasons, not under the sky");
+    assert.equal(countOf(page, "[data-ladder-figure]"), countOf(page, "[data-score-figures] [data-ladder-figure]"), "and drawn nowhere else");
     /* Since 2026-12-02 a score row spans the table from md up and its reading cell
-       is hidden there: the rail already draws the ladder, so the row does not
+       is hidden there: the section after it draws the ladder, so the row does not
        reserve an empty "Where it stands" column beside it. */
-    const changedSource = readFileSync("app/components/home/WhatChangedSection.tsx", "utf8");
-    assert.match(changedSource, /const merged = drawnAbove && isScore/, "a score row merges its cells when the block draws it");
-    assert.match(changedSource, /merged \? null : <DataTableCell/, "and draws no ladder of its own");
+    assert.equal(countOf(page, "#what-changed [data-signal=tightness], #what-changed [data-signal=riskAppetite]"), 2);
+    for (const score of ["tightness", "riskAppetite"]) {
+      assert.deepEqual(attributesOf(page, `#what-changed tr[data-signal=${score}] > *`, "colspan"), ["2"], `the ${score} row merges its cells`);
+    }
   });
 
-  it("with the conditions map in 'What would change this guidance' at every width, and none beside the guidance", () => {
+  it("with the conditions map in 'What would change this guidance' at every width, and none beside the guidance", async () => {
     assert.doesNotMatch(watch, /<figure class="[^"]*\bmd:hidden\b/);
     assert.match(watch, /Funding pressure 90 · Risk appetite 49/);
-    assert.doesNotMatch(route, /<RegimeRadar/);
+    const page = await renderHome();
+    /* Since 2026-12-22 the page draws that map in a section of its own. */
+    assert.equal(countOf(page, "[data-weather-map]"), 1);
+    assert.equal(countOf(page, "#weather-map [data-weather-map]"), 1);
   });
 
-  it("with no 'This week's scores' list under the areas", () => {
-    assert.doesNotMatch(readFileSync("app/components/home/DecisionPicker.tsx", "utf8"), /This week&apos;s scores|<SignalReading/);
-    assert.doesNotMatch(route, /<DecisionPicker[^>]*scores=/);
+  it("with no 'This week's scores' list under the areas", async () => {
+    /* The areas print where a score stands against a line, never the pair as a list. */
+    for (const options of [{ savedCopy: true }, { searchParams: { month: "3", year: "2023" } }]) {
+      const areas = textsOf(await renderHome(options), "#what-it-changes").join(" ");
+      assert.match(areas, /What’s on hold\?/);
+      assert.doesNotMatch(areas, /This week['’]s scores|\/100|Funding pressure \d+[,.·] ?Risk appetite \d+/i);
+    }
   });
 
-  it("with the trail's caption under the map it describes, not in the guidance block", () => {
-    assert.match(readFileSync("app/components/home/WhatWouldChangeSection.tsx", "utf8"), /trailCaption: conditionsTrail\?\.caption/);
-    assert.doesNotMatch(route, /asideNote=/);
+  it("with the trail's caption under the map it describes, not in the guidance block", async () => {
+    assert.match(visibleTextOf(watch), /Trail: month-ends Aug–Sep 2026, then this week\./);
+    const page = await renderHome();
+    assert.match(textsOf(page, "#weather-map").join(" "), /Month-ends since [A-Z][a-z]{2} \d/, "the page's map names its trail");
+    assert.doesNotMatch(textsOf(page, "#share-ready-artifact").join(" "), /month-ends/i);
   });
 });
 
@@ -124,10 +132,22 @@ describe("/ says what changed since a visit only when the card has not", () => {
     assert.deepEqual(sinceLastVisitDelta({ regimeLabel: "Freezing", call: "Freeze." }, now, "Cloudy"), { regimeChanged: false, callChanged: true });
   });
 
-  it("carries neither what would change the guidance nor the lines-crossed sentence, which are sections below", () => {
-    const mount = route.slice(route.indexOf("<SinceLastVisit"), route.indexOf("/>", route.indexOf("<SinceLastVisit")));
-    assert.doesNotMatch(mount, /callChangeLine=|linesCrossedLead=/);
-    assert.match(mount, /cardEarlierRegimeLabel=/);
+  it("carries neither what would change the guidance nor the lines-crossed sentence, which are sections below", async () => {
+    const page = await renderHome();
+    const [strip] = propsHandedTo(await homeElements(), SinceLastVisit);
+    assert.ok(strip);
+    /* The strip draws nothing until it has read the browser, so what it could say is what it is handed. */
+    const { reversal } = publishedArtifact(page);
+    assert.ok(reversal && textsOf(page, "#what-would-change").join(" ").includes(reversal), "the change line is that section's");
+    assert.ok(!JSON.stringify(strip).includes(reversal), "and not the strip's");
+    assert.deepEqual(Object.keys(strip).toSorted(), ["boardDeckHref", "cardEarlierRegimeLabel", "current"]);
+
+    /* On a week the conditions changed, the strip knows the earlier ones the card names. */
+    const changed = await homeElements({
+      reading: (data) => ({ ...data, regimeAlert: buildRegimeAlert(data.assessment, { ...data.assessment, regime: "SCARCITY" }, data.treasury.record_date, "2026-05-29") }),
+    });
+    assert.match(propsHandedTo(changed, DecisionHero)[0]?.earlier ?? "", /Freezing/);
+    assert.equal(propsHandedTo(changed, SinceLastVisit)[0]?.cardEarlierRegimeLabel, "Freezing");
   });
 });
 
@@ -135,13 +155,14 @@ describe("/ says what changed since a visit only when the card has not", () => {
    went: the card prints the scores, not their move, so the answer restates nothing. Where
    nothing was compared, the one sentence that says so. */
 describe("/ opens 'What's changed' on its answer, then its table", () => {
-  it("with the scores' move as the answer, and one sentence when nothing was compared", () => {
+  it("with the scores' move as the answer, and one sentence when nothing was compared", async () => {
     const compared = renderToStaticMarkup(<WhatChangedSection rows={[]} lead="Risk appetite fell to 44, and funding pressure stayed at 90." comparisonUnavailable={false} />);
     assert.match(compared, /data-section-lead="true">Risk appetite fell to 44, and funding pressure stayed at 90\.</);
     assert.doesNotMatch(compared, /<p class="max-w-3xl/);
     const none = renderToStaticMarkup(<WhatChangedSection rows={[]} lead="There's no earlier week to compare with." comparisonUnavailable />);
     assert.match(none, /There(?:&#x27;|')s no earlier week to compare with\./);
-    assert.match(route, /lead=\{homeQuestions\.changed\?\.answer\}/);
+    const [lead] = textsOf(await renderHome(), "#what-changed [data-section-lead]");
+    assert.match(lead ?? "", /^Funding pressure (rose|fell|stayed) .*risk appetite (rose|fell|stayed) /i, "the page hands it the answer to its own question");
   });
 });
 
@@ -169,6 +190,7 @@ describe("/ states the stage and runway in the controls alone", () => {
 
 describe("the desktop sticky strip waits for the card to leave the screen", () => {
   it("is gated on the card, as the running head is", () => {
+    /* Two scroll states, which no render here reaches. */
     const strip = readFileSync("app/components/StickyCallStrip.tsx", "utf8");
     assert.match(strip, /\{showStrip && heroLeft \? \(/);
   });

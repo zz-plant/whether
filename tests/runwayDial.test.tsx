@@ -1,31 +1,28 @@
 import assert from "node:assert/strict";
-import { describe, it, mock } from "bun:test";
-import { readFileSync } from "node:fs";
+import { describe, it } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
 import { RunwayConditionedNotes } from "../app/components/RunwayConditionedNotes";
-import * as nextNavigation from "next/navigation";
+import { DecisionHero } from "../app/components/DecisionHero";
+import { CompanyCalibration } from "../app/components/home/CompanyCalibration";
+import { homeElements } from "./fixtures/renderHome";
+import { mountRouter, propsHandedTo } from "./fixtures/renderPage";
+import { serveUnreachableUpstreams } from "./fixtures/unreachableUpstreams";
 
-const mockAny: any = mock;
-
-/* The notes read the app router; renderToStaticMarkup mounts none. Installed
-   here so the file answers for its own dependencies rather than passing on
-   another suite's ordering luck. */
-mockAny.module("next/navigation", () => ({
-  ...nextNavigation,
-  usePathname: () => "/",
-  useSearchParams: () => new URLSearchParams(),
-  useRouter: () => ({ push: () => {}, replace: () => {}, prefetch: () => {} }),
-}));
+serveUnreachableUpstreams();
+mountRouter();
 
 /*
  * Server-rendered, so no band and no figure: what every reader sees before
  * hydration and what a reader who has not chosen sees after it.
  */
 describe("runway notes on the homepage", () => {
-  it("print nothing until a runway is chosen, under the one control that chooses it", () => {
+  it("print nothing until a runway is chosen, under the one control that chooses it", async () => {
     /* They carried a four-band picker of their own, then a line sending the reader to the
        control; they sit under it now (`CompanyCalibration`), which says what the default is. */
     assert.equal(renderToStaticMarkup(<RunwayConditionedNotes regime="DEFENSIVE" />), "");
-    assert.match(readFileSync("app/page.tsx", "utf8"), /runwayNotes=\{<RunwayConditionedNotes /);
+    const page = await homeElements();
+    assert.equal(propsHandedTo(page, RunwayConditionedNotes).length, 1, "the page mounts them once");
+    const [calibration] = propsHandedTo(page, CompanyCalibration);
+    assert.deepEqual(propsHandedTo(calibration?.runwayNotes, RunwayConditionedNotes), [{ regime: propsHandedTo(page, DecisionHero)[0]?.regime }], "under the runway control, for the week's own conditions");
   });
 });

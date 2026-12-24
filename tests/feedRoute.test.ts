@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "bun:test";
 import { readFileSync } from "node:fs";
 import { GET } from "../app/feed.xml/route";
+import RootLayout from "../app/layout";
 import {
   buildPublishedBriefPath,
   buildPublishedBriefTitle,
@@ -12,6 +13,10 @@ import {
 } from "../lib/report/publishedBriefs";
 import { siteUrl } from "../lib/siteUrl";
 import { escapeXml } from "../lib/seo";
+import { attributesOf } from "./fixtures/htmlQuery";
+import { mountRouter, renderToHtml } from "./fixtures/renderPage";
+
+mountRouter();
 
 const items = (xml: string) =>
   [...xml.matchAll(/<item>([\s\S]*?)<\/item>/g)].flatMap((match) => {
@@ -120,8 +125,8 @@ describe("feed.xml", () => {
     }
   });
 
-  it("is announced from the root layout", () => {
-    const layout = readFileSync(new URL("../app/layout.tsx", import.meta.url), "utf8");
-    assert.match(layout, /rel="alternate" type="application\/rss\+xml"/);
+  it("is announced from the root layout", async () => {
+    const page = await renderToHtml(RootLayout({ children: null }));
+    assert.deepEqual(attributesOf(page, 'head link[rel="alternate"][type="application/rss+xml"]', "href"), [`${siteUrl}/feed.xml`]);
   });
 });

@@ -1,25 +1,29 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { describe, it, mock } from "bun:test";
+import { describe, it } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
 
 import { DecisionHero } from "../app/components/DecisionHero";
 import { Sparkline } from "../app/components/ui/sparkline";
 import { REGIME_HEX_COLORS } from "../lib/regimePhaseSpace";
-import { regimeDataAttribute } from "../lib/regimeAccent";
+import { regimeAccentStyle, regimeDataAttribute } from "../lib/regimeAccent";
 import { OG_CONDITION_INK, OG_SKY, OG_SKY_PAPER } from "../lib/image/ogTheme";
 import type { RegimeKey } from "../lib/types";
-import * as nextNavigation from "next/navigation";
+import type { ReactNode } from "react";
+import { CadenceCallCard } from "../app/components/CadenceCallCard";
+import { ClimateBackdrop } from "../app/components/climateBackdrop";
+import { HistoricalBanner } from "../app/components/historicalBanner";
+import { Shell } from "../app/components/Shell";
+import { SignalReadingPanel } from "../app/signals/components/signalReadingPanel";
+import { loadWeeklyBriefSnapshot } from "../lib/report/weeklyBriefSnapshot";
+import { getTimeMachineRegimeSeries } from "../lib/timeMachine/timeMachineCache";
+import { attributesOf, countOf, markupOf } from "./fixtures/htmlQuery";
+import { homeElements, readingAt, renderHome } from "./fixtures/renderHome";
+import { mountRouter, propsHandedTo, renderToHtml } from "./fixtures/renderPage";
+import { serveUnreachableUpstreams } from "./fixtures/unreachableUpstreams";
 
-const mockAny: any = mock;
-
-/* DecisionHero's descendants read the app router; see decisionHeroSignalBreakdown. */
-mockAny.module("next/navigation", () => ({
-  ...nextNavigation,
-  usePathname: () => "/",
-  useSearchParams: () => new URLSearchParams(),
-  useRouter: () => ({ push: () => {}, replace: () => {}, prefetch: () => {} }),
-}));
+serveUnreachableUpstreams();
+mountRouter();
 
 const readRepoFile = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 
@@ -174,19 +178,36 @@ describe("regime colour contract", () => {
     assert.match(tokens, /:root,\s*\[data-regime\]\s*\{[^}]*--color-sky-400:\s*var\(--accent-action\)/, "the sky aliases still follow the action colour");
   });
 
-  it("keeps the crossed red for lines, and gives caveats their own role", () => {
+  it("keeps the crossed red for lines, and gives caveats their own role", async () => {
     // A cached source, a scoring note and an archived week printed in the
     // crossed red until 2026-10-14, so a caveat read as a stop.
-    for (const path of ["app/components/trustStrip.tsx", "app/components/historicalBanner.tsx", "app/trust/sourceBoard.tsx"]) {
-      const source = readRepoFile(path);
-      assert.doesNotMatch(source, /semantic-caution|line-crossed/, `${path} prints no caveat in the crossed red`);
-      assert.match(source, /caveat-/, `${path} uses the caveat role`);
+    const strip = markupOf(await renderHome({ savedCopy: true }), "[data-trust-strip]");
+    const { default: SignalsPage } = await import("../app/signals/page");
+    const signals = await renderToHtml(await SignalsPage({}));
+    const surfaces = {
+      "the trust strip on a saved copy": strip,
+      "an archived month's banner": renderToStaticMarkup(<HistoricalBanner year={2023} month={3} asOfLabel="Mar 31, 2023" liveHref="/" />),
+      "the source board on a saved copy": markupOf(signals, "#source-board"),
+    };
+    for (const [name, html] of Object.entries(surfaces)) {
+      assert.doesNotMatch(html, /semantic-caution|line-crossed/, `${name} prints no caveat in the crossed red`);
+      assert.match(html, /caveat-/, `${name} uses the caveat role`);
     }
     // And its own shape: the hollow ring already means "where a reading was" on
     // the score ladder, so a caveat is the diamond, not a ring (2026-10-14).
-    for (const path of ["app/components/trustStrip.tsx", "app/components/historicalBanner.tsx", "app/components/CadenceCallCard.tsx", "app/signals/components/signalReadingPanel.tsx"]) {
-      assert.match(readRepoFile(path), /weather-caveat-mark/, `${path} marks its caveat with the diamond`);
-    }
+    const [horizon] = propsHandedTo(await homeElements({ searchParams: { cadence: "monthly" } }), CadenceCallCard);
+    assert.ok(horizon);
+    const diamonds = {
+      "the trust strip": strip,
+      "the archived banner": surfaces["an archived month's banner"],
+      "a held horizon": renderToStaticMarkup(<CadenceCallCard model={{ ...horizon.model, overrideReason: "The two scores disagree." }} />),
+      "a signal's caveat": renderToStaticMarkup(
+        <SignalReadingPanel
+          reading={{ measure: "Funding pressure", displayValue: null, value: null, scaleNote: "", unavailableReason: "No reading.", distanceLabel: "", directionLabel: "", directionTone: "unchanged", unit: "", threshold: { value: 70, label: "" }, delta: null, betterWhen: "lower", implication: "", inputs: [], caveat: "One input is a saved copy." }}
+        />,
+      ),
+    };
+    for (const [name, html] of Object.entries(diamonds)) assert.ok(countOf(html, ".weather-caveat-mark") > 0, `${name} marks its caveat with the diamond`);
     assert.match(readRepoFile("app/styles/feedback.css"), /\.weather-caveat-mark::before\s*\{[^}]*rotate\(45deg\)/, "the caveat mark is a diamond");
   });
 
@@ -199,20 +220,23 @@ describe("regime colour contract", () => {
       const rule = new RegExp(`\\[data-regime="${regime}"\\]\\s*\\{[^}]*--regime-atmosphere:\\s*var\\(--atmosphere-`);
       assert.match(tokens, rule, `${regime} resolves its atmosphere in the token layer`);
     }
-    for (const path of ["app/components/Shell.tsx", "app/components/climateBackdrop.tsx"]) {
-      assert.match(readRepoFile(path), /weather-regime-ground/, `${path} paints the shared wash`);
-      assert.doesNotMatch(readRepoFile(path), /rgba\(|--atmosphere-/, `${path} carries no tint of its own`);
+    for (const [name, html] of [["the brief", renderToStaticMarkup(<Shell regime="SCARCITY" />)], ["a report", renderToStaticMarkup(<ClimateBackdrop />)]] as const) {
+      const [ground] = /<[^>]*weather-regime-ground[^>]*>/.exec(html) ?? [];
+      assert.ok(ground, `${name} paints the shared wash`);
+      assert.doesNotMatch(html, /rgba\(|--atmosphere-/, `${name} carries no tint of its own`);
     }
   });
 
-  it("keys the home page's atmosphere to the week the hero states", () => {
-    const page = readRepoFile("app/page.tsx");
-    const shellOpen = page.indexOf('<Shell regime={regime} measure="wide">');
-    assert.ok(shellOpen !== -1, "PageContent mounts the Shell with the hero's regime");
-    assert.ok(!page.includes("regimeHistory.at(-1)?.regime"), "the shell no longer takes the last month-end's regime");
+  it("keys the home page's atmosphere to the week the hero states", async () => {
+    /* The record's last month-end is the conditions the shell took before; none of these weeks may borrow it. */
+    for (const regime of ["EXPANSION", "DEFENSIVE", "VOLATILE", "SCARCITY"] as const) {
+      const page = await renderHome({ reading: readingAt({ tightness: 60, riskAppetite: 60 }, { tightness: 0, riskAppetite: 0 }, regime) });
+      assert.deepEqual(attributesOf(page, ".weather-regime-ground", "data-regime"), [regime]);
+      assert.deepEqual(attributesOf(page, "#share-ready-artifact", "data-regime"), [regime], "the hero's own");
+    }
   });
 
-  it("hands every report shell the regime its intro line states", () => {
+  it("hands every report shell the regime its intro line states", async () => {
     // `regimeAccentStyle` existed for the section eyebrows and rules to read the
     // week, and no report page ever passed a regime, so every shell rendered
     // slate under a call the intro line named.
@@ -226,24 +250,26 @@ describe("regime colour contract", () => {
     // the site change its mind. Its intro line still names the archive's own
     // regime — that line describes the numbers on the page, which the accent
     // does not.
-    const callers = [
-      "app/signals/page.tsx",
-      "app/operate/planningPageModel.ts",
-      "app/operate/[workstream]/page.tsx",
-    ];
-    for (const path of callers) {
-      const source = readRepoFile(path);
-      assert.match(source, /regime[:=]\s*\{?\s*(\w+\??\.)*(assessment\.regime|currentRegime)/, `${path} passes the week's regime into its shell`);
+    const accentOf = async (page: ReactNode) => /--regime-accent:\s*(#[0-9a-f]{6})/i.exec(attributesOf(await renderToHtml(page), "main", "style")[0] ?? "")?.[1];
+    const { default: SignalsPage } = await import("../app/signals/page");
+    const { default: OperatePage } = await import("../app/operate/page");
+    const { default: WorkstreamPage } = await import("../app/operate/[workstream]/page");
+    const { default: HistoryPage } = await import("../app/history/page");
+    /* An archived month in conditions the bundled week is not in, so a fixed hue fails one of the two. */
+    const { reportData } = await loadWeeklyBriefSnapshot(undefined, { route: "test" });
+    const archived = { month: "3", year: "2023" };
+    const archivedRegime = getTimeMachineRegimeSeries(Number.MAX_SAFE_INTEGER).find((entry) => entry.recordDate.startsWith("2023-03"))?.regime;
+    assert.ok(archivedRegime && archivedRegime !== reportData.assessment.regime);
+    for (const [name, Page] of [["/signals", SignalsPage], ["/operate", OperatePage]] as const) {
+      assert.equal(await accentOf(await Page({})), REGIME_HEX_COLORS[reportData.assessment.regime], `${name} passes the week's regime into its shell`);
+      assert.equal(await accentOf(await Page({ searchParams: Promise.resolve(archived) })), REGIME_HEX_COLORS[archivedRegime], `${name} takes an archived month's`);
     }
-
-    for (const path of ["app/history/page.tsx"]) {
-      const source = readRepoFile(path);
-      assert.doesNotMatch(
-        source,
-        /regime:\s*(\w+\??\.)*(assessment\.regime|currentRegime)/,
-        `${path} covers several weeks, so the chrome must not claim a single regime`,
-      );
-    }
+    assert.equal(
+      await accentOf(await WorkstreamPage({ params: Promise.resolve({ workstream: "financial" }) })),
+      REGIME_HEX_COLORS[reportData.assessment.regime],
+    );
+    const history = await accentOf(await HistoryPage({ searchParams: Promise.resolve({}) }));
+    assert.equal(history, regimeAccentStyle(null)["--regime-accent"], "/history covers several weeks, so the chrome must not claim a single regime");
   });
 
   it("keeps the img/svg reset in the base layer so max-w-* on a chart is honoured", () => {

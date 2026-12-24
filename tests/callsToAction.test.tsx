@@ -1,24 +1,19 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { describe, it, mock } from "bun:test";
+import { describe, it } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
-import * as nextNavigation from "next/navigation";
 import { SubscribeForm } from "../app/components/SubscribeForm";
 import { areaEmailLabel } from "../app/components/emailCallLabels";
 import { requestSubscription } from "../app/components/subscribeRequest";
 import type { PlanLines } from "../lib/alert/planLines";
 import { decisionAreaOrder } from "../lib/report/boundedDecisionRules";
+import { countOf, documentOrder } from "./fixtures/htmlQuery";
+import { mountRouter, renderToHtml } from "./fixtures/renderPage";
 import { serveUnreachableUpstreams } from "./fixtures/unreachableUpstreams";
 
 serveUnreachableUpstreams();
 
-const mockAny: any = mock;
-
-/* `ReportCta` calls `useRouter`, and static markup mounts no router: only that hook is replaced. */
-mockAny.module("next/navigation", () => ({
-  ...nextNavigation,
-  useRouter: () => ({ push: () => {}, replace: () => {}, prefetch: () => {} }),
-}));
+/* `ReportCta` calls `useRouter`, and static markup mounts no router. */
+mountRouter();
 
 /*
  * One clear ask on each page (2026-12-23, log §1.1.126). What an email button promises has to
@@ -81,15 +76,19 @@ describe("the other pages' next step", () => {
     assert.doesNotMatch(html, /<a[^>]*weather-button-primary[^>]*>Contact</, "the page's lead link is the form");
   });
 
-  it("asks for the email on /history once its question is answered", () => {
-    const page = readFileSync("app/history/page.tsx", "utf8");
-    const ask = page.indexOf("<MondayCallCta");
-    assert.ok(ask > page.indexOf("<TrackRecordSection"));
-    assert.ok(ask < page.indexOf('id="published-briefs"'));
+  it("asks for the email on /history once its question is answered", async () => {
+    const { default: HistoryPage } = await import("../app/history/page");
+    const html = await renderToHtml(await HistoryPage({ searchParams: Promise.resolve({}) }));
+    const order = ["#track-record", 'input[type="email"]', "#published-briefs"];
+    assert.deepEqual(documentOrder(html, order), order);
+    assert.equal(countOf(html, '#track-record input[type="email"]'), 0, "after the answer, not in it");
   });
 
-  it("leads from the runway planner to the decision box, on its anchor", () => {
-    assert.match(readFileSync("app/operate/[workstream]/page.tsx", "utf8"), /href="\/operate#ops-decision-shield"/);
-    assert.match(readFileSync("app/operate/planningPageModel.ts", "utf8"), /id: "ops-decision-shield"/);
+  it("leads from the runway planner to the decision box, on its anchor", async () => {
+    const { default: WorkstreamPage } = await import("../app/operate/[workstream]/page");
+    const { default: OperatePage } = await import("../app/operate/page");
+    const planner = await renderToHtml(await WorkstreamPage({ params: Promise.resolve({ workstream: "financial" }) }));
+    assert.equal(countOf(planner, 'main a[href="/operate#ops-decision-shield"]'), 1);
+    assert.equal(countOf(await renderToHtml(await OperatePage({})), "#ops-decision-shield"), 1);
   });
 });

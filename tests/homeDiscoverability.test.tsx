@@ -1,5 +1,4 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { describe, it } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
 import { SubscribeForm } from "../app/components/SubscribeForm";
@@ -11,14 +10,29 @@ import { isActivationEvent } from "../lib/activationFunnel";
 import { stressTestDecisionPlan } from "../lib/decisionShield";
 import { buildPlanTestHref } from "../lib/navigation/planningNavigation";
 import { decisionAreaOrder } from "../lib/report/boundedDecisionRules";
-import { AREA_TEST_PLANS, ROLE_FORMAT_LINKS } from "../lib/report/home/homeSectionModel";
+import { AREA_TEST_PLANS, HOME_MONDAY_EMAIL_HASH, ROLE_FORMAT_LINKS } from "../lib/report/home/homeSectionModel";
 import { evaluateRegime } from "../lib/regimeEngine";
+import SharePage from "../app/share/page";
+import { ShareRail } from "../app/components/shareRail";
+import { buildAssistantLinks } from "../lib/export/askAssistant";
+import { siteUrl } from "../lib/siteUrl";
+import { attributesOf, countOf, documentOrder, textsOf } from "./fixtures/htmlQuery";
+import { publishedArtifact, renderHome } from "./fixtures/renderHome";
+import { renderOverlay } from "./fixtures/renderOverlay";
+import { mountRouter, renderToHtml } from "./fixtures/renderPage";
+import { serveUnreachableUpstreams } from "./fixtures/unreachableUpstreams";
+
+serveUnreachableUpstreams();
+mountRouter();
 
 describe("the Monday email", () => {
-  it("is one field under the call on the homepage, on the anchor its links name", () => {
-    const route = readFileSync("app/page.tsx", "utf8");
-    assert.match(route, /<div id=\{HOME_MONDAY_EMAIL_HASH\}[^>]*>\s*<SubscribeForm inline quiet moreHref="\/share#subscribe-email" \/>/);
-    assert.ok(route.indexOf("<SubscribeForm inline") < route.indexOf("<DecisionPicker"), "it sits under the call, ahead of the areas");
+  it("is one field under the call on the homepage, on the anchor its links name", async () => {
+    const page = await renderHome();
+    assert.equal(countOf(page, `#${HOME_MONDAY_EMAIL_HASH} form input[type="email"]`), 1);
+    assert.deepEqual(attributesOf(page, `#${HOME_MONDAY_EMAIL_HASH} a`, "href"), ["/share#subscribe-email"], "the other channels are one link away");
+    const order = ["#weekly-call-title", `#${HOME_MONDAY_EMAIL_HASH}`, "#ask-decision"];
+    assert.deepEqual(documentOrder(page, order), order, "it sits under the call, ahead of the sections");
+    assert.equal(countOf(page, 'input[type="email"]'), 1, "one email field on the page, and no section asking again");
   });
 
   it("asks for an address and nothing else, and sends Monday's email", () => {
@@ -32,15 +46,16 @@ describe("the Monday email", () => {
     const html = renderToStaticMarkup(<SubscribeForm inline moreHref="/share#subscribe-email" />);
     assert.match(html, /It also emails you when an area pauses or restarts\./);
     assert.match(html, /href="\/share#subscribe-email"[^>]*>\s*alerts only, Slack or Teams/);
-    assert.equal(readFileSync("app/page.tsx", "utf8").split("<SubscribeForm").length - 1, 1, "one email field on the page, and no section asking again");
   });
 
-  it("leaves the plan as the page's one filled button", () => {
+  it("leaves the plan as the page's one filled button", async () => {
     const form = renderToStaticMarkup(<SubscribeForm inline quiet />);
     assert.match(form, /<button type="submit" class="weather-button /);
     assert.doesNotMatch(form, /weather-button-primary/);
     assert.doesNotMatch(renderToStaticMarkup(<ShareBriefButton text="Hold new hires." showLabel />), /weather-button-primary/);
-    assert.match(readFileSync("app/page.tsx", "utf8"), /nextStep=\{<ActionLink href=\{operateHref\} variant="primary"/);
+    const page = await renderHome();
+    assert.deepEqual(attributesOf(page, "main .weather-button-primary", "href"), ["/operate"]);
+    assert.equal(countOf(page, "[data-hero-next-step] .weather-button-primary"), 1, "in the card, on the first screen");
   });
 
   it("goes by one name on the full form too, and alerts only keeps its own", () => {
@@ -86,11 +101,11 @@ describe("the stress test's one-click examples", () => {
 });
 
 describe("the formats a role came for", () => {
-  it("point at versions /share has", () => {
-    const share = readFileSync("app/share/page.tsx", "utf8");
+  it("point at versions /share has", async () => {
+    const share = await renderToHtml(await SharePage());
     for (const { href } of ROLE_FORMAT_LINKS) {
       const hash = href.split("#")[1] ?? "";
-      assert.ok(share.includes(`id: "${hash}"`), `${href} opens nothing on /share`);
+      assert.equal(countOf(share, `#${hash}`), 1, `${href} opens nothing on /share`);
     }
   });
 });
@@ -127,11 +142,18 @@ describe("the buried craft has a visible door", () => {
     assert.match(html, /<output aria-live="polite"[^>]*data-visible="false"><\/output>/, "status bubble stays empty at rest so screen readers do not read a stale Copied");
   });
 
-  it("carries the assistant handoff in the share rail", () => {
-    const rail = readFileSync("app/components/shareRail.tsx", "utf8");
-    assert.match(rail, /buildAssistantLinks/);
-    assert.match(rail, /Ask an assistant/);
-    assert.match(rail, /assistantLinks\.map/, "the names come from the one prompt builder, not a second list");
+  it("carries the assistant handoff in the share rail", async () => {
+    const artifact = publishedArtifact(await renderHome());
+    const rail = renderOverlay(<ShareRail onClose={() => {}} />, { artifact });
+    const links = buildAssistantLinks(`${siteUrl}${artifact.permalinkPath ?? "/"}`, artifact.recordDateLabel);
+    assert.ok(links.length > 1);
+    assert.match(textsOf(rail, "dialog")[0] ?? "", /Ask an assistant/);
+    const hrefs = attributesOf(rail, "a", "href");
+    for (const link of links) {
+      assert.ok(hrefs.includes(link.href), `${link.name} opens with this week's brief`);
+      assert.ok(textsOf(rail, "a").includes(link.name), "the names come from the one prompt builder, not a second list");
+    }
+    assert.doesNotMatch(renderOverlay(<ShareRail onClose={() => {}} />), /Ask an assistant/, "and only where there is a brief to hand over");
   });
 });
 

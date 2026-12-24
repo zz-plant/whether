@@ -1,25 +1,24 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { describe, it, mock } from "bun:test";
+import { describe, it } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
-import * as nextNavigation from "next/navigation";
 
+import { HomePageTail } from "../app/components/home/HomePageTail";
+import { ShareBriefButton } from "../app/components/shareBriefButton";
+import { assembleHomePage } from "../lib/report/homePageAssembler";
+import { deriveBriefCallFields } from "../lib/report/homeBrief/briefArtifactBuilder";
 import { weeklyHeadline } from "../lib/report/reportEvidence";
 import { formatGuidance } from "../lib/export/briefBuilders";
 import { getPublishedBriefs, publishedBriefHeadline } from "../lib/report/publishedBriefs";
 import { POLICY_OVERRIDE_CALL } from "../lib/report/reportCopy";
 import { loadWeeklyBriefSnapshot } from "../lib/report/weeklyBriefSnapshot";
+import { textsOf } from "./fixtures/htmlQuery";
+import { homeElements, readingAt, renderHome } from "./fixtures/renderHome";
+import { mountRouter, propsHandedTo } from "./fixtures/renderPage";
+import { buildReportDataFixture } from "./fixtures/reportFixtures";
 import { serveUnreachableUpstreams } from "./fixtures/unreachableUpstreams";
 
 serveUnreachableUpstreams();
-
-const mockAny: any = mock;
-mockAny.module("next/navigation", () => ({
-  ...nextNavigation,
-  useRouter: () => ({ push: () => {}, replace: () => {}, prefetch: () => {} }),
-  usePathname: () => "/",
-  useSearchParams: () => new URLSearchParams(),
-}));
+mountRouter();
 
 /*
  * One headline action per week (site review, 2026-10-09). /brief/2026-w41 led with
@@ -103,14 +102,25 @@ describe("the week's headline action", () => {
     assert.match(card, /Fundraising · Do now/, "the page's area follows as an area line");
   });
 
-  /* The homepage suspends at its data boundary in this suite, so these read its source:
-     the claim is which value the route hands its h1, Copy Brief and the sticky strip. */
-  it("is the homepage h1, its Copy Brief and its sticky strip", () => {
-    const route = readFileSync("app/page.tsx", "utf8");
-    assert.match(route, /deriveBriefCallFields\(homepage\.weeklyDecisionCardModel, homepage\.weeklyCall\)/);
-    assert.match(route, /const cardCall = \{ action: headline\.action, directionLabel: headline\.directionLabel \}/);
-    assert.match(route, /weeklyCall=\{cardCall\.action\}/);
-    const builder = readFileSync("lib/report/homeBrief/briefArtifactBuilder.ts", "utf8");
-    assert.match(builder, /const headline = weeklyHeadline\(weeklyCall\);\s*const primaryCall = headline\.composed;/);
+  it("is the homepage h1, its Copy Brief and its sticky strip", async () => {
+    const data = buildReportDataFixture();
+    const homepage = await assembleHomePage({ searchParams: undefined }, { loadHomePageReportData: async () => ({ ok: true, data }) });
+    const fields = deriveBriefCallFields(homepage.weeklyDecisionCardModel, homepage.weeklyCall);
+    assert.deepEqual(fields.headline, weeklyHeadline(homepage.weeklyCall), "the brief's fields take the one headline");
+    assert.equal(fields.primaryCall, fields.headline.composed);
+
+    /* On a week with a direction, one without, and one whose guidance is held. */
+    const tightening = readingAt({ tightness: 62, riskAppetite: 72 }, { tightness: 24, riskAppetite: -6 });
+    for (const options of [{}, { reading: tightening }, { savedCopy: true }]) {
+      const [h1] = textsOf(await renderHome(options), "h1");
+      const page = await homeElements(options);
+      const [copy] = propsHandedTo(page, ShareBriefButton);
+      const [tail] = propsHandedTo(page, HomePageTail);
+      assert.ok(h1 && copy && tail);
+      assert.ok(copy.text.includes(h1), `Copy Brief reads "${copy.text}" under "${h1}"`);
+      /* The paste runs the action on from "This week:", so its first letter and full stop go. */
+      assert.ok(copy.slackBlock?.toLowerCase().includes(h1.toLowerCase().replace(/\.$/, "")), `and so does the paste: ${copy.slackBlock}`);
+      assert.equal(tail.call, copy.text, "the sticky strip copies the same sentence");
+    }
   });
 });

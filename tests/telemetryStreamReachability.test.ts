@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { extname, join } from "node:path";
 import { describe, it } from "bun:test";
+import { POST } from "../app/api/telemetry/[stream]/route";
 import { TELEMETRY_STREAMS } from "../lib/telemetry/analyticsEngine";
 
 /*
@@ -79,12 +80,19 @@ describe("telemetry stream reachability", () => {
    * five of the ten names it used to accept reached `writeAnalytics` unexamined,
    * two of them Worker-authored, and one of those two is rendered on /trust.
    */
-  it("accepts nothing at the public intake that it does not validate", () => {
-    const route = readFileSync(join(REPO_ROOT, "app/api/telemetry/[stream]/route.ts"), "utf8");
-
-    assert.match(route, /const STREAM_VALIDATORS = \{/);
-    assert.match(route, /Object\.hasOwn\(STREAM_VALIDATORS, value\)/);
-    assert.match(route, /STREAM_VALIDATORS\[stream\]\(payload\)/);
-    assert.doesNotMatch(route, /"cron-step"|"ingest-pipeline"/, "worker-authored streams are not postable");
+  it("accepts nothing at the public intake that it does not validate", async () => {
+    const refusal = async (stream: string) => {
+      const request = new Request(`http://localhost/api/telemetry/${stream}`, { method: "POST", body: JSON.stringify({ unexamined: true }) });
+      const response = await POST(request, { params: { stream } });
+      const body: { error?: string } = await response.json();
+      return `${response.status} ${body.error}`;
+    };
+    /* A payload no validator would pass: a stream answers for its shape, or is not postable. */
+    const workerAuthored = new Set(["agent-tool", "cron-step", "ingest-pipeline"]);
+    for (const stream of streams) {
+      assert.equal(await refusal(stream), workerAuthored.has(stream) ? "400 invalid_stream" : "400 invalid_payload", stream);
+    }
+    /* The accepted set is the validators' own names, not what every object inherits. */
+    for (const inherited of ["constructor", "toString"]) assert.equal(await refusal(inherited), "400 invalid_stream", inherited);
   });
 });

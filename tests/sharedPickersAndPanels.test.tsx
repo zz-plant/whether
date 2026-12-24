@@ -1,19 +1,37 @@
 /**
  * The shared pieces the pickers and the slide panels go through (2026-12-16): one month
  * grid with a paint per surface, one labelled segmented row, a clearable segmented
- * control, and one slide panel. The suite has no DOM, so the panel (a portalled Base UI
- * dialog, which renders nothing on the server) is held to its class contract and its
- * consumers to source contracts.
+ * control, and one slide panel. The suite has no DOM, so the panels and the calendars (which
+ * are portalled, and render nothing on the server) are drawn through `renderOverlay`.
  */
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { describe, it } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MonthGrid } from "../app/components/history/monthGrid";
 import { LabeledSegmentedControl, SegmentedControl } from "../app/components/ui/segmentedControl";
-import { SLIDE_PANEL_BACKDROP_CLASS, slidePanelClassName } from "../app/components/ui/slidePanel";
+import { SLIDE_PANEL_BACKDROP_CLASS, SlidePanel, slidePanelClassName } from "../app/components/ui/slidePanel";
+import { Dialog } from "@base-ui/react/dialog";
+import { RunwayPersonaSelector } from "../app/components/RunwayPersonaSelector";
+import { ShareRail } from "../app/components/shareRail";
+import { StagePersonaSelector } from "../app/components/StagePersonaSelector";
+import { TimeMachineCalendarPicker } from "../app/components/TimeMachineCalendarPicker";
+import { TimeMachineDatePicker } from "../app/components/timeMachineDatePicker";
+import { CLOSE_CONTROL_CLASS } from "../app/components/ui/closeControl";
+import { CloseIcon } from "../app/components/uiIcons";
+import { HistoryExplorer } from "../app/history/historyExplorer";
+import SharePage from "../app/share/page";
+import { BriefPicture } from "../app/share/shareFiles";
+import { SharePageFormats } from "../app/share/sharePageFormats";
+import { TimeMachineMonthPicker } from "../app/signals/components/TimeMachineMonthPicker";
+import { getTimeMachineRegimeSeries } from "../lib/timeMachine/timeMachineCache";
+import { attributesOf, textsOf } from "./fixtures/htmlQuery";
+import { renderOverlay } from "./fixtures/renderOverlay";
+import { mountRouter, propsHandedTo } from "./fixtures/renderPage";
+import { serveUnreachableUpstreams } from "./fixtures/unreachableUpstreams";
 
-const source = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
+serveUnreachableUpstreams();
+mountRouter();
+
 const buttons = (html: string) => [...html.matchAll(/<button[^>]*>[\s\S]*?<\/button>/g)].map((match) => match[0]);
 
 describe("MonthGrid", () => {
@@ -91,15 +109,37 @@ describe("MonthGrid", () => {
   });
 
   it("is the one month picker: no hand-drawn month buttons in the pickers", () => {
-    for (const path of [
-      "app/components/TimeMachineCalendarPicker.tsx",
-      "app/signals/components/TimeMachineMonthPicker.tsx",
-      "app/components/timeMachineDatePicker.tsx",
-      "app/history/historyExplorer.tsx",
-    ]) {
-      const file = source(path);
-      assert.match(file, /<MonthGrid\b/, `${path} draws its own months`);
-      assert.doesNotMatch(file, /aria-pressed=|<button[^>]*weather-key|<Popover\.Close/, `${path} hand-draws a month key`);
+    const history = [{ record_date: "2026-01-30", regime: "EXPANSION" }, { record_date: "2026-02-27", regime: "DEFENSIVE" }];
+    const series = getTimeMachineRegimeSeries(24);
+    const pickers = {
+      "the calendar over the call": renderOverlay(<TimeMachineCalendarPicker currentDateLabel="Week of Mar 2, 2026" isHistorical={false} history={history} />),
+      "the formula's month picker": renderOverlay(
+        <TimeMachineMonthPicker
+          calendarMonths={[1, 2]}
+          calendarYear={2026}
+          errorId="month-error"
+          isInvalid={false}
+          maxYear={2026}
+          minYear={2025}
+          month={1}
+          monthOptions={[{ value: 1, label: "January" }, { value: 2, label: "February" }, { value: 3, label: "March" }]}
+          monthRef={{ current: null }}
+          onCalendarYearChange={() => {}}
+          onSelectMonth={() => {}}
+          onUnavailableSelection={() => {}}
+          selectedLabel="January 2026"
+          year={2026}
+        />,
+      ),
+      "the time machine": renderOverlay(<TimeMachineDatePicker onClose={() => {}} />),
+      "History's explorer": renderOverlay(<HistoryExplorer initialMonth={0} initialYear={0} regimeSeries={series} />),
+    };
+    /* MonthGrid's keys say whether they are pressed, in a fieldset; no month key stands outside one. */
+    const monthKey = /^(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)(?![a-z])/;
+    for (const [name, html] of Object.entries(pickers)) {
+      assert.ok(textsOf(html, "fieldset button[aria-pressed]").some((text) => monthKey.test(text)), `${name} draws its own months`);
+      const outside = textsOf(html.replace(/<fieldset[\s\S]*?<\/fieldset>/g, ""), "button");
+      assert.deepEqual(outside.filter((text) => monthKey.test(text)), [], `${name} hand-draws a month key`);
     }
   });
 });
@@ -121,14 +161,19 @@ describe("LabeledSegmentedControl", () => {
     assert.equal([...html.matchAll(/type="radio"/g)].length, 2);
   });
 
-  it("is the row the stage, runway and share pickers use", () => {
-    for (const path of [
-      "app/components/StagePersonaSelector.tsx",
-      "app/components/RunwayPersonaSelector.tsx",
-      "app/share/sharePageFormats.tsx",
-      "app/share/shareFiles.tsx",
-    ]) {
-      assert.match(source(path), /<LabeledSegmentedControl\b/, `${path} hand-writes the labelled row`);
+  it("is the row the stage, runway and share pickers use", async () => {
+    const [formats] = propsHandedTo(await SharePage(), SharePageFormats);
+    assert.ok(formats);
+    const pickers = {
+      Stage: renderToStaticMarkup(<StagePersonaSelector activeStage="series-a" />),
+      "Cash runway": renderToStaticMarkup(<RunwayPersonaSelector />),
+      As: renderToStaticMarkup(<SharePageFormats {...formats} />),
+      Shape: renderToStaticMarkup(<BriefPicture />),
+    };
+    /* The visible name, then the group it names, in the one wrapping row. */
+    for (const [label, html] of Object.entries(pickers)) {
+      const row = new RegExp(`<div class="flex flex-wrap items-center gap-1\\.5[^"]*"><span class="type-eyebrow mr-1">${label}<\\/span><fieldset`);
+      assert.match(html, row, `${label} hand-writes the labelled row`);
     }
   });
 });
@@ -149,10 +194,16 @@ describe("a segmented control that can be left empty", () => {
     assert.match(html, /<legend class="sr-only">Runway band for investor update<span>\. Press the chosen option again to clear it\.<\/span><\/legend>/);
   });
 
-  it("keeps the share page's runway band optional, on the shared control", () => {
-    const share = source("app/share/sharePageFormats.tsx");
-    assert.match(share, /ariaLabel="Runway band for investor update"[\s\S]*?onClear=\{\(\) => setRunwayBand\(null\)\}/);
-    assert.doesNotMatch(share, /setRunwayBand\(active \? null/, "the hand-rolled toggle buttons are back");
+  it("keeps the share page's runway band optional, on the shared control", async () => {
+    const [formats] = propsHandedTo(await SharePage(), SharePageFormats);
+    const investor = formats?.options.find((option) => option.kind === "investor");
+    assert.ok(formats && investor);
+    /* Handed the investor update alone, the page opens on it. */
+    const html = renderToStaticMarkup(<SharePageFormats {...formats} options={[investor]} />);
+    const band = [...html.matchAll(/<fieldset[\s\S]*?<\/fieldset>/g)].map((match) => match[0]).find((field) => field.includes("Runway band for investor update"));
+    assert.ok(band);
+    assert.match(band, /Press the chosen option again to clear it\./);
+    assert.doesNotMatch(band, / checked=""/, "nothing chosen for the reader");
   });
 });
 
@@ -177,13 +228,23 @@ describe("SlidePanel", () => {
   });
 
   it("closes through the site's close key, and both panels go through it", () => {
-    const panel = source("packages/ui/src/slidePanel.tsx");
-    assert.match(panel, /<Dialog\.Close className=\{CLOSE_CONTROL_CLASS\} aria-label=\{closeLabel\}>\s*<CloseIcon \/>/);
-    assert.match(panel, /onOpenChange=\{\(nextOpen\) => \{\s*if \(!nextOpen\) onClose\(\);/);
-    for (const path of ["app/components/shareRail.tsx", "app/components/timeMachineDatePicker.tsx"]) {
-      const file = source(path);
-      assert.match(file, /<SlidePanel\b/, `${path} builds its own panel`);
-      assert.doesNotMatch(file, /Dialog\.(Backdrop|Popup)|weather-slide-panel/, `${path} hand-builds the dialog again`);
+    let closed = 0;
+    const panel = <SlidePanel title="Share" ariaLabel="Share this page" closeLabel="Close share panel" onClose={() => { closed += 1; }}>Body</SlidePanel>;
+    const html = renderOverlay(panel);
+    assert.ok(html.includes(renderToStaticMarkup(<button type="button" className={CLOSE_CONTROL_CLASS} aria-label="Close share panel"><CloseIcon /></button>)));
+    /* Escape, the backdrop and the key all reach the dialog as a change to closed. */
+    const [root] = propsHandedTo(SlidePanel(panel.props), Dialog.Root);
+    const report = root?.onOpenChange;
+    assert.ok(report);
+    Reflect.apply(report, undefined, [true]);
+    assert.equal(closed, 0);
+    Reflect.apply(report, undefined, [false]);
+    assert.equal(closed, 1);
+    for (const [name, placement, overlay] of [
+      ["the share rail", "sheet", <ShareRail key="rail" onClose={() => {}} />],
+      ["the time machine", "corner", <TimeMachineDatePicker key="picker" onClose={() => {}} />],
+    ] as const) {
+      assert.deepEqual(attributesOf(renderOverlay(overlay), "dialog", "class"), [slidePanelClassName(placement)], `${name} hand-builds the dialog again`);
     }
   });
 });

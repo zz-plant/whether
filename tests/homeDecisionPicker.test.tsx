@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { describe, it, mock } from "bun:test";
+import { describe, it } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
 import { DecisionPicker, type DecisionPickerOption } from "../app/components/home/DecisionPicker";
 import { findLeadAnswerForArea } from "../app/answers/decisionPages";
@@ -23,19 +23,15 @@ import { WhatChangedSection } from "../app/components/home/WhatChangedSection";
 import type { SignalChangeRow } from "../lib/report/home/homeSectionModel";
 import type { ScoreMoveHistogram } from "../lib/report/marketMoveScale";
 import { getTimeMachineRegimeSeries } from "../lib/timeMachine/timeMachineCache";
-import * as nextNavigation from "next/navigation";
+import RootLayout from "../app/layout";
+import { ShareBriefButton } from "../app/components/shareBriefButton";
+import { attributesOf } from "./fixtures/htmlQuery";
+import { homeElements, renderHome } from "./fixtures/renderHome";
+import { mountRouter, propsHandedTo, renderToHtml } from "./fixtures/renderPage";
+import { serveUnreachableUpstreams } from "./fixtures/unreachableUpstreams";
 
-const mockAny: any = mock;
-
-/* The picker reads the app router; renderToStaticMarkup mounts none. Installed
-   here so the file answers for its own dependencies rather than passing on
-   another suite's ordering luck. */
-mockAny.module("next/navigation", () => ({
-  ...nextNavigation,
-  usePathname: () => "/",
-  useSearchParams: () => new URLSearchParams(),
-  useRouter: () => ({ push: () => {}, replace: () => {}, prefetch: () => {} }),
-}));
+serveUnreachableUpstreams();
+mountRouter();
 
 /**
  * "What are you deciding?" on `/`: the five areas, third on the page after the
@@ -43,9 +39,38 @@ mockAny.module("next/navigation", () => ({
  * first visit or carries the alert, the record and a reveal button: those are
  * sections of their own in one order for every reader.
  *
- * The homepage itself does not render in this suite (it suspends at the report
- * read path), so the picker is rendered on its own.
+ * The picker is rendered on its own here, from a week it can be handed; what the
+ * page does with it is asked of the page (`renderHome`).
  */
+
+/** The parts of a browser a choice writes to, for the length of one test. */
+class FakeBrowser {
+  address: string;
+  cookie = "";
+  replaced = 0;
+  readonly heard: string[] = [];
+
+  constructor(href: string) {
+    this.address = href;
+    const visit = (url: URL) => {
+      this.replaced += 1;
+      this.address = `${url.pathname}${url.search}`;
+    };
+    Reflect.set(globalThis, "window", {
+      location: { get href() { return browser.href(); } },
+      history: { state: null, replaceState: (_state: unknown, _title: string, url: URL) => visit(url) },
+    });
+    const browser = { href: () => new URL(this.address, "https://whether.work").href };
+    const setCookie = (value: string) => { this.cookie = value; };
+    const hear = (event: CustomEvent<{ area: string }>) => { this.heard.push(event.detail.area); };
+    Reflect.set(globalThis, "document", { set cookie(value: string) { setCookie(value); }, dispatchEvent: hear });
+  }
+
+  leave() {
+    Reflect.deleteProperty(globalThis, "window");
+    Reflect.deleteProperty(globalThis, "document");
+  }
+}
 
 const OPTIONS: DecisionPickerOption[] = decisionAreaOrder.map((area, index) => ({
   area,
@@ -176,13 +201,12 @@ describe("first-visit helpers", () => {
 /* The fold is gone (2026-10-09): one order for every reader, so nothing on the
    page is keyed to a first visit, and the bootstrap no longer marks one. */
 describe("no first-visit fold", () => {
-  it("leaves nothing for the bootstrap or the stylesheet to fold", () => {
+  it("leaves nothing for the bootstrap or the stylesheet to fold", async () => {
     const css = readFileSync(new URL("../app/styles/home-flow.css", import.meta.url), "utf8");
-    const layout = readFileSync(new URL("../app/layout.tsx", import.meta.url), "utf8");
-    const page = readFileSync(new URL("../app/page.tsx", import.meta.url), "utf8");
     assert.doesNotMatch(css, /data-first-visit-(only|collapsible)/);
-    assert.doesNotMatch(layout, /homeFirstVisit/);
-    assert.doesNotMatch(page, /data-first-visit|offersFirstVisitFold/);
+    /* The whole document: the frame with its bootstrap scripts, and the page in it. */
+    assert.doesNotMatch(await renderToHtml(RootLayout({ children: null })), /first-?visit/i);
+    assert.doesNotMatch(await renderHome(), /data-first-visit/);
   });
 });
 
@@ -229,7 +253,7 @@ describe("a link can carry the decision (`/?decision=`)", () => {
     assert.doesNotMatch(render(), /-detail"/, "no detail open without one");
   });
 
-  it("reads only an area from the parameter, and writes every choice back to it", () => {
+  it("reads only an area from the parameter", async () => {
     assert.equal(parseHomeDecision("hiring"), "hiring");
     assert.equal(parseHomeDecision("payroll"), undefined);
     assert.equal(parseHomeDecision(undefined), undefined);
@@ -238,18 +262,41 @@ describe("a link can carry the decision (`/?decision=`)", () => {
     assert.equal(resolveHomeDecision({ decision: "product-tempo" }, "hiring"), "product-tempo");
     assert.equal(resolveHomeDecision({}, "hiring"), "hiring");
     assert.equal(resolveHomeDecision(undefined, null), undefined);
-    const page = readFileSync(new URL("../app/page.tsx", import.meta.url), "utf8");
-    assert.match(page, /const chosenArea = resolveHomeDecision\(searchParams, data\.operatorContext\.decisionArea\);/);
-    assert.match(page, /initialSelected=\{chosenArea\}/, "the picker opens on the area the rest of the page follows");
-    const picker = readFileSync(new URL("../app/components/home/DecisionPicker.tsx", import.meta.url), "utf8");
-    const views = readFileSync(new URL("../app/components/home/homeView.tsx", import.meta.url), "utf8");
-    assert.match(views, /showHomeView\(HOME_DECISION_PARAM, area\)/, "a choice goes to the URL through the page's views");
-    assert.match(views, /url\.searchParams\.set\(key, value\)/);
-    assert.match(views, /url\.searchParams\.delete\(key\)/, "closing the area takes it out of the URL");
-    assert.match(views, /window\.history\.replaceState\(/, "a choice replaces the entry rather than adding one for Back to retrace");
-    assert.match(views, /document\.cookie = buildHomeDecisionCookie\(area\)/, "and is kept for the next visit");
-    assert.match(views, /if \(area\) announceDecision\(area\)/, "and the conditions chart hears it");
-    assert.match(picker, /calibrationParts/, "includes stage and runway calibration context in the Slack takeaway artifact");
+    /* The page opens on it: the list of areas, and the sections and the copy that follow it. */
+    const cookie = buildHomeDecisionCookie("hiring").split(";")[0];
+    const archivedMonth = { month: "3", year: "2023" };
+    for (const [options, area] of [
+      [{ searchParams: { ...archivedMonth, decision: "product-tempo" }, cookie }, "product-tempo"],
+      [{ searchParams: archivedMonth, cookie }, "hiring"],
+      [{ searchParams: archivedMonth }, ""],
+    ] as const) {
+      const page = await renderHome(options);
+      assert.deepEqual(attributesOf(page, '#what-it-changes [aria-expanded="true"]', "aria-controls"), area ? [`area-${area}-detail`] : [], "the picker opens on it");
+      assert.deepEqual(attributesOf(page, "#what-changed [data-chosen]", "data-chosen"), [area], "and what changed follows the same area");
+    }
+  });
+
+  it("writes every choice back to the address and the cookie, and tells the chart", async () => {
+    const { recordDecision } = await import("../app/components/home/homeView");
+    const browser = new FakeBrowser("https://whether.work/?cadence=monthly");
+    try {
+      recordDecision("hiring");
+      assert.equal(browser.address, "/?cadence=monthly&decision=hiring", "a choice goes to the URL, beside what was in it");
+      assert.equal(browser.replaced, 1, "replacing the entry rather than adding one for Back to retrace");
+      assert.equal(readHomeDecisionCookie(browser.cookie.split(";")[0]), "hiring", "and is kept for the next visit");
+      assert.deepEqual(browser.heard, ["hiring"], "and the conditions chart hears it");
+      recordDecision(null);
+      assert.equal(browser.address, "/?cadence=monthly", "closing the area takes it out of the URL");
+      assert.equal(readHomeDecisionCookie(browser.cookie.split(";")[0]), null);
+      assert.deepEqual(browser.heard, ["hiring"], "and sends nothing: the chart always shades one");
+    } finally {
+      browser.leave();
+    }
+  });
+
+  /* Built in the click handler, which nothing in this suite can press. */
+  it("puts the stage and runway in the takeaway it copies for Slack", () => {
+    assert.match(readFileSync("app/components/home/DecisionPicker.tsx", "utf8"), /this week\$\{calibrationHeader\}/);
   });
 
   /* Read in the hook's body, the React compiler memoized the address bar by the key alone:
@@ -351,7 +398,7 @@ describe("the area open runs through the page", () => {
     assert.match(html, /data-month="2022-06"/);
   });
 
-  it("carries the open area on the shared link as the copy is made, and nothing else", () => {
+  it("carries the open area on the shared link as the copy is made, and nothing else", async () => {
     const sharedUrl = "https://whether.work/brief/2026-w46?ref=share";
     const block = `*Whether Weekly Brief — Nov 16, 2026*\n> *Guidance:* Hold hiring.\nFull brief: ${sharedUrl}`;
     const carried = carrySharedView(block, sharedUrl, buildSharedBriefQuery("hiring"));
@@ -360,9 +407,10 @@ describe("the area open runs through the page", () => {
     assert.deepEqual(carrySharedView(block, sharedUrl, buildSharedBriefQuery(undefined)), { text: block, url: sharedUrl });
     assert.deepEqual(buildSharedBriefQuery("product-tempo"), { decision: "product-tempo" });
     assert.equal(carrySharedView(block, sharedUrl, { ref: "elsewhere" }).url, sharedUrl, "the share mark is not overwritten");
-    const page = readFileSync(new URL("../app/page.tsx", import.meta.url), "utf8");
-    assert.match(page, /carryArea=\{\{ initial: chosenArea \?\? null \}\}/);
-    assert.doesNotMatch(page, /carryArea=[^\n]*counted/, "the chart's counted reading never rides along");
+    /* The page's own button starts from the area open, and the chart's counted reading never rides along. */
+    const [copy] = propsHandedTo(await homeElements({ searchParams: { decision: "hiring", reading: "counted" } }), ShareBriefButton);
+    assert.deepEqual(copy?.carryArea, { initial: "hiring" });
+    assert.doesNotMatch(`${copy?.url} ${copy?.slackBlock}`, /reading=|counted/);
   });
 
   it("links a view of the page while keeping the rest of its query", () => {

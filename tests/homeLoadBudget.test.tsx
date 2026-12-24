@@ -1,17 +1,7 @@
 import assert from "node:assert/strict";
 import { writeFileSync } from "node:fs";
-import { afterEach, beforeEach, describe, it, mock, setSystemTime } from "bun:test";
-import { renderToReadableStream } from "react-dom/server";
-import type { unstable_cache } from "next/cache";
-import * as nextNavigation from "next/navigation";
-import snapshotFallback from "../data/snapshot_fallback.json";
-import { resetOperatingSnapshotStore } from "../lib/operatingState/snapshotStore";
+import { describe, it } from "bun:test";
 import { HOME_SECTIONS } from "../lib/report/home/homeSectionModel";
-import { assembleHomePage } from "../lib/report/homePageAssembler";
-import * as homePageAssemblyLoader from "../lib/report/homePageAssemblyLoader";
-import { createHomePageReportDataLoader } from "../lib/report/homePageData";
-import { parseOperatorContextFromCookies } from "../lib/report/operatorContext";
-import { loadReportDataSafe } from "../lib/report/reportData";
 import {
   countSyllables,
   describeBreaches,
@@ -26,67 +16,10 @@ import {
   splitSentences,
   type HomeLoadMeasure,
 } from "../scripts/check-home-load";
+import { renderHome } from "./fixtures/renderHome";
 import { serveUnreachableUpstreams } from "./fixtures/unreachableUpstreams";
 
 serveUnreachableUpstreams();
-
-const mockAny: any = mock;
-
-/* Spread the real modules and override only what a render outside a request
-   needs: `mock.module` is process-wide, and a narrower stub breaks other suites. */
-mockAny.module("next/navigation", () => ({
-  ...nextNavigation,
-  usePathname: () => "/",
-  useSearchParams: () => new URLSearchParams(),
-  useRouter: () => ({ push: () => {}, replace: () => {}, prefetch: () => {} }),
-}));
-
-/*
- * The page a reader gets from a healthy week, rendered offline (2026-11-03).
- *
- * Nothing is served here, so the real read falls back to the bundled reading and marks it a
- * saved copy; `/` then draws the saved-copy page (a banner, no line-state band), which
- * `savedCopyHomepage.test.tsx` pins and which is not the page production serves. The marks
- * come off, so the route takes its live path over the bundled numbers. The clock stands at
- * the bundled reading's own fetch time, so nothing about its age moves the page as the
- * weeks go by. The route's loader reads the request's cookies and the data cache, neither
- * of which exists outside a request; this is the same assembly with no cookie and no cache.
- */
-const asLiveRead: typeof loadReportDataSafe = async (...args) => {
-  const result = await loadReportDataSafe(...args);
-  if (!result.ok) return result;
-  return { ...result, data: { ...result.data, treasury: { ...result.data.treasury, fallback_at: null, fallback_reason: null } } };
-};
-
-const uncached: typeof unstable_cache = (load) => load;
-mockAny.module("../lib/report/homePageAssemblyLoader", () => ({
-  ...homePageAssemblyLoader,
-  loadHomePageAssembly: async (searchParams?: Parameters<typeof homePageAssemblyLoader.loadHomePageAssembly>[0]) => {
-    const operatorContext = parseOperatorContextFromCookies("");
-    const homepage = await assembleHomePage(
-      { searchParams, operatorContext },
-      { loadHomePageReportData: createHomePageReportDataLoader({ testCache: uncached, loadReportDataSafe: asLiveRead }) },
-    );
-    return { homepage, reportData: homepage.reportResult.ok ? homepage.reportResult.data : homepage.reportResult.fallback, operatorContext };
-  },
-}));
-
-let rendered: Promise<string> | undefined;
-const renderHome = () =>
-  (rendered ??= (async () => {
-    resetOperatingSnapshotStore();
-    try {
-      const { default: HomePage } = await import("../app/page");
-      const stream = await renderToReadableStream(HomePage({ searchParams: Promise.resolve({}) }));
-      await stream.allReady;
-      return await new Response(stream).text();
-    } finally {
-      resetOperatingSnapshotStore();
-    }
-  })());
-
-beforeEach(() => setSystemTime(new Date(snapshotFallback.fetched_at)));
-afterEach(() => setSystemTime());
 
 const AREAS_ID = HOME_SECTIONS.areas.id;
 

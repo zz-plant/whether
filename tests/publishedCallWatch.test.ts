@@ -1,11 +1,15 @@
 import assert from "node:assert/strict";
 import { describe, it } from "bun:test";
 import { readFile } from "node:fs/promises";
+import { GET } from "../app/api/posture/current/route";
 import {
   describePublishedCallChange,
   parsePublishedCallState,
   PUBLISHED_CALL_POLL_MS,
 } from "../lib/report/publishedCallWatch";
+import { serveUnreachableUpstreams } from "./fixtures/unreachableUpstreams";
+
+serveUnreachableUpstreams();
 
 /**
  * What a page open since yesterday is told, and what it is not.
@@ -64,8 +68,7 @@ describe("published call watch", () => {
    * is traffic that cannot return new information.
    */
   it("polls no faster than the answer can change", async () => {
-    const route = await readFile("app/api/posture/current/route.ts", "utf8");
-    const maxAge = /s-maxage=(\d+)/.exec(route);
+    const maxAge = /s-maxage=(\d+)/.exec((await GET()).headers.get("cache-control") ?? "");
     assert.ok(maxAge, "the posture endpoint no longer states its edge cache");
     assert.ok(
       PUBLISHED_CALL_POLL_MS <= Number(maxAge[1]) * 1000,
@@ -74,7 +77,8 @@ describe("published call watch", () => {
   });
 
   /* A background tab polling forever is the failure mode of every "check for
-     updates" banner ever shipped. */
+     updates" banner ever shipped. Read from the source, as is the test after it: the
+     listener and the button run in a browser, and the suite has no DOM. */
   it("does not poll a hidden tab, and polls the moment one comes back", async () => {
     const source = await readFile("app/components/publishedCallWatcher.tsx", "utf8");
     assert.match(source, /visibilityState === "visible"/);

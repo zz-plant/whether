@@ -6,6 +6,11 @@ import { GlobalHeaderActionsClient } from "../app/components/globalHeaderActions
 import { MobileNavContent } from "../app/components/globalHeaderNavClient";
 import { MobileTabBar } from "../app/components/MobileTabBar";
 import { MastheadSectionJumper } from "../app/components/runningHead";
+import RootLayout from "../app/layout";
+import { countOf } from "./fixtures/htmlQuery";
+import { mountRouter, renderToHtml } from "./fixtures/renderPage";
+
+mountRouter();
 
 const readAppFile = (relativePath: string) =>
   readFileSync(new URL(`../app/${relativePath}`, import.meta.url).pathname, "utf8");
@@ -114,12 +119,13 @@ describe("MastheadSectionJumper", () => {
 });
 
 describe("unified sticky masthead and Forecast visual register", () => {
-  it("consolidates GlobalHeader and RunningHead into one sticky masthead without MobileSectionChips", () => {
-    const layout = readAppFile("layout.tsx");
+  it("consolidates GlobalHeader and RunningHead into one sticky masthead without MobileSectionChips", async () => {
+    const layout = await renderToHtml(RootLayout({ children: null }));
     const gate = readAppFile("components/globalHeaderRouteGate.tsx");
     const shell = readAppFile("components/reportShell.tsx");
 
-    assert.doesNotMatch(layout, /<RunningHead\b/, "layout no longer mounts a second fixed running head");
+    assert.equal(countOf(layout, "header"), 1, "layout no longer mounts a second fixed running head");
+    /* The reading bar and the section chips show only once a page is scrolled, which no render here is. */
     assert.match(gate, /data-running-head/, "the single sticky masthead carries the reading-mode bar");
     assert.doesNotMatch(shell, /MobileSectionChips/, "reportShell no longer stacks a sticky chip scroller");
   });

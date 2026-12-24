@@ -78,8 +78,8 @@ mockAny.module("next/navigation", () => ({
  *   the way scripts/census.config.ts holds the suppression census's. Lower the baseline when
  *   work earns it; raising one is a decision and belongs in its own PR with the reason.
  *
- * Routes behind the report read path stay out (they suspend at their data boundary offline;
- * docs/agents/lessons/tests-and-copy-rules.md records why). Everything here renders from the bundled snapshot or from a fixture.
+ * Routes behind the report read path are not in the list, though they render offline too
+ * (tests/fixtures/renderHome.ts). Everything here renders from the bundled snapshot or from a fixture.
  */
 
 const BANNED: { name: string; pattern: RegExp }[] = [
@@ -254,7 +254,7 @@ const routeSurfaces: Surface[] = [
     name: "/resources/decision-shield-overview",
     text: async () => visibleText(renderToStaticMarkup(await (await import("../app/resources/decision-shield-overview/page")).default())),
   },
-  /* The homepage suspends at its data boundary here, so its components render on their own. */
+  /* The homepage's components, each rendered on its own. */
   {
     name: "/ conditions chart",
     text: () =>

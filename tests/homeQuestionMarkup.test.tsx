@@ -1,70 +1,18 @@
 import assert from "node:assert/strict";
 import { writeFileSync } from "node:fs";
-import { afterEach, beforeEach, describe, it, mock, setSystemTime } from "bun:test";
-import { renderToReadableStream } from "react-dom/server";
-import type { unstable_cache } from "next/cache";
-import * as nextNavigation from "next/navigation";
-import snapshotFallback from "../data/snapshot_fallback.json";
-import { resetOperatingSnapshotStore } from "../lib/operatingState/snapshotStore";
-import { assembleHomePage } from "../lib/report/homePageAssembler";
-import * as homePageAssemblyLoader from "../lib/report/homePageAssemblyLoader";
-import { createHomePageReportDataLoader } from "../lib/report/homePageData";
-import { parseOperatorContextFromCookies } from "../lib/report/operatorContext";
-import { loadReportDataSafe } from "../lib/report/reportData";
+import { describe, it } from "bun:test";
 import { DEFINED_TERM_SET_ID } from "../lib/seo/definedTerms";
+import { renderHome } from "./fixtures/renderHome";
 import { serveUnreachableUpstreams } from "./fixtures/unreachableUpstreams";
 
 serveUnreachableUpstreams();
 
-const mockAny: any = mock;
-
-/* The same offline render `tests/homeLoadBudget.test.tsx` measures: the bundled reading,
-   served as the live path serves it, with no cookie and no data cache. */
-mockAny.module("next/navigation", () => ({
-  ...nextNavigation,
-  usePathname: () => "/",
-  useSearchParams: () => new URLSearchParams(),
-  useRouter: () => ({ push: () => {}, replace: () => {}, prefetch: () => {} }),
-}));
-
-const asLiveRead: typeof loadReportDataSafe = async (...args) => {
-  const result = await loadReportDataSafe(...args);
-  if (!result.ok) return result;
-  return { ...result, data: { ...result.data, treasury: { ...result.data.treasury, fallback_at: null, fallback_reason: null } } };
+/* For reading the page while editing its copy: WHETHER_HOME_HTML_OUT=/path bun run test this file. */
+const renderPage = async () => {
+  const html = await renderHome();
+  if (process.env.WHETHER_HOME_HTML_OUT) writeFileSync(process.env.WHETHER_HOME_HTML_OUT, html);
+  return html;
 };
-
-const uncached: typeof unstable_cache = (load) => load;
-mockAny.module("../lib/report/homePageAssemblyLoader", () => ({
-  ...homePageAssemblyLoader,
-  loadHomePageAssembly: async (searchParams?: Parameters<typeof homePageAssemblyLoader.loadHomePageAssembly>[0]) => {
-    const operatorContext = parseOperatorContextFromCookies("");
-    const homepage = await assembleHomePage(
-      { searchParams, operatorContext },
-      { loadHomePageReportData: createHomePageReportDataLoader({ testCache: uncached, loadReportDataSafe: asLiveRead }) },
-    );
-    return { homepage, reportData: homepage.reportResult.ok ? homepage.reportResult.data : homepage.reportResult.fallback, operatorContext };
-  },
-}));
-
-let rendered: Promise<string> | undefined;
-const renderHome = () =>
-  (rendered ??= (async () => {
-    resetOperatingSnapshotStore();
-    try {
-      const { default: HomePage } = await import("../app/page");
-      const stream = await renderToReadableStream(HomePage({ searchParams: Promise.resolve({}) }));
-      await stream.allReady;
-      const html = await new Response(stream).text();
-      /* For reading the page while editing its copy: WHETHER_HOME_HTML_OUT=/path bun run test this file. */
-      if (process.env.WHETHER_HOME_HTML_OUT) writeFileSync(process.env.WHETHER_HOME_HTML_OUT, html);
-      return html;
-    } finally {
-      resetOperatingSnapshotStore();
-    }
-  })());
-
-beforeEach(() => setSystemTime(new Date(snapshotFallback.fetched_at)));
-afterEach(() => setSystemTime());
 
 const decode = (text: string) =>
   text
@@ -114,7 +62,7 @@ const answerText = (question: Node) => {
 
 describe("the homepage marks up only the questions it asks and the answers it prints", () => {
   it("marks up every question heading that has an answer, each in its section", async () => {
-    const html = await renderHome();
+    const html = await renderPage();
     const questions = questionNodes(homeGraph(html));
     assert.ok(questions.length >= 4, `expected the page's questions under hasPart, found ${questions.length}`);
     const printed = headings(html);
@@ -126,7 +74,7 @@ describe("the homepage marks up only the questions it asks and the answers it pr
   });
 
   it("gives each Question the answer the page prints under its heading, word for word", async () => {
-    const html = await renderHome();
+    const html = await renderPage();
     const text = visible(html);
     for (const question of questionNodes(homeGraph(html))) {
       const answer = answerText(question);
@@ -143,7 +91,7 @@ describe("the homepage marks up only the questions it asks and the answers it pr
   });
 
   it("asks a question only where it answers one", async () => {
-    const html = await renderHome();
+    const html = await renderPage();
     const marked = new Set(questionNodes(homeGraph(html)).map((question) => String(question.name)));
     for (const heading of headings(html).filter((entry) => entry.endsWith("?"))) {
       assert.ok(marked.has(heading), `"${heading}" is a question heading with no marked-up answer`);
@@ -151,7 +99,7 @@ describe("the homepage marks up only the questions it asks and the answers it pr
   });
 
   it("says what this week's reading holds, and points at the site's own terms", async () => {
-    const graph = homeGraph(await renderHome());
+    const graph = homeGraph(await renderPage());
     const page = graph.find((node) => node["@type"] === "CollectionPage");
     const [dataset] = nodesIn(page?.mainEntity);
     assert.equal(dataset?.["@type"], "Dataset");
@@ -174,7 +122,7 @@ describe("the homepage marks up only the questions it asks and the answers it pr
   });
 
   it("dates the week, the reading and the earlier reading in <time dateTime>", async () => {
-    const html = await renderHome();
+    const html = await renderPage();
     const times = [...html.matchAll(/<time dateTime="([^"]+)"[^>]*>/gi)].map((match) => match[1]);
     assert.ok(times.length >= 3, `expected the page's dates in <time>, found ${times.length}`);
     for (const value of times) assert.match(value ?? "", /^\d{4}-\d{2}(-\d{2})?$/, `"${value}" is not an ISO date`);
