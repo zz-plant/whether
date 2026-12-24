@@ -60,7 +60,7 @@ const truncateBlob = (value: string) => {
  * they did have was an entry in the public intake's accepted set, so the only
  * way a row reached them was a POST from outside. A stream nobody emits is not
  * a feature waiting for a producer, it is an open write with no reader to
- * notice — `tests/telemetryStreamReachability.test.ts` fails if one is declared
+ * notice — `tests/repoRules/telemetryStreamReachability.test.ts` fails if one is declared
  * again.
  */
 export const TELEMETRY_STREAMS = [

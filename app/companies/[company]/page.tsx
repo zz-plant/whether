@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   if (!company) return {};
   const { indexable } = await loadCompanyPage(company);
   const metadata = buildPageMetadata({
-    /* The filings are the source, not a speaker (tests/titleSubjects.test.ts). */
+    /* The filings are the source, not a speaker (tests/repoRules/titleSubjects.test.ts). */
     title: `${company.name}: hiring and spending in its filings`,
     description: companyDescription(company),
     path: `/companies/${company.slug}`,

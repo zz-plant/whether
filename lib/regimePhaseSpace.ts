@@ -44,7 +44,7 @@ import { regimeSignalLabel } from "./report/wording/signalTranslations";
  * The share cards, the meeting slide, the board deck and the email read this
  * table too, so a condition is one colour wherever it is drawn. The same four
  * hexes are the `--color-condition-*` utilities and the data-regime map in
- * app/styles/tokens.css; tests/regimeColourContract.test.tsx holds the three
+ * app/styles/tokens.css; tests/app/styles/regimeColourContract.test.tsx holds the three
  * together.
  *
  * Forecast (2026-11-12, .impeccable/surfaces/app-page-tsx.md): each condition is

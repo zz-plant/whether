@@ -82,7 +82,7 @@ const roundToTenth = (value: number) => Math.round(value * 10) / 10;
  * The earlier scores from the week's dynamics, or null when no comparison was
  * made. `directionLabel: "unavailable"` is the loader saying there was no
  * previous reading, which is a different fact from "nothing moved"
- * (`tests/noComparisonHonesty.test.ts`); a signal absent from both lists moved
+ * (`tests/lib/report/changes/noComparisonHonesty.test.ts`); a signal absent from both lists moved
  * under the reporting floor, so the earlier reading equals this week's for it.
  *
  * The comparison behind the dynamics is last week's published brief, or the

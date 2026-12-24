@@ -3,7 +3,7 @@
  * correlation, lagged correlation, firm-weighted shares, the moving-block bootstrap, the
  * circular-shift permutation test, Cohen's kappa and Holm's adjustment.
  *
- * Pure functions over plain arrays, so `tests/adviceCorpusStats.test.ts` pins each one.
+ * Pure functions over plain arrays, so `tests/scripts/adviceCorpusStats.test.ts` pins each one.
  */
 
 /** Mulberry32: a small, fast, seeded generator. Same seed, same sequence, on every machine. */

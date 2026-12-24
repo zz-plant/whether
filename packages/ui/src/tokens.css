@@ -5,7 +5,7 @@
  *
  * whether.work does NOT import this file. It declares every one of these
  * itself (app/styles/tokens.css), bound to its own theme roles, light and
- * dark. tests/uiPackageTokens.test.ts keeps the two lists in step: a variable
+ * dark. tests/app/styles/uiPackageTokens.test.ts keeps the two lists in step: a variable
  * a piece reads must be declared here and in whether's tokens.
  *
  * Another site using the package (Tailwind v4):

@@ -95,7 +95,7 @@ Scope: every `<details>`, `Collapsible`, and `Accordion` in `app/`.
   It opts into the contract (`chevron`: `weather-auto-chevron` on the details by default, or
   `data-chevron` on the summary, or neither) and names the repeated summary styles as `tone`
   (`section`, `inline`, `label`). `UrlDetails` is `Fold` with its state in the URL.
-  `tests/foldComponent.test.tsx` fails on a new hand-written `<details>`; the one left is
+  `tests/app/components/ui/foldComponent.test.tsx` fails on a new hand-written `<details>`; the one left is
   `CompanyCalibration`, whose summary carries attributes a prop-drawn summary cannot.
 
 ### State

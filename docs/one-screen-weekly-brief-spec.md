@@ -376,7 +376,7 @@ The homepage now renders one dominant weekly decision block instead of several e
 ## Shape register pass (2026-09-02)
 
 Settled the bouba/kiki balance as a role assignment — sharp asserts, soft holds — and wrote it
-down as `docs/agents/ui-ux-standards.md` §XIV, with `tests/shapeRegister.test.ts` keeping it.
+down as `docs/agents/ui-ux-standards.md` §XIV, with `tests/repoRules/shapeRegister.test.ts` keeping it.
 
 - **One badge shape.** Status, verdict, regime, confidence and analog badges were the only
   `rounded-full` text on the page, so the most assertive content sat in the softest shape while

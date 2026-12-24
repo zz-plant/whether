@@ -12,7 +12,7 @@ import { buildReportDynamics } from "../data/reportEvidence";
  *
  * The headline comes from the functions that month's own page uses, on the same assessment and
  * against the same earlier month, so the sky and the page it opens cannot say two things
- * (tests/skyTravel.test.tsx holds them together). They are month-end readings scored with
+ * (tests/lib/report/home/skyTravel.test.tsx holds them together). They are month-end readings scored with
  * today's formula. None is a call made at the time.
  */
 export type SkyTravelRecord = {

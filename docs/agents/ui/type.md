@@ -39,7 +39,7 @@ Added 2026-09-23 with DD-028 to DD-030 (`docs/design-debt-prioritized.md`).
 - **Tracking goes with the capitals.** `0.08em`–`0.2em` is spacing for caps; on lowercase it reads
   as a typo. A sentence-case label carries at most `0.02em`.
 - **Nothing clickable is capitalised or tracked.** A link or button reads as the sentence it
-  completes. `tests/typeRegister.test.tsx` holds this for `<a>` and `<Link>`.
+  completes. `tests/repoRules/typeRegister.test.tsx` holds this for `<a>` and `<Link>`.
 - **Hand-rolled labels use the class.** `text-xs uppercase tracking-wide text-slate-500` beside a
   `<dt>` is `.type-eyebrow` spelled out at a different size; spelling it out is how a case change
   made once in the stylesheet misses nine call sites.
@@ -88,11 +88,11 @@ python3 -c "import glob; from fontTools.ttLib import TTFont; f=TTFont(glob.glob(
     what its file covers and `--font-display` lists Source Sans 3 behind it for the rest.
   - **What they don't draw.** ▾ ✓ ✕ ⌘, or any other symbol. In chrome, draw the mark with the
     icon set (`app/components/uiIcons.tsx`). The disclosure chevron is a masked SVG
-    (`app/styles/controls.css`), never a triangle glyph. `tests/craftDetails.test.ts` rejects
+    (`app/styles/controls.css`), never a triangle glyph. `tests/repoRules/craftDetails.test.ts` rejects
     ▾ ▸ ↗ ✓ ✔ ✕ ✗ under `app/`.
   - **When the copy needs a new symbol, fix the file, not the copy.** Add the codepoint to the
     subset command and the `unicode-range` in `fonts.css`, and ship the file under its new hashed
-    name. `tests/fontAssets.test.ts` checks that the text face and Chivo Mono draw the symbols
+    name. `tests/app/styles/fontAssets.test.ts` checks that the text face and Chivo Mono draw the symbols
     the copy uses, that the stylesheet routes them there, that the two preloads are the Source Sans
     3 and Bricolage Grotesque files, and that each file is named by its SHA-256, since
     `public/sw.js` never refetches a `/fonts/` URL. Then run `scripts/generate-og-fonts.mjs` so

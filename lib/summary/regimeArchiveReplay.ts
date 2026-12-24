@@ -4,7 +4,7 @@
  * The three `generate*Summaries.ts` scripts and the Worker's rebuild
  * (`regimeArchiveRebuild.ts`) fetch the series, call these and write the result;
  * everything between is here so it can be run offline on fixture series
- * (`tests/regimeArchiveReplay.test.ts` replays every cadence from the bundled
+ * (`tests/lib/summary/regimeArchiveReplay.test.ts` replays every cadence from the bundled
  * data and holds it to the archive on record). Each builder
  * resolves its periods, scores them as one threaded walk
  * (`replayArchivePeriods`), and turns each reading into the archived entry.

@@ -9,7 +9,7 @@
  * - `copy` (default) fetches rendered routes from a running server, splits the
  *   visible text into sentences, and asks the four questions the 2026-09-22
  *   copy audit asked by hand: is it cryptic, figurative, abstract, presumptuous.
- *   `tests/readerVocabulary.test.tsx` can ban a word; it cannot see a sentence
+ *   `tests/repoRules/readerVocabulary.test.tsx` can ban a word; it cannot see a sentence
  *   that assumes the reader has a board without saying "board". This can.
  * - `brief` compares generated text with its paired canonical document, refusing
  *   mismatched reading identities before inference.

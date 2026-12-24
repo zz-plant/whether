@@ -262,7 +262,7 @@ the record band draws its lines dark on them and pale on Stormy (`isLightField`,
 Cloudy and Stormy, 16.5 apart in OKLab, so the glyph beside every word and the pattern in every
 field carry the condition as well. The fills are the same four hexes as `REGIME_HEX_COLORS`
 (`lib/regimePhaseSpace.ts`), `OG_CONDITION_INK` (`lib/image/ogTheme.ts`, for the inks) and the
-`[data-regime]` map in `app/styles/tokens.css`; `tests/regimeColourContract.test.tsx` holds them
+`[data-regime]` map in `app/styles/tokens.css`; `tests/app/styles/regimeColourContract.test.tsx` holds them
 together. A component never picks a condition hue: it names its regime with `data-regime` and
 reads `--regime-accent` (the fill), `--regime-ink` (the text ink) or the sky tokens.
 
@@ -278,7 +278,7 @@ The homepage's first screen is its sky (2026-12-22): edge to edge, up under the 
 height of the window less a strip of the page below (`app/styles/forecast.css`, drawn by
 `DecisionHero` wherever it has a margin). Each sky is a vertical gradient from
 `--regime-sky-top` to `--regime-sky`, with its own two inks, `--regime-sky-ink` and
-`--regime-sky-muted`, that clear 4.5:1 at both ends (`tests/forecastVisualWorld.test.tsx`), and a
+`--regime-sky-muted`, that clear 4.5:1 at both ends (`tests/app/components/home/forecastVisualWorld.test.tsx`), and a
 `--regime-sky-light` for its sun, cloud and frost:
 
 | Condition | Light theme sky | Ink on it | Dark theme sky | Ink on it |
@@ -309,14 +309,14 @@ time. It never holds up the page: the stylesheet's gradient and motif are the sk
 is ready, and stay the sky with scripts off or on a device with no graphics chip. It draws at most
 24 frames a second at a capped size, only while it is on screen, gives up pixels and then motion on
 a device that falls behind, and carries a pause button. It is a still under reduced motion, for a
-data saver, in print and in screenshot mode (`tests/skyWeather.test.tsx`).
+data saver, in print and in screenshot mode (`tests/lib/report/home/skyWeather.test.tsx`).
 
 **Back through the record (2026-12-22).** A slider at the foot of the homepage's sky
 (`HeroSky.tsx`) runs from January 1990 to this week over the record's own stretches, each in its
 condition's fill. Drag it, and the sky, the condition, the headline and the two scores are that
 month's, in this week's places: the sun and the lines ease to the month's scores in 340ms on the
 same clouds. The headline is the one that month's own page prints (`lib/report/home/skyTravel.ts`),
-and all of them are held together by `tests/skyTravel.test.tsx`. Every month before the first
+and all of them are held together by `tests/lib/report/home/skyTravel.test.tsx`. Every month before the first
 published brief says that nobody was sent that call. This week's words keep their place while a
 month shows, so nothing moves under the finger. "Back to this week", Escape or the slider's right
 end returns, and the page's month is set, so the map marks it too.
@@ -400,7 +400,7 @@ condition word and the score figures at 800, the text in Source Sans 3. They wer
   -0.038em): the week's guidance, the only `h1` on `/`, about twice its size before 2026-12-22. It
   takes the window's height as well as its width, so a laptop still shows the scores under it, and
   a call over 88 characters steps down to 38 → 88px. At most 101 characters
-  (`tests/heroCallAssumptions.test.ts`). Where the block has no margin (answer pages, published
+  (`tests/lib/report/homeBrief/heroCallAssumptions.test.ts`). Where the block has no margin (answer pages, published
   briefs) it keeps 26 → 52px.
 - **Figure** (Bricolage 800, 60 → 112px on the sky, 44px on the ladders under it, line-height 0.9,
   tabular lining digits): the two published scores. `.type-figure`; the size comes from the caller.
@@ -429,7 +429,7 @@ everything that explains. The voice reaches the page through real rules only (`:
 utility.
 
 **The Type Step Rule.** Every step is at least 1.125x the one below it at both ends of the
-range (`tests/typeSteps.test.tsx`). Two sizes closer than that read as one job set twice.
+range (`tests/app/styles/typeSteps.test.tsx`). Two sizes closer than that read as one job set twice.
 
 **The One Number, One Face Rule.** A figure in a sentence or beside its label stays in its
 voice with `tabular-nums`. Mono is for a column, a before/after pair or a rail's own labels. A
@@ -506,7 +506,7 @@ Depth also has an order, one scale named by relationship (`app/styles/tokens.css
 | `--z-toast` | 70 | toasts |
 | `--z-presentation` | 80 | presentation focus mode |
 
-Anything that can meet a global layer uses `z-[var(--z-…)]`; `tests/zLayers.test.ts` fails a
+Anything that can meet a global layer uses `z-[var(--z-…)]`; `tests/repoRules/zLayers.test.ts` fails a
 hand-picked 40 or 50. Bare `z-10`/`z-20` stay legal for stacking inside a positioned parent.
 
 ### Named Rules
@@ -537,7 +537,7 @@ and notes sat in a hairline well inside a sheet.
 ## Shapes
 
 Small radii, in two registers assigned by role (`--radius-*`, mirrored in the `@theme inline`
-block; `tests/shapeRegister.test.ts` fails a drift). Sharp asserts: a status stamp or chip
+block; `tests/repoRules/shapeRegister.test.ts` fails a drift). Sharp asserts: a status stamp or chip
 (`sm`, 2px), a data tile or rule segment (`md`, 3px), a control or an inset (`lg`, 4px). Soft
 holds: a card or tile (`xl`, 8px), a surface, sheet or dialog (`2xl`, 12px). A card is never on the control radius and
 a stamp never on the card radius. `full` is for round things (dots, markers, switches, the
@@ -804,7 +804,7 @@ earlier scores to this week's (760ms, `cubic-bezier(0.65, 0, 0.35, 1)`), the con
 turns as the reading crosses the change line, and each moved area ticks from its earlier
 standing in row order. CSS keyed on `data-week-move` (`app/styles/week-move.css`), transform
 and opacity only, under two seconds, still under reduced motion, print and screenshot mode
-(`tests/weekMove.test.tsx`). A week nothing moved has no motion, which is most weeks.
+(`tests/lib/report/home/weekMove.test.tsx`). A week nothing moved has no motion, which is most weeks.
 
 ## Do's and Don'ts
 

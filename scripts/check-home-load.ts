@@ -39,7 +39,7 @@
  * The budget (scripts/home-load.budget.json) only falls: `bun run pins` lowers it in the pull
  * request with the cut that earned it, and raising it is a decision the owner makes. The
  * count needs the page rendered, which only a test process can do (it stubs the request,
- * the router and the network), so the gate is `tests/homeLoadBudget.test.tsx`, which runs
+ * the router and the network), so the gate is `tests/app/components/home/homeLoadBudget.test.tsx`, which runs
  * in every suite run. Run this
  * script for the table when that test fails, or after a cut to read the new numbers.
  *
@@ -136,7 +136,7 @@ const METRIC_ORDER: readonly HomeLoadMetric[] = [
   "longestSentence",
 ];
 
-const TEST_PATH = "tests/homeLoadBudget.test.tsx";
+const TEST_PATH = "tests/app/components/home/homeLoadBudget.test.tsx";
 
 const NAMED_ENTITIES: Readonly<Record<string, string>> = {
   amp: "&",

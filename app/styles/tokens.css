@@ -16,7 +16,7 @@
      page title 26-34. There were eight, with nano, micro, xs and sm one pixel apart, and
      Tailwind's fixed text-xs and text-sm running beside them at 683 call sites, so a
      desktop page drew 12, 12.7, 13, 14, 15, 16 and 17px and the eye could separate none of
-     them. tests/typeSteps.test.tsx holds the ratio. */
+     them. tests/app/styles/typeSteps.test.tsx holds the ratio. */
   --text-fluid-nano: clamp(0.75rem, 0.66rem + 0.15vw, 0.8125rem);
   --text-fluid-sm: clamp(0.875rem, 0.75rem + 0.45vw, 0.9375rem);
   --text-fluid-base: clamp(1rem, 0.85rem + 0.5vw, 1.0625rem);
@@ -74,7 +74,7 @@
 
   /* Conditions. One fill per condition, the same in both themes and the same
      four hexes as REGIME_HEX_COLORS (lib/regimePhaseSpace.ts) and the
-     data-regime map below; tests/regimeColourContract.test.tsx holds all
+     data-regime map below; tests/app/styles/regimeColourContract.test.tsx holds all
      three together. Forecast (2026-11-12, .impeccable/surfaces/app-page-tsx.md)
      colours each condition as the sky it names: Sunny gold, Cloudy an overcast
      grey-blue, Stormy a deep storm slate, Freezing an icy pale blue. Covenant's
@@ -211,7 +211,7 @@
      never for a text-bearing element; a pill beside a 2px chip was two badge
      shapes for one class of information. docs/agents/ui-ux-standards.md §XIV
      holds the role map. Keep these in lockstep with the @theme inline block
-     below, which generates the rounded-* utilities; tests/shapeRegister.test.ts
+     below, which generates the rounded-* utilities; tests/repoRules/shapeRegister.test.ts
      fails when the two drift, which they did once and produced two scales. */
   --radius-sm: 2px;
   --radius-md: 3px;
@@ -430,7 +430,7 @@
      the skip link needed an invented `z-index: 60` to escape the header it
      shares a layer with; and the toast could appear under the command palette
      it was reporting on. Values that meet a global layer come from here now,
-     through `z-[var(--z-…)]`, and `tests/zLayers.test.ts` holds it.
+     through `z-[var(--z-…)]`, and `tests/repoRules/zLayers.test.ts` holds it.
 
      10/20 are also used as *local* stacking inside a positioned parent (a
      chart's cursor over its track, a card's content over its own wash). That
@@ -616,7 +616,7 @@ html[data-screenshot="true"] body {
   --color-foreground: var(--foreground);
   --color-background: var(--background);
   /* Generates the rounded-* utilities. Mirrors the :root scale above, and
-     tests/shapeRegister.test.ts fails when the two drift. The old
+     tests/repoRules/shapeRegister.test.ts fails when the two drift. The old
      calc(var(--radius) * n) chain derived everything from 0.25rem and
      collapsed sm..2xl into 2.4-7.2px, with rounded-3xl resolving to 0px. */
   --radius-sm: 2px;
@@ -699,7 +699,7 @@ html[data-theme="light"] {
   /* Most dual-theme surfaces, borders, washes, shadows, and shadcn tokens now
      resolve via CSS light-dark() on :root once color-scheme switches here.
      The explicit paper/ink values below remain pinned for OG card parity
-     (tests/regimeColourContract.test.tsx) and condition text contrast. */
+     (tests/app/styles/regimeColourContract.test.tsx) and condition text contrast. */
   --bg-panel: #ffffff;
   --border-subtle: rgba(15, 20, 25, 0.14);
 

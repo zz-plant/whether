@@ -149,7 +149,7 @@ export const suppressionCensusConfig: CensusConfig = {
   /*
    * Nothing is excluded. The census used to skip itself and its test, which spelled every
    * pattern out as literals; the mechanism now lives in node_modules, and
-   * tests/suppressionCensus.test.ts names no pattern. A file added here is a file whose
+   * tests/scripts/suppressionCensus.test.ts names no pattern. A file added here is a file whose
    * suppressions stop counting, so it needs the same reason those two had.
    */
   exclude: [],
@@ -170,7 +170,7 @@ export const suppressionCensusConfig: CensusConfig = {
      * a lint failure directly, so what remains here is the count of live suppressions.
      */
     lintSuppressions: 4,
-    // 3 -> 2 on 2026-10-06: tests/uiCaptureLib.test.ts imported ui-capture.lib.ts under a
+    // 3 -> 2 on 2026-10-06: tests/scripts/uiCaptureLib.test.ts imported ui-capture.lib.ts under a
     // type-checker suppression its own .d.mts had made unnecessary; the declaration now
     // matches the module. (Spelling the directive out here would count it: this file is scanned.)
     typeSuppressions: 2,
@@ -186,7 +186,7 @@ export const suppressionCensusConfig: CensusConfig = {
      * change than the fix. The browser reads went to `useSyncExternalStore`
      * through `app/components/browserSource.ts`, which puts the one part that can
      * fail catastrophically — a `getSnapshot` that allocates, and so never settles
-     * — in a pure module `tests/browserSource.test.ts` pins without a DOM. The
+     * — in a pure module `tests/app/components/browserSource.test.ts` pins without a DOM. The
      * rest needed no new machinery: a value mirrored back through an effect is a
      * value the render already had, and an edit that has to survive until a prop
      * moves is an edit stamped with the prop it was made against.

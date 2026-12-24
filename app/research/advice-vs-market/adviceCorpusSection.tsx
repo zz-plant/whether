@@ -23,7 +23,7 @@ import { SecondaryPageSection } from "../../components/secondaryPageShell";
  * pressure. The curated list above it picks famous writing; this counts all of it.
  *
  * Shares come from data/advice-corpus/monthly.json (generated from the committed labels,
- * held to them by tests/adviceCorpusData.test.ts); funding pressure and the changes in
+ * held to them by tests/scripts/adviceCorpusData.test.ts); funding pressure and the changes in
  * conditions come from the month-end record, so the chart cannot disagree with /history.
  * The method, the hypotheses and every number with its interval live in the two documents
  * linked at the end, not here.

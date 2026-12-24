@@ -7,7 +7,7 @@
  * edge for an hour. A hover, focus or pointerdown starts the render and keeps the blob
  * promise, so the click reuses the same request instead of paying the cold render.
  * Only same-origin `/api/` routes are warmed: page documents are deliberately not
- * prefetched (`tests/documentPrefetch.test.ts`, Cloudflare refuses `Sec-Purpose: prefetch`).
+ * prefetched (`tests/repoRules/documentPrefetch.test.ts`, Cloudflare refuses `Sec-Purpose: prefetch`).
  */
 const MAX_WARMED_BLOBS = 8;
 const warmedBlobs = new Map<string, Promise<Blob>>();

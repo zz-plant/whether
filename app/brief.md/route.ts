@@ -32,7 +32,7 @@ const md = (strings: TemplateStringsArray, ...values: unknown[]) =>
  * The document, separated from the transport so the published shape is testable.
  * `assembleHomePage` needs Next's incremental-cache context, which a route handler has
  * and a test does not; a test can build the homepage with injected fixtures and render
- * it here. See tests/briefMarkdownRoute.test.ts.
+ * it here. See tests/app/brief/briefMarkdownRoute.test.ts.
  */
 export function buildBriefMarkdown(homepage: HomePage): string {
   const reportData = homepage.reportResult.ok

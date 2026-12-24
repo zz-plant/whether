@@ -88,7 +88,7 @@ const LAYOFF_RISK_APPETITE_CAP = 12;
  * (`engine-2026-10-09b`).
  *
  * Add an input here only in the change that puts its month-end history in the
- * archive: `tests/recordBasis.test.ts` fails when an input on this list has no
+ * archive: `tests/lib/report/scores/recordBasis.test.ts` fails when an input on this list has no
  * value in a cached month.
  */
 export const RECORD_BASIS_MARKET_INPUTS: readonly MacroSeriesId[] = ["VIX_INDEX", "CHICAGO_FCI"];

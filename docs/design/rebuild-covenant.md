@@ -217,14 +217,14 @@ Two voices and one role face.
 
 Rules:
 
-- Labels are sentence case and untracked, as `tests/typeRegister.test.tsx` already requires.
+- Labels are sentence case and untracked, as `tests/repoRules/typeRegister.test.tsx` already requires.
   The sketches from the direction round used tracked capitals and mono metadata; both were
   removed because they pull the page toward the generic editorial look.
 - No italics, as today.
 - The six-step fluid ladder stays for Archivo. Besley adds three roles: the guidance
   (29px at 390px, 51px at 1440px), section and page titles (27 to 44px), score numerals
   (46px phone, 92px desktop, fixed).
-- The guidance is at most 101 characters (`tests/heroCallAssumptions.test.ts`), which sets five
+- The guidance is at most 101 characters (`tests/lib/report/homeBrief/heroCallAssumptions.test.ts`), which sets five
   lines on a phone and four on a desktop.
 - Prose keeps the 60ch measure.
 
@@ -288,7 +288,7 @@ others keep its category line alone, `RecordBandRouteGate`.)
 ### Motion
 
 - **A quiet week has no motion**, which is most weeks.
-- **The week's move** keeps its contract (`tests/weekMove.test.tsx`): CSS keyed on a data
+- **The week's move** keeps its contract (`tests/lib/report/home/weekMove.test.tsx`): CSS keyed on a data
   attribute, transform and opacity, under two seconds, still under reduced motion, print and
   screenshot mode. It is redrawn in three steps. The band gains its newest slot, and a changed
   condition inks in from the boundary. The moved area's standing is struck and re-set. The
@@ -353,12 +353,12 @@ Most UI tests hold structure and should stay green. These pin the look and chang
 
 | Test | Change |
 | --- | --- |
-| `tests/regimeColourContract.test.tsx` | New condition values; the action colour becomes ink. |
-| `tests/typeSteps.test.tsx` | Adds the three Besley roles beside the ladder. |
-| `tests/fontAssets.test.ts` | Adds Besley's file, preload and fallback metrics. |
-| `tests/surfaceDepthLadder.test.ts`, `tests/shapeRegister.test.ts` | Fewer surfaces, smaller radii. |
-| `tests/themeRawPaletteRatchet.test.ts` | Falls as hue aliases are removed. |
-| `tests/homeFirstScreen.test.tsx`, `tests/onePlacePerFact.test.tsx` | The first screen's facts move; the one-place rule stays. |
+| `tests/app/styles/regimeColourContract.test.tsx` | New condition values; the action colour becomes ink. |
+| `tests/app/styles/typeSteps.test.tsx` | Adds the three Besley roles beside the ladder. |
+| `tests/app/styles/fontAssets.test.ts` | Adds Besley's file, preload and fallback metrics. |
+| `tests/app/styles/surfaceDepthLadder.test.ts`, `tests/repoRules/shapeRegister.test.ts` | Fewer surfaces, smaller radii. |
+| `tests/repoRules/themeRawPaletteRatchet.test.ts` | Falls as hue aliases are removed. |
+| `tests/app/components/home/homeFirstScreen.test.tsx`, `tests/app/components/home/onePlacePerFact.test.tsx` | The first screen's facts move; the one-place rule stays. |
 
 ## 9. Budgets
 

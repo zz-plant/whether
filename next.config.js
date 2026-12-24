@@ -280,7 +280,7 @@ const securityHeaders = [
  * stage and runway cookies (lib/report/company/operatorContext.ts), so a shared edge cache
  * would serve one reader's tailored page to the next. Measured 2026-09-23, warm
  * responses are 80-180ms on every route; the slow tail is cold starts, which a
- * header cannot fix. `tests/pageCacheHeaders.test.ts` keeps them out.
+ * header cannot fix. `tests/app/pageCacheHeaders.test.ts` keeps them out.
  */
 
 /*
@@ -296,7 +296,7 @@ const securityHeaders = [
  * and the retrieval crawlers `app/robots.ts` names as the readers this site
  * exists for do not run JavaScript at all. So: the default list, then Google's
  * own crawler, then every agent `robots.ts` names.
- * `tests/htmlLimitedBots.test.ts` fails if robots.ts names one this does not.
+ * `tests/lib/seo/htmlLimitedBots.test.ts` fails if robots.ts names one this does not.
  *
  * The list decides per request, so it cannot reach a page served from the ISR cache,
  * whose key does not vary by user agent: whoever rendered it first decided where the
@@ -334,7 +334,7 @@ const nextConfig = {
        * `frame-ancestors` is what browsers obey when both are present, and the
        * X-Frame-Options value is one they ignore. The embed only reads and links
        * out, so there is nothing in it to click-jack.
-       * `tests/callStripEmbed.test.ts` holds every other route to DENY.
+       * `tests/lib/export/callStripEmbed.test.ts` holds every other route to DENY.
        */
       {
         source: "/embed/:path*",

@@ -42,7 +42,7 @@ Moved out of the mechanics doc so it is read when a task touches lint, the suite
   is that a store's one catastrophic failure mode is pure. React calls `getSnapshot` on every
   render and re-renders whenever the reference differs, so a snapshot that allocates — `JSON.parse`,
   a spread — never settles; an effect's worst case was one extra render, a store's is an infinite
-  one. So the caching lives in one module and `tests/browserSource.test.ts` pins its properties
+  one. So the caching lives in one module and `tests/app/components/browserSource.test.ts` pins its properties
   without a DOM: stable reference, lazy first read, the server snapshot rendered through hydration,
   notify only on a real change, one `window` listener per source however many components read it.
 
@@ -102,7 +102,7 @@ Moved out of the mechanics doc so it is read when a task touches lint, the suite
   and its walk carries the same guard: an entry it cannot stat is skipped, not fatal. The CLI reads
   `suppressionCensusConfig` out of `scripts/census.config.ts` directly. The self-exclusion list is
   empty as a result: it existed because the script and its test spelled every pattern out as
-  literals, and the script is gone while `tests/suppressionCensus.test.ts` names no pattern. That
+  literals, and the script is gone while `tests/scripts/suppressionCensus.test.ts` names no pattern. That
   file now counts toward the test-file floor, which is why the count rose by one. A package change
   reaches this repo only through a version bump in `package.json`, so rerun `check:suppressions`
   and `check:dead-exports` on every bump.
@@ -154,7 +154,7 @@ Moved out of the mechanics doc so it is read when a task touches lint, the suite
   type-constituent rules.
 
   Promoting it is what found the two findings it had drifted to, both in code written the day
-  before: `tests/analyticsQuery.test.ts` had `String(url)` on a `RequestInfo | URL`, the exact trap
+  before: `tests/lib/telemetry/analyticsQuery.test.ts` had `String(url)` on a `RequestInfo | URL`, the exact trap
   the burn-down below cleared from eight test files, and `lib/contentMeasurement.ts` reached every
   field of a public intake through `String()` on an `unknown`. That is the argument for the
   promotion in one line — advisory means nobody runs it, and ten days of "reports zero" was ten
@@ -193,7 +193,7 @@ Moved out of the mechanics doc so it is read when a task touches lint, the suite
   as well as `CLOUDFLARE_ANALYTICS_READ_TOKEN`, because they name the same permission — so a test
   asserting the reader is *unconfigured*, which is the state of every developer machine, was true
   here and false there. `scripts/run-tests.ts` now strips all four (both tokens, the account id,
-  and `WHETHER_TELEMETRY_DATASET`), and `tests/runHistory.test.ts` clears them itself rather than
+  and `WHETHER_TELEMETRY_DATASET`), and `tests/lib/telemetry/runHistory.test.ts` clears them itself rather than
   relying on that. This cost five red builds, and it was slow to find for one reason worth
   remembering: **the only environment that disagreed was the one whose log could not be read.**
   When a check passes everywhere you can look, enumerate what the place you cannot look *has* that
@@ -203,17 +203,17 @@ Moved out of the mechanics doc so it is read when a task touches lint, the suite
   [`bun-test-network-guard`](https://github.com/zz-plant/bun-test-network-guard) package since
   2026-10-07; the preload keeps this repo's allow variable, hint and ingestion directory), and an
   outbound fetch throws instead of leaving the box; loopback stays open, because
-  `tests/whetherCli.test.ts` starts its own server. This is the same argument as the stripped API
+  `tests/scripts/whetherCli.test.ts` starts its own server. This is the same argument as the stripped API
   keys one line up, taken to its end: a result that depends on what the environment happens to
   allow is not a result about the code. Measured 2026-09-03, it took the suite from **49.3s to
   13.7s** with all 1169 tests still passing — not one needed the network. Three files held ~18s
   between them (`/api/health` 8.5s → 0.4s, `whetherClientSdk` 5.3s → 0.4s, `mcpCommitmentLinter`
   4.8s → 0.4s), every second of it spent on FRED reads nothing asserted against. Serve an upstream
-  with a fixture fetcher (`fixtureFetch` in `tests/architectureInvariants.test.ts`) or by assigning
+  with a fixture fetcher (`fixtureFetch` in `tests/repoRules/architectureInvariants.test.ts`) or by assigning
   `globalThis.fetch`; to exercise a real one on purpose, `WHETHER_TEST_ALLOW_NETWORK=1`.
   The ingestion file store is an upstream too, and until 2026-10-01 the guard missed it: an online
   `bun run seo:answers:launch-readiness` left a live reading under `.cache/ingestion`, the offline
-  suite read it back, and `tests/jev.test.ts` and `tests/homeMetadata.test.ts` failed on a clean diff
+  suite read it back, and `tests/lib/jev/jev.test.ts` and `tests/lib/report/home/homeMetadata.test.ts` failed on a clean diff
   until the directory was deleted. The preload now points `WHETHER_INGESTION_DIR` at a fresh
   directory for every run (removed in a preload `afterAll`; bun test never fires process `exit`).
 - **A full-suite run hides the app's console output (2026-11-09).** An unfiltered
@@ -227,7 +227,7 @@ Moved out of the mechanics doc so it is read when a task touches lint, the suite
   `console`, so the error, code frame and `(fail)` line still print. The same run is now 37
   lines. A run that names a file keeps its output, because that reader wants it; the deploy
   gate keeps it, because rerunning one file there costs a push; `WHETHER_TEST_LOGS=1` keeps it
-  anywhere. `tests/buildLogNoise.test.ts` and `tests/testRunnerArgs.test.ts` hold both halves.
+  anywhere. `tests/scripts/buildLogNoise.test.ts` and `tests/scripts/testRunnerArgs.test.ts` hold both halves.
 - **`bun run verify` is the edit loop (2026-11-09).** The same transcripts show lint, typecheck
   and a test run issued as separate back-to-back commands about 200 times. A command's cost
   to an agent is mostly the conversation it re-reads to issue the next one (268,000 tokens on
@@ -240,7 +240,7 @@ Moved out of the mechanics doc so it is read when a task touches lint, the suite
   gate and call it "fewer workers". It bounds `test.concurrent` tests, this suite declares none,
   and bun runs every file in one process regardless: the same 20 files took 8.26s at 1 and 8.10s
   at 8. The knob is gone rather than re-tuned — a setting that reads as protection and provides
-  none stops anyone looking for the real cause. The real contention is `tests/whetherCli.test.ts`
+  none stops anyone looking for the real cause. The real contention is `tests/scripts/whetherCli.test.ts`
   spawning 62 Node processes, which no runner flag reaches. `BUN_TEST_CONCURRENCY` is still
   honoured when set explicitly; nothing sets it.
 - **Zod was pinned to 4.4.3 until 2026-11-12 and is `^4.6.7` now.** 4.5.x changed schema types in
@@ -263,7 +263,7 @@ Moved out of the mechanics doc so it is read when a task touches lint, the suite
   (2026-09-16).** `regime-transition` and `degraded-state` were declared in `TelemetryStream` and
   listed in the intake's accepted set, and nothing in `app/`, `lib/` or `worker/` had ever written
   either one — so the only way a row reached them was a POST from outside, and no reader would have
-  looked. Both are gone, and `tests/telemetryStreamReachability.test.ts` fails if a stream is
+  looked. Both are gone, and `tests/repoRules/telemetryStreamReachability.test.ts` fails if a stream is
   declared without a producer.
 
   The larger finding was next to them. The intake checked its ten accepted names against a chain of
@@ -345,8 +345,8 @@ Each of these was findable only by reading the file that reads it. Leave them un
 | `BUN_TEST_ONLY_FAILURES=1` | `scripts/run-tests.ts` | Prints failing tests only, as the deploy gate always does. |
 | `WHETHER_TEST_LOGS=1` | `scripts/run-tests.ts` | Keeps the app's console output on a full-suite run, which hides it by default. A run that names files or tests always keeps it. |
 | `BUN_TEST_TIMEOUT_MS=<ms>` | `scripts/run-tests.ts` | Per-test ceiling; defaults to 60000, or 120000 in the deploy gate. |
-| `RATCHET_REPORT=1` | `tests/uiPrimitiveRatchet.test.ts`, `tests/themeRawPaletteRatchet.test.ts` | Prints the current counts, so a migration that lowers one knows the baseline to write. |
-| `WHETHER_VOCABULARY_REPORT=1` | `tests/readerVocabulary.test.tsx` | Prints each ratcheted word's count per surface. |
+| `RATCHET_REPORT=1` | `tests/repoRules/uiPrimitiveRatchet.test.ts`, `tests/repoRules/themeRawPaletteRatchet.test.ts` | Prints the current counts, so a migration that lowers one knows the baseline to write. |
+| `WHETHER_VOCABULARY_REPORT=1` | `tests/repoRules/readerVocabulary.test.tsx` | Prints each ratcheted word's count per surface. |
 | `LANDMARKS_BASE_URL=<url>` | `scripts/check-main-content-landmarks.mjs` | Audits that server instead of `http://127.0.0.1:3000`; `--base-url` overrides it. |
 | `UI_CAPTURE_BASE_URL=<url>` | `scripts/ui-capture.lib.ts` | Default server for `ui:shots`, `ui:iterate`, `ui:frames` and `ci:screenshot-smoke`; `--base-url` overrides it. |
 | `UI_CAPTURE_OUT_DIR=<dir>` | `scripts/ci-screenshot-smoke.mjs` | Where the smoke check writes its PNGs (default `artifacts/ui`). The other capture scripts take `--out-dir`. |
@@ -357,7 +357,7 @@ Each of these was findable only by reading the file that reads it. Leave them un
 
 Several agent sessions share one checkout and one stash stack, and two commands that are harmless in
 a private clone have discarded other sessions' work here. `.claude/hooks/guard-shared-tree.mjs`
-(a `PreToolUse` hook on Bash, tested in `tests/validationScripts.test.ts`) refuses both:
+(a `PreToolUse` hook on Bash, tested in `tests/scripts/validationScripts.test.ts`) refuses both:
 
 - **A bare `git stash`, `pop`, `clear` or an unnamed `push`/`save`.** On 2026-08-14 a stash taken
   to check whether three failures predated a change swept up a peer session's half-finished

@@ -8,4 +8,4 @@ What goes out between Mondays: conditions changing, a line being crossed, a larg
 - **Once per event.** Every alert has a delivery key. A second run on the same day sends nothing.
 - **Consent lives on the subscriber** (`alerts`, `alertRoles` and plan lines in `lib/email/subscriberStore.ts`), against a confirmed address.
 - **Templates** are in `alertTemplates.ts` and use the shared shell. The words for lines and scores come from `lib/report/`.
-- **Test** with `tests/alertDelivery.test.ts`, `tests/alertRouting.test.ts`, `tests/alertFallbackReadiness.test.ts`. A new kind of alert needs three cases: it fires, it stays quiet, and it doesn't fire twice.
+- **Test** with `tests/lib/alert/alertDelivery.test.ts`, `tests/lib/alert/alertRouting.test.ts`, `tests/lib/alert/alertFallbackReadiness.test.ts`. A new kind of alert needs three cases: it fires, it stays quiet, and it doesn't fire twice.

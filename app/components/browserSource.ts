@@ -20,7 +20,7 @@ import { useSyncExternalStore } from "react";
  * forever. Every source here caches its last value and returns the identical
  * reference until something asks it to re-read. That property is the whole
  * reason this is a module rather than a hook per call site — it is pure, so
- * `tests/browserSource.test.ts` can pin it in a suite that has no DOM.
+ * `tests/app/components/browserSource.test.ts` can pin it in a suite that has no DOM.
  */
 type BrowserSource<TValue> = {
   subscribe: (onStoreChange: () => void) => () => void;

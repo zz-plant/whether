@@ -22,8 +22,8 @@ canonical modules are, and the gotchas that cost someone a day. The hard rules l
 | `bun run check <task…>` | varies | Only the named tasks, e.g. `bun run check lint typecheck`. Task names are in `scripts/check-tasks.ts`. |
 | `bun run audit` | <1s | `bun audit --audit-level=critical`. Highs are dev-only transitives; see `run-checks.mjs`. |
 | `bun run check:dead-exports` | ~3s | Exports nothing references, against a baseline of zero. In `check`, pre-push, and the deploy gate. |
-| `bun run check:home-load` | ~1s | The homepage's words, numbers, folds, buttons, fields, score-name mentions, jargon terms, sentences above grade 12 and longest sentence, against a budget that only falls. `tests/homeLoadBudget.test.tsx` holds it in every gate; when that fails, this prints the table and the value to lower the budget to after a cut. |
-| `bun run check:agent-docs` | ~0.4s | Every command and relative link in the agent docs resolves, and every guide is indexed. Every backticked file path in a doc that describes the repo as it is exists, unless it is struck through (~~`lib/oldModule.ts`~~) because the file is gone. `tests/agentDocsFreshness.test.ts` holds it. |
+| `bun run check:home-load` | ~1s | The homepage's words, numbers, folds, buttons, fields, score-name mentions, jargon terms, sentences above grade 12 and longest sentence, against a budget that only falls. `tests/app/components/home/homeLoadBudget.test.tsx` holds it in every gate; when that fails, this prints the table and the value to lower the budget to after a cut. |
+| `bun run check:agent-docs` | ~0.4s | Every command and relative link in the agent docs resolves, and every guide is indexed. Every backticked file path in a doc that describes the repo as it is exists, unless it is struck through (~~`lib/oldModule.ts`~~) because the file is gone. `tests/scripts/agentDocsFreshness.test.ts` holds it. |
 | `bun run secrets:check` | ~5s | Production's secrets against `lib/runtime/deploymentSecrets.ts`: exits 1 when a required one is missing, lists the optional ones unset with what each costs. Needs `npx wrangler login`. `/api/health`'s `missingSecrets` asks the running Worker the same. |
 | `bun run check:production-edge` | ~3s | Production `/` and `/api/health`: names a Cloudflare challenge, a 403 or a DNS failure. `check:production-assets` probes every static asset and OG route. |
 | `bun run skills:sync` | <1s | After editing `.claude/skills/` or `.codex/skills-overlay/`: regenerates the `.codex/skills/` mirror. |
@@ -54,10 +54,10 @@ same verdict is the header of `scripts/check-reuse.ts`.
 **The hook clears git's exported environment before running the gate, and must keep doing so.**
 Git hands every hook `GIT_DIR`, `GIT_INDEX_FILE`, and friends, and every `git` the gate shells
 out to inherits them — which silently redirects those calls at the pushing repository.
-`tests/deployGateWorktree.test.ts` builds a throwaway repo with `git init` and gets this one
+`tests/scripts/deployGateWorktree.test.ts` builds a throwaway repo with `git init` and gets this one
 instead; `review:hotspot-preflight` resolves its base against the wrong index. Both pass
 standalone and fail only under the hook, so the symptom reads as flakiness. Reproduce it with
-`GIT_DIR=$PWD/.git bun run test tests/deployGateWorktree.test.ts`. Note that this worktree is
+`GIT_DIR=$PWD/.git bun run test tests/scripts/deployGateWorktree.test.ts`. Note that this worktree is
 often shared with other sessions, so a pre-push failure may be someone else's in-flight edit
 rather than yours — check `git status` first. The hook runs `run-checks.mjs --preset pre-push`
 (lint, lint:types, typecheck, test, test:ahead, assets, suppressions, dead-exports, hotspot-preflight,
@@ -82,7 +82,7 @@ the task instead of reading them all.
 - **Check the undrawn fields.** A value computed and rendered nowhere is where invented data survives.
 - **Read a default's comment before calling it a defect.** Rendering tells you what a reader sees, not whether someone chose it.
 - **Render before asserting** for UI: `whether-ui-loop`, or `renderToStaticMarkup` where the page renders offline.
-- **The engine writes no copy and reads no data.** Wording goes in `lib/report/wording/regimeDescription.ts`; Invariant 12 in `tests/architectureInvariants.test.ts` rejects engine imports of `lib/report/`, React or `data/`. A scoring change bumps `ENGINE_VERSION` (`tests/engineVersion.test.ts`).
+- **The engine writes no copy and reads no data.** Wording goes in `lib/report/wording/regimeDescription.ts`; Invariant 12 in `tests/repoRules/architectureInvariants.test.ts` rejects engine imports of `lib/report/`, React or `data/`. A scoring change bumps `ENGINE_VERSION` (`tests/lib/engineVersion.test.ts`).
 - **Runtime plumbing goes through `lib/runtime/`.** `readSetting` for a binding-or-env value, `getWhetherKv` for KV, `getJson`/`parseStoredJson` for JSON out of KV, `selectStoreByBinding` for a store singleton, `withRetry`/`createCircuitBreaker` for upstream retries. `constantTimeCompare(supplied, expected)`: supplied value first.
 - **A send goes through `lib/delivery/` and `renderEmailShell`.** A sender that resolves its own Slack targets or copies the email shell is how the 2026-09-17 `siteUrl` fix missed the alert mail.
 
@@ -173,7 +173,7 @@ Canonical modules — extend these before creating new ones:
   `BriefDocument` (`lib/report/brief/briefArtifact.ts`), built once by `buildBriefDocument` /
   `buildBriefDocumentFromReport` (`lib/report/brief/briefDocument.ts`) from a reading and its
   `WeeklyCallContract`; add a format as `(document) => text`, never from the assessment directly.
-  `tests/briefFormatsPinned.test.ts` pins every format; `bun run pins` updates them and prints
+  `tests/lib/export/briefFormatsPinned.test.ts` pins every format; `bun run pins` updates them and prints
   what moved, in the commit that means to move a string
 - **Alerts between Mondays** — `lib/alert/*`: `alertEvaluator` decides, `flashMoves` judges
   raw-input moves against the previous snapshot, `checkRegimeChange` posts Slack,
@@ -192,15 +192,15 @@ Canonical modules — extend these before creating new ones:
   `lib/timeMachine/*`
 - **Agent surfaces** — the state (`lib/agentState.ts`, served at `/api/agent?view=state`), and every tool an
   agent can call in `lib/agent/tools.ts`: the two MCP transports (`lib/mcp/`), the `/api/mcp?tool=` shim, the
-  manifest and `/llms.txt` all read it, and `tests/agentDiscoveryParity.test.ts` holds them to it. Add a tool
+  manifest and `/llms.txt` all read it, and `tests/lib/agent/agentDiscoveryParity.test.ts` holds them to it. Add a tool
   there, once. The words a tool takes: `lib/agent/inputs.ts`; the mechanism (definitions, parsing,
   refusals, list/call): `lib/agent/registry.ts`; the server for both MCP transports: `lib/mcp/server.ts`;
   the manifest path, start pointers, endpoints and views: `lib/agent/discovery.ts`.
 - **Operator-domain catalog** — `lib/decisionDomainCatalog.ts`
 - **Navigation IA** — `lib/navigation/informationArchitecture.ts`
 
-Layout: `app/` routes + UI, `lib/` logic, `tests/` suites, `scripts/` tooling, `data/` fallback
-snapshots, `docs/` specs.
+Layout: `app/` routes + UI, `lib/` logic, `tests/` suites in the same folders
+as the code (`tests/repoRules/` for rules across the repo), `scripts/` tooling, `data/` fallback snapshots, `docs/` specs.
 
 ## Nested AGENTS.md — check before editing these
 
@@ -225,7 +225,7 @@ reading the set. Product specs live in `docs/`.
   [.claude/skills/README.md](../../.claude/skills/README.md) for the full index (research briefs, feature
   audits, PR hygiene, provenance audits, executive briefs, skill authoring, subagent handoffs).
   `.claude/skills/` is canonical; `bun run skills:sync` regenerates `.codex/skills/` from it plus `.codex/skills-overlay/`. Never edit the mirror;
-  `tests/skillsMirror.test.ts` fails on drift.
+  `tests/scripts/skillsMirror.test.ts` fails on drift.
 - **FRED marks a missing observation with an empty CSV field, not only `"."`.** `Number("")`
   is `0`, so any parser that guards only against the dot reads a market holiday as a zero print.
   Seven month-ends in `data/time_machine_cache.json` carried all-zero yields, and the stress

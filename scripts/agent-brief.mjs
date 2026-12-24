@@ -61,8 +61,8 @@ if (relPath.startsWith("app/") || relPath.startsWith("lib/report/")) {
   anchors.push("lib/regimePresentation.ts (REGIME_LABELS)");
 }
 if (relPath.startsWith("app/styles/") || relPath === "app/globals.css") {
-  anchors.push("tests/cssLayerContracts.test.ts");
-  anchors.push("tests/unlayeredClassUtilities.test.ts");
+  anchors.push("tests/app/styles/cssLayerContracts.test.ts");
+  anchors.push("tests/repoRules/unlayeredClassUtilities.test.ts");
 }
 
 const packet = {

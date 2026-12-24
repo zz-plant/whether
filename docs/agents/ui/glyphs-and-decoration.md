@@ -19,7 +19,7 @@ The components live in `app/components/ui/conceptIcons.tsx`.
   carry the meaning for a screen reader and for a paste.
 - MUST: draw a concept through its component. A page that imports `Sun` or `Pause` from
   `packages/ui/src/icons.tsx` for one of these concepts draws the right glyph until the mapping changes and that
-  page does not. `tests/conceptIcons.test.tsx` rejects the import outside the three mappings (the
+  page does not. `tests/app/components/ui/conceptIcons.test.tsx` rejects the import outside the three mappings (the
   theme toggle's sun in `uiIcons.tsx` is a lamp, not the weather).
 - MUST: one size scale. 16px (`size-4`) inline, 20px (`size-5`) on a card such as the decision
   picker's choices or the comparison's period headings. Inside a scaled SVG, pass `width` and
@@ -39,7 +39,7 @@ The components live in `app/components/ui/conceptIcons.tsx`.
   draw these glyphs either.
 - MUST: draw a new icon in `packages/ui/src/icons.tsx`, by the rule at the top of that file: a line,
   with the one part that matters filled. No icon package is installed, and
-  `tests/iconSet.test.tsx` keeps one from coming back.
+  `tests/repoRules/iconSet.test.tsx` keeps one from coming back.
 
 ## XXV. Decoration that encodes something
 
@@ -74,7 +74,7 @@ Everything else stays quiet.
 - MUST: draw a fact once (§XVIII). Stop, Start and Keep limited carry their colour on the list's
   name only, not also in a tinted box and a coloured edge.
 - NEVER: an emoji in text that leaves the site, whether as a label's prefix or anywhere else. The
-  label carries the meaning. `tests/conceptIcons.test.tsx` renders every share format, the meeting
+  label carries the meaning. `tests/app/components/ui/conceptIcons.test.tsx` renders every share format, the meeting
   slide, the operator brief, the investor update and the weekly paste, and scans the source of every
   paste, slide, Slack and email builder.
 - MUST: decoration only where it encodes meaning. No wash over the page ground, no gradient or

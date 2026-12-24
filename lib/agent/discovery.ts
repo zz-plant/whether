@@ -6,7 +6,7 @@
  * `<link>` in the root layout, `/llms.txt`, `/llms-full.txt`, the brief's `links.discovery` and
  * `/api-docs`), the start pointers and endpoints in both the manifest and `/llms.txt`, and the
  * manifest's `views` copied the list the route checks. Each copy is a URL an agent can be sent to
- * that nothing held to the route that answers it; `tests/agentDiscoveryParity.test.ts` does now.
+ * that nothing held to the route that answers it; `tests/lib/agent/agentDiscoveryParity.test.ts` does now.
  *
  * No imports: the root layout and `robots.ts` read this, and neither should load the tools.
  */

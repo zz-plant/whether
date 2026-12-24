@@ -1,7 +1,7 @@
 /**
  * Shared export-builder fixtures.
  *
- * These were defined inline in `tests/briefBuilders.test.ts`. Extracted so a
+ * These were defined inline in `tests/lib/export/briefBuilders.test.ts`. Extracted so a
  * second suite can exercise the same inputs without a 90-line copy drifting out
  * of step with the first.
  */

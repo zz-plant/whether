@@ -26,7 +26,7 @@ export const SKILLS_DIRECTORY = ".claude/skills";
 /**
  * The topic → lessons-file table the router reads instead of keeping its own copy.
  * `docs/agents/lessons/README.md` is the one list; a row added there is routed here with
- * no second edit. `tests/agentWorkflow.test.ts` fails if the table stops parsing.
+ * no second edit. `tests/scripts/agentWorkflow.test.ts` fails if the table stops parsing.
  */
 export const LESSONS_TABLE = { file: "docs/agents/lessons/README.md", heading: "## Read before you touch" };
 
@@ -35,7 +35,7 @@ export const LESSONS_TABLE = { file: "docs/agents/lessons/README.md", heading: "
  * `docs/agents/ui/` that holds it. A row is matched against the task's words and printed by
  * `agent:route`, so a spacing tweak opens one section of one file. The title must open the
  * section's heading in that file, and `docs/agents/ui-ux-standards.md` (the index) must link
- * every number to the same file (`tests/agentWorkflow.test.ts` checks both).
+ * every number to the same file (`tests/scripts/agentWorkflow.test.ts` checks both).
  */
 export const DOC_SECTIONS: Array<{
   doc: string;
@@ -163,13 +163,13 @@ export const TOOL_HINTS: Array<{
   {
     id: "ui-ratchets",
     keywords: ["ratchet", "touch target", "raw palette"],
-    command: "RATCHET_REPORT=1 bun run test tests/uiPrimitiveRatchet.test.ts tests/themeRawPaletteRatchet.test.ts",
+    command: "RATCHET_REPORT=1 bun run test tests/repoRules/uiPrimitiveRatchet.test.ts tests/repoRules/themeRawPaletteRatchet.test.ts",
     why: "Prints the current counts to write as the next baseline after a migration.",
   },
   {
     id: "reader-vocabulary",
     keywords: ["reader vocabulary", "banned word", "ratcheted word"],
-    command: "WHETHER_VOCABULARY_REPORT=1 bun run test tests/readerVocabulary.test.tsx",
+    command: "WHETHER_VOCABULARY_REPORT=1 bun run test tests/repoRules/readerVocabulary.test.tsx",
     why: "Lists each surface's count of every ratcheted word.",
   },
   {
@@ -252,7 +252,7 @@ export const TASK_PROFILES: TaskProfile[] = [
     skills: ["agent-skill-architect", "subagent-handoff", "system-skill-router"],
     checks: [
       "Verify links, commands, and references manually.",
-      "bun test tests/agentWorkflow.test.ts",
+      "bun test tests/scripts/agentWorkflow.test.ts",
     ],
   },
   {
@@ -350,7 +350,7 @@ export const TASK_PROFILES: TaskProfile[] = [
     ],
     skills: ["signal-provenance-audit"],
     checks: [
-      "bun run test tests/trustStatusFailureModes.test.ts",
+      "bun run test tests/lib/report/data/trustStatusFailureModes.test.ts",
       "bun run lint",
     ],
   },
@@ -384,8 +384,8 @@ export const TASK_PROFILES: TaskProfile[] = [
     ],
     skills: [],
     checks: [
-      "bun run test tests/playbook.test.ts",
-      "bun run test tests/regimeEngine.test.ts",
+      "bun run test tests/lib/playbook.test.ts",
+      "bun run test tests/lib/regimeEngine.test.ts",
       "bun run lint",
     ],
   },
@@ -426,8 +426,8 @@ export const TASK_PROFILES: TaskProfile[] = [
     skills: ["whether-ui-standards", "whether-ui-loop"],
     checks: [
       "bun run lint",
-      "bun run test tests/homeBriefModel.test.ts",
-      "bun run test tests/homeRouteDecisionTransmissionContract.test.tsx",
+      "bun run test tests/lib/report/homeBrief/homeBriefModel.test.ts",
+      "bun run test tests/app/components/home/homeRouteDecisionTransmissionContract.test.tsx",
     ],
   },
   {

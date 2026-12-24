@@ -28,7 +28,7 @@ boundary before the first byte, so the content arrives inside `<main>`. Backgrou
 revalidation already rendered this way. After the change, on the production build: 601 words in
 `<main>` on the company-role page, 402 on role-stage, 1,152 on /resources and 982 on the answer
 page, for Googlebot, Bingbot, OAI-SearchBot, ClaudeBot and Applebot. A browser on an uncached
-route still streams. Pinned by `tests/htmlLimitedBots.test.ts`.
+route still streams. Pinned by `tests/lib/seo/htmlLimitedBots.test.ts`.
 
 ## What to recheck
 
@@ -52,5 +52,5 @@ The submitted-page report contained 12 retired company-role URLs and eight histo
 The live history sitemap exposed two more redirects. The 2010 and 2011 year pages and all
 eight quarters now have weekly readings after the archive expanded back to 1990. They serve
 their own records again. Retired company-role URLs still lead to their company hubs and
-stay out of the sitemap. `tests/redirectResolution.test.ts` checks the generated sitemap
+stay out of the sitemap. `tests/app/redirectResolution.test.ts` checks the generated sitemap
 against the redirect rules.

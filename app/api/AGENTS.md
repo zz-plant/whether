@@ -9,4 +9,4 @@ A route reads the request, calls `lib/`, and answers. Logic that needs a test of
 - **Say when it is old.** Include the record date and `degraded`, and don't return a saved copy as live.
 - **The Worker's scheduled jobs don't call these routes.** Both call the same function in `lib/`.
 - **A new public route** also goes in `docs/developer/api-reference.md`, and in `lib/agent/openApi.ts` if agents should find it. `lib/seo/robotsTxt.ts` decides whether crawlers may.
-- **Test** by calling the handler and reading its answer, as `tests/feedRoute.test.ts` and `tests/apiJsonBody.test.ts` do.
+- **Test** by calling the handler and reading its answer, as `tests/app/feedRoute.test.ts` and `tests/app/api/apiJsonBody.test.ts` do.

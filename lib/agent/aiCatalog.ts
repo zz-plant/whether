@@ -25,7 +25,7 @@ import {
 const SERVER_CARD_TYPE = "application/mcp-server-card+json";
 
 /* Served from `public/`, a copy of the plugin's file. The digest is of those bytes;
-   `tests/aiCatalog.test.ts` fails when the copy or the digest falls behind the plugin. */
+   `tests/lib/agent/aiCatalog.test.ts` fails when the copy or the digest falls behind the plugin. */
 const SKILL = {
   name: "hire-raise-spend",
   path: "/skills/hire-raise-spend/SKILL.md",

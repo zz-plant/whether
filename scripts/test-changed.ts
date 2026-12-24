@@ -44,10 +44,10 @@ const SURFACE_CONTRACT_TESTS = [
   {
     match: /^app\/components\/home\//,
     tests: [
-      "tests/readerVocabulary.test.tsx",
-      "tests/readerClauseShapes.test.tsx",
-      "tests/sizeAgnosticGuidance.test.ts",
-      "tests/agentHygiene.test.ts",
+      "tests/repoRules/readerVocabulary.test.tsx",
+      "tests/repoRules/readerClauseShapes.test.tsx",
+      "tests/repoRules/sizeAgnosticGuidance.test.ts",
+      "tests/repoRules/agentHygiene.test.ts",
     ],
   },
   {
@@ -55,34 +55,34 @@ const SURFACE_CONTRACT_TESTS = [
        through `app/page.tsx` and the fixture, further than the import graph is followed. */
     match: /^app\/(?:homePage\w+\.ts|components\/home\/Home\w+\.tsx)$/,
     tests: [
-      "tests/homeRouteDecisionTransmissionContract.test.tsx",
-      "tests/homeFirstScreen.test.tsx",
-      "tests/homeLoadBudget.test.tsx",
-      "tests/onePlacePerFact.test.tsx",
-      "tests/quietWeekFold.test.tsx",
-      "tests/savedCopyHomepage.test.tsx",
-      "tests/agentHygiene.test.ts",
+      "tests/app/components/home/homeRouteDecisionTransmissionContract.test.tsx",
+      "tests/app/components/home/homeFirstScreen.test.tsx",
+      "tests/app/components/home/homeLoadBudget.test.tsx",
+      "tests/app/components/home/onePlacePerFact.test.tsx",
+      "tests/app/components/home/quietWeekFold.test.tsx",
+      "tests/app/components/home/savedCopyHomepage.test.tsx",
+      "tests/repoRules/agentHygiene.test.ts",
     ],
   },
   {
     match: /^app\/operate\//,
     tests: [
-      "tests/readerVocabulary.test.tsx",
-      "tests/sizeAgnosticGuidance.test.ts",
-      "tests/agentHygiene.test.ts",
+      "tests/repoRules/readerVocabulary.test.tsx",
+      "tests/repoRules/sizeAgnosticGuidance.test.ts",
+      "tests/repoRules/agentHygiene.test.ts",
     ],
   },
   {
     match: /^app\/(?:page\.tsx|globals\.css|styles\/)/,
     tests: [
-      "tests/unlayeredClassUtilities.test.ts",
-      "tests/cssLayerContracts.test.ts",
-      "tests/agentHygiene.test.ts",
+      "tests/repoRules/unlayeredClassUtilities.test.ts",
+      "tests/app/styles/cssLayerContracts.test.ts",
+      "tests/repoRules/agentHygiene.test.ts",
     ],
   },
   {
     match: /^app\/.*\/(?:page|route)\.tsx?$/,
-    tests: ["tests/agentHygiene.test.ts"],
+    tests: ["tests/repoRules/agentHygiene.test.ts"],
   },
 ];
 

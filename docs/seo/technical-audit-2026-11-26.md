@@ -30,7 +30,7 @@ the site serves: every sitemap URL fetched as a browser and as Googlebot, the si
    build when the dependency update moved to it), so the patch moved with it. Verified on the production
    build in workerd: a browser's first render (cache miss), then Googlebot and an empty user agent
    (cache hits), all carry the tags in `<head>`. The cache key includes the build ID, so the deploy
-   replaces every poisoned entry. Pinned by `tests/htmlLimitedBots.test.ts`.
+   replaces every poisoned entry. Pinned by `tests/lib/seo/htmlLimitedBots.test.ts`.
 2. **Layout shift.** Real-user CLS p75 was 0.36 since 2026-11-01 (poor above 0.25), on most report
    routes. Two causes, both on desktop:
    - The route's loading placeholder was shorter than a screen, so the full-height body put the
@@ -60,7 +60,7 @@ the site serves: every sitemap URL fetched as a browser and as Googlebot, the si
      fundraising, runway, spending".
    - Descriptions past 160 characters on `/signals`, `/trust` and `/operate`, and in the role
      (up to 209), role-stage (202), company-role (172) and company (166) templates, which
-     `tests/searchResultLengths.test.ts` now holds to 160 for every label.
+     `tests/app/searchResultLengths.test.ts` now holds to 160 for every label.
    - "See what has changed since you decided" and "Your decision record" linked a record the
      product retired. The first is "Check the plan against this week's guidance", on the plan
      stress test; the second went.

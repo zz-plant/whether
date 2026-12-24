@@ -7,7 +7,7 @@ Covers input latency, focus and scroll, keyboard use, touch targets, forms, sema
 - MUST: Every route that can suspend has a route-shaped `loading.tsx` — `RouteLoadingShell` for the report routes, `PageLoadingShell` for content/hub/report frames. Fallbacks carry no visible loading sentence, mark themselves `aria-busy="true"`, and never own `<main id="main-content">`.
 - MUST: A control whose selection triggers a server round trip shows the chosen state immediately and marks the wait (`aria-busy` / the shared busy lamp) until the server prop catches up. `router.replace` for settings, never a history entry per choice.
 - MUST: Decorative data never blocks the actionable surface. The `/search` empty-state bee loads after paint, not during the server render; render the box, results and controls first.
-- MUST: Warm slow artifact endpoints (`/api/image/brief`, export routes) on hover/focus/pointerdown through `app/components/assetWarmup.ts`, reusing the blob promise on click; gate below-fold prefetches on viewport proximity instead of fetching on mount. Never ask the browser to document-prefetch another page (`<link rel="prefetch">` or speculation rules): Cloudflare refuses it for Worker routes and `tests/documentPrefetch.test.ts` bans it. Router prefetch on intent (`router.prefetch`, shared `SegmentedControl` touch events) is fine.
+- MUST: Warm slow artifact endpoints (`/api/image/brief`, export routes) on hover/focus/pointerdown through `app/components/assetWarmup.ts`, reusing the blob promise on click; gate below-fold prefetches on viewport proximity instead of fetching on mount. Never ask the browser to document-prefetch another page (`<link rel="prefetch">` or speculation rules): Cloudflare refuses it for Worker routes and `tests/repoRules/documentPrefetch.test.ts` bans it. Router prefetch on intent (`router.prefetch`, shared `SegmentedControl` touch events) is fine.
 - MUST: No layout thrashing. Reading layout properties (offsetWidth, getBoundingClientRect) and writing style in the same synchronous block is banned.
 - MUST: 60fps (16ms) animation budget. If an animation drops frames on a mid-tier device (e.g., standard generic Android), it is removed.
 - NEVER: Animate width, height, top, left, margin, or padding. Only animate transform and opacity.
@@ -17,7 +17,7 @@ Covers input latency, focus and scroll, keyboard use, touch targets, forms, sema
   J/K, `focus()`, `scrollIntoView` — aligns to it. NEVER add `scroll-margin-top` or a `scroll-mt-*`
   utility to a target: scroll padding and scroll margin are additive, and on 2026-09-15 the app
   carried both (80px on the root plus 112px on every section and 72px on every heading), so a
-  tapped section landed a quarter of a phone screen down. `tests/scrollHandling.test.ts` fails
+  tapped section landed a quarter of a phone screen down. `tests/app/styles/scrollHandling.test.ts` fails
   on any new margin.
 - MUST: A row that keeps its current item in view scrolls itself. Use `scrollRowToItem`
   (`app/components/scrollRowToItem.ts`), never `scrollIntoView`, which scrolls every ancestor: on
@@ -93,7 +93,7 @@ and the rest are short and interruptible.
 
 - **Name what moves.** Use `transition-colors`, `transition-transform`, or the bare `transition`
   utility, which is a named list. Never use `transition-all`: on the page shell it animated the
-  `sm` breakpoint's padding while a window resized. `tests/craftDetails.test.ts` rejects it.
+  `sm` breakpoint's padding while a window resized. `tests/repoRules/craftDetails.test.ts` rejects it.
 - **Feedback on a repeated action is a state change, not an animation.** A copy confirmation swaps
   its label and a tab switch swaps its content. By the tenth use, a transition on a repeated action
   is felt as latency. J and K jump to the next section (`scrollIntoView({ behavior: "auto" })` in

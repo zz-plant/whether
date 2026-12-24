@@ -7,7 +7,7 @@
  * those codes into the sentences a `RegimeAssessment` stores, and
  * `evaluateRegime` (`lib/regimeEngine.ts`) composes the two. Keeping the words
  * out of this file is what lets a wording change ship without touching scoring,
- * and what `tests/architectureInvariants.test.ts` holds the engine modules to.
+ * and what `tests/repoRules/architectureInvariants.test.ts` holds the engine modules to.
  */
 import type { MacroSeriesReading, TreasuryData } from "./types";
 import {

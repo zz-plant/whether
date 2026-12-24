@@ -77,7 +77,7 @@ readout shows the month as a card with its scores as large figures.
 Its parts are `app/components/recordBand.tsx` (the server drawing), `lib/report/history/recordBand.ts`
 (its model), `lib/report/history/recordBandCodec.ts` (the month tokens and the line geometry),
 `app/components/recordBandReadout.tsx` (the month readout), `app/styles/record-band.css` and, on
-`/history`, `app/history/recordPlateCanvas.tsx`. `tests/recordBand.test.ts` holds the drawing and
+`/history`, `app/history/recordPlateCanvas.tsx`. `tests/lib/report/history/recordBand.test.ts` holds the drawing and
 the frame.
 
 - MUST: mount it once, in `app/layout.tsx`, directly under `GlobalHeader`. A route never mounts a

@@ -1,6 +1,6 @@
 /*
  * The frame audit's judgements, kept apart from the browser so they can be tested offline
- * (tests/uiFramesLib.test.ts). `scripts/ui-frames.mjs` measures each screen-height frame of a
+ * (tests/scripts/uiFramesLib.test.ts). `scripts/ui-frames.mjs` measures each screen-height frame of a
  * route in Chromium; this file decides what the measurements mean.
  *
  * Why frames: a phone screenshot is the whole screen at whatever point the reader stopped

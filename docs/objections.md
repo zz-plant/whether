@@ -9,8 +9,8 @@ advice, illustrative figures, a data limit that changes what a number means) sta
 once and plainly, after the answer.
 
 This is a canonical doc. The patterns live in `tests/fixtures/presupposedObjections.ts`, and
-`tests/readerVocabulary.test.tsx`, `tests/readerClauseShapes.test.tsx` and
-`tests/contentVocabulary.test.ts` apply them to the rendered routes, the share formats and the
+`tests/repoRules/readerVocabulary.test.tsx`, `tests/repoRules/readerClauseShapes.test.tsx` and
+`tests/repoRules/contentVocabulary.test.ts` apply them to the rendered routes, the share formats and the
 `content/` and `public/downloads/` files. A sentence that answers an objection listed below
 passes when `OBJECTION_ALLOWANCES` in that fixture names its surface, its text and the
 objection's id; an allowance that names an id missing from this table fails the test.

@@ -104,9 +104,9 @@ Prefer changing these before changing home presentation:
 ## Tests and docs to update
 
 When home orchestration or section order changes, update:
-- `tests/homeRouteDecisionTransmissionContract.test.tsx` (section order and cadence placement contract)
-- `tests/homePageHeading.test.tsx`
-- `tests/reportShellSections.test.tsx` if shell behavior changes
+- `tests/app/components/home/homeRouteDecisionTransmissionContract.test.tsx` (section order and cadence placement contract)
+- `tests/app/components/home/homePageHeading.test.tsx`
+- `tests/app/components/reportShellSections.test.tsx` if shell behavior changes
 - `docs/feature-specs-current.md`
 
 ## Anti-patterns seen in this repo

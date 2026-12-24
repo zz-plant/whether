@@ -67,7 +67,7 @@ const buildWorker = (shape: Shape): WorkerConfig => {
     assets: { notFoundHandling: "none" },
     // Daily 02:00 UTC ingest, and the weekly send at 14:00 UTC Monday. Weekdays are written as
     // names: Cloudflare counts 1 = Sunday, so the "0 14 * * 1" this replaced sent the Monday
-    // brief on Sundays from May to October 2026. tests/cronSchedule.test.ts rejects a numeric
+    // brief on Sundays from May to October 2026. tests/worker/cronSchedule.test.ts rejects a numeric
     // weekday, and worker/index.ts matches each of these strings exactly. Every ten minutes the
     // third looks at what reached production (lib/delivery/releaseWatch.ts). Cron triggers target
     // production only, so a Preview declares none.

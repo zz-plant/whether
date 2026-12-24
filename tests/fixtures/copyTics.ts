@@ -5,8 +5,8 @@ import { sentencesIn } from "./presupposedObjections";
  * copywriting tics appwide"; the last one 2026-12-23, "anthropomorphize less often"). Each is fine once. The site had 185 contrast pairs and 284 clauses
  * joined by a semicolon in 74,000 words, so what gives it away is the repetition, and the rule is
  * a ceiling per page, not a ban. The rule and its before-and-after lines are in
- * docs/editorial-guardrails.md ("Machine tics"); tests/readerClauseShapes.test.tsx applies this to
- * rendered pages, descriptions, pastes and llms.txt, and tests/contentVocabulary.test.ts to
+ * docs/editorial-guardrails.md ("Machine tics"); tests/repoRules/readerClauseShapes.test.tsx applies this to
+ * rendered pages, descriptions, pastes and llms.txt, and tests/repoRules/contentVocabulary.test.ts to
  * `content/` and `public/downloads/`.
  *
  * What no pattern here can see, and a review has to: lists of three where one would do, two

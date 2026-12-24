@@ -5,7 +5,7 @@ Long-form reasoning behind the rules in [AGENTS.md](../../../AGENTS.md) and
 the task instead of reading them all.
 
 `bun run agent:route -- "<task>"` reads this table and names the file. A row added here is
-routed with no second edit (`tests/agentWorkflow.test.ts` holds it).
+routed with no second edit (`tests/scripts/agentWorkflow.test.ts` holds it).
 
 ## Read before you touch
 

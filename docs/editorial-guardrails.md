@@ -125,8 +125,8 @@ message. The register above says where the question comes from; this says how it
 - A required disclosure (not advice, illustrative figures, "a distance, not a probability") stays,
   once, after the answer.
 - The ledger and its evidence rule are in [objections.md](objections.md); the patterns in
-  `tests/fixtures/presupposedObjections.ts` run in `tests/readerVocabulary.test.tsx`,
-  `tests/readerClauseShapes.test.tsx` and `tests/contentVocabulary.test.ts`.
+  `tests/fixtures/presupposedObjections.ts` run in `tests/repoRules/readerVocabulary.test.tsx`,
+  `tests/repoRules/readerClauseShapes.test.tsx` and `tests/repoRules/contentVocabulary.test.ts`.
 
 ## CTA policy
 - Every long-form pillar should include a midpoint CTA and end CTA.
@@ -160,7 +160,7 @@ message. The register above says where the question comes from; this says how it
   call changes to Stormy" and "call changes at 70" both read as the recommendation changing.
   The state is **conditions** ("conditions turn Stormy", "Conditions by month"); the line is
   **the change line** in labels and "the line where conditions change" in prose. The
-  retired senses are ratcheted at zero by `tests/readerVocabulary.test.tsx`, as is "Posture";
+  retired senses are ratcheted at zero by `tests/repoRules/readerVocabulary.test.tsx`, as is "Posture";
   do not mint recommendation/verdict/call as user-facing stance synonyms ("verdict" is
   internal). Identifiers, API fields and `#anchors` keep `call`: they are contracts, not copy.
 - **The forward-look noun is forecast** ("why the forecast shifted", the forecast cone).
@@ -222,7 +222,7 @@ message. The register above says where the question comes from; this says how it
 - **The five areas are Hiring, Roadmap, Fundraising, Spending and New bets**
   (`decisionAreaLabel`). Slugs (`product-tempo`, `capital-raising`, `burn-discipline`,
   `expansion-bets`) are contracts and stay; no surface prints them or a verb-phrase stand-in
-  ("Raise money", "Approve new spend"). `tests/readerVocabulary.test.tsx` bans the retired names.
+  ("Raise money", "Approve new spend"). `tests/repoRules/readerVocabulary.test.tsx` bans the retired names.
 - **The call has three bounded-state markers**: certainty (input confidence), flip, and
   transition. "Flip" is the call/decision reversal (bounded decision slot "Reversal");
   "transition" is the forecast-outcome change (stuck forecast indicators). If they
@@ -273,11 +273,11 @@ message. The register above says where the question comes from; this says how it
   that side alone, with its number and distance ("restarts below 66 (24 pts away)", "Pause if:
   Risk appetite < 44 (9 pts away)"). Both sides print on `/operate`, where a reader sets rules of
   their own. `docs/decisions/feature-log/01-product-surfaces.md` §1.1.101 has the before and after.
-- **The guard reaches the content layer too** (2026-10-30). `tests/readerVocabulary.test.tsx`
+- **The guard reaches the content layer too** (2026-10-30). `tests/repoRules/readerVocabulary.test.tsx`
   renders `app/` routes, so it never saw the article bodies, resource metadata or downloadable
   templates — and that is where the retired words survived longest: one public memo carried
   "Posture at quarter end: Defensive · Confidence: MED" and "the call moved off Expansion".
-  `tests/contentVocabulary.test.ts` now scans `content/**/*.json` and `public/downloads/*.md`
+  `tests/repoRules/contentVocabulary.test.ts` now scans `content/**/*.json` and `public/downloads/*.md`
   for the retired senses (not the bare word: "compliance posture" is ordinary English). Slugs,
   paths and JSON keys stay as they are — they are contracts, not copy.
 
@@ -292,7 +292,7 @@ inventory of every heading in `app/`):
   week's bounded call"), "Continue decision flow" ("Where to go next"), "Epoch" ("period"),
   "Transmission Synthesizer", "Operator Loop", "Canon references", "Included instruments",
   "Other handoffs", "Red-Team" and "Stress-Tester" (both "Plan stress test"), "Post-MVP", and a
-  visible "Primary keyword:" eyebrow. Invariant 9 in `tests/architectureInvariants.test.ts`
+  visible "Primary keyword:" eyebrow. Invariant 9 in `tests/repoRules/architectureInvariants.test.ts`
   fails on any of them in a non-comment line under `app/` or `lib/`.
 - **Eyebrow classifies, heading states, description elaborates.** The eyebrow is the shortest
   of the three. Never put the sentence in the eyebrow and the label in the heading — "Escalate
@@ -314,7 +314,7 @@ inventory of every heading in `app/`):
   narrator too: "Showing Mar 2020", not "This page is showing Mar 2020". Still fine: the publisher
   speaking for its own practice on `/about`, `/signals`, `/calibration` and `/history` ("We re-scored
   the record…"), "this site" as the party the privacy policy is about, and a pointer that carries
-  information ("the table below has every value"). `tests/readerClauseShapes.test.tsx` holds the
+  information ("the table below has every value"). `tests/repoRules/readerClauseShapes.test.tsx` holds the
   announcing verbs (found 2026-11-09).
 - **A title gives a person's verb only to a person.** A brief, a filing, a record, a reading or a
   post cannot say, tell, warn, think or want anything; a title that has one do it gives the thing
@@ -326,7 +326,7 @@ inventory of every heading in `app/`):
   "Advice to grow faster". A person keeps their verbs ("Sales says…", "why a board trusts…"),
   verbs a thing can do are fine ("What the record shows"), and a participle on a noun is not a
   clause ("Recommended tools"). A title that opens on a past-tense speech verb has no subject, so
-  the reader supplies the nearest thing: give it one. `tests/titleSubjects.test.ts` reads every
+  the reader supplies the nearest thing: give it one. `tests/repoRules/titleSubjects.test.ts` reads every
   title in `app/`, `lib/` and `content/`.
 - **Sentence case everywhere.** Capitals only for proper nouns: Whether, Room to move, the
   weather regime names, FRED. No all-caps in source — `.type-eyebrow` uppercases in CSS — and no
@@ -342,7 +342,7 @@ inventory of every heading in `app/`):
 ## Sentence shape (2026-10-09)
 
 From a line-editing pass over every rendered string, run the way it was run on the owner's other
-sites. `tests/readerClauseShapes.test.tsx` holds the first two rules; the rest are for review.
+sites. `tests/repoRules/readerClauseShapes.test.tsx` holds the first two rules; the rest are for review.
 
 - **A list is one kind of phrase.** All noun phrases or all wh-clauses, or a full sentence. "Look
   up what the guidance said in any past month, and how it held up." and "This week's guidance, why

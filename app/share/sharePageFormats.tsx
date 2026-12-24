@@ -45,7 +45,7 @@ import { BoardSlidePrimaryAction, BoardSlideVersion, BriefPicture } from "./shar
  *
  * Before that the page stacked each format as its own section (DD-041). Five
  * formats left on 2026-11-03, each a cut of another. Every text is pinned word for
- * word in `tests/briefFormatsPinned.test.ts`; retired hashes open the version that
+ * word in `tests/lib/export/briefFormatsPinned.test.ts`; retired hashes open the version that
  * carries what they named.
  *
  * Two Slack texts, on purpose: the short post (the share rail's Slack format,

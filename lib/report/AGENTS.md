@@ -65,7 +65,7 @@ Typical downstream renderers:
 - If a label should mean the same thing across more than one surface, define or update it here.
 - One name per concept, and these are the names (set 2026-09-22 after a site-wide copy audit found
   three vocabularies for the four market states and "posture" doing a plain sentence's work on
-  every surface). `tests/readerVocabulary.test.tsx` bans the old ones outright or ratchets them:
+  every surface). `tests/repoRules/readerVocabulary.test.tsx` bans the old ones outright or ratchets them:
 
   | Concept | The name | Defined in | Never |
   | --- | --- | --- | --- |
@@ -101,7 +101,7 @@ Typical downstream renderers:
 ## Required follow-through
 
 When semantics change, update:
-- relevant tests in `tests/*` covering weekly brief composition, layout contracts, or decision transmission
+- relevant tests in `tests/lib/report/` and `tests/app/` covering weekly brief composition, layout contracts, or decision transmission
 - `docs/feature-specs-current.md`
 - `docs/one-screen-weekly-brief-spec.md` when top-fold or weekly brief contract changes
 

@@ -118,10 +118,10 @@ assembly even when Next hands each a distinct params object.
 `/trust`, `/signals`, `/operate` and `/answers`. `PageLoadingShell` (`app/components/pageLoadingShell.tsx`)
 draws the content, hub and report frames for `/history`, `/share`, `/search`, `/resources`,
 `/companies` and `/roles`. Loading fallbacks never own `<main id="main-content">` or a loading
-sentence, and mark themselves `aria-busy="true"`; `tests/siteReviewCopy.test.tsx` and
-`tests/mainContentLandmarks.test.tsx` hold both contracts. Slow artifact routes are warmed on intent
+sentence, and mark themselves `aria-busy="true"`; `tests/app/siteReviewCopy.test.tsx` and
+`tests/scripts/mainContentLandmarks.test.tsx` hold both contracts. Slow artifact routes are warmed on intent
 through `app/components/assetWarmup.ts` (never `<link rel="prefetch">`: Cloudflare refuses
-`Sec-Purpose: prefetch` for Worker routes and `tests/documentPrefetch.test.ts` bans it). The shared
+`Sec-Purpose: prefetch` for Worker routes and `tests/repoRules/documentPrefetch.test.ts` bans it). The shared
 segmented control prefetches on `pointerdown`/`touchstart` as well as hover/focus; Next's `Link`
 already prefetches on touchstart.
 

@@ -5,7 +5,7 @@ import { siteUrl } from "../../lib/siteUrl";
  * what does it take to log in here. For Whether the answer is "nothing" — every endpoint
  * the agent surface advertises is a public read — and the authenticated routes are named
  * so an agent does not go looking for a login that does not exist. Pointed at from
- * `/llms.txt`'s discovery section (`tests/agentDiscoveryParity.test.ts` holds the list).
+ * `/llms.txt`'s discovery section (`tests/lib/agent/agentDiscoveryParity.test.ts` holds the list).
  * The heading names the file because Auth.md readers look for `auth.md` in the H1.
  */
 const buildAuthMd = (): string => [

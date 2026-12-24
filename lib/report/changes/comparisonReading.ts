@@ -72,7 +72,7 @@ type StoredInputs = NonNullable<PublishedBrief["inputs"]>;
  * layer also reads the BBB spread, inflation and unemployment with their
  * histories, but nothing it computes reaches the scores or the conditions, and
  * a comparison reads nothing else, so a record does not store them.
- * tests/weeklyComparison.test.tsx moves every series the engine knows and fails
+ * tests/lib/report/changes/weeklyComparison.test.tsx moves every series the engine knows and fails
  * if the set that moves a score, published or not counted, stops being this one.
  */
 const SCORED_MACRO_SERIES = [

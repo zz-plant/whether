@@ -27,7 +27,7 @@ import {
 import { formatPinnedChanges, pinnedChanges } from "./pinned-changes.ts";
 
 const FORMATS_PATH = "tests/fixtures/briefFormats.golden.json";
-const FORMATS_TEST = "tests/briefFormatsPinned.test.ts";
+const FORMATS_TEST = "tests/lib/export/briefFormatsPinned.test.ts";
 const RAISES_PATH = "docs/decisions/home-load-budget.md";
 
 const formatsSchema = z.record(z.string(), z.record(z.string(), z.string()));

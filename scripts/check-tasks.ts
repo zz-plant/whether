@@ -2,7 +2,7 @@
  * Every check `scripts/run-checks.mjs` can run, and the named sets the gates run.
  *
  * Each list exists once, here: `.husky/pre-push` runs `--preset pre-push` and
- * `check:vinext` runs `--preset deploy`. `tests/deployGateTestScope.test.ts` holds every
+ * `check:vinext` runs `--preset deploy`. `tests/scripts/deployGateTestScope.test.ts` holds every
  * consumer to this file. Side-effect free: the tests import this, not `run-checks.mjs`.
  *
  * Why each task is in or out of a gate: docs/agents/lessons/toolchain-and-gates.md and

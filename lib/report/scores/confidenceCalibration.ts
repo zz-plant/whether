@@ -40,7 +40,7 @@ import { resolveDistanceToFlip } from "./confidence";
  * 5MB archive put a 4.3MB chunk on `/trust`, `/history` and `/calibration`,
  * parsed and validated on every fresh Worker instance before the first byte:
  * those were the three slowest pages in the real-user timings on 2026-09-23.
- * `tests/confidenceCalibration.test.ts` fails if the extract and the archive
+ * `tests/lib/report/scores/confidenceCalibration.test.ts` fails if the extract and the archive
  * ever disagree.
  */
 type ConfidenceCalibrationBucket = {

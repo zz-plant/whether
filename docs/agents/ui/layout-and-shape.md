@@ -21,12 +21,12 @@ Scope: every element that draws a box — a border, a fill, or a lift — under 
   the reach, and rises to `--elev-card` on hover (§XXVI); a pill, a field, a key and the segmented
   well are flat.
 - NEVER: a zero-offset shadow as depth, or a glow. Every layer of an elevation token has a
-  downward offset (`tests/forecastVisualWorld.test.tsx`).
+  downward offset (`tests/app/components/home/forecastVisualWorld.test.tsx`).
 - An offset shadow is elevation. A zero-offset coloured halo is emphasis, and is fine at depth —
   `DecisionHero`'s reconsideration panel tints one by line state (the front red or the clear ink), which carries meaning
   rather than lifting the box.
 - MUST: add a new `weather-*` container class to the `:is(...)` lists in that ladder.
-  `tests/surfaceDepthLadder.test.ts` derives the set from the stylesheets and fails when one is
+  `tests/app/styles/surfaceDepthLadder.test.ts` derives the set from the stylesheets and fails when one is
   missing, so this is checked rather than remembered. Controls, chips, and the `-sky`/`-indigo`
   tints are excluded there by name: a button inside a card is not a nested container.
 - SHOULD: stop at three levels of visible enclosure. Past that the frames stop separating anything —
@@ -89,7 +89,7 @@ take the other's job.
   on its first line, as `HistoricalBanner` draws it. The
   rule and the mark set it apart from an ordinary band. Padding and type size belong to the
   use. Until 2026-10-27 the chain was copied into nine components and two had drifted to a 2px
-  rule; `tests/craftDetails.test.ts` now rejects a component that spells it again. Never the `amber-*` or `rose-*` utilities: both resolve to the crossed red, and
+  rule; `tests/repoRules/craftDetails.test.ts` now rejects a component that spells it again. Never the `amber-*` or `rose-*` utilities: both resolve to the crossed red, and
   until 2026-10-21 the homepage's late-data line and `/operate`'s cached-data alert drew in them,
   so late data read as a crossed line.
 - NEVER: `rounded-full` on a text-bearing element. A pill beside a 2px chip is two badge shapes
@@ -109,7 +109,7 @@ take the other's job.
   furniture from the controls inside it. `.weather-panel` is a layout tier and owns no radius, so a panel that draws
   a border takes `rounded-xl` itself. Inner segments inside a card may sit at `md` or `lg`.
 - MUST: keep `app/styles/tokens.css` the only place a radius is a number. Stylesheets reference
-  `var(--radius-*)` (`inherit` and `50%` excepted). `tests/shapeRegister.test.ts` checks the
+  `var(--radius-*)` (`inherit` and `50%` excepted). `tests/repoRules/shapeRegister.test.ts` checks the
   three NEVERs above and keeps the `:root` scale and the `@theme inline` scale in lockstep.
 - NEVER: a plain border or background utility beside a `weather-*` class that paints the same
   property. The stylesheets are unlayered and the utilities are in `@layer utilities`, so the class
@@ -118,7 +118,7 @@ take the other's job.
   Stop and Start lists drew as one grey card each, and the selected `/signals` filter looked
   unselected. A utility that must win takes the important modifier (`!border-amber-500/40`); one
   that repeats the class is deleted; a selected state that belongs to the class is written on the
-  class (`.weather-pill[aria-current="page"]`). `tests/unlayeredClassUtilities.test.ts` reads
+  class (`.weather-pill[aria-current="page"]`). `tests/repoRules/unlayeredClassUtilities.test.ts` reads
   which properties each class paints from the stylesheets and holds this.
 - Uppercase eyebrows (`.type-eyebrow`), tracked badges (`.type-badge`), and tabular or mono
   numerals stay sharp on purpose: they are tag-class labels and figures. Sentence-casing every
@@ -159,7 +159,7 @@ width it is given:
   (`@container` on an ancestor, `@md:`-style variants) when the layout needs fixed steps. Four
   preset keys go two by two and then one row, which a fitted grid cannot promise. So does a row
   whose cells realign when they sit side by side (the report intro, the `/trust` source ledger).
-  `tests/containerLayout.test.ts` rejects a viewport-keyed `grid-cols-`, `col-span-`, `row-span-`,
+  `tests/repoRules/containerLayout.test.ts` rejects a viewport-keyed `grid-cols-`, `col-span-`, `row-span-`,
   `flex-row` or `contents` anywhere else.
 - A layout stays keyed to the screen only when it is the frame (header, footer, report rail) or
   changes something else by the screen at the same moment. Examples are a figure swapped for

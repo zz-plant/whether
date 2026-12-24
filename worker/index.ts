@@ -110,7 +110,7 @@ const CRON_STEP_TIMEOUT_MS = 60_000;
 
 /**
  * One `cron-step` row, the stream /trust's run history reads (lib/telemetry/runHistory.ts).
- * The stream name stays on the call's first line: tests/telemetryStreamReachability.test.ts
+ * The stream name stays on the call's first line: tests/repoRules/telemetryStreamReachability.test.ts
  * finds a stream's producer by reading `writeAnalytics("<stream>"` out of the source.
  */
 const recordCronStep = (label: string, outcome: { ok: boolean; error?: string }, durationMs: number) => {

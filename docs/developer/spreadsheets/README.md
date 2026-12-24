@@ -12,7 +12,7 @@ It is public: no key, no sign-in, and nothing from the sheet is sent.
 | Google Sheets | The custom function `=WHETHER(key, [score])` | [whether.gs](whether.gs) |
 | Excel | A Power Query table of `Field` and `Value`, read with `XLOOKUP` | [whether-state.pq](whether-state.pq) |
 
-Copy from those two files; this page holds no copy of either. `tests/spreadsheetFunction.test.ts`
+Copy from those two files; this page holds no copy of either. `tests/app/api/spreadsheetFunction.test.ts`
 runs `whether.gs` against the state the route builds, and holds the key tables below to the script.
 
 ## Google Sheets

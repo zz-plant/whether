@@ -15,9 +15,9 @@ git log --since='30 days ago' --pretty=format: --name-only | rg -v '^$' \
 | `app/history/page.tsx` | The record and month-end views. Last *completed month*, never "now". | lessons: `tests-and-copy-rules` |
 | `app/operate/planningPageModel.ts` | The plan page model. | `app/operate/components/AGENTS.md` |
 | `app/signals/page.tsx` | "Why this guidance?": the signals, their sources and the checks (it took over `/trust`). | `app/signals/AGENTS.md` |
-| `lib/navigation/informationArchitecture.ts` | The rails, labels and links every page draws from. | `tests/navigationInformationArchitecture.test.ts` |
+| `lib/navigation/informationArchitecture.ts` | The rails, labels and links every page draws from. | `tests/lib/navigation/navigationInformationArchitecture.test.ts` |
 | `app/share/page.tsx` | Every copy, file and image format; builders in `lib/export/`. | lessons: `dead-features-and-honesty` |
-| `app/answers/decisionAnswerPageContent.tsx` | The answer pages. | `tests/answerPageReaderCopy.test.tsx` |
+| `app/answers/decisionAnswerPageContent.tsx` | The answer pages. | `tests/app/answers/answerPageReaderCopy.test.tsx` |
 | `app/brief/[week]/page.tsx` | A published week from the frozen archive. | lessons: `automation-and-deploy-gate` |
 | `lib/report/wording/reportCopy.ts` | Shared reader-facing labels. Copy on more than one page belongs here. | `lib/report/AGENTS.md` |
 | `lib/agent/tools.ts` | Every tool an agent can call, for all transports. | `docs/agents/agent-interface.md` |
@@ -25,4 +25,4 @@ git log --since='30 days ago' --pretty=format: --name-only | rg -v '^$' \
 
 Before editing any of these, run `bun run agent:route -- "<task>"` and open the nested
 `AGENTS.md` that applies. A change to one usually has a sibling test that renders it
-(`tests/readerVocabulary.test.tsx`, `tests/pageReaderContradictions.test.tsx`), so run those too.
+(`tests/repoRules/readerVocabulary.test.tsx`, `tests/app/pageReaderContradictions.test.tsx`), so run those too.

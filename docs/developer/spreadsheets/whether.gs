@@ -2,7 +2,7 @@
  * =WHETHER(key, [score]): Whether's current reading in a Google Sheets cell.
  *
  * Paste this whole file into Extensions > Apps Script and save. Setup, the key list and
- * examples: docs/developer/spreadsheets/README.md. tests/spreadsheetFunction.test.ts runs
+ * examples: docs/developer/spreadsheets/README.md. tests/app/api/spreadsheetFunction.test.ts runs
  * this file, unchanged, against the state the endpoint builds, so a key cannot point at a
  * field the payload does not have.
  *

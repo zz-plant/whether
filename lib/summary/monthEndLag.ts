@@ -5,7 +5,7 @@
  * together still agree: the month rail sat at 2026-07-31 for a month without a failure. Two
  * readers ask this. The site asks it each week and tells its owner
  * (`lib/delivery/upkeepChecks.ts`), and the suite asks it on a workstation
- * (`tests/summaryDerivedHistory.test.ts`).
+ * (`tests/lib/summary/summaryDerivedHistory.test.ts`).
  */
 
 /**

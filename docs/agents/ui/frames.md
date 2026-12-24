@@ -36,7 +36,7 @@ the audit had only ever walked dark, the second theme).
 - MUST: hide a screen-reader table behind a wrapper (`<div className="sr-only"><table>`), never
   with `sr-only` on the `<table>`. A table cannot shrink below its content, so a 1px one lays out
   at full width: one on `/concepts` made the phone page 651px wide and every screenshot of it came
-  out zoomed out. `tests/uiFramesLib.test.ts` scans for it.
+  out zoomed out. `tests/scripts/uiFramesLib.test.ts` scans for it.
 - SHOULD: from `xl`, set parallel blocks side by side rather than stacking them in a column whose
   prose stops at reading width. The homepage's two "what would change" questions, its readings
   beside what they leave out, and its record's spells beside its changes do this; a laptop frame

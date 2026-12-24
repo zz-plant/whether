@@ -19,7 +19,7 @@ import { calibrationBuckets, calibrationMonthRows, type CalibrationMonth } from 
  * "Stable" means every measured band still understates. "Drifting" means some band's recent
  * readings did no better than its published percent — the record's finding no longer
  * describes the recent year, and the copy that quotes it needs revisiting
- * (`tests/calibrationDrift.test.ts` pins the real archive's current verdict so the sentence
+ * (`tests/lib/report/scores/calibrationDrift.test.ts` pins the real archive's current verdict so the sentence
  * and the data fail together).
  *
  * "Unmeasured" is the third state, kept as distinct as the telemetry readers keep theirs:

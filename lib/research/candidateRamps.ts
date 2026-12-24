@@ -9,7 +9,7 @@
  * (`computeTightnessScore`), the tightening-speed term, the macro adjustments,
  * the diagnostics and the state machine. With the current ramp this module
  * reproduces the published record month for month
- * (tests/candidateRamps.test.ts), which is what makes a candidate's record a
+ * (tests/lib/research/candidateRamps.test.ts), which is what makes a candidate's record a
  * like-for-like comparison.
  *
  * Pure: every input is an argument. It reads no data and writes no copy, the

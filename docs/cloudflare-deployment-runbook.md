@@ -78,7 +78,7 @@ come fifteen minutes after a red check, either `bun install` failed (nothing her
 or the live Worker is down, and the dashboard is the place to look.
 
 If the build command in the dashboard is ever changed, change `check:vinext` (or the `deploy`
-preset) instead: the tests in `tests/deployGateTestScope.test.ts` pin what that script runs, and
+preset) instead: the tests in `tests/scripts/deployGateTestScope.test.ts` pin what that script runs, and
 the dashboard has no test.
 
 ### "the working tree is not the commit it claims to be"
@@ -243,7 +243,7 @@ a bad run throws and opens nothing, and it now writes its own failing row either
 To retire one, remove its binding and, for the object, change its export to
 `exports.durableObject({ state: "deleted" })` rather than dropping it: `worker.exports` replaced
 Wrangler's ordered `migrations` list, so the declaration is the class's whole lifecycle, and
-`tests/cloudflareConfig.test.ts` holds it to SQLite on both lanes until someone means otherwise. The
+`tests/worker/cloudflareConfig.test.ts` holds it to SQLite on both lanes until someone means otherwise. The
 coordinator's promotion criterion, so it is a decision and not a drift: two consecutive weeks on
 the preview lane in which its `GET /status` reports a model and a scheduled alarm on every check,
 and the `refresh-operating-state` row on the preview `/signals` run history shows no failures.
@@ -334,7 +334,7 @@ can set the label too.
 
 ## Validating config without deploying
 
-`bun run test tests/cloudflareConfig.test.ts tests/cronSchedule.test.ts` evaluates
+`bun run test tests/worker/cloudflareConfig.test.ts tests/worker/cronSchedule.test.ts` evaluates
 `cloudflare.config.ts` for production and for a preview offline. `bun run deploy:cloudflare:dry-run`
 builds production and runs `cf deploy --prebuilt --dry-run`, which validates the Build Output and
 prints every binding it resolved without credentials or a request; run it after any config edit.
@@ -387,7 +387,7 @@ Locally the production dry run is a manual check: `bun run deploy:cloudflare:dry
 
 Every pushed branch gets its own Workers Builds run from the Worker's Previews base config: the same build command (`bun run check:vinext`), then the base config's deploy command, `bun run deploy:cloudflare:branch-check`. Since 2026-11-03 that deploys a Worker Preview of the branch: it builds with `isPreview` set, runs the adapter's contract check, uploads with `cf previews deploy`, and prints the Preview's URL into the build log (`[cloudflare-run] preview: …`). Packaging, binding and bundle-size failures still show on the pull request's check before the merge, and so does a Preview that would not upload — which also keeps a data pull request from merging itself, so a red preview upload is worth reading.
 
-What a Preview runs against is the reason this waited. A Preview gets none of production's secrets, and cron triggers never fire on one; but a Durable Object bound by the Worker's name, KV, Analytics Engine, rate-limit counters and Workflows are shared unless the configuration says otherwise, and the read path writes to KV in the background. So `cloudflare.config.ts` gives a Preview the preview resources (`WHETHER_DURABLE_KV_PREVIEW`, created 2026-11-03 because the id `wrangler.toml` named had never existed; `VINEXT_KV_CACHE_PREVIEW`; `whether_telemetry_preview`; its own rate-limit namespaces), no `INGEST_COORDINATOR` binding (it would write production's signal store; until 2026-12-24 a Preview had one), no Workflow binding (it would start the production Workflow), no `EMAIL`, and the mockups switch on. `tests/cloudflareConfig.test.ts` fails if a Preview ever shares a resource with production. Preview URLs are public, like the site.
+What a Preview runs against is the reason this waited. A Preview gets none of production's secrets, and cron triggers never fire on one; but a Durable Object bound by the Worker's name, KV, Analytics Engine, rate-limit counters and Workflows are shared unless the configuration says otherwise, and the read path writes to KV in the background. So `cloudflare.config.ts` gives a Preview the preview resources (`WHETHER_DURABLE_KV_PREVIEW`, created 2026-11-03 because the id `wrangler.toml` named had never existed; `VINEXT_KV_CACHE_PREVIEW`; `whether_telemetry_preview`; its own rate-limit namespaces), no `INGEST_COORDINATOR` binding (it would write production's signal store; until 2026-12-24 a Preview had one), no Workflow binding (it would start the production Workflow), no `EMAIL`, and the mockups switch on. `tests/worker/cloudflareConfig.test.ts` fails if a Preview ever shares a resource with production. Preview URLs are public, like the site.
 
 The command was `npx wrangler preview` until 2026-10-14, which every branch failed: it ran Wrangler against the raw sources, without the vinext build, and could not resolve `@opentelemetry/api` or `virtual:vinext-image-adapters`. From then until 2026-11-03 it validated a separate `whether-preview` Worker that was never deployed, and uploaded nothing. Previews cap at 500 per Worker and 100 deployments each, and every pushed branch makes one; remove a merged branch's with `npx cf previews delete <branch>` if the count nears the cap.
 
@@ -429,7 +429,7 @@ To deploy one from a workstation, `npx cf auth login` first.
 
 All repositories (`lib/operatingState/snapshotStore.ts`, `lib/storage/postureTransitionEventRepository.ts`, `lib/storage/regimeAlertRepository.ts`, `lib/ingestion/store.ts`, and the subscriber, Slack-webhook and alert stores) store in `WHETHER_DURABLE_KV`; the shared accessor is `getWhetherKv()` in `lib/runtime/kv.ts`, which refuses a binding without `list()`. Stored JSON is read back through `getJson` / `parseStoredJson` in the same module, narrowed by a zod schema or the store's own parser; an unparseable or non-matching record reads as no record. Every `get…Store()` / `get…Repository()` picks KV or its in-memory fallback through `selectStoreByBinding` (`lib/runtime/storeSelection.ts`), which re-checks the binding on each call the way `getDefaultIngestionStore` does, so a call that ran before the binding was installed no longer leaves the isolate writing to memory.
 
-The consolidated state architecture operates around `refreshOperatingState()`, which executes the single authoritative signal refresh, pure regime evaluation, `OperatingSnapshot` persistence, state machine update, and transition recording. Current brief reads project the latest committed `OperatingSnapshot`; explicit historical reads continue to reconstruct the requested period. Read paths perform zero writes while the materialized signal store is current; a cold store ingests inline, and a stale one takes the refresh lock and refreshes off the request (Invariants 1, 1b, 1c in `tests/architectureInvariants.test.ts`).
+The consolidated state architecture operates around `refreshOperatingState()`, which executes the single authoritative signal refresh, pure regime evaluation, `OperatingSnapshot` persistence, state machine update, and transition recording. Current brief reads project the latest committed `OperatingSnapshot`; explicit historical reads continue to reconstruct the requested period. Read paths perform zero writes while the materialized signal store is current; a cold store ingests inline, and a stale one takes the refresh lock and refreshes off the request (Invariants 1, 1b, 1c in `tests/repoRules/architectureInvariants.test.ts`).
 
 Both lanes' namespaces exist and their ids are in `cloudflare.config.ts`. To create another
 namespace, `npx cf kv namespaces create --title <title>`, then add a `bindings.kv({ id })` entry to

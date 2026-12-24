@@ -39,7 +39,7 @@ import { buildMonthBriefHref, formatMonthLabel } from "../../timeMachine/monthFo
  * unmoved, unless the earlier reading did not record it (`notCompared`); under
  * no comparison it has no previous value. `previous` is null
  * only where nothing is known, which is what the primitives require
- * (`tests/noComparisonHonesty.test.ts`). The exports, the homepage and /trust
+ * (`tests/lib/report/changes/noComparisonHonesty.test.ts`). The exports, the homepage and /trust
  * read last week through `findSignalDelta` too, so a signal that did not move
  * prints the same way on every surface.
  */

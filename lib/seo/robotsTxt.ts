@@ -13,7 +13,7 @@ import { siteUrl } from "../siteUrl";
  * `/api-docs`. Until 2026-10-27 this list was held to llms.txt alone, so the
  * manifest's own endpoints (`/api/weekly`, `/api/cadence`, `/api/treasury` and four
  * more) and most of `/api-docs` were advertised and closed at once.
- * `tests/robotsRoute.test.ts` reads all three now and checks each `/api/...` path
+ * `tests/lib/seo/robotsRoute.test.ts` reads all three now and checks each `/api/...` path
  * they name against these rules.
  */
 

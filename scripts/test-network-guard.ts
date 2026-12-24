@@ -24,7 +24,7 @@ import { installTestClock } from "./test-clock";
 /** Which variable opens the network for a run, and where this suite keeps a fixture fetcher. */
 export const suiteNetworkGuard = {
   allowEnv: "WHETHER_TEST_ALLOW_NETWORK",
-  hint: "See fixtureFetch in tests/architectureInvariants.test.ts for a fixture fetcher.",
+  hint: "See fixtureFetch in tests/repoRules/architectureInvariants.test.ts for a fixture fetcher.",
 } satisfies GuardOptions;
 
 installNetworkGuard(suiteNetworkGuard);
