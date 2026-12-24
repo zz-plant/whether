@@ -37,7 +37,7 @@ bootstrap script in `app/layout.tsx`, `app/components/themeToggleButton.tsx`).
   condition also carries a glyph (§XXIV) and, where it fills an area, a pattern (§XXX). Covenant's
   fills encoded the axes (warm for risk on, light for cheap money). A cleared
   line printed in Sunny's green and a crossed one in Cloudy's amber until 2026-10-09; on the light
-  theme those two would have been one brown. `tests/regimeColourContract.test.tsx` holds the badge
+  theme those two would have been one brown. `tests/app/styles/regimeColourContract.test.tsx` holds the badge
   to the line-state utilities and the data-regime map to the condition inks.
 - MUST: name the role, not the hue, in new code: `text-line-crossed-fg`, `border-line-clear-border`,
   `bg-condition-sunny`, `text-condition-freezing-ink`, the `--accent-*` and text tokens. The stock
@@ -71,7 +71,7 @@ bootstrap script in `app/layout.tsx`, `app/components/themeToggleButton.tsx`).
   Stormy off blue, and under a Stormy call made the regime and the controls one colour. A
   condition's colour names the condition and nothing else; form tells a control from a display
   (§XXVII). Links keep their underline; the primary button is the action colour as a fill with
-  the ground as its label (`--cta-fill`, `--cta-ink`). `tests/regimeColourContract.test.tsx`
+  the ground as its label (`--cta-fill`, `--cta-ink`). `tests/app/styles/regimeColourContract.test.tsx`
   holds both.
 - MUST: keep a focus ring visible in both themes. It is the ink, 15.4:1 on the dark ground and
   14.6:1 on the light one, with the soft halo (`--focus-halo`) behind it.
@@ -89,7 +89,7 @@ bootstrap script in `app/layout.tsx`, `app/components/themeToggleButton.tsx`).
   gradient, `--regime-sky-ink` and `--regime-sky-muted` for text on it, one set per condition and
   theme in `app/styles/tokens.css` (DESIGN.md "The sky" lists them). Each ink clears 4.5:1 at both
   ends of its gradient, and on the light theme Stormy's is the one dark sky
-  (`tests/forecastVisualWorld.test.tsx`). Text on the sky takes the sky's inks through the
+  (`tests/app/components/home/forecastVisualWorld.test.tsx`). Text on the sky takes the sky's inks through the
   overrides on `.weather-hero-sky`, the condition word and its glyph included, and no paper sits on
   it. A custom property resolves where it is declared, so an element on the sky
   that carries its own `data-regime` re-declares `--regime-ink` from the map: the glyph did, and

@@ -72,7 +72,7 @@ export const OG_CONDITION_INK_LIGHT: Record<RegimeKey, string> = {
 /**
  * The homepage's sky on a card: the eight gradients and their inks, the same values as
  * `--regime-sky-top`, `--regime-sky`, `--regime-sky-ink` and `--regime-sky-muted` per
- * condition and theme in app/styles/tokens.css (tests/regimeColourContract.test.tsx holds
+ * condition and theme in app/styles/tokens.css (tests/app/styles/regimeColourContract.test.tsx holds
  * the two together). The weekly card and the brief card sit on it, so the picture that
  * leaves the site shows which weather it is before a word of it is read, as the first
  * screen does; their figures stand on a panel of paper (`OG_SKY_PAPER`).

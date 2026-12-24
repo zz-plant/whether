@@ -31,7 +31,7 @@
  * feature because its default figures are already tabular; `tabular-nums` changes
  * nothing there and pnum is what would. A file's name carries the first eight hex digits
  * of its SHA-256: public/sw.js serves /fonts/ cache-first as immutable, so a changed file
- * must be a new URL (tests/fontAssets.test.ts).
+ * must be a new URL (tests/app/styles/fontAssets.test.ts).
  */
 
 @font-face {

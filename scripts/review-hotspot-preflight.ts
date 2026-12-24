@@ -236,7 +236,7 @@ async function main() {
 
   if (riskySourceChanges.length > 0 && !hasTestChanges) {
     failures.push(
-      `Risky decision-logic files changed without tests: ${riskySourceChanges.join(", ")}. Add/adjust tests under tests/*.test.ts.`,
+      `Risky decision-logic files changed without tests: ${riskySourceChanges.join(", ")}. Add/adjust tests in the matching folder under tests/.`,
     );
   }
 

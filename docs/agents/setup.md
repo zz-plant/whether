@@ -122,7 +122,7 @@ Edit skills under `.claude/skills/` only, then run `bun run skills:sync`, which 
 `.codex/skills/` from it plus the per-runtime overlay in `.codex/skills-overlay/` (the Codex
 `system-skill-router`, which routes to Codex's built-in installer, and `web-design-guidelines`,
 which Claude Code already gets from a global plugin). `prepare` runs the sync on install, so a
-fresh checkout has the mirror; `tests/skillsMirror.test.ts` fails when a present mirror has
+fresh checkout has the mirror; `tests/scripts/skillsMirror.test.ts` fails when a present mirror has
 drifted from what the sync writes.
 
 Usage (tool/runtime dependent):

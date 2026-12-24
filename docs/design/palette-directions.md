@@ -214,7 +214,7 @@ directions. The band's black glyph clears 3:1 on every fill in every direction. 
 
 - Synoptic's Atkinson and Warning card's Big Shoulders would each break §XVIII ("NEVER: add a serif
   or a second sans"). Neither is recommended for now.
-- Dropping sky as the action accent leaves `tests/regimeColourContract.test.tsx`'s rule standing
+- Dropping sky as the action accent leaves `tests/app/styles/regimeColourContract.test.tsx`'s rule standing
   (no regime on the sky ramp), with nothing on the sky ramp at all.
 
 ## Addendum, 2026-10-14: colour roles after the first week live
@@ -231,4 +231,4 @@ The owner found the applied palette too monochrome, and the colour roles muddled
   caveat now has its own role (`--color-caveat-*`), drawn in ink with a hollow ring marker. It is
   told apart by shape, not hue, because every hue not already used by a condition or the red
   lands on a condition for a deuteranope. The spread series is muted ink and dashed.
-  `tests/regimeColourContract.test.tsx` holds both rules.
+  `tests/app/styles/regimeColourContract.test.tsx` holds both rules.

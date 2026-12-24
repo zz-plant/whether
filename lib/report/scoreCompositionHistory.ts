@@ -25,7 +25,7 @@ import {
  *
  * A month whose stages do not rebuild its published scores carries no split and is
  * drawn as a gap, never filled in; on the bundled record every month rebuilds
- * (`tests/scoreCompositionHistory.test.tsx` holds that).
+ * (`tests/lib/report/scores/scoreCompositionHistory.test.tsx` holds that).
  */
 
 type ScoreKey = "tightness" | "riskAppetite";

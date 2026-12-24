@@ -17,12 +17,12 @@ Three guards keep it that way: `bun run lint` runs
 `shared-pieces/use-shared-piece` (scripts/lint/sharedPiecesPlugin.mjs), which
 flags a hand-written `<details>`, `<table>`, clipboard write or share-sheet call
 outside the shared pieces; each piece's own test checks its markup; and
-`tests/sharedPiecesCatalog.test.ts` fails when a file in any of the three
+`tests/repoRules/sharedPiecesCatalog.test.ts` fails when a file in any of the three
 folders is missing from this page.
 
 The variables the `@whether/ui` pieces read are listed in
 `packages/ui/src/tokens.css`; whether declares the same names in
-`app/styles/tokens.css`, light and dark (`tests/uiPackageTokens.test.ts`).
+`app/styles/tokens.css`, light and dark (`tests/app/styles/uiPackageTokens.test.ts`).
 
 ## @whether/ui (packages/ui/src)
 

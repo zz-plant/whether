@@ -108,7 +108,7 @@ optional settings (API keys, Slack, deploy credentials).
 | :--- | :--- |
 | `bun run dev` | Start the dev server at http://localhost:3000 with hot reload |
 | `bun run test` | Run the full test suite |
-| `bun run test tests/homeBriefModel.test.ts` | Run one test file |
+| `bun run test tests/lib/report/homeBrief/homeBriefModel.test.ts` | Run one test file |
 | `bun run verify` | Lint, type-check and run only the tests affected by your uncommitted changes (fast) |
 | `bun run lint` | Lint with oxlint |
 | `bun run typecheck` | Type-check with TypeScript |

@@ -36,7 +36,7 @@ export type FrameFact = "site" | "date" | "conditions";
 
 /**
  * Same ISO-week arithmetic and slug as lib/isoWeek.ts, which a Node script cannot import.
- * tests/uiCaptureLib.test.ts holds the two to the same answer.
+ * tests/scripts/uiCaptureLib.test.ts holds the two to the same answer.
  */
 export const isoWeekSlug = (date: Date): string => {
   const target = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));

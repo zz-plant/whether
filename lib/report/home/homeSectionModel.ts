@@ -271,7 +271,7 @@ export const ROLE_FORMAT_LINKS = [
 /**
  * One move to test per area, for the link under its rule: a reader who has not worded a
  * plan still gets a verdict in one click. Each must be one the stress test grades;
- * `tests/homeDiscoverability.test.tsx` runs them through it. Fundraising has none: the
+ * `tests/app/components/home/homeDiscoverability.test.tsx` runs them through it. Fundraising has none: the
  * test has no rules for raising money and says "Not graded", so a link would open on a
  * refusal (#1740). Its area links to the answer that covers it.
  */
@@ -377,7 +377,7 @@ export const buildSignalChangeRows = ({
  * The sentence over the table: how the two scores moved, from the same deltas
  * the rows print. A degraded read hands the page zero deltas, and saying
  * "neither score moved" on one would be the manufactured-stable claim
- * tests/noComparisonHonesty.test.ts exists to keep off the page.
+ * tests/lib/report/changes/noComparisonHonesty.test.ts exists to keep off the page.
  *
  * The move is measured against the earlier reading the week's dynamics name
  * (`comparisonBasis`), so it says "since Sep 29" where it used to say "this

@@ -2,7 +2,7 @@
  * Whether the week's claims say the same thing everywhere the live site prints them
  * (docs/claims-ledger.md).
  *
- * `tests/weeklyClaimParity.test.tsx` holds the surfaces together on fixture weeks. This asks
+ * `tests/repoRules/weeklyClaimParity.test.tsx` holds the surfaces together on fixture weeks. This asks
  * the same of the week that is live, in production, on production's own data and caches. A
  * scheduled Claude routine did it until 2026-12-22, which made the check depend on that
  * account having usage left on a Monday night, and it kept asking for `/api/embed` after the

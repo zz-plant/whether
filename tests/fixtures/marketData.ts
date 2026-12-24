@@ -2,8 +2,8 @@
  * Fixture upstreams for the comps basket: SEC EDGAR company facts, Cboe delayed quotes and
  * Yahoo's cookie, crumb and quoteSummary endpoints, served from one fake `fetch`.
  *
- * Shared by `tests/saasMultiples.test.ts`, `tests/secEdgarFundamentals.test.ts` and
- * `tests/compsAsOf.test.tsx`, so the three agree on what a healthy filing looks like.
+ * Shared by `tests/lib/saasMultiples.test.ts`, `tests/lib/secEdgarFundamentals.test.ts` and
+ * `tests/app/operate/compsAsOf.test.tsx`, so the three agree on what a healthy filing looks like.
  */
 import assert from "node:assert/strict";
 import { spyOn } from "bun:test";

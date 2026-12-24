@@ -3,7 +3,7 @@
  *
  * Paste this whole file into a new project at script.google.com, set MEETING_TITLE, run
  * previewWhetherAgenda, then run installWhetherAgenda once. Setup and what it changes:
- * docs/developer/calendar/README.md. tests/meetingAgendaScript.test.ts runs this file, unchanged,
+ * docs/developer/calendar/README.md. tests/app/api/meetingAgendaScript.test.ts runs this file, unchanged,
  * against the agenda the site serves.
  *
  * It runs in your own Google account. It reads GET https://whether.work/api/brief/agenda, which

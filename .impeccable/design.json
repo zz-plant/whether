@@ -1028,7 +1028,7 @@
       },
       {
         "name": "The Type Step Rule",
-        "body": "Every step is at least 1.125x the one below it at both ends of the range (`tests/typeSteps.test.tsx`). Two sizes closer than that read as one job set twice.",
+        "body": "Every step is at least 1.125x the one below it at both ends of the range (`tests/app/styles/typeSteps.test.tsx`). Two sizes closer than that read as one job set twice.",
         "section": "typography"
       },
       {

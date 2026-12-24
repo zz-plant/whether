@@ -4,7 +4,7 @@
 - `app/` — Next.js App Router pages, route handlers, and UI components.
 - `lib/` — regime engine, data clients, decision logic, and shared utilities.
 - `data/` — local snapshots/caches used for deterministic and fallback behavior.
-- `tests/` — Node-based test suites.
+- `tests/` — test suites, in the same folders as the code they test: a test of `lib/delivery/browserChecks.ts` goes in `tests/lib/delivery/`, a test of a route in `tests/app/api/`. `tests/repoRules/` holds rules that scan many files or compare many surfaces, and `tests/fixtures/` and `tests/factories/` hold what tests share. A code folder with no test folder of its own uses its parent's.
 - `scripts/` — build and data maintenance scripts.
 
 ## Supporting directories
@@ -19,7 +19,7 @@
 
 ## Route loading and client performance
 - `app/loading.tsx` and `app/*/loading.tsx` are the route Suspense fallbacks. Use `RouteLoadingShell` for the report routes and `PageLoadingShell` for content, hub and report frames; never give a loading fallback `<main>` or `main-content` (the landmark test holds this).
-- `app/components/assetWarmup.ts` warms `/api/` artifact routes on intent. Keep `tests/documentPrefetch.test.ts` green: no `<link rel="prefetch">` or speculation rules.
+- `app/components/assetWarmup.ts` warms `/api/` artifact routes on intent. Keep `tests/repoRules/documentPrefetch.test.ts` green: no `<link rel="prefetch">` or speculation rules.
 - `app/search/page.tsx` renders results instantly from the bundled index; the empty-state bee loads after paint in `app/search/searchResults.tsx`.
 - `lib/report/reportData.ts` owns the 10s read deadline and cancellation; `lib/report/homePageData.ts` owns the shared homepage report cache and deadline fallback cooldown.
 

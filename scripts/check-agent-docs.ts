@@ -17,7 +17,7 @@
  * and the visual loop told agents to capture two targets and prototype in a folder deleted in
  * November.
  *
- * `tests/agentDocsFreshness.test.ts` runs it in the suite, so it is held in every gate.
+ * `tests/scripts/agentDocsFreshness.test.ts` runs it in the suite, so it is held in every gate.
  */
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";

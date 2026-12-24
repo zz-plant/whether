@@ -25,7 +25,7 @@ type UseClipboardCopyOptions = Omit<UseClipboardOptions, "onCopied"> & {
    * it per target, for a control that copies more than one format; returning
    * null leaves that target unreported. Plain `null` is a caller saying the
    * copy is not the guidance at all — an article anchor, a blank template, a
-   * preview-only sample — and `tests/copyCommitmentCoverage.test.ts` requires
+   * preview-only sample — and `tests/repoRules/copyCommitmentCoverage.test.ts` requires
    * every caller to say one or the other.
    *
    * Only `/share` reported a copy until 2026-09-23, so every copy made on `/` —

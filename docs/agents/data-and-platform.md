@@ -120,7 +120,7 @@ configured or unavailable, so automation stays observable without a telemetry to
 handlers, and may run in an isolate neither has primed. Its constructor ignored `env` until
 2026-10-13, so the hourly alarm's ingest read no `FRED_API_KEY` through `readSetting`; in
 production every feed sat at the 02:00 cron's fetch all day ("Treasury · Stale · 14h old" on
-`/trust`). It calls `installBindings(env)` now, and `tests/ingestCoordinator.test.ts` holds it.
+`/trust`). It calls `installBindings(env)` now, and `tests/worker/ingestCoordinator.test.ts` holds it.
 Any new Durable Object or Workflow that calls into `lib/` does the same.
 
 `worker/ingestCoordinator.ts` is a SQLite-backed Durable Object that owns the materialized
@@ -141,7 +141,7 @@ own code (`lib/summary/regimeArchiveRebuild.ts` over `regimeArchiveFiles.ts` and
 commit, never over the series bundled into the running deployment. The daily 02:00 UTC cron starts
 it; it opens a pull request on Tuesdays, or on any day a month-end the base lacks appears on FRED.
 Until 2026-11-03 it only copied the KV month in progress into the month rail, which
-`tests/summaryDerivedHistory.test.ts` rejects whenever the archive does not have that month yet.
+`tests/lib/summary/summaryDerivedHistory.test.ts` rejects whenever the archive does not have that month yet.
 Promoted to production (`WHETHER_HISTORY_WORKFLOW=1`); needs `GITHUB_TOKEN`.
 
 ## Brief freeze Workflow

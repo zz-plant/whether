@@ -214,7 +214,7 @@ export default function RootLayout({
             full navigation fetches it again, and a link clicked inside the site
             is the router's, which prefetches its own payload (that is what makes
             "Build this week's plan →" open at once).
-            `tests/documentPrefetch.test.ts` holds this. */}
+            `tests/repoRules/documentPrefetch.test.ts` holds this. */}
         {/* No `hrefLang="x-default"` here. It lived in the layout, so every page
             declared the homepage as its x-default target — the same inherited-
             pointer problem as the canonical above. x-default names the fallback

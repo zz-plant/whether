@@ -108,7 +108,7 @@ screenshot pass of both themes and both widths (2026-10-23) confirmed this: no p
   swap needs a design pass first. *In progress.*
 - **DD-043 — light theme is a patch layer.** Remaining raw-palette floors: `text-white` (79),
   `bg-slate` (94), `border-slate` (130), `border-white` (1). Held by
-  `tests/themeRawPaletteRatchet.test.ts`. *In progress.* It surfaces as low-contrast subtext on
+  `tests/repoRules/themeRawPaletteRatchet.test.ts`. *In progress.* It surfaces as low-contrast subtext on
   `/` and near-invisible table borders on `/signals` (both light theme).
 
 ### Rewrite — one thin page
@@ -122,7 +122,7 @@ screenshot pass of both themes and both widths (2026-10-23) confirmed this: no p
 ### Shipped baseline (2026-08-29)
 1. ~~**Promote export/share to the Overview header**~~ — Shipped: `CopySlackBriefButton` and `PresentModeButton` in `DecisionHero` header (2026-08-29).
 2. ~~**Ship source health panel (stale/failed feed visibility)**~~ — Shipped: System status and Source board on `/trust` with per-source freshness, fallback reasons, and fetch metadata.
-3. ~~**Harden API contracts for summary and Signal Ops payloads**~~ — Shipped: `tests/apiSummaryContracts.test.ts` and `tests/cliContracts.test.ts` provide contract coverage for `/api/weekly`, `/api/monthly`, alerts, and digest.
+3. ~~**Harden API contracts for summary and Signal Ops payloads**~~ — Shipped: `tests/app/api/apiSummaryContracts.test.ts` and `tests/lib/cli/cliContracts.test.ts` provide contract coverage for `/api/weekly`, `/api/monthly`, alerts, and digest.
 4. ~~**Finish historical structured archive materialization**~~ — Shipped: `lib/summary/summaryArchive.ts` with deterministic regression coverage.
 5. ~~**Consolidate operations IA around live routes**~~ — Shipped: `lib/navigation/informationArchitecture.ts` consolidates live routes (`/`, `/operate`, `/signals`, `/resolve`, `/trust`, `/history`).
 

@@ -124,7 +124,7 @@ the run log before the code when its pull request does not appear.
 2026-05-18 the weekly email, the Slack brief and both Workflow hand-offs ran at 14:00 UTC on
 Sunday. No `cron-step` row could show it: a step knows whether it worked, never which day it was
 meant to run. It surfaced only because every 14:00 row in the telemetry carried a Sunday date. The
-trigger is `0 14 * * MON` now, and `tests/cronSchedule.test.ts` refuses a numeric weekday. Since the
+trigger is `0 14 * * MON` now, and `tests/worker/cronSchedule.test.ts` refuses a numeric weekday. Since the
 once-per-week send markers key on the ISO week of the send, a Sunday send (the end of one ISO week)
 followed by a Monday send (the start of the next) is two sends, not a duplicate the markers catch.
 
@@ -144,7 +144,7 @@ August refresh (`ad6a8c9a`) was the last commit to carry it. With the three reje
 the live week of 2026-10-05 compared itself with Aug 31, five weeks back. The archive was refreshed
 through Sep 30 by hand the same day. The routine also never ran `generateWeeklySummaries.ts`, so the
 weekly archive stopped at Sep 11 (last refreshed by hand on 2026-09-14), and once the month-ends
-moved past it `tests/regimeArchiveReplay.test.ts` failed on the count of replayable weeks, which
+moved past it `tests/lib/summary/regimeArchiveReplay.test.ts` failed on the count of replayable weeks, which
 would block the routine's own push at the pre-push gate. The prompt can only be edited by its owner
 (the routine was created through the HTTP API, and an agent may edit only routines it created): it
 should run the weekly generator between the monthly and quarterly ones, verify with
@@ -159,7 +159,7 @@ checks that the month-end archive is current.
 **Still unpasted on 2026-10-27, and now it blocks pushes.** The Oct 27 run regenerated
 `data/time_machine_cache.json`, found it outside the three paths it may commit, and discarded it
 (no month had landed, so nothing was lost that week). Once October's month-end lands, the old prompt
-would commit the archive's new month without the cache, and `tests/summaryDerivedHistory.test.ts`
+would commit the archive's new month without the cache, and `tests/lib/summary/summaryDerivedHistory.test.ts`
 ("keeps the time machine cache aligned to the latest monthly archive month") fails on main for every
 later push. The replacement prompt also runs `bun run archive:index`, so a new quarter reaches
 /history, and names the weekly archive by its year-bearing file name. The routines that do push are
@@ -194,7 +194,7 @@ Tuesday 01:44 UTC; the routine's Tuesday slot could never land such a month the 
 the Chicago Fed index is revised weekly, so every rebuild rewrites history somewhere. The
 Workflow therefore runs daily and opens a pull request on Tuesdays, or the day a new month-end
 appears. The KV-only pull request it opened before could not have merged: the month rail must
-equal the archive's month-ends (`tests/summaryDerivedHistory.test.ts`), and it added months the
+equal the archive's month-ends (`tests/lib/summary/summaryDerivedHistory.test.ts`), and it added months the
 archive did not have. It never ran far enough to find out, because production has no
 `GITHUB_TOKEN`; every instance from Oct 19 to Nov 2 failed on that line. Once the token is set and
 the first rebuild lands, the routine can be disabled; until then both write the same files.
@@ -210,12 +210,12 @@ Workflow or mail, and the preview durable namespace had to be created first, bec
 `wrangler.toml` named for it had never existed. What needed care: Wrangler's ordered Durable
 Object `migrations` became `worker.exports`, the class's whole lifecycle in one declaration, so
 `IngestCoordinator` must stay `exports.durableObject({ storage: "sqlite" })` or a deploy asks to
-delete or convert a live namespace (`tests/cloudflareConfig.test.ts` holds it); and a Vite preview
+delete or convert a live namespace (`tests/worker/cloudflareConfig.test.ts` holds it); and a Vite preview
 serves Build Output exactly as recorded, with no `--var`, `.dev.vars` or process-environment
 override, so `serve:worker` previews a copy with `WHETHER_ENABLE_MOCKUPS=1` added rather than the
 output `deploy:cloudflare` uploads. `cf` cannot set a single secret or tail logs yet; those stay
 `npx wrangler … --name whether`. Removing Wrangler also removed the `path-to-regexp@6` it hoisted,
-which `tests/redirectResolution.test.ts` had imported without declaring; it is a dev dependency
+which `tests/app/redirectResolution.test.ts` had imported without declaring; it is a dev dependency
 now. Verified locally: the build, `cf deploy --dry-run` on both lanes (every production binding
 Wrangler deployed, resolved), the landmark audit and `bun run e2e:email` (50 of 53, the same three
 failures as `main` under `wrangler dev`; on 2026-11-12 those three turned out to be the suite reading
@@ -248,7 +248,7 @@ twenty-odd pinned strings. It now cites the newest week frozen at or before the 
 anything the freeze touches, append a week in a scratch copy (`bun run brief:freeze`) and run the suite.
 
 **Neither may a refresh, and on 2026-11-04 both did.** Rehearsed in scratch worktrees, freezing w45
-failed `tests/readerVocabulary.test.tsx`: it counted the newest frozen week's stored text, and w45's
+failed `tests/repoRules/readerVocabulary.test.tsx`: it counted the newest frozen week's stored text, and w45's
 evidence line said "discipline". A full archive refresh failed five tests in three files. Each one
 was held to something a refresh moves: the Chicago Fed value for March 2020, which is re-estimated
 weekly; the count of months on record; the clock of the last regeneration, written as a date; and a
@@ -261,7 +261,7 @@ retired word in `lib/report/reportEvidence.ts` reaches the archive unnoticed. Re
 changing anything they touch; a conditions change was not rehearsed.
 
 **A Tuesday run cannot land a month that ended Saturday to Monday, and October went red for it
-(2026-11-09).** From Nov 9 `tests/summaryDerivedHistory.test.ts` failed on every branch, with the
+(2026-11-09).** From Nov 9 `tests/lib/summary/summaryDerivedHistory.test.ts` failed on every branch, with the
 newest month-end at Sep 30, until the archive was refreshed by hand (`92d76cae`, merged Nov 10
 02:00 UTC). No push to `main` fell inside those 26 hours, so no deploy was blocked. Neither writer
 could have delivered. The routine ran once after the month closed, Tuesday Nov 3 at 12:04 UTC, and
@@ -362,11 +362,11 @@ with a pass recorded for that exact tree in the last hour. What keeps it the sam
 tree is content, so one changed byte from any session is a different tree; a pass is recorded
 only if the tree is unchanged when the run ends; `hotspot-preflight` judges a push range and
 always runs; and the hour bounds the few tests that read the calendar
-(`tests/summaryDerivedHistory.test.ts` turned red on a date, with no diff). What it gives up: a
+(`tests/lib/summary/summaryDerivedHistory.test.ts` turned red on a date, with no diff). What it gives up: a
 task that would fail on a second run of identical bytes, which is a flaky task and was never
 caught reliably by running it once more. The remote gate is untouched: Workers Builds records
 nothing, reuses nothing and runs every task on every push. `CHECK_NO_REUSE=1` restores the
-old behaviour for one push. `tests/deployGateWorktree.test.ts` holds each of those conditions.
+old behaviour for one push. `tests/scripts/deployGateWorktree.test.ts` holds each of those conditions.
 
 Cloudflare's build is the remote gate, and it gates **production too**. The build command
 configured in Workers Builds is `bun run check:vinext`, and since 2026-09-02 that script *is* the
@@ -414,7 +414,7 @@ marker file, an age bound, a dirty-tree rule, a union across the two stages, a 2
 second arrival in every doc, to defend against a dashboard setting no test can read. The guarantee
 it bought is now a line in `docs/cloudflare-deployment-runbook.md`: if the dashboard's build command
 changes, change the `deploy` preset, because the dashboard has no test. `vinext-run.mjs` only starts
-the Vinext CLI, and `tests/deployGateTestScope.test.ts` holds it to importing none of the gate.
+the Vinext CLI, and `tests/scripts/deployGateTestScope.test.ts` holds it to importing none of the gate.
 
 **A bound set under the real cost manufactures the failure it claims to detect (2026-09-17).** The
 landmark audit's per-route bound was 60s in the deploy gate. The gate spawns its own dev server, so
@@ -515,7 +515,7 @@ and a working build read as a failed one. Now `run-checks` reduces a passing tas
 lines (`CHECK_VERBOSE=1` restores the rest); a failing task keeps its output, with any line repeated
 more than three times printed once with its count; the gate runs `bun test --only-failures`;
 `cloudflare-run.ts` sets Vite to `warn` when `WORKERS_CI=1` and printed Wrangler's module table as a
-count (`cf` prints none, so the filter went with Wrangler on 2026-11-03). A passing build is now ~45 lines and its deploy ~200. `tests/buildLogNoise.test.ts` holds it.
+count (`cf` prints none, so the filter went with Wrangler on 2026-11-03). A passing build is now ~45 lines and its deploy ~200. `tests/scripts/buildLogNoise.test.ts` holds it.
 
 That block also names **the `bun` it ran on**, and says so when that is older than `engines.bun`.
 Nothing enforces the declared range, so a build image shipping its own `bun` runs this gate on
@@ -536,7 +536,7 @@ cold store against the real network, so it passed here and failed every containe
 2026-08-30 to 2026-09-02 — the earlier tests had ingested a rates-only model into `.cache/ingestion`,
 the KV store read it through a file fallback it no longer has, and the read took the refresh lock.
 A test about writes has to serve its own upstreams (see `readWithStore` in
-`tests/architectureInvariants.test.ts`). Since 2026-09-03 that is the default rather than something
+`tests/repoRules/architectureInvariants.test.ts`). Since 2026-09-03 that is the default rather than something
 each test must remember: the suite runs offline (see "The suite runs offline" above), so the
 container and a sandboxed session now see the same upstreams — none — unless a test serves its own.
 

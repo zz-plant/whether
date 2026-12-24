@@ -35,7 +35,7 @@ remove, not to fix.
   how every row above came to disagree once. If a surface needs the claim in another shape (the card
   prints the action without its direction sentence), it reshapes the builder's value (`splitWeeklyCall`),
   it does not rebuild it.
-- **A new surface adds itself to the claim's row and to `tests/weeklyClaimParity.test.tsx`.** That test
+- **A new surface adds itself to the claim's row and to `tests/repoRules/weeklyClaimParity.test.tsx`.** That test
   renders one week, ordinary and held, through the homepage card, the share card,
   `/brief.md`, the embed, the brief document every paste renders, the agent state, the `/share` standup
   line, the `/api/decision` memo, the frozen record, and the Monday Slack post and email, and holds each

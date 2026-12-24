@@ -1,7 +1,7 @@
 /**
  * The registered analysis (pre-registration §6) as pure functions over the committed labels
  * and the monthly record. `analyze.ts` runs it; `siteData.ts` reuses the series builders;
- * `tests/adviceCorpusAnalysis.test.ts` pins the weighting and the lag arithmetic.
+ * `tests/scripts/adviceCorpusAnalysis.test.ts` pins the weighting and the lag arithmetic.
  */
 import {
   blockBootstrapIndices,

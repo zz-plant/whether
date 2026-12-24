@@ -11,7 +11,7 @@ import { describeAgentTools } from "./tools";
  * (`/.well-known/api-catalog`) points an agent to.
  *
  * Only the routes the agent manifest and `/api-docs` already advertise as public reads are here,
- * so robots.txt opens every path this lists (`tests/apiCatalog.test.ts`). The views, cadences,
+ * so robots.txt opens every path this lists (`tests/lib/agent/apiCatalog.test.ts`). The views, cadences,
  * decision models and MCP tool names are read from the constants the routes check, and the
  * compact state's schema is the one `get_state` returns, so a value this lists is one the route
  * accepts. Response bodies other than the state are described as objects, not invented shapes:

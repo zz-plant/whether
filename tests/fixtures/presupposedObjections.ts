@@ -5,9 +5,9 @@ import { fileURLToPath } from "node:url";
 /**
  * Copy that presupposes an objection the reader may not have (2026-11-17). The rule and the
  * ledger of objections visitors actually raised are in docs/objections.md; this is the one list
- * of patterns, and the reader-copy guards apply it: tests/readerVocabulary.test.tsx (routes and
- * share artifacts), tests/readerClauseShapes.test.tsx (descriptions, golden formats, frozen
- * records, llms.txt) and tests/contentVocabulary.test.ts (`content/`, `public/downloads/`).
+ * of patterns, and the reader-copy guards apply it: tests/repoRules/readerVocabulary.test.tsx (routes and
+ * share artifacts), tests/repoRules/readerClauseShapes.test.tsx (descriptions, golden formats, frozen
+ * records, llms.txt) and tests/repoRules/contentVocabulary.test.ts (`content/`, `public/downloads/`).
  *
  * The patterns are the presupposing senses, not the bare words. "It is not a probability" is a
  * disclosure a reader needs and stays; "which renewals are we worried about" is a company's

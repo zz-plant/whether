@@ -13,7 +13,7 @@
  * .oxlintrc.json turns it on for app/, lib/ and worker/ (packages/ui, where the
  * shared pieces live, is outside that). A file that may keep one hand-written
  * piece is named in the rule's `allow` option with the kinds it may keep, so
- * the exception is written down rather than switched off. tests/sharedPiecesLint.test.ts runs
+ * the exception is written down rather than switched off. tests/scripts/sharedPiecesLint.test.ts runs
  * this rule on a fixture so a change to oxlint's plugin API cannot turn it
  * into a silent no-op.
  */

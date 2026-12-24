@@ -21,7 +21,7 @@ import { buildUseConstraint } from "./report/useConstraint";
  * in production for as long as it existed. vinext enumerates App Router files
  * with Node's `glob`, where `*` does not match a leading dot, so a route under
  * `app/.well-known/` is never registered — the request fell through to the app
- * shell and rendered HTML. Nothing caught it: `tests/agentRoutes.test.ts`
+ * shell and rendered HTML. Nothing caught it: `tests/app/api/agentRoutes.test.ts`
  * imported the route module and called `GET()` directly, which exercises the
  * handler but never the router. Meanwhile `robots.ts`, the `<link>` in
  * `app/layout.tsx`, `/llms.txt`, `agentInterface.links.discovery` and four docs

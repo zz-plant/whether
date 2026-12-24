@@ -12,7 +12,7 @@ per-runtime overlay in `.codex/skills-overlay/` for the files that deliberately 
 - `web-design-guidelines` — Codex only; Claude Code already gets it from a global plugin.
 
 Add, remove, or change a skill under `.claude/skills/` (or the overlay), then run
-`bun run skills:sync`. Never edit `.codex/skills/` by hand: `tests/skillsMirror.test.ts` fails when
+`bun run skills:sync`. Never edit `.codex/skills/` by hand: `tests/scripts/skillsMirror.test.ts` fails when
 it differs from what the sync would write, and when a skill directory is missing from the map below.
 
 ## When to use this index

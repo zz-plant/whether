@@ -158,7 +158,7 @@ export const buildBriefArtifactFromSnapshot = ({
 /**
  * The /api/decision memo, from the assembled week. Its action, pause line,
  * "Conditions change if", shift summary and memo lines are the weekly contract's,
- * as every paste prints them (docs/claims-ledger.md); `tests/weeklyClaimParity.test.tsx`
+ * as every paste prints them (docs/claims-ledger.md); `tests/repoRules/weeklyClaimParity.test.tsx`
  * holds it to them. The action is the guidance (`formatGuidance`); it was the contract's
  * `actionNow`, which stopped being the headline on 2026-10-09 and so told a caller to
  * "Freeze new commitments" in a week every page led with a different instruction. The action read the home model's, which says the same sentence

@@ -9,7 +9,7 @@
  *
  * A keyword is a phrase and matches when every word in it appears in the task, after plural and
  * -ed/-ing endings are dropped. Use words that mean this area and no other: "brief" alone says
- * nothing here. `tests/agentRouting.test.ts` holds this list to real commit subjects and to
+ * nothing here. `tests/scripts/agentRouting.test.ts` holds this list to real commit subjects and to
  * files that exist.
  */
 export type TaskArea = {
@@ -30,7 +30,7 @@ export const TASK_AREAS: TaskArea[] = [
     label: "Home page",
     keywords: ["home", "homepage", "home page", "hero", "sky", "weather map", "area card", "score ladder", "map"],
     targets: ["app/page.tsx", "app/components/home/", "app/components/DecisionHero.tsx", "lib/report/homeBriefModel.ts"],
-    tests: ["tests/homeBriefModel.test.ts", "tests/homeLoadBudget.test.tsx"],
+    tests: ["tests/lib/report/homeBrief/homeBriefModel.test.ts", "tests/app/components/home/homeLoadBudget.test.tsx"],
     profile: "product-ui",
   },
   {
@@ -38,7 +38,7 @@ export const TASK_AREAS: TaskArea[] = [
     label: "Plan and runway planner",
     keywords: ["runway", "planner", "cash", "burn", "raise", "raising", "fundraise", "payback", "plan link", "shared plan", "founder date", "operate", "own figures"],
     targets: ["app/operate/components/", "app/operate/planningPageModel.ts", "lib/report/runwayPlanner.ts", "lib/operatorProfile.ts"],
-    tests: ["tests/runwayPlanner.test.ts", "tests/planningCliPage.test.tsx"],
+    tests: ["tests/lib/report/company/runwayPlanner.test.ts", "tests/app/operate/planningCliPage.test.tsx"],
     profile: "product-ui",
   },
   {
@@ -46,7 +46,7 @@ export const TASK_AREAS: TaskArea[] = [
     label: "Check a decision",
     keywords: ["decision box", "check decision", "typed decision", "check plan", "send plan", "decision test", "decision shield"],
     targets: ["lib/decisionShield.ts", "lib/planCommitment.ts", "lib/planTerms.ts", "app/components/home/"],
-    tests: ["tests/decisionShield.test.ts"],
+    tests: ["tests/lib/decisionShield.test.ts"],
     profile: "playbook-decision",
   },
   {
@@ -54,7 +54,7 @@ export const TASK_AREAS: TaskArea[] = [
     label: "History and the record",
     keywords: ["history", "track record", "month-end", "past decision", "calibration", "been right", "record band", "backtest", "study", "time machine"],
     targets: ["app/history/", "app/components/history/", "lib/report/trackRecord.ts", "lib/timeMachine/"],
-    tests: ["tests/publishedBriefPageOrder.test.tsx", "tests/trackRecord.test.ts"],
+    tests: ["tests/app/brief/publishedBriefPageOrder.test.tsx", "tests/lib/report/history/trackRecord.test.ts"],
     profile: "product-ui",
   },
   {
@@ -62,7 +62,7 @@ export const TASK_AREAS: TaskArea[] = [
     label: "Signals and sources",
     keywords: ["signal", "why this guidance", "source", "out of date", "gauge", "long short rate", "trust", "provenance", "input"],
     targets: ["app/signals/", "app/signals/components/", "lib/report/sourceHealth.ts", "lib/report/trustStatus.ts"],
-    tests: ["tests/signalReadingPanelCopy.test.tsx", "tests/trustStatusFailureModes.test.ts"],
+    tests: ["tests/app/signals/signalReadingPanelCopy.test.tsx", "tests/lib/report/data/trustStatusFailureModes.test.ts"],
     profile: "data-trust",
   },
   {
@@ -70,7 +70,7 @@ export const TASK_AREAS: TaskArea[] = [
     label: "Share and exports",
     keywords: ["share", "copy button", "copy image", "board memo", "board slide", "investor update", "portfolio note", "vendor term", "team note", "export", "slide", "embed", "deck"],
     targets: ["app/share/", "lib/export/", "lib/report/briefDocument.ts"],
-    tests: ["tests/briefFormatsPinned.test.ts", "tests/briefDocument.test.ts"],
+    tests: ["tests/lib/export/briefFormatsPinned.test.ts", "tests/lib/report/brief/briefDocument.test.ts"],
     profile: "product-ui",
   },
   {
@@ -78,7 +78,7 @@ export const TASK_AREAS: TaskArea[] = [
     label: "Published briefs",
     keywords: ["published brief", "published week", "each brief", "weekly brief", "brief cover", "brief freeze", "brief archive", "freeze week"],
     targets: ["app/brief/[week]/", "lib/report/publishedBriefs.ts", "scripts/freezeWeeklyBrief.ts"],
-    tests: ["tests/publishedBriefs.test.ts"],
+    tests: ["tests/lib/report/brief/publishedBriefs.test.ts"],
     profile: "product-ui",
   },
   {
@@ -86,7 +86,7 @@ export const TASK_AREAS: TaskArea[] = [
     label: "Email, alerts, Slack, Teams and calendar",
     keywords: ["email", "alert", "slack", "teams", "subscribe", "subscriber", "sign up", "signup", "unsubscribe", "calendar", "meeting", "invite", "agenda", "webhook"],
     targets: ["lib/email/", "lib/alert/", "lib/slack/", "lib/delivery/", "lib/export/calendarFeed.ts"],
-    tests: ["tests/emailShell.test.ts", "tests/alertDelivery.test.ts"],
+    tests: ["tests/lib/email/emailShell.test.ts", "tests/lib/alert/alertDelivery.test.ts"],
     profile: "data-trust",
   },
   {
@@ -94,7 +94,7 @@ export const TASK_AREAS: TaskArea[] = [
     label: "Company and role pages",
     keywords: ["company", "role", "ticker", "filing", "sector"],
     targets: ["app/companies/", "app/roles/", "lib/report/companySituation.ts", "lib/report/companyRoles.ts", "lib/companies/"],
-    tests: ["tests/companyPages.test.tsx", "tests/rolePages.test.tsx"],
+    tests: ["tests/app/companyPages.test.tsx", "tests/app/rolePages.test.tsx"],
     profile: "product-ui",
   },
   {
@@ -102,7 +102,7 @@ export const TASK_AREAS: TaskArea[] = [
     label: "Answer pages, guides and worksheets",
     keywords: ["answer page", "answers", "guide", "resource", "worksheet", "article"],
     targets: ["app/answers/", "app/resources/", "app/guides/", "content/"],
-    tests: ["tests/answerPageReaderCopy.test.tsx", "tests/answerIndexationPolicy.test.ts"],
+    tests: ["tests/app/answers/answerPageReaderCopy.test.tsx", "tests/lib/seo/answerIndexationPolicy.test.ts"],
     profile: "product-ui",
   },
   {
@@ -110,7 +110,7 @@ export const TASK_AREAS: TaskArea[] = [
     label: "API, MCP and agent tools",
     keywords: ["agent tool", "mcp", "api", "caller", "openapi", "llms.txt", "cli", "ai agent", "manifest"],
     targets: ["lib/agent/tools.ts", "lib/agentState.ts", "lib/mcp/", "app/api/"],
-    tests: ["tests/agentInterface.test.ts", "tests/agentDiscoveryParity.test.ts"],
+    tests: ["tests/lib/agentInterface.test.ts", "tests/lib/agent/agentDiscoveryParity.test.ts"],
     profile: "skill-mcp",
   },
   {
@@ -118,7 +118,7 @@ export const TASK_AREAS: TaskArea[] = [
     label: "Search engines and link previews",
     keywords: ["seo", "google", "sitemap", "indexation", "metadata", "structured data", "og image", "link preview", "canonical"],
     targets: ["lib/seo/", "lib/seo.ts", "app/sitemap.ts"],
-    tests: ["tests/answerIndexationPolicy.test.ts"],
+    tests: ["tests/lib/seo/answerIndexationPolicy.test.ts"],
     profile: "product-ui",
   },
   {
@@ -126,7 +126,7 @@ export const TASK_AREAS: TaskArea[] = [
     label: "Header, footer, navigation and search",
     keywords: ["header", "footer", "navigation", "nav", "menu", "command palette", "search page", "shortcut"],
     targets: ["lib/navigation/informationArchitecture.ts", "app/components/globalHeader.tsx", "app/components/Shell.tsx", "app/search/"],
-    tests: ["tests/navigationInformationArchitecture.test.ts"],
+    tests: ["tests/lib/navigation/navigationInformationArchitecture.test.ts"],
     profile: "product-ui",
   },
   {
@@ -134,7 +134,7 @@ export const TASK_AREAS: TaskArea[] = [
     label: "Shared pieces and styling",
     keywords: ["button", "icon", "color", "colour", "font", "type", "spacing", "fold", "table", "tab", "theme", "dark mode", "stylesheet", "css", "bee", "mascot"],
     targets: ["packages/ui/src/", "app/styles/", "app/components/ui/", "docs/design/shared-pieces.md"],
-    tests: ["tests/uiPrimitiveRatchet.test.ts"],
+    tests: ["tests/repoRules/uiPrimitiveRatchet.test.ts"],
     profile: "visual-iteration",
   },
   {
@@ -150,7 +150,7 @@ export const TASK_AREAS: TaskArea[] = [
     label: "Wording",
     keywords: ["wording", "reword", "rewrite", "copywriting", "sentence", "say", "name", "rename", "machine-sounding", "vocabulary", "line across site"],
     targets: ["docs/editorial-guardrails.md", "lib/report/reportCopy.ts", "tests/fixtures/copyTics.ts"],
-    tests: ["tests/readerVocabulary.test.tsx", "tests/readerClauseShapes.test.tsx"],
+    tests: ["tests/repoRules/readerVocabulary.test.tsx", "tests/repoRules/readerClauseShapes.test.tsx"],
     profile: "product-ui",
   },
   {
@@ -166,7 +166,7 @@ export const TASK_AREAS: TaskArea[] = [
     label: "Scoring engine and rules",
     keywords: ["engine", "scoring", "score", "threshold", "pause line", "restart line", "condition", "regime"],
     targets: ["lib/regimeEngine.ts", "lib/regimeEngineScoring.ts", "lib/thresholds.ts", "lib/playbook.ts"],
-    tests: ["tests/regimeEngine.test.ts", "tests/playbook.test.ts"],
+    tests: ["tests/lib/regimeEngine.test.ts", "tests/lib/playbook.test.ts"],
     profile: "playbook-decision",
   },
   {
@@ -174,7 +174,7 @@ export const TASK_AREAS: TaskArea[] = [
     label: "Data feeds and the report read",
     keywords: ["fred", "treasury", "data feed", "ingest", "ingestion", "read path", "report read", "latency", "fallback", "circuit breaker", "snapshot", "cache", "health"],
     targets: ["lib/report/reportData.ts", "lib/ingestion/", "lib/marketData/", "lib/fred.ts", "lib/runtime/", "app/api/health/route.ts"],
-    tests: ["tests/architectureInvariants.test.ts", "tests/apiHealthRoute.test.ts"],
+    tests: ["tests/repoRules/architectureInvariants.test.ts", "tests/app/api/apiHealthRoute.test.ts"],
     profile: "data-trust",
   },
   {
@@ -182,7 +182,7 @@ export const TASK_AREAS: TaskArea[] = [
     label: "Worker, scheduled runs, builds and releases",
     keywords: ["release", "deploy", "build", "cron", "scheduled run", "backup", "back up", "worker", "preview", "upkeep", "cloudflare", "kv", "merge", "routine", "safari", "saved data"],
     targets: ["worker/index.ts", "lib/delivery/", "scripts/cloudflare-run.ts", "cloudflare.config.ts", "upkeep/"],
-    tests: ["tests/cloudflareDeployContracts.test.ts", "tests/cronSchedule.test.ts"],
+    tests: ["tests/scripts/cloudflareDeployContracts.test.ts", "tests/worker/cronSchedule.test.ts"],
     profile: "data-trust",
   },
   {
@@ -190,7 +190,7 @@ export const TASK_AREAS: TaskArea[] = [
     label: "Tests, checks and gates",
     keywords: ["test", "lint", "gate", "pre-push", "typecheck", "check script", "duplicate", "same thing"],
     targets: ["scripts/check-tasks.ts", "scripts/run-tests.ts", "tests/"],
-    tests: ["tests/deployGateTestScope.test.ts", "tests/validationScripts.test.ts"],
+    tests: ["tests/scripts/deployGateTestScope.test.ts", "tests/scripts/validationScripts.test.ts"],
     profile: "docs-workflow",
   },
 ];

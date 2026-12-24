@@ -9,7 +9,7 @@ import { describeScoresMovement, type SignalDynamicsSource } from "../../lib/rep
  * Weekly momentum: improving · Revisit decisions: NO" — three engine labels a
  * first-time reader had to decode. It is one sentence now, and a week with no
  * comparison says so rather than reading as "stable" (the fifth direction,
- * see tests/noComparisonHonesty.test.ts).
+ * see tests/lib/report/changes/noComparisonHonesty.test.ts).
  *
  * The direction is the two scores' (`describeScoresMovement`), named against
  * the reading they were compared with. It read `directionLabel` and no date,

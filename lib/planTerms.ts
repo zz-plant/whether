@@ -7,7 +7,7 @@ import type { DecisionAction } from "./decisionShield";
  * replace someone who left. It also suggested contract-to-hire terms, and held the plan again when
  * a reader typed them back. These readers are how a plan says either thing, so every suggestion in
  * `DECISION_WAY_IN` (`lib/decisionShieldConfig.ts`) has to be recognised here;
- * `tests/decisionWayIn.test.ts` types each one back in.
+ * `tests/lib/decisionWayIn.test.ts` types each one back in.
  *
  * They decide direction only. The size of a plan is graded after them, so no wording shrinks a cost.
  */

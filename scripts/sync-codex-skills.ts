@@ -15,7 +15,7 @@
  * skill-creator) and `web-design-guidelines` (Codex only; Claude Code has it from a
  * global plugin).
  *
- * `tests/skillsMirror.test.ts` fails when `.codex/skills/` is not exactly what this
+ * `tests/scripts/skillsMirror.test.ts` fails when `.codex/skills/` is not exactly what this
  * writes, so an edit made there by hand is caught rather than silently overwritten later.
  *
  * Usage:

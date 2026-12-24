@@ -110,7 +110,7 @@ export function TrackRecordSection({
           unit={`in the last ${counts?.readings ?? record.observations} months`}
         />
         {/* What `signaled` measures, said of the readings (2026-11-12): "Warned a month ahead"
-            had them warn, which a reading cannot do (tests/titleSubjects.test.ts). With the
+            had them warn, which a reading cannot do (tests/repoRules/titleSubjects.test.ts). With the
             heading's answer above, the count is its sentence's (2026-11-25). */}
         {question ? null : (
           <Fact label="Near the line the month before" value={record.signaledCount} unit={`of ${record.transitions.length}`} />

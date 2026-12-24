@@ -314,7 +314,7 @@ export const REGIME_REVERSAL_DAYS = 30;
  * URL that was never wired into the request the client builds, and no bundled snapshot carries a
  * `fedFunds` value, so `getBaseRate`'s FED rung has never fired and the base rate is always the
  * one-month bill. This label is what the site cites as its source, so it names the four series
- * actually read. tests/treasurySourceLabel.test.ts holds the two in step.
+ * actually read. tests/lib/treasurySourceLabel.test.ts holds the two in step.
  */
 export const TREASURY_SOURCE_LABEL = "FRED CSV (DGS1MO, DGS3MO, DGS2, DGS10)";
 
@@ -386,11 +386,11 @@ export const CONFIDENCE_PERCENT_IMPUTED_CEILING = 30;
  * policy composite for the same inputs: a constant above, a macro adjustment,
  * the machine's gate, the policy spec. A wording change does not bump it — the
  * words are written in `lib/report/regimeDescription.ts`, after scoring.
- * `tests/engineVersion.test.ts` fingerprints the scorer's output on a fixed grid
+ * `tests/lib/engineVersion.test.ts` fingerprints the scorer's output on a fixed grid
  * of synthetic inputs and fails when that output moves under an unchanged
  * version.
  *
- * The live record is locked to this version (`tests/engineLock.test.ts`, since
+ * The live record is locked to this version (`tests/lib/engineLock.test.ts`, since
  * 2026-10-26): a bump ends that test window, so it waits on the owner's word.
  *
  * The archive generators stamp it on every entry they write (`engineVersion`),

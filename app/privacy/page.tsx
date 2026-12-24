@@ -21,7 +21,7 @@ import { publisherAuthor, publisherContactPath } from "../../lib/publisher";
  *
  * So this page is an inventory, not boilerplate: every item names the thing
  * that stores it. Anything added to lib/storage/keys.ts, TELEMETRY_STREAMS, or
- * a new KV keyspace belongs here the same day — tests/privacyPolicy.test.tsx
+ * a new KV keyspace belongs here the same day — tests/app/privacyPolicy.test.tsx
  * fails when a storage key or a stream is not accounted for.
  */
 export const metadata: Metadata = buildPageMetadata({

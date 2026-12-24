@@ -44,31 +44,31 @@ const SURFACE_CONTRACT_TESTS = [
   {
     match: /^app\/components\/home\//,
     tests: [
-      "tests/readerVocabulary.test.tsx",
-      "tests/readerClauseShapes.test.tsx",
-      "tests/sizeAgnosticGuidance.test.ts",
-      "tests/agentHygiene.test.ts",
+      "tests/repoRules/readerVocabulary.test.tsx",
+      "tests/repoRules/readerClauseShapes.test.tsx",
+      "tests/repoRules/sizeAgnosticGuidance.test.ts",
+      "tests/repoRules/agentHygiene.test.ts",
     ],
   },
   {
     match: /^app\/operate\//,
     tests: [
-      "tests/readerVocabulary.test.tsx",
-      "tests/sizeAgnosticGuidance.test.ts",
-      "tests/agentHygiene.test.ts",
+      "tests/repoRules/readerVocabulary.test.tsx",
+      "tests/repoRules/sizeAgnosticGuidance.test.ts",
+      "tests/repoRules/agentHygiene.test.ts",
     ],
   },
   {
     match: /^app\/(?:page\.tsx|globals\.css|styles\/)/,
     tests: [
-      "tests/unlayeredClassUtilities.test.ts",
-      "tests/cssLayerContracts.test.ts",
-      "tests/agentHygiene.test.ts",
+      "tests/repoRules/unlayeredClassUtilities.test.ts",
+      "tests/app/styles/cssLayerContracts.test.ts",
+      "tests/repoRules/agentHygiene.test.ts",
     ],
   },
   {
     match: /^app\/.*\/(?:page|route)\.tsx?$/,
-    tests: ["tests/agentHygiene.test.ts"],
+    tests: ["tests/repoRules/agentHygiene.test.ts"],
   },
 ];
 

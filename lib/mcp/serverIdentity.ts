@@ -22,7 +22,7 @@ export const MCP_SERVER_INFO = {
 } as const;
 
 /* The server as the official MCP Registry lists it (`server.json`), read by the server card.
-   `tests/aiCatalog.test.ts` holds the two together. */
+   `tests/lib/agent/aiCatalog.test.ts` holds the two together. */
 export const MCP_SERVER_REGISTRY = {
   name: "io.github.zz-plant/whether",
   title: "Whether",
@@ -35,13 +35,13 @@ export const MCP_SERVER_REGISTRY = {
    name the question it was asked; until 2026-10-28 these opened on "public macro data" and never
    said hire, raise or burn. It names tools by hand, as prose grouped by use; get_signals,
    get_analog_playbook and list_agent_skills are left to tools/list on purpose.
-   `tests/agentDiscoveryParity.test.ts` fails on a name the registry does not serve, and on a
+   `tests/lib/agent/agentDiscoveryParity.test.ts` fails on a name the registry does not serve, and on a
    tool added to the registry until it is named here or left out on purpose there.
 
    The opening paragraph stands on its own within 512 characters: ChatGPT's developer-mode
    guide asks servers to keep the first 512 self-contained, and until 2026-12-08 that cut fell
    mid-sentence, before the reading's date, the link and the advice limit were named.
-   `tests/mcpServerInstructions.test.ts` holds it there. */
+   `tests/lib/mcp/mcpServerInstructions.test.ts` holds it there. */
 export const MCP_SERVER_INSTRUCTIONS_LEAD =
   "Whether gives startup leaders this week's call on hiring, fundraising and burn, from U.S. interest-rate and " +
   "credit-market data, published every Monday. Use it when someone asks whether to hire or freeze hiring, raise now " +

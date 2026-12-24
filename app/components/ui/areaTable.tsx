@@ -256,7 +256,7 @@ export function AreaTable({ rows, caption, className = "", bothSides = false }: 
             id={`area-${row.area}`}
             /* The space before each `${` is load-bearing: Tailwind reads a class
                glued to an interpolation ("max-md:py-3${") as one token it cannot
-               parse and never generates it (tests/tailwindClassBoundaries).
+               parse and never generates it (tests/repoRules/tailwindClassBoundaries).
                On a phone the moved row's tint is inset from its text. */
             className={`border-b border-[color:var(--border-faint)] align-top max-md:grid max-md:gap-x-4 max-md:gap-y-2 max-md:py-3 ${
               showMap ? "max-md:grid-cols-[minmax(0,1fr)_auto]" : "max-md:grid-cols-2"

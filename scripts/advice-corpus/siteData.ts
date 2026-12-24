@@ -11,7 +11,7 @@
  *   bun run advice-corpus:data -- --from-labels # rebuild posts.json from the cache first
  *   bun run advice-corpus:data -- --check       # exit 1 if monthly.json is not what posts.json gives
  *
- * `tests/adviceCorpusData.test.ts` runs the check, so the series cannot drift from the labels.
+ * `tests/scripts/adviceCorpusData.test.ts` runs the check, so the series cannot drift from the labels.
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { z } from "zod";

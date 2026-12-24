@@ -66,7 +66,7 @@ export function RecordBand() {
       {/* Open in the server's HTML (2026-11-26): the band is drawn on History only, where it is
           the lead figure, and opening it from script after the first paint shifted the page. */}
       <Fold
-        /* The class keeps its hand-written order, contract last (tests/recordBand.test.ts
+        /* The class keeps its hand-written order, contract last (tests/lib/report/history/recordBand.test.ts
            pins the tag), so it names `weather-auto-chevron` itself. */
         className="record-band-details weather-auto-chevron"
         chevron="none"
