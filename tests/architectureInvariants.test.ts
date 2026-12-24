@@ -152,7 +152,7 @@ describe("Architecture Invariants", () => {
   /*
    * "Reading Whether performs zero writes" is true of the state production is in almost
    * always: a materialized model exists and no signal family is due. The two exceptions
-   * are the architecture's own (AGENTS.md, "Ingest stays off the read path"); 1b and 1c
+   * are the architecture's own (docs/agents/invariants.md, "Ingest stays off the read path"); 1b and 1c
    * pin them, so a change to either shows up here and not in a build log.
    */
   it("Invariant 1: Serving the report from a current store performs zero writes", async () => {
