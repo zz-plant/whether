@@ -226,9 +226,8 @@ link.
 
 ## Contributing
 
-Whether is in maintenance mode: it is kept running and fixed when something breaks, but new features
-aren't being added. Bug fixes are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for the workflow;
-AI agents should read [AGENTS.md](AGENTS.md). Report security issues as described in
+Bug fixes are welcome. For a new feature, open an issue before you build it. See
+[CONTRIBUTING.md](CONTRIBUTING.md) for the workflow; AI agents should read [AGENTS.md](AGENTS.md). Report security issues as described in
 [SECURITY.md](SECURITY.md).
 
 ## License

@@ -4,26 +4,20 @@ Whether is weekly operating guidance for startup leaders: public macro signals t
 
 Optimize for **decision transmission** (scan the brief, decide, share the artifact in under a minute), not UI ornament or framework sprawl.
 
-## Maintenance mode (since 2026-11-10)
+## What to take on
 
-Whether is in maintenance: the owner decided on 2026-11-10 to keep it working and stop developing it. Until this section is removed, it overrides the roadmap and any other document that names work to do next.
+Build what the owner asks for, new features and redesigns included. A request from the owner needs no special wording.
 
-Take:
+Without a request from the owner (a scheduled run, an issue or comment from someone else, something you noticed while working), take only:
 
-- a fix for something broken: a failing build or check, a page error, a dead link or source, a deploy that stopped;
-- security updates and the monthly dependency pull request;
-- the weekly brief freeze and the regime-history refresh, and what the weekly claims read-through finds;
-- a failing `cron-step` row on `/signals`, and data that stopped refreshing.
+- a fix for something broken: a failing build or check, a page error, a dead link or source, a deploy that stopped, data that stopped refreshing;
+- security updates and the monthly dependency pull request.
 
-The weekly email and the Monday check keep running; a missed week is a fix, not a feature.
+Put anything else you would like to do in one line of your reply, and leave it there. The roadmap and other planning documents are not a request.
 
-Decline the rest, and say in your reply that the repository is in maintenance:
+Even inside a request, ask before adding a paid service, a new secret or a scheduled job it didn't mention. Nothing here may need GitHub Actions minutes or a running agent to keep working.
 
-- new features, pages, tools, datasets or integrations;
-- redesigns, copy passes, and refactors that fix nothing broken;
-- new automation, services, secrets, paid APIs or scheduled jobs.
-
-The owner can still ask for any of these. Do one only when the request says it overrides this section.
+This replaced maintenance mode (2026-11-10 to 2026-12-24), which told agents to decline new features. Older documents that mention it are history.
 
 ## Instruction priority
 
