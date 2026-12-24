@@ -55,7 +55,7 @@ describe("regime colour contract", () => {
     for (const title of ["May 2026: Freezing", "Jun 2026: Stormy", "Jul 2026: Sunny"]) {
       assert.ok(html.includes(`<title>${title}</title>`), `each month names its regime: ${title}`);
     }
-    assert.match(html, /aria-label="[^"]*Shaded by regime; Sunny at Jul 2026/, "the latest regime reaches the accessible label");
+    assert.match(html, /aria-label="[^"]*Shaded by conditions: Sunny at Jul 2026/, "the latest regime reaches the accessible label");
     assert.ok(!/teal/.test(html), "Sunny months are emerald as on the plane, not the brand teal");
   });
 

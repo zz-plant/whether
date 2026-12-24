@@ -22,7 +22,7 @@ const quietWeek: Dynamics = { directionLabel: "stable", changedSignals: [], anom
 const anomalousWeek: Dynamics = {
   directionLabel: "improving",
   changedSignals: [{ key: "tightness", label: "Funding pressure", delta: -3 }],
-  anomalySignals: [{ key: "riskAppetite", label: "Risk appetite", delta: 55, reason: "Exceeded weekly sanity threshold of ±50." }],
+  anomalySignals: [{ key: "riskAppetite", label: "Risk appetite", delta: 55, reason: "Moved more than ±50 in a week, further than we'd expect." }],
 };
 
 describe("findSignalDelta", () => {

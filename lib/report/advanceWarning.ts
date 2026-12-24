@@ -15,7 +15,7 @@ import { regimeSignalLabel } from "./signalTranslations";
  *
  * /history states it three ways: the count beside the track record ("4 of 7 changes
  * had advance warning"), a mark for each change beside that count, and a row per
- * change in "How the record held up" with a small drawing of how the score that
+ * change in "How it has done so far" with a small drawing of how the score that
  * crossed approached its line. The words of each row and the label of each mark
  * come from `describeAdvanceWarning`, and the drawing from `buildChangeApproach`,
  * which reads the same transition the words are graded from (§XV: a graphic and its
@@ -37,7 +37,7 @@ type Observation = {
 
 /**
  * The table's "Advance warning" cell, and the tail of each mark's label: "within 5
- * pts of its line 2 mo before", "none: it crossed from 5+ pts away in one month"
+ * pts of its line 2 mo before", "none: still 5+ pts away the month before"
  * (a shock crossing, which the replay walk flags), or "none".
  */
 export const describeAdvanceWarning = (
@@ -48,7 +48,7 @@ export const describeAdvanceWarning = (
   transition.signaled
     ? `within ${nearBandPts} pts of its line ${transition.leadMonths} mo before`
     : shock
-      ? `none: it crossed from ${nearBandPts}+ pts away in one month`
+      ? `none: still ${nearBandPts}+ pts away the month before`
       : "none";
 
 type AdvanceWarningMark = {
@@ -178,8 +178,8 @@ export const buildChangeApproach = (
 const signed = (value: number) => (value > 0 ? `+${value}` : value < 0 ? `−${Math.abs(value)}` : "0");
 
 /**
- * The drawing's accessible name: "Funding pressure, in points from its line at 70 on
- * the side it left, Mar 2022 to Aug 2022: +70, +70, +44, +10, −1, −5; at the change,
+ * The drawing's accessible name: "Funding pressure, points short of its line at 70
+ * (minus means past it), Mar 2022 to Aug 2022: +70, +70, +44, +10, −1, −5; at the change,
  * Sep 2022: −9."
  */
 export const describeChangeApproach = (approach: ChangeApproach) => {
@@ -189,7 +189,7 @@ export const describeChangeApproach = (approach: ChangeApproach) => {
   const lastBefore = before.at(-1);
   if (!change || !firstBefore || !lastBefore) return "";
   return (
-    `${regimeSignalLabel[approach.axis]}, in points from its line at ${approach.line} on the side it left, ` +
+    `${regimeSignalLabel[approach.axis]}, points short of its line at ${approach.line} (minus means past it), ` +
     `${formatMonthYearShortFromValue(firstBefore.recordDate)} to ${formatMonthYearShortFromValue(lastBefore.recordDate)}: ` +
     `${before.map((point) => signed(point.distance)).join(", ")}; at the change, ` +
     `${formatMonthYearShortFromValue(change.recordDate)}: ${signed(change.distance)}.`
@@ -254,7 +254,7 @@ export type ChangeAlignment = {
 const changesWord = (count: number) => (count === 1 ? "change" : "changes");
 
 const describeEndDistance = (distance: number) =>
-  distance === 0 ? "at its line" : `${Math.abs(distance)} pts ${distance < 0 ? "past its line" : "back on the side it left"}`;
+  distance === 0 ? "at its line" : `${Math.abs(distance)} pts ${distance < 0 ? "past its line" : "back across its line"}`;
 
 /** "6 mo later, 30 pts past its line"; a trace the record cuts short says how far it runs. */
 const describeTraceEnd = (trace: Pick<ChangeAlignmentTrace, "points">) => {
@@ -338,7 +338,7 @@ export const buildChangeAlignment = (
 
   const crossed = panels.map(
     (panel) =>
-      `${panel.name} crossed its line in ${panel.traces.length} ${changesWord(panel.traces.length)}. ${panel.warned === 0 ? "None" : panel.warned} had advance warning.`,
+      `${panel.name} set off ${panel.traces.length} ${changesWord(panel.traces.length)}, ${panel.warned === 0 ? "none" : panel.warned} with advance warning.`,
   );
   /* Where the score stood at the drawing's last month, for the changes that have one. */
   const settled = traces.flatMap((trace) => {
@@ -350,17 +350,17 @@ export const buildChangeAlignment = (
   const after =
     settled.length === 0
       ? null
-      : `${span} after a change, the score that crossed was still past its line in ${
+      : `${span} after a change, the score that set it off was still past its line in ${
           back.length > 0
             ? `${settled.length - back.length} of the ${settled.length} ${changesWord(settled.length)}`
             : settled.length === 1
               ? "the 1 change"
               : `all ${settled.length} changes`
-        } with ${span} on record.${
+        } old enough to check.${
           back.length === 1 && back[0]
-            ? ` After the ${back[0].trace.monthLabel} change it was ${back[0].distance === 0 ? "back at its line" : "back on the side it left"}.`
+            ? ` After the ${back[0].trace.monthLabel} change it was back ${back[0].distance === 0 ? "at" : "across"} its line.`
             : back.length > 1
-              ? ` After the other ${back.length} it was back at its line or on the side it left.`
+              ? ` After the other ${back.length} it was back at its line or had crossed back.`
               : ""
         }`;
 

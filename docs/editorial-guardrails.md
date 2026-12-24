@@ -102,7 +102,7 @@ message. The register above says where the question comes from; this says how it
 - **An answer starts with the answer.** The first words are the reply a person would give —
   "Yes", "No", "Not yet", "About two quarter-point Fed cuts", "Usually longer than six months" —
   then the number, then the reason, each a short sentence. "Not yet. Hiring restarts when funding
-  pressure falls below 66; it is 90." The explanation, the drawing and the method follow it.
+  pressure falls below 66. It's 90 now." The explanation, the drawing and the method follow it.
 - **It still uses this guide's words.** Conditions, the five areas, the three scores' names, the
   verbs pause and restart, sizes as Fed steps or common/unusual/rare moves, counts not odds. A
   conversational question does not license a synonym: "Is it still Freezing?" is fine, "Is the
@@ -398,3 +398,24 @@ once. Repeated on every page they are what makes copy read as generated, so judg
 
 `tests/fixtures/copyTics.ts` puts a ceiling per page on the four a pattern can see. The rest are for
 review.
+
+## Talk to a founder (2026-12-23)
+
+The owner's note on the pass above: still too stiff and literal, and things act like people too often.
+That pass counted repeated shapes. It left alone a line that was correct, unrepeated and that nobody
+would say out loud, and most of those were chart captions, labels and generated status lines.
+
+- **Say it the way you'd say it to a founder.** "Each drawing is that score over the 6 month-ends
+  before the change and the change month, with the side it left up" is now "The small charts show the 6
+  months leading up to each change". Skip precision the reader has no use for, and don't explain a
+  chart anyone can read. Contractions are fine. Use "we" for what we do and "you" for the reader.
+- **Only people act like people, in body copy as well as titles.** Scores, conditions, weeks, briefs,
+  pages, rules and filings don't read, say, hold, stand, agree, know, wait or change their mind. "Those
+  month-ends read Cloudy" is "those months come out Cloudy", "The guidance stands" is "The guidance
+  hasn't changed", "until the scores agree" is "until the two scores point the same way". Dead
+  metaphors nobody notices ("rates fell", "the chart shows") stay.
+- **Plainer never means stronger.** A caveat, a count, "in this sample" and an admitted miss keep
+  their meaning.
+
+`tests/fixtures/copyTics.ts` fails a page on the clearest of these ("read Cloudy", "the guidance
+stands", "conditions held", "the scores agree", "the site reads"). Stiffness needs a reader.

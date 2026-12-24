@@ -179,7 +179,7 @@ export function CompanyCalibration({
             </div>
           ) : null}
           <p className="text-fluid-nano text-slate-400">
-            Stage and runway set when each area pauses and what it allows.
+            Pauses and limits depend on your stage and runway.
           </p>
           {runwayNotes}
         </div>

@@ -16,8 +16,8 @@ describe("the method's fold", () => {
     const html = render();
     assert.match(html, /<details[^>]*class="[^"]*weather-auto-chevron/, "a chevron details carries the fold");
     assert.match(html, /The method: four steps, then the exact arithmetic/);
-    assert.match(html, /1\. Read two things off public U\.S\. market data\./);
-    assert.match(html, /4\. Turn the pair into conditions\./);
+    assert.match(html, /1\. Take two things from public U\.S\. market data\./);
+    assert.match(html, /4\. Turn the two scores into conditions\./);
     assert.doesNotMatch(html, /<details[^>]*\bopen\b/, "closed unless the link asks");
   });
 

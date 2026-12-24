@@ -92,7 +92,7 @@ const resolveMetricFigure = (metric: RuleConditionMetric, token: string, before:
   const asScore = value === score ? { what: `${name} this week`, ...scored } : null;
   if (asLine && asScore) return /\b(?:above|below|at|clear|line|past)\s*$/i.test(before) ? asLine : /\b(?:now|is|to)\s*\(?$/i.test(before) || before === "" ? asScore : null;
   if (asLine ?? asScore) return asLine ?? asScore;
-  if (value === counted) return { what: `${name} with the startup-market inputs counted`, source: "Worked out from every input the site reads", href: "/trust/inputs", when: facts.asOf };
+  if (value === counted) return { what: `${name} with the startup-market inputs counted`, source: "Worked out from every input we check", href: "/trust/inputs", when: facts.asOf };
   if (value === published?.value) return { what: `${name} in this week's published brief`, source: "Whether's published record", href: "/history", when: published.when };
   if (value === previous?.value) return { what: `${name} at the earlier reading`, source: "Whether's published record", href: "/history", when: previous.when };
   if (steps.includes(token)) return { what: `A step in ${name.toLowerCase()}'s sum`, ...scored };

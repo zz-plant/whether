@@ -21,7 +21,7 @@ export function BriefUnchangedCheck({ slug, publishedAt }: { slug: string; publi
   return (
     <div className="space-y-3" data-brief-check>
       <p className="max-w-[64ch] text-sm text-slate-300">
-        The site&rsquo;s public repository keeps a dated copy of every brief. Your browser can fetch the first copy of this one from GitHub and compare it with what this page shows.
+        There&rsquo;s a dated copy of every brief in our public repository. Your browser can fetch the first copy of this one from GitHub and compare it with this page.
       </p>
       <button type="button" onClick={() => void check()} disabled={state === "checking"} className="weather-button min-h-11 px-4 text-sm font-semibold">
         {state === "checking" ? "Comparing…" : "Compare the two"}
@@ -36,7 +36,7 @@ export function BriefUnchangedCheck({ slug, publishedAt }: { slug: string; publi
           </>
         ) : null}
         {result?.kind === "unavailable" ? (
-          <span className="block text-sm text-slate-300">GitHub didn&rsquo;t give a copy to compare, so this says nothing either way. Try again, or read the history yourself.</span>
+          <span className="block text-sm text-slate-300">We couldn&rsquo;t get a copy from GitHub, and can&rsquo;t tell either way. Try again, or read the history yourself.</span>
         ) : null}
       </output>
       <p className="flex flex-wrap gap-x-5 gap-y-1 text-sm">

@@ -50,10 +50,10 @@ describe("the last time conditions moved this way, against this week", () => {
     assert.equal(versus.alike, false);
     assert.equal(
       versus.text,
-      "Tightened both times: Aug 2022 went Stormy to Freezing, and this week went Sunny to Freezing. "
-        + "Funding pressure was 75 then and is 90 now. At both readings, money is hard to raise. "
+      "Tightened both times: from Stormy to Freezing in Aug 2022, and from Sunny to Freezing this week. "
+        + "Funding pressure was 75 then and is 90 now. Both scores mean money is hard to raise. "
         + "Risk appetite was 19 then (investors are avoiding risk) and is 43 now (investors are selective about risk). "
-        + "One earlier outcome, not a forecast.",
+        + "That's one past example, not a forecast.",
     );
   });
 
@@ -73,9 +73,9 @@ describe("the last time conditions moved this way, against this week", () => {
     assert.doesNotMatch(versus.text, /not a forecast/);
     assert.equal(
       versus.text,
-      "The same change: Mar 2021 also went Sunny to Freezing. "
-        + "Funding pressure was 78 then and is 80 now. At both readings, money is hard to raise. "
-        + "Risk appetite was 30 then and is 28 now. At both readings, investors are avoiding risk.",
+      "The same change: conditions also went from Sunny to Freezing in Mar 2021. "
+        + "Funding pressure was 78 then and is 80 now. Both scores mean money is hard to raise. "
+        + "Risk appetite was 30 then and is 28 now. Both scores mean investors are avoiding risk.",
     );
   });
 
@@ -91,8 +91,8 @@ describe("the last time conditions moved this way, against this week", () => {
     assert.ok(record);
     const versus = describeAgainstToday(record);
     assert.equal(versus.alike, false);
-    assert.match(versus.text, /^The same change: Mar 2021 also went Sunny to Freezing\./, "the pair is the same, so it is said once");
-    assert.match(versus.text, /One earlier outcome, not a forecast\.$/);
+    assert.match(versus.text, /^The same change: conditions also went from Sunny to Freezing in Mar 2021\./, "the pair is the same, so it is said once");
+    assert.match(versus.text, /That's one past example, not a forecast\.$/);
   });
 
   it("prints on the card under the two scores, and sends no reader to the retired compare view", () => {
@@ -100,7 +100,7 @@ describe("the last time conditions moved this way, against this week", () => {
     assert.ok(record);
     const html = renderToStaticMarkup(<LastTimeCallChangedCard record={record} callChangeLines={{ tightness: 70, riskAppetite: 50 }} />);
 
-    assert.match(html, /data-testid="last-time-versus-today"[^>]*>Tightened both times: Aug 2022 went Stormy to Freezing/);
+    assert.match(html, /data-testid="last-time-versus-today"[^>]*>Tightened both times: from Stormy to Freezing in Aug 2022/);
     assert.ok(html.indexOf("data-follow-through=") !== -1 && html.indexOf("data-follow-through=") < html.indexOf("last-time-versus-today"));
     /* /history/compare redirects to /history; the panels draw the months it compared. */
     assert.doesNotMatch(html, /history\/compare/);
@@ -172,7 +172,7 @@ describe("comparing this week with any change on the record", () => {
     const easing = findLastTimeCallChanged({ ...args, compare: "2020-12" });
     assert.ok(easing);
     assert.equal(easing.direction, "easing");
-    assert.match(describeAgainstToday(easing).text, /^The other way: Dec 2020 eased from Stormy to Sunny, and this week tightened from Sunny to Freezing\. /);
+    assert.match(describeAgainstToday(easing).text, /^The other way: conditions eased from Stormy to Sunny in Dec 2020, and tightened from Sunny to Freezing this week\. /);
   });
 
   it("draws a change the record has run past for fewer than three months as far as it goes", () => {
@@ -201,7 +201,7 @@ describe("comparing this week with any change on the record", () => {
     const html = renderToStaticMarkup(
       <LastTimeCallChangedCard record={record} comparisons={comparisons} callChangeLines={{ tightness: 70, riskAppetite: 50 }} query={{ decision: "hiring" }} />,
     );
-    assert.match(html, /<p id="last-change-question"[^>]*>Like which time\?<\/p>/);
+    assert.match(html, /<p id="last-change-question"[^>]*>Compare with an earlier change<\/p>/);
     assert.equal(count(html, /data-view-choice=/g), 23);
     const chosen = tagWith(html, 'data-view-choice="2020-12"');
     assert.match(chosen, /href="\/\?decision=hiring&amp;compare=2020-12#last-change"/, "a link to the view, the rest of the query kept");

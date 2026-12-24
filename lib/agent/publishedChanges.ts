@@ -110,7 +110,7 @@ const summarize = (since: string | null, baseline: PublishedBrief | null, weeks:
   const changed = weeks.filter((week) => week.changed);
   const from = baseline ? `since ${baseline.slug}` : "in these weeks";
   if (weeks.length === 0) return `No week has been published ${from}.`;
-  if (changed.length === 0) return `The guidance has not changed ${from}: ${weeks.length} published week${weeks.length === 1 ? "" : "s"}, the same conditions and the same area states.`;
+  if (changed.length === 0) return `The guidance hasn't changed ${from}: ${weeks.length} published week${weeks.length === 1 ? "" : "s"} with the same conditions and the same areas paused.`;
   const parts = changed.map((week) => {
     const clauses = [
       ...(week.changes?.conditions ? [`conditions ${week.changes.conditions.from} to ${week.changes.conditions.to}`] : []),
@@ -118,7 +118,7 @@ const summarize = (since: string | null, baseline: PublishedBrief | null, weeks:
     ];
     return `${week.slug}: ${clauses.join(", ")}`;
   });
-  return `The call changed ${from}. ${parts.join("; ")}.`;
+  return `The guidance changed ${from}. ${parts.join("; ")}.`;
 };
 
 /** Thrown for a `since` that is not a week; the route answers 400 and the tool a refusal. */
@@ -186,7 +186,7 @@ export const buildPublishedChanges = ({
   const summaryParts = [
     summarize(sinceSlug, baseline, weeks),
     ...(correctedSince.length > 0 ? [`Corrected since: ${correctedSince.map((entry) => entry.slug).join(", ")}.`] : []),
-    ...(overdue ? [`This week's brief (${thisWeek}) is due and not published yet. Check again daily until it is.`] : []),
+    ...(overdue ? [`This week's brief (${thisWeek}) is due but hasn't been published yet. Check again daily until it is.`] : []),
   ];
 
   return {

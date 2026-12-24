@@ -97,7 +97,7 @@ const describeMarginCell = (
   confidenceLabel: TrustStripProps["confidenceLabel"],
   regime: string | undefined,
 ) => {
-  if (margin === null) return "Not measured: an input is missing";
+  if (margin === null) return "Can't tell: an input is missing";
   return margin ? formatMarginReading(margin, regime) : formatMarginBand(confidenceLabel);
 };
 
@@ -183,7 +183,7 @@ export function TrustStrip({
       ...(savedCopy ? {} : { detail: describeNextWeek(couldChangeNextWeek, changeReason), detailKind: "next-week" as const }),
       ...(baseRate
         ? {
-            baseRate: `Past conditions held ${baseRate.held} of ${baseRate.months} months at this distance`,
+            baseRate: `At this distance, conditions stayed the same in ${baseRate.held} of ${baseRate.months} months`,
             ...(baseRate.marks?.length === baseRate.months ? { baseRateMarks: baseRate.marks } : {}),
           }
         : {}),
@@ -330,7 +330,7 @@ export function TrustStrip({
             href={href}
             className={`weather-hit ${line ? "" : "col-span-2 justify-self-start "}text-slate-400 underline decoration-slate-600 underline-offset-4 hover:text-slate-200`}
           >
-            How this is judged
+            How we work this out
           </Link>
         </>
       ) : null}
@@ -364,7 +364,7 @@ export function BaseRateMarks({ marks }: { marks: readonly BaseRateMark[] }) {
   return (
     <MarkReadout
       as="span"
-      label={`The ${marks.length} month-ends at this distance${firstYear ? ` since ${firstYear}` : ""}, oldest first: filled where conditions held the next month`}
+      label={`The ${marks.length} months at this distance${firstYear ? ` since ${firstYear}` : ""}, oldest first. Filled means conditions were the same the next month`}
       className="inline-flex max-w-[24em] flex-wrap items-center gap-[0.2em] align-[-0.05em] whitespace-normal text-slate-400"
     >
       {marks.map((mark, index) => (

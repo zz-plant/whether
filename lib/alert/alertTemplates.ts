@@ -83,7 +83,7 @@ export const decisionVerdictEmail = ({
   const html = renderEmailShell({
     title: "Whether Alert",
     body: [
-      alertBanner("critical", `<strong>${headline}</strong>: conditions changed since the last reading.`),
+      alertBanner("critical", `<strong>${headline}</strong>: conditions have changed since the last reading.`),
       `<div style="margin-top:12px;">`,
       sectionBlock("Why", why),
       `</div>`,
@@ -108,7 +108,7 @@ export const decisionVerdictEmail = ({
 const LINE_MEANING: Record<PublishedLine["kind"], string> = {
   pause: "where areas pause",
   change: "where conditions change",
-  resume: "where held areas can restart",
+  resume: "where paused areas can restart",
 };
 
 /**
@@ -120,17 +120,17 @@ const LINE_MEANING: Record<PublishedLine["kind"], string> = {
 const describeLineCrossing = (line: PublishedLine, value: number): string => {
   const side = sideOfLine(line, value);
   if (line.kind === "change") {
-    return "Conditions change if it is still there at the next reading. Read this week's guidance before acting on last week's plan.";
+    return "Conditions change if it's still there at the next reading. Check this week's guidance before you act on last week's plan.";
   }
   const nowHolds = side === line.holdsWhen;
   if (line.kind === "pause") {
     return nowHolds
-      ? "Every area that pauses at this score pauses now. Read this week's guidance before acting on last week's plan."
-      : "That pause no longer applies. Held work restarts once its area's restart condition is met.";
+      ? "Areas that pause at this score are now on pause. Check this week's guidance before you act on last week's plan."
+      : "That pause no longer applies. You can restart paused work once its area's restart condition is met.";
   }
   return nowHolds
-    ? "Work held here can restart once every restart condition for its area is met."
-    : "That restart condition no longer holds. Read this week's guidance before restarting held work.";
+    ? "You can restart work paused here once every restart condition for its area is met."
+    : "That restart condition is no longer met. Check this week's guidance before you restart paused work.";
 };
 
 /**
@@ -151,9 +151,10 @@ export const thresholdCrossingEmail = (
   const score = formatScoreValue(value);
   const roundedHidesSide = Math.sign(Number(score) - line.value) !== Math.sign(value - line.value);
   const position = atLine ? "at" : roundedHidesSide ? `just ${side}` : `${score}, ${side}`;
-  const reading = `${metricLabel} is ${position} ${line.value} (${LINE_MEANING[line.kind]}) since the last alert.`;
-  const whatToDo = describeLineCrossing(line, value);
   const movement = atLine ? "reached" : value > line.value ? "rose above" : "fell below";
+  const now = atLine ? "" : roundedHidesSide ? ` It's ${position} ${line.value} now.` : ` It's ${score} now.`;
+  const reading = `Since the last alert, ${metricLabel.toLowerCase()} ${movement} ${line.value} (${LINE_MEANING[line.kind]}).${now}`;
+  const whatToDo = describeLineCrossing(line, value);
   const subject = `Whether Alert — ${metricLabel} ${movement} ${line.value}`;
   const text = [
     `Whether Threshold Alert`,

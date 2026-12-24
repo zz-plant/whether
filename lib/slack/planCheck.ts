@@ -77,8 +77,8 @@ type SlackReading = {
 
 const readingLine = ({ recordDateLabel, current }: SlackReading) =>
   current
-    ? `Reading of ${recordDateLabel}. <${siteUrl}|Full brief>`
-    : `This is the last saved reading, from ${recordDateLabel}, not a current one. <${siteUrl}|Full brief>`;
+    ? `Data as of ${recordDateLabel}. <${siteUrl}|Full brief>`
+    : `This isn't current. It's the last saved reading, from ${recordDateLabel}. <${siteUrl}|Full brief>`;
 
 const answerLines = (answer: AskedDecision, revisit: string | null): { headline: string; lines: string[] } => {
   switch (answer.kind) {
@@ -94,14 +94,14 @@ const answerLines = (answer: AskedDecision, revisit: string | null): { headline:
       };
     case "answer":
       return {
-        headline: "This isn't a plan Whether checks.",
+        headline: "We can't check this kind of plan.",
         lines: [`${answer.nearest ? "The nearest answer" : "The answer that covers it"} is <${siteUrl}${answer.href}|${escapeSlack(answer.title)}>.`],
       };
     case "cuts":
-      return { headline: "This only cuts or pauses, so nothing holds it back.", lines: ["The guidance limits new commitments."] };
+      return { headline: "You can go ahead. This only cuts or pauses something.", lines: ["The guidance only limits new commitments."] };
     case "unplaced":
       return {
-        headline: "Whether couldn't tell what this commits you to.",
+        headline: "We couldn't tell what this commits you to.",
         lines: ["Say what you'd do and what it costs, like `hire 2 SDRs at $90k each` or `sign a 1-year AWS commit for $80k`."],
       };
   }
@@ -140,7 +140,7 @@ export const buildSlackStandupReply = ({
   reply(
     status,
     section(
-      [`• ${status}`, `• ${onHold.length > 0 ? `On hold: ${onHold.join(", ")}.` : "No area is on hold."}`, `• ${changesIf}`].join("\n"),
+      [`• ${status}`, `• ${onHold.length > 0 ? `On hold: ${onHold.join(", ")}.` : "Nothing is on hold."}`, `• ${changesIf}`].join("\n"),
     ),
     context(readingLine(reading)),
   );

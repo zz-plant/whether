@@ -67,7 +67,7 @@ describe("buildTrustStripProps", () => {
         thresholds: { tightnessRegime: 70, riskAppetiteRegime: 50 },
       },
     });
-    assert.equal(props.changeReason, "Freezing awaits a second reading with risk appetite at or below 50");
+    assert.equal(props.changeReason, "Freezing after one more reading with risk appetite at or below 50");
   });
 
 });
@@ -297,6 +297,6 @@ describe("one reading's margin across routes and exports", () => {
     }
     const investor = pastes.find((candidate) => candidate.id === "investor-update");
     assert.ok(investor?.kind === "investor", "/share offers the investor update");
-    assert.match(investor.parts.conditions, /Conditions are well clear of a change\./, "investor update");
+    assert.match(investor.parts.conditions, /Conditions are not close to changing\./, "investor update");
   });
 });

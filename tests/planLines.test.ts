@@ -91,8 +91,8 @@ describe("a crossing at the reader's own runway", () => {
       runway: { band: "critical", setOn: "2026-10-01T12:00:00.000Z" },
       now: new Date("2026-10-15T12:00:00.000Z"),
     });
-    assert.match(body, /With less than 6 months of runway, the hiring pause protects the cash/);
-    assert.match(body, /\(Your runway band, set on Oct 1, 2026\.\)$/);
+    assert.match(body, /With less than 6 months of runway, pausing hiring protects the cash/);
+    assert.match(body, /\(Based on the runway band you set on Oct 1, 2026\.\)$/);
   });
 
   it("falls back to the band's own stance where the band has no note for the area", () => {
@@ -123,7 +123,7 @@ describe("a crossing at the reader's own runway", () => {
       now: new Date("2026-09-01T12:00:00.000Z"),
     });
     assert.match(body, /With 6–12 months of runway, each new role/);
-    assert.match(body, /\(Your runway was 12–24 months on Jan 1, 2026, so this now assumes 6–12 months\.\)$/);
+    assert.match(body, /\(Your runway was 12–24 months on Jan 1, 2026\. We're now assuming 6–12 months\.\)$/);
   });
 
   it("says nothing about runway to a reader who set none", () => {
@@ -293,7 +293,7 @@ describe("delivering plan-line alerts", () => {
     assert.equal(sentBodies.length, 1);
     const [firstBody] = sentBodies;
     assert.ok(firstBody);
-    assert.match(firstBody, /With less than 6 months of runway, the hiring pause protects the cash/);
+    assert.match(firstBody, /With less than 6 months of runway, pausing hiring protects the cash/);
     assert.ok(sentHeaders[0]?.["List-Unsubscribe"]?.includes(`token=${encodeURIComponent(subscriber.token)}`), "the mail client's own unsubscribe button");
     assert.equal(sentHeaders[0]?.["List-Unsubscribe-Post"], "List-Unsubscribe=One-Click");
   });

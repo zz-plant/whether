@@ -150,7 +150,7 @@ export function PlanLinesForm({
       ...(runwayBand && sendBand ? { runwayBand, runwayBandFixed } : {}),
     });
     setStatus(result.ok ? "success" : "error");
-    setMessage(result.ok ? "Check your email to confirm. Your rules count from the moment you do." : result.message);
+    setMessage(result.ok ? "Check your email to confirm. Your rules start as soon as you do." : result.message);
     if (result.ok) trackActivationEvent({ step: "committed", path: "/operate", commitment: "subscribed" });
   };
 
@@ -162,12 +162,12 @@ export function PlanLinesForm({
           that a crossing sends one email; this says how to use them. */}
       <p className="max-w-[60ch] text-sm text-slate-300">
         For example, release the second half of a hiring plan once funding pressure falls below 60. Untick
-        any area you are not planning.
+        any area you aren&apos;t planning.
       </p>
       {/* The small charts' domain, once for the five (§XV), as the rules table states it. */}
       {reading ? (
         <p className="max-w-[60ch] text-xs leading-5 text-slate-400" data-rule-map-key="">
-          Each chart runs risk appetite 0–100 across and funding pressure 0–100 down. Our rule is shaded. Yours is drawn dashed once you move a number. The dot is this week&apos;s reading.
+          On each chart, risk appetite runs 0–100 across and funding pressure 0–100 down. Our rule is shaded, and yours shows up dashed once you change a number. The dot is this week.
         </p>
       ) : null}
 
@@ -256,7 +256,7 @@ export function PlanLinesForm({
             className="mt-0.5 size-4 shrink-0 accent-sky-500"
           />
           <span>
-            Include my runway band ({runwayBandLabel(runwayBand)}) so alerts state what a crossing means at my runway.
+            Include my runway band ({runwayBandLabel(runwayBand)}) so alerts can tell me what a change means at my runway.
           </span>
         </label>
       ) : null}

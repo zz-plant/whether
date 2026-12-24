@@ -161,7 +161,7 @@ export const describeSignalDirection = (
      * saturation caveat, which says in the same panel that the weekly move
      * reads as zero.
      */
-    return { label: "No material move recorded this week.", tone: "unchanged" };
+    return { label: "No real move to show this week.", tone: "unchanged" };
   }
   if (delta === 0) {
     /* "Unchanged from last week." where the week is undated, and the date
@@ -211,8 +211,8 @@ const describeDistance = (
   return `${amount}${units} ${value > threshold ? "above" : "below"} ${thresholdLabel}.`;
 };
 
-/** Zero is the line itself, so it is named for what crossing it means, in the noun phrase rather than a ", where" aside after it. */
-const ZERO_LINE_LABEL = "the zero level where long-term rates drop below short-term rates";
+/** Zero is the line itself, so it is named for what crossing it means, in the shape the scores' own lines take ("70, where conditions change"). */
+const ZERO_LINE_LABEL = "zero, where long-term rates drop below short-term rates";
 
 export const buildSignalClusterReading = (
   cluster: SignalClusterSlug,
@@ -257,7 +257,7 @@ export const buildSignalClusterReading = (
         ? "This score is at its ceiling, so the weekly move shows zero even if pressure is still building."
         : null,
       implication:
-        "The higher it runs, the sooner a new commitment has to pay back.",
+        "The higher it is, the sooner a new commitment has to pay back.",
       unavailableReason: null,
     };
   }
@@ -296,7 +296,7 @@ export const buildSignalClusterReading = (
        */
       caveat:
         "Risk appetite is worked out from the gap between long and short rates, and the gap also feeds funding pressure. "
-        + "One move in the gap shows up on both watches, so count it once.",
+        + "When the gap moves, you'll see it on both pages. Count it once.",
       implication:
         "When it's low, keep new hires and growth spend to things you could undo within the quarter.",
       unavailableReason: null,

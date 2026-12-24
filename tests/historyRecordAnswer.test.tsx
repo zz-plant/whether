@@ -34,7 +34,7 @@ describe("Has it been right?", () => {
     assert.equal(answerOf(0, 3), "Not once. Conditions have changed 3 times since Jan 1990: none with advance warning.");
     assert.equal(answerOf(3, 3), "Every time so far. Conditions have changed 3 times since Jan 1990: all with advance warning.");
     assert.equal(answerOf(1, 1), "Every time so far. Conditions have changed once since Jan 1990: with advance warning.");
-    assert.equal(answerOf(0, 0), "Conditions have not changed since Jan 1990, so there is no change to grade yet.");
+    assert.equal(answerOf(0, 0), "Conditions haven't changed since Jan 1990, so there's nothing to grade yet.");
   });
 
   it("claims no cause for the changes without warning: Mar 2022 had crossed a month before", () => {
@@ -92,7 +92,7 @@ describe("the other things a reader means by right", () => {
     const listed = findRecordDifferences(record, getPublishedBriefs()).reduce((sum, difference) => sum + difference.briefs, 0);
     assert.equal(published.differed, listed);
     assert.ok(published.compared <= published.briefs);
-    assert.ok(checks[2]?.answer.includes(`Of the ${published.compared} we can compare, ${listed} named different conditions`));
+    assert.ok(checks[2]?.answer.includes(`We can check ${published.compared} against today's formula, and ${listed} come out with different conditions.`));
     const small = countPublishedAgainstRecord(
       [{ recordDate: "2026-09-30", regime: "DEFENSIVE" }],
       [
@@ -107,8 +107,8 @@ describe("the other things a reader means by right", () => {
   it("stops calling the briefs too few to grade after a year of them", () => {
     const answer = (briefs: number) =>
       buildRecordChecks({ alignment: null, premise, published: { briefs, compared: 0, differed: 0, firstWeek: "Jul 27, 2026" }, changesHref: "" }).at(-1)?.answer;
-    assert.equal(answer(11), "11 briefs since the week of Jul 27, 2026, too few to grade.");
-    assert.equal(answer(52), "52 briefs since the week of Jul 27, 2026.");
+    assert.equal(answer(11), "We've published 11 briefs since the week of Jul 27, 2026, too few to grade.");
+    assert.equal(answer(52), "We've published 52 briefs since the week of Jul 27, 2026.");
   });
 });
 

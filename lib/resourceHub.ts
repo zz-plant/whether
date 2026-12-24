@@ -61,7 +61,7 @@ export const buildResourceHubEntries = (): ResourceHubEntry[] => [
     href: "/resources/how-vc-firms-can-enforce-capital-discipline-across-portfolios",
     title: "How VC firms can enforce capital discipline across portfolios",
     description:
-      "One guidance reading and one set of pause and restart lines for every company a firm backs.",
+      "Use the same guidance, and the same pause and restart lines, at every company your firm backs.",
     kind: "standalone",
   },
 ];

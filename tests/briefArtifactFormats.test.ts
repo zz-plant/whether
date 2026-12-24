@@ -89,8 +89,8 @@ describe("brief artifact formats", () => {
     assert.equal(formatWeekAnswer("Hold hiring."), "This week: hold hiring.");
     /* The action answers "what do we do?", so it leads the week's direction. */
     assert.equal(
-      formatWeekAnswer("Conditions are holding. Put more into what's already working.", "Aug 28, 2026"),
-      "This week (Aug 28, 2026): put more into what's already working. Conditions are holding.",
+      formatWeekAnswer("Conditions are steady. Put more into what's already working.", "Aug 28, 2026"),
+      "This week (Aug 28, 2026): put more into what's already working. Conditions are steady.",
     );
   });
 
@@ -106,7 +106,7 @@ describe("brief artifact formats", () => {
     // not the edge one.
     const citation = formatBriefArtifact(artifact, "citation", origin);
     assert.equal(resolveBriefUrl(artifact, origin), `${origin}/`);
-    assert.match(citation, /It changes each week, and no permanent copy was published/);
+    assert.match(citation, /live page, which changes every week\. We didn't publish a permanent copy/);
     assert.ok(!citation.includes("Permanent record."));
   });
 
@@ -115,8 +115,8 @@ describe("brief artifact formats", () => {
     for (const format of BRIEF_FORMATS) {
       assert.match(
         formatBriefArtifact(cached, format.id, origin),
-        // The export layer says "saved copy"; lib/report/briefArtifact.ts still says "cached snapshot".
-        /cached snapshot, not a live read|saved copy, not a live reading/,
+        // The export layer says "saved copy"; lib/report/briefArtifact.ts says "a saved copy, not live data".
+        /saved copy, not live data|saved copy, not a live reading/,
         `${format.id} format hides that the reading was cached`,
       );
     }
@@ -145,7 +145,7 @@ describe("brief artifact formats", () => {
     const slide = formatBriefArtifact(sparse, "slide", origin);
     assert.ok(!slide.includes("undefined"), "the slide leaked an undefined field");
     assert.match(slide, /PAUSE IF\*\*: No pause line this week\./);
-    assert.match(slide, /CONDITIONS CHANGE IF\*\*: No change line was published with this brief\./);
+    assert.match(slide, /CONDITIONS CHANGE IF\*\*: We didn't publish a change line with this brief\./);
   });
 
   it("gives the presentation frames the same conditions the formats print", () => {

@@ -39,7 +39,7 @@ export function DistanceHeldChoice({
   return (
     <div id="distance-held" className="space-y-3" data-distance-choice>
       <h3 id="distance-held-heading" className="text-sm font-semibold text-slate-100">
-        How often did conditions hold?
+        How often did conditions stay the same?
       </h3>
       {/* No `m-0`: preflight already zeroes a figure's margins, and the utility took the
           gap `space-y-3` puts under it, so the squares touched the choices. */}

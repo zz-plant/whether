@@ -44,7 +44,7 @@ describe("the week's direction beside the guidance", () => {
     const model = weekWith("improving", 60);
     assert.equal(model.weeklyTone, "holding");
     assert.doesNotMatch(model.weeklyMemoLines[0] ?? "", /loosened/);
-    assert.equal(model.weeklyMemoLines[0], "The readings improved this week, but a pause still applies, so the guidance holds.");
+    assert.equal(model.weeklyMemoLines[0], "The readings improved this week, but a pause still applies and the guidance hasn't changed.");
 
     const clear = weekWith("improving", 45);
     assert.equal(clear.weeklyTone, "easing");

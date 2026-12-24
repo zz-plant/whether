@@ -146,12 +146,12 @@ export const formatRegimeWithDuration = ({
 
 const describeSignalDirection = (
   signal: SignalChange,
-): "improved" | "deteriorated" | "held flat" => {
+): "improved" | "got worse" | "didn't move" => {
   if (signal.delta === 0) {
-    return "held flat";
+    return "didn't move";
   }
 
-  return isImprovingSignalDelta(signal.key, signal.delta) ? "improved" : "deteriorated";
+  return isImprovingSignalDelta(signal.key, signal.delta) ? "improved" : "got worse";
 };
 
 /**
@@ -160,14 +160,14 @@ const describeSignalDirection = (
  * top-driver fallback without a carrier phrase gluing a verb onto a verb.
  */
 const overallDirectionCopy: Record<string, string> = {
-  improving: "the rest of the week's readings improved on balance",
-  deteriorating: "the rest of the week's readings weakened on balance",
-  mixed: "the rest of the week's readings pulled both ways",
+  improving: "the other inputs improved overall",
+  deteriorating: "the other inputs got worse overall",
+  mixed: "the other inputs were mixed",
   stable: "nothing else moved much",
   /* Unreachable while a signal is named beside it — a week with no comparison
      has no changed signals — and present so the map cannot answer "nothing else
      moved much" for a week nothing was compared. */
-  unavailable: "the rest of the week was not compared against a previous reading",
+  unavailable: "there's no earlier reading to compare the other inputs with",
 };
 
 export const buildWhyThisCall = ({
@@ -203,8 +203,8 @@ export const buildWhyThisCall = ({
     ? "rises above"
     : "falls to or below";
   const boundaryConsequence = nearestIsTightness
-    ? "re-check fixed-cost approvals"
-    : "re-check hiring and expansion approvals";
+    ? "take another look at the fixed costs you've approved"
+    : "take another look at the hiring and expansion you've approved";
   const changedSignal = reportDynamics?.changedSignals[0];
 
   return [
@@ -219,15 +219,15 @@ export const buildWhyThisCall = ({
       detail:
         changedSignal
           ? `${regimeSignalLabelByKey[changedSignal.key]} ${describeSignalDirection(changedSignal)}, and ${overallDirectionCopy[reportDynamics?.directionLabel ?? "stable"]}.`
-          : "Nothing moved much. This week's guidance comes from where the scores already were.",
+          : "Nothing moved much. This week's guidance is based on where the scores already were.",
     },
     {
       key: "signal-reliability",
       label: "Change watch",
       detail:
         transitionWatch === "ON"
-          ? "On. Hold new headcount, multi-quarter vendor contracts and roadmap work you can't undo until next week's live reading confirms the guidance."
-          : "Off. You can use this reading for this week's approvals, with the pause lines in the current guidance.",
+          ? "On. Hold off on new headcount, multi-quarter vendor contracts and roadmap work you can't undo until next week's live reading is in and the guidance is confirmed."
+          : "Off. You can make this week's decisions on this reading. The pause lines in the current guidance still apply.",
     },
   ];
 };
@@ -239,8 +239,8 @@ export const buildFlipRiskMeterState = (
     return {
       progressPercent: 8,
       urgencyLabel: "Unknown",
-      detailLabel: "One more live reading is needed to tell how close conditions are to changing.",
-      triggerLabel: "The line where conditions change needs a fresh reading.",
+      detailLabel: "We need one more live reading to tell how close conditions are to changing.",
+      triggerLabel: "There's no fresh reading to measure from.",
     };
   }
 
@@ -279,7 +279,7 @@ export const buildFlipRiskMeterState = (
   return {
     progressPercent,
     urgencyLabel: "Low",
-    detailLabel: "Conditions have room before they change. Keep this week’s pace unless the scores turn.",
+    detailLabel: "Conditions aren't close to changing. Keep this week’s pace unless the scores turn.",
     triggerLabel,
   };
 };
@@ -316,7 +316,7 @@ export const buildStartRouteDeltaBlock = ({
       isReturningUser: false,
       hasMeaningfulDelta: false,
       fallbackCopy:
-        "First review this cycle. Read this week's guidance, then make your first decision from it.",
+        "This is your first review this cycle. Read this week's guidance, then make your first decision from it.",
       items: [],
     };
   }
@@ -326,7 +326,7 @@ export const buildStartRouteDeltaBlock = ({
       isReturningUser: true,
       hasMeaningfulDelta: false,
       fallbackCopy:
-        `No change. ${describeGuidanceStands(comparisonBasis(reportDynamics?.comparedWith))} ${heldDecision} Re-check when: ${reversalTrigger}`,
+        `Nothing much moved. ${describeGuidanceStands(comparisonBasis(reportDynamics?.comparedWith))} ${heldDecision} Re-check when: ${reversalTrigger}`,
       items: [],
     };
   }

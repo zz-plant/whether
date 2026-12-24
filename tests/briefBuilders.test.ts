@@ -96,7 +96,7 @@ describe("buildSlackBrief", () => {
     // Per-area rows print lines with a distance, not the rule's sentence.
     assert.match(brief, /Pause if: Risk appetite < 44 \(24 pts away\) or/);
     // The qualifier is part of the rule and prints with the lines.
-    assert.match(brief, /Pause if: Risk appetite < 44 \(24 pts away\) or two weekly readings in a row come in weaker/);
+    assert.match(brief, /Pause if: Risk appetite < 44 \(24 pts away\) or two weekly readings in a row are weaker/);
     // One side per area: no area is on hold, so no row prints a restart line.
     assert.doesNotMatch(brief, /^ {2}Restart when:/m);
   });
@@ -109,9 +109,9 @@ describe("buildSlackBrief", () => {
     assert.match(brief, /^Risk appetite 68 of 100 \(investors are selective about risk\) · pauses below 44 \(24 pts away\)$/m);
     assert.doesNotMatch(brief, /pause line|restart line|in effect/, "neither the pause line it is past nor the line's name");
     // Spending pauses on funding pressure alone, so it is on hold; its restart qualifier prints with the line.
-    assert.match(brief, /• Spending: [^\n]+\n {2}Restart when: Funding pressure < 66 \(24 pts away\) and the payback figures still hold\n/);
+    assert.match(brief, /• Spending: [^\n]+\n {2}Restart when: Funding pressure < 66 \(24 pts away\) and the payback figures still add up\n/);
     // The roadmap pauses on risk appetite alone, which is clear of its line: its pause line is what can change it.
-    assert.match(brief, /• Roadmap: [^\n]+\n {2}Pause if: Risk appetite < 44 \(24 pts away\) or two weekly readings in a row come in weaker\n/);
+    assert.match(brief, /• Roadmap: [^\n]+\n {2}Pause if: Risk appetite < 44 \(24 pts away\) or two weekly readings in a row are weaker\n/);
   });
 
   it("resolves its change-course cross-reference to a label it actually prints", () => {
@@ -163,7 +163,7 @@ describe("buildSlackBrief", () => {
     /* The contract's sentence, which reads the margin: this clear week is
        not told it sits near a line. */
     assert.doesNotMatch(brief, /The scores sit near a line|close enough that a small move could change conditions/);
-    assert.match(brief, /• The scores are clear of a change, but they could still turn/);
+    assert.match(brief, /• The scores aren't close to a change, but they could still turn/);
   });
 
   it("carries each area's timing line into the per-area rows", () => {
@@ -197,12 +197,12 @@ describe("buildSlackBrief", () => {
     // Recovery from the Sep 25 reading: the sentence comes before the readings that are its evidence.
     assert.equal(
       lines[changed + 1],
-      "Since Aug 31, conditions changed from Freezing to Sunny. The restart condition now holds for every area, because funding pressure fell below 66 and risk appetite rose above 54.",
+      "Since Aug 31, conditions changed from Freezing to Sunny. The restart condition is now met for every area, because funding pressure fell below 66 and risk appetite rose above 54.",
     );
     assert.match(lines[changed + 2] ?? "", /^Funding pressure 12 of 100 /);
 
     const uncompared = buildSlackBrief(fixtureBriefDocument());
-    assert.doesNotMatch(uncompared, /an area paused or restarted|restart condition now holds|(?:every area|New bets|Roadmap) paused/);
+    assert.doesNotMatch(uncompared, /an area paused or restarted|restart condition is now met|(?:every area|New bets|Roadmap) paused/);
   });
 
   it("keeps citation-ready source lines in exported briefs", () => {

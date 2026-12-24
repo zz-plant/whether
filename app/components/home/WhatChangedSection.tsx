@@ -265,7 +265,7 @@ export function WhatChangedSection({
           stack
           className="weather-signal-table text-sm md:min-w-[42rem] md:table-fixed"
           data-testid="what-changed-table"
-          caption={`How each signal compares with ${basis.reference}, and where it stands now`}
+          caption={`Each signal now, compared with ${basis.reference}`}
         >
           {/* The signal column carries the meaning, the scale note and what the
               score means at its level, so it needs room: left to itself the
@@ -310,7 +310,7 @@ export function WhatChangedSection({
                   {!comparisonUnavailable && (meanings.get(row.key) ?? meaningOf(row, basis)).capped
                     ? null
                     : "This is as high as the score goes. "}
-                  Uncapped it would be {row.saturatedPressure.toFixed(0)}, so a further rise can&rsquo;t show here.
+                  Without the cap it would be {row.saturatedPressure.toFixed(0)}, but the score can&rsquo;t go any higher.
                 </p>
               ) : null;
               return (
@@ -484,8 +484,8 @@ export function WhatChangedSection({
                       {compact ? null : (
                         <span className="block">
                           {row.key === "baseRate"
-                            ? "Counts through funding pressure."
-                            : "Counts through both scores."}
+                            ? "Counts toward funding pressure."
+                            : "Counts toward both scores."}
                         </span>
                       )}
                     </div>

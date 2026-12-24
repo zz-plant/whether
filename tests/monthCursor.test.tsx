@@ -155,7 +155,7 @@ describe("each drawing's marks name the month they open", () => {
 
   it("the base-rate squares in the status strip", () => {
     const marks = [
-      { asOf: "2019-02-28", held: true, label: "Feb 2019: Stormy, held the next month", href: "/?month=2&year=2019" },
+      { asOf: "2019-02-28", held: true, label: "Feb 2019: Stormy, no change the next month", href: "/?month=2&year=2019" },
       { asOf: "2022-08-31", held: false, label: "Aug 2022: Stormy, changed to Freezing the next month", href: "/?month=8&year=2022" },
     ];
     const html = renderToStaticMarkup(

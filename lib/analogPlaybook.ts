@@ -64,7 +64,7 @@ const HISTORICAL_CYCLES: HistoricalCycle[] = [
     consensusTrap:
       "Hired enterprise sales ahead of a fourth-quarter rebound that didn't come. Enterprise buying cycles got longer.",
     winningMove:
-      "Moved customers to annual contracts paid up front, with a 15% discount for doing so. Open engineering roles became 6-month contract-to-hire positions.",
+      "Moved customers to annual contracts paid up front, with a 15% discount for doing so. Turned open engineering roles into 6-month contract-to-hire positions.",
     reversalMarker:
       "The gap between long and short rates climbed back above +0.25% and funding pressure fell two months in a row. After that it was safe to expand again.",
   },

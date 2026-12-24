@@ -34,7 +34,7 @@ describe("a score at the top of its scale", () => {
     const html = render([row({ saturatedPressure: 148 })]);
 
     assert.match(html, /Money is as hard to raise as this score can show\./);
-    assert.match(html, /Uncapped it would be 148, so a further rise can’t show here\./);
+    assert.match(html, /Without the cap it would be 148, but the score can’t go any higher\./);
     assert.doesNotMatch(html, /This is as high as the score goes/, "the meaning beside the note already says the score is at its top");
     assert.doesNotMatch(html, /\bclipped\b|\bceiling\b|100-point/i, "said in the reader's terms, not the scoring code's");
   });
@@ -43,7 +43,7 @@ describe("a score at the top of its scale", () => {
     const html = renderToStaticMarkup(
       <WhatChangedSection rows={[row({ saturatedPressure: 148 })]} lead="No earlier reading." comparisonUnavailable />,
     );
-    assert.match(html, /This is as high as the score goes\. Uncapped it would be 148, so a further rise can’t show here\./);
+    assert.match(html, /This is as high as the score goes\. Without the cap it would be 148, but the score can’t go any higher\./);
   });
 
   it("stays silent when the score is simply flat and not clipped", () => {

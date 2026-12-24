@@ -175,7 +175,7 @@ describe("agent handoff contract", () => {
         "1) A 3-bullet summary of this week's guidance.",
         "2) A concise decision delta: what changed this week and what changes now.",
         "3) The top 3 constraints that should shape roadmap decisions.",
-        "4) A watchlist of the change lines and the pause and restart lines, with how far each score sits from them.",
+        "4) A watchlist of the change lines and the pause and restart lines, with how far each score is from them.",
         "5) A short list of questions to confirm with the PM before acting.",
         "",
         `Context: Whether Weekly Brief for ${snapshotData.record_date} (${realAssessment.regime}).`,
@@ -284,7 +284,7 @@ describe("flip watch under a held call", () => {
       pending_count: 1,
       reason: "Risk appetite crossed below 50. Transition pending confidence gate (1/2).",
     });
-    assert.match(payload.flip_watch?.summary ?? "", /^Flip to Freezing is pending confirmation\. Conditions hold at Sunny/);
+    assert.match(payload.flip_watch?.summary ?? "", /^Flip to Freezing is pending confirmation\. Conditions stay Sunny/);
     assert.match(payload.flip_watch?.summary ?? "", /Transition watch is OFF/);
   });
 

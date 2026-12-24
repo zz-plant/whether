@@ -384,7 +384,7 @@ export const formatBoundedDecisionThreshold = (rule: Pick<BoundedDecisionRule, "
   formatDecisionThreshold(rule.pauseTrigger, FALLBACK_PAUSE_THRESHOLD);
 
 export const formatBoundedDecisionReverse = (rule: Pick<BoundedDecisionRule, "resumeTrigger">) =>
-  formatDecisionReversal(rule.resumeTrigger, "Restart once the reading recovers");
+  formatDecisionReversal(rule.resumeTrigger, "Restart once the scores recover");
 
 export const formatBoundedDecisionTriplet = (rule: Pick<BoundedDecisionRule, "doNow" | "recommendation" | "pauseTrigger" | "resumeTrigger">) => {
   const triplet = formatDecisionTriplet({
@@ -394,7 +394,7 @@ export const formatBoundedDecisionTriplet = (rule: Pick<BoundedDecisionRule, "do
     fallbacks: {
       action: "Keep your current plan",
       threshold: FALLBACK_PAUSE_THRESHOLD,
-      reversal: "Restart once the reading recovers",
+      reversal: "Restart once the scores recover",
     },
   });
 
@@ -472,7 +472,7 @@ export const decisionAreaCorporateTransmission: Record<DecisionArea, DecisionAre
     transmission:
       "When money is expensive, investors mark you down for payroll that runs ahead of revenue. A hire is also a fixed cost that's hard to undo if sales slow.",
     whyLineMatters:
-      "If you agree the pause line now, a slow quarter is less likely to end in emergency cuts.",
+      "If you decide now when you'd pause, a slow quarter is less likely to end in emergency cuts.",
     ruleOfThumb:
       "In Cloudy or Freezing weeks, hire backfills and critical roles only. When it's Sunny, approve revenue and core delivery hires one by one.",
     startupMath:
@@ -494,9 +494,9 @@ export const decisionAreaCorporateTransmission: Record<DecisionArea, DecisionAre
     whyLineMatters:
       "If you start early, you have more say over timing and terms.",
     ruleOfThumb:
-      "Sunny weeks are the time to raise opportunistically. In Freezing or Stormy ones, start early and protect terms over speed.",
+      "When it's Sunny, raise if you see a good opening. In Freezing or Stormy weeks, start early and put terms ahead of speed.",
     startupMath:
-      "Diligence stretches from 4 weeks in Sunny weather to 12+ weeks in Cloudy or Freezing. Start 6 months before your runway floor.",
+      "Diligence stretches from 4 weeks in Sunny weather to 12+ weeks in Cloudy or Freezing. Start 6 months before you hit your runway floor.",
   },
   "burn-discipline": {
     transmission:
@@ -516,7 +516,7 @@ export const decisionAreaCorporateTransmission: Record<DecisionArea, DecisionAre
     ruleOfThumb:
       "In Stormy or Freezing weeks, run only experiments you can pause on short notice. In Sunny ones, fund new bets in stages and write down where you'd stop.",
     startupMath:
-      "Cap experiment spend under 5% of monthly burn until customer demand justifies dedicated engineering.",
+      "Keep experiments under 5% of monthly burn until there's enough customer demand to put engineers on one full time.",
   },
 };
 
@@ -598,13 +598,13 @@ export const buildCanonicalBoundedDecisionRules = ({ regime, thresholds, scores 
         verb: "Pause long-payback bets",
         join: "or",
         conditions: [riskPauseLine],
-        qualifier: "two weekly readings in a row come in weaker",
+        qualifier: "two weekly readings in a row are weaker",
       },
       resume: {
         verb: "Restart the paused bets",
         join: "and",
         conditions: [riskResumeLine],
-        qualifier: "the weekly reading holds or improves",
+        qualifier: "the weekly reading is the same or better",
       },
       rationale: "Keep unproven work small enough to drop.",
     },
@@ -635,7 +635,7 @@ export const buildCanonicalBoundedDecisionRules = ({ regime, thresholds, scores 
         verb: "Restart new spend",
         join: "and",
         conditions: [tightnessResumeLine],
-        qualifier: "the payback figures still hold",
+        qualifier: "the payback figures still add up",
       },
       rationale: "You'll want the cash if conditions get worse.",
     },
@@ -740,15 +740,15 @@ export const buildScopedVariantDecisionAdjustment = ({
         description: "Protect runway and keep proving demand in short cycles.",
         doNowAdjustments: [
           "Pick experiments that can show real customer demand inside one sprint.",
-          "Hire only when a milestone lands or revenue already covers the role.",
+          "Hire only when you've hit a milestone or revenue already covers the role.",
         ],
         avoidAdjustments: [
-          "Don't make several permanent hires before one milestone lands.",
+          "Don't make several permanent hires before you've hit a milestone.",
         ],
         watchAdjustments: [
           withReadingsNow(`Tighten spending if ${tightnessPauseLine.clause} for 2 readings in a row.`, "or", [tightnessPauseLine]),
         ],
-        thresholdEmphasis: "Protect runway first, and fund one proof of demand at a time.",
+        thresholdEmphasis: "Protect runway first, and fund one test of demand at a time.",
         reversalTriggerDiscipline: withReadingsNow(`Lift the hold once ${tightnessResumeLine.clause} for two readings in a row and one shipped milestone shows traction.`, "or", [tightnessResumeLine]),
       };
     }
@@ -773,7 +773,7 @@ export const buildScopedVariantDecisionAdjustment = ({
          * spend only inside six. A stage adds emphasis; it never relaxes that bar.
          */
         thresholdEmphasis: `Payback first: fund the channels that convert repeatably and pay back inside ${SPENDING_PAYBACK_BAR_MONTHS} months.`,
-        reversalTriggerDiscipline: withReadingsNow(`Lift the hold once ${riskResumeLine.clause} and conversion holds for two weekly reviews.`, "or", [riskResumeLine]),
+        reversalTriggerDiscipline: withReadingsNow(`Lift the hold once ${riskResumeLine.clause} and conversion stays up for two weekly reviews.`, "or", [riskResumeLine]),
       };
     }
 
@@ -850,7 +850,7 @@ export const buildScopedVariantDecisionAdjustment = ({
         withReadingsNow(`Tighten spend if ${tightnessPauseLine.clause} or ${riskPauseLine.clause}.`, "or", [tightnessPauseLine, riskPauseLine]),
       ],
       thresholdEmphasis: "Keep cash first, and pick spending you can undo over growth that just looks good.",
-      reversalTriggerDiscipline: withReadingsNow(`Lift the hold once ${tightnessResumeLine.clause}, ${riskResumeLine.clause}, and cash payback holds for two weekly readings in a row.`, "and", [tightnessResumeLine, riskResumeLine]),
+      reversalTriggerDiscipline: withReadingsNow(`Lift the hold once ${tightnessResumeLine.clause}, ${riskResumeLine.clause}, and cash payback stays on track for two weekly readings in a row.`, "and", [tightnessResumeLine, riskResumeLine]),
     };
   };
 
@@ -895,7 +895,7 @@ const scaleAdjustmentToRunway = (
       ...base,
       runwayBand: band,
       runwayLabel,
-      description: `${base.description} Under six months of cash, keeping cash comes before this week's guidance.`,
+      description: `${base.description} With under six months of cash, saving it matters more than this week's guidance.`,
       doNowAdjustments: [
         "Freeze non-revenue hires, and write down the payback on any optional spend before anyone signs for it.",
         "Bring cash forward where you can: annual-upfront terms, earlier invoicing.",
@@ -906,13 +906,13 @@ const scaleAdjustmentToRunway = (
         ...base.avoidAdjustments,
       ],
       watchAdjustments: [
-        "Under six months of runway, hold every new commitment, whatever this week's guidance says.",
+        "With under six months of runway, hold every new commitment, whatever this week's guidance is.",
         ...base.watchAdjustments,
       ],
-      thresholdEmphasis: "Runway is what limits you this week. The pause and restart lines apply again once cash clears six months.",
+      thresholdEmphasis: "Right now, runway is your limit. The pause and restart lines apply again once you have more than six months of cash.",
       reversalTriggerDiscipline: selfFunded
-        ? "Lift the freeze once runway extends past six months on cash the business has collected."
-        : "Lift the freeze once runway extends past six months or bridge financing is banked.",
+        ? "Lift the freeze once the cash you've collected gets you past six months of runway."
+        : "Lift the freeze once you're past six months of runway or the bridge financing is in the bank.",
     };
   }
 
@@ -922,7 +922,7 @@ const scaleAdjustmentToRunway = (
       runwayBand: band,
       runwayLabel,
       doNowAdjustments: [
-        `Require a cash payback case inside ${TIGHT_RUNWAY_PAYBACK_BAR_MONTHS} months on every new hire and growth campaign.`,
+        `Approve a new hire or growth campaign only if the cash comes back inside ${TIGHT_RUNWAY_PAYBACK_BAR_MONTHS} months.`,
         selfFunded
           ? "Line up what customers can pay early, through annual-upfront terms and earlier invoicing, before you need it."
           : "If you plan to raise, start planning now. A year of cash leaves room for only one process.",
@@ -934,8 +934,8 @@ const scaleAdjustmentToRunway = (
       ],
       thresholdEmphasis: `With a tight runway, everything below also needs a payback inside ${TIGHT_RUNWAY_PAYBACK_BAR_MONTHS} months. ${base.thresholdEmphasis}`,
       reversalTriggerDiscipline: selfFunded
-        ? "Drop the payback requirement once runway clears twelve months. Until then, the stage's own restart condition still applies."
-        : "Drop the payback requirement once runway clears twelve months or the round is signed. Until then, the stage's own restart condition still applies.",
+        ? "Drop the payback requirement once you have more than twelve months of runway. Until then, your stage's restart condition applies too."
+        : "Drop the payback requirement once you have more than twelve months of runway or the round is signed. Until then, your stage's restart condition applies too.",
     };
   }
 
@@ -951,6 +951,6 @@ const scaleAdjustmentToRunway = (
       "Don't lower the payback bar because you have the runway.",
       ...base.avoidAdjustments,
     ],
-    thresholdEmphasis: `With this much runway you can move against the cycle, at the same payback bar. ${base.thresholdEmphasis}`,
+    thresholdEmphasis: `With this much runway you can invest while others pull back. Keep the same payback bar. ${base.thresholdEmphasis}`,
   };
 };

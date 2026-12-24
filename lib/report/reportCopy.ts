@@ -60,7 +60,7 @@ export const OPERATING_LATITUDE_LABEL = "Room to move";
 export const OPERATING_LATITUDE_GLOSS = "how much you can hire, spend and commit, blended from risk appetite and funding pressure, where higher means more room";
 
 /**
- * The claim that leads the homepage's "What would change our mind" section.
+ * The claim that leads the homepage's "What would change this guidance" section.
  *
  * Every other surface states what the guidance is; this says what it is
  * against: the score moves that would make it wrong, each sized by how often
@@ -71,7 +71,7 @@ export const OPERATING_LATITUDE_GLOSS = "how much you can hire, spend and commit
  * Homepage only: an answer page or an archived week draws as before.
  */
 export const BOUNDED_CALL_CONTRAST =
-  "The score moves that would make this guidance wrong, sized against past months.";
+  "How big a move it would take, compared with past months.";
 
 export const DECISION_CONTRACT_LABELS = {
   /* Noun slots for exports. "Threshold" and "Reversal" were retired on
@@ -98,7 +98,7 @@ export const DECISION_CONTRACT_LABELS = {
     resumeWhen: "Restart when",
   },
   watch: {
-    flipWatch: "What would change our mind",
+    flipWatch: "What would change this guidance",
     /**
      * The regime line, as distinct from a rule's pause line: where the call
      * itself changes.
@@ -146,7 +146,7 @@ export type PolicyHoldCall = {
    it read "The decision can't be undone while the guidance is held.", which
    names no decision and reads as a warning that nothing can be reversed; it now
    says which decisions wait, and that the rest go ahead. */
-const HELD_PAUSE_IF = "A decision can't be undone. Anything you can undo can go ahead while the guidance is on hold.";
+const HELD_PAUSE_IF = "You can't undo it. Anything you can undo can go ahead while the guidance is on hold.";
 
 /**
  * The guidance when the policy engine refuses to support a change, one entry
@@ -166,36 +166,36 @@ const HELD_PAUSE_IF = "A decision can't be undone. Anything you can undo can go 
  */
 export const POLICY_OVERRIDE_CALL = {
   "signals-disagree": {
-    currentCall: "The two scores point in different directions, so the guidance is not changing this week.",
-    actionNow: "Keep your current plan, and hold anything you can't undo until the scores agree.",
+    currentCall: "The two scores point in different directions, so we're not changing the guidance this week.",
+    actionNow: "Keep your current plan, and hold anything you can't undo until the two scores point the same way.",
     pauseIf: HELD_PAUSE_IF,
     callChangesIf:
-      "Both scores point the same way for a second reading. Until then, the guidance can't change.",
-    holdsUntil: "the two scores agree",
-    whyCouldBeWrong: "The two scores disagree, so this week's direction can't be read clearly.",
+      "Both scores point the same way for a second reading. Until then, we won't change the guidance.",
+    holdsUntil: "the two scores point the same way",
+    whyCouldBeWrong: "The two scores point in different directions, and we can't tell which way conditions are going.",
   },
   /* The spread of the two scores and the two composites behind them, taken at
      one instant: not a move over time, so nothing here says "swung" or "lately". */
   "signals-dispersed": {
     currentCall:
-      "The signals are spread too far apart to agree on a direction, so the guidance is not changing this week.",
+      "The signals are spread too far apart to show a direction, so we're not changing the guidance this week.",
     actionNow:
       "Keep your current plan, and hold anything you can't undo until the signals line up.",
     pauseIf: HELD_PAUSE_IF,
-    callChangesIf: "The signals line up on a later reading. Until then, the guidance won't change.",
+    callChangesIf: "The signals line up on a later reading. Until then, we won't change the guidance.",
     holdsUntil: "the signals line up",
-    whyCouldBeWrong: "The signals are spread too far apart, so this week's direction can't be read clearly.",
+    whyCouldBeWrong: "The signals are spread too far apart, and we can't tell which way conditions are going.",
   },
   /* A live read only: a replayed month is judged on the inputs its record
      carries (`RegimeEvaluationContext.inputsNotOnRecord`), so "this week" is true. */
   "inputs-missing": {
-    currentCall: "Too many inputs are missing this week, so the guidance is not changing.",
+    currentCall: "Too many inputs are missing this week, so we're not changing the guidance.",
     actionNow:
-      "Keep your current plan, and hold anything you can't undo until the missing inputs return.",
+      "Keep your current plan, and hold anything you can't undo until the missing inputs are back.",
     pauseIf: HELD_PAUSE_IF,
-    callChangesIf: "The missing inputs return in a live reading. Until then, the guidance won't change.",
-    holdsUntil: "the missing inputs return",
-    whyCouldBeWrong: "Too many inputs are missing, so this week's direction can't be read clearly.",
+    callChangesIf: "The missing inputs are back in a live reading. Until then, we won't change the guidance.",
+    holdsUntil: "the missing inputs are back",
+    whyCouldBeWrong: "Too many inputs are missing, and we can't tell which way conditions are going.",
   },
 } as const satisfies Record<PolicyRefusalCode, PolicyHoldCall>;
 
@@ -205,12 +205,12 @@ export const POLICY_OVERRIDE_CALL = {
  * hold and no reason, since a guessed reason is the defect the table replaced.
  */
 export const POLICY_OVERRIDE_CALL_UNNAMED = {
-  currentCall: "The guidance is on hold, so it is not changing this week.",
-  actionNow: "Keep your current plan, and hold anything you can't undo until the hold lifts.",
+  currentCall: "The guidance is on hold and won't change this week.",
+  actionNow: "Keep your current plan, and hold anything you can't undo until the hold ends.",
   pauseIf: HELD_PAUSE_IF,
-  callChangesIf: "The hold lifts on a later reading. Until then, the guidance won't change.",
-  holdsUntil: "the hold lifts",
-  whyCouldBeWrong: "The guidance is on hold, so this week's direction can't be read clearly.",
+  callChangesIf: "We end the hold on a later reading. Until then, the guidance won't change.",
+  holdsUntil: "the hold ends",
+  whyCouldBeWrong: "The guidance is on hold, and we can't tell which way conditions are going.",
 } as const satisfies PolicyHoldCall;
 
 /**
@@ -294,27 +294,27 @@ export const TERM_DEFINITIONS: readonly TermDefinition[] = [
   {
     value: "guardrail",
     term: DECISION_CONTRACT_LABELS.threshold.pauseIf,
-    summary: "The reading at which hiring, spending, long-term commitments or another area of decisions pauses. Stated as a number agreed in advance.",
+    summary: "The number, agreed in advance, at which you pause hiring, spending, long-term commitments or another kind of decision.",
   },
   {
     value: "resume-line",
     term: DECISION_CONTRACT_LABELS.reversal.resumeWhen,
-    summary: "The reading at which paused decisions restart. It sits past the pause line, so conditions have to get better than they were when the pause began.",
+    summary: "The number at which paused decisions restart. It's set past the pause line, so conditions have to be better than when the pause began.",
   },
   {
     value: "posture-flip",
     term: DECISION_CONTRACT_LABELS.watch.postureFlips,
-    summary: "The reading at which conditions themselves change, and the weekly guidance with them.",
+    summary: "The number at which conditions change, and the weekly guidance with them.",
   },
   {
     value: "confidence",
     term: "Next change",
-    summary: "The nearest move that would change conditions, with its size. A copied line too short for the move gives the room left before it: plenty, some or little. Little means a small move would do it, so keep commitments you can undo. It is a distance, not a probability.",
+    summary: "How far the scores would have to move to change conditions. Where there isn't space for the move, you'll see how much room is left instead: plenty, some or little. Little means a small move would do it, so stick to commitments you can undo. It's a distance, not a probability.",
   },
   {
     value: "fallback-mode",
     term: "Saved copy",
-    summary: "When a live source does not answer, the brief uses the last reading it saved and says so with the date. That's fine for decisions you can undo. Wait for live data on the rest.",
+    summary: "When we can't reach a live source, the brief uses the last saved reading and shows its date. That's fine for decisions you can undo. Wait for live data on the rest.",
   },
   {
     value: "yield-curve",

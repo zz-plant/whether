@@ -173,7 +173,7 @@ export function FigureSources({ facts }: { facts: FigureFacts }) {
         <DialogTrigger className="weather-hit text-fluid-sm underline underline-offset-4">Every number’s source</DialogTrigger>
         <DialogContent className="max-h-[85svh] grid-rows-[auto_auto_minmax(0,1fr)] sm:max-w-3xl">
           <DialogTitle>Where every number comes from</DialogTitle>
-          <DialogDescription>Point at a number on the page, or tap it on a phone, to see its line here.</DialogDescription>
+          <DialogDescription>You can also point at a number on the page, or tap it on a phone.</DialogDescription>
           <DataTable scroll="both" variant="ledger" caption="Each number on this page, its source and its date">
             <DataTableHead rowClassName="text-fluid-nano">
               <DataTableColumnHeader className="w-[8.5rem] py-2 pr-3">Number</DataTableColumnHeader>

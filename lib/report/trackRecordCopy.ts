@@ -1,6 +1,7 @@
 import { DEFAULT_THRESHOLDS } from "../regimeEngineCore";
 import { OPERATING_LATITUDE_RISK_WEIGHT } from "./weeklyLeadershipBrief";
 import { formatMonthYearShortFromValue } from "../formatters";
+import { OPERATING_LATITUDE_LABEL } from "./reportCopy";
 import type { TrackRecord } from "./trackRecord";
 
 /**
@@ -44,8 +45,8 @@ export const describeSlideRecord = (
 ): string | null => {
   if (!record) return null;
   const count =
-    `The monthly record back to ${formatMonthYearShortFromValue(record.firstRecordDate)} shows conditions changing ` +
-    `${record.regimeChanges} ${record.regimeChanges === 1 ? "time" : "times"} in ${record.monthsCovered} months.`;
+    `Conditions have changed ${record.regimeChanges} ${record.regimeChanges === 1 ? "time" : "times"} ` +
+    `in the ${record.monthsCovered} months since ${formatMonthYearShortFromValue(record.firstRecordDate)}.`;
   return record.currentRegime === regime
     ? `${record.currentRegimeLabel} since ${formatMonthYearShortFromValue(record.currentHoldStartDate)}. ${count}`
     : count;
@@ -59,8 +60,8 @@ export const describeSlideRecord = (
  * of the oldest published brief.
  */
 export const describeReconstructedPeriod = (periodTitle: string, firstPublishedWeek: string): string =>
-  `This is a reconstruction: how today's published formula scores ${periodTitle}, not guidance we published at the time. ` +
-  `Whether began publishing weekly briefs in the week of ${firstPublishedWeek}.`;
+  `This is a reconstruction. We scored ${periodTitle} with today's formula, and nobody was sent this guidance at the time. ` +
+  `We started publishing weekly briefs in the week of ${firstPublishedWeek}.`;
 
 /*
  * The record's figures as published before its last re-score, kept where the
@@ -73,7 +74,7 @@ export const describeReconstructedPeriod = (periodTitle: string, firstPublishedW
  */
 const LAST_RESCORE = {
   dateLabel: "Oct 9, 2026",
-  change: "after adding the Chicago Fed's financial conditions index, so the record uses the same inputs that now set the guidance",
+  change: "after adding the Chicago Fed's financial conditions index, so past months use the same inputs as the guidance does now",
   before: { held: 169, comparisons: 176, changes: 7, signaled: 2, graded: 5 },
 } as const;
 
@@ -85,16 +86,16 @@ const rescoreLead = () => `We re-scored the record on ${LAST_RESCORE.dateLabel},
 export const describeCalibrationRescore = (now: { held: number; comparisons: number }): string => {
   const { before } = LAST_RESCORE;
   return now.held === before.held && now.comparisons === before.comparisons
-    ? `${rescoreLead()} No month's conditions changed, and the count above matches the one published before.`
-    : `${rescoreLead()} Before it, ${before.held} of ${before.comparisons} comparisons held (${percent(before.held, before.comparisons)}).`;
+    ? `${rescoreLead()} No month's conditions changed, and the count above is the same as before.`
+    : `${rescoreLead()} Before that, conditions stayed the same in ${before.held} of ${before.comparisons} comparisons (${percent(before.held, before.comparisons)}).`;
 };
 
 /** /history's line on the last re-score: the changes and the advance signals before it, where those differ from the tiles. */
 export const describeTrackRecordRescore = (now: { changes: number; signaled: number; graded: number }): string => {
   const { before } = LAST_RESCORE;
   return now.changes === before.changes && now.signaled === before.signaled && now.graded === before.graded
-    ? `${rescoreLead()} No month's conditions changed, and the counts above match the ones published before.`
-    : `${rescoreLead()} Before it, the record showed ${before.changes} changes in conditions, and ${before.signaled} of the last ${before.graded} signaled in advance.`;
+    ? `${rescoreLead()} No month's conditions changed, and the counts above are the same as before.`
+    : `${rescoreLead()} Before that, we counted ${before.changes} changes in conditions, and ${before.signaled} of the last ${before.graded} were signaled in advance.`;
 };
 
 /**
@@ -123,5 +124,5 @@ export const describeLatitudeAgainstConditions = (
   const boundary = latitudeConditionLine(thresholds);
   /* Said of the quadrants, not the months: conditions change only after a second
      reading, so a month can carry its old word for one reading past a line. */
-  return `A reading in Sunny's quadrant is always ${boundary} or higher, and one in Freezing's quadrant is ${boundary} or lower. Readings in Cloudy's or Stormy's quadrant can land on either side, since each is hard on only one score.`;
+  return `When the scores are Sunny, ${OPERATING_LATITUDE_LABEL} is always ${boundary} or higher. When they're Freezing, it's ${boundary} or lower. Cloudy and Stormy can be on either side, because only one score is bad.`;
 };

@@ -42,7 +42,7 @@ describe("reader returns section", () => {
     assert.doesNotMatch(markup, /%|percent|conversion rate/i);
     assert.doesNotMatch(markup, /\b(5|five) (readers|visitors|people|users)\b/i);
     // And it says why, rather than leaving the reader to assume the count is a headcount.
-    assert.match(markup, /not a headcount/i);
+    assert.match(markup, /We count browsers, so someone who reads on two devices counts twice/i);
   });
 
   it("names the pages the visits landed on, when the record holds them", () => {

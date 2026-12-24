@@ -784,7 +784,7 @@ export const describeCanonBaseRate = (baseRate: CanonBaseRate): string => {
   const summary = summarizeCanonBaseRate(baseRate);
   const { expand, conserve, craft } = summary;
   if (baseRate.monthsOnRecord === 0 || expand.of + conserve.of === 0) {
-    return "No capital text falls inside the record, so there is nothing to compare.";
+    return "None of the texts about money came out in the months we have, so there's nothing to compare.";
   }
   const expandShare = expand.of > 0 ? expand.inSunny / expand.of : 0;
   const conserveShare = conserve.of > 0 ? conserve.inHard / conserve.of : 0;
@@ -804,17 +804,17 @@ export const describeCanonBaseRate = (baseRate: CanonBaseRate): string => {
   const larger = Math.max(expand.of, conserve.of);
   const swing =
     smaller === larger
-      ? `adding or removing one text moves a share by ${Math.round(100 / larger)} points`
-      : `adding or removing one text moves a share by ${Math.round(100 / larger)} to ${Math.round(100 / smaller)} points`;
+      ? `one text more or less moves a share by ${Math.round(100 / larger)} points`
+      : `one text more or less moves a share by ${Math.round(100 / larger)} to ${Math.round(100 / smaller)} points`;
   const verdict =
     expandLeans && conserveLeans
       ? craftTracks
-        ? "In this sample, capital advice leaned with the conditions, while craft advice tracked the mix of months on record."
-        : "In this sample, capital advice leaned with the conditions."
+        ? "In this sample, advice about money went with the conditions, and craft advice was spread about the same as the months themselves."
+        : "In this sample, advice about money went with the conditions."
       : expandLeans || conserveLeans
-        ? `In this sample, only ${expandLeans ? "expand" : "conserve"} advice leans with the conditions.`
-        : "In this sample, capital advice does not lean with the conditions.";
-  return `${verdict} With ${expand.of + conserve.of} capital texts, ${swing}.`;
+        ? `In this sample, only advice to ${expandLeans ? "expand" : "conserve"} went with the conditions.`
+        : "In this sample, advice about money didn't go with the conditions.";
+  return `${verdict} With ${expand.of + conserve.of} texts about money, ${swing}.`;
 };
 
 /** "A", "A and B", "A, B and C"; a memo the firm signed is bylined to the firm, and a partner's memo adds the firm. */

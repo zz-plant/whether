@@ -110,7 +110,7 @@ describe("decision picker", () => {
     assert.doesNotMatch(html, /already covered by this week/);
     assert.match(html, /<\/h2><\/div><p data-section-lead="true"[^>]*>Hiring, Fundraising, Spending and New bets\.<\/p>/);
     const saved = renderToStaticMarkup(<DecisionPicker options={OPTIONS} groups={GROUPS} regime="SCARCITY" savedReadingDate="Jun 17, 2026" />);
-    assert.match(saved, /Hiring, Fundraising, Spending and New bets were on hold on the Jun 17, 2026 reading\./);
+    assert.match(saved, /Hiring, Fundraising, Spending and New bets were on hold as of Jun 17, 2026\./);
     const none = renderToStaticMarkup(<DecisionPicker options={OPTIONS.map((option) => ({ ...option, pause: option.pause && { ...option.pause, met: false } }))} groups={GROUPS} regime="SCARCITY" />);
     assert.match(none, /data-section-lead="true"[^>]*>Nothing is on hold\.</);
   });
@@ -222,7 +222,7 @@ describe("a link can carry the decision (`/?decision=`)", () => {
     assert.match(html, /aria-expanded="true" aria-controls="area-product-tempo-detail"[^>]*>Roadmap</, "the named area is open");
     assert.match(html, /id="area-product-tempo-detail" aria-live="polite"/, "and its detail is server-rendered");
     assert.match(html, /Why this matters for roadmap:/i, "renders zero-input corporate transmission intuition");
-    assert.match(html, /Shared rule of thumb:/i, "renders team ritual rule of thumb");
+    assert.match(html, />Rule of thumb:/i, "renders team ritual rule of thumb");
     assert.match(html, /Startup math:/i, "renders concrete unit economics math");
     assert.match(html, /Copy takeaway for Slack/i, "renders 1-click Slack takeaway action");
     assert.equal((html.match(/aria-expanded="true"/g) ?? []).length, 1, "one area open at a time");

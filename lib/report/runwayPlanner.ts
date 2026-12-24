@@ -213,7 +213,7 @@ export const plannerSafeBand = ({
 };
 
 const describeSafeBand = (stage: PlannerStage, sector: PlannerSector, band: { minMonths: number; maxMonths: number }) =>
-  `A ${STAGE_LABELS[stage]} ${SECTOR_LABELS[sector]} company should hold ${round(band.minMonths)}–${round(band.maxMonths)} months of runway.`;
+  `A ${STAGE_LABELS[stage]} ${SECTOR_LABELS[sector]} company should keep ${round(band.minMonths)}–${round(band.maxMonths)} months of runway.`;
 
 const projectRunwayTrajectory = (input: RunwayPlannerInput) => {
   const growth = growthToDecimal(input.growthRate);
@@ -364,13 +364,13 @@ export const buildRunwayPlan = (rawInput: RunwayPlannerInput): RunwayPlannerOutp
     },
     raiseTimingWindow: {
       ...raiseWindow,
-      summary: `Open the raise between month ${raiseWindow.startMonth} and ${raiseWindow.endMonth}, with decisions moving at a ${knobLevelWords(approvalVelocity.label)} pace.`,
+      summary: `Start the raise between month ${raiseWindow.startMonth} and ${raiseWindow.endMonth}, with decisions moving at a ${knobLevelWords(approvalVelocity.label)} pace.`,
     },
     burnAdjustmentRange: {
       recommendedDeltaPercent,
       floorPercent: burnMinPercent,
       ceilingPercent: burnMaxPercent,
-      summary: `Move burn by ${recommendedDeltaPercent}%, anywhere between ${burnMinPercent}% and ${burnMaxPercent}%, holding payback ${strictnessLabel(paybackStrictness.level).toLowerCase()}. Reverse once two weekly reads hold steady and runway clears ${round(safeBand.minMonths)} months.`,
+      summary: `Change burn by ${recommendedDeltaPercent}%, or anywhere between ${burnMinPercent}% and ${burnMaxPercent}%, and keep payback ${strictnessLabel(paybackStrictness.level).toLowerCase()}. You can undo it once two weekly readings are steady and you have more than ${round(safeBand.minMonths)} months of runway.`,
     },
     decisionKnobs: {
       paybackStrictnessLevel: paybackStrictness.level,
@@ -429,8 +429,8 @@ export const describeRunwayAgainstBand = (
     return { standing: "under", text: `${gap} ${gap === 1 ? "month" : "months"} under the ${minMonths}-month floor.` };
   }
   return runwayMonths <= maxMonths
-    ? { standing: "inside", text: `Inside the ${minMonths}–${maxMonths} months to hold.` }
-    : { standing: "over", text: `Above the ${minMonths}–${maxMonths} months to hold.` };
+    ? { standing: "inside", text: `Within the ${minMonths}–${maxMonths} month range.` }
+    : { standing: "over", text: `Above the ${minMonths}–${maxMonths} month range.` };
 };
 
 /**
@@ -484,8 +484,8 @@ export const describeRunwayPlanInYourNumbers = (
 
   const floor = plan.safeRunwayBand.minMonths;
   const floorClose = netBurn > 0 && request.runway < floor
-    ? `About ${formatCommitmentUsd((floor - request.runway) * netBurn)} more cash closes the gap at today's net burn, or net burn of ` +
-      `${formatCommitmentUsd(cash / floor)} a month stretches what you have to ${floor} months.`
+    ? `At today's net burn, about ${formatCommitmentUsd((floor - request.runway) * netBurn)} more cash would close the gap. ` +
+      `Or cut net burn to ${formatCommitmentUsd(cash / floor)} a month and what you have lasts ${floor} months.`
     : null;
   const floorGap = floorClose ? `${describeRunwayAgainstBand(request.runway, plan.safeRunwayBand).text} ${floorClose}` : null;
 

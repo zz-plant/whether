@@ -63,7 +63,7 @@ import {
 export const metadata: Metadata = buildPageMetadata({
   title: "Product management reading list",
   description:
-    `${canonEssays.length} product management essays, books, articles and investor memos, from Cagan to Sequoia, each dated and placed on the month it came out.`,
+    `${canonEssays.length} product management essays, books, articles and investor memos, from Cagan to Sequoia, each dated and matched to conditions the month it came out.`,
   path: "/research/advice-vs-market",
   imageAlt: "Product management reading list, dated by market conditions",
   /* Without these the share card is the live weekly-guidance card, so a link to a
@@ -72,7 +72,7 @@ export const metadata: Metadata = buildPageMetadata({
     template: "reading",
     eyebrow: "Product management reading list",
     title: "Does startup advice follow the market?",
-    subtitle: `${canonEssays.length} essays, books, articles and investor memos, each placed on the record at the month it came out since 2012.`,
+    subtitle: `${canonEssays.length} essays, books, articles and investor memos, each matched to the conditions the month it came out.`,
     kicker: "Whether — weekly operating guidance",
   },
 });
@@ -90,21 +90,21 @@ function ReadingLabel({ reading, recordStart }: { reading: CanonReading; recordS
   if (reading.kind === "before-record") {
     return (
       <span className="text-xs text-slate-400">
-        Before the record{recordStart ? ` starts on ${recordStart}` : ""}
+        Before our record{recordStart ? ` starts on ${recordStart}` : ""}
       </span>
     );
   }
   if (reading.kind === "after-record") {
-    return <span className="text-xs text-slate-400">After the latest month on record</span>;
+    return <span className="text-xs text-slate-400">After our latest month</span>;
   }
   return (
     <>
       <Tag regime={reading.regime}>{reading.conditions}</Tag>
       <span className="text-xs text-slate-400">
         {reading.heldSinceRecordStart
-          ? `at least ${monthsLabel(reading.heldMonths)} running, since the record starts`
+          ? `at least ${monthsLabel(reading.heldMonths)} running, since our record starts`
           : reading.heldMonths === 1
-            ? "the first month of it"
+            ? "the first month"
             : `${monthsLabel(reading.heldMonths)} running`}
       </span>
     </>
@@ -187,8 +187,8 @@ function EssayYearStrip({ timeline, recordStart }: { timeline: readonly Timeline
           </li>
         ))}
         {[
-          beforeRecord ? `Before the record${recordStart ? ` starts on ${recordStart}` : ""}` : null,
-          afterRecord ? "After the latest month on record" : null,
+          beforeRecord ? `Before our record${recordStart ? ` starts on ${recordStart}` : ""}` : null,
+          afterRecord ? "After our latest month" : null,
         ].map((label) =>
           label ? (
             <li key={label} className="flex items-center gap-1.5">
@@ -271,7 +271,7 @@ export default function ProductCanonPage() {
               {/* Nowrap and a smaller face below `sm`: at 390px a wrapped cell split each count from its share. */}
               <DataTable
                 className="w-full whitespace-nowrap text-left text-xs text-slate-300 sm:text-sm"
-                caption="Texts of each kind published in each set of conditions, against months on record"
+                caption="How many texts of each kind came out in each condition, next to how many months it lasted"
               >
                 <DataTableHead className="type-eyebrow">
                   <DataTableColumnHeader className="py-2 pr-3 font-medium sm:pr-4">Conditions</DataTableColumnHeader>
@@ -297,7 +297,7 @@ export default function ProductCanonPage() {
                     </DataTableRow>
                   ))}
                   <DataTableRow rule="subtle-above" className="text-slate-400">
-                    <DataTableRowHeader className="py-2 pr-3 font-normal sm:pr-4">On the record</DataTableRowHeader>
+                    <DataTableRowHeader className="py-2 pr-3 font-normal sm:pr-4">Total</DataTableRowHeader>
                     <DataTableCell figures="tabular" className="py-2 pr-3 sm:pr-4">{baseRate.monthsOnRecord}</DataTableCell>
                     {ADVICE_STANCES.map((stance) => (
                       <DataTableCell key={stance} figures="tabular" className="py-2 pr-3 last:pr-0 sm:pr-4">
@@ -310,14 +310,14 @@ export default function ProductCanonPage() {
               {baseRate.beforeRecord > 0 ? (
                 <p className="mt-2 text-xs text-slate-400">
                   {baseRate.beforeRecord === 1
-                    ? "One text predates the record and is left out of the shares."
-                    : `${baseRate.beforeRecord} texts predate the record and are left out of the shares.`}
+                    ? "One text came out before our record starts, and isn't in the shares."
+                    : `${baseRate.beforeRecord} texts came out before our record starts, and aren't in the shares.`}
                 </p>
               ) : null}
             </div>
 
             <div className="space-y-2">
-              <h3 className="text-base font-semibold text-slate-100">How soon after the record moved</h3>
+              <h3 className="text-base font-semibold text-slate-100">How soon after a change the advice came out</h3>
               <ul className="space-y-1.5 text-base text-slate-300">
                 {describeCapitalAdviceLag(lag).map((sentence) => (
                   <li key={sentence}>{sentence}</li>
@@ -450,12 +450,12 @@ export default function ProductCanonPage() {
 
       <SecondaryPageSection
         title="What to keep in mind"
-        description="None of these numbers is a forecast."
+        description="These numbers are about the past. They aren't a forecast."
       >
         <ul className="space-y-2 text-base text-slate-300">
           <li>
             <span className="text-slate-100">The sample is small and hand-picked.</span> These texts were chosen because they were
-            widely read. Counting every post in the archives above is the check on that choice.
+            widely read. We checked that choice by counting every post in the archives above.
           </li>
           <li>
             <span className="text-slate-100">Publication dates only.</span> Each date is when a text came out. It may have been
@@ -463,18 +463,17 @@ export default function ProductCanonPage() {
           </li>
           <li>
             <span className="text-slate-100">Some texts came out together.</span> Several memos appeared within weeks of each
-            other in 2020 and 2022. They count separately here but are closer to one observation.
+            other in 2020 and 2022. We count them separately, but they&apos;re closer to one data point.
           </li>
           <li>
-            <span className="text-slate-100">Timing doesn&apos;t show cause.</span> The record has the conditions a text came out in.
-            It can&apos;t say why the author wrote it.
+            <span className="text-slate-100">Timing doesn&apos;t show cause.</span> We know the conditions when a text came out. We don&apos;t know why the author wrote it.
           </li>
           <li>
-            <span className="text-slate-100">Some texts predate the record.</span> They stay on the list but aren&apos;t counted in
+            <span className="text-slate-100">Some texts are older than our record.</span> They stay on the list but aren&apos;t counted in
             any share.
           </li>
           <li>
-            <span className="text-slate-100">Tags are judgment calls.</span> Each entry shows the reason for its tag.
+            <span className="text-slate-100">Tags are judgment calls.</span> Each entry includes our reason for its tag.
             The rule: {ADVICE_STANCE_RUBRIC}
           </li>
         </ul>
@@ -492,7 +491,7 @@ export default function ProductCanonPage() {
             <ActionLink href="/history" variant="inline">
               the history page
             </ActionLink>
-            , scored by the same method as this week&rsquo;s guidance. Each text&rsquo;s date links to that year&rsquo;s page in the archive.
+            , scored the same way as this week&rsquo;s guidance. Each text&rsquo;s date links to that year&rsquo;s page in the archive.
           </li>
           <li>
             Texts: each title links to its author, firm or original publisher, wherever it is still online.

@@ -49,18 +49,18 @@ export const downloadableResources = {
     metadata: {
       title: "Pause line checklist",
       description:
-        "Setting a pause line on a capital decision the board will see: what number it sits at, how long a breach must last, who acts and how to roll back.",
+        "How to set a pause line on a spending decision the board will see: the number, how long a breach must last, who acts and how to roll back.",
       path: "/resources/reversal-trigger-checklist",
       imageAlt: "Pause line checklist",
       imageParams: { template: "guides", title: "Pause line checklist" },
     },
-    heroDescription: "Use before approving any Risky commitment.",
+    heroDescription: "Go through this before you approve any Risky commitment.",
     heroItems: [
-      "Set the pause line's value and how long a breach must last.",
-      "Name the owner and the escalation recipient.",
+      "Pick the pause line's number and how long a breach must last.",
+      "Name who owns it and who they escalate to.",
       "Write down how to roll back and how long that may take.",
-      "Check the data source and how often it updates.",
-      "Write down when the board hears about a breach.",
+      "Check where the data comes from and how often it updates.",
+      "Write down when you'd tell the board about a breach.",
     ],
     heroItemsOrdered: true,
     downloadCta: {
@@ -100,13 +100,13 @@ export const downloadableResources = {
        here, because a memo with real-looking figures and no such label is a
        live claim that goes stale the week after it ships. */
     heroDescription:
-      "One quarter with the guidance, decisions, pause lines and board asks filled in, to read before you write your own.",
+      "A filled-in memo for one quarter, with the guidance, decisions, pause lines and board asks. Read it before you write your own.",
     heroItems: [
-      "One-sentence guidance with the reading behind it",
-      "SAFE / RISKY / DANGEROUS decisions, classified by how hard they are to undo",
+      "The guidance in one sentence, with the scores behind it",
+      "SAFE / RISKY / DANGEROUS decisions, sorted by how hard they are to undo",
       "Three pause lines, each with a number, a duration, an owner and what happens next",
-      "Board approvals and guardrails requested",
-      "The figures are illustrative and were never a published reading. The live guidance is on the home page.",
+      "The approvals and limits you're asking the board for",
+      "The figures are illustrative. We never published them, and this week's guidance is on the home page.",
     ],
     downloadCta: {
       href: "/downloads/quarterly-capital-posture-memo-example.md",

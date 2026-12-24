@@ -39,7 +39,7 @@ export function ConditionQuestionsSection({
     <section className={panel} data-testid="condition-questions">
       <h2 className="text-lg font-semibold text-slate-100">What might come up in {getRegimePublicLabel(regime)} conditions</h2>
       {/* No rationale line: every page this prints on states the conditions under its heading. */}
-      <p className="text-sm text-slate-300">We wrote these as examples. They are not quotes or survey results.</p>
+      <p className="text-sm text-slate-300">We wrote these as examples. They aren&apos;t quotes or survey results.</p>
       <ul className="space-y-3">
         {questions.map(({ who, question, roleHref, tool }) => (
           <li key={question} className="space-y-1 border-t border-[color:var(--border-faint)] pt-3">

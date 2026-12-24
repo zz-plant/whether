@@ -48,15 +48,15 @@ const RUNWAY_IMPLICATIONS: Record<RunwayBand, string> = {
   tight:
     "With six to twelve months of runway, every new commitment has to pay back inside [n] months, and [where we are on raise planning].",
   balanced:
-    "With twelve to twenty-four months of runway, the weekly guidance sets our pace.",
+    "With twelve to twenty-four months of runway, we're following the weekly guidance.",
   abundant:
     "With more than two years of runway we are [what the cushion is going on], without loosening the payback bar.",
 };
 
 const CONFIDENCE_PHRASES: Record<BriefDocument["confidence"], string> = {
-  HIGH: "well clear of a change",
-  MED: "within reach of a change",
-  LOW: "close to a change",
+  HIGH: "not close to changing",
+  MED: "not far from changing",
+  LOW: "close to changing",
 };
 
 /** The last month-end reading before the month the record date falls in. */
@@ -80,11 +80,11 @@ const asSentence = (clause: string) => {
   return /[.!?]$/.test(trimmed) ? trimmed : `${trimmed}.`;
 };
 
-/** The month's move as the verb of the score's sentence: "fell 18 points to", "rose 1 point to", "held at". */
+/** The month's move as the verb of the score's sentence: "fell 18 points to", "rose 1 point to", "stayed at". */
 const describeMove = (current: number, previous: number | undefined) => {
   if (typeof previous !== "number") return null;
   const delta = current - previous;
-  if (Math.abs(delta) < 0.5) return "held at";
+  if (Math.abs(delta) < 0.5) return "stayed at";
   const size = Number(Math.abs(delta).toFixed(0));
   return `${delta > 0 ? "rose" : "fell"} ${size} ${size === 1 ? "point" : "points"} to`;
 };
@@ -108,9 +108,9 @@ export const buildInvestorUpdateSnippetParts = (
 
   const regimeSentence = prior
     ? prior.regime === regime
-      ? `Whether's read of the operating environment is ${regimeLabel} as of ${recordDate}, unchanged since the end of ${formatMonthYearShortFromValue(prior.record_date)}.`
-      : `Whether's read of the operating environment moved to ${regimeLabel} as of ${recordDate}, from ${getRegimePublicLabel(prior.regime)} at the end of ${formatMonthYearShortFromValue(prior.record_date)}.`
-    : `Whether's read of the operating environment is ${regimeLabel} as of ${recordDate}.`;
+      ? `According to Whether, startup operating conditions are ${regimeLabel} as of ${recordDate}, the same as at the end of ${formatMonthYearShortFromValue(prior.record_date)}.`
+      : `According to Whether, startup operating conditions are ${regimeLabel} as of ${recordDate}. They were ${getRegimePublicLabel(prior.regime)} at the end of ${formatMonthYearShortFromValue(prior.record_date)}.`
+    : `According to Whether, startup operating conditions are ${regimeLabel} as of ${recordDate}.`;
 
   /* The weather word alone means nothing to an investor who has never seen the site. */
   const meaningSentence = (getRegimeWeatherRationale(regime).split(". ")[0] ?? "").replace(/\.?$/, ".");

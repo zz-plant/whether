@@ -72,7 +72,7 @@ describe("/ draws the two scores once", () => {
     assert.match(changedSource, /merged \? null : <DataTableCell/, "and draws no ladder of its own");
   });
 
-  it("with the conditions map in 'What would change our mind' at every width, and none beside the guidance", () => {
+  it("with the conditions map in 'What would change this guidance' at every width, and none beside the guidance", () => {
     assert.doesNotMatch(watch, /<figure class="[^"]*\bmd:hidden\b/);
     assert.match(watch, /Funding pressure 90 · Risk appetite 49/);
     assert.doesNotMatch(route, /<RegimeRadar/);
@@ -139,8 +139,8 @@ describe("/ opens 'What's changed' on its answer, then its table", () => {
     const compared = renderToStaticMarkup(<WhatChangedSection rows={[]} lead="Risk appetite fell to 44, and funding pressure stayed at 90." comparisonUnavailable={false} />);
     assert.match(compared, /data-section-lead="true">Risk appetite fell to 44, and funding pressure stayed at 90\.</);
     assert.doesNotMatch(compared, /<p class="max-w-3xl/);
-    const none = renderToStaticMarkup(<WhatChangedSection rows={[]} lead="No previous week to compare the scores against." comparisonUnavailable />);
-    assert.match(none, /No previous week to compare the scores against\./);
+    const none = renderToStaticMarkup(<WhatChangedSection rows={[]} lead="There's no earlier week to compare with." comparisonUnavailable />);
+    assert.match(none, /There(?:&#x27;|')s no earlier week to compare with\./);
     assert.match(route, /lead=\{homeQuestions\.changed\?\.answer\}/);
   });
 });
@@ -181,7 +181,7 @@ describe("/history prints each record fact once", () => {
     const visible = text(html.replace(/<p class="sr-only">[\s\S]*?<\/p>/g, ""));
 
     assert.match(visible, /Latest archived month/);
-    assert.equal((visible.match(/Current conditions held/g) ?? []).length, 1);
+    assert.equal((visible.match(/Current conditions have lasted/g) ?? []).length, 1);
     assert.doesNotMatch(visible, /held \d+ months? since|month-end conditions had been/);
     const readings = /Months on record (\d+)/.exec(visible)?.[1];
     assert.ok(readings, "the readings tile prints the count");
@@ -199,7 +199,7 @@ describe("/history prints each record fact once", () => {
     assert.equal(printed.split(`Conditions have changed ${total} times`).length - 1, 1, "the count prints once");
     assert.ok(printed.indexOf("Has it been right?") < printed.indexOf("Advance warning"), "the answer leads, the marks follow");
     /* What the answer is about, before any other count: a rescored month is not a call. */
-    const basis = printed.indexOf("These are past months scored with today’s formula, not calls we made at the time.");
+    const basis = printed.indexOf("We scored these past months with today’s formula. They aren’t what we said at the time.");
     assert.ok(basis > printed.indexOf(sentence) && basis < printed.indexOf("Advance warning"), "the basis follows the answer");
     /* The calibration study is a section of /history since 2026-11-25: its band table
        prints once, after the section that links to it. */

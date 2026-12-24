@@ -2,7 +2,7 @@
   {
     "slug": "capital-discipline-venture-backed-companies",
     "publishedAt": "2026-03-03",
-    "updatedAt": "2026-12-22",
+    "updatedAt": "2026-12-23",
     "keyword": "capital discipline venture backed companies",
     "title": "Capital discipline for venture-backed companies",
     "description": "A monthly scorecard, a checklist for big spending decisions, a workshop agenda and a 90-day plan for tying spend to proof in a venture-backed company.",
@@ -18,23 +18,23 @@
         "heading": "Why spending has to produce evidence",
         "anchor": "why-capital-discipline-now-defines-board-credibility",
         "paragraphs": [
-          "Boards of venture-backed companies used to be judged on the plan they approved. Now it’s what the spending taught the company and how much runway is left. Every dollar should tell you something: a number moved, or a test passed or failed.",
-          "Cheap capital hid bad governance. Teams could grow into their mistakes and raise again to cover the rest. When capital tightens, the same problems show up as shorter runway and rushed cuts to things the company still needs.",
-          "The board needs a fixed review schedule, thresholds that force a response, and a way to undo each decision wherever one exists. Without those, leadership lurches between overconfidence and panic."
+          "Boards of venture-backed companies used to be judged on the plan they approved. Now they’re judged on what the company learned from the spending and how much runway is left. For each dollar, you should be able to point to a number that moved, or a test that passed or failed.",
+          "Cheap money hid a lot of bad governance. Teams could grow past their mistakes and raise again to cover the rest. When money gets tight, those same problems shorten your runway and push you into rushed cuts to things you still need.",
+          "Put reviews on a fixed schedule, agree on thresholds that force a response, and work out how you’d undo each decision that can be undone. Leadership teams that skip this tend to swing between overconfidence and panic."
         ],
         "subsections": [
           {
             "heading": "H3: Fund the next stage on results",
             "paragraphs": [
               "In board meetings, stop asking ‘Can we fund this idea?’ Ask ‘What would we need to see to fund the next stage?’ and release the money one stage at a time.",
-              "Department heads learn quickly that a persuasive deck won’t get a budget approved. Investors can read the approval criteria and check they were applied the same way each time. Each assumption is also written down early and checked against a number."
+              "Department heads learn quickly that a persuasive deck won’t get a budget approved. Investors can see how you approve spending and check that you did it the same way each time. You also end up writing assumptions down early and testing them against a number."
             ]
           },
           {
             "heading": "H3: Label every commitment by how hard it is to undo",
             "paragraphs": [
-              "Vague spending decisions carry costs no single board packet shows: headcount that runs for several quarters, vendor lock-in, sales promises made before the product is ready, architecture choices that slow later changes. Together they leave the company with fewer options than its plan assumes.",
-              "Label every commitment in the plan reversible, partially reversible or irreversible. An unlabeled one is a risk nobody has priced. Print the label on investment proposals and in the monthly operating review and board check-ins."
+              "Vague spending decisions cost you in ways no single board packet shows: headcount you’re paying for several quarters out, vendor lock-in, sales promises made before the product is ready, architecture that slows down later changes. Put together, they leave you with fewer options than your plan assumes.",
+              "Mark every commitment in the plan as reversible, partially reversible or irreversible. If one has no label, nobody has priced that risk yet. Print the labels on investment proposals, in the monthly operating review and at board check-ins."
             ]
           }
         ]
@@ -43,23 +43,23 @@
         "heading": "How the board structures each spending decision",
         "anchor": "board-level-architecture-for-disciplined-capital-allocation",
         "paragraphs": [
-          "Three things need to be in place: one standard decision packet, a confidence range for each major assumption, and an agreed response to each threshold breach. Otherwise the most urgent voice in the room wins.",
-          "Every big bet uses the same packet: the objective, the spend required, the leading indicators expected to move, the conditions that would reverse it, and the named owner. The board can’t compare proposals that each argue in their own format.",
-          "Review weekly to see which way the indicators are moving, and monthly to see whether a move has lasted 30 days. Irreversible decisions go to the quarterly board session."
+          "Agree on three things first: one standard decision packet, a confidence range for each major assumption, and a response for each threshold. Otherwise the most urgent voice in the room wins.",
+          "Use the same packet for every big bet: the objective, the cost, the leading indicators you expect to move, the owner, and the conditions that would make you reverse it. When every proposal comes in its own format, the board can’t compare them.",
+          "Look at the indicators weekly to see which way they’re moving, and monthly to see whether a move has lasted 30 days. Take irreversible decisions to the quarterly board session."
         ],
         "subsections": [
           {
             "heading": "H3: Who decides what",
             "paragraphs": [
-              "The board doesn’t need to approve every decision, but it should be able to see the big ones. Sort them by the size of the downside and how easily they can be undone: delegated (management decides alone), supervised (management decides and the board sees it), and reserved (the board approves).",
-              "Agree the escalation rules in advance. Then a breach starts the agreed process, and nobody argues about whether it applies while the clock is running."
+              "The board doesn’t need to approve every decision, but it should be able to see the big ones. Sort them by how bad the downside is and how easily you could undo them: delegated (management decides alone), supervised (management decides and the board sees it), and reserved (the board approves).",
+              "Agree on the escalation rules ahead of time. Then when a threshold is crossed, everyone knows what happens next, and nobody loses days arguing about whether it counts."
             ]
           },
           {
             "heading": "H3: One scorecard that sets spending limits",
             "paragraphs": [
-              "Build the board scorecard from cash, demand and delivery. For each one, show the current value, the direction of the trend, a confidence rating, and whether a threshold is breached.",
-              "Agree in advance what each reading means for spending. If demand weakens, spending tightens without a new debate. If an improvement lasts through the 30-day check, you can expand in a few places."
+              "Build the board scorecard from cash, demand and delivery. For each one, show where it is now, which way it’s trending, how confident you are in it, and whether it has crossed a threshold.",
+              "Decide ahead of time what each result means for spending. If demand weakens, you tighten without another debate. If an improvement lasts through the 30-day check, you can expand in a few places."
             ]
           }
         ]
@@ -68,23 +68,23 @@
         "heading": "Which commitments to approve first",
         "anchor": "execution-discipline-sequencing-commitments-in-uncertain-regimes",
         "paragraphs": [
-          "Most spending mistakes are mistakes of order. Approve the things that teach you something before the things that add fixed cost.",
-          "Start with moves that protect runway. Experiments come next, and scaling comes last. That way nobody scales an assumption before testing it.",
-          "Fund each strategic goal in stages, and tie every stage to a milestone the board can see."
+          "Most spending mistakes come from doing things in the wrong order. Approve the work you’ll learn something from before the work that adds fixed cost.",
+          "Start with moves that protect runway, then run experiments, and scale last. That way nobody scales an assumption before testing it.",
+          "Fund each strategic goal in stages, and tie each stage to a milestone the board can see."
         ],
         "subsections": [
           {
             "heading": "H3: Write a stop condition for every funding stage",
             "paragraphs": [
-              "Give every funding stage a stop condition as well as a success condition. It says in advance when carrying on would be a mistake, and it keeps the team from spending more just because it has already spent.",
-              "Write both in operating terms, like cycle times or cash conversion. Send back phrases such as ‘market feels weak’ or ‘momentum is mixed’, because nobody can act on them."
+              "Give every funding stage a stop condition as well as a success condition. You’re deciding ahead of time when carrying on would be a mistake, so nobody keeps spending just because they’ve already spent.",
+              "Write both in terms of how the business runs, like cycle times or cash conversion. Send back phrases such as ‘market feels weak’ or ‘momentum is mixed’, because nobody can act on them."
             ]
           },
           {
             "heading": "H3: Review product results and the finances together",
             "paragraphs": [
-              "A board that sees only the finance figures tends to cut too hard. One that sees only the product results tends to get optimistic. Put both in the same session.",
-              "Use it to plan for three cases: the leading indicators improve slowly, plateau, or reverse."
+              "Boards that see only the finance numbers tend to cut too hard. Boards that see only product results tend to get optimistic. Go through both in the same session.",
+              "Plan for three cases while you’re there: the leading indicators improve slowly, flatten out, or reverse."
             ]
           }
         ]
@@ -93,23 +93,23 @@
         "heading": "How long a move must last before it changes a decision",
         "anchor": "governance-operating-cadence-30-day-confirmation-and-threshold-response",
         "paragraphs": [
-          "Make a move in an indicator last 30 days before it changes a decision. That is long enough to filter out a one-off weekly spike, and short enough that the board won’t find out about a decline a quarter late.",
-          "Write down which indicators you watch, how long a move must last to count, and what spending change it leads to. Leave any of those open and the rule gets applied differently each month.",
-          "Management is free to act inside the thresholds but can’t reinterpret them from month to month. The board’s job is to hold that line, especially when results are mixed."
+          "Wait until a move has lasted 30 days before you change a decision over it. That’s long enough to rule out a one-off weekly spike, and short enough that the board won’t find out about a decline a quarter late.",
+          "Write down which indicators you watch, how long a move must last to count, and what you’ll change about spending when it does. If you leave any of that open, you’ll end up applying the rule differently each month.",
+          "Management can act freely inside the thresholds but can’t reinterpret them from month to month. It’s up to the board to insist on that, especially when results are mixed."
         ],
         "subsections": [
           {
-            "heading": "H3: What an escalation rule must name",
+            "heading": "H3: What to put in an escalation rule",
             "paragraphs": [
-              "Each escalation rule names the trigger, the notification window, the document required, and who decides. For example: ‘If net revenue retention falls below 100% for two consecutive reporting cycles and the recovery signals are weak, management sends the board a packet addendum within five business days.’",
-              "Say what the team has to prepare before the review. Vague rules get you last-minute storytelling and a wasted meeting."
+              "For each escalation rule, write down the trigger, how quickly people have to be told, what document they need, and who decides. For example: ‘If net revenue retention falls below 100% for two consecutive reporting cycles and there’s little sign of recovery, management sends the board a packet addendum within five business days.’",
+              "Spell out what the team has to prepare before the review. Otherwise you get last-minute storytelling and a wasted meeting."
             ]
           },
           {
             "heading": "H3: What the board pack contains",
             "paragraphs": [
-              "A useful board pack has five items: a summary of how much the company is committing and why, a threshold dashboard, open decisions sorted by how hard each is to undo, specific asks tied to decision rights agreed in advance, and what was stopped since the last meeting.",
-              "Count stopped work as a good result. A well-reasoned pause or rollback frees money for something better, and the team should get credit for it."
+              "Put five things in the board pack: a summary of how much you’re committing and why, a dashboard of your thresholds, open decisions sorted by how hard each is to undo, specific asks tied to who you’ve agreed decides what, and what you’ve stopped since the last meeting.",
+              "Treat stopped work as a good result. A well-reasoned pause or rollback frees money for something better, and the team should get credit for it."
             ]
           }
         ]
@@ -118,23 +118,23 @@
         "heading": "What boards that run this well do",
         "anchor": "what-exemplary-boards-do-differently",
         "paragraphs": [
-          "Good boards reuse the same documents and use the same words for things. Every task has a name beside it. That still works as the company grows.",
-          "A reversal that meets a threshold set in advance counts as governance working. Once rollback carries no stigma, teams report problems sooner and fix them faster.",
+          "Good boards reuse the same documents and use the same words for things. Every task has someone’s name on it. That still works as the company grows.",
+          "They treat a reversal as the system doing its job, as long as it met a threshold they’d set ahead of time. Once there’s no shame in rolling something back, teams report problems sooner and fix them faster.",
           "They don’t cut every budget by the same share. The money moves to the bets with results behind them."
         ],
         "subsections": [
           {
             "heading": "H3: Signs the system is working",
             "paragraphs": [
-              "Decisions are all written up in the same format, and thresholds mean the same thing each month. Every post-decision review changes something in the next cycle.",
-              "Leadership can explain why the alternatives were deferred and what would reopen them."
+              "You write up every decision in the same format, and your thresholds mean the same thing each month. After every post-decision review, you change something in the next cycle.",
+              "Leadership can explain why you deferred the alternatives and what would reopen them."
             ]
           },
           {
             "heading": "H3: 90-day implementation roadmap",
             "paragraphs": [
-              "Days 1–30: standardize the decision packet and set escalation thresholds. Days 31–60: start the 30-day rule and the weekly, monthly and quarterly reviews. Days 61–90: send back any packet that misses the standard, and run the first retrospective on approved and paused decisions.",
-              "By day 90 the board should see clearer asks and fewer surprises it can’t undo. It should also be stepping in sooner."
+              "Days 1–30: agree on one decision packet and set escalation thresholds. Days 31–60: start the 30-day rule and the weekly, monthly and quarterly reviews. Days 61–90: send back any packet that misses the standard, and run the first retrospective on what you approved and paused.",
+              "By day 90 the board should be getting clearer asks and fewer surprises it can’t undo. It should also be stepping in sooner."
             ]
           }
         ]
@@ -142,24 +142,24 @@
       {
         "heading": "Operating scorecards boards should require every month",
         "paragraphs": [
-          "Separate leading indicators from lagging ones, and note how far you trust each. Quarterly revenue growth is familiar and easy to present, but by the time it falls your options have already narrowed. Add measures that move earlier: sales-cycle length, onboarding completion rate, and early cohort retention.",
-          "Mark how reliable each metric is. If one is improving but the instrumentation is incomplete, say so on the page. Before approving more spend on it, ask whether the improvement would survive better data.",
-          "Break metrics out by customer segment. A company-wide average can hide decline in high-value segments while low-value ones inflate top-line activity. With limited runway, that puts money behind traction that isn’t real.",
-          "Review cash conversion and decision speed together. If decisions take longer while burn stays flat, you’re paying for internal drag. Find the approval steps that slow things down without telling anyone anything new.",
-          "Add a variance note to each scorecard section. Finance, product, and sales and marketing often read the same movement differently. Record each view with a confidence rating and the next check it calls for, and the board can see the disagreement without waiting for it to be settled.",
-          "List every initiative paused or retired since the last meeting. Most board materials leave those out. Listing them makes stopping routine, and over time more capital goes back to better uses."
+          "Separate leading indicators from lagging ones, and note how far you trust each. Quarterly revenue growth is familiar and easy to present, but by the time it falls you’ve already lost some of your options. Add measures that move earlier: sales-cycle length, onboarding completion rate, and early cohort retention.",
+          "Mark how reliable each metric is. If one is improving but you’re not measuring it fully yet, say so on the page. Before approving more spend because of it, ask whether you’d still see the improvement with better data.",
+          "Break metrics out by customer segment. A company-wide average can hide a decline among your most valuable customers while low-value ones inflate the top line. When runway is short, you can end up putting money behind traction that isn’t real.",
+          "Look at cash conversion and decision speed together. If decisions take longer while burn stays flat, you’re paying for internal drag. Find the approval steps that slow things down without telling anyone anything new.",
+          "Add a variance note to each scorecard section. Finance, product, and sales and marketing often see the same change differently. Write down each view with a confidence rating and the next thing they’d check. The board can see the disagreement without waiting for you to settle it.",
+          "List everything you’ve paused or retired since the last meeting. Most board materials leave that out. Once stopping things is routine, you’ll free up more money for better uses over time."
         ],
         "reference": true
       },
       {
         "heading": "Board workshop agenda for capital discipline reset",
         "paragraphs": [
-          "Open with an inventory of current commitments. Directors and executives list every fixed and semi-fixed obligation and mark how hard each is to undo: hiring, vendor contracts, roadmap promises, channel spend. You’ll see where there is still room to change course and where there isn’t.",
-          "Second, test the assumptions. For each major commitment, find the assumption that does the most damage if it’s wrong. Work out what would confirm or disprove it and how soon you could know. That gives the room something to check when it would otherwise argue.",
-          "Third, rehearse an escalation. Pick two plausible bad scenarios and walk each through detecting the trigger, notifying the owner, preparing the board addendum, and acting. A rehearsal finds the process gaps before a real problem does. Often it turns out no one is sure who has authority.",
-          "Fourth, split each funding choice into a base stage, a checkpoint, and an expansion stage. Work keeps moving and the downside stays capped.",
-          "Fifth, agree how to talk about uncertainty. Trust drops fast when management tells the board one thing and the company another. Agree the words for confidence and for the reasons behind a reversal, and use them in both places.",
-          "Close by assigning owners and dates: who keeps the decision inventory, who reports on threshold status, and when retrospective findings change the process. Skip this and the workshop changes nothing."
+          "Start by going through your current commitments. Directors and executives list every fixed and semi-fixed obligation and mark how hard each is to undo: hiring, vendor contracts, roadmap promises, channel spend. You’ll see where there’s still room to change course and where there isn’t.",
+          "Second, test the assumptions. For each major commitment, find the assumption that does the most damage if it’s wrong. Work out what would confirm or disprove it and how soon you could know. Then you have something to check when you’d otherwise argue.",
+          "Third, rehearse an escalation. Pick two plausible bad scenarios and walk through each one: spotting the trigger, telling the owner, preparing the board addendum, and acting. You’d rather find the gaps in a rehearsal than in a real problem. Often it turns out no one is sure who has authority.",
+          "Fourth, split each funding choice into a base stage, a checkpoint, and an expansion stage. Work keeps moving and you’ve capped the downside.",
+          "Fifth, agree on how you’ll talk about uncertainty. Trust drops fast when management tells the board one thing and the company another. Pick the words you’ll use for confidence and for why you reversed something, and use them in both places.",
+          "Finish by assigning owners and dates: who keeps the list of decisions, who reports on thresholds, and when you’ll change the process based on what you learn. If you skip this, the workshop changes nothing."
         ],
         "reference": true
       },
@@ -167,12 +167,12 @@
         "heading": "Questions the board should ask",
         "anchor": "board-qa-appendix-high-friction-governance-questions",
         "paragraphs": [
-          "What would make us commit more today, and what would make us pause? If nobody asks, the case for expanding stays vague and the pull to continue stays strong. A good answer names the metrics, the confidence required, and the person who monitors them. Require it on every material proposal.",
-          "Where could this decision be failing before lagging results show it? Look for quality drift, rising support load, longer sales cycles and fragile staffing. Name the likely ones early, and give each a leading indicator and an escalation rule.",
-          "Which assumptions depend on outside events, and which can we control? Give outside dependencies larger buffers and shorter review intervals. Give internal assumptions a named owner and dated checkpoints. The board’s time is better spent on the second group.",
-          "How does this proposal change our options 90 days from now? Look for proposals that keep the company’s options open while it learns. Be wary of any that use options up fast and teach you little.",
-          "If a threshold is breached, what do we do in the first 48 hours? Agree the containment steps, the messages and the handover before you need them. Without a plan, escalation turns into late triage and the damage spreads.",
-          "Which decision from last quarter would we make differently with what we know now, and what have we changed to avoid repeating it? The answer should name a rule, threshold or document the board changed after last quarter’s retrospective."
+          "What would make us commit more today, and what would make us pause? If nobody asks, the case for expanding stays vague and it’s easier to just keep going. Ask it of every material proposal. A good answer names the metrics, the confidence you need, and the person watching them.",
+          "Where could this decision be failing before we’d see it in lagging results? Look for quality drift, rising support load, longer sales cycles and fragile staffing. Name the likely ones early, and give each a leading indicator and an escalation rule.",
+          "Which assumptions depend on outside events, and which can we control? Give the outside ones more buffer and check them more often. Give the internal ones a named owner and dated checkpoints. The board’s time is better spent on the second group.",
+          "How does this proposal change our options 90 days from now? Look for proposals that keep your options open while you learn. Be wary of any that use them up fast and teach you little.",
+          "If a threshold is crossed, what do we do in the first 48 hours? Agree on the containment steps, the messages and the handover before you need them. If you’re working it out in the moment, you’ll be late and the damage spreads.",
+          "Which decision from last quarter would we make differently with what we know now, and what have we changed so we don’t repeat it? A good answer points to a rule, threshold or document the board changed after last quarter’s retrospective."
         ],
         "reference": true
       },
@@ -180,12 +180,12 @@
         "heading": "Common mistakes and how to fix them",
         "anchor": "implementation-anti-patterns-and-remediation-actions",
         "paragraphs": [
-          "Anti-pattern one: too many categories, metrics and templates at once. Start in the one decision area with the most risk, and expand once teams there produce documents you can rely on.",
-          "Anti-pattern two: thresholds so wide they never trigger, which leaves decisions under stress to whoever tells the best story. Narrow them, set how long a breach must last, and give each one an action owner and a deadline.",
-          "Anti-pattern three: calling a decision reversible when the communication plan, the dependency map, or the handoff of authority is missing. Run reversal drills regularly, and have an executive owner track each after-action report.",
-          "Anti-pattern four: board materials heavy on reporting and light on decisions. Build each packet around the decision: what changed, what lasted 30 days, what did not, what action is requested, and what is being stopped.",
-          "Anti-pattern five: finance, product, and sales and marketing using different meanings for risk and confidence. Write one shared glossary, and get the three together regularly to check they read the numbers the same way.",
-          "Anti-pattern six: no record of past decisions. Teams re-argue settled assumptions and lose what they learned. Keep a simple decision log that links each decision to its threshold history, its rating for how hard it is to undo, and its retrospective findings."
+          "Mistake one: too many categories, metrics and templates at once. Start in the one decision area with the most risk, and expand once you can rely on the documents teams there produce.",
+          "Mistake two: thresholds so wide you never hit them. Under stress, whoever tells the best story ends up deciding. Narrow them, set how long a breach must last, and give each one an action owner and a deadline.",
+          "Mistake three: calling a decision reversible when you haven’t worked out the communication plan, the dependencies, or who takes over. Run reversal drills regularly, and have an executive follow up on each after-action report.",
+          "Mistake four: board materials with a lot of reporting and few decisions. Build each packet around the decision: what changed, what lasted 30 days, what didn’t, what you’re asking for, and what you’re stopping.",
+          "Mistake five: finance, product, and sales and marketing using different meanings for risk and confidence. Write one shared glossary, and get the three together regularly to check they read the numbers the same way.",
+          "Mistake six: no record of past decisions. Teams re-argue settled assumptions and forget what they learned. Keep a simple decision log. For each decision, link its threshold history, how hard it is to undo, and what you found in the retrospective."
         ],
         "reference": true
       },
@@ -193,13 +193,13 @@
         "heading": "12 months, month by month",
         "anchor": "12-month-governance-cadence-blueprint",
         "paragraphs": [
-          "Month 1: list current commitments and mark how hard each is to undo. The board packet shows the current thresholds, a reliability note for each figure, and the gaps in the data. Finish the month with a named owner for each gap in instrumentation and each open question about who decides.",
-          "Month 2: set threshold levels and how exceptions are handled. Teams present draft escalation rules and rehearse one realistic breach. Directors confirm response windows and when the board is notified before the next cycle.",
-          "Month 3: review the first decisions made under the new process. Check that approved commitments matched the results and that paused decisions were revisited on the criteria set in advance. Where the review shows a gap, change the process right away.",
-          "Months 4 to 6: finance, product, operations, and sales and marketing present one shared reading of the metrics and of proposed budget shifts. Where they disagree, fix the glossary and metric definitions. Don’t paper over it with compromise wording.",
-          "Month 7: the board runs a drill in which demand falls and delivery slips at the same time. See whether thresholds trigger in the right order, whether everyone knows who decides, and whether a reasoned message can go out quickly.",
-          "Months 8 to 10: check the ratio of reversible experiments to irreversible commitments. Directors compare changes in the ratio with how well results have held up, and challenge any irreversible expansion that got ahead of them.",
-          "Month 11: measure the governance process itself: the share of packets completed, the time taken to answer escalations, rollback readiness, and the number of retrospective actions closed.",
+          "Month 1: list current commitments and mark how hard each is to undo. In the board packet, show the current thresholds, how reliable each figure is, and where you’re missing data. By the end of the month, put a name next to each of those gaps and each open question about who decides.",
+          "Month 2: set the thresholds and decide how you’ll handle exceptions. Teams present draft escalation rules and rehearse one realistic breach. Directors confirm how quickly you’ll respond and when the board hears about it before the next cycle.",
+          "Month 3: review the first decisions you made this way. Did the commitments you approved match the results? Did you go back to the paused ones on the criteria you’d set? Where you find a gap, change the process right away.",
+          "Months 4 to 6: finance, product, operations, and sales and marketing present one shared view of the metrics and of proposed budget shifts. Where they disagree, fix the glossary and metric definitions. Don’t paper over it with compromise wording.",
+          "Month 7: the board runs a drill in which demand falls and delivery slips at the same time. See whether the thresholds trigger in the right order, whether everyone knows who decides, and whether you can get a reasoned message out quickly.",
+          "Months 8 to 10: check the ratio of reversible experiments to irreversible commitments. Directors compare changes in the ratio with how well results have lasted, and challenge any irreversible expansion that got ahead of them.",
+          "Month 11: measure the process itself: the share of packets completed, the time taken to answer escalations, your readiness to roll back, and the number of retrospective actions you’ve closed.",
           "Month 12: the board and executives decide what to simplify, tighten or retire. Cut process steps that add little, and keep the rules where the risk is."
         ],
         "reference": true
@@ -207,13 +207,13 @@
       {
         "heading": "Director checklist for every major capital decision",
         "paragraphs": [
-          "Can we state the main hypothesis, the threshold, and the decision owner in one minute? If not, the proposal isn’t ready for approval.",
-          "Does the packet list which parts of the initiative can be undone and which cannot? A mostly flexible plan can hide one irreversible commitment.",
-          "Is each escalation threshold measurable, time-bound, and tied to a named response? A metric with no consequence is false comfort.",
-          "Does the packet show the 30-day view: how long the move has lasted, how reliable the data is, and what spending change it could justify? Teams overreact or underreact to short-term swings without it.",
+          "Can we name the main hypothesis, the threshold, and the decision owner in one minute? If not, it’s too early to approve the proposal.",
+          "Which parts of this can we undo, and which can’t we? A mostly flexible plan can hide one irreversible commitment, so check the packet for it.",
+          "Can we measure each escalation threshold, does it have a time limit, and have we agreed what we’ll do about it? A metric you wouldn’t act on is false comfort.",
+          "What does the 30-day view look like: how long has the move lasted, how reliable is the data, and what spending change could it justify? Without it, teams overreact or underreact to short-term swings.",
           "What is the first thing we do if we’re wrong? Expect containment steps and the order of communications as well as the upside.",
-          "Which past decision in our records is closest to this one, and which lesson from it is built into this proposal?",
-          "If this initiative needs more capital than planned, what would we stop funding? If there is no answer, nobody has weighed the trade-off.",
+          "Which of our past decisions is closest to this one, and what did we take from it into this proposal?",
+          "If this needs more money than planned, what would we stop funding? If there’s no answer, nobody has weighed the trade-off.",
           "Does the operating team use these documents? If nobody opens them, they aren’t governing anything."
         ],
         "reference": true
@@ -223,39 +223,39 @@
   {
     "slug": "board-level-capital-posture-framework",
     "publishedAt": "2026-03-03",
-    "updatedAt": "2026-12-22",
+    "updatedAt": "2026-12-23",
     "keyword": "board level capital discipline framework",
     "title": "Board-level capital discipline framework",
-    "description": "A matrix that turns market signals and your company’s own readiness into what the board approves, defers or stops, with the documents each approval needs and a quarter-by-quarter rollout.",
+    "description": "A matrix that turns market signals and your company’s own readiness into what the board approves, defers or stops. Includes the documents each approval needs and a quarter-by-quarter rollout.",
     "h1": "Board-level capital discipline framework",
     "canonicalPath": "/resources/capital-discipline-venture-backed-companies",
     "parentTopic": false,
     "cluster": "authority",
     "intent": "board",
-    "boardPackContext": "The capital discipline principles, turned into a monthly set of documents a board can run.",
+    "boardPackContext": "How to run capital discipline as a monthly set of board documents.",
     "midpointCtaLabel": "Download the capital planning template",
     "sections": [
       {
         "heading": "What a board-level capital discipline framework is",
         "anchor": "defining-board-level-capital-discipline-in-practical-terms",
         "paragraphs": [
-          "A board-level capital discipline framework is a fixed method for deciding how much capital the company commits, given market conditions and how well the company is executing. The board re-runs it each month. It also says who may act, and on how much proof.",
-          "The board sets limits and leaves execution to management. The limits say which commitments management may make, which need more proof first, and which are off the table until conditions improve.",
-          "Teams move quickly when the limits are written down. When they’re vague, every decision becomes a one-off negotiation. Decisions slow down and risk rises at the same time."
+          "A board-level capital discipline framework is a fixed way of deciding how much money the company commits, given market conditions and how well the company is executing. You go through it again each month. It also settles who can act and how much proof they need.",
+          "The board sets the limits and leaves execution to management. The limits cover which commitments management can make, which need more proof first, and which are off the table until conditions improve.",
+          "Teams move quickly when the limits are written down. When they’re vague, every decision becomes a one-off negotiation, which is slower and riskier."
         ],
         "subsections": [
           {
             "heading": "H3: Add up every commitment before judging any of them",
             "paragraphs": [
-              "Boards often review commitments line by line and miss the risk they add up to. Work out the totals: fixed-cost exposure, how much could be reversed, and overall confidence that demand will last.",
-              "A large initiative can look reasonable alone and become dangerous on top of other irreversible commitments. You see that in the total."
+              "Boards often go through commitments line by line and miss how much risk they add up to. Work out the totals: how much is fixed cost, how much you could reverse, and how confident you are overall that demand will last.",
+              "A large initiative can look reasonable by itself and still be dangerous on top of everything else you can’t reverse. You’d only see that in the total."
             ]
           },
           {
             "heading": "H3: Write the limits on one page",
             "paragraphs": [
-              "When department heads know where their authority ends, routine decisions move faster and fewer go to committee. Senior people get to spend their time on the real exceptions.",
-              "Fit the limits on one page and cite it in every major proposal. If they need reinterpreting each cycle, rewrite them."
+              "When department heads know where their authority ends, they make routine decisions faster and send fewer to committee. Senior people get to spend their time on the real exceptions.",
+              "Fit the limits on one page and cite it in every major proposal. If you have to reinterpret them each cycle, rewrite them."
             ]
           }
         ]
@@ -264,30 +264,30 @@
         "heading": "What each of the three layers covers",
         "anchor": "the-three-layer-framework",
         "paragraphs": [
-          "Keep market conditions, company capacity and decision rules apart. Mixing them leads to two common mistakes: blaming weak execution on the market, and treating a temporary market swing as a strategic collapse.",
-          "Layer one, market conditions, covers the cost of capital, demand reliability, and the company’s options for raising money. Layer two, company capacity, covers cash, delivery capacity and workload. Layer three, decision rules, covers escalation thresholds, how hard each decision is to undo, and the review schedule.",
-          "Review all three layers in the same meeting. Reading one alone gives you false confidence."
+          "Keep market conditions, company capacity and decision rules apart. When you mix them, it’s easy to make two mistakes: blaming weak execution on the market, and treating a temporary market swing as a strategic collapse.",
+          "Layer one, market conditions, covers the cost of capital, how reliable demand is, and the company’s options for raising money. Layer two, company capacity, covers cash, delivery capacity and workload. Layer three, decision rules, covers escalation thresholds, how hard each decision is to undo, and the review schedule.",
+          "Go through all three in the same meeting. If you look at only one, you’ll come away with false confidence."
         ],
         "subsections": [
           {
             "heading": "H3: Layer one — market conditions",
             "paragraphs": [
-              "Market signals show direction. They are not forecasts. Use them to set how much to commit.",
-              "Record how long each signal has lasted and how reliable it is. Don’t change commitments sharply on one period’s movement unless something else agrees."
+              "Use market signals to set how much you commit. They show direction and aren’t forecasts.",
+              "Write down how long each signal has lasted and how reliable it is. Don’t change commitments sharply on one period’s movement unless something else backs it up."
             ]
           },
           {
             "heading": "H3: Layer two — company capacity",
             "paragraphs": [
-              "Can the company carry out the strategy now? Check how far burn can flex, delivery reliability, customer retention, and leadership bandwidth.",
-              "This is where hidden limits turn up. A strategy can be right and still too early if the teams that would carry it out are already at capacity."
+              "Can the company carry out the strategy now? Check how much you could cut burn, how reliable delivery is, whether customers are staying, and how stretched your leaders are.",
+              "This is where you find limits nobody mentioned. You can have the right strategy too early, if the teams that would carry it out are already at capacity."
             ]
           },
           {
             "heading": "H3: Layer three — decision rules",
             "paragraphs": [
-              "Decision rules set how decisions move through the company at each level of commitment: who has authority, which thresholds trigger review, and which documents an approval requires.",
-              "This is how the board’s intent reaches the teams doing the work. Without it, the framework is talk."
+              "These rules set how a decision gets made at each level of commitment: who has authority, which thresholds trigger a review, and which documents you need for approval.",
+              "This is how what the board wants reaches the teams doing the work. Without it, the framework is just talk."
             ]
           }
         ]
@@ -296,23 +296,23 @@
         "heading": "How to map each level of commitment to actions",
         "anchor": "building-a-discipline-to-action-matrix-the-board-can-trust",
         "paragraphs": [
-          "Map each level of commitment to specific actions in hiring, roadmap scope, sales and marketing spend, vendor contracts, and financing options. Every entry should say when to expand and when to contract.",
-          "For each area, mark which decisions management makes and which the board reserves. Leave that out and management will expand commitments during a few good weeks, before the improvement has lasted.",
-          "Put the matrix in the regular board materials. If it sits in an appendix where directors can’t find it, it won’t change decisions."
+          "For each level of commitment, write down what you’ll do about hiring, roadmap scope, sales and marketing spend, vendor contracts, and financing options. For every entry, say when you’d expand and when you’d pull back.",
+          "For each area, mark which decisions management makes and which the board reserves. If you leave that out, management will expand commitments during a few good weeks, before the improvement has lasted.",
+          "Put the matrix in the regular board materials. If it’s buried in an appendix, nobody will use it to decide anything."
         ],
         "subsections": [
           {
-            "heading": "H3: Designing thresholds that are measurable",
+            "heading": "H3: Set thresholds you can measure",
             "paragraphs": [
-              "Tie each threshold to a metric someone can observe, with a named data owner. Do not combine several vague conditions in one threshold.",
-              "For each threshold, set severity bands and a response deadline for each band. When a metric moves, the plan is already there."
+              "Tie each threshold to a metric someone can observe, and name who owns the data. Don’t combine several vague conditions in one threshold.",
+              "Set severity bands for each threshold, and a response deadline for each band. When a metric moves, you’ll already have the plan."
             ]
           },
           {
             "heading": "H3: Limit exceptions",
             "paragraphs": [
-              "Limit the routes to an exception, and give every temporary override an end date. Each one is a decision the matrix no longer makes.",
-              "If exceptions grow past a small minority of decisions, fix the base matrix and stop negotiating carve-outs."
+              "Allow only a few ways to get an exception, and give every temporary override an end date. Each one is a decision you’re making outside the matrix.",
+              "If exceptions grow past a small minority of decisions, fix the matrix and stop negotiating carve-outs."
             ]
           }
         ]
@@ -321,23 +321,23 @@
         "heading": "Which documents a commitment needs before approval",
         "anchor": "artifact-governance-what-must-exist-before-approvals",
         "paragraphs": [
-          "Before a major commitment is approved, require five documents: the decision rationale, how hard it is to undo, a dashboard of its thresholds, an owner map, and a draft of the rollback communication.",
-          "Asking for them gets the preparation done before the money is locked in. It also shortens board discussion, because every proposal arrives in the same format.",
-          "Scale the requirement with the size of the commitment. A small proposal needs little, and an irreversible one needs the full set."
+          "Before you approve a major commitment, ask for five documents: the reasons for doing it, how hard it is to undo, a dashboard of its thresholds, a map of who owns what, and a draft of the message you’d send if you rolled it back.",
+          "People do the preparation before the money is locked in. Board discussions get shorter too, because every proposal comes in the same format.",
+          "Ask for more as the commitment gets bigger. A small proposal needs little, and an irreversible one needs the full set."
         ],
         "subsections": [
           {
             "heading": "H3: Report variance between meetings",
             "paragraphs": [
-              "When indicators move away from plan, management sends a variance addendum that explains the movement, any change in confidence, and the recommended change in commitments.",
-              "That spares the board a surprise, and directors can judge whether the deviation is normal volatility or structural decline."
+              "When indicators move away from plan, management sends a variance addendum: what moved and why, whether they’re more or less confident, and what they’d change about the commitments.",
+              "The board doesn’t get a surprise, and directors can judge whether it’s normal volatility or structural decline."
             ]
           },
           {
             "heading": "H3: Keep a searchable decision log",
             "paragraphs": [
-              "Keep every decision document in a searchable log that shows past assumptions, thresholds, and when the board intervened.",
-              "New decisions can then cite how reliable past signals were."
+              "Keep every decision document in a log you can search, with the assumptions and thresholds you used and when the board stepped in.",
+              "Then you can check how reliable a signal has been before you use it for a new decision."
             ]
           }
         ]
@@ -345,23 +345,23 @@
       {
         "heading": "How to implement the framework without creating bureaucracy",
         "paragraphs": [
-          "These frameworks usually fail by turning into bureaucracy. Check whether yours cuts ambiguity and rework without adding meetings. Keep the existing meeting schedule, and replace low-value reports with the framework’s documents.",
-          "Roll out in phases: pilot in one decision area, refine the templates, then extend to the others. Start where the risk is highest, usually hiring pace or growth in sales and marketing spend.",
-          "Directors keep it consistent by asking for the same documents every cycle and turning down one-off exceptions that skip the process."
+          "These frameworks usually fail by turning into bureaucracy. Check whether yours cuts ambiguity and rework without adding meetings. Keep your existing meeting schedule, and replace low-value reports with the framework’s documents.",
+          "Start with one decision area, fix the templates, then extend to the others. Pick the one with the most risk, usually hiring pace or growth in sales and marketing spend.",
+          "To keep it consistent, directors ask for the same documents every cycle and turn down one-off exceptions that skip the process."
         ],
         "subsections": [
           {
             "heading": "H3: First-quarter implementation milestones",
             "paragraphs": [
-              "Weeks 1–2: define the levels of commitment and map the thresholds. Weeks 3–6: launch the standard documents and the authority table. Weeks 7–10: run the first retrospective, using what you know about escalations, reversals and decision cycle time.",
-              "By quarter end, similar decisions should be getting similar answers and asks should be clearer. The level of commitment the board set should show in where resources go."
+              "Weeks 1–2: define the levels of commitment and map the thresholds. Weeks 3–6: start using the standard documents and the authority table. Weeks 7–10: run the first retrospective, using what you know about escalations, reversals and how long decisions take.",
+              "By quarter end, similar decisions should be getting similar answers, and people’s asks should be clearer. You should also be able to see the level of commitment the board set in where resources go."
             ]
           },
           {
             "heading": "H3: Five questions to ask every meeting",
             "paragraphs": [
-              "Ask the same five questions each meeting: What changed? What lasted 30 days? What did not? What did we stop? Which threshold is closest to a breach?",
-              "They stop the meeting drifting into opinion."
+              "Ask the same five questions each meeting: What changed? What lasted 30 days? What didn’t? What did we stop? Which threshold are we closest to crossing?",
+              "They stop the meeting from drifting into opinion."
             ]
           }
         ]
@@ -370,12 +370,12 @@
         "heading": "How to tell the framework is working",
         "anchor": "framework-diagnostics-how-to-know-the-discipline-is-actually-working",
         "paragraphs": [
-          "You should be able to measure the change. Early on, there are fewer exceptions and escalated issues close faster. Spending also moves when confidence moves. If you see none of that, the framework exists on paper only.",
-          "Count the board requests that management did not see coming. Surprise requests drop when management knows which documents will be required. If they keep happening, the limits are unclear or unevenly enforced.",
-          "Look at the quality of reversals as well as the number, because a high count can be healthy or a sign of unstable planning. Score each reversal on time to detection, adherence to the notification rule, collateral impact, and a written lesson. A timely, open reversal beats a delayed defense.",
-          "Watch where meeting time goes. Early on, most of it goes to arguing about data quality and who owns the process. Once the framework works, people are discussing trade-offs and the order of work.",
-          "Track decision speed by class. Delegated decisions should get faster, while reserved ones stay slow and well documented. If every class slows down, the process is too heavy. If reserved decisions speed up without more proof behind them, rigor is slipping.",
-          "Audit threshold settings every quarter. One that never triggers may be too loose. One that triggers constantly may be too sensitive, or tied to a metric no one can act on."
+          "You should be able to measure the change. Early on, there are fewer exceptions and you close escalated issues faster. You also change spending when your confidence changes. If you see none of that, the framework exists only on paper.",
+          "Count the board requests that management didn’t see coming. There should be fewer once management knows which documents the board will ask for. If there aren’t, the limits are unclear or you’re not enforcing them evenly.",
+          "Look at how good your reversals are as well as how many you have, because a high count can be healthy or a sign of unstable planning. Score each one on how quickly you caught the problem, whether you told people when you’d agreed to, what else it affected, and whether you wrote down the lesson. A timely, open reversal beats a delayed defense.",
+          "Watch where meeting time goes. Early on, you’ll spend most of it arguing about data quality and who owns the process. Once the framework works, you’ll be talking about trade-offs and the order of work.",
+          "Track how fast you decide in each class. Delegated decisions should get faster, while reserved ones stay slow and well documented. If every class slows down, the process is too heavy. If reserved decisions speed up without more proof behind them, you’re getting sloppy.",
+          "Check your thresholds every quarter. One you never cross may be too loose. One you cross constantly may be too sensitive, or tied to a metric no one can act on."
         ],
         "reference": true
       },
@@ -383,12 +383,12 @@
         "heading": "Rolling it out quarter by quarter",
         "anchor": "board-implementation-playbook-quarter-by-quarter-sequencing",
         "paragraphs": [
-          "Quarter one: agree the levels of commitment, the decision classes, and the documents required for material commitments. Keep the scope narrow to avoid rollout fatigue. Getting every material decision into the same format matters more than polishing the format.",
-          "Quarter two: build the framework into budgeting, roadmap reviews, and hiring plans. Reuse the same data in each meeting so teams report it once.",
-          "Quarter three: review approved, paused, and reversed decisions. Compare the indicators each decision expected with what happened, and record any change in how thresholds were read. This is how you catch assumptions that have gone stale.",
-          "Quarter four: test the framework under stress. Run tabletop exercises on a market shock, a leadership change, and a funding squeeze. See whether people still know who decides and what to send when the timeline is compressed.",
+          "Quarter one: agree on the levels of commitment, the decision classes, and the documents you need for material commitments. Keep the scope narrow so people don’t tire of the rollout. Getting every material decision into the same format matters more than polishing the format.",
+          "Quarter two: use the framework in budgeting, roadmap reviews, and hiring plans. Reuse the same data in each meeting so teams report it once.",
+          "Quarter three: go back over the decisions you approved, paused, and reversed. Compare what you expected each indicator to do with what happened, and write down any change in how you’ve been applying the thresholds. This is how you catch assumptions that have gone stale.",
+          "Quarter four: test the framework under stress. Run tabletop exercises on a market shock, a leadership change, and a funding squeeze. See whether people still know who decides and what to send when there’s less time.",
           "In every quarter, name one executive accountable for the framework and one director who enforces it. Shared ownership with nobody accountable is a predictable way to fail.",
-          "By the end of year one, the company should have a complete record: decision packets, escalation logs, variance addendums, and retrospective findings. New directors can read it to learn how the board decides."
+          "By the end of year one, you should have a complete record: decision packets, escalation logs, variance addendums, and retrospective findings. New directors can read it to learn how the board decides."
         ],
         "reference": true
       },
@@ -396,8 +396,8 @@
         "heading": "How to keep the framework running through turnover",
         "anchor": "closing-note-making-the-framework-durable",
         "paragraphs": [
-          "Each month, restate the vocabulary, the thresholds and the document standards. Decisions then stay consistent through leadership turnover and market swings.",
-          "A new executive should be able to run the framework within weeks. If they need a lot of unwritten context, it depends too much on particular people and needs simplifying.",
+          "Each month, go back over the vocabulary, the thresholds and what the documents need to include. That keeps decisions consistent when leaders leave or the market swings.",
+          "A new executive should be able to run the framework within weeks. If they need a lot of unwritten context, you’re depending too much on particular people. Simplify it.",
           "Each year, publish the board’s non-negotiables. Results come before expansion, thresholds before escalation, and any irreversible commitment needs a reversal plan first."
         ]
       }
@@ -406,7 +406,7 @@
   {
     "slug": "reversibility-as-governance",
     "publishedAt": "2026-03-03",
-    "updatedAt": "2026-12-22",
+    "updatedAt": "2026-12-23",
     "keyword": "reversible and irreversible decisions",
     "title": "Reversible and irreversible decisions for boards",
     "description": "A way to sort decisions by how hard they are to undo, decide who can call a rollback and when, and rehearse it. Includes a 90-day plan to adopt it.",
@@ -415,30 +415,30 @@
     "parentTopic": false,
     "cluster": "authority",
     "intent": "board",
-    "boardPackContext": "Tied to thresholds and escalation, the rating becomes something the board can enforce.",
+    "boardPackContext": "How to rate decisions this way, and back the rating with thresholds and escalation rules the board can enforce.",
     "midpointCtaLabel": "Download the capital planning template",
     "sections": [
       {
         "heading": "Why the board rates reversibility before approval",
         "anchor": "why-reversibility-is-a-governance-function-not-an-execution-detail",
         "paragraphs": [
-          "Reversibility as governance means rating how hard a decision is to undo before the board approves it. Most companies ask once the decision is made, when it’s too late to govern. Give the rating the same weight as the expected upside.",
-          "If a decision can’t be undone quickly, ask for more proof and set tighter escalation rules. Let a reversible one go ahead on less certainty, because its downside is already contained. Small experiments stay fast, and anything the company couldn’t recover from waits.",
-          "When board packets leave out how hard each decision is to undo, directors can’t see options closing. Capital gets committed faster than it can be moved, just as uncertainty rises."
+          "Reversibility as governance means rating how hard a decision is to undo before the board approves it. Most companies ask once they’ve already decided, when it’s too late to do much about it. Give the rating the same weight as the expected upside.",
+          "If you can’t undo a decision quickly, ask for more proof and set tighter escalation rules. If you can, go ahead on less certainty, because you’ve already contained the downside. Small experiments stay fast, and you wait on anything the company couldn’t recover from.",
+          "When board packets leave out how hard each decision is to undo, directors can’t see their options narrowing. The company commits money faster than it can move it, just as things get less certain."
         ],
         "subsections": [
           {
-            "heading": "H3: Irreversible choices bind other teams",
+            "heading": "H3: One team’s irreversible choice limits the others",
             "paragraphs": [
-              "An irreversible commitment in one team constrains the others. A hiring plan locks in operating expense, and an architecture choice narrows the roadmap. Long contracts leave less money to move.",
-              "Department heads can’t rate reversibility alone. Review it together and weigh the effect on the whole company."
+              "When one team commits to something it can’t undo, everyone else has less room. A hiring plan locks in operating expense, and an architecture choice narrows the roadmap. Long contracts leave less money to move.",
+              "Department heads can’t rate reversibility alone. Go through it together and weigh the effect on the whole company."
             ]
           },
           {
             "heading": "H3: Turn caution into written standards",
             "paragraphs": [
-              "Most boards favor caution when conditions are uncertain. Without written standards, that turns into a debate about how cautious each director feels.",
-              "Set four standards: the longest acceptable time to unwind, the highest acceptable unwind cost, the communications that must be ready, and who has authority to start the unwind."
+              "Most boards get cautious when conditions are uncertain. Without written standards, you end up debating how cautious each director feels.",
+              "Set four standards: the longest you’d accept an unwind taking, the most you’d pay for one, which communications have to be ready, and who can start it."
             ]
           }
         ]
@@ -447,23 +447,23 @@
         "heading": "How to sort decisions into three classes",
         "anchor": "reversibility-taxonomy-for-board-decision-packets",
         "paragraphs": [
-          "Sort every decision into one of three classes. Fully reversible: can be unwound within 30 days with little collateral damage. Conditionally reversible: can be unwound at moderate cost with controlled disruption. Effectively irreversible: unwinding would cost a material amount of money or trust.",
-          "Each proposal states its class, why it belongs there, and the preparations that make an unwind possible. A claim that something is reversible, with nothing behind it, is an unresolved risk.",
-          "The classes also set the order of work. Run reversible experiments first, and hold irreversible rollouts until you know more."
+          "Sort every decision into one of three classes. Fully reversible: you can unwind it within 30 days with little collateral damage. Conditionally reversible: you can unwind it at moderate cost with controlled disruption. Effectively irreversible: unwinding would cost a material amount of money or trust.",
+          "In each proposal, give the class, why it belongs there, and what you’ve prepared in case you have to unwind it. If someone calls a decision reversible with nothing to back that up, treat it as an unresolved risk.",
+          "Use the classes to order the work too. Run reversible experiments first, and hold irreversible rollouts until you know more."
         ],
         "subsections": [
           {
             "heading": "H3: What to require for each class",
             "paragraphs": [
-              "Fully reversible: baseline metrics and a rollback trigger table set in advance. Conditionally reversible: those, plus a map of dependencies and a customer communications plan. Effectively irreversible: downside scenarios approved by the board, and capital released in stages.",
-              "Low-risk decisions stay quick this way, because the work required scales with the risk."
+              "Fully reversible: baseline metrics and a table of what would trigger a rollback, set ahead of time. Conditionally reversible: those, plus a map of dependencies and a customer communications plan. Effectively irreversible: downside scenarios the board has approved, and money released in stages.",
+              "You still decide low-risk things quickly this way, because the work you ask for scales with the risk."
             ]
           },
           {
             "heading": "H3: Count decisions by class every month",
             "paragraphs": [
-              "In each monthly review, list active decisions by class and show which changed class since the last review. You’ll notice when the company is drifting toward commitments it can’t undo.",
-              "If irreversible exposure grows without a matching rise in confidence, tighten spending automatically."
+              "In each monthly review, list your active decisions by class and show which ones changed class since the last review. You’ll notice if the company is drifting toward commitments it can’t undo.",
+              "If you’re taking on more irreversible commitments without being any more confident, tighten spending automatically."
             ]
           }
         ]
@@ -472,22 +472,22 @@
         "heading": "Who decides when to roll back",
         "anchor": "escalation-thresholds-and-rollback-authority-design",
         "paragraphs": [
-          "A reversible decision still needs someone allowed to reverse it. Thresholds set when a decision goes up for review, and the authority map sets who can act without waiting.",
-          "Combine size and duration in each threshold. For example, a one-week anomaly triggers closer watching, while a breach that lasts two reporting cycles with falling confidence triggers action. This matches the 30-day confirmation rule.",
-          "Each authority map names a primary owner, a backup owner, and the point at which the board is notified. Unclear authority in the middle of an unwind wastes the planning."
+          "You can call a decision reversible, but someone still has to be allowed to reverse it. Use thresholds to set when it goes up for review, and an authority map to set who can act without waiting.",
+          "Build both size and duration into each threshold. For example, you might watch a one-week anomaly more closely, and act on a breach that lasts two reporting cycles while confidence is falling. This matches the 30-day confirmation rule.",
+          "In each authority map, name a primary owner, a backup owner, and the point at which you tell the board. If nobody’s sure who has authority in the middle of an unwind, you’ve wasted the planning."
         ],
         "subsections": [
           {
             "heading": "H3: Give each threshold an action and a deadline",
             "paragraphs": [
-              "A threshold with no consequence set in advance only reports. Check that each one leads to a specific action: pause, roll back, rescope, or escalate for board approval.",
-              "Give each action a deadline. If the response window is open-ended, teams wait for the metric to recover on its own."
+              "If you haven’t decided what happens at a threshold, it’s just a report. Check that each one leads to a specific action: pause, roll back, rescope, or escalate for board approval.",
+              "Give each action a deadline. With an open-ended window, teams hold off and hope the metric recovers."
             ]
           },
           {
             "heading": "H3: What the board receives when a threshold is breached",
             "paragraphs": [
-              "After a breach, the board receives a summary of what happened, how reliable the data is, the recommended action, and the expected effect on other work.",
+              "After a breach, send the board a summary of what happened, how reliable the data is, what you recommend, and how you expect it to affect other work.",
               "Send the same items every time. Directors can go straight to the decision."
             ]
           }
@@ -497,23 +497,23 @@
         "heading": "How long a move must last before the board acts",
         "anchor": "30-day-confirmation-logic-as-the-bridge-between-volatility-and-commitment",
         "paragraphs": [
-          "Weekly data is useful but noisy, and quarterly reviews are stable but slow. A 30-day confirmation rule sits between them. An improvement must last 30 days before commitments expand, and a decline that lasts 30 days brings intervention forward.",
-          "Under reversibility governance, the rule picks one of three paths: keep running reversible experiments, start a rollback, or ask the board to approve irreversible scaling.",
+          "Weekly data is useful but noisy, and quarterly reviews are stable but slow. The 30-day confirmation rule is a middle ground. Wait for an improvement to last 30 days before you expand commitments, and step in sooner when a decline has lasted 30 days.",
+          "From there you have three options: keep running reversible experiments, start a rollback, or ask the board to approve scaling something you can’t undo.",
           "Ask for a confirmation table in each monthly pack with five columns: indicator, current direction, confidence, days in the current state, and the date of the next decision checkpoint."
         ],
         "subsections": [
           {
             "heading": "H3: Stop teams from gaming the 30-day rule",
             "paragraphs": [
-              "Teams game the rule by picking favorable indicators, or by restarting the 30-day window after a bad move. Fix the set of indicators in advance, and show the history of past confirmations and failures in every pack.",
-              "The rule is hard to bend when everyone can see its history."
+              "Teams game the rule by picking favorable indicators, or by restarting the 30-day window after a bad move. Fix the set of indicators ahead of time, and show which past moves lasted and which didn’t in every pack.",
+              "It’s hard to bend the rule when everyone can see that history."
             ]
           },
           {
             "heading": "H3: Attach a plan to each outcome",
             "paragraphs": [
-              "If things improve, set the most spend or headcount the expansion may add. If they get worse, set the containment steps to take at once.",
-              "When the signals change, you already know what to do."
+              "If things improve, set the most spend or headcount you’d add. If they get worse, set the containment steps you’d take at once.",
+              "When the signals change, you’ll already know what to do."
             ]
           }
         ]
@@ -522,23 +522,23 @@
         "heading": "How to make early warnings and rollbacks routine",
         "anchor": "institutionalizing-reversibility-as-governance-culture",
         "paragraphs": [
-          "Reward the people who disclose a warning sign early, roll back on the agreed terms, and write down why each decision was made.",
-          "Grade each decision on its process as well as its outcome. Were thresholds set and followed, and was the reasoning written down? A well-made decision can still fail, and a good result can hide a poor process. The process is the part the team controls.",
-          "Over time, teams stop fearing correction and escalate sooner. The board steps in earlier, and capital keeps moving to what is working."
+          "Reward the people who flag a warning sign early, roll back on the agreed terms, and write down why they made each decision.",
+          "Grade each decision on its process as well as its outcome. Did you set thresholds and follow them, and did you write down the reasoning? You can make a good decision and still fail, or get a good result from a poor process. The process is the part the team controls.",
+          "Over time, teams stop fearing correction and escalate sooner. The board steps in earlier, and you keep moving money to what’s working."
         ],
         "subsections": [
           {
             "heading": "H3: What executives do",
             "paragraphs": [
-              "Executives show the rollback plan before asking for approval and report threshold breaches without spin. They also share what each reversal taught.",
+              "Executives show the rollback plan before asking for approval and report breaches without spin. They also share what each reversal taught them.",
               "People use the documents when their executives do."
             ]
           },
           {
             "heading": "H3: 90-day reversibility operating plan",
             "paragraphs": [
-              "Month one: classify each active decision by how hard it is to undo. Month two: set thresholds, authority maps, and board notification templates. Month three: run reversal drills on two critical decision areas and report the findings.",
-              "After 90 days the board should see fewer surprises and faster corrections. Spending should follow the level of commitment it set."
+              "Month one: classify each active decision by how hard it is to undo. Month two: set thresholds, authority maps, and board notification templates. Month three: run reversal drills on two critical decision areas and report what you find.",
+              "After 90 days the board should see fewer surprises and faster corrections. Spending should match the level of commitment the board set."
             ]
           }
         ]
@@ -547,12 +547,12 @@
         "heading": "Rehearse the rollback",
         "anchor": "reversibility-drills-from-policy-statement-to-operational-muscle",
         "paragraphs": [
-          "A rollback policy fails if the team never rehearses it. Run regular drills on high-impact decisions such as pricing changes, major feature launches, and channel experiments at scale. Each drill checks that a rollback can be started, communicated, and finished within the stated window.",
-          "Test detection first. Can the team spot a threshold breach quickly from data it trusts? If someone has to stitch the numbers together by hand, the rollback window may close before anyone acts. Slow detection is often the largest hidden risk.",
-          "Second, test the handoff of authority. If the primary owner is unavailable, does the backup have written authority and enough context to act? Often the backup exists on the org chart and nowhere else.",
-          "Third, test the order of communications under time pressure. Customers, internal teams, and partners need different messages at different times. Getting the order wrong can turn a manageable rollback into reputational damage.",
-          "Fourth, measure side effects. A reversal can protect capital and still cause service instability or support overload. Each drill should end with a list of steps that protect customer trust during the unwind.",
-          "Finally, publish the findings with a named owner for each fix. A drill with no follow-through changes nothing."
+          "If the team has never rehearsed a rollback, don’t count on the policy working. Run regular drills on high-impact decisions such as pricing changes, major feature launches, and channel experiments at scale. In each one, check that you can start a rollback, communicate it, and finish it in the time you said it would take.",
+          "Test detection first. Can the team spot a breach quickly from data it trusts? If someone has to stitch the numbers together by hand, the rollback window may close before anyone acts. Slow detection is often the largest hidden risk.",
+          "Second, test the handoff of authority. If the primary owner is away, does the backup have written authority and enough context to act? Often the backup is a name on the org chart and nothing more.",
+          "Third, test the order of communications under time pressure. Customers, internal teams, and partners need different messages at different times. If you get the order wrong, a manageable rollback can turn into reputational damage.",
+          "Fourth, measure side effects. You can save the money and still cause service instability or overload support. End each drill with a list of steps that protect customer trust during the unwind.",
+          "Finally, publish what you found with a named owner for each fix. A drill with no follow-through changes nothing."
         ],
         "reference": true
       },
@@ -560,12 +560,12 @@
         "heading": "Balancing experiments and irreversible bets",
         "anchor": "portfolio-governance-balancing-reversible-exploration-with-irreversible-commitments",
         "paragraphs": [
-          "A healthy portfolio is mostly reversible experiments, with a few deliberate irreversible bets. The board lets irreversible exposure grow as results improve. Review the ratio of the two every month and discuss any drift.",
-          "Give each experiment a fixed budget and a hard stop condition. Teams can then test quickly without returning for approval, and the downside stays capped.",
-          "Hold irreversible bets to a higher bar: strategic fit, results that have lasted, and a contingency plan ready to run. A great upside story with no contingency plan doesn’t get approved.",
-          "As the portfolio grows, map the dependencies between decisions. Two decisions that are each reversible can become hard to unwind together if they share infrastructure, sales commitments, or promises to customers. Group them in the board pack.",
-          "For each decision, list the future choices it rules out alongside its expected value. Irreversible decisions rule out the most, so ration them.",
-          "Keep committing, but in a form the company can still change and at a cost of correction it can absorb."
+          "A healthy portfolio is mostly reversible experiments, with a few deliberate irreversible bets. Take on more irreversible ones as results improve. Look at the ratio of the two every month and talk through any drift.",
+          "Give each experiment a fixed budget and a hard stop condition. Teams can then test quickly without coming back for approval, and you’ve capped the downside.",
+          "Hold irreversible bets to a higher bar: strategic fit, results that have lasted, and a contingency plan ready to run. Don’t approve a great upside story with no contingency plan.",
+          "As the portfolio grows, map which decisions depend on each other. Two that are each reversible can become hard to unwind together if they share infrastructure, sales commitments, or promises to customers. Group them in the board pack.",
+          "For each decision, list the future choices it rules out alongside its expected value. Irreversible decisions rule out the most, so make only a few of them.",
+          "Keep committing, but in ways you can still change and could afford to get wrong."
         ],
         "reference": true
       },
@@ -573,9 +573,9 @@
         "heading": "What a written rollback plan gives the board",
         "anchor": "closing-note-why-a-board-trusts-a-decision-it-can-undo",
         "paragraphs": [
-          "When there is a written way to undo each decision, the board can approve experiments without losing control, and step in quickly without disrupting the work.",
-          "Teams are also more candid about uncertainty when they know how a mistake gets corrected. The board sees better data, and spending stays tied to what is happening.",
-          "Over time there are fewer surprise failures, and the company recovers faster when assumptions break. Management and the board trust each other more."
+          "When there’s a written way to undo each decision, the board can approve experiments without losing control, and step in quickly without disrupting the work.",
+          "Teams are also more candid about uncertainty when they know how a mistake gets corrected. The board gets better data, and spending stays tied to what’s happening.",
+          "Over time you get fewer surprise failures and recover faster when an assumption turns out wrong. Management and the board trust each other more."
         ]
       }
     ]

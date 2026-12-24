@@ -129,7 +129,7 @@ export function ShareRail({ onClose }: { onClose: () => void }) {
       case "finance":
         return `${context}This week's guidance, with its sources and how fresh the data is.\n${briefUrl}/signals`;
       case "team":
-        return `${context}This week's guidance, the move it calls for, and the evidence behind it.\n${briefUrl}`;
+        return `${context}This week's guidance, the one thing to do about it, and the evidence behind it.\n${briefUrl}`;
       default:
         return `${context}This week's guidance from Whether.\n${briefUrl}`;
     }

@@ -12,7 +12,7 @@ import { lowerCasedInput, regimeInput, textInput } from "./inputs";
 import { defineTool } from "./registry";
 
 const REGIME_ARGUMENT =
-  "A regime by key (SCARCITY, DEFENSIVE, VOLATILE, EXPANSION) or by the word the site prints (Freezing, Cloudy, Stormy, Sunny), in any case.";
+  "A regime by key (SCARCITY, DEFENSIVE, VOLATILE, EXPANSION) or by its name on the site (Freezing, Cloudy, Stormy, Sunny), in any case.";
 
 const todayContext = () => loadAgentInterfaceContext("/api/mcp");
 const todayAssessment = async () => (await todayContext()).reportData.assessment;

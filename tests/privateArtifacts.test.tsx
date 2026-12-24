@@ -51,16 +51,16 @@ describe("an artifact written around the reader's own figures", () => {
     /* 61 days on: two months gone. */
     assert.match(memo, /- At the board meeting: about 12 months, if net burn doesn't change\./);
     assert.match(memo, /Hiring and spending are on hold this week\.\n\n- Four engineering roles\n- London office\n/);
-    assert.match(memo, /## What is going ahead\n- Billing rewrite\n/);
+    assert.match(memo, /## What's going ahead\n- Billing rewrite\n/);
   });
 
   it("leaves a blank for what it wasn't told, and never fills one in", () => {
     const memo = write("board-memo", {}, { profile: EMPTY_OPERATOR_PROFILE });
     assert.match(memo, /Board meeting: \[date\]\./);
     assert.match(memo, /- \[our runway and net burn\]/);
-    assert.match(memo, /- \[what we have paused, and the cash it keeps\]/);
+    assert.match(memo, /- \[what we've paused, and the cash it saves\]/);
     assert.doesNotMatch(memo, /undefined|NaN|null/);
-    assert.doesNotMatch(write("board-memo", {}, { from: calm }), /what we have paused, and the cash/);
+    assert.doesNotMatch(write("board-memo", {}, { from: calm }), /what we've paused, and the cash/);
   });
 
   it("doesn't count months of runway for a company its revenue covers, or past zero", () => {
@@ -92,7 +92,7 @@ describe("an artifact written around the reader's own figures", () => {
   it("says what the terms are worth, and that a crossed line is already usable", () => {
     const input = { ...EMPTY_PRIVATE_ARTIFACT_INPUT, vendorMonthlyUsd: 20_000, vendorTermEnds: "2028-01-15" };
     assert.deepEqual(describeVendorTerms(week, input, now), [
-      "You owe about $240k over the 12 months left on this contract. With these terms, crossing the line would leave you owing one month's notice, $20k.",
+      "You owe about $240k over the 12 months left on this contract. With these terms, you could end it once the line is crossed and owe one month's notice, $20k.",
       "Funding pressure is 94, already past 76, so you could use section 2 from the first month-end. Expect the vendor to notice.",
     ]);
     assert.deepEqual(describeVendorTerms(calm, EMPTY_PRIVATE_ARTIFACT_INPUT, now), []);
@@ -103,7 +103,7 @@ describe("an artifact written around the reader's own figures", () => {
       const html = renderToStaticMarkup(<PrivateArtifactFields artifact={artifact} input={EMPTY_PRIVATE_ARTIFACT_INPUT} onInput={() => {}} profile={EMPTY_OPERATOR_PROFILE} onProfile={() => {}} />);
       return [...html.matchAll(/<label[^>]*>([^<]*)/g)].map(([, label]) => label);
     };
-    assert.deepEqual(labels("team-note"), ["What you have paused, one a line", "What is going ahead, one a line"]);
+    assert.deepEqual(labels("team-note"), ["What you&#x27;ve paused, one per line", "What&#x27;s going ahead, one per line"]);
     assert.deepEqual(labels("vendor-terms"), ["Vendor", "What it costs a month ($)", "When the current term ends"]);
     assert.equal(labels("board-memo").length, 6);
   });

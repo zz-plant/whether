@@ -72,7 +72,7 @@ describe("run history panel copy", () => {
     const markup = render({ status: "unavailable", reason: "analytics_query_failed: 403" });
 
     assert.ok(!markup.includes("403"), "the read failure's internal reason reached the page");
-    assert.match(markup, /could not be loaded/i);
+    assert.match(markup, /couldn’t load the run log/i);
   });
 
   it("renders nothing at all when the read is not configured", () => {
@@ -90,7 +90,7 @@ describe("run history panel copy", () => {
     assert.match(markup, /Brief archive/);
     assert.match(markup, /Failed/);
     assert.match(markup, /1\.2 s/);
-    assert.match(markup, /detailed run log could not be loaded/i);
+    assert.match(markup, /couldn’t load the detailed run log/i);
     assert.equal(MAINTAINER_VOCABULARY.exec(markup), null, `panel said "${MAINTAINER_VOCABULARY.exec(markup)?.[0]}" to a reader: ${markup}`);
   });
 });

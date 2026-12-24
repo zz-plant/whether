@@ -34,7 +34,7 @@ const slotCondition = (slot: LineSlot | undefined) =>
  * This week's answer for an answer page, said first (docs/editorial-guardrails.md, "Questions
  * and answers, as people say them"): the lead area's standing and the one line that would change
  * it, with the score it is measured against. "Not this week: hiring is on hold until funding
- * pressure falls below 66; it is 90." The page's own `shortAnswer`, the rule that holds in any
+ * pressure falls below 66. It's 90 now." The page's own `shortAnswer`, the rule that holds in any
  * week, follows it. Until 2026-11-25 the card under the question opened on that general rule,
  * and this week's answer to the question was a line further down.
  *
@@ -77,7 +77,7 @@ const describeThisWeeksAnswer = ({
   return {
     area,
     verdict: `${lead}: ${name} ${be} ${standing}.`,
-    sentence: `${lead}: ${name} ${be} ${standing} until ${line.text}; it is ${Math.round(scores[line.metric])}.`,
+    sentence: `${lead}: ${name} ${be} ${standing} until ${line.text}. It's ${Math.round(scores[line.metric])} now.`,
   };
 };
 

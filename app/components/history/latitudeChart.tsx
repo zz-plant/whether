@@ -108,8 +108,8 @@ export function LatitudeChart({ chart }: { chart: LatitudeChartModel }) {
         <MonthAxis axis={chart} months={n} />
       </div>
       <figcaption className="max-w-prose text-fluid-nano leading-relaxed text-slate-400">
-        {OPERATING_LATITUDE_LABEL} at each month-end, {chart.rangeLabel}, on its 0–100 scale. The dashed line is{" "}
-        {chart.line}. The strip under the chart is each month&rsquo;s conditions.
+        {OPERATING_LATITUDE_LABEL} at the end of each month, {chart.rangeLabel}, from 0 to 100. The dashed line is at {chart.line}, and the strip
+        below shows each month&rsquo;s conditions.
         {/* The readout line above is hidden from assistive tech; its resting words are here. */}
         <span className="sr-only"> Latest: {latest.readout}.</span>
       </figcaption>

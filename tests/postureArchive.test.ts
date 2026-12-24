@@ -158,10 +158,10 @@ describe("/history/[period] says what its own split says", () => {
   it("says conditions held for the whole period only where every reading did", async () => {
     const held = await render("2024");
     assert.match(held, /Freezing for all 52 weekly readings\./);
-    assert.doesNotMatch(held, /How the period split|for the whole period/, "one statement of a period that never changed");
+    assert.doesNotMatch(held, /Time in each condition|for the whole period/, "one statement of a period that never changed");
     const split = await render("2022-q3");
     assert.doesNotMatch(split, /for all \d+ weekly readings/);
-    assert.match(split, /How the period split/);
+    assert.match(split, /Time in each condition/);
     assert.match(split, /Changes in conditions/, "a split period lists its changes inside the split");
   });
 });
@@ -186,8 +186,8 @@ describe("/history/[period] says it is reconstructed", () => {
       assert.ok(h1 !== -1 && notice > h1, `${period}: the notice sits under the title`);
       assert.ok(notice < html.indexOf("<h2") || html.indexOf("<h2") === -1, `${period}: the notice comes before any section`);
       const text = html.replace(/<[^>]+>/g, " ").replace(/&#x27;/g, "'").replace(/\s+/g, " ");
-      assert.match(text, /This is a reconstruction: how today's published formula scores/, period);
-      assert.ok(text.includes(`began publishing weekly briefs in the week of ${firstWeek}`), period);
+      assert.match(text, /This is a reconstruction\. We scored .+ with today's formula, and nobody was sent this guidance at the time\./, period);
+      assert.ok(text.includes(`We started publishing weekly briefs in the week of ${firstWeek}`), period);
       assert.doesNotMatch(text, /Standing guidance:/, `${period}: still reads like guidance written then`);
       assert.match(text, /Maintained by /, period);
       assert.doesNotMatch(html, /"datePublished"/, `${period}: structured data claims a publication date in the period`);

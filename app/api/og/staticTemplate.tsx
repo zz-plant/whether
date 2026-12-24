@@ -31,12 +31,12 @@ const templatePanelCopy: Record<StaticOgTemplate, { label: string; title: string
   signals: {
     label: "EVIDENCE",
     title: "What moved",
-    body: "Which readings moved, and any lines they crossed on the way.",
+    body: "Which numbers moved, and any lines they crossed.",
   },
   method: {
     label: "TRUST",
-    title: "How it is worked out",
-    body: "The formula and source behind every reading, and its last update.",
+    title: "How we work it out",
+    body: "The formula and source behind every number, and when we last updated it.",
   },
   solutions: {
     label: "DECISIONS",
@@ -53,7 +53,7 @@ const templatePanelCopy: Record<StaticOgTemplate, { label: string; title: string
   reading: {
     label: "READING LIST",
     title: "Dated against the market",
-    body: "Each text placed on the conditions of the month it came out.",
+    body: "Each text next to the conditions the month it came out.",
   },
   /* /history and its 82 periods. A closed period, so the panel says where the
      current reading lives instead of implying this is it. */

@@ -181,7 +181,7 @@ export function ConditionsLegend({
             href="/signals#formula-reference"
             className="weather-hit text-sky-300 underline decoration-sky-700 underline-offset-4 hover:text-sky-200"
           >
-            {currentRegime ? "The four conditions and how they are set" : "How they are set"}
+            {currentRegime ? "How the four conditions are set" : "How they are set"}
           </Link>
         </span> : null}
       </p>

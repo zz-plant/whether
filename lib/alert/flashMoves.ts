@@ -32,7 +32,7 @@ const FLASH_MAX_GAP_DAYS = 7;
  * Slack) so the mail and the channel post cannot drift apart.
  */
 export const FLASH_GUIDANCE =
-  "A move this size between two readings is unusual. This week's guidance still stands. Hold anything you can't undo until the next reading shows where the scores settle.";
+  "That's an unusually big move between two readings. This week's guidance hasn't changed, but hold off on anything you can't undo until we see where the scores are at the next reading.";
 
 /**
  * The same alert framed for a team that pulls work continuously: a flash is
@@ -41,7 +41,7 @@ export const FLASH_GUIDANCE =
  * call — the weekly guidance still stands.
  */
 export const FLASH_EXPEDITE_LINE =
-  "Expedite: before the next pull, review in-flight work that depends on this move. Don't wait for Monday's brief.";
+  "Expedite: before you pull the next item, review any work in progress that depends on this. Don't wait for Monday's brief.";
 
 type FlashMetric = "baseRate" | "curveSlope";
 

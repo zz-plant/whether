@@ -69,7 +69,7 @@ const checkMessage = (text: string, responseUrl: string | undefined) => {
   void runInBackground("slack-check-plan", async () => {
     const answer = await answerSlackPlan(text, "/api/webhooks/slack/actions").catch(() => ({
       response_type: "ephemeral" as const,
-      text: "Whether couldn't read this week's guidance. Try again in a minute.",
+      text: "We couldn't load this week's guidance. Try again in a minute.",
     }));
     /* The colleague's message is what was clicked; the answer goes beside it, never over it. */
     await postToSlackResponseUrl(responseUrl, { ...answer, replace_original: false }, PLAN_ANSWER_TIMEOUT_MS);

@@ -15,7 +15,7 @@ const TEAMS_PING_TIMEOUT_MS = 5_000;
 const INVALID_URL_ERROR =
   "Valid Microsoft Teams workflow webhook URL required. In the channel, open Workflows, choose \"Send webhook alerts to a channel\", and paste the URL it gives you.";
 const RETIRED_CONNECTOR_ERROR =
-  "That is an Office 365 connector webhook, which Teams has retired. In the channel, open Workflows, choose \"Send webhook alerts to a channel\", and paste the new URL instead.";
+  "That's an Office 365 connector webhook, which Teams has retired. In the channel, open Workflows, choose \"Send webhook alerts to a channel\", and paste the new URL instead.";
 
 export async function POST(request: Request) {
   try {
@@ -34,7 +34,7 @@ export async function POST(request: Request) {
     // Post a welcome card, which both proves the workflow is on and tells the channel what to expect.
     const welcome = teamsAlertMessage(
       "Whether weekly brief connected",
-      `This channel${channelName ? ` (${channelName})` : ""} is now connected to Whether. Expect the weekly brief every Monday, plus an alert if conditions change mid-week.\n\n*What's in each brief:*\n• This week's guidance and what changed\n• What to do now, with the pause and restart lines for each area\n• What would change the guidance\n\nTo stop delivery, turn off or delete this workflow in Teams. Whether removes it automatically.`,
+      `This channel${channelName ? ` (${channelName})` : ""} is now connected to Whether. Expect the weekly brief every Monday, plus an alert if conditions change mid-week.\n\n*What's in each brief:*\n• This week's guidance and what changed\n• What to do now, with the pause and restart lines for each area\n• What would change the guidance\n\nTo stop these posts, turn off or delete this workflow in Teams. Nothing more gets posted after that.`,
     );
     const pingResponse = await fetchWithTimeout(fetch, webhookUrl, {
       method: "POST",
@@ -46,7 +46,7 @@ export async function POST(request: Request) {
       return NextResponse.json(
         {
           ok: false,
-          error: `Teams rejected the webhook verification (HTTP ${pingResponse.status}). Check that the workflow is turned on and the URL is complete.`,
+          error: `Teams rejected our test message (HTTP ${pingResponse.status}). Check that the workflow is turned on and the URL is complete.`,
         },
         { status: 400 },
       );
@@ -57,7 +57,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json({
       ok: true,
-      message: `Connected${channelName ? ` to ${channelName}` : ""}. A welcome card is on its way to the channel.`,
+      message: `Connected${channelName ? ` to ${channelName}` : ""}. We've sent a welcome card to the channel.`,
       channelName: subscription.channelName,
     });
   } catch (error) {

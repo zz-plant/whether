@@ -522,7 +522,7 @@ async function PageContent({
     : undefined;
   const archivedPublishedNotice = differingBrief
     ? {
-        text: `The brief published for the week of ${publishedBriefWeekLabel(differingBrief)} read ${getRegimePublicLabel(differingBrief.regime)}. This view is the month-end, scored with today's formula.`,
+        text: `We called the week of ${publishedBriefWeekLabel(differingBrief)} ${getRegimePublicLabel(differingBrief.regime)}. This page is the end of the month, scored with today's formula.`,
         href: buildPublishedBriefPath(differingBrief.slug),
       }
     : undefined;

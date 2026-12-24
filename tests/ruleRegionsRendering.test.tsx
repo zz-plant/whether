@@ -51,7 +51,7 @@ const model = buildRuleChartModel({
       riskAppetite: 44,
       label: "After one Fed cut",
       name: "After one quarter-point Fed cut",
-      how: "One quarter-point Fed cut would take the 1-month rate to 3.85% and funding pressure to 63, with everything else as this week.",
+      how: "One quarter-point Fed cut would take the 1-month rate to 3.85% and funding pressure to 63, if nothing else changed.",
     },
     {
       key: "cut-2",
@@ -59,7 +59,7 @@ const model = buildRuleChartModel({
       riskAppetite: 44,
       label: "After two",
       name: "After two quarter-point Fed cuts",
-      how: "Two quarter-point Fed cuts would take the 1-month rate to 3.60% and funding pressure to 18, with everything else as this week.",
+      how: "Two quarter-point Fed cuts would take the 1-month rate to 3.60% and funding pressure to 18, if nothing else changed.",
     },
   ],
   /* The engine's ramp, as `fundingPressureRateLookup` scans it: 180 points a point above 3.5%. */
@@ -156,7 +156,7 @@ describe("the weather map on the brief", () => {
   it("draws a chosen area's lines, and says the condition no line can draw", () => {
     const html = map({ area: "product-tempo" });
     assert.match(html, /data-map-lines="product-tempo" aria-label="Draw Roadmap’s lines" aria-current="true"/);
-    assert.match(text(html), /Not drawn: Roadmap also pauses if two weekly readings in a row come in weaker/);
+    assert.match(text(html), /Not on the chart: Roadmap also pauses if two weekly readings in a row are weaker/);
   });
 
   it("answers a chosen reading: the condition it lands in, what would pause or restart, and this week still drawn", () => {
@@ -176,11 +176,11 @@ describe("the weather map on the brief", () => {
   it("counts past months this close to a line beside the rest, and says it is a count", () => {
     const html = text(map());
     assert.match(html, /Within 10 points of a line 45 of 183 months Farther away 20 of 257 months/);
-    assert.match(html, /Month-ends since 1990, scored with today’s formula\. This week is 6 points from a line\. The count is of past months and predicts nothing about this one\./);
+    assert.match(html, /Every month since 1990, scored with today’s formula\. This week is 6 points from a line\. These are past months, and they don’t predict this one\./);
   });
 });
 
-describe("the lines in 'What would change our mind?'", () => {
+describe("the lines in 'What would change this guidance?'", () => {
   const withArea = (area?: DecisionArea) =>
     renderToStaticMarkup(
       <RuleChartProvider defaultArea="hiring" initialArea={area} initialReading={null} areas={model.areas.map((entry) => entry.area)}>
@@ -192,7 +192,7 @@ describe("the lines in 'What would change our mind?'", () => {
     assert.match(text(withArea()), /Restart when Funding pressure falls below 66 and risk appetite is above 54/);
     const roadmap = withArea("product-tempo");
     /* Roadmap is not paused at risk appetite 44 (not below 44), so its pause side is the one that can change it. */
-    assert.match(text(roadmap), /Roadmap pauses if Risk appetite falls below 44 or two weekly readings in a row come in weaker/);
+    assert.match(text(roadmap), /Roadmap pauses if Risk appetite falls below 44 or two weekly readings in a row are weaker/);
     assert.doesNotMatch(roadmap, />Restart when</);
   });
 
@@ -222,7 +222,7 @@ describe("the lines in 'What would change our mind?'", () => {
       />,
     );
     assert.match(html, /<a href="\/\?reading=counted#weather-map"[^>]*data-counted-chart-link/);
-    assert.match(text(html), /See it charted/);
+    assert.match(text(html), /See it on the chart/);
   });
 });
 
@@ -266,7 +266,7 @@ describe("the rules table on /operate", () => {
     const months = buildAreaStateHistory(stripRules, history);
     assert.equal(months.length, 12);
     const html = renderToStaticMarkup(<AreaStateHistory months={months} />);
-    assert.match(text(html), /scored with today’s formula, against this week’s rules/);
+    assert.match(text(html), /What this week’s rules would have done at the end of each of the last \d+ months, .+Past scores use today’s formula\./);
     /* Every piece of a month's column names its month, for the page-wide active month. */
     const latest = months.at(-1)!.recordDate.slice(0, 7);
     assert.equal(html.match(new RegExp(`data-month="${latest}"`, "g"))?.length, 1 + 5 + 2 + 1, "head, five areas, two scores, the link");
@@ -286,7 +286,7 @@ describe("the rules table on /operate", () => {
     assert.match(html, /id="plan-map-hiring-pause-hatch"/);
     assert.doesNotMatch(html, /id="rule-map-/);
     assert.doesNotMatch(html, /data-rule-outline/);
-    assert.match(text(html), /Each chart runs risk appetite 0–100 across and funding pressure 0–100 down\. Our rule is shaded/);
+    assert.match(text(html), /On each chart, risk appetite runs 0–100 across and funding pressure 0–100 down\. Our rule is shaded/);
     assert.match(html, /<span class="sr-only">Hiring pauses where Funding pressure &gt; 76 or Risk appetite &lt; 44/);
     /* The words, read aloud or on screen, never name the drawing's parts. */
     assert.doesNotMatch(text(html), /\b(outline|overlay|ghost|diff|regions?|mini-map|delta|toggle)\b/i);

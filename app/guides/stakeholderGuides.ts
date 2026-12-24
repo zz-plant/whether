@@ -59,34 +59,34 @@ export const stakeholderGuides: readonly StakeholderGuide[] = [
     tagline: "Decide what to hire, spend and raise this week, and say why in one line.",
     bullets: [
       "Check whether hiring is paused before approving a hire or a large contract.",
-      "Time a raise by how hard money is to get. Ignore the headlines.",
-      "Start Monday's leadership meeting from one reading.",
+      "Time a raise by how hard it is to get money. Ignore the headlines.",
+      "Start Monday's leadership meeting with this week's guidance, so everyone is looking at the same numbers.",
       "Send investors the same guidance you are running the company on.",
     ],
     hearing: [
       {
         from: "Hiring manager",
         question: "This role is too important to wait. Leaving it open will cost us the quarter.",
-        answer: "While hiring is paused, only backfills that protect current revenue go through. New roles wait until hiring restarts.",
+        answer: "While hiring is paused, we're only approving backfills that protect current revenue. We'll open new roles when hiring restarts.",
         area: "hiring",
       },
       {
         from: "Leadership team",
         question: "Competitors are still spending on new bets. If we hold back now, we'll fall behind.",
-        answer: "They're spending expensive money. We keep new bets small and easy to undo until that area restarts.",
+        answer: "They're spending expensive money. We're keeping new bets small and easy to undo until new bets restart.",
         area: "expansion-bets",
       },
       {
         from: "Team",
         question: "Are we pausing everything, or just hiring?",
-        answer: "Each area pauses and restarts separately. Check yours before you change its plan.",
+        answer: "Each area pauses and restarts separately, so check yours before you change your plan.",
       },
     ],
     stageSpecificContent: [
       {
         stageSlug: "seed",
         guidance:
-          "Use it to time the raise and to answer \"why now\". Let product and customers decide the roadmap.",
+          "Use it to time the raise and to answer \"why now\". Build the roadmap around your product and customers.",
       },
       {
         stageSlug: "series-a",
@@ -101,7 +101,7 @@ export const stakeholderGuides: readonly StakeholderGuide[] = [
       {
         stageSlug: "series-c",
         guidance:
-          "Keep the same pause and restart points from quarter to quarter. The board can then judge updates and large approvals against a record.",
+          "Keep the same pause and restart points from quarter to quarter. That gives the board a record to judge updates and large approvals against.",
       },
     ],
   },
@@ -112,7 +112,7 @@ export const stakeholderGuides: readonly StakeholderGuide[] = [
     tagline: "Pace the roadmap to how much money there is to spend.",
     bullets: [
       "Put short-payback work first while funding pressure is high.",
-      "Hold long bets until that area restarts, and tell people which score you're waiting on.",
+      "Hold long bets until new bets restart, and tell people which score you're waiting on.",
       "Argue for scope with the same numbers finance is using.",
       "Bring burn down by choosing what to build. Budget cuts aren't the only way.",
     ],
@@ -120,13 +120,13 @@ export const stakeholderGuides: readonly StakeholderGuide[] = [
       {
         from: "Sales",
         question: "We already promised a customer this feature for the quarter. We can't push it back.",
-        answer: "Keep it if the current team can ship it and it pays back soon. If it needs new spending, say which score it's waiting on.",
+        answer: "We can keep it if the current team can ship it and it pays back soon. If it needs new spending, we'll tell you which score we're waiting on.",
         area: "product-tempo",
       },
       {
         from: "Leadership team",
         question: "We need a big new product bet on the roadmap to show growth for the next round.",
-        answer: "Not while new bets are paused. We'll put the fastest payback first and run new bets as small trials.",
+        answer: "Not while new bets are paused. We'll start with what pays back fastest and try new ideas as small trials.",
         area: "expansion-bets",
       },
       {
@@ -139,11 +139,11 @@ export const stakeholderGuides: readonly StakeholderGuide[] = [
     stageSpecificContent: [
       {
         stageSlug: "seed",
-        guidance: "Tie how ambitious the roadmap is to your runway. Customers still set the priorities.",
+        guidance: "Let your runway decide how ambitious the roadmap is, and your customers decide what's on it.",
       },
       {
         stageSlug: "series-a",
-        guidance: "Do the short-payback work first. Long bets wait until conditions improve.",
+        guidance: "Do the short-payback work first. Leave long bets until conditions improve.",
       },
       {
         stageSlug: "series-b",
@@ -163,27 +163,27 @@ export const stakeholderGuides: readonly StakeholderGuide[] = [
     tagline: "Turn rates and risk appetite into spending rules other teams can follow.",
     bullets: [
       "Give each area its own pause and restart points. You won't need a blanket freeze.",
-      "Set hiring and spending limits that move with the reading, so one bad meeting doesn't change them.",
+      "Tie hiring and spending limits to the weekly numbers, so one bad meeting doesn't change them.",
       "Show the board an outside reference for why the plan is tight or loose.",
-      "Use one weekly reading anyone can check. Otherwise everyone brings their own take on the economy.",
+      "Agree on one set of weekly numbers anyone can check. Otherwise everyone brings their own take on the economy.",
     ],
     hearing: [
       {
         from: "Investors",
         question: "Public markets bounced this month, so we should go out and raise now.",
-        answer: "One good month isn't enough. Hold the round until both scores meet fundraising's restart condition.",
+        answer: "One good month isn't enough. We'll go out when both scores meet the restart condition for fundraising.",
         area: "capital-raising",
       },
       {
         from: "Budget owners",
         question: "This spend was already in the approved annual plan. Why is it on hold now?",
-        answer: "It's still approved, but the timing has changed. Anything we haven't committed yet waits until spending restarts.",
+        answer: "It's still approved, but the timing has changed. If we haven't committed it yet, it waits until spending restarts.",
         area: "burn-discipline",
       },
       {
         from: "Board",
         question: "What number would make us loosen the plan and lean back in?",
-        answer: "There's one for each area, and hitting it is what restarts that area. A date or a headline won't.",
+        answer: "There's one for each area. When we hit it, that area restarts. We won't restart because of a date or a headline.",
         area: "burn-discipline",
       },
     ],
@@ -210,12 +210,12 @@ export const stakeholderGuides: readonly StakeholderGuide[] = [
     slug: "strategy-chief-of-staff",
     title: "Strategy and chiefs of staff",
     avatar: "CoS",
-    tagline: "Get the leadership team working from the same reading before planning starts.",
+    tagline: "Get the leadership team on the same page about the market before planning starts.",
     bullets: [
-      "Open planning with this week's guidance and the limits already agreed.",
+      "Start planning with this week's guidance and the limits you've already agreed on.",
       "Keep board and investor material consistent with what the company is doing.",
-      "Note the conditions each decision was made in. Go back to them when an area pauses or restarts.",
-      "Spend less time settling whose view of the market wins.",
+      "Write down what conditions were when you made each decision. Go back to it when that area pauses or restarts.",
+      "Spend less time arguing about whose view of the market is right.",
     ],
     hearing: [
       {
@@ -227,7 +227,7 @@ export const stakeholderGuides: readonly StakeholderGuide[] = [
       {
         from: "Leadership team",
         question: "We just set quarterly goals three weeks ago. Changing them now will whiplash the team.",
-        answer: "The goals stay. Only the areas that paused slow down, and we agreed to that in advance.",
+        answer: "We're keeping the goals. We're only slowing down in the areas that paused, and we agreed to that beforehand.",
         area: "expansion-bets",
       },
       {
@@ -239,19 +239,19 @@ export const stakeholderGuides: readonly StakeholderGuide[] = [
     stageSpecificContent: [
       {
         stageSlug: "seed",
-        guidance: "Put one line on market conditions in each investor update and keep the wording consistent.",
+        guidance: "Put one line on market conditions in each investor update, and word it the same way each time.",
       },
       {
         stageSlug: "series-a",
-        guidance: "Circulate a short note every six to eight weeks, before quarterly plans are drafted.",
+        guidance: "Send a short note every six to eight weeks, before people draft quarterly plans.",
       },
       {
         stageSlug: "series-b",
-        guidance: "Use the weekly reading as the shared starting point for planning across teams.",
+        guidance: "Have every team start its planning from the same weekly guidance.",
       },
       {
         stageSlug: "series-c",
-        guidance: "Carry the same wording through executive reviews, board prep and investor updates.",
+        guidance: "Use the same wording in executive reviews, board prep and investor updates.",
       },
     ],
   },
@@ -262,15 +262,15 @@ export const stakeholderGuides: readonly StakeholderGuide[] = [
     tagline: "Match hiring and infrastructure spend to what the company can afford.",
     bullets: [
       "When money is tight, put reliability and cost work ahead of delivery speed.",
-      "Hold off on infrastructure built for scale you have not reached.",
-      "Back hiring plans with the reading finance and product also use.",
+      "Hold off on infrastructure for scale you haven't reached.",
+      "Back up hiring plans with the same numbers finance and product use.",
       "Change the plan when an area pauses or restarts. Until then, leave it alone.",
     ],
     hearing: [
       {
         from: "Product",
         question: "Can we still keep the delivery date even though the new engineering hires are on hold?",
-        answer: "Yes, if we cut scope to what the current team can ship well. While hiring is paused, something has to come off the list.",
+        answer: "Yes, if we cut scope to what the current team can ship well. While hiring is paused, we have to take something off the list.",
         area: "product-tempo",
       },
       {
@@ -282,7 +282,7 @@ export const stakeholderGuides: readonly StakeholderGuide[] = [
       {
         from: "Engineers",
         question: "On-call is stretched thin. When do we open hiring again?",
-        answer: "When hiring restarts. Until then we ship features more slowly so nobody burns out.",
+        answer: "When hiring restarts. Until then we'll ship features more slowly so nobody burns out.",
         area: "hiring",
       },
     ],
@@ -293,7 +293,7 @@ export const stakeholderGuides: readonly StakeholderGuide[] = [
       },
       {
         stageSlug: "series-a",
-        guidance: "Set team-size limits, then promise the roadmap and reliability that team can deliver.",
+        guidance: "Decide how big the team can get, then promise the roadmap and reliability that team can deliver.",
       },
       {
         stageSlug: "series-b",
@@ -310,18 +310,18 @@ export const stakeholderGuides: readonly StakeholderGuide[] = [
     slug: "boards-investors",
     title: "Boards and investors",
     avatar: "Bd",
-    tagline: "See whether management's plan fits the conditions it is operating in.",
+    tagline: "See whether management's plan makes sense in this market.",
     bullets: [
       "Judge hiring pace and burn against how hard money is to raise right now.",
       "Ask management which number would change their plan, and check it next quarter.",
-      "If management tightens, check it against the terms agreed beforehand.",
-      "Back expansion when conditions allow it.",
+      "If management tightens, check that they're following the terms you agreed beforehand.",
+      "Back expansion when conditions are good enough for it.",
     ],
     hearing: [
       {
         from: "Other directors",
         question: "Every portfolio company is cutting right now. Should management cut 20% across the board too?",
-        answer: "A flat 20% also cuts the products that are working. Look at which areas are paused and how much runway there is first.",
+        answer: "A flat 20% cuts the products that are working too. Look first at which areas are paused and how much runway there is.",
         area: "burn-discipline",
       },
       {
@@ -333,14 +333,14 @@ export const stakeholderGuides: readonly StakeholderGuide[] = [
       {
         from: "Co-investors",
         question: "Is the team slowing down because the market tightened or because results slipped?",
-        answer: "The pause shows the part that's the market. The company's own numbers explain the rest.",
+        answer: "Look at the pause for the market's part in it, and at the company's own numbers for the rest.",
         area: "capital-raising",
       },
     ],
     stageSpecificContent: [
       {
         stageSlug: "seed",
-        guidance: "Don't give it too much weight. At seed, product and customers should set direction.",
+        guidance: "Don't give it too much weight. At seed, product and customers matter more.",
       },
       {
         stageSlug: "series-a",
@@ -352,7 +352,7 @@ export const stakeholderGuides: readonly StakeholderGuide[] = [
       },
       {
         stageSlug: "series-c",
-        guidance: "Check how consistently those points were kept. It's a fair test of how the company is run.",
+        guidance: "Check whether management kept to those points. It's a fair test of how the company is run.",
       },
     ],
   },

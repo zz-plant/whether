@@ -151,8 +151,8 @@ const SHORT_HISTORY: LeftOutReason = {
   many: "have public history only from October 2023",
 };
 const CURATED: LeftOutReason = {
-  one: "is a curated snapshot with no history to test",
-  many: "are curated snapshots with no history to test",
+  one: "is updated by hand and has no history to test",
+  many: "are updated by hand and have no history to test",
 };
 
 const SCORED_MARKET_INPUTS: ReadonlyArray<{ id: MacroSeriesId; name: string; whyNotCounted: LeftOutReason }> = [
@@ -168,8 +168,8 @@ const SCORED_MARKET_INPUTS: ReadonlyArray<{ id: MacroSeriesId; name: string; why
  * page that explains how the scores are built (`/trust`): interest rates, the
  * curve and the pace of rate rises always count; each market input counts when
  * the archive scores it. The ones left out come grouped by why, each group one
- * clause: "the venture funding pace and the tech-layoff trend are curated
- * snapshots with no history to test".
+ * clause: "the venture funding pace and the tech-layoff trend are updated
+ * by hand and have no history to test".
  */
 export const describeRecordBasisInputs = () => {
   const countedMarket = SCORED_MARKET_INPUTS.filter((input) => RECORD_BASIS_MARKET_INPUTS.includes(input.id));
@@ -399,5 +399,5 @@ export const describePublishedWeekBasis = ({
   const inputs = (["tightness", "riskAppetite"] as const)
     .filter((metric) => rescored.scores.offRecord?.[metric] !== rescored.scores[metric])
     .map((metric) => scoreSourceLabel(metric, NOT_COUNTED_SOURCE[metric]));
-  return `The brief published for the week of ${published.weekLabel} read ${getRegimePublicLabel(published.regime)} only because it counted ${joinAnd(inputs)}, which can't be scored against past month-ends.`;
+  return `We called the week of ${published.weekLabel} ${getRegimePublicLabel(published.regime)} only because we counted ${joinAnd(inputs)} then. That data doesn't go back far enough to check against past months.`;
 };

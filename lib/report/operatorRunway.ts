@@ -156,7 +156,7 @@ export type RunwayBandAge = { chosen: RunwayBand; setOn: string; band: RunwayBan
 
 /** One sentence for the reader, so a band they did not pick never reads as one they did. */
 export const describeRunwayBandAge = ({ chosen, setOn, band }: RunwayBandAge): string =>
-  `Your runway was ${runwayBandPhrase(chosen)} on ${formatDateUTC(setOn)}, so this now assumes ${runwayBandPhrase(band)}.`;
+  `Your runway was ${runwayBandPhrase(chosen)} on ${formatDateUTC(setOn)}. We're now assuming ${runwayBandPhrase(band)}.`;
 
 const SET_ON_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 

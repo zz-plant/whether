@@ -255,7 +255,7 @@ describe("what a confirmation says", () => {
       adapter: { send: async (message) => (sent.push(message), { ok: true }) },
     });
     assert.equal(verifyUrl, null);
-    assert.match(sent[0]?.text ?? "", /Nothing has changed, and there is nothing to confirm/);
+    assert.match(sent[0]?.text ?? "", /Nothing has changed, and there's nothing to confirm/);
     assert.doesNotMatch(sent[0]?.html ?? "", /api\/email\/verify/);
   });
 

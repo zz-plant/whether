@@ -81,7 +81,7 @@ describe("get_projection", () => {
   it("says when the scores sit in another regime than the one given, and projects from the scores", async () => {
     const projection = await runAgentTool("get_projection", { regime: "sunny", tightness: 90, riskAppetite: 43, tightnessDelta: 0, riskAppetiteDelta: 0 }, "http");
 
-    assert.match(String(projection.note), /These scores sit in SCARCITY, not EXPANSION/);
+    assert.match(String(projection.note), /These scores are in SCARCITY, not EXPANSION/);
     assert.equal(projection.velocityLabel, "Neither score is moving.");
 
     const matching = await runAgentTool("get_projection", { regime: "scarcity", tightness: 90, riskAppetite: 43, tightnessDelta: -5 }, "http");

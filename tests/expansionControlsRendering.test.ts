@@ -65,8 +65,8 @@ describe("expansion controls rendering", () => {
     // The sentence form is not printed once the lines are tabulated.
     assert.doesNotMatch(html, /Pause net-new hiring if funding pressure rises above/);
     // The qualifier is part of the rule: the roadmap row also pauses on two weak readings.
-    assert.match(html, /or two weekly readings in a row come in weaker/);
-    assert.match(html, /and the weekly reading holds or improves/);
+    assert.match(html, /or two weekly readings in a row are weaker/);
+    assert.match(html, /and the weekly reading is the same or better/);
   });
 
   it("links each area row to the answer the homepage offers for that area", () => {

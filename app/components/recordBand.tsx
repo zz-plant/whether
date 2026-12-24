@@ -48,10 +48,10 @@ export function RecordBand() {
   const firstLabel = monthLabel(model.firstDate);
   const lastLabel = monthLabel(model.lastDate);
   const briefCount = model.marks.length;
-  const readings = `${model.months} month-end readings since ${firstLabel}`;
+  const readings = `${model.months} months since ${firstLabel}`;
   const summary = `${readings}, scored with today’s formula`;
   const briefsCounted = briefCount > 0 ? `${briefCount} ${briefCount === 1 ? "brief" : "briefs"}` : null;
-  const published = briefsCounted ? `${briefsCounted}, published as written` : null;
+  const published = briefsCounted ? `${briefsCounted}, as we published them` : null;
   const keyed = CONDITIONS.filter((regime) => model.runs.some((run) => run.regime === regime));
   const firstYear = model.firstDate.slice(0, 4);
   return (
@@ -262,7 +262,7 @@ export function RecordBand() {
               <>
                 {" "}
                 &middot; {briefsCounted}
-                <span className="record-band-caption-long">, published as written</span>
+                <span className="record-band-caption-long">, as we published them</span>
               </>
             ) : null}
           </span>

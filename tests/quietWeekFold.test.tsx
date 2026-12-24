@@ -24,7 +24,7 @@ describe("a quiet week folds the explanation", () => {
     const html = renderToStaticMarkup(<QuietWeekFold quiet regimeLabel="Sunny">{sections}</QuietWeekFold>);
     assert.match(html, /Nothing is close to changing this week\./);
     assert.doesNotMatch(html, /email/i, "the page asks for an address once, at the field under the call");
-    assert.match(html, /<details[^>]*data-quiet-week-fold[^>]*>\s*<summary[^>]*>The full reading: what changed, why conditions are Sunny and what would change them<\/summary>/);
+    assert.match(html, /<details[^>]*data-quiet-week-fold[^>]*>\s*<summary[^>]*>The details: what changed, why conditions are Sunny and what would change them<\/summary>/);
     assert.ok(html.indexOf('id="what-changed"') > html.indexOf("<details"), "the sections are inside the fold, still server-rendered");
   });
 
@@ -50,7 +50,7 @@ describe("a quiet week folds the explanation", () => {
     assert.match(summary, /data-quiet-week-radar="hiring"/);
     assert.match(summary, /aria-hidden="true"/);
     assert.match(summary, /quiet-week-radar-hiring-pause-hatch/, "the pause region is hatched, as on the full chart");
-    assert.match(summary, /The full reading: what changed, why conditions are Sunny and what would change them/);
+    assert.match(summary, /The details: what changed, why conditions are Sunny and what would change them/);
     assert.doesNotMatch(summary, /Pause if|Restart when/, "the radar adds no rule copy to the row");
   });
 

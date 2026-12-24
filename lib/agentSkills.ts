@@ -67,7 +67,7 @@ const BRIEFING_STEPS: readonly BriefingStep[] = [
       outputs: ["flip_watchlist"],
     },
     briefingAction: "Check the change lines before committing to anything that can't be undone.",
-    promptAsk: "A watchlist of the change lines and the pause and restart lines, with how far each score sits from them.",
+    promptAsk: "A watchlist of the change lines and the pause and restart lines, with how far each score is from them.",
   },
   {
     skill: {

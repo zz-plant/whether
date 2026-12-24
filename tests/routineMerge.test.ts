@@ -183,7 +183,7 @@ describe("watching releases", () => {
     assert.deepEqual(merges, []);
     assert.equal(mail.length, 1);
     assert.equal(mail[0]?.run, 'Release of "Newest change (#6)"');
-    assert.match(mail[0]?.error ?? "", /not live.*Readers see the version before it.*Retry build/);
+    assert.match(mail[0]?.error ?? "", /isn't live.*Readers are seeing the previous version.*Retry build/);
   });
 
   it("asks for a rollback when a broken release is still live", async () => {
@@ -195,7 +195,7 @@ describe("watching releases", () => {
     const fresh = await run((state) => { state.builds[MAIN] = build(null); state.mergedAt = "2026-12-22T20:50:00Z"; }, { live: "d".repeat(40) });
     assert.deepEqual(fresh, { merges: [], mail: [] });
     const stuck = await run((state) => { state.builds[MAIN] = build(null); }, { live: "d".repeat(40) });
-    assert.match(stuck.mail[0]?.error ?? "", /more than two hours ago and is still not live/);
+    assert.match(stuck.mail[0]?.error ?? "", /more than two hours ago and still isn't live/);
   });
 });
 

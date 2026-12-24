@@ -117,7 +117,7 @@ const buildMovedAssumptions = (
     moved.push({
       dimension: "risk",
       label: RISK_LABEL,
-      detail: `Risk appetite weakened from ${recorded.riskAppetite} to ${current.riskAppetite} (conditions change at ${recorded.riskAppetiteThreshold}).`,
+      detail: `Risk appetite fell from ${recorded.riskAppetite} to ${current.riskAppetite} (conditions change at ${recorded.riskAppetiteThreshold}).`,
     });
   }
 
@@ -133,7 +133,7 @@ const buildMovedAssumptions = (
     moved.push({
       dimension: "burn",
       label: BURN_LABEL,
-      detail: `Monthly net burn rose from ${formatUsdCompact(recorded.monthlyBurnUsd)} to ${formatUsdCompact(current.monthlyBurnUsd)} (>10% above plan).`,
+      detail: `Monthly net burn rose from ${formatUsdCompact(recorded.monthlyBurnUsd)} to ${formatUsdCompact(current.monthlyBurnUsd)} (more than 10% above plan).`,
     });
   }
 
@@ -155,11 +155,11 @@ const composeWhy = (moved: MovedAssumption[]): string => {
       labels.length === 2
         ? `${labels[0]} and ${labels[1]}`
         : `${labels.slice(0, -1).join(", ")}, and ${labels[labels.length - 1]}`;
-    return `${joined} have moved outside the range recorded when this decision was made.`;
+    return `${joined} have moved outside the range saved with this decision.`;
   }
   const first = moved[0];
-  if (!first) return "A supporting assumption moved outside the range recorded when this decision was made.";
-  return `${first.label} moved outside the range recorded when this decision was made.`;
+  if (!first) return "Something this decision depended on has moved outside the range saved with it.";
+  return `${first.label} has moved outside the range saved with this decision.`;
 };
 
 /**
@@ -182,7 +182,7 @@ export const assessDecisionStaleness = (
   return {
     verdict,
     moved,
-    why: moved.length > 0 ? composeWhy(moved) : "Conditions remain inside the range recorded when this decision was made.",
+    why: moved.length > 0 ? composeWhy(moved) : "Conditions are still inside the range saved with this decision.",
   };
 };
 

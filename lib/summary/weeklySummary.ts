@@ -277,10 +277,10 @@ export const buildWeeklySummary = ({
      It now says what the hold does, in the guidance's own word, and when it ends. */
   const refusalCue = assessment.policyAssessment.refusal.refused
     ? joinSentences(
-        "The guidance is not changing this week",
+        "We're not changing the guidance this week",
         assessment.policyAssessment.refusal.reasons[0]
-          ?? "The signals disagree, or too many inputs are missing",
-        "Keep new commitments reversible until the hold lifts",
+          ?? "The signals point in different directions, or too many inputs are missing",
+        "Keep new commitments easy to undo until we lift the hold",
       )
     : "";
   const stagedRegimeLabel = stageLabel ? `${regimeLabel} — ${stageLabel}` : regimeLabel;

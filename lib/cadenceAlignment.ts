@@ -92,13 +92,13 @@ export const buildCadenceAlignment = (
     status = "watch";
   }
 
-  let note = "Weekly and monthly guidance agree.";
+  let note = "The weekly and monthly guidance match.";
   if (!regimesMatch) {
     note = `Weekly (${weeklySummary.regimeLabel}) and monthly (${monthlySummary.regimeLabel}) conditions differ. Settle on one before you lock the roadmap.`;
   } else if (sharedThemes.length > 0) {
-    note = `Weekly and monthly guidance agree on ${formatThemeList(sharedThemes)}.`;
+    note = `The weekly and monthly guidance both focus on ${formatThemeList(sharedThemes)}.`;
   } else if (mismatchedConstraints.length > 0) {
-    note = `Same conditions, but the weekly and monthly guidance stress different things: ${formatThemeList(
+    note = `Conditions are the same, but the weekly and monthly guidance focus on different things: ${formatThemeList(
       mismatchedConstraints
     )}.`;
   }

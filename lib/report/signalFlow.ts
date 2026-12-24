@@ -145,8 +145,8 @@ export const buildSignalFlow = (rows: readonly SignalReferenceRow[], since: stri
     edges,
     reach,
     caption:
-      "Each market input feeds a score, and three areas pause or restart on each score. Dashed: only while long-term rates are below short-term ones." +
-      (moved ? ` An arrow beside a signal is its move since ${since}.` : ""),
+      "The market inputs feed the two scores, and each score pauses or restarts three areas. The dashed link only counts while long-term rates are below short-term ones." +
+      (moved ? ` Arrows show what moved since ${since}.` : ""),
   };
 };
 

@@ -56,11 +56,11 @@ describe("investor update snippet", () => {
   it("writes the regime, the move over the month, and the call as two paragraphs with a stamp", () => {
     const parts = buildInvestorUpdateSnippetParts(documentFor(), history);
     assert.match(parts.conditions, /as of 2026-09-16/);
-    assert.match(parts.conditions, /(unchanged since|moved to .* from .* at) the end of Aug 2026/);
-    assert.match(parts.conditions, /Over the month, funding pressure ((rose|fell) \d+ points? to|held at) \d+ of 100: money is [a-z ]+\. Risk appetite ((rose|fell) \d+ points? to|held at) \d+ of 100: investors [a-z ]+\./);
+    assert.match(parts.conditions, /(the same as at|They were .+ at) the end of Aug 2026/);
+    assert.match(parts.conditions, /Over the month, funding pressure ((rose|fell) \d+ points? to|stayed at) \d+ of 100: money is [a-z ]+\. Risk appetite ((rose|fell) \d+ points? to|stayed at) \d+ of 100: investors [a-z ]+\./);
     // The weather word carries what it means for money, for an investor who has never seen the site.
     assert.match(parts.conditions, /\. Money is [a-z ,]+\. /);
-    assert.match(parts.conditions, /Conditions are (well clear of|within reach of|close to) a change\./);
+    assert.match(parts.conditions, /Conditions are (not close to|not far from|close to) changing\./);
     assert.match(parts.response, /^What we're doing this month: Hold net-new hiring/);
     assert.doesNotMatch(parts.response, /Freeze new commitments/, "one action: the headline's, not the action it stopped leading with");
     // The page's slot names, and the rule's own verb dropped under a label that already says it.
@@ -80,7 +80,7 @@ describe("investor update snippet", () => {
       entry.record_date === "2026-08-31" ? { ...entry, regime: assessment.regime === "EXPANSION" ? "SCARCITY" as const : "EXPANSION" as const } : entry,
     );
     const parts = buildInvestorUpdateSnippetParts(documentFor(), priorDiffers);
-    assert.match(parts.conditions, /moved to .+ as of 2026-09-16, from .+ at the end of Aug 2026\./);
+    assert.match(parts.conditions, /are .+ as of 2026-09-16\. They were .+ at the end of Aug 2026\./);
   });
 
   it("reports no move when the archive month has no scores, and none at all with no prior month", () => {
@@ -98,7 +98,7 @@ describe("investor update snippet", () => {
     assert.equal(formatInvestorUpdateSnippet(parts, undefined), "C.\n\nR.\n\nS.");
     assert.match(formatInvestorUpdateSnippet(parts, "critical"), /^C\.\n\nR\. With under six months of runway, cash comes first/);
     assert.match(formatInvestorUpdateSnippet(parts, "tight"), /pay back inside \[n\] months/);
-    assert.match(formatInvestorUpdateSnippet(parts, "balanced"), /the weekly guidance sets our pace/);
+    assert.match(formatInvestorUpdateSnippet(parts, "balanced"), /we're following the weekly guidance/);
     assert.match(formatInvestorUpdateSnippet(parts, "abundant"), /without loosening the payback bar/);
     // The runway clause is the reader's own choice; what the company is doing about it is not,
     // so every band but the neutral one leaves that as a bracketed prompt rather than asserting

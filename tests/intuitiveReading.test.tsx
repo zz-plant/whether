@@ -95,7 +95,7 @@ describe("the card ties the weather word to the areas", () => {
         rule: "Only replace people who leave, and hire for roles you can't deliver without",
         pause: { ...slot(true), line: "Funding pressure > 76", value: 76, holdsAbove: true },
         resume: { ...slot(false), line: "Funding pressure < 66", points: 24, value: 66, holdsAbove: false },
-        resumeQualifier: "the weekly reading holds or improves",
+        resumeQualifier: "the weekly reading is the same or better",
       },
       {
         area: "burn-discipline",
@@ -106,14 +106,14 @@ describe("the card ties the weather word to the areas", () => {
         area: "product-tempo",
         rule: "Keep the core roadmap on schedule",
         pause: { ...slot(false), line: "Risk appetite < 44", value: 44, holdsAbove: false, points: 0.4 },
-        pauseQualifier: "two weekly readings in a row come in weaker",
+        pauseQualifier: "two weekly readings in a row are weaker",
       },
     ]);
     assert.equal(model?.cells[0]?.action, "Only replace people who leave, and hire for roles you can't deliver without");
     assert.deepEqual(model?.cells[0]?.line, {
       kind: "resume",
       label: "Restart when",
-      text: "Funding pressure < 66 and the weekly reading holds or improves",
+      text: "Funding pressure < 66 and the weekly reading is the same or better",
     });
     assert.deepEqual(model?.cells[1]?.line, { kind: "pause", label: "Pause if", text: "Funding pressure > 76" });
     /* A clear area names its nearest pause line alone; production glued the qualifier on
@@ -207,13 +207,13 @@ describe("the conditions map says which corner is which", () => {
     const html = renderToStaticMarkup(
       <RegimeRadar tightness={90} riskAppetite={58} tightnessThreshold={70} riskAppetiteThreshold={50} currentRegime="DEFENSIVE" />,
     );
-    assert.match(html, /Sunny, top right, is the easiest; Freezing, bottom left, the hardest\./);
+    assert.match(html, /Sunny \(top right\) is the easiest and Freezing \(bottom left\) is the hardest\./);
   });
 });
 
 describe("operating latitude against the four conditions", () => {
   it("states the value the two change lines fix, from the lines", () => {
-    assert.match(describeLatitudeAgainstConditions({ tightnessRegime: 70, riskAppetiteRegime: 50 }), /A reading in Sunny's quadrant is always 44 or higher, and one in Freezing's quadrant is 44 or lower/);
+    assert.match(describeLatitudeAgainstConditions({ tightnessRegime: 70, riskAppetiteRegime: 50 }), /When the scores are Sunny, Room to move is always 44 or higher\. When they're Freezing, it's 44 or lower\./);
     assert.match(describeLatitudeAgainstConditions({ tightnessRegime: 60, riskAppetiteRegime: 40 }), /always 40 or higher/);
   });
 });

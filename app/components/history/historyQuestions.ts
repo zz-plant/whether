@@ -43,7 +43,7 @@ export const describeTrackRecordAnswer = (
   const since = firstRecordDate ? ` since ${formatMonthYearShortFromValue(firstRecordDate)}` : "";
   const { total, warned } = warnings;
   if (total === 0) {
-    return { question: HAS_IT_BEEN_RIGHT, answer: `Conditions have not changed${since}, so there is no change to grade yet.` };
+    return { question: HAS_IT_BEEN_RIGHT, answer: `Conditions haven't changed${since}, so there's nothing to grade yet.` };
   }
   const times = total === 1 ? "once" : `${total} times`;
   const split =
@@ -93,11 +93,11 @@ export const buildRecordChecks = ({
   });
   if (published && published.briefs > 0) {
     const { briefs, compared, differed, firstWeek } = published;
-    const count = `${briefs} ${briefs === 1 ? "brief" : "briefs"} since the week of ${firstWeek}${briefs < GRADABLE_BRIEFS ? ", too few to grade" : ""}.`;
+    const count = `We've published ${briefs} ${briefs === 1 ? "brief" : "briefs"} since the week of ${firstWeek}${briefs < GRADABLE_BRIEFS ? ", too few to grade" : ""}.`;
     const against =
       compared === 0
         ? ""
-        : ` Of the ${compared} we can compare, ${differed === 0 ? "none" : differed} named different conditions from the ones today's formula gives that month.`;
+        : ` We can check ${compared} against today's formula, and ${differed === 0 ? "none come" : differed === 1 ? "1 comes" : `${differed} come`} out with different conditions.`;
     checks.push({
       id: "published",
       question: "What did we say at the time?",
@@ -127,7 +127,7 @@ export const buildRecentRecordQuestion = (series: readonly TimeMachineRegimeEntr
   const graded = record.transitions.length;
   const question = `How has it done in ${windowWords(months)}?`;
   if (graded === 0) {
-    return { question, answer: `Conditions held through all ${months} month-ends, so there is no change to grade.` };
+    return { question, answer: `Conditions didn't change in any of the ${months} months, so there's nothing to grade.` };
   }
   const back = record.whipsawCount === 0 ? "none" : String(record.whipsawCount);
   return {

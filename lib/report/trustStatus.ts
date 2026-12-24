@@ -116,7 +116,7 @@ export const buildTrustWarnings = ({
   if (staleSignal) {
     warnings.push({
       id: "stale-cached",
-      warning: "No live reading. This is a saved copy.",
+      warning: "Live data isn't available, and this is a saved copy.",
       mitigationCheck: "Wait for the next live update before committing to anything you can't undo.",
     });
   }
@@ -129,15 +129,15 @@ export const buildTrustWarnings = ({
     warnings.push({
       id: "boundary-whipsaw",
       warning: "Conditions are close to changing and the scores moved both ways this week.",
-      mitigationCheck: "Wait for one more week that reads the same way before adding fixed costs.",
+      mitigationCheck: "Wait to see if next week looks the same before adding fixed costs.",
     });
   }
 
   if (anomalySignals.length >= 2) {
     warnings.push({
       id: "anomaly-divergence",
-      warning: "Two or more inputs read as outliers this week, so the direction may be overstated.",
-      mitigationCheck: "Check those inputs against the source pages before changing pace.",
+      warning: "Two or more inputs moved unusually far this week, and the direction may be overstated.",
+      mitigationCheck: "Check those inputs at their source before you change plans.",
     });
   }
 
@@ -198,7 +198,7 @@ export const buildCompactTrustSummary = ({
   }
 
   if (confidenceLabel !== "HIGH") {
-    return `${MARGIN_LABEL}: ${formatMarginBand(confidenceLabel).toLowerCase()} (${normalizedFreshness}). Hold anything you can't undo until there is more room.`;
+    return `${MARGIN_LABEL}: ${formatMarginBand(confidenceLabel).toLowerCase()} (${normalizedFreshness}). Hold anything you can't undo until the scores are further from a change.`;
   }
 
   return `${MARGIN_LABEL}: ${formatMarginBand(confidenceLabel).toLowerCase()} (${normalizedFreshness}). Fine to act on this week.`;
@@ -237,7 +237,7 @@ const DATA_STATUS_GUIDANCE: Record<DataStatusKey, string> = {
   live: "All sources live and current.",
   partlyCached: "Some sources are saved copies. Hold anything you can't undo until every source is live.",
   cachedSnapshot: `Live data is late. ${SAVED_COPY_HOLD}`,
-  historical: "Historical snapshot. Compare against the live read before changing current plans.",
+  historical: "This is a past week. Check this week's guidance before you change any plans.",
 };
 
 const wholeMonthsBetween = (from: Date, to: Date) =>
@@ -282,7 +282,7 @@ export const describeSavedCopyBanner = ({
   guidanceHeld: boolean;
 }) => {
   const age = describeReadingAge(recordDate, now);
-  const reading = `Live data is late, so this is the ${formatDateUTC(recordDate)} reading${age ? `, ${age}` : ""}.`;
+  const reading = `Live data is late, so this is from ${formatDateUTC(recordDate)}${age ? ` (${age})` : ""}.`;
   return guidanceHeld ? reading : `${reading} ${SAVED_COPY_HOLD}`;
 };
 
@@ -386,7 +386,7 @@ export const buildDecisionReadinessState = ({
     return {
       label: "Hold",
       tone: "warning",
-      detail: `${policyHold ? policyHold.currentCall : "Conditions are close to changing."} Keep your current plan, and leave anything you can't undo for a clearer reading.`,
+      detail: `${policyHold ? policyHold.currentCall : "Conditions are close to changing."} Keep your current plan, and leave anything you can't undo until things are clearer.`,
     };
   }
 
@@ -407,7 +407,7 @@ export const buildDecisionReadinessState = ({
       tone: "warning",
       detail: isFallbackSnapshot
         ? "Saved copy. Go ahead with moves you can undo, and hold the rest until live data returns."
-        : "The scores are within reach of a change. Go ahead with moves you can undo, and hold the rest until there is more room.",
+        : "The scores aren't far from a change. Go ahead with moves you can undo, and hold the rest until there's more room.",
     };
   }
 
@@ -417,7 +417,7 @@ export const buildDecisionReadinessState = ({
   return {
     label: "Act",
     tone: "stable",
-    detail: "Live data, with the scores clear of a change. This week's guidance applies as written.",
+    detail: "The data is live and the scores are well away from a change. Follow this week's guidance as written.",
   };
 };
 
@@ -490,12 +490,12 @@ export const buildTrustStatus = ({
       /* About the data, not the decision: "nothing here argues for holding
          back" read as this week's action in a week whose guidance was to
          freeze new commitments. */
-      : "Every source answered, so this week's guidance uses current data.";
+      : "All the data behind this week's guidance is current.";
 
   const action = historicalSelection
-    ? `${historicalAction} Switch to current live data before changing spending pace.`
+    ? `${historicalAction} Check this week's guidance before you change your spending.`
     : isFallback
-      ? `${fallbackAction} ${DECISION_CONTRACT_LABELS.reversal.resumeWhen}: live data returns from every source.`
+      ? `${fallbackAction} ${DECISION_CONTRACT_LABELS.reversal.resumeWhen}: every source is live again.`
       : policyHold
         ? `Keep new commitments reversible. ${DECISION_CONTRACT_LABELS.reversal.resumeWhen}: ${policyHold.holdsUntil}.`
       : stableAction;

@@ -74,14 +74,14 @@ describe("the payback bar is the published rules' bar", () => {
   it("names the rule that sets the bar", () => {
     assert.equal(
       describePaybackBar(resolvePaybackBar(cloudy, "balanced"), cloudy),
-      `In ${getRegimePublicLabel(cloudy)} conditions, the roadmap rule slows anything that pays back in more than a year.`,
+      `In ${getRegimePublicLabel(cloudy)} conditions, slow any roadmap work that takes more than a year to pay back.`,
     );
     assert.equal(
       describePaybackBar(resolvePaybackBar(cloudy, "tight"), cloudy),
-      "With 6–12 months of runway, every new commitment needs a payback inside 6 months.",
+      "With 6–12 months of runway, every new commitment has to pay back inside 6 months.",
     );
     assert.match(describePaybackBar({ kind: "cash-gate" }, cloudy), /pause every new commitment/);
-    assert.match(describePaybackBar({ kind: "none" }, "EXPANSION"), /set no payback bar on roadmap work/);
+    assert.match(describePaybackBar({ kind: "none" }, "EXPANSION"), /there's no payback bar on roadmap work/);
   });
 });
 
@@ -106,7 +106,7 @@ describe("a project's payback", () => {
     assert.equal(payback.afterCashOut, true);
     assert.match(
       payback.sentence,
-      new RegExp(`breaks even in month 82, after your cash runs out: past the 12-month bar, so the roadmap rule slows it until conditions turn ${getRegimePublicLabel("EXPANSION")}\\.`),
+      new RegExp(`breaks even in month 82, after your cash runs out: past the 12-month bar, so slow it down until conditions turn ${getRegimePublicLabel("EXPANSION")}\\.`),
     );
   });
 
@@ -115,7 +115,7 @@ describe("a project's payback", () => {
     const payback = sized(buildProjectPayback(project, 0, context({ runwayMonths: 10, netMonthlyBurnUsd: 100_000 })));
     assert.equal(payback.verdict, "misses");
     assert.match(payback.sentence, /^Project 1: /, "an unnamed row is named by its place");
-    assert.match(payback.sentence, /past the 6-month bar your runway sets, which lifts once runway clears 12 months or new money is in the bank\./);
+    assert.match(payback.sentence, /past the 6-month bar for your runway, which goes away once you have 12 months or new money in the bank\./);
   });
 
   it("says when shipping the work moves runway into a band with a different bar", () => {
@@ -129,13 +129,13 @@ describe("a project's payback", () => {
   it("holds every project under six months of cash, whatever it pays back", () => {
     const payback = sized(buildProjectPayback(importer, 0, context({ runwayMonths: 4 })));
     assert.equal(payback.verdict, "held");
-    assert.match(payback.sentence, /with under six months of cash, the rules hold it with every other new commitment\./);
+    assert.match(payback.sentence, /with under six months of cash, it's on hold like every other new commitment\./);
   });
 
   it("checks Sunny work against the runway alone", () => {
     const payback = sized(buildProjectPayback(importer, 0, context({ regime: "EXPANSION" })));
     assert.equal(payback.verdict, "no-bar");
-    assert.match(payback.sentence, /the rules set no bar on roadmap work in Sunny conditions\./);
+    assert.match(payback.sentence, /there's no bar on roadmap work in Sunny conditions\./);
   });
 
   it("says when the saving covers net burn, and adds nothing when the work ships after the cash runs out", () => {
@@ -155,7 +155,7 @@ describe("a project's payback", () => {
     assert.equal(payback.verdict, "no-saving");
     assert.equal(
       payback.sentence,
-      "Keyboard shortcuts: 3 weeks with 1 engineer, $14k of engineer time. It saves no cash a month, so there's no payback to check. Make the case for it on revenue or retention.",
+      "Keyboard shortcuts: 3 weeks with 1 engineer, $14k of engineer time. It doesn't save cash each month, so there's no payback to check. Make the case for it on revenue or retention.",
     );
   });
 
@@ -188,7 +188,7 @@ describe("what the planner copies and draws", () => {
       posture: "TRANSITION",
     });
     const block = formatRunwayPlanCompactBlock(plan, null, lines);
-    assert.match(block, /\nEngineering work against the payback bar:\n• In .+ conditions, the roadmap rule slows anything that pays back in more than a year\.\n• Self-serve importer: /);
+    assert.match(block, /\nEngineering work against the payback bar:\n• In .+ conditions, slow any roadmap work that takes more than a year to pay back\.\n• Self-serve importer: /);
     assert.doesNotMatch(formatRunwayPlanCompactBlock(plan, null, null), /Engineering work/);
   });
 
@@ -233,7 +233,7 @@ describe("whether the market can move the bar", () => {
     for (const runwayMonths of [4, 9]) {
       const bar = resolvePaybackBar("SCARCITY", runwayMonths < 6 ? "critical" : "tight");
       const paybacks = buildProjectPaybacks([importer, rewrite], context({ regime: "SCARCITY", runwayMonths }));
-      assert.match(describeWhatMovesPaybackBar({ bar, scores: freezing, lines, paybacks }), /comes from your (?:cash|runway), so no rate move or headline changes it/);
+      assert.match(describeWhatMovesPaybackBar({ bar, scores: freezing, lines, paybacks }), /depends on your (?:cash|runway)\. No rate move or headline changes it/);
     }
   });
 
@@ -242,7 +242,7 @@ describe("whether the market can move the bar", () => {
     const paybacks = buildProjectPaybacks([importer, rewrite], context({ regime: "SCARCITY" }));
     assert.equal(
       describeWhatMovesPaybackBar({ bar, scores: freezing, lines, paybacks }),
-      "The market sets this bar. It lifts if conditions turn Sunny: funding pressure falls to 70 or below and risk appetite rises above 50 (90 and 49 today). That would stop slowing 1 of your projects that miss it.",
+      "This bar depends on the market. It goes away if conditions turn Sunny: funding pressure falls to 70 or below and risk appetite rises above 50 (90 and 49 today). You could then stop slowing 1 of your projects.",
     );
   });
 
@@ -257,7 +257,7 @@ describe("whether the market can move the bar", () => {
     const paybacks = buildProjectPaybacks([importer, rewrite], context({ regime: "EXPANSION" }));
     assert.equal(
       describeWhatMovesPaybackBar({ bar, scores: { tightness: 40, riskAppetite: 61 }, lines, paybacks }),
-      "Whether there's a payback bar depends on the market. If funding pressure rises above 70 or risk appetite falls to 50 or below (40 and 61 today), a 12-month bar returns, and 1 of your projects would miss it.",
+      "Whether there's a payback bar depends on the market. If funding pressure rises above 70 or risk appetite falls to 50 or below (40 and 61 today), a 12-month bar comes back, and 1 of your projects would miss it.",
     );
   });
 
@@ -278,6 +278,6 @@ describe("whether the market can move the bar", () => {
         onEntriesChange={() => {}}
       />,
     );
-    assert.match(html, /The market sets this bar\. It lifts if conditions turn Sunny/);
+    assert.match(html, /This bar depends on the market\. It goes away if conditions turn Sunny/);
   });
 });

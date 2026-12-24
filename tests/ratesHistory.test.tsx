@@ -34,14 +34,14 @@ describe("the rates since 1990", () => {
   });
 
   it("says when the gap was last below zero", () => {
-    assert.equal(summaryOf(flat(1)), "The gap has not been below zero at a month-end since 2000.");
+    assert.equal(summaryOf(flat(1)), "The gap hasn't been below zero at the end of a month since 2000.");
     const past = flat(1);
     past.splice(3, 2, -0.2, -0.1);
     past.splice(10, 3, -0.2, -0.3, -0.1);
-    assert.equal(summaryOf(past), "The gap was last below zero from Nov 2000 to Jan 2001, 3 month-ends in a row.");
+    assert.equal(summaryOf(past), "The gap was last below zero from Nov 2000 to Jan 2001, 3 months in a row.");
     const single = flat(1);
     single[5] = -0.1;
-    assert.equal(summaryOf(single), "The gap was last below zero in Jun 2000, for one month-end.");
+    assert.equal(summaryOf(single), "The gap was last below zero at the end of Jun 2000, for one month.");
     const now = flat(1);
     now[24] = -0.1;
     assert.equal(summaryOf(now, 3.9), "The gap has been below zero since Jan 2002.");

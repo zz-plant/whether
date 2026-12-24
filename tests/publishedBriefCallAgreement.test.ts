@@ -12,9 +12,10 @@ import { buildActionNowShort } from "../lib/report/reportEvidence";
  * band of the page every shared link lands on, uncorrected, until 2026-09-30.
  */
 
-/* Early records used "Conditions tightening — freeze …"; the builder now writes two sentences. */
+/* Early records used "Conditions tightening — freeze …"; the builder now writes two sentences, and
+   says "steady" where records before 2026-12-23 say "holding". */
 const normalize = (line: string) =>
-  line.replace(/^Conditions (\w+) — (\w)/, (_, tone: string, first: string) => `Conditions are ${tone}. ${first.toUpperCase()}`);
+  line.replace(/^Conditions are holding\./, "Conditions are steady.").replace(/^Conditions (\w+) — (\w)/, (_, tone: string, first: string) => `Conditions are ${tone}. ${first.toUpperCase()}`);
 
 const DIRECTIONS = ["improving", "deteriorating", "stable"] as const;
 
@@ -55,7 +56,7 @@ describe("reading the published briefs in order", () => {
       if (last.regime === brief.regime) continue;
       const before = getRegimePublicLabel(last.regime);
       const said = [publishedBriefDisplay(brief).whatChanged, brief.correction ?? ""].join(" ");
-      assert.ok(said.includes(`read ${before}`) || said.includes(`from ${before} to`), `${brief.slug} after ${last.slug}: ${said}`);
+      assert.ok(said.includes(`, was ${before}`) || said.includes(`read ${before}`) || said.includes(`from ${before} to`), `${brief.slug} after ${last.slug}: ${said}`);
     }
   });
 
@@ -64,7 +65,7 @@ describe("reading the published briefs in order", () => {
       const { whatChanged } = publishedBriefDisplay(brief);
       const conditions = getRegimePublicLabel(brief.regime);
       if (last.regime !== brief.regime || !whatChanged.includes(`to ${conditions}`) || brief.correction) continue;
-      assert.ok(whatChanged.includes(`already read ${conditions}`), `${brief.slug} after ${last.slug}: ${whatChanged}`);
+      assert.ok(whatChanged.includes(`was already ${conditions}`), `${brief.slug} after ${last.slug}: ${whatChanged}`);
     }
   });
 

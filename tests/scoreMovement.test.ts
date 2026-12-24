@@ -209,7 +209,7 @@ describe("what a row and a paste say about the move", () => {
       ],
     };
 
-    assert.match(describeScoreMovementLine({ tightness: cancelling }, aug31) ?? "", /funding pressure did not change \(\+5 from interest rates and -5 from financial-conditions stress/);
+    assert.match(describeScoreMovementLine({ tightness: cancelling }, aug31) ?? "", /funding pressure didn't change \(\+5 from interest rates and -5 from financial-conditions stress/);
   });
 
   it("is written in the page's words, never the engine's", () => {

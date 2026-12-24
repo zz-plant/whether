@@ -125,11 +125,11 @@ const criticalCashNote = ({
 }): string => {
   if (selfFunded) {
     return tooLateToRaise
-      ? `With ${runway} of runway and revenue as your funding, the money that can arrive in time is what customers owe you or would pay early. If that isn't enough, you're choosing between a sale and closing in good order.`
+      ? `With ${runway} of runway and revenue as your funding, the only money likely to come in time is what customers owe you or would pay early. If that isn't enough, you're choosing between a sale and an orderly shutdown.`
       : `With ${runway} of runway and revenue as your funding, the fastest cash is what customers owe you or would pay early.`;
   }
   if (tooLateToRaise) {
-    return `With ${runway} of runway, a new raise is unlikely to close in time. Money from people who already know the company is the realistic option. If that falls short, you're choosing between a sale and closing in good order.`;
+    return `With ${runway} of runway, a new raise is unlikely to close in time. Money from people who already know the company is the realistic option. If that falls short, you're choosing between a sale and an orderly shutdown.`;
   }
   return `With ${runway} of runway, a raise started this quarter can still bring in cash before you run out. Under about three months, one is unlikely to close in time.${isExpansion ? " Conditions are good for raising now, which is a reason to start early." : ""}`;
 };
@@ -163,7 +163,7 @@ export const buildRunwayConditionedNotes = ({
       {
         area: "burn-discipline",
         note: burn
-          ? `With ${runway} of runway and ${formatCommitmentUsd(burn)}/month of net burn, ${burnCut(burn)}. Nothing else moves runway faster this week.`
+          ? `With ${runway} of runway and ${formatCommitmentUsd(burn)}/month of net burn, ${burnCut(burn)}. Nothing else you could do this week adds runway faster.`
           : `With ${runway} of runway, cash is what limits you this week. Cutting burn is the fastest way to stretch it.`,
       },
       {
@@ -172,7 +172,7 @@ export const buildRunwayConditionedNotes = ({
       },
       {
         area: "hiring",
-        note: `With ${runway} of runway, the hiring pause protects the cash every other rule depends on.`,
+        note: `With ${runway} of runway, pausing hiring protects the cash you need for everything else.`,
       },
     ];
     return notes;
@@ -183,8 +183,8 @@ export const buildRunwayConditionedNotes = ({
       {
         area: "capital-raising",
         note: selfFunded
-          ? `With ${runway} of runway and revenue as your funding, your slack comes from how early customers pay.`
-          : `With ${runway} of runway, raise planning has the least slack. If you plan to raise, the process has to finish before the cash does${isExpansion ? ", though good conditions help" : ""}.`,
+          ? `With ${runway} of runway and revenue as your funding, how much slack you have depends on how early customers pay.`
+          : `With ${runway} of runway, a raise is where you have the least slack. If you plan one, it has to close before the cash runs out${isExpansion ? ", though good conditions help" : ""}.`,
       },
       {
         area: "hiring",
@@ -221,7 +221,7 @@ export const buildRunwayConditionedNotes = ({
   const notes: RunwayConditionedNote[] = [
     {
       area: "burn-discipline",
-      note: `With ${runway} of runway, the pauses limit you more than cash does this week.`,
+      note: `With ${runway} of runway, the pauses matter more than cash this week.`,
     },
   ];
   if (isTightening && !selfFunded) {
@@ -318,8 +318,8 @@ export const buildCommitmentImpact = ({
         bandChange: null,
         cashOut: null,
         summary: surplus >= 1
-          ? `Revenue still covers spending at ${cost} more a month: cash keeps growing, by about ${formatCommitmentUsd(surplus)} a month.`
-          : `Revenue still covers spending at ${cost} more a month, with nothing left over: cash holds level.`,
+          ? `Revenue still covers spending at ${cost} more a month, and cash keeps growing by about ${formatCommitmentUsd(surplus)} a month.`
+          : `Revenue still covers spending at ${cost} more a month, with nothing left over, so cash stays flat.`,
         noteAfter: null,
       };
     }
@@ -388,7 +388,7 @@ export const describeProfileRunway = (runway: ProfileRunway, now: Date): string 
   if (runway.basis === "cash-flow-positive") {
     return runway.surplusUsd > 0
       ? `Revenue covers spending, with ${formatCommitmentUsd(runway.surplusUsd)} a month left over, so cash isn't running down.`
-      : "Revenue covers spending exactly, so cash is holding level.";
+      : "Revenue covers spending exactly, so cash is staying flat.";
   }
   const runsOut = formatMonthAfter(now, runway.months);
   if (runway.basis === "entered") {

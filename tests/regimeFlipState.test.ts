@@ -31,9 +31,9 @@ describe("buildRegimeFlipState", () => {
 
     assert.equal(state.pendingCandidate, "DEFENSIVE");
     assert.match(state.text, /Funding pressure is 74, already above 70\./);
-    assert.match(state.text, /Conditions have not changed yet/);
-    assert.match(state.text, /waits on confirmation/);
-    assert.match(state.text, /turn Cloudy once it holds/);
+    assert.match(state.text, /Conditions haven't changed yet/);
+    assert.match(state.text, /stay Sunny until the change is confirmed/);
+    assert.match(state.text, /then turn Cloudy/);
     // The watched line is the one that changes the flip target, not the one
     // already crossed.
     assert.equal(state.watch.dimension, "riskAppetite");

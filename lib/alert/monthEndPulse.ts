@@ -70,13 +70,13 @@ const describeMonthChange = (
   if (!regimeChanged && !tightnessMoved && !riskMoved) {
     return {
       changed: false,
-      headline: "Month-end reading unchanged from the prior month-end.",
+      headline: "Not much has changed since last month-end.",
     };
   }
 
   const parts: string[] = [];
   if (regimeChanged) {
-    parts.push(`conditions moved to ${getRegimePublicLabel(assessment.regime)} from ${getRegimePublicLabel(prior.regime)}`);
+    parts.push(`conditions went from ${getRegimePublicLabel(prior.regime)} to ${getRegimePublicLabel(assessment.regime)}`);
   }
   if (tightnessMoved) parts.push(`funding pressure moved ${tightness > prior.tightness! ? "up" : "down"} to ${tightness}`);
   if (riskMoved) parts.push(`risk appetite moved ${riskAppetite > prior.riskAppetite! ? "up" : "down"} to ${riskAppetite}`);
@@ -100,7 +100,7 @@ export const evaluateMonthEndPulse = ({
   const monthKey = monthKeyFor(recordDate);
   const prior = findPriorMonthEnd(monthlyHistory, recordDate);
   if (!prior) {
-    return { monthKey, changed: false, headline: "No prior month-end reading to compare against." };
+    return { monthKey, changed: false, headline: "There's no earlier month-end to compare with." };
   }
   const { changed, headline } = describeMonthChange(assessment, prior);
   return { monthKey, changed, headline };

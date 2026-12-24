@@ -78,10 +78,10 @@ export function RunwayWorking({
   return (
     <div className="space-y-4 pb-3">
       <p className="text-fluid-sm text-slate-300">
-        Runway is cash divided by spend less revenue. Risk scores it against the range to hold, monthly spend over
-        revenue (capped at 4x, including at zero revenue), compounding monthly growth, and this week&apos;s conditions.
-        The risk level then sets how soon to raise and how far spend should move.
-        {growthAssumedFlat ? " Growth was left blank, so revenue is held flat for the next six months." : null}
+        Runway is your cash divided by monthly spend minus revenue. The risk score compares it with the range to keep, and
+        also counts monthly spend over revenue (capped at 4x, including at zero revenue), compounding monthly growth and
+        this week&apos;s conditions. The risk level decides how soon to raise and how much to change spending.
+        {growthAssumedFlat ? " You left growth blank, so we assumed flat revenue for the next six months." : null}
       </p>
       <div className="weather-switch gap-6 [--col-min:13rem]">
         <div>

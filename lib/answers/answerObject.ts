@@ -25,7 +25,7 @@ type AnswerObject = {
   shortAnswer: string;
   /**
    * What the page prints under the question and `get_answer` returns first: this week's standing
-   * ("No, not this week: hiring is open until risk appetite falls below 44; it is 52."), then
+   * ("No, not this week: hiring is open until risk appetite falls below 44. It's 52 now."), then
    * `shortAnswer`. The rule alone where the page's area has no numbered line.
    */
   leadAnswer: string;

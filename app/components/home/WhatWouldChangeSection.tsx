@@ -158,14 +158,15 @@ export function WhatWouldChangeSection({
      market's units and the record that grades them read as one row (2026-12-02). */
   const proof = (
     <p className="max-w-[52ch] text-fluid-sm text-slate-400">
-      How often these lines held:{" "}
+      How these lines have done:{" "}
       <Link href="/history#confidence-record" className="weather-hit text-sky-300 underline decoration-sky-700 underline-offset-4 hover:text-sky-200">
         the calibration study
       </Link>{" "}
-      ·{" "}
+      and{" "}
       <Link href="/history" className="weather-hit text-sky-300 underline decoration-sky-700 underline-offset-4 hover:text-sky-200">
         the record
       </Link>
+      .
     </p>
   );
 
@@ -260,7 +261,7 @@ export function WhatWouldChangeSection({
   );
 
   return (
-    /* "What would change our mind?", answered with the week's "Conditions change if" sentence
+    /* "What would change this guidance?", answered with the week's "Conditions change if" sentence
        (`buildHomeQuestions`). A read that published no line keeps the label and the claim. */
     <HomeSection
       id={HOME_SECTIONS.watch.id}

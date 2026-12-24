@@ -80,7 +80,7 @@ export const buildDecisionMatrixPayload = ({
         },
         delay: {
           text: compactMatrixText(rule?.avoidNow[0] ?? "", fallbackDelay),
-          detail: rule?.pauseTrigger ?? "Pause if a score nears a change in conditions.",
+          detail: rule?.pauseTrigger ?? "Pause if a score gets close to a change in conditions.",
           action: compactMatrixText(rule?.avoidNow[0] ?? "", fallbackDelay),
           threshold: rule ? formatBoundedDecisionThreshold(rule) : FALLBACK_PAUSE_THRESHOLD,
           reversal: rule ? formatBoundedDecisionReverse(rule) : "Restart once conditions recover",

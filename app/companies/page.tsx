@@ -10,7 +10,7 @@ import { ContentPageShell } from "../components/ui/contentPageShell";
 import { LinkTileList } from "../components/ui/linkTileList";
 
 const title = "What public tech companies have filed";
-const description = "What 50 public tech companies have filed, and this week's conditions beside the figures.";
+const description = "What 50 public tech companies have filed, next to this week's conditions.";
 
 export const metadata: Metadata = buildPageMetadata({
   title,
@@ -34,7 +34,7 @@ export default function CompaniesPage() {
       <section className="weather-panel space-y-3 px-6 max-sm:px-0 py-6">
         <h1 className="text-fluid-2xl font-semibold text-slate-100">What public tech companies have filed</h1>
         <p className="text-sm text-slate-300">
-          Public filings paired with this week&apos;s conditions (not affiliated with these companies). At a private company?{" "}
+          Each company&apos;s public filings, next to this week&apos;s conditions. We aren&apos;t affiliated with any of them. At a private company?{" "}
           <Link href="/roles" className="underline decoration-slate-600 underline-offset-4 hover:text-slate-100">
             Start with your role
           </Link>

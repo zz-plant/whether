@@ -323,7 +323,7 @@ describe("AreaTable moved rows", () => {
         caption="test"
         rows={[
           { area: "hiring", rule: "Backfills only.", changed: "Pause still applies; no change since Sep 30." },
-          { area: "product-tempo", rule: "Keep the roadmap.", changed: "Restart condition no longer holds: risk appetite fell below 54.", moved: true },
+          { area: "product-tempo", rule: "Keep the roadmap.", changed: "Restart condition no longer met: risk appetite fell below 54.", moved: true },
         ]}
       />,
     );
@@ -464,13 +464,13 @@ describe("TrustStrip", () => {
     );
     assert.match(named, />Freezing if risk appetite falls 1 pt<span[^>]*data-next-week/);
     const waiting = renderToStaticMarkup(
-      <TrustStrip recordDateLabel="Oct 5, 2026" sourcesLive sourcesLabel="All sources live" confidenceLabel="MED" margin={{ signal: "tightness", points: 9 }} couldChangeNextWeek changeReason="a change is waiting on a second reading" basis={onRecord} />,
+      <TrustStrip recordDateLabel="Oct 5, 2026" sourcesLive sourcesLabel="All sources live" confidenceLabel="MED" margin={{ signal: "tightness", points: 9 }} couldChangeNextWeek changeReason="one more reading like this one changes conditions" basis={onRecord} />,
     );
-    assert.match(waiting, /Could change next week: a change is waiting on a second reading/);
+    assert.match(waiting, /Could change next week: one more reading like this one changes conditions/);
     const imputed = renderToStaticMarkup(
       <TrustStrip recordDateLabel="Oct 5, 2026" sourcesLive sourcesLabel="All sources live" confidenceLabel="LOW" margin={null} couldChangeNextWeek={false} basis={onRecord} />,
     );
-    assert.match(imputed, /Not measured: an input is missing/);
+    assert.match(imputed, /Can(?:&#x27;|')t tell: an input is missing/);
   });
 
   /* The report intro's phone line (ui-ux-standards §XI): the record date and

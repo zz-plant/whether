@@ -62,7 +62,7 @@ export const guidanceCheckSections = ({
     />,
     <ReportSection key="revisit-call" id="revisit-call" title="What would make this guidance wrong?">
       {checks.warnings.length === 0 ? (
-        <p className="text-sm text-slate-300">No warning is active. The pause lines still apply.</p>
+        <p className="text-sm text-slate-300">No warnings right now. The pause lines still apply.</p>
       ) : (
         <ul className="space-y-4 text-sm text-slate-200" data-trust-warnings>
           {checks.warnings.map((warning) => (
@@ -78,7 +78,7 @@ export const guidanceCheckSections = ({
           <h3 className="text-sm font-semibold text-slate-100">Evidence against it</h3>
           {packet.challenges.length === 0 ? (
             <p className="text-sm text-slate-300">
-              We looked for evidence against the {latestPublishedBrief.slug} brief and found nothing sourced that overturns its guidance.
+              We looked for evidence against the {latestPublishedBrief.slug} brief and didn&rsquo;t find anything with a source that overturns its guidance.
             </p>
           ) : (
             <ul className="space-y-3 text-sm text-slate-200">
@@ -106,7 +106,7 @@ export const guidanceCheckSections = ({
         />
         <p className="text-sm text-slate-300">
           <ActionLink href="/history#confidence-record" variant="inline">
-            How often conditions held at each distance, since 1990
+            When it&rsquo;s close, do conditions change? Every month since 1990
           </ActionLink>
         </p>
       </div>
@@ -140,7 +140,7 @@ export const GuidancePageFoot = ({ model, searchParams }: { model: SignalsPageMo
         </Fold>
       ) : null}
       <p id="trust-snapshot" className="text-xs leading-5 text-slate-400">
-        {PRIMARY_AUDIENCE_SUMMARY} Check the sources and add your own numbers before acting on anything you can&apos;t undo.
+        {PRIMARY_AUDIENCE_SUMMARY} Check the sources and your own numbers before you do anything you can&apos;t undo.
       </p>
     </footer>
   );

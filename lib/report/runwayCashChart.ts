@@ -24,11 +24,11 @@ export const pastStretches = (series: readonly TimeMachineRegimeEntry[], regime:
   return { regimeLabel: getRegimePublicLabel(regime), medianMonths: Math.round((lower + upper) / 2), longestMonths: longest, count: months.length };
 };
 
-/** "Past Freezing stretches lasted 14 months at the median and 36 at the longest." */
+/** "Past Freezing stretches lasted a median of 14 months. The longest was 36." */
 export const describePastStretches = ({ regimeLabel, medianMonths, longestMonths, count }: PastStretches): string =>
   count === 1
     ? `The one past ${regimeLabel} stretch since 1990 lasted ${longestMonths} ${longestMonths === 1 ? "month" : "months"}.`
-    : `Past ${regimeLabel} stretches lasted ${medianMonths} ${medianMonths === 1 ? "month" : "months"} at the median and ${longestMonths} at the longest.`;
+    : `Past ${regimeLabel} stretches lasted a median of ${medianMonths} ${medianMonths === 1 ? "month" : "months"}. The longest was ${longestMonths}.`;
 
 export type RunwayCashChart = {
   /** Months across the plot. */

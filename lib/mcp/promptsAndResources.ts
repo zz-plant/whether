@@ -162,8 +162,8 @@ const buildAnswerPrompt = async (asked: string, query: string, transport: AgentT
   const answer = await runOrRefusal("get_answer", { question: query }, transport);
   return [
     `Answer this question from Whether's guidance: ${asked}`,
-    "Open with the answer's leadAnswer, the line its page opens on, then the rules in force that bear on it. " +
-      "If the answer was refused, say Whether has no answer for this question and pass on where the refusal points. Do not stretch another answer to fit.",
+    "Open with the answer's leadAnswer, the line its page opens on, then the rules that apply. " +
+      "If the answer was refused, say Whether has no answer for this question and pass on where the error says to go next. Do not stretch another answer to fit.",
     ANSWER_RULES,
     block("Answer (get_answer)", answer),
   ].join("\n\n");
@@ -232,7 +232,7 @@ const PROMPTS: readonly WhetherPrompt[] = [
       return [
         "Write this week's Whether call as a note of at most four lines that someone can paste as is: " +
           "the conditions and the call, what changed since the earlier reading, the line that would change the call, and the reading's date with a link.",
-        "Use the state's own words for the conditions and the guidance. Do not add advice it does not give.",
+        "Use the state's own words for the conditions and the guidance. Do not add advice that isn't in it.",
         ANSWER_RULES,
         block("Standup line (get_standup_line)", standup),
         block("This week's state (get_state)", state),

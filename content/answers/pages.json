@@ -14,9 +14,9 @@
     ],
     "category": "climate",
     "shortAnswer": "Start with your own runway and what investors are telling you. Then use rates and credit to test the assumptions in your fundraising plan.",
-    "directAnswer": "Check the financing assumptions in your plan against the dated reading below, along with your cash deadline and what investors have told you. The reading can't tell you whether a particular round will close.",
+    "directAnswer": "Compare the financing assumptions in your plan with the latest scores, your cash deadline and what investors have told you. You can't tell from the scores whether a particular round will close.",
     "audience": "Founders, finance leaders and board operators",
-    "applyHeading": "What the reading changes in your financing plan",
+    "applyHeading": "What to check in your financing plan",
     "mappedDecisionAreas": [
       "capital-raising",
       "burn-discipline"
@@ -37,7 +37,7 @@
         "href": "https://www.federalreserve.gov/monetarypolicy/monetary-policy-what-are-its-goals-how-does-it-work.htm"
       },
       {
-        "label": "Evidence behind the market reading",
+        "label": "The data behind the scores",
         "href": "/signals"
       }
     ]
@@ -54,7 +54,7 @@
     ],
     "category": "climate",
     "shortAnswer": "Partly: investors are choosy but still investing. Fund the work that has already proven itself, and put a review date on the rest.",
-    "directAnswer": "Look at what you're about to fund next to the current risk appetite score. When the score improves, expansion is worth another look. Each bet still needs evidence from customers, a spending limit and a way to stop.",
+    "directAnswer": "Compare what you're about to fund with the current risk appetite score. When the score improves, take another look at expansion. Each bet still needs evidence from customers, a spending limit and a way to stop.",
     "audience": "Leadership teams",
     "applyHeading": "What to check against risk appetite",
     "mappedDecisionAreas": [
@@ -64,8 +64,8 @@
     ],
     "thresholdFocus": "both",
     "featuredOrder": 11,
-    "contextHeading": "What the forecast covers",
-    "context": "Whether’s forecast covers moves from one set of conditions to another. It doesn't give a recession date, your revenue or an investment return. After a rate or credit event, check the dated evidence before you change a plan. The historical comparisons show how the model reads past conditions, so don't take them as a guide to how your company would have done.",
+    "contextHeading": "What we forecast",
+    "context": "We forecast changes from one set of conditions to another. We don't forecast recession dates, your revenue or investment returns. After a rate or credit event, check the latest figures before you change a plan. The historical comparisons are our model's view of past conditions, so don't take them as a guide to how your company would have done.",
     "companyInputs": [
       "Spending or hiring that gets harder to undo as it grows.",
       "Customer demand and available cash for each bet, and the next milestone that would prove it.",
@@ -78,7 +78,7 @@
         "href": "/history"
       },
       {
-        "label": "How the signals are interpreted",
+        "label": "How we interpret the signals",
         "href": "/signals"
       }
     ]
@@ -95,7 +95,7 @@
       "is now a bad time to hire"
     ],
     "category": "decision",
-    "shortAnswer": "Hire when there is a specific bottleneck worth the full cost of an engineer, and your downside cash plan can still pay for the role.",
+    "shortAnswer": "Hire when there's a specific bottleneck worth the full cost of an engineer, and you could still pay for the role in your downside plan.",
     "directAnswer": "Write down the work one more engineer would make possible, then check whether cutting scope or moving someone over would do the job. Approve the role once the ramp period is funded and you've agreed how to measure the result.",
     "audience": "Engineering leaders and founders",
     "applyHeading": "When one more engineer is worth hiring",
@@ -137,7 +137,7 @@
     ],
     "category": "decision",
     "shortAnswer": "Cut new scope if it would push out work customers are counting on, or if you don't have the people for it. Protect work that clearly delivers or keeps customers.",
-    "directAnswer": "Split the roadmap into what you've promised and what's optional. Optional scope waits until customers have shown they want it and people are free to build it. Look at it again once your cash and capacity cover the next milestone.",
+    "directAnswer": "Split the roadmap into what you've promised and what's optional. Hold the optional work until customers have shown they want it and people are free to build it. Look at it again once your cash and capacity cover the next milestone.",
     "audience": "Product and engineering leadership",
     "applyHeading": "Which roadmap work to keep and which to stage",
     "mappedDecisionAreas": [
@@ -152,7 +152,7 @@
     "companyInputs": [
       "Customer commitments, retention risks and reliability work you're already paying for.",
       "Cost and people still needed for each initiative, including maintenance after launch.",
-      "The next milestone customers have to validate, and the work it would push aside."
+      "The next milestone you need customers to validate, and the work it would push aside."
     ],
     "decisionNote": "Keep [core commitments] and defer [new scope]. Pause expansion if [capacity or cash limit] is crossed. Restart at [customer milestone] with [funded capacity]. Owner: [name]. Review: [date].",
     "supportingLinks": [
@@ -179,7 +179,7 @@
       "is it a good time to raise money"
     ],
     "category": "decision",
-    "shortAnswer": "Start preparing now if a round that closes late would leave you below your minimum cash buffer. In that case, do not wait for better conditions.",
+    "shortAnswer": "Start preparing now if a round that closes late would leave you below your minimum cash buffer. In that case, don't wait for better conditions.",
     "directAnswer": "Work backward from the date cash hits your minimum buffer, allowing time for preparation, investor conversations, diligence and a late close. You can afford to wait for better conditions if the company can fund its plan in the meantime.",
     "audience": "Founders, CEOs and CFOs",
     "applyHeading": "When to start the raise",
@@ -221,7 +221,7 @@
       "how do we cut costs fast"
     ],
     "category": "decision",
-    "shortAnswer": "Look at cuts as soon as your runway stops reaching the next milestone with some cushion. When funding is tight, do it sooner.",
+    "shortAnswer": "Look at cuts as soon as your runway won't get you to the next milestone with some cushion. When funding is tight, do it sooner.",
     "directAnswer": "Run the plan with slower revenue or a later round before you approve any more recurring spend. Cut what isn't keeping customers or getting you to the next milestone, and write down the cash level that would bring it back.",
     "audience": "Founders, CFOs, fractional CFOs and operations leaders",
     "applyHeading": "Where to cut first",
@@ -236,7 +236,7 @@
     "companyInputs": [
       "Cash, monthly net burn and payment dates in a downside case.",
       "Time and cost to your next revenue or financing milestone, with a buffer.",
-      "Spend you could stop or renegotiate, the cost of getting out, and any delivery or retention it protects."
+      "Spend you could stop or renegotiate, what it costs to get out, and any delivery or retention you'd put at risk."
     ],
     "decisionNote": "We will reduce [spend] by [amount] to fund [milestone]. Protect [delivery or retention commitment]. Restore spend when [cash buffer and business result] hold. Owner: [name]. Review: [date].",
     "supportingLinks": [
@@ -284,7 +284,7 @@
     "decisionNote": "Hold [requisitions] and allow exceptions for [specific need]. Defer [work] to match capacity. Start again when [cash and workload criteria] hold. Approver: [name]. Review: [date].",
     "supportingLinks": [
       {
-        "label": "The standing policy: which roles to keep, gate or pause",
+        "label": "The longer guide: which roles to keep, gate or pause",
         "href": "/resources/should-we-freeze-hiring-high-interest-rate-environment"
       },
       {
@@ -304,7 +304,7 @@
     ],
     "category": "decision",
     "shortAnswer": "Add reps when you have more qualified demand than the team can cover, and enough cash to recruit them and carry them through ramp and a full sales cycle.",
-    "directAnswer": "First work out whether you're short of reps or short of qualified demand. If your current reps are converting repeatably and the downside plan can still pay for a new rep's ramp, add a small group.",
+    "directAnswer": "First work out whether you're short of reps or short of qualified demand. If your current reps are closing deals consistently and you could still pay for a new rep's ramp in the downside plan, add a small group.",
     "audience": "CROs, CEOs and finance leaders",
     "applyHeading": "When more sales hires pay off",
     "mappedDecisionAreas": [
@@ -358,7 +358,7 @@
     "context": "Customers asking for something is a good start, but it doesn't prove they'd pay or keep using it. Ask what the same people could do for the product you already have. Keep discovery easy to stop until customers and the cash plan justify more.",
     "companyInputs": [
       "Paid demand or repeated use from the customers you'd be building for.",
-      "Cost to build, launch and support it, plus the work the core product gives up.",
+      "Cost to build, launch and support it, plus the work you'd give up on the core product.",
       "The test budget, the milestone that counts as success and the point where you'd stop."
     ],
     "decisionNote": "Test [product hypothesis] with [customer group] inside [budget]. Stop if [evidence target] is missed. Expand after [demand proof and funded support]. Owner: [name]. Review: [date].",
@@ -387,8 +387,8 @@
       "should we spend more on marketing"
     ],
     "category": "decision",
-    "shortAnswer": "Go one step at a time. Raise go-to-market spend again when retention, conversion and payback after gross margin show you can afford the extra cash.",
-    "directAnswer": "Put the next increase behind a customer segment or channel that already works. Stop adding if the results slip outside the range you agreed, and start again when a new cohort supports the cash plan.",
+    "shortAnswer": "Go one step at a time. Raise go-to-market spend again when retention, conversion and payback after gross margin show you can afford it.",
+    "directAnswer": "Put the next increase behind a customer segment or channel that already works. Stop adding if the results slip outside the range you agreed, and start again when a new cohort's results fit the cash plan.",
     "audience": "Growth leaders, CROs and finance partners",
     "applyHeading": "How fast to add go-to-market spend",
     "mappedDecisionAreas": [
@@ -440,10 +440,10 @@
     "thresholdFocus": "both",
     "featuredOrder": 9,
     "contextHeading": "A market-conditions note for an executive meeting",
-    "context": "Keep the market reading separate from the cash, customer and delivery numbers behind each decision. In a portfolio review, ask every company the same questions but look at each one's runway and commitments on their own. Historical reconstructions are useful context. For what was said at the time, use the published weekly briefs.",
+    "context": "Keep market conditions separate from the cash, customer and delivery numbers behind each decision. In a portfolio review, ask every company the same questions but look at each one's runway and commitments on their own. The past months we've scored with today's formula are useful context. For what we said at the time, use the published weekly briefs.",
     "companyInputs": [
-      "The source date, the previous reading and any missing or fallback data.",
-      "The decision affected and its owner, with the internal numbers that support a change.",
+      "The date of the data, the previous scores, and anything that's missing or from an older saved copy.",
+      "The decision it affects and who owns it, with the internal numbers that support a change.",
       "The approval you're asking for and when it gets reviewed, plus anything that would reverse it."
     ],
     "decisionNote": "As of [date], [external change] affects [decision]. Our company evidence is [cash, customer or delivery result]. We propose [action] within [limit]. Revisit if [condition]. Owner: [name]. Source: [dated link].",
@@ -474,7 +474,7 @@
     ],
     "category": "decision",
     "shortAnswer": "It depends on conditions: 9 to 18 months of runway when they're Sunny, 12 to 20 in Stormy, 15 to 24 in Cloudy and 18 to 30 in Freezing. Start the raise while you're still above the low end.",
-    "directAnswer": "Put your cash, monthly spend and revenue into the runway planner and see where you land in the band for current conditions. The planner also gives you a raise window: months 4 through 8 with comfortable coverage, 2 through 5 when coverage is thin, and immediately when it's critical.",
+    "directAnswer": "Put your cash, monthly spend and revenue into the runway planner and see where you land in the band for current conditions. You'll also get a raise window: months 4 through 8 if your coverage is comfortable, 2 through 5 if it's thin, and right away if it's critical.",
     "audience": "Founders, CFOs and board members",
     "applyHeading": "Compare your runway to the band",
     "mappedDecisionAreas": [
@@ -483,7 +483,7 @@
     ],
     "thresholdFocus": "both",
     "contextHeading": "Why the band moves with conditions",
-    "context": "The band is the runway planner's default. It's wider in Freezing conditions because rounds are fewer and take longer to close, and narrower in Sunny ones because capital is easier to reach. It also gets wider at early stages. The record shows how conditions changed after each line. It can't tell you what a particular round will fetch.",
+    "context": "The band is the runway planner's default. It's wider in Freezing conditions because rounds are fewer and take longer to close, and narrower in Sunny ones because capital is easier to reach. It also gets wider at early stages. You can look up how conditions changed in past months, but you can't tell from that what a particular round will fetch.",
     "companyInputs": [
       "Cash in the bank and monthly spend, net of revenue.",
       "Months the raise itself will take: preparation, partner meetings, diligence and a delayed close.",
@@ -493,7 +493,7 @@
     "supportingLinks": [
       {
         "href": "/operate/financial",
-        "label": "The runway planner: your numbers against the band"
+        "label": "Check your numbers in the runway planner"
       },
       {
         "href": "/resources/capital-discipline-venture-backed-companies",
@@ -512,10 +512,10 @@
       "what if the economy slows down"
     ],
     "category": "decision",
-    "shortAnswer": "Decide now what you would cut if each area paused. The pause points are already set, so what's left is knowing your own runway, burn and demand.",
-    "directAnswer": "List where hiring, roadmap and spending would pause, next to your own numbers. For each one, write down what you'd stop and what you'd put off. If conditions change, you've already made the decision.",
+    "shortAnswer": "Decide now what you'd cut if you had to pause each area. We've already set the pause points. You need to know your own runway, burn and demand.",
+    "directAnswer": "List the pause points for hiring, roadmap and spending next to your own numbers. For each one, write down what you'd stop and what you'd put off. If conditions change, you've already made the decision.",
     "audience": "Founders, COOs and CFOs",
-    "applyHeading": "Decide now what each pause would cut",
+    "applyHeading": "Decide now what you'd cut in each area",
     "mappedDecisionAreas": [
       "hiring",
       "product-tempo",
@@ -523,17 +523,17 @@
     ],
     "thresholdFocus": "both",
     "contextHeading": "Why the pause points are set in advance",
-    "context": "Each pause line sits six points past the line where conditions change, and each restart line four points inside it. That gap keeps one noisy reading from reversing a decision and then restarting it. The calibration record found that the published room before a change measures distance from that line, not probability. Demand for your product isn't in the record, so those numbers have to come from you.",
+    "context": "Each pause line is six points past the line where conditions change, and each restart line is four points inside it. Without that gap, one noisy reading could make you stop something and then start it again. When we checked our published room before a change, we found it's a measure of distance from that line, not probability. We don't have data on demand for your product, so you'll need to bring those numbers yourself.",
     "companyInputs": [
-      "Runway in months against the safe band for the current conditions.",
-      "Spending and hires that would stop, wait or carry on if each area paused.",
+      "Your runway in months, compared with the safe band for current conditions.",
+      "The spending and hires you'd stop, delay or keep if you paused each area.",
       "Who approves each cut, and the evidence they'd need to go ahead."
     ],
     "decisionNote": "If [score] crosses [line], we will [action] in [area] within [timeframe]. Approver: [name]. Evidence to start again: [criteria]. Review: [date].",
     "supportingLinks": [
       {
         "href": "/history#confidence-record",
-        "label": "How often the guidance held up, by distance from the line"
+        "label": "When it's close, do conditions change?"
       },
       {
         "href": "/history",
@@ -555,20 +555,20 @@
       "when to hire the first salesperson"
     ],
     "category": "decision",
-    "shortAnswer": "Treat your first salesperson as a new bet. Pay for the role in stages, write down what each stage has to show, and use the same risk appetite pause line as your other new bets.",
-    "directAnswer": "Hire when founder-led sales is repeating: the same segment, the same pitch, closed deals. The full cost of the rep has to be in the cash plan, with a written condition for stopping.",
+    "shortAnswer": "Treat your first salesperson as a new bet. Pay for the role in stages, write down what you need to see at each one, and use the same risk appetite pause line as your other new bets.",
+    "directAnswer": "Hire once the founders keep closing deals in the same segment with the same pitch. Put the full cost of the rep in the cash plan, and write down what would make you stop.",
     "audience": "Founders, CEOs and heads of sales",
     "applyHeading": "When to make the first sales hire",
     "mappedDecisionAreas": [
       "expansion-bets"
     ],
     "thresholdFocus": "risk",
-    "contextHeading": "What risk appetite can and cannot tell you",
-    "context": "The risk appetite score reflects how willing markets are to fund risk and faster expansion. It doesn't know whether your deals convert, so make the case for the hire from your own sales. If the score is already close to its pause line, remember that new bets stop once it drops below.",
+    "contextHeading": "What risk appetite can and can't tell you",
+    "context": "Risk appetite is a measure of how willing markets are to fund risk and faster expansion. It has nothing to do with whether your deals convert, so make the case for the hire from your own sales. If the score is already close to its pause line, remember that you'd pause new bets once it drops below.",
     "companyInputs": [
       "Deals the founders have closed: how many, in which segment and how long each took.",
       "The rep's fully loaded cost, and the cash plan that covers it.",
-      "What each stage has to show before you fund the next one, in writing, with the result that would end it."
+      "What you need to see at each stage before you fund the next one, in writing, and the result that would make you stop."
     ],
     "decisionNote": "Hire [role] when [deal evidence] holds. If [stop condition] by [date], return to [founder-led sales]. Approver: [name]. Review: [date].",
     "supportingLinks": [
@@ -578,7 +578,7 @@
       },
       {
         "href": "/operate",
-        "label": "Test the hire against this week's lines"
+        "label": "Check the hire against this week's guidance"
       }
     ]
   },
@@ -623,8 +623,8 @@
       }
     ],
     "watchouts": [
-      "Raising prices on every customer at once, so you cannot tell which segment pushed back.",
-      "Letting old customers keep the old price forever. The new price never gets a real test.",
+      "Raising prices on every customer at once, so you can't tell which segment pushed back.",
+      "Letting old customers keep the old price forever. You never find out whether the new price works.",
       "Cutting support or reliability to make up for churn. The new price then looks even worse."
     ],
     "faq": [
@@ -656,7 +656,7 @@
     ],
     "category": "decision",
     "shortAnswer": "Cut roles only if the runway math forces it or a role no longer fits the plan. Keep the people who ship and sell, and skip cuts that would slow you down without saving much cash.",
-    "directAnswer": "Work out how many months of runway each cut would add, then start with roles that aren't tied to revenue or core delivery. An even cut across every team weakens the company and can still leave the cash problem in place.",
+    "directAnswer": "Work out how many months of runway each cut would add, then start with roles that aren't tied to revenue or core delivery. Cutting every team evenly weakens the company and may not even fix the cash problem.",
     "audience": "Founders, CEOs and finance leaders",
     "applyHeading": "Which roles to cut",
     "mappedDecisionAreas": [
@@ -686,7 +686,7 @@
     "watchouts": [
       "Cutting every team evenly. That takes out people who ship and sell.",
       "Announcing cuts while severance and notice are still being worked out.",
-      "Cutting so deep that the people left cannot deliver the plan."
+      "Cutting so deep that the people left can't deliver the plan."
     ],
     "faq": [
       {
@@ -695,7 +695,7 @@
       },
       {
         "question": "Should we cut before or after a fundraise?",
-        "answer": "Cut first if the raise is uncertain. You are likely to get better terms with a smaller team than with one that looks unaffordable."
+        "answer": "Cut first if the raise is uncertain. You're likely to get better terms with a smaller team than with one that looks unaffordable."
       },
       {
         "question": "How do we keep the remaining team?",
@@ -745,7 +745,7 @@
     "watchouts": [
       "Paying for new customers while the product is still losing the ones it has.",
       "Cutting retention work to hit a growth number, then watching churn rise.",
-      "Measuring retention for the whole company only. The average hides the segment that is leaving."
+      "Measuring retention for the whole company only. The average hides the segment that's leaving."
     ],
     "faq": [
       {
@@ -758,7 +758,7 @@
       },
       {
         "question": "Should we do both at once?",
-        "answer": "If cash allows. If it does not, fund retention first and keep acquisition to your one proven channel."
+        "answer": "Yes, if you have the cash. If you don't, fund retention first and keep acquisition to your one proven channel."
       }
     ]
   },
@@ -775,7 +775,7 @@
     ],
     "category": "decision",
     "shortAnswer": "Don't raise a bridge unless it gets you to a real milestone on terms you can live with. If it won't, cut burn until you can live on the cash you have.",
-    "directAnswer": "The milestone has to be one that changes the next raise, and the terms can't trap you once you get there. If a bridge fails either test, reduce burn instead.",
+    "directAnswer": "Take one if the milestone would change your next raise and the terms won't trap you once you get there. If either isn't true, cut burn instead.",
     "audience": "Founders and finance leadership",
     "applyHeading": "When to take a bridge round",
     "mappedDecisionAreas": [
@@ -803,22 +803,22 @@
       }
     ],
     "watchouts": [
-      "Using a bridge to put off a cut you will still have to make.",
+      "Using a bridge to put off a cut you'll still have to make.",
       "Accepting terms that make the next priced round harder.",
-      "Paying for a milestone the next investors will not care about."
+      "Paying for a milestone the next investors won't care about."
     ],
     "faq": [
       {
         "question": "How is a bridge different from a normal round?",
-        "answer": "It is smaller and faster, and usually has a cap or discount where a normal round has a full price. The money is there to get you to a milestone."
+        "answer": "It's smaller and faster, and usually has a cap or discount where a normal round has a full price. You raise it to get to a milestone."
       },
       {
         "question": "What terms should we avoid?",
         "answer": "Avoid terms that give away control or put off the next investors. Read the maturity date and check what happens if the milestone slips."
       },
       {
-        "question": "What if we cannot raise a bridge?",
-        "answer": "Cut burn until you can live on current cash. You will be smaller, but you will not run out halfway through a raise."
+        "question": "What if we can't raise a bridge?",
+        "answer": "Cut burn until you can live on current cash. You'll be smaller, but you won't run out halfway through a raise."
       }
     ]
   },
@@ -844,7 +844,7 @@
     ],
     "thresholdFocus": "tightness",
     "featuredOrder": 16,
-    "contextHeading": "Why pay changes take care",
+    "contextHeading": "Be careful when you change pay",
     "context": "Pay is the largest fixed cost at most startups. Changing it is slower and more sensitive than dropping a tool or a vendor, so take your time and explain the reason.",
     "companyInputs": [
       "Runway today and the burn you need to reach.",
@@ -874,11 +874,11 @@
       },
       {
         "question": "How do we explain a pay change?",
-        "answer": "Say what the cash position is, what changes and when you will review it. People take a clear trade better than a surprise."
+        "answer": "Say what the cash position is, what changes and when you'll review it. People take a clear trade better than a surprise."
       },
       {
         "question": "Is equity a substitute for pay?",
-        "answer": "Only for people who value the upside and can wait. Do not assume everyone can."
+        "answer": "Only for people who value the upside and can wait. Don't assume everyone can."
       }
     ]
   },
@@ -903,7 +903,7 @@
     "thresholdFocus": "risk",
     "featuredOrder": 17,
     "contextHeading": "What a new market costs",
-    "context": "Entering a new market costs more than growing in the one you have, and the money takes longer to come back. When funding is cautious, hold a new country or segment to a higher standard.",
+    "context": "Entering a new market costs more than growing in the one you have, and the money takes longer to come back. When investors are cautious, hold a new country or segment to a higher standard.",
     "companyInputs": [
       "Demand you can already see in the target market.",
       "Cost to support it: legal, payments, customer support and localization.",
@@ -951,7 +951,7 @@
     ],
     "category": "decision",
     "shortAnswer": "Cut any tool or vendor that doesn't pay for itself within six months. Keep the ones that save time or revenue.",
-    "directAnswer": "Look for overlap first, such as two tools doing one job or agency seats nobody uses. Then pause any spend that can't show a quick payback.",
+    "directAnswer": "Look for overlap first, such as two tools doing one job or agency seats nobody uses. Then pause anything that won't pay for itself quickly.",
     "audience": "Founders, finance and operations leaders",
     "applyHeading": "Which vendors to cut first",
     "mappedDecisionAreas": [
@@ -985,7 +985,7 @@
     "faq": [
       {
         "question": "How do we decide which tools to cut?",
-        "answer": "Ask whether each one saves time or revenue within six months. If it is unused, or another tool already does the job, cut it."
+        "answer": "Ask whether each one saves time or revenue within six months. If nobody uses it, or another tool already does the job, cut it."
       },
       {
         "question": "Will cutting tools slow the team down?",
@@ -1038,8 +1038,8 @@
       }
     ],
     "watchouts": [
-      "Counting the whole loan as runway when a minimum cash condition means you cannot spend part of it.",
-      "Planning to repay it from a round that has not closed.",
+      "Counting the whole loan as runway when a minimum cash condition means you can't spend part of it.",
+      "Planning to repay it from a round that hasn't closed.",
       "Looking at the interest rate and missing the fees, warrants and early repayment terms."
     ],
     "faq": [
@@ -1049,11 +1049,11 @@
       },
       {
         "question": "Does a minimum cash condition change our runway?",
-        "answer": "Yes. You cannot spend cash the loan makes you hold, so leave it out of your runway."
+        "answer": "Yes. You can't spend cash the loan makes you hold, so leave it out of your runway."
       },
       {
         "question": "What if the payments only work when the next round closes on time?",
-        "answer": "Do not sign. The payments are still due if the round slips. Cut burn or raise equity instead."
+        "answer": "Don't sign. The payments are still due if the round slips. Cut burn or raise equity instead."
       }
     ]
   },
@@ -1070,7 +1070,7 @@
       "is the funding winter over"
     ],
     "category": "climate",
-    "shortAnswer": "Nobody can give you a date. Plan for this stretch to last as long as the longest earlier one. The record shows how long the same conditions lasted before and what came next.",
+    "shortAnswer": "Nobody can give you a date. Plan for this stretch to last as long as the longest earlier one. Here's how long the same conditions lasted before and what came next.",
     "directAnswer": "Look at how long past stretches like this one lasted. If your runway wouldn't cover the longest, plan for that now. Then leave the calendar out of it and change the plan when the scores cross their lines.",
     "audience": "Founders, CFOs and board members",
     "applyHeading": "How to plan without a date",
@@ -1082,7 +1082,7 @@
     "featuredOrder": 20,
     "liveSection": "conditions-run",
     "contextHeading": "Why no one can date the recovery",
-    "context": "Funding conditions change when rates, credit and risk appetite move, sometimes slowly and sometimes in a sudden jump. The month-end record counts how long each stretch of conditions lasted and which conditions followed. Use that count to size your runway.",
+    "context": "Funding conditions change when rates, credit and risk appetite move, sometimes slowly and sometimes in a sudden jump. We've counted how many months each past stretch lasted and what came next. Use that to size your runway.",
     "companyInputs": [
       "Months of runway at your current spend, and at the spend you'd cut to.",
       "The longest earlier stretch of the current conditions, next to that runway.",
@@ -1091,11 +1091,11 @@
     "decisionNote": "Runway now: [months]. Longest earlier stretch of these conditions: [months]. If runway is shorter, cut [spend] by [date] or start the raise by [date]. Revisit when conditions change. Owner: [name]. Review: [date].",
     "supportingLinks": [
       {
-        "label": "Every month-end reading on the record",
+        "label": "Every past month and its scores",
         "href": "/history"
       },
       {
-        "label": "The runway planner: your numbers against the band",
+        "label": "Check your numbers in the runway planner",
         "href": "/operate/financial"
       }
     ],
@@ -1107,7 +1107,7 @@
     "faq": [
       {
         "question": "Is there a forecast for when funding comes back?",
-        "answer": "No. The site counts, from the month-end record, how long earlier stretches of the same conditions lasted and what followed them. That is a count, not a forecast. The next stretch could be shorter or longer than any before it."
+        "answer": "No. We can show you how many months earlier stretches of the same conditions lasted and what came next. That's a count, not a forecast. The next stretch could be shorter or longer than any before it."
       },
       {
         "question": "What counts as a recovery on this site?",
@@ -1130,9 +1130,9 @@
     ],
     "category": "climate",
     "shortAnswer": "When short-term rates go up, money costs more, and lenders and investors ask more of each loan and round. The gap between long and short rates shows how willing investors are to take risk. Your own terms still come down to your runway and your investor conversations.",
-    "directAnswer": "Read the short rate and the yield gap below, then look at the parts of your plan they touch: loan or venture-debt terms, the size and timing of a raise, and anything that only pays when money is cheap. One rate cut changes little by itself. Wait until the scores cross their lines before you change the plan.",
+    "directAnswer": "Look at the short rate and the yield gap below, then at the parts of your plan they affect: loan or venture-debt terms, the size and timing of a raise, and anything that only pays when money is cheap. One rate cut changes little by itself. Wait until the scores cross their lines before you change the plan.",
     "audience": "Founders, finance leaders and board operators",
-    "applyHeading": "Which parts of your plan rates touch",
+    "applyHeading": "Which parts of your plan depend on rates",
     "mappedDecisionAreas": [
       "capital-raising",
       "burn-discipline"
@@ -1140,8 +1140,8 @@
     "thresholdFocus": "both",
     "featuredOrder": 21,
     "liveSection": "rates",
-    "contextHeading": "How rates reach a startup",
-    "context": "You feel rates through what lenders charge, the return investors expect and how freely customers spend. The site uses the short-term Treasury rate as the cost of money. The gap between the 10-year and 2-year Treasury yields is its read on risk appetite. A Fed cut doesn't make financing easier for your company by itself, so look at loan terms and investor conversations first.",
+    "contextHeading": "How rates affect a startup",
+    "context": "Rates affect what lenders charge, the return investors expect and how freely customers spend. We use the short-term Treasury rate as the cost of money, and the gap between the 10-year and 2-year Treasury yields as a sign of risk appetite. A Fed cut doesn't make financing easier for your company by itself, so look at loan terms and investor conversations first.",
     "companyInputs": [
       "Any debt, venture debt or credit line, with its rate and repayment dates.",
       "The raise you're planning and the milestone it has to fund.",
@@ -1154,7 +1154,7 @@
         "href": "https://www.federalreserve.gov/monetarypolicy/monetary-policy-what-are-its-goals-how-does-it-work.htm"
       },
       {
-        "label": "Evidence behind the market reading",
+        "label": "The data behind the scores",
         "href": "/signals"
       }
     ],
@@ -1169,8 +1169,8 @@
         "answer": "Not by themselves. A cut makes money cheaper, but investors also look at risk appetite and your own numbers. The guidance here changes when the scores cross their lines."
       },
       {
-        "question": "Which rates does the site read?",
-        "answer": "A short-term Treasury rate for the cost of money, and the 2-year and 10-year Treasury yields for the gap between them. The rates reading near the top names each series and the date it was read."
+        "question": "Which rates does Whether use?",
+        "answer": "A short-term Treasury rate for the cost of money, and the 2-year and 10-year Treasury yields for the gap between them. You'll find the latest rates and their date near the top of the page."
       }
     ]
   },
@@ -1186,10 +1186,10 @@
       "starting a company in a downturn"
     ],
     "category": "decision",
-    "shortAnswer": "Start when the idea and the team are ready. When money is tight, raise enough for a longer runway and spend it more slowly. In every condition, the runway planner adds three months to its band for a seed company.",
-    "directAnswer": "Read the seed guidance below for current conditions and size your first round to the seed runway band. Hire the people the first milestone needs and nobody else yet. Before you spend anything, set the date you'd raise again.",
+    "shortAnswer": "Start when the idea and the team are ready. When money is tight, raise enough for a longer runway and spend it more slowly. Whatever the conditions, plan on three months more than our usual runway band for a seed company.",
+    "directAnswer": "Read the seed guidance below for current conditions and size your first round to the seed runway band. Hire the people you need for the first milestone and nobody else yet. Before you spend anything, set the date you'd raise again.",
     "audience": "First-time founders and people about to start a company",
-    "applyHeading": "Starting under the current conditions",
+    "applyHeading": "Starting a company in current conditions",
     "mappedDecisionAreas": [
       "capital-raising",
       "hiring",
@@ -1198,17 +1198,17 @@
     "thresholdFocus": "both",
     "featuredOrder": 22,
     "liveSection": "seed",
-    "contextHeading": "What conditions change for a new company",
+    "contextHeading": "How conditions affect a new company",
     "context": "In tight conditions a new company often raises less, on stricter terms, and has to show demand sooner. In easy conditions it can spend faster, and that can become a habit. Neither is a reason to start or to wait. What changes is the plan: the size of the first round, how long it has to last and how many people you hire before the first milestone.",
     "companyInputs": [
       "Months you can go before the first round closes, personally and for the company.",
       "The first milestone an investor would fund, and the months it takes to reach.",
-      "Hires that milestone needs, and the ones that can wait."
+      "The hires you need for that milestone, and the ones that can wait."
     ],
     "decisionNote": "First round: [amount] for [months] of runway, against the seed band of [min] to [max] months. First milestone: [milestone] by [date]. First hires: [roles]. Owner: [name]. Review: [date].",
     "supportingLinks": [
       {
-        "label": "The runway planner: your numbers against the band",
+        "label": "Check your numbers in the runway planner",
         "href": "/operate/financial"
       },
       {
@@ -1224,11 +1224,11 @@
     "faq": [
       {
         "question": "Should I wait for a better market to start?",
-        "answer": "Only if waiting costs you nothing. Conditions have changed many times on the record, and nobody can date the next change. If you are ready, start, and plan your cash for the conditions you start in."
+        "answer": "Only if waiting costs you nothing. Conditions have changed many times before, and nobody can say when they'll change next. If you're ready, start, and plan your cash for the conditions you start in."
       },
       {
         "question": "How much runway does a new company need?",
-        "answer": "Three months more than the runway planner’s base band, in every condition. The seed reading near the top has the band for current conditions, before your sector and growth rate move it."
+        "answer": "Three months more than our usual runway band, whatever the conditions. The seed band for current conditions is near the top of the page, before any adjustment for your sector and growth rate."
       }
     ]
   },
@@ -1274,18 +1274,18 @@
       }
     ],
     "watchouts": [
-      "Starting because of a date on the calendar when the numbers are not there yet.",
-      "Counting growth from a channel that has not paid back yet.",
+      "Starting because of a date on the calendar when the numbers aren't there yet.",
+      "Counting growth from a channel that hasn't paid back yet.",
       "Letting runway fall below the band while the round is out."
     ],
     "faq": [
       {
         "question": "Is a Series A harder to raise when conditions are tight?",
-        "answer": "Yes. When funding pressure is high, investors ask for more proof and rounds take longer to close. The Series A reading near the top has the guidance for current conditions."
+        "answer": "Yes. When funding pressure is high, investors ask for more proof and rounds take longer to close. The guidance for current conditions is near the top of the page."
       },
       {
-        "question": "What if we are not ready for a Series A?",
-        "answer": "Then choose between a bridge round and a smaller plan. The bridge-round answer covers when a bridge makes sense."
+        "question": "What if we're not ready for a Series A?",
+        "answer": "Then choose between a bridge round and a smaller plan. We cover when a bridge makes sense in the bridge round answer."
       }
     ]
   }

@@ -21,7 +21,7 @@ export const metadata: Metadata = buildPageMetadata({
      the description 199. */
   title: "Why this guidance? The rates and funding data behind it",
   description:
-    "It follows two scores, funding pressure and risk appetite, built from public rates and market data. See what moved this week, how each score is worked out and how current the data is.",
+    "It's based on two scores, funding pressure and risk appetite, built from public rates and market data. See what moved this week, how each score is worked out and how current the data is.",
   path: "/signals",
   imageAlt: "Why this guidance? The evidence behind this week",
   imageParams: {

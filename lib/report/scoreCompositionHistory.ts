@@ -144,25 +144,24 @@ const describeBiggestInputs = (months: readonly CompositionHistoryMonth[], label
   const ranked = [...counts].sort((left, right) => right[1] - left[1]);
   const [first, ...rest] = ranked;
   if (!first) return "";
-  const lead = `${upperFirst(COMPOSITION_SOURCE_CLAUSES[first[0]])} was its biggest input at ${rest.length === 0 ? `all ${first[1]}` : first[1]} of them`;
-  const others = rest.map(([source, count]) => `${COMPOSITION_SOURCE_CLAUSES[source]} at ${count}`);
-  return `${label} was above 0 at ${scored.length} of ${split.length} month-ends. ${lead}${others.length > 0 ? `, ${listWords(others)}` : ""}.`;
+  const lead = `${upperFirst(COMPOSITION_SOURCE_CLAUSES[first[0]])} was its biggest input in ${rest.length === 0 ? `all ${first[1]}` : first[1]} of them`;
+  const others = rest.map(([source, count]) => `${COMPOSITION_SOURCE_CLAUSES[source]} in ${count}`);
+  return `${label} was above 0 in ${scored.length} of ${split.length} months. ${lead}${others.length > 0 ? `, ${listWords(others)}` : ""}.`;
 };
 
 /**
- * "Stock-market volatility took points off risk appetite at 40 of 178 month-ends, at
- * most 44 (Aug 2015). At 9 of them it held risk appetite at or below 50 where the
- * recession warning gauge alone read above it." The second sentence counts the months
+ * "Stock-market volatility took points off risk appetite in 40 of 178 months, 44 at
+ * most (Aug 2015). In 9 of them, risk appetite would have been above 50 without that." The second sentence counts the months
  * the subtraction decided which side of the line the score sat on.
  */
 const describeSubtraction = (months: readonly CompositionHistoryMonth[], label: string, line: number, sources: readonly CompositionHistorySource[]) => {
   const split = months.filter((month) => month.points !== null);
   const stress = sources.find((entry) => entry.source === "marketStress");
-  if (!stress) return `${upperFirst(COMPOSITION_SOURCE_CLAUSES.curve)} alone set ${label.toLowerCase()} at all ${split.length} month-ends.`;
+  if (!stress) return `${upperFirst(COMPOSITION_SOURCE_CLAUSES.curve)} alone set ${label.toLowerCase()} in all ${split.length} months.`;
   const decided = split.filter((month) => (month.points?.curve ?? 0) > line && month.published.riskAppetite <= line).length;
-  const lead = `${stress.name} took points off ${label.toLowerCase()} at ${stress.months} of ${split.length} month-ends, at most ${stress.most} (${stress.mostMonth}).`;
+  const lead = `${stress.name} took points off ${label.toLowerCase()} in ${stress.months} of ${split.length} months, ${stress.most} at most (${stress.mostMonth}).`;
   return decided > 0
-    ? `${lead} At ${decided} of them it held ${label.toLowerCase()} at or below ${line} where ${COMPOSITION_SOURCE_CLAUSES.curve} alone read above it.`
+    ? `${lead} In ${decided} of them, ${label.toLowerCase()} would have been above ${line} without that.`
     : lead;
 };
 

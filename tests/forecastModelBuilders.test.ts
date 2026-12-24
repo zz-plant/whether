@@ -370,6 +370,6 @@ describe("transition velocity estimates", () => {
 
     assert.equal(estimate.status, "insufficient_history");
     assert.equal(estimate.sampleSize, 1);
-    assert.match(estimate.displayLabel, /insufficient history/i);
+    assert.match(estimate.displayLabel, /not enough history/i);
   });
 });

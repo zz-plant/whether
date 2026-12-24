@@ -87,7 +87,7 @@ describe("buildSourceHealthRows", () => {
     const marketStress = rows.find((row) => row.sourceName === "Market stress");
 
     assert.equal(marketStress?.mode, "fallback");
-    assert.match(marketStress?.activeFallbackReason ?? "", /mixing live and cached values/i);
+    assert.match(marketStress?.activeFallbackReason ?? "", /data is live and some isn't/i);
   });
 
   /*
@@ -108,7 +108,7 @@ describe("buildSourceHealthRows", () => {
 
     const reason = rows.find((row) => row.sourceName === "Market stress")?.activeFallbackReason ?? "";
 
-    assert.match(reason, /cached: HY spread/, "the cached series is named");
+    assert.match(reason, /saved: HY spread/, "the cached series is named");
     assert.ok(!reason.includes("BBB spread"), "a live series is not blamed");
     // CHICAGO_FCI and VIX_INDEX are in the group but absent from the reading set entirely,
     // which is a different failure from a stale value and reads differently.
@@ -126,7 +126,7 @@ describe("buildSourceHealthRows", () => {
 
     const reason = rows.find((row) => row.sourceName === "Inflation")?.activeFallbackReason ?? "";
 
-    assert.match(reason, /running on cached snapshot values \(cached: CPI YoY\)/);
+    assert.match(reason, /using saved data for Inflation \(saved: CPI YoY\)/);
     assert.ok(!reason.includes("not loaded"), "nothing is missing, so nothing claims to be");
   });
 
@@ -355,7 +355,7 @@ describe("the /trust source board", () => {
   it("says when a source has never answered rather than printing a date", () => {
     const [treasury] = buildSourceBoardRows(buildSourceHealthRows({ treasury: buildTreasury({ fetched_at: undefined }), macroSeries: [], now }));
     assert.equal(treasury?.stateLabel, "Not confirmed");
-    assert.equal(treasury?.updatedLabel, "No update on record");
+    assert.equal(treasury?.updatedLabel, "No update recorded");
     assert.equal(treasury?.asIntended, false);
     assert.equal(treasury?.windowUsed, null, "no update, no bar");
   });

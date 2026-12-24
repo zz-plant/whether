@@ -73,7 +73,7 @@ describe("the sentence over the homepage table", () => {
     assert.equal(describeWeeklyMovement(moved), "The scores moved toward tighter money this week.");
     assert.equal(
       describeWeeklyMovement({ ...moved, comparisonUnavailable: true, basis: comparisonBasis(comparedWith) }),
-      "No previous week to compare the scores against.",
+      "There's no earlier week to compare with.",
     );
   });
 });
@@ -111,7 +111,7 @@ describe("the homepage's changed-signals table", () => {
        route passes ("What changed since Aug 31") dates it. */
     assert.ok(text.includes("Money got much harder to raise."), "27 points, said in the reader's words");
     assert.match(text, /Aug 31: 63/, "the ladder names its hollow dot for the reading it is drawn from");
-    assert.match(text, /compares with Aug 31, and where it stands now/);
+    assert.match(text, /Each signal now, compared with Aug 31/);
     assert.match(text, /since Aug 31/, "and the move is read out against it");
     assert.doesNotMatch(text, noWords);
   });

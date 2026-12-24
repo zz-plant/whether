@@ -212,7 +212,7 @@ const heldText = (assessment: RegimeAssessment): string[] => {
   ];
 };
 
-const DISAGREEMENT = /two scores (point in different directions|disagree)|until the scores agree/;
+const DISAGREEMENT = /two scores (point in (?:very )?different directions|disagree)|until the (?:scores agree|two scores point the same way)/;
 
 describe("a held week states the reason it is held for", () => {
   for (const code of ["signals-disagree", "signals-dispersed", "inputs-missing"] as const) {

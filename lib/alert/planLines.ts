@@ -206,7 +206,7 @@ const describeCrossingAtRunway = (area: DecisionArea, regime: string, runway: Pl
     return note ? `${note} (${age})` : `${age} ${runwayBandSublabel(band)}.`;
   }
   return note
-    ? `${note} (Your runway band, set on ${setOn}.)`
+    ? `${note} (Based on the runway band you set on ${setOn}.)`
     : `With ${runwayBandPhrase(band)} of runway, the band you set on ${setOn}: ${runwayBandSublabel(band).toLowerCase()}.`;
 };
 
@@ -226,10 +226,10 @@ export const describePlanLineCrossing = (
   return crossing.side === "pause"
     ? {
       headline: `${area}: pause now, by your rule`,
-      body: `You set ${area.toLowerCase()} to pause if ${clause}. ${today} The plan you made for ${area.toLowerCase()} pauses until your restart condition holds.${atRunway}`,
+      body: `You set ${area.toLowerCase()} to pause if ${clause}. ${today} Your plan for ${area.toLowerCase()} is on pause until your restart condition is met.${atRunway}`,
     }
     : {
       headline: `${area}: clear to restart, by your rule`,
-      body: `You set ${area.toLowerCase()} to restart when ${clause}. ${today} The work you held can resume.${atRunway}`,
+      body: `You set ${area.toLowerCase()} to restart when ${clause}. ${today} You can restart the work you paused.${atRunway}`,
     };
 };

@@ -126,7 +126,7 @@ describe("/history dates what it is showing", () => {
     assert.doesNotMatch(html, /Through |month-end conditions had been/i);
     assert.doesNotMatch(html, /Record starts/, "the start date is the count tiles' window");
     const text = html.replace(/<!--[\s\S]*?-->/g, "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
-    assert.equal((text.match(/Current conditions held/g) ?? []).length, 1);
+    assert.equal((text.match(/Current conditions have lasted/g) ?? []).length, 1);
     assert.match(text, /since Jan 2024/);
   });
 
@@ -192,8 +192,8 @@ describe("/history dates what it is showing", () => {
     const text = html.replace(/<!-- -->/g, "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
 
     assert.doesNotMatch(text, /Months in each quadrant/);
-    assert.match(text, /Months under each set of conditions/);
-    assert.match(text, /They differ from the quadrant the dot sits in for 2 of these 4 months/);
+    assert.match(text, /Months in each condition/);
+    assert.match(text, /In 2 of these 4 months, the dot is in a different corner/);
   });
 
   it("keeps the phase map's panel and caveat on the same fact", () => {
@@ -228,14 +228,14 @@ describe("the site gives one account of what is new and what the scores read", (
 
   it("/about names no score input the published formula does not use", async () => {
     const text = await aboutText();
-    const builtFrom = text.slice(text.indexOf("What it is built from"), text.indexOf("Corrections and questions"));
+    const builtFrom = text.slice(text.indexOf("Where the scores come from"), text.indexOf("Corrections and questions"));
 
-    assert.ok(builtFrom.length > 0, "expected a 'What it is built from' section");
+    assert.ok(builtFrom.length > 0, "expected a 'Where the scores come from' section");
     assert.doesNotMatch(builtFrom, /software valuation/i, "public software valuations enter neither score");
     const conditionsSentence = builtFrom.split(/(?<=\.)\s/).find((sentence) => /Sunny, Cloudy, Stormy or Freezing/.test(sentence));
     assert.ok(conditionsSentence, "expected the sentence that names the four conditions");
     assert.doesNotMatch(conditionsSentence, /inflation|labor|unemployment/i, "inflation and labor do not set the conditions");
-    assert.match(builtFrom, /Inflation and unemployment[^.]*neither score/, "the page should say what it reads but does not score");
+    assert.match(builtFrom, /Shown but not counted: inflation and unemployment/, "the page should say what it reads but does not score");
   });
 
   it("/about explains the method and links the record that grades it", async () => {
@@ -292,7 +292,7 @@ describe("/about says how often the guidance moves, from the record", () => {
     assert.ok(record, "expected the bundled archive to be long enough for a record");
     const text = renderToStaticMarkup(<AboutPage />).replace(/<!-- -->/g, "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
 
-    assert.match(text, /Where it fits and where it does not/);
+    assert.match(text, /What it(?:&apos;|&#x27;|')s good for/);
     assert.ok(text.includes(`changed ${record.regimeChanges} times in ${record.monthsCovered} months`));
     assert.ok(text.includes(`an area paused or restarted in ${record.lineCrossingMonths} of them`));
   });

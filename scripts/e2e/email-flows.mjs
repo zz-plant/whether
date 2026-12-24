@@ -198,7 +198,7 @@ async function main() {
   check("the mail says the link expires", /works for 7 days/i.test(weekly.mail?.text ?? ""), weekly.mail?.text?.slice(0, 200));
   check("confirming answers 200", weekly.page?.status === 200, `status ${weekly.page?.status}`);
   check("confirming says what now arrives", /This address now gets the Whether weekly brief/i.test(weekly.page?.text ?? ""), weekly.page?.text?.slice(0, 200));
-  check("confirming promises an unsubscribe link", /Every email carries a link to unsubscribe/i.test(weekly.page?.text ?? ""), weekly.page?.text?.slice(0, 200));
+  check("confirming promises an unsubscribe link", /Every email has an unsubscribe link/i.test(weekly.page?.text ?? ""), weekly.page?.text?.slice(0, 200));
 
   /* A second subscriber who only wants the brief, kept for the one-click check. */
   const clickAddress = `e2e-click-${RUN}@example.com`;
@@ -325,7 +325,7 @@ async function main() {
     const leavePage = await fetch(leaveUrl);
     const leaveText = textOf(await leavePage.text());
     check("opening the link changes nothing", /Unsubscribe from Whether\?/i.test(leaveText), leaveText.slice(0, 200));
-    check("it says what stops", /stops every email Whether sends/i.test(leaveText), leaveText.slice(0, 220));
+    check("it says what stops", /stops every email we send/i.test(leaveText), leaveText.slice(0, 220));
 
     const totalBefore = await post("/api/email/send-weekly", {}, authed).then((response) => response.json());
     const left = await formPost("/api/email/unsubscribe", { token: leaveToken });

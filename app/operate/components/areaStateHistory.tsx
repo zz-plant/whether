@@ -82,10 +82,9 @@ export function AreaStateHistory({ months }: { months: readonly AreaStateMonth[]
       <figcaption className="space-y-1">
         <span className="block text-sm font-semibold text-slate-100">Each area by month-end</span>
         <span className="block max-w-[60ch] text-xs leading-5 text-slate-400">
-          Each area at the last {months.length} month-ends,{" "}
+          What this week’s rules would have done at the end of each of the last {months.length} months,{" "}
           <time dateTime={monthKey(first.recordDate)}>{first.label}</time> to{" "}
-          <time dateTime={monthKey(last.recordDate)}>{last.label}</time>: the month-end readings, scored with today’s
-          formula, against this week’s rules.
+          <time dateTime={monthKey(last.recordDate)}>{last.label}</time>. Past scores use today’s formula.
         </span>
       </figcaption>
       <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-300" aria-label="Key">
@@ -214,7 +213,7 @@ export function AreaStateHistory({ months }: { months: readonly AreaStateMonth[]
             })}
           </div>
           <p className="pointer-events-none absolute inset-x-0 bottom-0 min-h-12 text-xs leading-5 text-slate-400 transition-opacity duration-150 group-has-[a:hover]/history:opacity-0 group-has-[a:focus-visible]/history:opacity-0 motion-reduce:transition-none">
-            Point at or focus a month to read it in full. Open it to see this page as it read then.
+            Point at or tab to a month for the details. Open it to see this page as it was then.
           </p>
         </div>
       </div>

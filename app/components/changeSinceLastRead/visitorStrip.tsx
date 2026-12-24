@@ -127,10 +127,10 @@ export const ReturningVisitorDeltaStrip = ({
           {/* "Since your last review" was a kicker over "What changed for your
               current guidance."; the heading says it in one line (2026-10-09). */}
           <h2 id="returning-visitor-delta-title" className="text-base font-semibold text-slate-100 sm:text-lg">
-            What changed since your last review
+            What changed since you were last here
           </h2>
           <p className="text-xs text-slate-300">
-            From the {formatDateLabel(previous.recordDate)} reading you last opened here to {formatDateLabel(recordDate)}.
+            From the {formatDateLabel(previous.recordDate)} scores you last saw here to {formatDateLabel(recordDate)}.
           </p>
         </div>
         <a
@@ -140,7 +140,7 @@ export const ReturningVisitorDeltaStrip = ({
           {openPanelLabel}
         </a>
       </div>
-      <ul className="mt-3 flex flex-wrap gap-2" aria-label="Returning visitor impact tags">
+      <ul className="mt-3 flex flex-wrap gap-2" aria-label="Scores that moved">
         {movedItems.map((item) => (
           <li key={item.label}>
             {/* The two numbers, not "Up · Medium impact" (2026-12-22): the bands behind "impact" were

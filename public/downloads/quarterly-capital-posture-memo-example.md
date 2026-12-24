@@ -1,10 +1,9 @@
 # Quarterly capital planning memo (example)
 
-> **This is a worked example, not a live reading.** The figures below are from an
-> illustrative quarter and were never a published reading. For this week's
-> guidance, the room before a change and the conditions that would change it, see
-> https://whether.work. The blank version of this document is
-> /downloads/capital-posture-template.md.
+> **This is a worked example, not a live reading.** The figures are illustrative,
+> from a made-up quarter, and we never published them. For this week's guidance,
+> how close a change is and what would change it, see https://whether.work. The
+> blank version of this document is /downloads/capital-posture-template.md.
 
 **Quarter:** Q3 (Jul–Sep) · **Prepared for:** Board meeting, 8 Oct
 **Conditions at quarter end:** Freezing · **Room before a change:** some
@@ -12,15 +11,15 @@
 
 ## Executive summary
 
-- **Conditions this quarter:** Freezing, and they held all thirteen weeks. We entered
-  the quarter one week after conditions moved off Sunny, and they have not moved
-  back.
-- **Why now:** Funding pressure sat 4 points above the line where conditions
-  change for the whole quarter, driven by the front end rather than by spreads.
-  Risk appetite stayed below its line on a flat-to-inverted curve. Neither score
-  reversed. Nothing in the plan below was re-opened mid-quarter.
+- **Conditions this quarter:** Freezing for all thirteen weeks. We started the
+  quarter one week after conditions moved off Sunny, and they haven't moved back.
+- **Why now:** Funding pressure was 4 points above the line where conditions
+  change for the whole quarter. Short-term rates drove that, and credit spreads
+  didn't. Risk appetite stayed below its line, with long-term rates level with
+  short-term ones or below them. Neither score crossed back, and we didn't reopen
+  anything in the plan below mid-quarter.
 - **Key risks:** Two of our three largest commitments are annual and renew in
-  Q4. Being wrong about the guidance gets more expensive in November.
+  Q4. If we're wrong about conditions, it gets more expensive in November.
 
 ## Committed / Staged / Off the table
 
@@ -32,35 +31,34 @@
 | Hire 4 engineers against the FY plan | Staged | CTO | Offers rescinded pre-start | Cut to 2, both senior |
 | Two-year compute reservation | Off the table | CTO | None (prepaid, non-refundable) | **Not taken** |
 
-Decisions are classed by how hard they are to undo. The compute reservation was
-the cheapest line on this list per unit and the only one with no way back. We did
-not do it.
+We sort decisions by how hard they are to undo. The compute reservation was the
+cheapest thing on this list per unit and the only one we couldn't back out of. We
+didn't do it.
 
 ## Pause and restart conditions
 
-Each condition has a number, a duration, an owner, and what happens when it is
-met.
+For each one, we've set a number, how long it has to last, who owns it, and what
+we do when it's met.
 
-1. **Re-open the Series B process:** restart when funding pressure closes below
-   52 for two consecutive weekly reads. Owner: CEO. On breach: re-open the
-   process at the next Monday reading, no board vote required.
-2. **Release the two held engineering reqs:** restart when risk appetite closes
-   above 50 for two consecutive weekly reads *and* conditions are not Freezing.
-   Owner: CTO. On breach: reqs go live within five working days.
+1. **Reopen the Series B process:** restart when funding pressure is below 52
+   for two weekly readings in a row. Owner: CEO. When that happens, we reopen the
+   process the next Monday, with no board vote.
+2. **Release the two engineering roles on hold:** restart when risk appetite is
+   above 50 for two weekly readings in a row *and* conditions are not Freezing.
+   Owner: CTO. When that happens, we post the roles within five working days.
 3. **Pause all discretionary spend above $25k:** pause when funding pressure
-   closes above 75, or conditions read Freezing in any single week. Owner: CFO.
-   On breach: spend authority drops to the CFO for the rest of the quarter, and
-   this memo is re-issued inside a week.
+   is above 75, or conditions are Freezing in any single week. Owner: CFO. When
+   that happens, only the CFO can approve spending for the rest of the quarter,
+   and we reissue this memo within a week.
 
-Conditions 1 and 2 were not met this quarter. Condition 3 came within 1 point of
-being met.
+We didn't meet conditions 1 or 2 this quarter. Condition 3 came within 1 point.
 
 ## Board asks
 
-- **Approvals requested:** Carry the two unfilled engineering reqs into Q4 at the
-  same level rather than re-scoping them. Authorise the Series B process to open
-  on condition 1 without a further board vote.
+- **Approvals requested:** Keep the two unfilled engineering roles open into Q4 at
+  the same level, without re-scoping them. Let us open the Series B process once
+  condition 1 is met, without another board vote.
 - **Guardrails requested:** Keep the $25k discretionary ceiling in condition 3 for
-  Q4 even if conditions improve, because the annual renewals land inside it.
-- **Next review:** Weekly against the conditions above; full re-issue of this memo
-  at quarter end, or within a week of condition 3 being met.
+  Q4 even if conditions improve, because the annual renewals come up then.
+- **Next review:** We check the conditions above every week. We'll reissue this
+  memo in full at quarter end, or within a week of meeting condition 3.

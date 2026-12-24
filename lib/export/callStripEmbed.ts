@@ -197,8 +197,8 @@ ${documentHead(theme)}
 </head>
 <body>
 <main id="main-content">
-<h1>This week's guidance could not be read just now.</h1>
-<div class="foot"><p>The frame tries again each time the page opens.</p><a href="${escapeHtml(`${siteUrl}/`)}" target="_blank" rel="noopener">Open the brief on Whether →</a></div>
+<h1>We can't load this week's guidance right now.</h1>
+<div class="foot"><p>Reload the page to try again.</p><a href="${escapeHtml(`${siteUrl}/`)}" target="_blank" rel="noopener">Open the brief on Whether →</a></div>
 </main>
 </body>
 </html>`;

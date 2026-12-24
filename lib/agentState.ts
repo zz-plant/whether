@@ -46,13 +46,13 @@ export const nextWeeklyCallDue = (now: Date): string => {
 const sideSchema = z.enum(["above", "below", "at"]);
 
 const lineSchema = z.object({
-  line: z.number().describe("The score at which this line sits."),
+  line: z.number().describe("The score where this line is set."),
   distance: z.number().describe("Points between today's score and the line. Never negative."),
   side: sideSchema.describe("Which side of the line today's score is on."),
 });
 
 const conditionLineSchema = lineSchema.extend({
-  met: z.boolean().describe("True when the line's condition holds today: for the pause line, that the pause applies."),
+  met: z.boolean().describe("True when the line's condition is met today. For the pause line, that means the pause applies."),
 });
 
 const scoreSchema = z.object({
@@ -75,7 +75,7 @@ const scoringBasisSchema = z
   .object({
     key: z
       .enum(["record", "extended"])
-      .describe("record: only the inputs the archive scores every month-end move the scores, so the record and the calibration study test the score that sets the guidance. extended: a reading scored before 2026-10-09, whose scores also counted inputs the record cannot test."),
+      .describe("record: the scores use only the inputs the archive has for every month-end, so the record and the calibration study test the same score that sets the guidance. extended: a reading scored before 2026-10-09, when the scores also counted inputs the record can't test."),
     label: z.string().describe("The basis in the words a reader sees beside the guidance."),
     warning: z
       .string()
@@ -91,7 +91,7 @@ const scoringBasisSchema = z
           line: z.string().nullable().describe("The line they would push the score past. Null when none."),
         }),
       )
-      .describe("Each score the inputs outside the record would move. They move nothing published."),
+      .describe("Each score that the inputs outside the record would move. Nothing published uses them."),
   })
   .describe("Which inputs set the scores. Additive: every other field is unchanged.");
 
@@ -143,7 +143,7 @@ export const agentStateSchema = z.object({
     percent: z
       .number()
       .describe(
-        "The margin as a number: 55 plus the points of distance from the line where conditions change, floored at 35 and capped at 92. It is the raw distance, not a probability, and it does not step down when `label` does for a stale fallback. The label carries the staleness judgment.",
+        "The margin as a number: 55 plus the points of distance from the line where conditions change, floored at 35 and capped at 92. It is the raw distance, not a probability, and it does not step down when `label` does for a stale fallback. Only the label accounts for staleness.",
       ),
     meaning: z.string(),
   }),
@@ -166,7 +166,7 @@ export const agentStateSchema = z.object({
         z.object({
           moved: z
             .enum(["paused", "lifted", "resumable", "resumeLost"])
-            .describe("paused: the pause now applies. lifted: it no longer does, and the restart line is not met yet. resumable: the restart lines now hold. resumeLost: they no longer do."),
+            .describe("paused: the pause now applies. lifted: it no longer does, and the restart line is not met yet. resumable: the restart lines are now met. resumeLost: they no longer are."),
           areas: z
             .array(z.enum(["hiring", "product-tempo", "capital-raising", "burn-discipline", "expansion-bets"]))
             .describe("The areas that moved this way, in the brief's row order."),
@@ -174,7 +174,7 @@ export const agentStateSchema = z.object({
             .array(
               z.object({
                 score: z.enum(["tightness", "riskAppetite"]),
-                line: z.number().describe("The score at which the line sits."),
+                line: z.number().describe("The score where the line is set."),
                 direction: z.enum(["rose", "fell"]).describe("Which way the score went through it."),
               }),
             )

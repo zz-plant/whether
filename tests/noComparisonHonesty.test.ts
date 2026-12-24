@@ -28,7 +28,7 @@ const reading = (tightness: number, riskAppetite: number) =>
     yields: { ...snapshotData.yields, twoYear: riskAppetite / 20, tenYear: tightness / 20 },
   });
 
-const CLAIMS_A_COMPARISON = /last week|held steady|no significant change|nothing (?:else )?moved|no material change/i;
+const CLAIMS_A_COMPARISON = /last week|held steady|stayed the same|no significant change|nothing (?:else )?moved|no material change/i;
 
 describe("a comparison that did not happen", () => {
   it("is not reported as a stable week by the source that builds dynamics", () => {

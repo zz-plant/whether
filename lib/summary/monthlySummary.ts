@@ -125,7 +125,7 @@ const getMonthlyRestartLine = (assessment: RegimeAssessment) => {
 };
 
 /** An archived month carries no scores, so its restart line has no numbers to quote. */
-const RESTART_LINE_WITHOUT_SCORES = "Restart paused work once the restart lines in the operating rules hold.";
+const RESTART_LINE_WITHOUT_SCORES = "Restart paused work once the restart lines in the operating rules are met.";
 
 export const buildMonthlyStructured = ({
   regimeLabel,
@@ -158,11 +158,11 @@ export const buildMonthlyStructured = ({
   const postureSummary = [
     formatConfidenceSentence(confidence),
     transitionWatch
-      ? "Conditions are close to a change line."
-      : "Conditions are clear of their change lines.",
+      ? "Conditions are close to changing."
+      : "Conditions aren't close to changing.",
   ];
   const boundedNextActions = [
-    "Approve only work that serves the month's priority, and hold the rest for the next reading.",
+    "Approve only work that serves the month's priority, and hold the rest until the next reading.",
     transitionWatch
       ? "Keep new commitments cheap to undo until the next reading."
       : "Keep new commitments inside the current constraints.",
@@ -170,12 +170,12 @@ export const buildMonthlyStructured = ({
   const reversalConditions = [
     transitionWatch
       ? restartWhen
-      : "Re-check the plan if conditions weaken or a score nears a change.",
-    "Re-check the plan as soon as any execution constraint starts to bind.",
+      : "Re-check the plan if conditions weaken or a score gets close to a change.",
+    "Re-check the plan as soon as you run into any of the execution constraints.",
   ];
   const source = formatSourceLine(provenance);
   const planningLanguage = transitionWatch
-    ? `Plan the month to ${guidance}. Keep scope reversible until the next reading shows which way conditions go.`
+    ? `Plan the month to ${guidance}. Keep the scope easy to undo until the next reading.`
     : `Plan the month to ${guidance}, and keep execution inside the current constraints.`;
 
   return {

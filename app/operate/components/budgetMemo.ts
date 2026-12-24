@@ -76,9 +76,9 @@ ${engineering.projects.map((line) => `- ${line}`).join("\n")}
 **Conditions**: ${conditions} · Pace: ${pace}
 
 ## 1. Summary
-Conditions this week are **${conditions}**, read from U.S. credit conditions and investor appetite. The pace they set is **${pace}**.
+Conditions this week are **${conditions}**, based on U.S. credit conditions and investor appetite. The pace to plan for is **${pace}**.
 
-The budget and spending limits below follow from those conditions:
+The budget and spending limits below are based on those conditions:
 - **Runway risk**: ${output.runwayRisk.summary}
 - **When to raise**: ${output.raiseTimingWindow.summary}
 - **How far burn can move**: ${output.burnAdjustmentRange.summary}
@@ -91,7 +91,7 @@ ${datedLines}
 - **Monthly revenue growth**: ${growthAssumedFlat ? "not entered, assumed flat" : `${request.growthRate}%`}
 - **Stage / sector**: ${stageLabel} · ${sectorLabel}
 
-## 3. The rules this sets
+## 3. The rules for this plan
 - **Fundraising**: ${output.boundedRules.capitalRaising}
 - **Spending**: ${output.boundedRules.burnDiscipline}
 ${engineeringSection}

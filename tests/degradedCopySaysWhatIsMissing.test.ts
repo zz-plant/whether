@@ -199,7 +199,7 @@ describe("a degraded state says what is missing", () => {
       ),
     );
 
-    const sentence = html.match(/Uncapped it would be[^<]*/)?.[0] ?? "";
+    const sentence = html.match(/Without the cap it would be[^<]*/)?.[0] ?? "";
     assertDegradedSentence(sentence, "saturated score line");
     assert.doesNotMatch(html, /\bclipped\b|\bceiling\b|100-point/i, "the scoring code's words stay in the code");
   });
@@ -210,7 +210,7 @@ describe("a degraded state says what is missing", () => {
     // this week" for a comparison that never happened — the manufactured-stable
     // claim tests/noComparisonHonesty.test.ts keeps off every other surface.
     const degraded = describeWeeklyMovement({ tightnessDelta: 0, riskAppetiteDelta: 0, comparisonUnavailable: true });
-    assert.match(degraded, /No previous week to compare/);
+    assert.match(degraded, /no earlier week to compare with/);
     assert.doesNotMatch(degraded, /moved much|steady/i);
 
     const live = describeWeeklyMovement({ tightnessDelta: 0, riskAppetiteDelta: 0, comparisonUnavailable: false });

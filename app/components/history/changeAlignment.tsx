@@ -78,8 +78,8 @@ export function ChangeAlignmentFigure({ alignment }: { alignment: ChangeAlignmen
                   </svg>
                   {/* Which way is up, in the two corners the traces leave empty: before a
                       change the score is on the side it left, after it past its line. */}
-                  <span aria-hidden="true" className="absolute top-1 right-1.5 text-fluid-nano leading-none text-slate-400">the side it left</span>
-                  <span aria-hidden="true" className="absolute bottom-1 left-1.5 text-fluid-nano leading-none text-slate-400">past its line</span>
+                  <span aria-hidden="true" className="absolute top-1 right-1.5 text-fluid-nano leading-none text-slate-400">before the line</span>
+                  <span aria-hidden="true" className="absolute bottom-1 left-1.5 text-fluid-nano leading-none text-slate-400">past the line</span>
                   {panel.traces.map((trace, index) => {
                     const end = ends[index];
                     if (!end) return null;
@@ -119,15 +119,15 @@ export function ChangeAlignmentFigure({ alignment }: { alignment: ChangeAlignmen
         })}
       </div>
       <figcaption className="max-w-prose text-fluid-nano leading-relaxed text-slate-400">
-        Each line is one change in conditions, {alignment.rangeLabel}: the score that crossed, in points from its line
-        (dashed), at the {monthsEachSide} month-ends before the change, the change month and the {monthsEachSide} after. The
-        shaded band is within {nearBandPts} pts of the line. A filled diamond is a change that had advance warning. An open dot is a change the record has not yet followed for {monthsEachSide} months.
+        Every change in conditions, {alignment.rangeLabel}, from {monthsEachSide} months before to {monthsEachSide} months after. The dashed line is the point where
+        the score set off a change, and the shaded band is within {nearBandPts} pts of it. A filled diamond means there was advance warning. An open dot means it hasn&rsquo;t
+        been {monthsEachSide} months yet.
       </figcaption>
       <ol className="sr-only">
         {alignment.panels.flatMap((panel) =>
           panel.traces.map((trace) => (
             <li key={trace.atDate}>
-              {trace.label}. {panel.name}, in points from its line on the side it left: {trace.points.map((point) => signed(point.distance)).join(", ")}.
+              {trace.label}. {panel.name}, points short of its line (minus means past it): {trace.points.map((point) => signed(point.distance)).join(", ")}.
             </li>
           )),
         )}

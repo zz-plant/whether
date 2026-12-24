@@ -24,7 +24,7 @@ export const stageGuides: readonly StageGuide[] = [
     teamSize: "0–15 people",
     primaryValue: "Timing and explaining a raise",
     summary:
-      "At seed, the reading helps you time a raise and explain it. Keep making product and customer decisions whatever it says.",
+      "At seed, use this week's guidance to time a raise and explain it. Don't let it change your product and customer decisions.",
     whoBenefitsMost: ["Founders preparing to raise."],
     bestUse: "Quote this week's guidance in investor updates and when an investor asks \"why now\".",
     failureMode: "Blaming the market for problems that are really about the product or the customers.",
@@ -40,7 +40,7 @@ export const stageGuides: readonly StageGuide[] = [
       "Founders setting hiring pace and burn.",
       "A first head of product who has to say no to things.",
     ],
-    bestUse: "Write short-cycle rules with a pause line and a restart line for each.",
+    bestUse: "Write a few rules you revisit every six to eight weeks, each with a pause line and a restart line.",
   },
   {
     slug: "series-b",
@@ -48,13 +48,13 @@ export const stageGuides: readonly StageGuide[] = [
     teamSize: "50–150 people",
     primaryValue: "One baseline for planning",
     summary:
-      "At Series B, product, finance and leadership can all plan from the same reading and argue about the numbers.",
+      "At Series B, product, finance and leadership can all plan from the same view of the market and spend the argument on your own numbers.",
     whoBenefitsMost: [
       "A CEO and CFO agreeing one set of lines.",
-      "A head of product deciding how hard to push the roadmap.",
+      "A head of product deciding how much to take on.",
       "A chief of staff keeping each team's plan consistent with the others.",
     ],
-    bestUse: "Open planning meetings and investor updates with the weekly reading.",
+    bestUse: "Start planning meetings and investor updates with this week's guidance.",
   },
   {
     slug: "series-c",
@@ -62,13 +62,13 @@ export const stageGuides: readonly StageGuide[] = [
     teamSize: "150–500+ people",
     primaryValue: "Consistent board reporting",
     summary:
-      "At Series C and later, the board and leadership get a consistent record of conditions and the rules the company was running under.",
+      "At Series C and later, you can show the board what conditions were each quarter and which rules you were running under.",
     whoBenefitsMost: [
-      "A CFO setting limits and the wording used with the board.",
+      "A CFO setting limits and deciding how to explain them to the board.",
       "A CEO keeping decisions consistent from quarter to quarter.",
       "A head of product managing commitments that run several quarters.",
     ],
-    bestUse: "Keep the same lines from one quarter to the next. Export the reasoning for board packs.",
+    bestUse: "Keep the same lines from one quarter to the next. Export the reasoning into your board packs.",
   },
 ] as const;
 

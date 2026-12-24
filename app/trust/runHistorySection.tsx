@@ -149,20 +149,20 @@ export function RunHistorySection({
          writes") and never why a reader is being shown it. */
       description={
         detailed
-          ? "Every job that keeps this brief current, including the runs that failed."
-          : "The latest result recorded for each job that keeps this brief current, including failures."
+          ? "Every job that keeps the brief up to date, including the runs that failed."
+          : "The latest result for each job that keeps the brief up to date, including failures."
       }
     >
       {!detailed ? (
         recordedOutcomes.length === 0 ? (
           <p className="text-sm text-slate-300">
-            The run log could not be loaded. The source dates on this page are unaffected.
+            We couldn&rsquo;t load the run log. The source dates on this page don&rsquo;t depend on it.
           </p>
         ) : (
           <>
             {runHistory.status === "unavailable" ? (
               <p className="text-sm text-slate-300">
-                The detailed run log could not be loaded. The latest recorded outcomes are below.
+                We couldn&rsquo;t load the detailed run log. Here are the latest results.
               </p>
             ) : null}
             <DataTable
@@ -209,7 +209,7 @@ export function RunHistorySection({
         )
       ) : runHistory.steps.length === 0 ? (
         <p className="text-sm text-slate-300">
-          No jobs ran in this window. Use the source dates on this page to check brief freshness.
+          No jobs ran in this period. The source dates on this page show how fresh the brief is.
         </p>
       ) : (
         <>

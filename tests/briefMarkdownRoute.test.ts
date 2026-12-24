@@ -137,7 +137,7 @@ describe("/brief.md states the decision readiness verdict", () => {
     assert.equal(margin, "LOW");
     assert.equal(readiness.label, "Hold");
     assert.equal(line, `> **${DECISION_READINESS_LABEL}:** Hold. ${readiness.detail}`);
-    assert.match(readiness.detail, /leave anything you can't undo for a clearer reading/);
+    assert.match(readiness.detail, /leave anything you can't undo until things are clearer/);
     assert.ok(afterTrustLine, "the verdict sits under the trust line, in the first lines a reader scans");
     assert.match(provenance, new RegExp(`\\*\\*${DATA_CAVEAT_LABEL}:\\*\\* None\\.`));
   });
@@ -151,7 +151,7 @@ describe("/brief.md states the decision readiness verdict", () => {
     assert.ok(afterTrustLine);
     // Freezing guidance approves only renewals; "Act" means the reading can carry
     // that guidance, so the line must not read as leave to approve more.
-    assert.ok(readiness.detail.includes("guidance applies as written"), readiness.detail);
+    assert.ok(readiness.detail.includes("Follow this week's guidance as written"), readiness.detail);
     assert.doesNotMatch(line ?? "", /holding back|hold back|proceed|approval flow/i);
   });
 

@@ -100,10 +100,10 @@ describe("what a market input's move means", () => {
 
 describe("a number with nothing to compare", () => {
   it("says the earlier reading did not record it, by that reading's name", () => {
-    assert.equal(text("baseRate", null, 4.05), "Not recorded on Aug 31, so nothing to compare.");
+    assert.equal(text("baseRate", null, 4.05), "We have no figure from Aug 31 to compare.");
     assert.equal(
       describeSignalMoveMeaning({ key: "curveSlope", value: 0.3, delta: null, basis: comparisonBasis() }).text,
-      "Not recorded last week, so nothing to compare.",
+      "We have no figure from last week to compare.",
     );
   });
 

@@ -59,7 +59,7 @@ export function PublishedWeeks({ briefs }: { briefs: readonly PublishedBrief[] }
       <figcaption className="flex flex-wrap justify-between gap-x-4 text-xs tabular-nums text-slate-400">
         <span>{shortDate(first)}</span>
         <span>
-          One cell a week. {empty === 0 ? "Every week has a brief." : `${empty} of ${cells.length} ${cells.length === 1 ? "week has" : "weeks have"} no brief and stay empty.`}
+          One cell per week. {empty === 0 ? "Every week has a brief." : `${empty} of ${cells.length} ${cells.length === 1 ? "week has" : "weeks have"} no brief.`}
         </span>
         <span>{shortDate(last)}</span>
       </figcaption>

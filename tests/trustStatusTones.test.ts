@@ -24,7 +24,7 @@ describe("buildTrustStatus trust tones", () => {
     });
     assert.equal(result.trustStatusTone, "stable");
     assert.equal(result.trustStatusAction, "None.");
-    assert.match(result.trustStatusDetail, /Every source answered/);
+    assert.match(result.trustStatusDetail, /All the data behind this week's guidance is current/);
     /* The hold the PR 1481 finding asked for lives on the readiness verdict. */
     const hold = buildDecisionReadinessState({
       confidenceLabel: "LOW",
@@ -48,7 +48,7 @@ describe("buildTrustStatus trust tones", () => {
 
     assert.equal(result.trustStatusTone, "stable");
     assert.match(result.trustStatusLabel, /Live · all sources answered/);
-    assert.equal(result.trustStatusDetail, "Every source answered, so this week's guidance uses current data.");
+    assert.equal(result.trustStatusDetail, "All the data behind this week's guidance is current.");
     assert.equal(result.trustStatusAction, "None.");
   });
 
@@ -67,7 +67,7 @@ describe("buildTrustStatus trust tones", () => {
     assert.match(result.trustStatusDetail, /Live data is late, so this is a saved copy/);
     assert.match(result.trustStatusDetail, /Treasury API timeout/);
     assert.match(result.trustStatusAction, /Use cached read for pacing/);
-    assert.ok(result.trustStatusAction.includes(`${DECISION_CONTRACT_LABELS.reversal.resumeWhen}: live data returns from every source`));
+    assert.ok(result.trustStatusAction.includes(`${DECISION_CONTRACT_LABELS.reversal.resumeWhen}: every source is live again`));
   });
 
   it("returns historical trust copy for retrospective use with explicit confidence fallback action", () => {
@@ -83,7 +83,7 @@ describe("buildTrustStatus trust tones", () => {
     assert.match(result.trustStatusLabel, /Historical snapshot/);
     assert.match(result.trustStatusDetail, /This is a past week\. Don't use it for live decisions/);
     assert.match(result.trustStatusAction, /Use this view for retrospective review/);
-    assert.ok(result.trustStatusAction.includes("Switch to current live data"));
+    assert.ok(result.trustStatusAction.includes("Check this week's guidance before you change your spending"));
   });
 
   it("returns policy-refusal trust copy that holds approvals and states the reason it is held for", () => {
@@ -100,15 +100,15 @@ describe("buildTrustStatus trust tones", () => {
     const disagree = build(POLICY_OVERRIDE_CALL["signals-disagree"]);
     assert.equal(disagree.trustStatusTone, "warning");
     assert.equal(disagree.trustStatusLabel, "Live data, but guidance held");
-    assert.match(disagree.trustStatusDetail, /The two scores point in different directions, so the guidance is not changing this week/);
+    assert.match(disagree.trustStatusDetail, /The two scores point in different directions, so we're not changing the guidance this week/);
     assert.match(disagree.trustStatusAction, /Keep new commitments reversible\./);
-    assert.ok(disagree.trustStatusAction.includes(`${DECISION_CONTRACT_LABELS.reversal.resumeWhen}: the two scores agree.`));
+    assert.ok(disagree.trustStatusAction.includes(`${DECISION_CONTRACT_LABELS.reversal.resumeWhen}: the two scores point the same way.`));
 
     /* A week held for missing inputs printed "the two scores point in different
        directions" here, and "signals unstable" above it. */
     const missing = build(POLICY_OVERRIDE_CALL["inputs-missing"]);
     assert.match(missing.trustStatusDetail, /^Too many inputs are missing this week/);
-    assert.ok(missing.trustStatusAction.includes(`${DECISION_CONTRACT_LABELS.reversal.resumeWhen}: the missing inputs return.`));
+    assert.ok(missing.trustStatusAction.includes(`${DECISION_CONTRACT_LABELS.reversal.resumeWhen}: the missing inputs are back.`));
     for (const text of [missing.trustStatusLabel, missing.trustStatusDetail, missing.trustStatusAction]) {
       assert.doesNotMatch(text, /two scores|unstable/, text);
     }

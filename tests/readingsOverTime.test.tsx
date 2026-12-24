@@ -248,7 +248,7 @@ describe("a score held by its ceiling", () => {
       />,
     );
     assert.match(html, /data-ladder-uncapped="past"/);
-    assert.match(html, /Uncapped it would be 108, so a further rise can’t show here\./);
+    assert.match(html, /Without the cap it would be 108, but the score can’t go any higher\./);
   });
 });
 
@@ -269,7 +269,7 @@ describe("the record behind the brief's two figures", () => {
     assert.equal(distribution.bins.reduce((sum, count) => sum + count, 0), series.length);
     assert.equal(distribution.bins[0], 30);
     assert.equal(distribution.bins[18], 10);
-    assert.equal(distribution.summary, "Higher than 75% of the 40 month-end readings since Jan 2012.");
+    assert.equal(distribution.summary, "Higher than in 75% of the 40 months since Jan 2012.");
     assert.match(describeConditionFacts({ series, regime: "SCARCITY", tightness: 90, riskAppetite: 45 }) ?? "", /Funding pressure is 90, higher than most months since 2012\./);
     assert.equal(describeScoreDistribution({ series: series.slice(0, 10), metric: "tightness", value: 90 }), null, "too short a record to rank against");
   });
@@ -278,7 +278,7 @@ describe("the record behind the brief's two figures", () => {
     const distribution = describeScoreDistribution({ series, metric: "riskAppetite", value: 30 });
     const lines = [{ kind: "pause" as const, value: 44 }, { kind: "resume" as const, value: 54 }, { kind: "callChange" as const, value: 50 }];
     const html = renderToStaticMarkup(<ScoreLadder figure label="Risk appetite" value={30} lines={lines} distribution={distribution} />);
-    assert.match(html, /data-ladder-distribution[^>]*title="Lower than 73% of the 40 month-end readings since Jan 2012\."/);
+    assert.match(html, /data-ladder-distribution[^>]*title="Lower than in 73% of the 40 months since Jan 2012\."/);
     /* The rank is the drawing's title, not repeated as hidden text: the sentence beside the
        brief's figures says it in words ("lower than most months since 2012"). */
     assert.doesNotMatch(html, /<span class="sr-only">[^<]*Lower than 73%/);
@@ -372,12 +372,12 @@ describe("inputs to scores to areas", () => {
     assert.match(html, /<span class="sr-only">Affects: Hiring, Fundraising, Spending\.<\/span>/);
     /* The feed's condition as a relation between two rates a reader can check, not "once inverted" (2026-11-18). */
     assert.match(html, /<span class="sr-only">Feeds into Risk appetite, and Funding pressure only while the 10-year rate is below the 2-year\.<\/span>/);
-    assert.match(html, /three areas pause or restart on each score\. Dashed: only while long-term rates are below short-term ones\./);
+    assert.match(html, /each score pauses or restarts three areas\. The dashed link only counts while long-term rates are below short-term ones\./);
     /* Moved since Nov 9: risk appetite and the rate carry their arrow; funding pressure did not move. */
     const node = (key: string) => html.slice(html.indexOf(`data-signal-flow-node="${key}"`), html.indexOf("</a>", html.indexOf(`data-signal-flow-node="${key}"`)));
     assert.match(node("riskAppetite"), /, fell since Nov 9/);
     assert.match(node("baseRate"), /, rose since Nov 9/);
     assert.doesNotMatch(node("tightness"), /, rose|, fell/);
-    assert.match(html, /An arrow beside a signal is its move since Nov 9\./);
+    assert.match(html, /Arrows show what moved since Nov 9\./);
   });
 });

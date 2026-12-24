@@ -111,7 +111,7 @@ const pointsWord = (value: number) => `${formatNumber(value)} ${value === 1 ? "p
 /* The curve, in words a reader without the desk shorthand can follow: where the
    10-year sits against the 2-year, in percentage points. */
 const describeCurve = (slope: number | null) => {
-  if (slope === null) return "No 10-year or 2-year reading, so the curve is scored as fully inverted";
+  if (slope === null) return "We're missing the 10-year or 2-year rate, so this is scored as fully inverted";
   const gap = Math.abs(slope).toFixed(2);
   if (Number(gap) === 0) return "10-year rate level with the 2-year";
   return `10-year rate ${gap} points ${slope > 0 ? "above" : "below"} the 2-year`;
@@ -133,7 +133,7 @@ const describeMacro = (
   format: (value: number) => string,
 ) => {
   const value = macroReading(macroSeries, id)?.value;
-  return typeof value === "number" ? `${name} ${format(value)}` : `${name}: no reading`;
+  return typeof value === "number" ? `${name} ${format(value)}` : `${name}: no figure`;
 };
 
 const adj = MACRO_ADJUSTMENT_CONSTANTS;
@@ -145,7 +145,7 @@ const RECESSION_GAUGE_NAME = regimeSignalLabel.curveSlope;
    that lands on the ceiling gives only the points below it. */
 const TIGHTNESS_CEILING = 100;
 const ceilingNote = (stageTotal: number, weight: string) =>
-  stageTotal >= TIGHTNESS_CEILING ? `${weight}. The score stops at ${TIGHTNESS_CEILING}, so only the points below it count` : weight;
+  stageTotal >= TIGHTNESS_CEILING ? `${weight}. The score stops at ${TIGHTNESS_CEILING}, and anything over that doesn't count` : weight;
 
 /** Lays the parts end to end on the 0–100 scale: a part that adds runs up from the total before it, one that subtracts runs back down. */
 const placeParts = (parts: ReadonlyArray<Omit<CompositionPart, "from" | "to">>): CompositionPart[] => {
@@ -203,8 +203,8 @@ const notCountedPart = (
         )}`
       : describeMacro(macroSeries, "HY_CREDIT_SPREAD", "High-yield credit spread", PERCENT),
     weight: isStartupMarket
-      ? `A funding pace of ${formatNumber(adj.vcVelocitySlowdownThreshold)}% or worse would subtract up to ${adj.vcVelocityRiskAppetiteCap}, and a layoff index of ${adj.layoffPressureThreshold} or more up to ${adj.layoffRiskAppetiteCap}. Left out because their data doesn't go back far enough to check against past months`
-      : `At ${adj.hySpreadStressThreshold}% or more it would add up to ${adj.hySpreadTightnessCap}. Left out because its data doesn't go back far enough to check against past months`,
+      ? `A funding pace of ${formatNumber(adj.vcVelocitySlowdownThreshold)}% or worse would subtract up to ${adj.vcVelocityRiskAppetiteCap}, and a layoff index of ${adj.layoffPressureThreshold} or more up to ${adj.layoffRiskAppetiteCap}. We leave them out because the data doesn't go back far enough to check against past months`
+      : `At ${adj.hySpreadStressThreshold}% or more it would add up to ${adj.hySpreadTightnessCap}. We leave it out because the data doesn't go back far enough to check against past months`,
     sources: macroSources(macroSeries, isStartupMarket ? ["VC_FUNDING_VELOCITY", "TECH_LAYOFF_TREND"] : ["HY_CREDIT_SPREAD"]),
     counted: false,
   };
@@ -325,9 +325,9 @@ export const buildScoreComposition = ({
       points: points.rateLevel,
       reading:
         ratesOnly.baseRateUsed === "MISSING"
-          ? `No short-term rate on record, so it is scored at ${thresholds.baseRateTightness}%`
+          ? `We're missing the short-term rate, so it's scored at ${thresholds.baseRateTightness}%`
           : `${upperFirst(rateLabel)} ${PERCENT(ratesOnly.baseRate)}`,
-      weight: `${BASE_RATE_TIGHTNESS_MULTIPLIER} points for each percentage point above ${thresholds.baseRateTightness}%, at most ${TIGHTNESS_BASE_RATE_POINTS}, which it reaches at ${saturationRate.toFixed(1)}%`,
+      weight: `${BASE_RATE_TIGHTNESS_MULTIPLIER} points for each percentage point above ${thresholds.baseRateTightness}%, up to ${TIGHTNESS_BASE_RATE_POINTS} at ${saturationRate.toFixed(1)}%`,
       sources: shortRateSources,
       counted: true,
     },
@@ -339,7 +339,7 @@ export const buildScoreComposition = ({
       reading: describeCurve(ratesOnly.curveSlope),
       weight: ceilingNote(
         ratesOnly.tightness,
-        `${CURVE_INVERSION_TIGHTNESS_MULTIPLIER} points for each percentage point the 10-year rate sits below the 2-year, at most ${TIGHTNESS_INVERSION_POINTS}; none while it sits above`,
+        `${CURVE_INVERSION_TIGHTNESS_MULTIPLIER} points for each percentage point the 10-year rate is below the 2-year, up to ${TIGHTNESS_INVERSION_POINTS}. Nothing while it's above`,
       ),
       sources: curveSources,
       counted: true,
@@ -352,10 +352,10 @@ export const buildScoreComposition = ({
       reading:
         typeof withRateSpeed.baseRateVelocityDelta === "number"
           ? `Short-term rate ${withRateSpeed.baseRateVelocityDelta >= 0 ? "up" : "down"} ${Math.abs(withRateSpeed.baseRateVelocityDelta).toFixed(2)} points over ${BASE_RATE_VELOCITY_LOOKBACK_DAYS} days`
-          : `Not enough rate history in this reading to measure ${BASE_RATE_VELOCITY_LOOKBACK_DAYS} days`,
+          : `Not enough rate history to look back ${BASE_RATE_VELOCITY_LOOKBACK_DAYS} days`,
       weight: ceilingNote(
         withRateSpeed.tightness,
-        `${BASE_RATE_VELOCITY_MULTIPLIER} points for each percentage point the rate rose over ${BASE_RATE_VELOCITY_LOOKBACK_DAYS} days beyond ${BASE_RATE_VELOCITY_THRESHOLD}, at most ${BASE_RATE_VELOCITY_POINTS}`,
+        `${BASE_RATE_VELOCITY_MULTIPLIER} points for each percentage point the rate rose over ${BASE_RATE_VELOCITY_LOOKBACK_DAYS} days, after the first ${BASE_RATE_VELOCITY_THRESHOLD}, up to ${BASE_RATE_VELOCITY_POINTS}`,
       ),
       sources: shortRateSources,
       counted: true,
@@ -366,7 +366,7 @@ export const buildScoreComposition = ({
       clause: COMPOSITION_SOURCE_CLAUSES.financialConditions,
       points: points.financialConditions,
       reading: describeMacro(macroSeries, "CHICAGO_FCI", "Chicago Fed index", formatNumber),
-      weight: ceilingNote(published.tightness, `At ${adj.chicagoFciTighteningThreshold} or above it adds up to ${adj.chicagoFciTightnessCap}`),
+      weight: ceilingNote(published.tightness, `At ${adj.chicagoFciTighteningThreshold} or above, it adds up to ${adj.chicagoFciTightnessCap}`),
       sources: macroSources(macroSeries, ["CHICAGO_FCI"]),
       counted: true,
     },
@@ -381,7 +381,7 @@ export const buildScoreComposition = ({
       clause: COMPOSITION_SOURCE_CLAUSES.curve,
       points: points.curve,
       reading: describeCurve(ratesOnly.curveSlope),
-      weight: `0 with the 10-year rate ${pointsWord(Math.abs(RISK_APPETITE_MIN_SLOPE))} below the 2-year, 100 with it ${pointsWord(RISK_APPETITE_MAX_SLOPE)} above, and a straight line between`,
+      weight: `The score is 0 when the 10-year rate is ${pointsWord(Math.abs(RISK_APPETITE_MIN_SLOPE))} below the 2-year and 100 when it's ${pointsWord(RISK_APPETITE_MAX_SLOPE)} above, with a straight line between`,
       sources: curveSources,
       counted: true,
     },
@@ -391,7 +391,7 @@ export const buildScoreComposition = ({
       clause: COMPOSITION_SOURCE_CLAUSES.marketStress,
       points: points.marketStress,
       reading: describeMacro(macroSeries, "VIX_INDEX", "The VIX", formatNumber),
-      weight: `At ${adj.vixShockThreshold} or above it subtracts up to ${adj.vixRiskAppetiteCap}; a ${adj.vixVetoMeanWindow}-reading average of ${adj.vixMarketStressVetoMean} or more caps the score at ${RISK_APPETITE_REGIME_THRESHOLD}`,
+      weight: `At ${adj.vixShockThreshold} or above it takes off up to ${adj.vixRiskAppetiteCap}. If the last ${adj.vixVetoMeanWindow} average ${adj.vixMarketStressVetoMean} or more, the score can't go above ${RISK_APPETITE_REGIME_THRESHOLD}`,
       sources: macroSources(macroSeries, ["VIX_INDEX"]),
       counted: true,
     },

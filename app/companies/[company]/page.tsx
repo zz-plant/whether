@@ -20,7 +20,7 @@ export const dynamicParams = true;
 export const revalidate = 3600;
 
 const companyDescription = (company: CompanyEntry) =>
-  `When ${company.name} sets next year's budgets and files its next report, and its filed revenue, R&D, cash flow and debt.`;
+  `When ${company.name} sets next year's budgets and files its next report, plus its latest filed revenue, R&D, cash flow and debt.`;
 
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
   const company = findCompany((await params).company);
@@ -73,7 +73,7 @@ export default async function CompanyPage({ params }: { params: Promise<Params> 
       <section className="weather-page-sky space-y-3" data-regime={regime}>
         <h1 className="text-fluid-2xl font-semibold text-slate-100">{company.name}: this week&apos;s conditions and its latest filings</h1>
         <p className="text-sm text-slate-300">
-          What {company.name} has filed, beside the week every company reads. Whether isn&apos;t affiliated with {company.name}.
+          {company.name}&apos;s latest filings, next to this week&apos;s conditions. Whether isn&apos;t affiliated with {company.name}.
         </p>
         <WeekConditionsLines conditions={conditions} />
       </section>
@@ -82,7 +82,7 @@ export default async function CompanyPage({ params }: { params: Promise<Params> 
       <section className="weather-panel space-y-3 px-6 max-sm:px-0 py-6" data-testid="company-operating-bridge">
         <h2 className="text-lg font-semibold text-slate-100">Apply these conditions to your own plan</h2>
         <p className="text-sm text-slate-300">
-          Filings show how {company.name} paces spending and headcount. To plan your own, check your runway, look at past conditions or take a slide to this week&apos;s meeting.
+          {company.name}&apos;s filings show how it spends and hires. To plan your own, check your runway, look at past conditions or take a slide to this week&apos;s meeting.
         </p>
         <div className="flex flex-wrap gap-2">
           <ActionLink href="/operate/financial" variant="pill">

@@ -77,7 +77,7 @@ export const ROLES: readonly CompanyRole[] = [
     decisions: ["Where capacity goes", "How much to spend on reliability", "Which architecture commitments to make"],
     leadershipQuestion: "If budgets get cut, does reliability work still get done?",
     askFor: {
-      tight: "Protect the reliability budget. Pitch new platform work by the cost it takes out, and avoid anything you can't unwind.",
+      tight: "Protect the reliability budget. Pitch new platform work on what it saves, and avoid anything you can't unwind.",
       unsettled: "Pick work you can stop or reverse. Long architecture commitments can wait until conditions settle.",
       open: "Make the case for platform work now. Longer payoffs are easier to fund.",
     },
@@ -90,7 +90,7 @@ export const ROLES: readonly CompanyRole[] = [
     decisions: ["Which research to run", "What to redesign and what to leave", "How to show design's effect on revenue"],
     leadershipQuestion: "What number should we use to show design work is paying off?",
     askFor: {
-      tight: "Tie each proposal to a number the business already tracks, such as conversion or retention. Keep research to what changes a near-term decision.",
+      tight: "Tie each proposal to a number the business already tracks, such as conversion or retention. Stick to research that could change a decision you're making soon.",
       unsettled: "Run quick tests you can act on within weeks.",
       open: "Ask for the broader research or redesign that usually gets squeezed when money is tight.",
     },
@@ -146,7 +146,7 @@ export const ROLES: readonly CompanyRole[] = [
     decisions: ["Which roles to open first", "How to plan if hiring pauses", "What to tell candidates about the company's plans"],
     leadershipQuestion: "If we had to stop hiring, which open roles would we still fill?",
     askFor: {
-      tight: "Ask which roles have a payback case and fill those first. Assume the rest will be held.",
+      tight: "Ask which roles have a payback case and fill those first. Assume the rest will wait.",
       unsettled: "Keep pipelines warm, but don't promise start dates that could move.",
       open: "Ask to open roles ahead of demand. Budget is easier to find now.",
     },
@@ -187,8 +187,8 @@ export const askForThisWeek = (role: CompanyRole, regime: RegimeKey): string => 
 export const paybackBarLine = (regime: RegimeKey): string => {
   const bar = resolvePaybackBar(regime, null);
   return bar.kind === "months"
-    ? `The general roadmap rule slows anything that pays back in more than ${bar.months} months.`
-    : "The general rules set no payback bar on roadmap work this week.";
+    ? `The general roadmap rule this week is to slow anything that takes more than ${bar.months} months to pay back.`
+    : "There's no payback bar on roadmap work this week.";
 };
 
 /** The next report, as one sentence. Null when no fiscal calendar is on file. */
@@ -196,7 +196,7 @@ export const nextReportLine = (situation: CompanySituation): string | null => {
   const next = situation.nextReports[0];
   if (!next) return null;
   const kind = next.annual ? "annual report" : "quarterly report";
-  return `Its next ${kind} covers the quarter ending around ${formatDateUTC(next.quarterEndIso)}, and is due by about ${formatDateUTC(next.dueByIso)}.`;
+  return `Its next ${kind} covers the quarter ending around ${formatDateUTC(next.quarterEndIso)} and is due by about ${formatDateUTC(next.dueByIso)}.`;
 };
 
 /** Compact plain-text summary a functional leader or team member can paste into Slack or a 1:1 doc. */

@@ -26,14 +26,14 @@ export const describePremiseAnswer = (
   const tight = model.tightDistribution;
   const calm = model.calmDistribution;
   const slower = tight.medianForwardValue < calm.medianForwardValue;
-  const lead = tight.medianForwardValue < 0 ? "It shrank" : slower ? "It grew more slowly" : "It grew at least as fast";
+  const lead = tight.medianForwardValue < 0 ? "It shrank." : slower ? "It grew more slowly." : "It grew at least as fast.";
   const against = calm.medianForwardValue >= 0 ? percentWords(calm.medianForwardValue) : `a ${percentWords(calm.medianForwardValue)} fall`;
-  const sentence = `${lead}: venture deal value ${moved(tight.medianForwardValue)} over the next four quarters after the ${tight.count} tight quarters, against ${against} after the other ${calm.count}.`;
+  const sentence = `${lead} Venture deal value ${moved(tight.medianForwardValue)} in the four quarters after the ${tight.count} tight ones, compared with ${against} after the other ${calm.count}.`;
   const test =
     model.verdict === "supported"
-      ? "That gap passed the test registered in advance."
-      : "That gap did not pass the test registered in advance.";
-  const definition = "Tight means the test read the quarter as Stormy or Freezing, or its funding pressure as above 70.";
+      ? "The gap passed the test we registered in advance."
+      : "The gap didn't pass the test we registered in advance.";
+  const definition = "A quarter counted as tight if the test scored it Stormy or Freezing, or put its funding pressure above 70.";
   return { question: PREMISE_QUESTION, answer: `${sentence} ${test} ${definition}` };
 };
 
@@ -53,6 +53,6 @@ export const describePremiseVerdict = (
   if (tight >= model.calmDistribution.medianForwardValue) return `No. Venture deal value grew at least as fast after ${TIGHT_QUARTERS} as after the rest.`;
   const finding = `Venture deal value ${tight < 0 ? "shrank" : "grew more slowly"} after ${TIGHT_QUARTERS}`;
   return model.verdict === "supported"
-    ? `Yes. ${finding}, and the gap passed the test registered in advance.`
-    : `Not proven. ${finding}, but the gap did not pass the test registered in advance.`;
+    ? `Yes. ${finding}, and the gap passed the test we registered in advance.`
+    : `Not proven. ${finding}, but the gap didn't pass the test we registered in advance.`;
 };

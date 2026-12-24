@@ -275,7 +275,7 @@ export const ThresholdsPanel = ({
     {
       id: "balanced",
       label: "Standard",
-      detail: "The published lines.",
+      detail: "The lines we publish.",
       thresholds: appliedDefaults,
     },
     {
@@ -428,8 +428,8 @@ export const ThresholdsPanel = ({
           titleId="thresholds-title"
           description={
             inputChoice
-              ? "Your lines and inputs stay in the URL, so a shared link opens with them."
-              : "Your lines stay in the URL, so a shared link opens with them."
+              ? "Your lines and inputs are saved in the URL. Anyone you send the link to will see the same ones."
+              : "Your lines are saved in the URL. Anyone you send the link to will see the same ones."
           }
           aside={
             /* A labelled value, not a control: it was set in `weather-pill`,
@@ -583,8 +583,8 @@ export const ThresholdsPanel = ({
                     changes the call sooner" was true of funding pressure and backwards
                     for risk appetite — the "Sooner warnings" preset raises that line. */}
                 <ul className="list-disc space-y-1 pl-4">
-                  <li>A lower funding pressure line, or a higher risk appetite line, makes conditions change sooner.</li>
-                  <li>Move either one the other way and it takes a bigger change in the scores.</li>
+                  <li>Lower the funding pressure line, or raise the risk appetite line, and conditions change sooner.</li>
+                  <li>Move either one the other way and it takes a bigger change in the scores to get there.</li>
                 </ul>
               </div>
             </Fold>
@@ -613,7 +613,7 @@ export const ThresholdsPanel = ({
                   </ul>
                 ) : (
                   <p className="text-xs text-slate-400">
-                    Using the defaults.
+                    You haven&rsquo;t changed anything yet.
                   </p>
                 )}
               </div>

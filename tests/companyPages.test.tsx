@@ -45,7 +45,7 @@ describe("what a page says beside a company's name", () => {
     const situation = buildCompanySituation(company, figures, peers, NOW);
     assert.match(situation.reading?.[0] ?? "", /covered capital spending with \$60B left over\. Capital spending took 69% of it\./);
     assert.match(situation.reading?.[1] ?? "", /budgets and priorities/);
-    assert.equal(situation.reading?.[2], "Revenue grew 19% in the latest quarter on a year earlier, above the 17% median of these 50 companies.");
+    assert.equal(situation.reading?.[2], "Revenue grew 19% in the latest quarter from a year earlier, above the 17% median of these 50 companies.");
     assert.equal(situation.budgetCalendar, "Its next fiscal year starts around Jul 1, 2027, about 8 months away. Budgets for it are usually set in the four months before, from about Mar 1, 2027.");
     assert.ok(situation.rows.some((row) => row.label === "R&D, fiscal year ended Jun 30, 2026" && row.value === "$35.6B, up 10%"));
     assert.ok(situation.rows.some((row) => row.label === "Stock pay, last 12 months" && row.value === "$12.6B"));
@@ -138,7 +138,7 @@ describe("what a page says beside a company's name", () => {
 
   it("says when no debt figure is on file, and draws no bar for it", () => {
     const html = position({ debtUsd: null, debtAsOf: null });
-    assert.match(html, /No figure in the filings we read/);
+    assert.match(html, /We didn&#x27;t find a figure in its filings/);
     assert.doesNotMatch(html, /data-debt-bar/);
     assert.match(position({ debtUsd: 0 }), /data-debt-bar/, "zero on file is a figure");
   });
@@ -155,7 +155,7 @@ describe("what a page says beside a company's name", () => {
   it("prints each figure once: in a chart or in the sheet", () => {
     const sheet = (html: string) => html.slice(html.indexOf("weather-figure-sheet"), html.indexOf("Worked out from SEC filings"));
     assert.doesNotMatch(sheet(position()), /Cash and short-term|Long-term investments|Debt on file|Revenue growth/);
-    assert.match(sheet(position({}, {})), /Revenue growth, latest quarter on a year earlier/, "back in the sheet where there is no list to draw");
+    assert.match(sheet(position({}, {})), /Revenue growth, latest quarter vs. a year earlier/, "back in the sheet where there is no list to draw");
   });
 
   it("stops standing behind an old filing", () => {
@@ -178,7 +178,7 @@ describe("what a page says beside a company's name", () => {
       const situation = buildCompanySituation(entry, stored, pilotPeerGrowth(), NOW);
       const html = renderToStaticMarkup(<CompanyPositionSection company={entry} situation={situation} />);
       assert.doesNotMatch(html, /runway|cushion|cash first|solven|bankrupt|distress|at risk|months of cash/i, entry.name);
-      assert.ok(html.includes(`isn&#x27;t affiliated with ${entry.name}`), entry.name);
+      assert.ok(html.includes(`aren&#x27;t affiliated with ${entry.name}`), entry.name);
     }
   });
 
@@ -253,7 +253,7 @@ describe("the page sections", () => {
       <WeekConditionsLines conditions={{ label: "Cloudy", rationale: "Money is costly.", guidance: "Hold.", recordDateLabel: "Nov 3, 2026", recordDateIso: "2026-11-03" }} />,
     );
     assert.match(html, /Cloudy/);
-    assert.match(html, /Every company reads the same conditions/);
+    assert.match(html, /Conditions are the same for every company/);
     assert.match(html, /href="\/"/, "every company and role page links back to the brief");
   });
 });

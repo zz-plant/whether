@@ -341,9 +341,9 @@ export const resolvePhaseSpan = (raw: string | string[] | undefined) => {
 export const describePhaseGap = (gap: PhaseGap) => {
   const points = `${gap.distance.toLocaleString("en-US")} ${gap.distance === 1 ? "point" : "points"}`;
   if (gap.side === "on") {
-    return `${gap.label} is exactly at ${gap.boundary}. Any move decides between here and ${gap.flipsToLabel}.`;
+    return `${gap.label} is exactly at ${gap.boundary}. Any move could change conditions to ${gap.flipsToLabel}.`;
   }
   return gap.side === "above"
-    ? `${gap.label} is ${points} above ${gap.boundary}. Falling back below it alone would read ${gap.flipsToLabel}.`
-    : `${gap.label} is ${points} below ${gap.boundary}. Rising above it alone would read ${gap.flipsToLabel}.`;
+    ? `${gap.label} is ${points} above ${gap.boundary}. If only that fell back below it, conditions would be ${gap.flipsToLabel}.`
+    : `${gap.label} is ${points} below ${gap.boundary}. If only that rose above it, conditions would be ${gap.flipsToLabel}.`;
 };

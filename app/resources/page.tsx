@@ -280,7 +280,7 @@ export default async function ResourcesHubPage({
               draws only when a search sends a query (`?toolkitQuery=`). */}
           <div id="toolkit-library" className="space-y-3">
             <p className="max-w-none text-sm text-slate-300">
-              One-decision worksheets:{" "}
+              Worksheets for a single decision:{" "}
               {toolkitDefinitions.map((toolkit, index) => (
                 <Fragment key={toolkit.slug}>
                   {index > 0 ? <span aria-hidden="true"> · </span> : null}
@@ -300,7 +300,7 @@ export default async function ResourcesHubPage({
             <div className="mt-4">
               <section className="weather-switch gap-4 [--col-min:20rem]">
                 <nav id="guided-translation" aria-labelledby="guided-translation-title" className="space-y-3">
-                  <h3 id="guided-translation-title" className="text-sm type-eyebrow text-slate-300">Leadership guidance and stage</h3>
+                  <h3 id="guided-translation-title" className="text-sm type-eyebrow text-slate-300">By role and stage</h3>
                   <ul className="divide-y divide-[color:var(--border-default)] border-y border-[color:var(--border-default)]">
                     {stakeholderGuides.map((guide) => (
                       <li key={guide.slug} className="max-w-none">

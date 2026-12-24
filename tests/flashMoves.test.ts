@@ -104,7 +104,7 @@ describe("flash alerts in the evaluator and the mail", () => {
     const mail = flashMoveEmail(move!, "token-1");
     assert.match(mail.subject, /^Whether Flash — the short-term borrowing rate fell 0\.30 percentage points since the last reading$/);
     assert.match(mail.text, /4\.60% to 4\.30%/);
-    assert.match(mail.text, /This week's guidance still stands\. Hold anything you can't undo until the next reading/);
+    assert.match(mail.text, /This week's guidance hasn't changed, but hold off on anything you can't undo until/);
     assert.match(mail.html, /4\.60% → 4\.30%/);
     assert.match(mail.text, /unsubscribe/i);
     assert.doesNotMatch(mail.text, /tightness|riskAppetite/);

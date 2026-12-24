@@ -165,7 +165,7 @@ export async function DecisionAnswerPageContent({
     `For: ${page.audience}`,
     ...(answer.reading ? [`${answer.reading.heading}: ${answer.reading.lines.join(" ")}`] : []),
     `What to check at your company: ${answer.companyInputs.join(" ")}`,
-    `Decision note to complete: ${answer.decisionNote}`,
+    `Decision note to fill in: ${answer.decisionNote}`,
     `Market guidance as of ${recordDateLabel}`,
     `${publicDecisionLabels.call}: ${headline.composed}`,
     `${areaDoNowLabel}: ${payload.immediateAction}`,
@@ -214,7 +214,7 @@ export async function DecisionAnswerPageContent({
         answer: `${page.audience}. It covers ${page.mappedDecisionAreas.map(decisionAreaLabel).join(", ").toLowerCase()}.`,
       },
       {
-        question: "How current is this reading?",
+        question: "How current is the data?",
         answer: `Data as of ${recordDateLabel}, checked ${fetchedAtLabel}. ${formatMarginStamp(homeBriefModel.confidenceLabel)}.`,
       },
       {
@@ -347,7 +347,7 @@ export async function DecisionAnswerPageContent({
             ))}
           </ul>
           <div className="weather-inset mt-3 text-xs text-slate-300">
-            <span className="font-medium text-slate-100">Your company:</span> Fit this rule and its pause line to your cash by entering your stage and runway in the <ActionLink href="/" variant="inline">Weekly Brief →</ActionLink>
+            <span className="font-medium text-slate-100">Your company:</span> To fit this rule and its pause line to your cash, enter your stage and runway in the <ActionLink href="/" variant="inline">Weekly Brief →</ActionLink>
           </div>
         </SecondaryPageSection>
 
@@ -372,7 +372,7 @@ export async function DecisionAnswerPageContent({
                 </p>
               ) : null}
               <p className="leading-snug text-slate-200">
-                <span className="font-semibold text-slate-100">Shared rule of thumb:</span> {leadTransmission.ruleOfThumb}
+                <span className="font-semibold text-slate-100">Rule of thumb:</span> {leadTransmission.ruleOfThumb}
               </p>
               <p className="leading-relaxed text-slate-400">
                 <span className="font-medium text-slate-300">
@@ -390,7 +390,7 @@ export async function DecisionAnswerPageContent({
           <ul className="mt-2 list-disc space-y-2 pl-5 text-sm text-slate-200">
             {answer.companyInputs.map((input) => <li key={input}>{input}</li>)}
           </ul>
-          <h3 className="mt-4 text-sm font-semibold text-slate-100">Decision note to complete</h3>
+          <h3 className="mt-4 text-sm font-semibold text-slate-100">Decision note to fill in</h3>
           <p className="mt-2 text-sm text-slate-200">{answer.decisionNote}</p>
           <p className="mt-2 text-sm text-slate-200">Fill in your own details before you use it as an approval.</p>
           {answer.watchouts && answer.watchouts.length > 0 ? (
@@ -408,7 +408,7 @@ export async function DecisionAnswerPageContent({
               a reader who clicks through from here meets a table they have read
               before rather than a second shape for one thing. */}
           <AreaTable
-            caption="What this week's guidance changes for each decision area"
+            caption="This week's rule for each decision area"
             rows={mappedRules.map((rule) => {
               /* Where this week's scores sit against the rule's own lines, in the
                  words and badge the homepage's area rows print. */
@@ -480,7 +480,7 @@ export async function DecisionAnswerPageContent({
                   from the plan named none of them. */}
               {leadRoles.length > 0 ? (
                 <>
-                  <p className="pt-2 text-slate-400">What it means for a role:</p>
+                  <p className="pt-2 text-slate-400">What it means for your role:</p>
                   <ul data-answer-role-links className="flex flex-wrap gap-x-4 gap-y-1 [--weather-hit-up:6px]">
                     {leadRoles.map((role) => (
                       <li key={role.slug}>

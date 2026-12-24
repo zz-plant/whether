@@ -22,9 +22,9 @@ export const revisitDecisionPhrase = (revisit: boolean, basis: ComparisonBasis) 
   if (basis.date) {
     return revisit
       ? `revisit decisions made on the ${basis.date} reading`
-      : `decisions made on the ${basis.date} reading stand`;
+      : `no need to revisit decisions made on the ${basis.date} reading`;
   }
-  return revisit ? "revisit last week's decisions" : "last week's decisions stand";
+  return revisit ? "revisit last week's decisions" : "last week's decisions still apply";
 };
 
 /*

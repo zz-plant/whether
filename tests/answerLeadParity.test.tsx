@@ -81,7 +81,7 @@ const answerFor = async (slug: string) => {
 
 /*
  * Feature log §1.1.109 led the answer pages with this week's standing ("No, not this week:
- * hiring is open until risk appetite falls below 44; it is 52.") and left `get_answer` on the
+ * hiring is open until risk appetite falls below 44. It's 52 now.") and left `get_answer` on the
  * page's rule alone, so an assistant quoting Whether opened on a different line from the page a
  * reader would open. Both read `buildAnswerLead` through the answer object now; this holds the
  * page's card, its FAQ answer and the tool to the one sentence, in a week the area is open and
@@ -89,9 +89,9 @@ const answerFor = async (slug: string) => {
  */
 describe("an answer page and get_answer open on the same sentence", () => {
   const cases = [
-    { reading: "bundled", slug: "should-we-freeze-or-selectively-hire", opens: /^No, not this week: hiring is open until \w[\w ]* (falls below|rises above) \d+; it is \d+\./ },
+    { reading: "bundled", slug: "should-we-freeze-or-selectively-hire", opens: /^No, not this week: hiring is open until \w[\w ]* (falls below|rises above) \d+\. It's \d+ now\./ },
     { reading: "bundled", slug: "should-startups-hire-engineers-right-now", opens: /^Yes, this week: hiring is open until / },
-    { reading: "held", slug: "should-we-freeze-or-selectively-hire", opens: /^Yes, this week: hiring is on hold until \w[\w ]* (falls below|rises above) \d+; it is \d+\./ },
+    { reading: "held", slug: "should-we-freeze-or-selectively-hire", opens: /^Yes, this week: hiring is on hold until \w[\w ]* (falls below|rises above) \d+\. It's \d+ now\./ },
     { reading: "held", slug: "should-startups-hire-engineers-right-now", opens: /^Not this week: hiring is on hold until / },
   ] as const;
 
@@ -113,7 +113,7 @@ describe("an answer page and get_answer open on the same sentence", () => {
       const text = visibleTextOf(html);
       assert.ok(shared.verdict && shared.leadAnswer.startsWith(shared.verdict.replace(/\.$/, "")), "the verdict opens the lead");
       assert.ok(text.includes(shared.verdict), "the card under the question prints the verdict");
-      const [, line, score] = /(falls below \d+|rises above \d+); it is (\d+)\./.exec(shared.leadAnswer) ?? [];
+      const [, line, score] = /(falls below \d+|rises above \d+)\. It's (\d+) now\./.exec(shared.leadAnswer) ?? [];
       assert.ok(line && score, "the lead names a line and today's score");
       assert.ok(text.includes(`${line.replace(/^(falls|rises) /, "")} (now ${score})`), "and the card names the same line from the same score");
       assert.ok(text.includes(page.shortAnswer), "then the page's rule");

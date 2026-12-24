@@ -132,7 +132,7 @@ const summarizeSignalDriver = (
         ? `The gap between long and short rates rose ${absDelta} points this week.`
         : `The gap between long and short rates fell ${absDelta} points this week.`;
     default:
-      return "Core inputs moved this week.";
+      return "The main inputs moved this week.";
   }
 };
 
@@ -622,11 +622,11 @@ export const buildHomeBriefModelInternal = (
       ? "Pressure is rising."
       : severityDelta < 0
         ? "Pressure eased."
-        : "Conditions held.";
+        : "Conditions didn't change.";
   const netConstraintSummary = joinSentences(
     displayRegime.label,
     pressureLine,
-    conciseActionNow || decisionRules[0]?.doNow[0] || "Last week's hiring, roadmap, and spend guidance stands",
+    conciseActionNow || decisionRules[0]?.doNow[0] || "Last week's hiring, roadmap and spending guidance still applies",
     conciseFlipThreshold,
   );
 
@@ -648,7 +648,7 @@ export const buildHomeBriefModelInternal = (
     signalConfidenceReason: policyHold
       ? joinSentences(
           signalConfidenceReason,
-          "The guidance is also being held this week",
+          "We're also holding the guidance this week",
           policyOverrideReason,
         )
       : signalConfidenceReason,
@@ -764,7 +764,7 @@ export const buildHomeBriefModelInternal = (
       reportDynamics,
       transitionWatch,
       pendingFlipDetail: regimeFlipState.pendingCandidate
-        ? `A move to ${getRegimePublicLabel(regimeFlipState.pendingCandidate)} is already pending. Conditions stay where they are until it's confirmed. It would land somewhere else if ${regimeSignalLabel[regimeFlipState.watch.dimension].toLowerCase()} ${regimeFlipState.watch.direction === "riseAbove" ? "rises above" : "falls to or below"} ${formatThresholdNumber(regimeFlipState.watch.threshold)}.`
+        ? `A change to ${getRegimePublicLabel(regimeFlipState.pendingCandidate)} is waiting to be confirmed, and nothing changes until it is. If ${regimeSignalLabel[regimeFlipState.watch.dimension].toLowerCase()} ${regimeFlipState.watch.direction === "riseAbove" ? "rises above" : "falls to or below"} ${formatThresholdNumber(regimeFlipState.watch.threshold)}, conditions would end up somewhere else.`
         : undefined,
     }),
   };

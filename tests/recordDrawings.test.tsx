@@ -66,7 +66,7 @@ describe("the base rate's squares", () => {
     assert.equal(baseRate.marks.length, baseRate.months);
     assert.equal(baseRate.marks.filter((mark) => mark.held).length, baseRate.held);
     for (const mark of baseRate.marks) {
-      assert.match(mark.label, /^[A-Z][a-z]{2} \d{4}: (Sunny|Cloudy|Stormy|Freezing), (held the next month|changed to (Sunny|Cloudy|Stormy|Freezing) the next month)$/);
+      assert.match(mark.label, /^[A-Z][a-z]{2} \d{4}: (Sunny|Cloudy|Stormy|Freezing), (no change the next month|changed to (Sunny|Cloudy|Stormy|Freezing) the next month)$/);
       const [year, month] = mark.asOf.split("-").map(Number);
       assert.equal(mark.href, `/?month=${month}&year=${year}`);
     }
@@ -74,9 +74,9 @@ describe("the base rate's squares", () => {
 
   it("draw one link per month beside the count, filled where conditions held, as one tab stop", () => {
     const marks = [
-      { asOf: "2019-02-28", held: true, label: "Feb 2019: Stormy, held the next month", href: "/?month=2&year=2019" },
+      { asOf: "2019-02-28", held: true, label: "Feb 2019: Stormy, no change the next month", href: "/?month=2&year=2019" },
       { asOf: "2022-08-31", held: false, label: "Aug 2022: Stormy, changed to Freezing the next month", href: "/?month=8&year=2022" },
-      { asOf: "2025-06-30", held: true, label: "Jun 2025: Cloudy, held the next month", href: "/?month=6&year=2025" },
+      { asOf: "2025-06-30", held: true, label: "Jun 2025: Cloudy, no change the next month", href: "/?month=6&year=2025" },
     ];
     const html = renderToStaticMarkup(
       <TrustStrip
@@ -96,7 +96,7 @@ describe("the base rate's squares", () => {
     assert.equal(count(html, /data-base-rate-mark="[a-z]+"[^>]*/g), 3);
     assert.equal(count(html, /tabindex="0"[^>]*data-mark=/g), 1, "the squares are one stop for the keyboard");
     const text = html.replace(/<[^>]*>/g, "");
-    assert.match(text, /Past conditions held 2 of 3 months at this distance/, "the sentence stays whole");
+    assert.match(text, /At this distance, conditions stayed the same in 2 of 3 months/, "the sentence stays whole");
   });
 
   it("draws nothing beside a count whose months it was not given", () => {
@@ -113,7 +113,7 @@ describe("the base rate's squares", () => {
       />,
     );
     assert.doesNotMatch(html, /data-base-rate-mark/);
-    assert.match(html, /Past conditions held 2 of 3 months at this distance/);
+    assert.match(html, /At this distance, conditions stayed the same in 2 of 3 months/);
   });
 });
 
@@ -292,7 +292,7 @@ describe("how big a one-month move is", () => {
     const html = renderToStaticMarkup(<ScoreMoveBars move={move} />);
     const tail = move.bins.filter((bin) => bin.size > 0 && bin.size >= move.points && bin.count > 0);
     const moved = tail.reduce((sum, bin) => sum + bin.count, 0);
-    assert.match(html, new RegExp(`${moved} of ${move.changes} months moved this far, the latest `));
+    assert.match(html, new RegExp(`${moved} of ${move.changes} months moved this far, last in `));
     assert.ok(html.indexOf("months moved this far") < html.indexOf("<details"), "the count, then the fold");
     assert.match(html, /<summary[^>]*>See every month<\/summary>/);
   });

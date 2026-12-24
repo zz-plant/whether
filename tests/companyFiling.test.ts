@@ -353,7 +353,7 @@ describe("a filing as the operator's figures", () => {
       describeProfileFiling(source, false),
       "From Rivian (RIVN), worked out from SEC filings for the period ended Jun 30, 2026. Change any figure to use your own.",
     );
-    assert.match(describeProfileFiling(source, true), /It owes \$5B, so the guidance stops short of the 24\+ month band\.$/);
+    assert.match(describeProfileFiling(source, true), /It owes \$5B, so we don't count it as having 24\+ months of runway\.$/);
     // Debt not on file says nothing about debt, whatever the flag.
     assert.doesNotMatch(describeProfileFiling({ ...source, debtUsd: null }, true), /owes/);
   });

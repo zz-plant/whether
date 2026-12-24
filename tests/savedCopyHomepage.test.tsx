@@ -112,7 +112,7 @@ describe("the saved-copy homepage", () => {
 
   it("says how late the data is: the reading's date and its age", async () => {
     const { banner } = await page();
-    assert.ok(banner.includes(`the ${readingDate} reading`), banner);
+    assert.ok(banner.includes(`this is from ${readingDate} (`), banner);
     assert.match(banner, /\d+ (day|week|month)s? old|less than a day old/);
   });
 
@@ -126,7 +126,7 @@ describe("the saved-copy homepage", () => {
     const { text } = await page();
     assert.doesNotMatch(text, /No area is on hold/);
     /* "What's on hold?", answered with the old reading's areas by name and its date (2026-11-18). */
-    assert.match(text, new RegExp(`(Nothing was|[A-Z][A-Za-z ,]+ (was|were)) on hold on the ${readingDate} reading\\.`));
+    assert.match(text, new RegExp(`(Nothing was|[A-Z][A-Za-z ,]+ (was|were)) on hold as of ${readingDate}\\.`));
   });
 
   it("prints one side per area: its restart line on hold, else its pause line", async () => {
@@ -142,13 +142,13 @@ describe("the saved-copy homepage", () => {
   it("says nothing about next week about a reading that is not this week's", async () => {
     const { strip } = await page();
     assert.ok(strip.length > 0);
-    assert.doesNotMatch(strip, /data-next-week|next week|Past conditions held/);
+    assert.doesNotMatch(strip, /data-next-week|next week|At this distance, conditions/);
   });
 
   it("states that the reading is old where it has nothing to compare", async () => {
     const { text } = await page();
-    assert.doesNotMatch(text, /No previous week to compare/);
-    assert.ok(text.includes(`this is the saved ${readingDate} reading`));
+    assert.doesNotMatch(text, /no earlier week to compare/);
+    assert.ok(text.includes(`This is the saved copy from ${readingDate}`));
   });
 });
 
@@ -157,7 +157,7 @@ describe("the age of a saved reading", () => {
 
   it("is said in the unit a reader would use", () => {
     const age = (recordDate: string) =>
-      describeSavedCopyBanner({ recordDate, now, guidanceHeld: true }).match(/reading(?:, (.+))?\.$/)?.[1];
+      describeSavedCopyBanner({ recordDate, now, guidanceHeld: true }).match(/(?: \((.+)\))?\.$/)?.[1];
     assert.equal(age("2026-10-21"), "less than a day old");
     assert.equal(age("2026-10-20"), "1 day old");
     assert.equal(age("2026-10-09"), "12 days old");
@@ -169,11 +169,11 @@ describe("the age of a saved reading", () => {
   it("carries the hold in the banner only where the call does not", () => {
     assert.equal(
       describeSavedCopyBanner({ recordDate: "2026-06-17", now, guidanceHeld: true }),
-      "Live data is late, so this is the Jun 17, 2026 reading, 4 months old.",
+      "Live data is late, so this is from Jun 17, 2026 (4 months old).",
     );
     assert.match(
       describeSavedCopyBanner({ recordDate: "2026-06-17", now, guidanceHeld: false }),
-      /4 months old\. Keep your current plan, and hold new hires, spend and vendor contracts until live data returns\.$/,
+      /\(4 months old\)\. Keep your current plan, and hold new hires, spend and vendor contracts until live data returns\.$/,
     );
   });
 });
@@ -205,9 +205,9 @@ describe("a saved copy's lines are the reading's", () => {
     assert.match(live ?? "", /^\d of 5 areas are on hold\.$/);
     assert.equal(
       describePauseLineCount(rows, "Jun 17, 2026"),
-      live?.replace("are on hold.", "were on hold on the Jun 17, 2026 reading."),
+      live?.replace("are on hold.", "were on hold as of Jun 17, 2026."),
     );
-    assert.equal(describePauseLineCount(rowsAt(52), "Jun 17, 2026"), "No area was on hold on the Jun 17, 2026 reading.");
+    assert.equal(describePauseLineCount(rowsAt(52), "Jun 17, 2026"), "No area was on hold as of Jun 17, 2026.");
   });
 
   it("keeps a live reading's next-week forecast", () => {
@@ -223,7 +223,7 @@ describe("a saved copy's lines are the reading's", () => {
     const live = renderToStaticMarkup(<TrustStrip {...buildTrustStripProps({ ...base, isFallback: false })} />);
     const saved = renderToStaticMarkup(<TrustStrip {...buildTrustStripProps({ ...base, isFallback: true })} />);
     assert.match(live, /Could change next week/);
-    assert.doesNotMatch(saved, /next week|Past conditions held/);
+    assert.doesNotMatch(saved, /next week|At this distance, conditions/);
     assert.ok(/if risk appetite falls 2 pts|Risk appetite 2 pts from/.test(saved), "a saved copy still states its distance");
   });
 });

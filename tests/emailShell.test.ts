@@ -352,13 +352,13 @@ describe("the brief a reader actually gets", () => {
     };
 
     const aged = await sendTo("aged-band@example.com", false);
-    assert.match(aged?.text ?? "", /Your runway was 12–24 months on .+, so this now assumes 6–12 months\./);
-    assert.match(aged?.html ?? "", /so this now assumes 6–12 months\./);
+    assert.match(aged?.text ?? "", /Your runway was 12–24 months on .+\. We're now assuming 6–12 months\./);
+    assert.match(aged?.html ?? "", /now assuming 6–12 months\./);
 
     const fixed = await sendTo("covered-band@example.com", true);
     assert.ok(fixed);
-    assert.doesNotMatch(fixed.text, /so this now assumes/);
-    assert.doesNotMatch(fixed.html, /so this now assumes/);
+    assert.doesNotMatch(fixed.text, /now assuming/);
+    assert.doesNotMatch(fixed.html, /now assuming/);
   });
 
   it("prints the cash-first note for a reader under six months, without plan lines", async () => {

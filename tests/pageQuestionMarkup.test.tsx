@@ -31,8 +31,8 @@ describe("question markup mirrors the page", () => {
       questions.slice(0, 3).map((question) => question.name),
       ["Why this guidance?", "How are the scores worked out?", "Is the data current?"],
     );
-    assert.match(questions[0]?.acceptedAnswer.text ?? "", /^It follows two scores/);
-    assert.match(questions[2]?.acceptedAnswer.text ?? "", /^(Yes|Mostly|No)[:,]/);
+    assert.match(questions[0]?.acceptedAnswer.text ?? "", /^It's based on two scores/);
+    assert.match(questions[2]?.acceptedAnswer.text ?? "", /^(Yes|Mostly|No)[.,]/);
     assert.match(html, /<h1[^>]*>Why this guidance\?<\/h1>/);
   });
 
@@ -67,9 +67,9 @@ describe("question markup mirrors the page", () => {
     const html = renderToStaticMarkup(CalibrationStudy());
     const questions = assertQuestionsVisible(jsonLdIn(html), html, { atLeast: 1 });
     assert.equal(questions[0]?.name, "What happened to venture fundraising after tight quarters?");
-    assert.match(questions[0]?.acceptedAnswer.text ?? "", /^It (grew more slowly|grew at least as fast|shrank): /);
+    assert.match(questions[0]?.acceptedAnswer.text ?? "", /^It (grew more slowly|grew at least as fast|shrank)\. /);
     /* Only 9 of the 20 were above 70: neither the answer nor the chart's key says all were. */
-    assert.match(questions[0]?.acceptedAnswer.text ?? "", /Tight means the test read the quarter as Stormy or Freezing, or its funding pressure as above 70\.$/);
+    assert.match(questions[0]?.acceptedAnswer.text ?? "", /A quarter counted as tight if the test scored it Stormy or Freezing, or put its funding pressure above 70\.$/);
     assert.match(html, /Tight \(Stormy, Freezing, or funding pressure above 70\) median:/);
     /* Every dot stays above the column names (the plot ends 36 units up from the bottom of 240). */
     const dots = [...html.matchAll(/<circle cx="[\d.]+" cy="([\d.]+)" r="3"/g)].map((match) => Number(match[1]));
@@ -83,7 +83,7 @@ describe("question markup mirrors the page", () => {
     const html = renderToStaticMarkup(await page.default({ params: Promise.resolve({ week: "2026-w41" }) }));
     const questions = assertQuestionsVisible(jsonLdIn(html), html, { atLeast: 1 });
     assert.equal(questions[0]?.name, "What happened next?");
-    assert.match(questions[0]?.acceptedAnswer.text ?? "", /^Conditions (held|changed): the next brief, for the week of /);
+    assert.match(questions[0]?.acceptedAnswer.text ?? "", /^Conditions (didn't change|changed)\. The next brief, for the week of /);
     assert.match(html, /<time dateTime="2026-10-06">Oct 6, 2026<\/time>/, "the record date sits in <time>");
   });
 });
