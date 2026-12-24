@@ -103,7 +103,10 @@ export const saveBuildFailure = async ({
  */
 export const keepFailureOutput = async (command: string): Promise<void> => {
   const { env } = process;
-  if (env.WORKERS_CI !== "1" || env[CAPTURED] === "1" || !env.CLOUDFLARE_API_TOKEN) return;
+  const isCaptured = env[CAPTURED] === "1";
+  /* For this process alone: what it starts, the suite included, runs as if nothing were kept. */
+  delete env[CAPTURED];
+  if (isCaptured || env.WORKERS_CI !== "1" || !env.CLOUDFLARE_API_TOKEN) return;
 
   const child = spawn(process.execPath, [...process.execArgv, ...process.argv.slice(1)], {
     env: { ...env, [CAPTURED]: "1" },

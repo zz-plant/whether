@@ -91,7 +91,8 @@ describe("a build command that keeps its output", () => {
       writeFileSync(
         entry,
         `import { keepFailureOutput } from ${JSON.stringify(join(process.cwd(), "scripts/build-failure.ts"))};\n` +
-          `await keepFailureOutput("a command");\nconsole.log("ran", process.argv.slice(2).join(","), process.env.WHETHER_BUILD_OUTPUT_CAPTURED ?? "direct");\n${body}\n`,
+          `console.log("start");\nawait keepFailureOutput("a command");\n` +
+          `console.log("ran", process.argv.slice(2).join(","), process.env.WHETHER_BUILD_OUTPUT_CAPTURED ?? "clean");\n${body}\n`,
       );
       const childEnv: NodeJS.ProcessEnv = { ...process.env, ...env };
       /* Without a commit the save is skipped, so no request leaves this test. */
@@ -103,18 +104,21 @@ describe("a build command that keeps its output", () => {
   };
   const ON_BUILDS = { WORKERS_CI: "1", CLOUDFLARE_API_TOKEN: "tokentoken" };
 
+  /* Two starts is the command and the child it runs itself as; only one of them does the work. */
+  const KEPT = "start\nstart\nran --preset,deploy clean\n";
+
   it("runs once, passes its arguments and output through, and exits as it would have", () => {
     const passed = runWrapped("process.exit(0);", ON_BUILDS);
     assert.equal(passed.status, 0);
-    assert.equal(passed.stdout, "ran --preset,deploy 1\n");
+    assert.equal(passed.stdout, KEPT);
     const failed = runWrapped('console.error("why"); process.exit(3);', ON_BUILDS);
     assert.equal(failed.status, 3);
-    assert.equal(failed.stdout, "ran --preset,deploy 1\n");
+    assert.equal(failed.stdout, KEPT);
     assert.match(failed.stderr, /why/);
   });
 
   it("does nothing on a workstation", () => {
-    assert.equal(runWrapped("", { WORKERS_CI: "", CLOUDFLARE_API_TOKEN: "" }).stdout, "ran --preset,deploy direct\n");
+    assert.equal(runWrapped("", { WORKERS_CI: "", CLOUDFLARE_API_TOKEN: "" }).stdout, "start\nran --preset,deploy clean\n");
   });
 });
 
