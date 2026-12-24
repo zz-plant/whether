@@ -29,6 +29,7 @@
  */
 import {
   EMPTY_OPERATOR_PROFILE,
+  isCashDay,
   isPlannerSector,
   MAX_PAYBACK_PROJECTS,
   FILED_FIGURES,
@@ -52,6 +53,7 @@ const NUMBER_PARAMS: Record<OperatorProfileNumberKey, string> = {
   monthlyGrowthPct: "growth",
   grossMarginPct: "margin",
   raiseAtRunwayMonths: "raiseAt",
+  raiseCloseMonths: "closeIn",
   hiringPauseAtRunwayMonths: "hirePauseAt",
   engineerWeekCostUsd: "engWeek",
 };
@@ -67,6 +69,7 @@ const NUMBER_KEYS: readonly OperatorProfileNumberKey[] = [
   "monthlyGrowthPct",
   "grossMarginPct",
   "raiseAtRunwayMonths",
+  "raiseCloseMonths",
   "hiringPauseAtRunwayMonths",
   "engineerWeekCostUsd",
 ];
@@ -77,6 +80,9 @@ const NUMBER_KEYS: readonly OperatorProfileNumberKey[] = [
 
 const SECTOR_PARAM = "sector";
 const STAGE_PARAM = "stage";
+
+/** The day the link's cash was true, so whoever opens it later reads the dates the sender read. */
+const CASH_DAY_PARAM = "asOf";
 
 /*
  * One `project` per row of the planner's project list, in its order:
@@ -170,6 +176,9 @@ export const readSharedRunwayPlan = (params: URLSearchParams | null): SharedRunw
   const sector = params.get(SECTOR_PARAM);
   if (sector && isPlannerSector(sector)) profile.sector = sector;
 
+  const cashAsOf = params.get(CASH_DAY_PARAM);
+  if (isCashDay(cashAsOf) && (profile.cashUsd !== undefined || profile.runwayMonths !== undefined)) profile.cashAsOf = cashAsOf;
+
   const projects = params.getAll(PROJECT_PARAM);
   if (projects.length > 0) profile.paybackProjects = parsePaybackProjects(projects.slice(0, MAX_PAYBACK_PROJECTS).map(readLinkProject));
 
@@ -194,11 +203,21 @@ export const buildSharedRunwayPlanQuery = (profile: OperatorProfile, stage: Oper
     }
   }
 
+  if (profile.cashAsOf && (profile.cashUsd !== undefined || profile.runwayMonths !== undefined)) params.set(CASH_DAY_PARAM, profile.cashAsOf);
   if (profile.sector) params.set(SECTOR_PARAM, profile.sector);
   for (const project of profile.paybackProjects ?? []) params.append(PROJECT_PARAM, writeLinkProject(project));
   if (stage && stage !== DEFAULT_OPERATOR_STAGE) params.set(STAGE_PARAM, stage);
 
   return params.toString();
+};
+
+/** Whether two plans are the same company's, whichever day each one's cash is from. */
+export const isSamePlan = (
+  a: { profile: OperatorProfile; stage: OperatorStage | null },
+  b: { profile: OperatorProfile; stage: OperatorStage | null },
+): boolean => {
+  const [left, right] = [a, b].map(({ profile, stage }) => buildSharedRunwayPlanQuery({ ...profile, cashAsOf: undefined }, stage));
+  return left === right;
 };
 
 /** Whether a link holds a plan, not only the stage or sector to read one at. */
@@ -240,7 +259,7 @@ export const EMPTIED_PLAN_FRAGMENT = `#${PLAN_FRAGMENT_KEY}`;
 /** The fragment that carries a plan, `#` included, or nothing for a plan with nothing in it. */
 export const planFragment = (planQuery: string): string => (planQuery ? `#${PLAN_FRAGMENT_KEY}&${planQuery}` : "");
 
-const PLAN_PARAMS: ReadonlySet<string> = new Set([...Object.values(NUMBER_PARAMS), SECTOR_PARAM, STAGE_PARAM, PROJECT_PARAM]);
+const PLAN_PARAMS: ReadonlySet<string> = new Set([...Object.values(NUMBER_PARAMS), SECTOR_PARAM, STAGE_PARAM, PROJECT_PARAM, CASH_DAY_PARAM]);
 
 /**
  * An address's query as the plan in it and everything else. `?runway=` is two

@@ -4,9 +4,9 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { RunwayCashChart } from "../app/operate/components/runwayCashChart";
 import { buildRunwayCashChart, describePastStretches, pastStretches } from "../lib/report/runwayCashChart";
 
-const now = new Date("2026-12-23T12:00:00Z");
+const asOf = new Date("2026-12-23T12:00:00Z");
 const hold = { minMonths: 12, maxMonths: 21 };
-const plan = { cashUsd: 2_100_000, runwayMonths: 15, raiseWindow: { startMonth: 2, endMonth: 5 }, hold, now };
+const plan = { cashUsd: 2_100_000, runwayMonths: 15, raise: { month: 3, headline: "Start raising by March 2027." }, hold, asOf };
 const built = (changes: Partial<Parameters<typeof buildRunwayCashChart>[0]> = {}) => {
   const chart = buildRunwayCashChart({ ...plan, ...changes });
   assert.ok(chart);
@@ -22,23 +22,30 @@ describe("the falling-cash chart", () => {
     assert.ok(chart.domain > hold.maxMonths, "the whole range to hold fits");
   });
 
-  it("names the raise window, with the year once where both months share it", () => {
-    assert.equal(built().raise?.label, "Raise Feb to May 2027");
-    assert.equal(built({ raiseWindow: { startMonth: 11, endMonth: 14 } }).raise?.label, "Raise Nov 2027 to Feb 2028");
-    assert.equal(built({ raiseWindow: { startMonth: 0, endMonth: 2 } }).raise?.label, "Raise now, by Feb 2027");
-    assert.equal(built({ raiseWindow: null }).raise, null);
+  it("marks the raise date in the words under it, on the falling cash", () => {
+    assert.deepEqual(built().raise, { month: 3, label: "Start raising by March 2027" });
+    assert.equal(built({ raise: null }).raise, null);
+    const html = renderToStaticMarkup(<RunwayCashChart chart={built()} />);
+    assert.match(html, /data-raise-date="3"/);
+    assert.match(html, /top:20%/, "3 of 15 months spent leaves the mark a fifth of the way down");
+  });
+
+  it("names the day at the start when the cash figure is an old one", () => {
+    assert.match(words(renderToStaticMarkup(<RunwayCashChart chart={built({ start: "Oct 3" })} />)), / Oct 3 6 /);
+    assert.match(words(renderToStaticMarkup(<RunwayCashChart chart={built()} />)), / now 6 /);
   });
 
   it("names no month before the reader's own date is known", () => {
-    const chart = built({ now: null });
+    const chart = built({ asOf: null });
     assert.equal(chart.raise?.label, null);
     assert.doesNotMatch(words(renderToStaticMarkup(<RunwayCashChart chart={chart} />)), /\b20\d\d\b/);
   });
 
   it("lets a very long runway leave the plot with cash in the bank", () => {
-    const chart = built({ runwayMonths: 150 });
+    const chart = built({ runwayMonths: 150, raise: { month: 138, headline: "Start raising by June 2038." } });
     assert.equal(chart.domain, 42);
     assert.equal(chart.runsOut.onPlot, false);
+    assert.equal(chart.raise, null, "a date past the plot isn't marked on it");
     assert.equal(Math.round(chart.end.cashUsd), Math.round(2_100_000 * (1 - 42 / 150)));
     assert.doesNotMatch(renderToStaticMarkup(<RunwayCashChart chart={chart} />), /data-cash-out-label/);
   });
@@ -46,11 +53,6 @@ describe("the falling-cash chart", () => {
   it("draws nothing without cash or a runway", () => {
     assert.equal(buildRunwayCashChart({ ...plan, cashUsd: 0 }), null);
     assert.equal(buildRunwayCashChart({ ...plan, runwayMonths: 0 }), null);
-  });
-
-  it("says on the raise window when fundraising is on hold", () => {
-    assert.match(words(renderToStaticMarkup(<RunwayCashChart chart={built()} raiseOnHold />)), /Raise Feb to May 2027 \(on hold this week\)/);
-    assert.doesNotMatch(renderToStaticMarkup(<RunwayCashChart chart={built()} />), /on hold/);
   });
 });
 

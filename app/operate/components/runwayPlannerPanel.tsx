@@ -9,12 +9,13 @@ import { getClipboardUiState, useClipboardCopy } from "../../components/useClipb
 import { useOperatorProfile } from "../../components/useOperatorProfile";
 import { useOperatorStage } from "../../components/useOperatorStage";
 import { locationHashSource, useBrowserSource, useHydrated } from "../../components/browserSource";
-import { applyCompanyFiling, isPlannerSector, resolveProfileRunway, setOperatorProfileField } from "../../../lib/operatorProfile";
+import { applyCompanyFiling, isPlannerSector, profileCashAsOf, resolveProfileRunway, setOperatorProfileField } from "../../../lib/operatorProfile";
 import { useSearchParams } from "next/navigation";
 import {
   buildSharedRunwayPlanQuery,
   EMPTIED_PLAN_FRAGMENT,
   followOpenedPlan,
+  isSamePlan,
   linkHoldsFigures,
   planFragment,
   readPlanFragment,
@@ -51,6 +52,7 @@ import { CompanyFilingLookup } from "./companyFilingLookup";
 import { buildEngineeringPaybackLines, buildProjectPaybacks, resolvePaybackBar } from "../../../lib/report/projectPayback";
 import { runwayBandForMonths } from "../../../lib/report/operatorRunway";
 import { ProjectPaybackSection } from "./projectPaybackSection";
+import { HiresAgainstRaise, RaiseLineFields } from "./raisePlan";
 import { RunwayCashChart } from "./runwayCashChart";
 import { isAreaHeld, RunwayAction, RunwayHeadline } from "./runwayAnswer";
 import { paybackStrictness, RunwayWorking } from "./runwayWorking";
@@ -58,6 +60,8 @@ import { buildRunwayCashChart, describePastStretches, pastStretches } from "../.
 import { buildCanonicalBoundedDecisionRules } from "../../../lib/report/boundedDecisionRules";
 import { getRegimePublicLabel } from "../../../lib/regimePresentation";
 import { formatCommitmentUsd } from "../../../lib/planCommitment";
+import { describePastHolds, pastHoldMonths, resolveRaiseLine } from "../../../lib/report/raiseDate";
+import { monthsElapsed } from "../../../lib/timeMachine/monthFormatting";
 import { getTimeMachineRegimeSeries } from "../../../lib/timeMachine/timeMachineCache";
 import { Fold } from "../../components/ui/fold";
 
@@ -88,6 +92,20 @@ const showPlanInFragment = (fragment: string, search = window.location.search) =
 
 /** The figures one press clears: the ones an example or a filing fills. */
 const COMPANY_FIGURES = ["cashUsd", "runwayMonths", "monthlyBurnUsd", "monthlyRevenueUsd", "monthlyGrowthPct"] as const;
+
+const monthAndDay = (day: Date) => day.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+
+/** "Nov 20", with the year once it isn't this one. */
+const formatShortDay = (day: Date, now: Date) =>
+  day.getFullYear() === now.getFullYear() ? monthAndDay(day) : `${monthAndDay(day)}, ${day.getFullYear()}`;
+
+const describeOldCash = (day: string, monthsLeft: number, filed: boolean) => {
+  const from = `Every date here counts from ${day}, ${filed ? "the end of the period filed" : "when this cash was entered"}.`;
+  const left = Math.round(monthsLeft * 10) / 10;
+  return left > 0
+    ? `${from} If cash has fallen as planned, ${left} ${left === 1 ? "month is" : "months are"} left. Enter today's cash to be sure.`
+    : `${from} Enter today's cash.`;
+};
 
 const postureForPolicyPosture = (posture: RegimeAssessment["policyAssessment"]["posture"]): PlannerPosture => {
   if (posture === "RISK_ON") return "RISK_ON";
@@ -156,7 +174,7 @@ export function RunwayPlannerPanel({
   /* Your own link, opened where the same figures are saved, is your plan and not someone else's. */
   const fromLink =
     edited !== undefined
-    || (holdsFigures && buildSharedRunwayPlanQuery(profile, stage) !== buildSharedRunwayPlanQuery(storedProfile, storedStage));
+    || (holdsFigures && !isSamePlan({ profile, stage }, { profile: storedProfile, stage: storedStage }));
 
   /* A link from before 2026-12-22 has its plan in the query. It is moved behind the `#` once
      read, or the tabs, a refresh and the reader's next edit would each send it again. */
@@ -245,6 +263,39 @@ export function RunwayPlannerPanel({
     [assessment.regime],
   );
 
+  /* A bootstrapped company's funding is its revenue: a raise date says nothing to it. */
+  const raiseLine = useMemo(
+    () => (stage === "bootstrapped" ? null : resolveRaiseLine({ raiseAtRunwayMonths: profile.raiseAtRunwayMonths, raiseCloseMonths: profile.raiseCloseMonths })),
+    [stage, profile.raiseAtRunwayMonths, profile.raiseCloseMonths],
+  );
+  const commitRaiseLine = useCallback(
+    (closeMonths: number, cushionMonths: number) => {
+      const atMonths = Math.round((closeMonths + cushionMonths) * 10) / 10;
+      const next = setOperatorProfileField(setOperatorProfileField(profile, "raiseCloseMonths", closeMonths), "raiseAtRunwayMonths", atMonths);
+      commit({ profile: next, stage }, () => {
+        setProfileField("raiseCloseMonths", closeMonths);
+        setProfileField("raiseAtRunwayMonths", atMonths);
+      });
+    },
+    [profile, stage, commit, setProfileField],
+  );
+
+  /* The published lines for the two areas this page speaks to, so a raise date never stands
+     alone in a week the guidance has Fundraising on hold. */
+  const [raiseRule, spendRule] = useMemo(() => {
+    const rules = buildCanonicalBoundedDecisionRules({
+      regime: assessment.regime,
+      thresholds: assessment.thresholds,
+      scores: assessment.scores,
+    });
+    return (["capital-raising", "burn-discipline"] as const).map((area) => rules.find((rule) => rule.area === area));
+  }, [assessment.regime, assessment.scores, assessment.thresholds]);
+  const raiseHeld = isAreaHeld(raiseRule, assessment.scores);
+  const pastHolds = useMemo(
+    () => (raiseRule && raiseHeld ? describePastHolds(pastHoldMonths(getTimeMachineRegimeSeries(Number.MAX_SAFE_INTEGER), raiseRule)) : null),
+    [raiseRule, raiseHeld],
+  );
+
   const output = useMemo(
     () =>
       resolution.ready
@@ -259,34 +310,44 @@ export function RunwayPlannerPanel({
     [assessment.policyAssessment.posture, assessment.regime, assessment.scores.tightness, assessment.scores.riskAppetite, resolution],
   );
 
-  /* Dates count forward from today, so they wait for the browser: a shared
-     link renders this panel on the server, whose today can be another month. */
+  /* Dates count from the day of the cash figure on the reader's own calendar, so they wait for
+     the browser: a shared link renders this panel on the server, whose today can be another month. */
   const hydrated = useHydrated();
+  const { now, cashAsOf } = useMemo(() => {
+    const today = new Date();
+    return { now: today, cashAsOf: profileCashAsOf(profile, today) };
+  }, [profile]);
   const inYourNumbers = useMemo(
     () =>
       output && resolution.ready && hydrated
-        ? describeRunwayPlanInYourNumbers(output, resolution.request, new Date(), {
-            raiseAtRunwayMonths: profile.raiseAtRunwayMonths,
+        ? describeRunwayPlanInYourNumbers(output, resolution.request, now, {
+            cashAsOf,
+            raiseLine,
+            raiseHeld,
             hiringPauseAtRunwayMonths: profile.hiringPauseAtRunwayMonths,
           })
         : null,
-    [output, resolution, hydrated, profile.raiseAtRunwayMonths, profile.hiringPauseAtRunwayMonths],
+    [output, resolution, hydrated, now, cashAsOf, raiseLine, raiseHeld, profile.hiringPauseAtRunwayMonths],
   );
 
+  /* Over a month old, the figure is worth asking for again; the dates hold still either way. */
+  const cashDay = hydrated && cashAsOf < now ? formatShortDay(cashAsOf, now) : null;
+  const cashAgeMonths = hydrated ? monthsElapsed(cashAsOf, now) : 0;
+
   /* Cash falls by net burn, so typed months stand for that many months of it. Counted in total
-     spend until 2026-12-22, 26 typed months were drawn running out at 34. A bootstrapped company
-     has no raise to date. */
+     spend until 2026-12-22, 26 typed months were drawn running out at 34. */
   const cashChart = useMemo(() => {
     if (!resolution.ready || !output) return null;
     const { burn, revenue, runway: runwayMonths } = resolution.request;
     return buildRunwayCashChart({
       cashUsd: typeof profile.cashUsd === "number" && profile.cashUsd > 0 ? profile.cashUsd : runwayMonths * (burn - revenue),
       runwayMonths,
-      raiseWindow: stage === "bootstrapped" ? null : output.raiseTimingWindow,
+      raise: inYourNumbers?.raise ?? null,
       hold: output.safeRunwayBand,
-      now: hydrated ? new Date() : null,
+      asOf: hydrated ? cashAsOf : null,
+      start: cashAgeMonths >= 1 ? monthAndDay(cashAsOf) : "now",
     });
-  }, [profile.cashUsd, resolution, output, stage, hydrated]);
+  }, [profile.cashUsd, resolution, output, inYourNumbers, hydrated, cashAsOf, cashAgeMonths]);
 
   /* The planner's projects against the bar the published rules set for this
      week's conditions and this runway. Net burn is spend less revenue, the
@@ -345,17 +406,6 @@ export function RunwayPlannerPanel({
     [assessment.regime, output, profile.monthlyGrowthPct, profile.monthlyRevenueUsd, profile.sector, stage],
   );
 
-  /* The published lines for the two areas this page speaks to, so "start the raise now" never
-     stands alone in a week the guidance has Fundraising on hold. */
-  const [raiseRule, spendRule] = useMemo(() => {
-    const rules = buildCanonicalBoundedDecisionRules({
-      regime: assessment.regime,
-      thresholds: assessment.thresholds,
-      scores: assessment.scores,
-    });
-    return (["capital-raising", "burn-discipline"] as const).map((area) => rules.find((rule) => rule.area === area));
-  }, [assessment.regime, assessment.scores, assessment.thresholds]);
-
   /* Cash first: it is the figure a founder can read off a bank app. A runway typed in still
      works, and typing either replaces the other (`setOperatorProfileField`), so one box shows. */
   const [askFor, setAskFor] = useState<"cash" | "months" | null>(null);
@@ -371,12 +421,6 @@ export function RunwayPlannerPanel({
       && preset.monthlyRevenueUsd === profile.monthlyRevenueUsd,
   );
   const growthLabel = profile.monthlyGrowthPct ? `${profile.monthlyGrowthPct}% monthly growth` : "no growth";
-  const ownLinesLabel = [
-    profile.raiseAtRunwayMonths === undefined ? null : `raise at ${profile.raiseAtRunwayMonths} months`,
-    profile.hiringPauseAtRunwayMonths === undefined ? null : `pause hiring at ${profile.hiringPauseAtRunwayMonths}`,
-  ].filter((line): line is string => line !== null).join(", ");
-  const belowFloor = months !== undefined && months < safeBand.minMonths;
-
   return (
     <section className="space-y-6" aria-label="Runway planner">
       {/* Figures, answer, refinements: that order on a phone, so the answer follows the last box
@@ -501,18 +545,17 @@ export function RunwayPlannerPanel({
                 runsOut={inYourNumbers?.runsOut}
                 basis={
                   resolution.ready && runway?.basis === "cash"
-                    ? `${formatCommitmentUsd(runway.cashUsd)} in the bank, falling ${formatCommitmentUsd(runway.netBurnUsd)} a month.`
+                    ? `${formatCommitmentUsd(runway.cashUsd)} in the bank${cashDay ? ` on ${cashDay}` : ""}, falling ${formatCommitmentUsd(runway.netBurnUsd)} a month.`
                     : null
                 }
-                chart={
-                  cashChart ? (
-                    <RunwayCashChart
-                      chart={cashChart}
-                      raiseOnHold={!belowFloor && isAreaHeld(raiseRule, assessment.scores)}
-                    />
-                  ) : null
+                stale={
+                  resolution.ready && cashDay && cashAgeMonths >= 1
+                    ? describeOldCash(cashDay, resolution.request.runway - cashAgeMonths, Boolean(profile.filing))
+                    : null
                 }
-                pastStretches={cashChart && stretches ? describePastStretches(stretches) : null}
+                chart={cashChart ? <RunwayCashChart chart={cashChart} /> : null}
+                /* One stretch of history at a time: the raise row states the holds while there is one. */
+                pastStretches={cashChart && stretches && !(pastHolds && raiseLine) ? describePastStretches(stretches) : null}
                 missing={resolution.ready ? null : hasFigures ? describeMissingRunwayInputs(resolution.missing) : "Enter three figures to see how long your cash lasts."}
               />
             ) : (
@@ -525,18 +568,37 @@ export function RunwayPlannerPanel({
             {output && inYourNumbers ? (
               <>
                 <dl className="mt-5" data-runway-actions>
-                  {/* A bootstrapped company's funding is its revenue: a raise date says nothing to it. */}
-                  {stage === "bootstrapped" ? null : (
+                  {raiseLine && inYourNumbers.raise ? (
                     <RunwayAction
                       label="Raise"
                       testId="planner-raise-dates"
+                      why={inYourNumbers.raise.leaves}
                       rule={raiseRule}
                       scores={assessment.scores}
-                      note={belowFloor ? "That's for a company that can wait. You're under the floor, and your cash sets the date." : null}
+                      after={
+                        <>
+                          {inYourNumbers.raise.hold ? (
+                            <p className="mt-2 text-fluid-sm text-slate-300" data-testid="planner-raise-hold">
+                              <span className="font-semibold text-slate-100">{inYourNumbers.raise.hold}</span>
+                              {pastHolds ? ` ${pastHolds}` : null}
+                            </p>
+                          ) : null}
+                          <RaiseLineFields line={raiseLine} onChange={commitRaiseLine} />
+                        </>
+                      }
                     >
-                      {inYourNumbers.raiseWindow}
+                      {inYourNumbers.raise.headline}
                     </RunwayAction>
-                  )}
+                  ) : null}
+                  {raiseLine && inYourNumbers.raise && !inYourNumbers.raise.due && resolution.ready ? (
+                    <HiresAgainstRaise
+                      cashUsd={resolution.request.runway * (resolution.request.burn - resolution.request.revenue)}
+                      netBurnUsd={resolution.request.burn - resolution.request.revenue}
+                      line={raiseLine}
+                      asOf={cashAsOf}
+                      now={now}
+                    />
+                  ) : null}
                   {inYourNumbers.burnChange ? (
                     <RunwayAction label="Spending" testId="planner-burn-dollars" rule={spendRule} scores={assessment.scores}>
                       {inYourNumbers.burnChange}
@@ -548,7 +610,7 @@ export function RunwayPlannerPanel({
                     </RunwayAction>
                   ) : null}
                   {inYourNumbers.ownLines.length > 0 ? (
-                    <RunwayAction label="Your own lines" testId="planner-own-lines" detail>
+                    <RunwayAction label="Your own line for hiring" testId="planner-own-lines" detail>
                       {inYourNumbers.ownLines.map((line) => (
                         <span key={line} className="block">{line}</span>
                       ))}
@@ -655,9 +717,9 @@ export function RunwayPlannerPanel({
 
       {resolution.ready && output ? (
         <div className="border-b border-[color:var(--border-subtle)]">
-          {/* The company's own lines on its own runway, agreed before they are needed. The
-              published lines say when the market changes the plan; these say when the company's
-              cash does, and the month that is. The dates they give print in the answer. */}
+          {/* The company's own line for hiring, agreed before it is needed. The published lines say
+              when the market changes the plan; this says when the company's cash does. The month it
+              arrives prints in the answer. The line for raising is the raise date's own two boxes. */}
           <Fold
             id="ops-runway-lines"
             className={foldClassName}
@@ -665,33 +727,26 @@ export function RunwayPlannerPanel({
             summaryClassName={foldSummaryClassName}
             summary={
               <span>
-                Your own lines for raising and hiring{" "}
-                <span className="font-normal text-slate-400">{ownLinesLabel || "None set yet"}</span>
+                Your own line for hiring{" "}
+                <span className="font-normal text-slate-400">
+                  {profile.hiringPauseAtRunwayMonths === undefined ? "None set yet" : `pause at ${profile.hiringPauseAtRunwayMonths} months`}
+                </span>
               </span>
             }
           >
             <div className="max-w-2xl space-y-3 pb-3">
               <p className="text-fluid-sm text-slate-300">
-                Decide these now, while nothing is urgent. You&apos;ll see above which month you&apos;d hit each one at today&apos;s net burn. They&apos;re in the memo and the copied link too.
+                Decide this now, while nothing is urgent. You&apos;ll see above which month you&apos;d hit it at today&apos;s net burn. It&apos;s in the memo and the copied link too.
               </p>
-              <div className="weather-switch gap-3 [--col-min:13rem]">
-                <OperatorProfileNumberField
-                  field="raiseAtRunwayMonths"
-                  label="Start raising at (months of runway)"
-                  placeholder="e.g. 12"
-                  value={profile.raiseAtRunwayMonths}
-                  onCommit={(value) => commitProfileField("raiseAtRunwayMonths", value)}
-                  optional
-                />
-                <OperatorProfileNumberField
-                  field="hiringPauseAtRunwayMonths"
-                  label="Pause hiring at (months of runway)"
-                  placeholder="e.g. 9"
-                  value={profile.hiringPauseAtRunwayMonths}
-                  onCommit={(value) => commitProfileField("hiringPauseAtRunwayMonths", value)}
-                  optional
-                />
-              </div>
+              <OperatorProfileNumberField
+                field="hiringPauseAtRunwayMonths"
+                label="Pause hiring at (months of runway)"
+                placeholder="e.g. 9"
+                value={profile.hiringPauseAtRunwayMonths}
+                onCommit={(value) => commitProfileField("hiringPauseAtRunwayMonths", value)}
+                optional
+                className="max-w-xs"
+              />
             </div>
           </Fold>
 
@@ -731,7 +786,7 @@ export function RunwayPlannerPanel({
               </span>
             }
           >
-            <RunwayWorking output={output} growthAssumedFlat={resolution.growthAssumedFlat} />
+            <RunwayWorking output={output} raiseLine={raiseLine} growthAssumedFlat={resolution.growthAssumedFlat} />
           </Fold>
 
           <Fold id="ops-board-memo" className={foldClassName} tone="label" summaryClassName={foldSummaryClassName} summary="Budget memo">

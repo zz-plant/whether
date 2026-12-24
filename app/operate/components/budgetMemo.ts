@@ -12,7 +12,7 @@ import type { RegimeAssessment } from "../../../lib/regimeEngine";
 import { getRegimePublicLabel } from "../../../lib/regimePresentation";
 import { paceLabel } from "../../../lib/report/paceLabels";
 import type { EngineeringPaybackLines } from "../../../lib/report/projectPayback";
-import type { buildRunwayPlan, describeRunwayPlanInYourNumbers, RunwayPlannerRequest } from "../../../lib/report/runwayPlanner";
+import { describeRaiseForCopy, type buildRunwayPlan, type describeRunwayPlanInYourNumbers, type RunwayPlannerRequest } from "../../../lib/report/runwayPlanner";
 import type { MacroSeriesReading, SensorReading } from "../../../lib/types";
 
 const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
@@ -51,7 +51,8 @@ export const buildBudgetMemoMarkdown = ({
 }) => {
   const datedLines = inYourNumbers
     ? [
-        `- **In dates**: ${[inYourNumbers.raiseWindow, inYourNumbers.runsOut].filter(Boolean).join(" ")}`,
+        inYourNumbers.raise ? `- **When to raise**: ${describeRaiseForCopy(inYourNumbers.raise)}` : null,
+        inYourNumbers.runsOut ? `- **Our cash**: ${inYourNumbers.runsOut}` : null,
         inYourNumbers.burnChange ? `- **In dollars**: ${inYourNumbers.burnChange}` : null,
         inYourNumbers.floorGap ? `- **Against the safe band**: ${inYourNumbers.floorGap}` : null,
         ...inYourNumbers.ownLines.map((line) => `- **Our line**: ${line}`),
@@ -80,7 +81,6 @@ Conditions this week are **${conditions}**, based on U.S. credit conditions and 
 
 The budget and spending limits below are based on those conditions:
 - **Runway risk**: ${output.runwayRisk.summary}
-- **When to raise**: ${output.raiseTimingWindow.summary}
 - **How far burn can move**: ${output.burnAdjustmentRange.summary}
 - **Payback bar**: ${paybackStrictness.label.toLowerCase()} (${paybackStrictness.level} of 3).
 ${datedLines}

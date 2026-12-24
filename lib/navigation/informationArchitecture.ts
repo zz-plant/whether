@@ -193,7 +193,7 @@ export const navigationPages: readonly NavigationPage[] = [
     group: "decide",
     href: "/operate/financial",
     label: "Runway planner",
-    description: "Enter your cash, burn and revenue to get your runway, a raise window and a memo.",
+    description: "Enter your cash, burn and revenue to get your runway, a date to start raising by and a memo.",
     placement: "tab",
   },
   {

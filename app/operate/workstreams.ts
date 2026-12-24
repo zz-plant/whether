@@ -27,7 +27,7 @@ export const WORKSTREAMS: Record<Workstream["slug"], Workstream> = {
     /* The title in the words people search; the heading keeps the tool's name, which the nav,
        the breadcrumb and every link into this page use. */
     title: "Startup runway calculator: burn, raise timing and a memo",
-    description: "Enter cash, monthly spend and revenue to work out your runway, a safe runway band, a raise window and a memo sized to this week's guidance.",
+    description: "Enter cash, monthly spend and revenue to work out your runway, a safe runway band, a date to start raising by and a memo sized to this week's guidance.",
     imageAlt: "Whether startup runway calculator",
     pageTitle: "Runway planner",
     pageSummary: "Enter cash, monthly spend and revenue to see how long your cash lasts, when to raise and what to spend.",

@@ -199,7 +199,7 @@ export const iaConsolidationRedirectPairs = [
   // section of /history now, under the tiles that summarised it and linked away.
   ["/calibration", "/history#confidence-record"],
   // The public SaaS basket was its own page under Plan until 2026-11-25. It is a
-  // section of the runway planner now, beside the raise window it informs.
+  // section of the runway planner now, beside the raise date it informs.
   ["/comps", "/operate/financial#saas-multiples"],
   /*
    * The programmatic long tail, retired on 2026-12-13 with no click behind it. Search

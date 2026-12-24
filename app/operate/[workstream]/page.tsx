@@ -107,7 +107,7 @@ export default async function OperateWorkstreamPage({
           </p>
           <PlainActionLink href="/operate#ops-decision-shield" variant="ghost">Check a decision &rarr;</PlainActionLink>
         </section>
-        {/* The public SaaS basket, beside the raise window it informs (2026-11-25; it was
+        {/* The public SaaS basket, beside the raise date it informs (2026-11-25; it was
             /comps). Behind its own boundary: a slow quote source never holds the planner. */}
         <Suspense fallback={null}>
           <SaasMultiplesSection />

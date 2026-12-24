@@ -28,7 +28,7 @@ Slack, Notion, and Linear targets.
 - Forecast confidence messaging is anchored to **boundary distance + crossing risk**, not long-horizon macro prediction.
 - Runway planner risk messaging uses bounded bands:
   - risk score is clamped to 0–100 with labels `low|moderate|high|critical`,
-  - recommendations include explicit raise window, burn adjustment range, and reversal language,
+  - recommendations include an explicit burn adjustment range and reversal language (the raise window became one date from the reader's cash on 2026-12-24, §4.7),
   - posture/regime flips should change urgency and guardrail strictness, not just copy tone.
 - Cash, net burn and dates (2026-10-01), for a founder without a finance lead:
   - **Cash in the bank** is a profile figure (`cashUsd`). With spend in, runway is worked out as
@@ -66,8 +66,8 @@ Slack, Notion, and Linear targets.
     the raise window as months, the burn adjustment as dollars of spend and the runway it buys, and
     the gap to the safe band's floor as cash or as a net-burn target. Arithmetic on the plan and the
     reader's figures only; dates wait for hydration so a server render cannot print another month.
-    The raise window closes by the month cash runs out at the latest, and opens now when that
-    leaves nothing before it (critical risk opened it at months 0–2 whatever the runway, so 1.5
+    (The raise window was replaced on 2026-12-24, §4.7.) It closed by the month cash ran out at the latest, and opened now when that
+    left nothing before it (critical risk opened it at months 0–2 whatever the runway, so 1.5
     months of cash read "the window closes around Dec 2026. Cash runs out around Nov 2026."). The
     plan scores the same runway the dated lines print: its floor is a tenth of a month, the
     profile's own, where it was one month, so 0.3 months was scored as 1 and printed as 0.3.
@@ -76,7 +76,7 @@ Slack, Notion, and Linear targets.
     after by days. It added 30.44-day months in UTC, so Oct 1 plus one month printed "Oct 2026", a
     raise window at months 1–3 printed Oct–Dec, and Jan 30 plus one printed "Mar".
 - Own lines, a reachable test, and crossings at the reader's runway (2026-10-02):
-  - **Your own runway lines** (`#ops-runway-lines` on the planner): "start raising at" and "pause
+  - **Your own runway lines** (`#ops-runway-lines` on the planner; the raise line moved into the answer on 2026-12-24, §4.7): "start raising at" and "pause
     hiring at" a number of months of runway (`raiseAtRunwayMonths`, `hiringPauseAtRunwayMonths` in
     the profile, `?raiseAt=` / `?hirePauseAt=` on the link). Each prints the month it arrives at
     today's net burn, or that it is already here, and travels in the copy block and the memo.
@@ -169,11 +169,39 @@ zero sat in a fold, "Will it outlast these conditions?", with past conditions sh
 answer above drew the range to hold on a scale of its own.
 
 `RunwayCashChart` (`app/operate/components/runwayCashChart.tsx`) is in the answer, straight under the months: the cash,
-the month it runs out, the raise window, and the range to hold under the same months. The label on the window says when
-fundraising is on hold. Until all three figures are in, the plain scale stands there as before. A runway more than twice
+the month it runs out, the raise window (one date since 2026-12-24, §4.7), and the range to hold under the same months. Until all three figures are in, the plain scale stands there as before. A runway more than twice
 the range to hold runs off the plot, because fitting it would squeeze the raise window to a hairline.
 
 What went: the fold, and the median past stretch drawn on the chart. How long past stretches lasted is a sentence beside
 the range to hold. The second cash line, for a decision's cost, was never drawn on this page and is gone with it.
 
 Guarded by `tests/runwayCashChart.test.tsx` and `tests/runwayPlannerPanel.test.tsx`.
+
+### 4.7 One date to start raising by (2026-12-24)
+
+The planner's raise window was counted from today by risk level, so it moved every time the page was opened, and it stood
+beside "Fundraising on hold this week": "Raise Jan to Mar 2027 (on hold this week)" for a company with 21.9 months of
+runway. The owner asked for one date.
+
+- **The date** (`lib/report/raiseDate.ts`) is when runway falls to the months a round takes to close plus the months of cash
+  wanted when it does. Both start at 6, which is a guess and is called one on the page, and both are boxes under the date.
+  `raiseAtRunwayMonths` holds the sum, so saved lines and old links keep the date they gave; `raiseCloseMonths` (`closeIn`
+  on a link) says how much of it is closing time.
+- **It holds still.** The profile keeps the day the cash was true (`cashAsOf`, `asOf` on a link): the day it was typed, or a
+  filing's period end. Every date on the planner counts from that day, not from the day the page is opened. Past a month
+  the page says so, and how much runway is left if cash fell as planned.
+- **The week fits the date, and doesn't move it.** With fundraising on hold: go if it restarts before then, and start anyway
+  if it hasn't. Beside it is how long past holds lasted on the month-end record (`pastHoldMonths`: on at a pause line, off
+  when both restart lines hold), with no estimate for this one. The sentence on past stretches of the week's conditions
+  gives way to it, so one piece of history shows at a time.
+- **A date already past** reads "Start raising now", with the cash left and what would be left at closing.
+- **Hiring** is a try-out under the date: people and cost a year give the month the date would come forward to. It is kept
+  nowhere.
+- **Everywhere the window was**: the chart marks the one date on the falling cash; the copied summary, the memo and the
+  working say it too. A bootstrapped company gets none in any of them (its copied summary and memo used to carry a window).
+
+What this changes for a company under the range to hold: the risk score no longer says to raise now. A Series A with 15
+months in Freezing conditions was told "now" and is now given the month it reaches 12, beside what would close the gap to
+the floor.
+
+Guarded by `tests/raiseDate.test.ts`, `tests/runwayCashChart.test.tsx` and `tests/runwayPlannerPanel.test.tsx`.

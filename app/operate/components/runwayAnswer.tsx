@@ -66,16 +66,19 @@ export function RunwayAction({
   children,
   rule,
   scores,
-  note,
+  why,
+  after,
   testId,
   detail = false,
 }: {
   label: string;
   children: ReactNode;
+  /** What stands behind it, straight under it. */
+  why?: ReactNode;
   rule?: BoundedDecisionRule;
   scores?: { tightness: number; riskAppetite: number };
-  /** Said between the two when they point different ways. */
-  note?: string | null;
+  /** What the reader can change about it, last in the row. */
+  after?: ReactNode;
   testId: string;
   /** A row that explains rather than tells: set in the text weight. */
   detail?: boolean;
@@ -86,6 +89,7 @@ export function RunwayAction({
       <dt className="text-xs font-semibold text-slate-400">{label}</dt>
       <dd>
         <p data-testid={testId} className={`mt-0.5 text-fluid-base text-slate-100 ${detail ? "" : "font-semibold"}`}>{children}</p>
+        {why ? <p className="mt-1 text-fluid-sm text-slate-300">{why}</p> : null}
         {rule && scores ? (
           <p className="mt-1 text-fluid-sm text-slate-300">
             {/* The side that can change it: a held area prints where it restarts, any other where it pauses. */}
@@ -96,9 +100,9 @@ export function RunwayAction({
             ) : null}
             {held ? DECISION_CONTRACT_LABELS.reversal.resumeWhen : DECISION_CONTRACT_LABELS.threshold.pauseIf}:{" "}
             {asClause(describeSideFromNow(held ? rule.resume : rule.pause, scores, held ? "resume" : "pause"))}.
-            {held && note ? ` ${note}` : null}
           </p>
         ) : null}
+        {after}
       </dd>
     </div>
   );
@@ -118,6 +122,7 @@ export function RunwayHeadline({
   atLeast = false,
   runsOut,
   basis,
+  stale,
   missing,
   chart,
   pastStretches,
@@ -131,6 +136,8 @@ export function RunwayHeadline({
   runsOut?: string | null;
   /** "$2.1M in the bank, falling $140k a month." */
   basis?: string | null;
+  /** Said when the cash figure is old: the day the dates count from, and what's left by now. */
+  stale?: string | null;
   /** What to enter, while something is missing. */
   missing?: string | null;
   /** The plan drawn over its months; the bare scale stands here until there is one. */
@@ -158,6 +165,7 @@ export function RunwayHeadline({
           </p>
         ) : null}
         {basis ? <p className="mt-0.5 text-fluid-sm text-slate-400">{basis}</p> : null}
+        {stale ? <p className="mt-1 text-fluid-sm text-slate-200" data-testid="planner-cash-day">{stale}</p> : null}
       </div>
       <div>
         {chart ?? <RunwayScale band={band} months={months} />}

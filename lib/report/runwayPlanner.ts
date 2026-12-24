@@ -1,10 +1,11 @@
 import { getPlaybookGuidance } from "../playbook";
 import { formatCommitmentUsd } from "../planCommitment";
-import { formatMonthAfter } from "../timeMachine/monthFormatting";
+import { formatMonthAfter, monthsElapsed } from "../timeMachine/monthFormatting";
 import type { RegimeKey } from "../regimeEngine";
 import { buildCanonicalBoundedDecisionRules } from "./boundedDecisionRules";
 import { deriveDecisionKnobs } from "./decisionKnobs";
 import type { EngineeringPaybackLines } from "./projectPayback";
+import { describeRaiseDate, type RaiseDate, type RaiseLine } from "./raiseDate";
 
 export type PlannerSector = "b2b-saas" | "consumer" | "infrastructure";
 export type PlannerStage = "seed" | "series-a" | "growth" | "public";
@@ -25,11 +26,6 @@ type RunwayPlannerActionOutput = {
     score: number;
     macroRiskBase: number;
     macroRiskDownsideFlip: number;
-    summary: string;
-  };
-  raiseTimingRecommendation: {
-    startMonth: number;
-    endMonth: number;
     summary: string;
   };
   burnAdjustment: {
@@ -54,7 +50,6 @@ type RunwayPlannerOutput = {
     maxMonths: number;
     summary: string;
   };
-  raiseTimingWindow: RunwayPlannerActionOutput["raiseTimingRecommendation"];
   burnAdjustmentRange: RunwayPlannerActionOutput["burnAdjustment"];
   boundedRules: {
     burnDiscipline: string;
@@ -64,8 +59,6 @@ type RunwayPlannerOutput = {
     /** The knob's level as the number the plan was sized on — the label repeats it, the level is the fact. */
     paybackStrictnessLevel: number;
     paybackStrictnessLabel: string;
-    approvalVelocityLevel: number;
-    approvalVelocityLabel: string;
   };
 };
 
@@ -124,9 +117,6 @@ const SECTOR_LABELS: Record<PlannerSector, string> = {
   infrastructure: "infrastructure",
 };
 
-/** Strips the `2 · ` ordinal prefix off a knob level label for use in prose. */
-const knobLevelWords = (levelLabel: string) => levelLabel.replace(/^\d+\s*·\s*/, "").toLowerCase();
-
 const strictnessLabel = (level: number) => {
   if (level <= 0) return "Relaxed";
   if (level === 1) return "Cautious";
@@ -153,7 +143,7 @@ const BURN_MULTIPLE_DEFAULT = 4;
  * The runway floor is the profile's own (`resolveProfileRunway` never reports
  * under a tenth of a month), so the plan scores the runway its dated lines
  * print. It was 1 until 2026-10-01: 0.3 months was scored as a month and
- * printed as 0.3, and the raise window was sized for cash that was not there.
+ * printed as 0.3.
  * The 60-month ceiling only bounds the score; no line prints the clamped value.
  */
 const MIN_PLANNER_RUNWAY_MONTHS = 0.1;
@@ -234,11 +224,10 @@ const projectRunwayTrajectory = (input: RunwayPlannerInput) => {
   };
 };
 
-/** The knob's level and its display label, read off the numeric value the engine already holds. */
-const getKnobLevel = (
+/** The payback knob's level and its display label, read off the numeric value the engine already holds. */
+const getPaybackLevel = (
   input: RunwayPlannerInput,
   runwayGap: number,
-  key: "approvalVelocity" | "payback",
 ): { level: number; label: string } => {
   const knobs = deriveDecisionKnobs({
     committedState: input.regime,
@@ -253,48 +242,9 @@ const getKnobLevel = (
     tightnessScore: input.tightnessScore ?? 70,
     riskAppetiteScore: input.riskAppetiteScore ?? 50,
   });
-  const knob = knobs.find((item) => item.key === key);
-  if (!knob) {
-    return key === "approvalVelocity" ? { level: 1, label: "1 · Slow" } : { level: 1, label: "1 · Cautious" };
-  }
+  const knob = knobs.find((item) => item.key === "payback");
+  if (!knob) return { level: 1, label: "1 · Cautious" };
   return { level: knob.value, label: knob.levelLabels[knob.value] ?? knob.levelLabels[1] };
-};
-
-const deriveRaiseWindow = (
-  runwayRisk: RunwayPlannerOutput["runwayRisk"]["level"],
-  runwayGap: number,
-  runwayMonths: number,
-  safeMinMonths: number,
-) => {
-  if (runwayRisk === "critical") {
-    return { startMonth: 0, endMonth: 2 };
-  }
-  if (runwayRisk === "high") {
-    return { startMonth: 1, endMonth: 3 };
-  }
-
-  const urgencyBoost = runwayGap > 0 ? 1 : 0;
-  const runwayCoverage = runwayMonths / safeMinMonths;
-  if (runwayRisk === "moderate" || runwayCoverage < 1.1) {
-    return { startMonth: 2 - urgencyBoost, endMonth: 5 - urgencyBoost };
-  }
-
-  return { startMonth: 4, endMonth: 8 };
-};
-
-/*
- * A window never outlasts the cash. Critical risk opened the raise at months
- * 0–2 whatever the runway, so 1.5 months of cash printed "the window closes
- * around Dec 2026. Cash runs out around Nov 2026." (2026-10-01). The window
- * closes at the runway at the latest (in tenths, rounded down, so it never
- * lands after it), and opens now when that leaves nothing before it.
- */
-const capRaiseWindowToRunway = (
-  window: { startMonth: number; endMonth: number },
-  runwayMonths: number,
-): { startMonth: number; endMonth: number } => {
-  const endMonth = Math.min(window.endMonth, Math.floor(runwayMonths * 10) / 10);
-  return { startMonth: window.startMonth < endMonth ? window.startMonth : 0, endMonth };
 };
 
 const deriveDownsidePosture = (posture: PlannerPosture): PlannerPosture => {
@@ -321,8 +271,6 @@ export const buildRunwayPlan = (rawInput: RunwayPlannerInput): RunwayPlannerOutp
   const macroRiskDownsideFlip = clamp(macroRiskBase + 8 + (input.regime === "EXPANSION" ? 4 : 0), 0, 100);
   const riskLevel = inferRiskLevel(macroRiskBase);
 
-  const raiseWindow = capRaiseWindowToRunway(deriveRaiseWindow(riskLevel, runwayGap, input.runway, safeBand.minMonths), input.runway);
-
   const baseBurnRange = BURN_RANGE_BY_REGIME[input.regime];
   const riskTightening = riskLevel === "critical" ? -8 : riskLevel === "high" ? -5 : riskLevel === "moderate" ? -2 : 0;
   const growthOffset = input.growthRate >= GROWTH_HIGH_THRESHOLD && input.regime === "EXPANSION" ? 4 : 0;
@@ -345,8 +293,7 @@ export const buildRunwayPlan = (rawInput: RunwayPlannerInput): RunwayPlannerOutp
   const capitalRule = rules.find((rule) => rule.area === "capital-raising");
 
   const playbook = getPlaybookGuidance(input.regime);
-  const approvalVelocity = getKnobLevel(input, runwayGap, "approvalVelocity");
-  const paybackStrictness = getKnobLevel(input, runwayGap, "payback");
+  const paybackStrictness = getPaybackLevel(input, runwayGap);
   const downsidePosture = deriveDownsidePosture(input.posture);
 
   return {
@@ -362,10 +309,6 @@ export const buildRunwayPlan = (rawInput: RunwayPlannerInput): RunwayPlannerOutp
       maxMonths: round(safeBand.maxMonths),
       summary: describeSafeBand(input.stage, input.sector, safeBand),
     },
-    raiseTimingWindow: {
-      ...raiseWindow,
-      summary: `Start the raise between month ${raiseWindow.startMonth} and ${raiseWindow.endMonth}, with decisions moving at a ${knobLevelWords(approvalVelocity.label)} pace.`,
-    },
     burnAdjustmentRange: {
       recommendedDeltaPercent,
       floorPercent: burnMinPercent,
@@ -375,8 +318,6 @@ export const buildRunwayPlan = (rawInput: RunwayPlannerInput): RunwayPlannerOutp
     decisionKnobs: {
       paybackStrictnessLevel: paybackStrictness.level,
       paybackStrictnessLabel: paybackStrictness.label,
-      approvalVelocityLevel: approvalVelocity.level,
-      approvalVelocityLabel: approvalVelocity.label,
     },
     boundedRules: {
       burnDiscipline: burnRule
@@ -394,28 +335,17 @@ type RunwayPlanInYourNumbers = {
   runwayMonths: number;
   /** "Cash runs out around Dec 2027 at today's net burn." Null when nothing is being spent down. */
   runsOut: string | null;
-  /** The raise window as calendar months. */
-  raiseWindow: string;
+  /** The one date to start raising by. Null when nothing is spent down, or the company raises nothing. */
+  raise: RaiseDate | null;
   /** The burn adjustment as dollars a month, and what it does to runway. Null when it holds spend. */
   burnChange: string | null;
   /** How far below the safe band's floor, in cash and in net burn. Null at or above the floor. */
   floorGap: string | null;
   /** `floorGap`'s second half alone, for the planner, which prints the first beside the figure. */
   floorClose: string | null;
-  /** The company's own runway lines, each with the month it arrives. Empty when none are set. */
+  /** The company's own runway line for hiring, with the month it arrives. Empty when it isn't set. */
   ownLines: string[];
 };
-
-/** The company's own lines on its own runway (`OperatorProfile`), set before they are needed. */
-type OwnRunwayLines = {
-  raiseAtRunwayMonths?: number;
-  hiringPauseAtRunwayMonths?: number;
-};
-
-const OWN_RUNWAY_LINES: ReadonlyArray<{ key: keyof OwnRunwayLines; action: string }> = [
-  { key: "raiseAtRunwayMonths", action: "Start raising" },
-  { key: "hiringPauseAtRunwayMonths", action: "Pause hiring" },
-];
 
 const roundTenth = (value: number) => Math.round(value * 10) / 10;
 
@@ -443,25 +373,31 @@ export const describeRunwayAgainstBand = (
  * inputs, with cash held constant at runway × net burn. `now` is passed in so
  * a server render and the browser cannot print different months.
  *
- * The company's own lines ("start raising at 12 months of runway") get the same
- * treatment: runway falls a month a month at today's net burn, so the month a
- * line arrives is runway minus the line, counted from today. That is the step
- * that turns a line agreed in a meeting into a date on a calendar.
+ * Months count from `cashAsOf`, the day the cash figure was true, and not from
+ * the day the page is opened: a saved plan's dates stay where they are.
+ *
+ * The raise line and the hiring line get the same treatment: runway falls a
+ * month a month at today's net burn, so the month a line arrives is runway
+ * minus the line. `raiseLine` is null for a company that raises nothing.
  */
 export const describeRunwayPlanInYourNumbers = (
   plan: RunwayPlannerOutput,
   request: RunwayPlannerRequest,
   now: Date,
-  lines: OwnRunwayLines = {},
+  {
+    cashAsOf = now,
+    raiseLine = null,
+    raiseHeld = false,
+    hiringPauseAtRunwayMonths: pauseAt,
+  }: { cashAsOf?: Date; raiseLine?: RaiseLine | null; raiseHeld?: boolean; hiringPauseAtRunwayMonths?: number } = {},
 ): RunwayPlanInYourNumbers => {
   const netBurn = Math.max(request.burn - request.revenue, 0);
   const cash = request.runway * netBurn;
-  const month = (months: number) => formatMonthAfter(now, months);
-
-  const { startMonth, endMonth } = plan.raiseTimingWindow;
-  const raiseWindow = startMonth <= 0
-    ? `Start the raise now. The window closes around ${month(endMonth)}.`
-    : `Start the raise between ${month(startMonth)} and ${month(endMonth)}.`;
+  const month = (months: number) => formatMonthAfter(cashAsOf, months);
+  const elapsedMonths = monthsElapsed(cashAsOf, now);
+  const raise = netBurn > 0 && raiseLine
+    ? describeRaiseDate({ runwayMonths: request.runway, line: raiseLine, asOf: cashAsOf, elapsedMonths, now, held: raiseHeld })
+    : null;
 
   const runsOut = netBurn > 0 ? `Cash runs out around ${month(request.runway)} at today's net burn.` : null;
 
@@ -489,20 +425,21 @@ export const describeRunwayPlanInYourNumbers = (
     : null;
   const floorGap = floorClose ? `${describeRunwayAgainstBand(request.runway, plan.safeRunwayBand).text} ${floorClose}` : null;
 
-  const ownLines = netBurn > 0
-    ? OWN_RUNWAY_LINES.flatMap(({ key, action }) => {
-        const at = lines[key];
-        if (at === undefined) return [];
-        return [
-          request.runway <= at
-            ? `${action} at ${at} months of runway: you're there now, with ${roundTenth(request.runway)} months left.`
-            : `${action} at ${at} months of runway: around ${month(request.runway - at)}.`,
-        ];
-      })
+  const left = request.runway - elapsedMonths;
+  const ownLines = netBurn > 0 && pauseAt !== undefined
+    ? [
+        left <= pauseAt
+          ? `Pause hiring at ${pauseAt} months of runway: you're there now, with ${roundTenth(Math.max(left, 0))} months left.`
+          : `Pause hiring at ${pauseAt} months of runway: around ${month(request.runway - pauseAt)}.`,
+      ]
     : [];
 
-  return { runwayMonths: roundTenth(request.runway), runsOut, raiseWindow, burnChange, floorGap, floorClose, ownLines };
+  return { runwayMonths: roundTenth(request.runway), runsOut, raise, burnChange, floorGap, floorClose, ownLines };
 };
+
+/** The raise date as a memo or a message says it, with no badge beside it to say the week has fundraising on hold. */
+export const describeRaiseForCopy = ({ headline, leaves, hold }: RaiseDate): string =>
+  [headline, leaves, hold ? `Fundraising is on hold this week. ${hold}` : null].filter(Boolean).join(" ");
 
 export const formatRunwayPlanCompactBlock = (
   plan: RunwayPlannerOutput,
@@ -515,18 +452,17 @@ export const formatRunwayPlanCompactBlock = (
     ...(inYourNumbers
       ? [
           `Our runway: ${inYourNumbers.runwayMonths} months.`,
-          ...[inYourNumbers.runsOut, inYourNumbers.raiseWindow, inYourNumbers.burnChange, inYourNumbers.floorGap]
+          ...[inYourNumbers.runsOut, inYourNumbers.raise && describeRaiseForCopy(inYourNumbers.raise), inYourNumbers.burnChange, inYourNumbers.floorGap]
             .filter((line): line is string => line !== null)
             .map((line) => `• ${line}`),
           ...(inYourNumbers.ownLines.length > 0
-            ? ["Our own runway lines:", ...inYourNumbers.ownLines.map((line) => `• ${line}`)]
+            ? ["Our own line for hiring:", ...inYourNumbers.ownLines.map((line) => `• ${line}`)]
             : []),
         ]
       : []),
     "Financial implications:",
     `• Runway risk: ${plan.runwayRisk.level} at ${plan.runwayRisk.score}/100, rising to ${plan.runwayRisk.macroRiskDownsideFlip}/100 if conditions get worse.`,
     `• Safe runway band: ${plan.safeRunwayBand.minMonths}–${plan.safeRunwayBand.maxMonths} months.`,
-    `• Raise window: month ${plan.raiseTimingWindow.startMonth} to ${plan.raiseTimingWindow.endMonth}.`,
     `• Burn adjustment: ${plan.burnAdjustmentRange.recommendedDeltaPercent}%, anywhere between ${plan.burnAdjustmentRange.floorPercent}% and ${plan.burnAdjustmentRange.ceilingPercent}%.`,
     `• Fundraising rule: ${plan.boundedRules.capitalRaising}`,
     `• Spending rule: ${plan.boundedRules.burnDiscipline}`,

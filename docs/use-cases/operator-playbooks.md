@@ -102,12 +102,12 @@ month, and what comes in.
    (0 before revenue). Runway is worked out as cash ÷ (spend − revenue) and reaches every surface
    that reads runway. Revenue at or above spend reads as cash-flow positive: the planner says there
    is no runway to plan against rather than asking for one.
-2. Read the cards in dates and dollars: the month cash runs out at today's net burn, when to start
-   the raise, the burn adjustment as dollars a month and the runway it buys, and, below the safe
+2. Read the cards in dates and dollars: the month cash runs out at today's net burn, the month to
+   start raising by, the burn adjustment as dollars a month and the runway it buys, and, below the safe
    band, how much more cash or what net burn closes the gap.
-3. Agree your own runway lines while nothing is urgent: under **Your own runway lines**, the months of
-   runway at which you start raising and pause hiring. Each one shows the month you'd hit it at
-   today's net burn.
+3. Set the raise date to fit you: **Months to close a round** and **Months of cash left after** both start at 6, and the
+   date moves with them. **If you hire first** shows how much sooner new people would bring it. Under **Your own line for
+   hiring**, set the months of runway at which you'd pause hiring.
 4. Before a hire or a contract, test it against the same figures. **Check a decision**, on `/` and on
    `/operate`, takes the decision in your own words. Open **Size it against your cash** under the
    answer for the runway after it, with the note this week's guidance carries at that runway.
