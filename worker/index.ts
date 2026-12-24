@@ -85,6 +85,8 @@ interface Env {
      lib code reaches them through globalThis with structural checks, never through these types. */
   INGEST_COORDINATOR?: unknown;
   WHETHER_INGEST_COORDINATOR?: string;
+  /* "1" on a Preview and on `serve:worker`, never in production. */
+  WHETHER_ENABLE_MOCKUPS?: string;
   REGIME_HISTORY_WORKFLOW?: { create(options?: { id?: string; params?: unknown }): Promise<unknown> };
   WHETHER_HISTORY_WORKFLOW?: string;
   BRIEF_FREEZE_WORKFLOW?: { create(options?: { id?: string; params?: unknown }): Promise<unknown> };
@@ -143,7 +145,7 @@ const runCronStep = async (
   }
 };
 
-export default {
+const worker = {
   async scheduled(event: ScheduledEvent, env: Env, ctx: ExecutionContext): Promise<void> {
     return runWithRequestContext({ env, waitUntil: ctx.waitUntil.bind(ctx) }, async () => {
 
@@ -419,5 +421,22 @@ export default {
         return response;
       },
     );
+  },
+};
+
+export default {
+  ...worker,
+  /* A Preview's logs need a Cloudflare sign-in, so one that breaks says why in its answer. */
+  async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+    if (env.WHETHER_ENABLE_MOCKUPS !== "1") return worker.fetch(request, env, ctx);
+    try {
+      return await worker.fetch(request, env, ctx);
+    } catch (error) {
+      const reason = error instanceof Error ? (error.stack ?? error.message) : String(error);
+      return new Response(`This preview could not answer.\n\n${reason}\n`, {
+        status: 500,
+        headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" },
+      });
+    }
   },
 };

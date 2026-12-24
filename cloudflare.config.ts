@@ -5,11 +5,10 @@
  *
  * One Worker, `whether`, in two shapes. Production is every ordinary build. A Worker Preview is a
  * build with `isPreview` set (`cf previews deploy`, or `CLOUDFLARE_PREVIEW_BUILD=true` under
- * vinext); every pushed branch deploys one, at a public URL named after the branch. A Preview
- * inherits nothing from production: Cloudflare gives it its own Durable Object namespace and no
- * secrets, and its cron triggers never fire. What it does share unless told otherwise — KV,
- * Analytics Engine, rate-limit counters, Workflows — it gets its own of here, or does not get at
- * all, so branch code cannot write production data, start a production Workflow or send mail.
+ * vinext); every pushed branch deploys one, and Cloudflare links it on the pull request. A Preview
+ * inherits no secrets from production, and its cron triggers never fire. What it does share unless
+ * told otherwise — KV, Analytics Engine, rate-limit counters, Workflows, and any Durable Object
+ * bound by the Worker's name — it gets its own of here, or does not get at all, so branch code cannot write production data, start a production Workflow or send mail.
  * Until 2026-11-03 the preview shape was a separate `whether-preview` Worker that was never deployed.
  *
  * Secrets are not here. `cf` cannot set one yet, so they are still set with
@@ -82,10 +81,13 @@ const buildWorker = (shape: Shape): WorkerConfig => {
         : [],
     env: {
       NEXT_PUBLIC_SITE_URL: bindings.text("https://whether.work"),
-      WHETHER_INGEST_COORDINATOR: bindings.text("1"),
       GITHUB_REPOSITORY: bindings.text("zz-plant/whether"),
       ...(shape === "production"
         ? {
+            // A named Durable Object binding reaches the deployed Worker's objects, from a Preview
+            // too, so branch code would write production's signal store. A Preview reads its own KV.
+            WHETHER_INGEST_COORDINATOR: bindings.text("1"),
+            INGEST_COORDINATOR: bindings.durableObject({ worker: "whether", exportName: "IngestCoordinator" }),
             WHETHER_HISTORY_WORKFLOW: bindings.text("1"),
             WHETHER_BRIEF_FREEZE_WORKFLOW: bindings.text("1"),
             // Both data Workflows merge their own pull request once Cloudflare's branch build of
@@ -136,8 +138,6 @@ const buildWorker = (shape: Shape): WorkerConfig => {
       WHETHER_DURABLE_KV: bindings.kv({ id: resources.durableKvId }),
       // Vinext ISR / data cache (fetch, "use cache", unstable_cache): vite.config.ts's cache.data adapter.
       VINEXT_KV_CACHE: bindings.kv({ id: resources.cacheKvId }),
-      // Each Preview gets its own namespace for this class, created by Cloudflare.
-      INGEST_COORDINATOR: bindings.durableObject({ worker: "whether", exportName: "IngestCoordinator" }),
       IMAGES: bindings.images({}),
       // The deployed version (id, tag, timestamp), so /api/health can name the running build.
       CF_VERSION_METADATA: bindings.versionMetadata(),
