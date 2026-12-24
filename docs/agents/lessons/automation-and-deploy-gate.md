@@ -51,8 +51,10 @@ routine's whole job.
 suite on every push, and the site publishes by pushing. Three test files passed only until a date,
 the first until 2027-01-17, when a fixture filing would have turned 200 days old. From then on every
 release and every weekly brief would have failed with nobody having changed anything.
-`bun run test:ahead` runs the suite with the clock six months on; run it before merging a test that
-reads the clock, and pin the clock where it fails. The month-end staleness test runs on a
+`bun run test:ahead` runs the suite with the clock six months on. Since 2026-12-24 `bun run check`
+and the pre-push hook run it too, so a test that will expire stops the push that adds it; pin the
+clock (`setSystemTime`) where it fails. It stays out of the deploy gate, where it would block this
+week's brief over a day months away. The month-end staleness test runs on a
 workstation only now, for the same reason: the Worker's Tuesday check says it by email instead of
 blocking the deploy that would fix it.
 

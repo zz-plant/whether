@@ -5,8 +5,8 @@
  * Cloudflare runs the suite on every push, and the site publishes its brief by pushing. So a
  * test that passes only until some date stops every deploy and every brief from that date,
  * with nobody having changed anything. On 2026-12-22 three did, the first from 2027-01-17: a
- * fixture filing that turned 200 days old. Run this before merging a test that reads the
- * clock, and pin the clock (`setSystemTime`) where it fails.
+ * fixture filing that turned 200 days old. `bun run check` and the pre-push hook run this, so
+ * such a test stops the push that adds it; pin the clock (`setSystemTime`) where it fails.
  *
  * Loaded by the preload in scripts/test-network-guard.ts, and does nothing without the variable.
  */

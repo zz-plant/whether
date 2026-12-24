@@ -181,6 +181,7 @@ describe("a pass recorded on a tree", () => {
     "lint:types": "lint:types",
     typecheck: "typecheck",
     test: "test",
+    "test:ahead": "test:ahead",
     "assets:gate": "assets",
     "check:suppressions": "suppressions",
     "check:dead-exports": "dead-exports",
@@ -245,7 +246,7 @@ describe("a pass recorded on a tree", () => {
       assert.deepEqual(
         push.ran,
         ALL.filter((task) => !["lint", "test", "typecheck"].includes(task)),
-        "the three that passed on this tree are skipped; the six that never ran do run",
+        "the three that passed on this tree are skipped; the seven that never ran do run",
       );
       assert.match(push.stdout, /✅ test \(not run again: passed on this exact tree \d+s ago\)/);
       assert.match(push.stdout, /3 task\(s\) not run again/);
