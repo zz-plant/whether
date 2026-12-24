@@ -11,6 +11,7 @@ import {
   classifyTask,
   writeRepoIndex,
 } from "../scripts/agent-workflow-lib.ts";
+import { DOC_SECTIONS } from "../scripts/agent-workflow.config.ts";
 
 const SCRIPT_PATH = path.join(process.cwd(), "scripts", "agent-workflow.mjs");
 const NODE_BIN = process.execPath || "node";
@@ -297,13 +298,45 @@ describe("agent workflow helpers", () => {
   it("names the sections of a long doc a task needs, and they exist", () => {
     const route = classifyTask("tighten spacing and alignment on the homepage card");
     assert.ok(route.sections.some((section) => section.section === "§XXI"));
-    assert.ok(route.sections.some((section) => section.doc === "docs/agents/ui-ux-standards.md"));
+    assert.ok(route.sections.some((section) => section.doc === "docs/agents/ui/layout-and-shape.md"));
 
-    const text = fs.readFileSync("docs/agents/ui-ux-standards.md", "utf8");
-    for (const section of route.sections.filter((entry) => entry.doc === "docs/agents/ui-ux-standards.md")) {
-      const heading = `## ${section.section.replace("§", "")}.`;
-      assert.ok(text.includes(heading), `ui-ux-standards.md has no heading ${heading}`);
+    for (const { doc, section, title } of DOC_SECTIONS) {
+      const heading = `## ${section.replace("§", "")}. ${title}`;
+      const found = fs.readFileSync(doc, "utf8").split("\n").some((line) => line.startsWith(heading));
+      assert.ok(found, `${doc} has no heading that starts "${heading}"`);
     }
+  });
+
+  /*
+   * About sixty comments cite a UI rule as "ui-ux-standards §XVI". The index has to take a
+   * reader from the number to the one file that holds it, so each number lives in one file
+   * and the index links it there, anchor included.
+   */
+  it("keeps every UI standard section in one topic file and in the index", () => {
+    const numbers = [
+      "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X",
+      "XI", "XII", "XIII", "XIV", "XV", "XVI", "XVII", "XVIII", "XIX", "XX",
+      "XXI", "XXII", "XXIII", "XXIV", "XXV", "XXVI", "XXVII", "XXVIII", "XXIX", "XXX",
+    ];
+    const anchor = (heading: string) =>
+      heading.toLowerCase().replace(/[^\p{L}\p{N}\s_-]/gu, "").replace(/ /g, "-");
+
+    const sections = fs.readdirSync("docs/agents/ui").flatMap((file) =>
+      [...fs.readFileSync(path.join("docs/agents/ui", file), "utf8").matchAll(/^## (([IVX]+)\. .+)$/gm)].map(
+        ([, heading = "", number = ""]) => ({ number, link: `ui/${file}#${anchor(heading)}` }),
+      ),
+    );
+    assert.deepEqual(sections.map(({ number }) => number).toSorted(), numbers.toSorted());
+
+    const index = fs.readFileSync("docs/agents/ui-ux-standards.md", "utf8");
+    const rows = [...index.matchAll(/^\| .+ \| \[§([IVX]+) .+\]\((.+)\) \|$/gm)].map(
+      ([, number = "", link = ""]) => ({ number, link }),
+    );
+    assert.deepEqual(rows.map(({ number }) => number), numbers);
+    for (const { number, link } of rows) {
+      assert.equal(link, sections.find((section) => section.number === number)?.link, `the index sends §${number} elsewhere`);
+    }
+    assert.deepEqual(DOC_SECTIONS.map(({ section }) => section), numbers.map((number) => `§${number}`));
   });
 
   it("names the tests that own the files a task will touch", () => {

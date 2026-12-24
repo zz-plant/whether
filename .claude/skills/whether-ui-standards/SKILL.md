@@ -9,7 +9,7 @@ Whether is a macro-signals dashboard whose whole value is that an operator can t
 
 ## Start with the repo's own standards
 
-The canonical rules live in `docs/agents/ui-ux-standards.md`. Read it before editing UI — don't work from memory of it, and don't restate it here. It covers:
+The canonical rules live in `docs/agents/ui/`, one file per topic. `docs/agents/ui-ux-standards.md` is the index: the rules for every UI change, and a table from each section number to its file. Read the index before editing UI, then open the file for the section your change touches. Don't work from memory of either, and don't restate them here. The sections cover:
 
 | Section | What it governs |
 |---|---|

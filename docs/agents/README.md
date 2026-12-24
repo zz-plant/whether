@@ -75,12 +75,12 @@ Read:
 - `../../AGENTS.md`
 - `project-layout.md`
 - `engineering-principles.md`
-- `ui-ux-standards.md`
+- `ui-ux-standards.md`, then the one `ui/` file it names for the change
 - the relevant product spec from `../`
 
 Usually also inspect:
 - `../one-screen-weekly-brief-spec.md`
-- the perceived-latency rules in `ui-ux-standards.md` §I when adding loading states, prefetch or optimistic controls
+- the perceived-latency rules in `ui/interaction-accessibility-motion.md` §I when adding loading states, prefetch or optimistic controls
 - one entry from `../decisions/feature-log/`: run `rg -n '^### ' ../decisions/feature-log/` and read the matching entry, not the log
 
 ### Data, provenance, or trust changes
@@ -106,7 +106,7 @@ Read:
 
 Read:
 - `../../AGENTS.md`
-- `ui-ux-standards.md`
+- `ui-ux-standards.md`, then the one `ui/` file it names for the change
 - `../ui-iteration-workflow.md`
 
 Fast path:
@@ -149,7 +149,8 @@ Do this before spawning or briefing a subagent:
 - `documentation.md` — doc lifecycle, source-of-truth ownership, and update triggers
 - `data-and-platform.md` — provenance and platform readiness constraints
 - `quality-and-pr.md` — validation depth, commit hygiene, and PR quality bar
-- `ui-ux-standards.md` — accessibility, visual consistency, and interaction standards
+- `ui-ux-standards.md` — the index to the UI standards: the rules for every UI change, and which `ui/` file holds each § number
+- `ui/` — the UI standards by topic: `interaction-accessibility-motion.md`, `page-structure.md`, `controls.md`, `layout-and-shape.md`, `figures-and-charts.md`, `colour.md`, `glyphs-and-decoration.md`, `type.md`, `frames.md`
 - `mcp-and-skills-playbook.md` — practical MCP + repo-skill workflows, including the canonical subagent handoff packet
 - `agent-interface.md` — HTTP and MCP entrypoints for agentic integrations
 - `ide-policy-integration.md` — recipes for other repositories: an agent-instructions snippet, a git hook and a GitHub Actions step that run `whether check` on a proposal
