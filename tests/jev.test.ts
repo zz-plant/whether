@@ -3,7 +3,8 @@ import { afterEach, beforeEach, describe, it } from "bun:test";
 import { GET as getAgentRoute } from "../app/api/agent/route";
 import { JEV_MODEL, parseJevResponse, runJev, type JevRequest } from "../lib/jev/jevClient";
 import { resetOperatingSnapshotStore } from "../lib/operatingState/snapshotStore";
-import { extractSentences, findDisagreements, flaggedQuestions } from "../scripts/jev-copy-audit";
+import { extractSentences } from "../lib/copy/sentences";
+import { findDisagreements, flaggedQuestions } from "../scripts/jev-copy-audit";
 
 /* The response Cloudflare documents for typesafe/jev, verbatim. */
 const documentedResponse = {

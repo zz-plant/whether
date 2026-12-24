@@ -63,6 +63,7 @@ const CRON_STEP_LABELS: Record<string, string> = {
   /* Tuesdays: what can stop without any step failing (lib/delivery/upkeepChecks.ts,
      lib/delivery/weeklyClaimsCheck.ts). */
   "upkeep/claims-agree": "Weekly claims check",
+  "upkeep/repeated-pages": "Pages that repeat each other",
   "upkeep/week-published": "Last week's brief published",
   "upkeep/month-end-archive": "Month-end archive up to date",
   "upkeep/github-token": "GitHub access",

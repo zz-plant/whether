@@ -81,7 +81,7 @@ if (options.remoteEmail) {
 writeFileSync(join(target, "worker.config.json"), JSON.stringify(workerConfig));
 writeFileSync(
   join(PREVIEW_ROOT, "vite.config.mjs"),
-  `import { cloudflare } from "@cloudflare/vite-plugin";\nexport default { plugins: [cloudflare({ persistState: { path: ${JSON.stringify(options.persistTo)} } })] };\n`,
+  `import { cloudflare } from "@cloudflare/vite-plugin";\nexport default { plugins: [cloudflare({ persistState: { path: ${JSON.stringify(options.persistTo)} }, remoteBindings: ${options.remoteEmail} })] };\n`,
 );
 
 const vite = join(process.cwd(), "node_modules", "vite", "bin", "vite.js");

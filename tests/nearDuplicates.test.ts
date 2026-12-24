@@ -7,7 +7,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
-import { extractUnits, nearestPairs, sentenceTemplate, sentenceUnits, type CodeUnit } from "../scripts/near-duplicates";
+import { sentenceTemplate } from "../lib/copy/sentences";
+import { extractUnits, nearestPairs, sentenceUnits, type CodeUnit } from "../scripts/near-duplicates";
 
 const source = [
   'import { z } from "zod";',
