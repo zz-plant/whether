@@ -36,7 +36,7 @@ Useful helpers:
 ### Minimal setup
 
 ```bash
-bun install
+bun run setup
 bun run lint
 bun run test
 ```

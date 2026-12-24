@@ -92,7 +92,7 @@ Captured from whether.work on Nov 17, 2026. [docs/assets/README.md](docs/assets/
 ```bash
 git clone https://github.com/zz-plant/whether.git
 cd whether
-bun install
+bun run setup
 bun run dev
 ```
 
