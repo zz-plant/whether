@@ -47,7 +47,7 @@ describe("the Monday call on a hub", () => {
       <MondayCallCta lead="Every Monday: these conditions, the action they call for in each area." />,
     );
 
-    assert.match(html, /Get Monday\u2019s call/);
+    assert.match(html, /The weekly brief by email/);
     assert.match(html, /Every Monday: these conditions, the action they call for in each area\./);
     assert.match(html, /type="email"/);
   });

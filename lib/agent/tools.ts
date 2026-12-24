@@ -170,12 +170,14 @@ const commitmentFromInput = ({
   perPerson,
   department,
   reversible,
+  replacement,
 }: z.output<typeof planCommitmentsInput>[number]): PlanCommitmentInput => ({
   category,
   direction,
   figures: { headcount: headcount ?? null, unitAmountUsd: amountUsd ?? null, perPerson, cadence, months },
   department: department ?? null,
   reversible,
+  replacement,
 });
 
 /* A plan with no verdict still leaves the caller somewhere: the answer that covers it, when one does. */

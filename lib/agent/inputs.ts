@@ -119,6 +119,7 @@ export const planCommitmentsInput = z.preprocess(
         perPerson: z.boolean().default(false).describe("True when amountUsd is for each person."),
         department: z.preprocess(lowerCasedInput, z.enum(PLAN_DEPARTMENTS)).optional().describe("The department it belongs to."),
         reversible: z.boolean().default(false).describe("True when the terms let you undo it, such as month to month or contract to hire."),
+        replacement: z.boolean().default(false).describe("True when a HIRING commitment only replaces people who left, and adds nobody."),
       }),
     )
     .min(1)

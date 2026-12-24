@@ -183,10 +183,10 @@ describe("AreaGroups", () => {
 
   it("points a held group to the page's one email, live briefs only", () => {
     const live = renderToStaticMarkup(<AreaGroups groups={buildAreaGroups(ROWS, SCORES)} alerts />);
-    assert.equal((live.match(/Monday’s call emails you the day they restart/g) ?? []).length, 1);
-    assert.match(live, /href="#email-monday"[^>]*>Get Monday’s call</);
+    assert.equal((live.match(/The Monday email comes with a note the day they restart/g) ?? []).length, 1);
+    assert.match(live, /href="#email-monday"[^>]*>Email me every Monday</);
     assert.match(live, /href="\/operate\?watch=hiring,capital-raising,burn-discipline,expansion-bets#ops-plan-lines"[^>]*>Only this alert</);
-    assert.doesNotMatch(html, /Monday’s call emails you/);
+    assert.doesNotMatch(html, /The Monday email comes with/);
   });
 
   it("makes each name the control that opens its detail, under its own rule", () => {

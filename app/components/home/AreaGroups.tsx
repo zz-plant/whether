@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { ChevronDown } from "../../../packages/ui/src/icons";
 import { LineStateIcon } from "../ui/conceptIcons";
 import { ActionLink } from "../ui/actionLink";
+import { MONDAY_EMAIL_LABEL } from "../emailCallLabels";
 import { ScoreMoveBars } from "./ScoreMoveBars";
 import { DatedText, type KnownDate } from "../ui/datedText";
 import type { DecisionArea } from "../../../lib/report/boundedDecisionRules";
@@ -180,12 +181,12 @@ export function AreaGroups({
               </ul>
             )}
             {alerts && group.state === "crossed" ? (
-              /* One email call to action on the page (2026-12-08): the Monday call already
+              /* One email call to action on the page (2026-12-08): the Monday email already
                  sends one the day an area restarts, so this points to it rather than offering
                  a second sign-up. A single area's own alert is on the plan's lines. */
               <p className="text-fluid-sm text-[var(--app-text-secondary)]">
-                Monday’s call emails you the day {group.areas.length === 1 ? "it restarts" : "they restart"}.{" "}
-                <ActionLink href={`#${HOME_MONDAY_EMAIL_HASH}`} variant="inline">Get Monday’s call</ActionLink>
+                The Monday email comes with a note the day {group.areas.length === 1 ? "it restarts" : "they restart"}.{" "}
+                <ActionLink href={`#${HOME_MONDAY_EMAIL_HASH}`} variant="inline">{MONDAY_EMAIL_LABEL}</ActionLink>
                 {" · "}
                 <ActionLink href={buildPlanLinesWatchHref(group.areas.map((entry) => entry.area))} variant="inline">Only this alert</ActionLink>
               </p>

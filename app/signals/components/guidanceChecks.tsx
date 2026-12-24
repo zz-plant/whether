@@ -120,6 +120,11 @@ export const GuidancePageFoot = ({ model, searchParams }: { model: SignalsPageMo
   return (
     <footer className="space-y-6" aria-labelledby="about-this-page-heading">
       <h2 id="about-this-page-heading" className="sr-only">About this page</h2>
+      {/* The page's one next step (2026-12-23): it explains the guidance, and the plan acts on it. */}
+      <div className="space-y-3" data-next-step>
+        <p className="max-w-prose text-base text-slate-200">See what to stop, start and keep small this week.</p>
+        <ActionLink href="/operate" variant="primary">Build this week&rsquo;s plan &rarr;</ActionLink>
+      </div>
       <p className="text-sm text-slate-300">
         <Link href="/about#method" className="font-semibold text-sky-200 underline decoration-slate-600 underline-offset-4 hover:text-slate-100">
           How to use the pause and restart lines

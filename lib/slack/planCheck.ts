@@ -88,7 +88,8 @@ const answerLines = (answer: AskedDecision, revisit: string | null): { headline:
         lines: [
           ...answer.reads,
           ...(revisit ? [revisit] : []),
-          ...(answer.instead ? [`A version you can undo: ${answer.instead}`] : []),
+          ...(answer.instead ? [`If you go ahead: ${answer.instead}`] : []),
+          ...(answer.change ? [`What would change this: ${answer.change}`] : []),
         ],
       };
     case "answer":
@@ -113,8 +114,8 @@ export const buildSlackPlanReply = ({ text, reading, findAnswer }: { text: strin
   const { assessment } = reading;
   const answer = answerAskedDecision({ text: plan, assessment, profile: EMPTY_OPERATOR_PROFILE, stage: null, findAnswer });
   const graded = answer.kind === "graded" ? stressTestDecisionPlan(assessment, { planText: plan }) : null;
-  /* A plan that fits because it can be undone waits on no line, so it is told none. */
-  const { headline, lines } = answerLines(answer, graded?.verdict && graded.verdictDriver !== "REVERSIBILITY" ? graded.reversalTrigger : null);
+  /* A plan that fits, or goes ahead because it can be undone, waits on no line, so it is told none. */
+  const { headline, lines } = answerLines(answer, graded?.verdict && !["REVERSIBILITY", "REPLACEMENT", "PAID_UP_FRONT"].includes(graded.verdictDriver) ? graded.reversalTrigger : null);
   return reply(
     headline,
     section(quotePlan(plan)),

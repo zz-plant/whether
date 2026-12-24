@@ -38,8 +38,10 @@ export type AskedDecision =
       reads: string[];
       /** What the size did to the call. Null where the plan named no amount, or where `why` says it. */
       sizing: string | null;
-      /** A version that can be undone. Null where the plan already fits. */
+      /** What to hold it to, on a plan that goes ahead with limits. Null for every other call. */
       instead: string | null;
+      /** What would move the call: the plan's terms or size, or the week. Null where the plan already fits. */
+      change: string | null;
       /** What the plan takes for granted, and how to do it if it goes ahead. */
       assumes: string[];
       guardrail: string;
@@ -65,9 +67,14 @@ const describeWhy = (plan: GradedPlan, regime: RegimeAssessment["regime"]): stri
   if (plan.verdictDriver === "RUNWAY" && plan.financialImpactSummary) return plan.financialImpactSummary;
   if (plan.verdictDriver === "HOLD") {
     const area = DECISION_ACTION_AREA[plan.detectedAction];
-    if (area) return `${decisionAreaLabel(area)} is on hold.`;
+    if (area) return `${decisionAreaLabel(area)} ${area === "expansion-bets" ? "are" : "is"} on hold.`;
   }
-  if (plan.verdictDriver === "REVERSIBILITY") return "The plan can be undone, so it fits.";
+  if (plan.verdictDriver === "REPLACEMENT") return "It replaces someone who left, and this week’s rule allows that.";
+  if (plan.verdictDriver === "PAID_UP_FRONT") return "It brings in a year of cash now, so it fits.";
+  if (plan.verdictDriver === "REVERSIBILITY") {
+    if (plan.verdict === "SAFE") return "The plan can be undone, so it fits.";
+    return `${plan.heldArea ? `${decisionAreaLabel(plan.heldArea)} ${plan.heldArea === "expansion-bets" ? "are" : "is"} on hold` : `Conditions are ${REGIME_LABELS[regime]}`}, but this one can be undone.`;
+  }
   return `Conditions are ${REGIME_LABELS[regime]}.`;
 };
 
@@ -130,7 +137,8 @@ export const answerAskedDecision = ({
       ? plan.commitments.map((commitment) => describePlanCommitment(commitment, (verdict) => DECISION_VERDICT_LABELS[verdict].toLowerCase()))
       : plan.commitment.basis ? [plan.commitment.basis] : [],
     sizing: plan.totalAnnualUsd === null || plan.verdictDriver === "SIZE" ? null : plan.sizingNote,
-    instead: verdict === "SAFE" ? null : plan.reversibleAlternative,
+    instead: verdict === "RISKY" ? plan.limit ?? plan.reversibleAlternative : null,
+    change: plan.whatWouldChange,
     assumes: plan.fragileAssumptions,
     guardrail: plan.boundedGuardrail,
     monthlyCostUsd,

@@ -95,7 +95,8 @@ export default function PrivacyPage() {
               on the two scores for each area you chose, and stay unconfirmed until you click the link. If you left
               the box for your runway band ticked, the band you had chosen when you set those lines is stored with
               them, and the date. The band is one of four, such as 12–24 months, and never a cash or runway figure.
-              It is replaced or cleared with the lines.
+              It is replaced or cleared with the lines. Asking on an answer page for an email about one area, such
+              as hiring, stores that area&rsquo;s published lines the same way.
             </p>
             <p className={paragraph}>
               The record also holds a random token for the unsubscribe link and, while a request is waiting for you,
