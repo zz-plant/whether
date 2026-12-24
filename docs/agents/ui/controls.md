@@ -22,7 +22,7 @@ Covers links, buttons and the shared primitives, how a control is drawn, telling
 
 ## XXVI. Controls as instrument parts
 
-Added 2026-10-13 with `docs/decisions/feature-log/01-product-surfaces.md` §1.1.73. A control is drawn as a part of
+Added 2026-10-13 with `docs/decisions/feature-log/09-vocabulary-and-trust-state.md` §1.1.73. A control is drawn as a part of
 an instrument: what it is shaped like says how it works. The form is physical, the paint is not —
 §XXV's ban on gradients and specular on a control stands.
 
