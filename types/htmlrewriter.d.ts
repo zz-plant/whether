@@ -12,6 +12,7 @@ declare global {
 
   interface HTMLRewriterElement {
     getAttribute(name: string): string | null;
+    hasAttribute(name: string): boolean;
     before(content: string, options?: { html?: boolean }): void;
     after(content: string, options?: { html?: boolean }): void;
     onEndTag(handler: () => void): void;
