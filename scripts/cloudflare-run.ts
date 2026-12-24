@@ -3,6 +3,7 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 
+import { keepFailureOutput } from "./build-failure.ts";
 import { checkRelease, readBeforeRelease, releaseCheckDeps } from "./release-check.ts";
 import { isWorkerBundleCurrent } from "./worker-bundle.ts";
 
@@ -415,5 +416,6 @@ function ensureCfAuth(env: NodeJS.ProcessEnv): void {
 // Run only when invoked as the command, so importing findPublishedVersionId for a test
 // does not start a deploy.
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  await keepFailureOutput(`node scripts/cloudflare-run.ts ${process.argv.slice(2).join(" ")}`);
   await main();
 }

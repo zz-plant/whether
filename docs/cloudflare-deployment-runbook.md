@@ -66,6 +66,17 @@ gate's own output can be thousands of lines, so the per-task `❌` scrolls out o
 2026-09-15 the run ends by repeating each failure with the lines that named it, which is the part
 that survives.
 
+**The same lines go on the pull request (2026-12-24).** When a build command fails on Workers Builds,
+`scripts/build-failure.ts` takes the end of its output, removes anything the environment calls a
+secret, and saves it to production's KV under `ops:build-failure:<commit>` for a day. The live
+Worker's ten-minute release watch posts it as one comment on the pull request and replaces that
+comment on the next failure (`lib/delivery/buildFailureNotes.ts`), so nobody needs a Cloudflare
+sign-in to read why a build failed. A failed production release is posted on the pull request that
+was merged. It uses the build's own token, which needs Workers KV Storage: Edit; Cloudflare's default
+build token has it, and without it the build log says so and nothing else changes. If no comment has
+come fifteen minutes after a red check, either `bun install` failed (nothing here has run by then)
+or the live Worker is down, and the dashboard is the place to look.
+
 If the build command in the dashboard is ever changed, change `check:vinext` (or the `deploy`
 preset) instead: the tests in `tests/deployGateTestScope.test.ts` pin what that script runs, and
 the dashboard has no test.

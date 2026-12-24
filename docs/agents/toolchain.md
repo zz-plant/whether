@@ -63,7 +63,8 @@ rather than yours — check `git status` first. The hook runs `run-checks.mjs --
 landmarks); every gate's task list is declared once, in `scripts/check-tasks.ts`. It
 deliberately omits `audit`, which needs the network — run `bun run check` before a merge to
 pick that one up. Cloudflare Workers Builds still builds and deploys every push, which is the
-only remote gate left.
+only remote gate left. When it fails, the end of its log is posted on the pull request within
+about ten minutes ([the runbook](../cloudflare-deployment-runbook.md) says how).
 
 ## Read before you touch
 

@@ -69,6 +69,9 @@ const issueEventsSchema = z.array(
 );
 type GitHubIssueEvent = { id: number; event: string; at: string; actor: string | null; label: string | null; viaApp: boolean };
 
+const numberedSchema = z.array(z.object({ number: z.number() }));
+const issueCommentsSchema = z.array(z.object({ id: z.number(), body: z.string().nullish() }));
+
 const branchActivitySchema = z.array(z.object({ after: z.string(), timestamp: z.string() }));
 
 const commitDetailSchema = z.object({ message: z.string(), committer: z.object({ date: z.string() }) });
@@ -381,6 +384,31 @@ export class GitHubRepoClient {
       conclusion: run.conclusion,
       appSlug: run.app?.slug ?? null,
     }));
+  }
+
+  /** Pull requests holding the commit: open ones it was pushed to, and the merged one that became it on `main`. */
+  async listCommitPullRequests(sha: string): Promise<number[]> {
+    const response = await this.request("list a commit's pull requests", `/commits/${encodeURIComponent(sha)}/pulls?per_page=10`, {}, [404, 422]);
+    if (!response.ok) return [];
+    const parsed = numberedSchema.safeParse(await response.json());
+    if (!parsed.success) throw new GitHubApiError("list a commit's pull requests", response.status, "unexpected payload");
+    return parsed.data.map((pullRequest) => pullRequest.number);
+  }
+
+  /** The id of the first comment that starts with `marker`, or null. One page of 100. */
+  async findIssueComment(number: number, marker: string): Promise<number | null> {
+    const response = await this.request("list comments", `/issues/${number}/comments?per_page=100`);
+    const parsed = issueCommentsSchema.safeParse(await response.json());
+    if (!parsed.success) throw new GitHubApiError("list comments", response.status, "unexpected comments payload");
+    return parsed.data.find((comment) => comment.body?.startsWith(marker))?.id ?? null;
+  }
+
+  async createIssueComment(number: number, body: string): Promise<void> {
+    await this.request("create comment", `/issues/${number}/comments`, { method: "POST", body: JSON.stringify({ body }) });
+  }
+
+  async updateIssueComment(id: number, body: string): Promise<void> {
+    await this.request("update comment", `/issues/comments/${id}`, { method: "PATCH", body: JSON.stringify({ body }) });
   }
 
   /** Squash-merges at exactly `sha`: GitHub refuses (409) if the head moved after it was judged. */

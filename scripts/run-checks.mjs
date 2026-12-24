@@ -19,6 +19,7 @@ import { spawn } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { availableParallelism } from "node:os";
 
+import { keepFailureOutput } from "./build-failure.ts";
 import { openReuse } from "./check-reuse.ts";
 import { REUSABLE_TASKS, resolveCheckPlan } from "./check-tasks.ts";
 import { withDeployGate } from "./deploy-gate.ts";
@@ -89,6 +90,9 @@ const refuseDriftedTree = () => {
     process.exit(1);
   }
 };
+
+// On Workers Builds a failed gate's closing lines also go on the pull request.
+if (plan.deployGate) await keepFailureOutput("bun run check:vinext");
 
 // Piping the children's output strips their color detection; hand it back on a terminal.
 const baseEnv = process.stdout.isTTY

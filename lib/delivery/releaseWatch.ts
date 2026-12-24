@@ -1,7 +1,8 @@
 /**
  * Watches what reaches production, every ten minutes, from the Worker's own cron.
  *
- * Two jobs that need the same three facts (the newest commit on `main`, whether Cloudflare
+ * It also puts a failed build's error on its pull request (`./buildFailureNotes`), and has two
+ * jobs that need the same three facts (the newest commit on `main`, whether Cloudflare
  * released it, and which commit is running): tell the owner once when a release did not go
  * live or went live broken, and merge a pull request they marked routine
  * (`lib/github/routineMerge.ts`), one at a time and only on top of a healthy release.
@@ -16,6 +17,7 @@ import { judgeRoutinePullRequest, mergeRoutinePullRequest, ROUTINE_LABEL } from 
 import { getWhetherKv, type KvNamespace } from "../runtime/kv";
 import { readSetting } from "../runtime/settings";
 import { getBuildCommit } from "../runtime/versionMetadata";
+import { postBuildFailures } from "./buildFailureNotes";
 import { sendOpsFailureNotice } from "./opsNotice";
 
 /** The cron that runs this (`cloudflare.config.ts`), told apart from the daily and weekly runs in `worker/index.ts`. */
@@ -43,7 +45,7 @@ export const watchReleases = async ({
   token?: string | null;
   repository?: string;
   live?: string | null;
-  kv?: Pick<KvNamespace, "get" | "put"> | null;
+  kv?: Pick<KvNamespace, "get" | "put" | "list" | "delete"> | null;
   fetcher?: typeof fetch;
   send?: typeof sendOpsFailureNotice;
   now?: Date;
@@ -66,6 +68,11 @@ export const watchReleases = async ({
   };
 
   const client = new GitHubRepoClient({ token, repository, fetcher });
+  /* A note on a pull request is worth less than knowing whether the site is live. */
+  await postBuildFailures({ client, kv }).catch((error: unknown) => {
+    console.error("[release-watch] could not post a build failure", error);
+  });
+
   const newest = await client.getBranchHeadSha("main");
   if (!newest) return result;
   const isLive = newest.startsWith(live);
