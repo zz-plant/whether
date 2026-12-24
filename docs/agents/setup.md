@@ -2,7 +2,7 @@
 
 ## Toolchain
 - **Runtime policy:** Bun is the primary runtime/package manager, and Node.js `>=22.18` is required for the dev server, build and deploy commands.
-- Bun 1.3.x (`packageManager` + `engines.bun` in `package.json`)
+- Bun 1.4.5 (`packageManager` + `engines.bun` in `package.json`)
 - Node.js `>=22.18` (`engines.node` in `package.json`; required by `scripts/vinext-run.mjs`)
 
 ## Core repo commands
