@@ -306,6 +306,7 @@ export type ParsedPlanClause = {
 const COMMIT_VERBS = [
   "hir(?:e|es|ed|ing)",
   "add(?:s|ed|ing)?",
+  "backfill(?:s|ed|ing)?",
   "recruit(?:s|ed|ing)?",
   "poach(?:es|ed|ing)?",
   "onboard(?:s|ed|ing)?",

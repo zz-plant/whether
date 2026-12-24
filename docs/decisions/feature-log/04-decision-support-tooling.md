@@ -123,7 +123,7 @@ while its area pauses on its own lines: a hire read "Go ahead with limits" on `/
 with Hiring on hold on the same page.
 
 - **An area on hold holds the plan**, in `gradeDecision` (`lib/decisionShield.ts`), so every surface gets one answer. A
-  plan that says it can be undone still fits, as a held area's own rule allows. In Freezing weeks nothing changes.
+  plan that only replaces people who left still fits, and one that can be undone goes ahead with limits (below).
 - **The box is the one test**, on `/` and in `/operate`'s step. The runway sum moved into its answer and takes the cost and
   the area from the plan, and the call is read again on the reader's figures.
 - **Old links hold.** `#ops-decision-shield`, `#ops-decision-shield-panel` and `?plan=` land on the box, answered on the
@@ -133,6 +133,24 @@ with Hiring on hold on the same page.
   plan. The random browser identifier went with the presets, the last thing that read it, and /privacy says so.
 
 Guarded by `tests/askDecision.test.tsx` (a sweep across conditions) and `tests/planPageLead.test.ts`.
+
+- *The box follows its own rule (2026-12-23).* In a Freezing week it held "Hire an engineer to replace the one who left"
+  above the rule "Only replace people who leave", suggested contract-to-hire terms, and held the plan again when a reader
+  typed those terms in. The decision was to let both through. `lib/planTerms.ts` reads the plan's words, and `gradeDecision`
+  applies them in this order:
+  1. Runway under 12 months holds any plan.
+  2. A hire that only replaces people who left fits. Hiring more than it replaces is a new hire.
+  3. A discount customers pay a full year up front for fits, because it brings cash in.
+  4. A plan that can be undone goes ahead with limits where it would have been held, and fits where it had limits. In a
+     held Cloudy week it used to fit outright, so that one answer got stricter.
+  5. Size comes last, so no wording shrinks a cost.
+
+  "What would change this" is a new line on the answer, in the copied note, in Slack and in the API (`whatWouldChange`). It
+  gives the terms or size that would move the call, then what the week would have to do. The terms are in
+  `DECISION_WAY_IN`, and `tests/decisionWayIn.test.ts` types each one back in, so the box can't refuse its own suggestion.
+  A vendor deal no longer gets the advice meant for a customer discount. Known limits: "Don't hire anyone" is still read
+  as a hire, and "a role we can't deliver without" is a judgment the words can't settle, so the rule beside the answer
+  says it instead.
 - *Check a plan in Slack (2026-12-23, #1783).* `/whether hire 2 SDRs`, `/whether standup` (the
   week in three lines), and "Check with Whether" on any message. The answer is "Check a decision"'s
   own (`answerAskedDecision`), with the line the area waits on, and only the person who asked sees

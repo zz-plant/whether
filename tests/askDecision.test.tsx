@@ -77,7 +77,7 @@ describe("the decision box on the brief", () => {
     assert.ok(hire.kind === "graded");
     assert.deepEqual([hire.call, hire.why], ["Hold this week", "Hiring is on hold."]);
     const contract = ask("Hire two engineers on a contract-to-hire basis", cloudy);
-    assert.equal(contract.kind === "graded" && contract.call, "Fits this week");
+    assert.equal(contract.kind === "graded" && contract.call, "Go ahead with limits");
   });
 
   /* The sum "Test a decision against your runway" did, from the plan's own cost. */

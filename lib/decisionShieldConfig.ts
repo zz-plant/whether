@@ -122,3 +122,40 @@ export const DECISION_ACTION_LABELS: Record<DecisionAction, string> = {
   REGIONAL_EXPANSION: "Regional expansion",
   RESTRUCTURE: "Restructure",
 };
+
+/**
+ * The terms that let a plan through a week that holds or limits it, as they print in "What would
+ * change this", and the limit on a plan already on them (2026-12-23). `lib/planTerms.ts` has to
+ * read each of these in a plan, or the box would refuse its own suggestion.
+ */
+type WayIn = { terms: string; limit: string };
+
+const BREAK_CLAUSE: WayIn = {
+  terms: "a break clause after 90 days",
+  limit: "Write down the result you need by day 90, and use the break clause if you don't have it.",
+};
+
+const MONTH_TO_MONTH: WayIn = {
+  terms: "a month-to-month deal",
+  limit: "Before you pay for another month, check it's still worth the money.",
+};
+
+export const DECISION_WAY_IN: Record<DecisionAction | "VENDOR_DEAL", WayIn | null> = {
+  HIRE: {
+    terms: "a contract that ends on a set date",
+    limit: "Put the end date in the contract, and decide before then whether the role stays.",
+  },
+  REWRITE: {
+    terms: "doing it in 2-week slices you can stop after",
+    limit: "Ship something at the end of each slice. If one doesn't ship, stop there.",
+  },
+  INFRA_SPEND: MONTH_TO_MONTH,
+  VENDOR_DEAL: MONTH_TO_MONTH,
+  DISCOUNT: { terms: "a full year paid up front", limit: "Give the discount only once the year is paid." },
+  LAUNCH: BREAK_CLAUSE,
+  EXPAND: BREAK_CLAUSE,
+  ACQUIRE: BREAK_CLAUSE,
+  REGIONAL_EXPANSION: BREAK_CLAUSE,
+  DIVEST: null,
+  RESTRUCTURE: null,
+};
