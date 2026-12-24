@@ -31,6 +31,7 @@ const run = async () => {
     outDir: options.outDir,
     theme: options.theme,
     visitor: options.visitor,
+    browser: options.browser,
     captures,
   });
 

@@ -36,6 +36,7 @@ Useful options:
 bun run ui:iterate -- --only operator-brief-mobile,operator-brief-desktop
 bun run ui:iterate -- --theme light --only home-mobile,home-desktop
 bun run ui:iterate -- --visitor returning --only home-mobile,home-desktop
+bun run ui:iterate -- --browser webkit --only home-mobile,home-desktop
 bun run ui:iterate -- --base-url http://127.0.0.1:3001
 bun run ui:iterate -- --dev-script dev
 bun run ui:iterate -- --no-dev
@@ -59,6 +60,13 @@ before. This flag seeds last week's slug and writes
 `<id>-returning.png` (and `<id>-returning-light.png` with `--theme light`) with its own gallery
 and manifest. Until 2026-10-05 no capture had shown the returning reader's page, and it drew the
 same two score ladders three times. Other routes render the same either way.
+
+`--browser webkit` captures in WebKit, the engine under Safari and every iPhone browser, and writes
+`<id>-webkit.png` beside the Chromium set, with its own gallery and manifest. Install it once per
+machine with `bunx playwright install webkit` (on Linux, `--with-deps`). Use it for a change to
+canvas, blur, sticky or snapping scroll, or anything drawn over the sky. It does not show Apple's
+fonts or the iPhone's moving address bar; `upkeep/browser-check/` opens the live site in Safari
+itself. `ui:shots` and `ui:frames` take the same flag. Added 2026-12-24.
 
 What `ui:iterate` does:
 
