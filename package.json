@@ -80,6 +80,7 @@
     "setup": "mise trust && bun install",
     "assets:check": "bun run scripts/check-assets.ts",
     "assets:gate": "bun run assets:visuals && bun run assets:check",
+    "pins": "bun scripts/pins.ts",
     "check:home-load": "bun scripts/check-home-load.ts",
     "redirects:export-csv": "bun scripts/export-bulk-redirects.ts",
     "audit": "bun audit --audit-level=critical",

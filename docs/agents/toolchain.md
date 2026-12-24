@@ -21,7 +21,8 @@ rules live in [AGENTS.md](../../AGENTS.md); the task router is
 | `bun run check <task…>` | varies | Only the named tasks, e.g. `bun run check lint typecheck`. Task names are in `scripts/check-tasks.ts`. |
 | `bun run audit` | <1s | `bun audit --audit-level=critical`. Highs are dev-only transitives; see `run-checks.mjs`. |
 | `bun run check:dead-exports` | ~3s | Exports nothing references, against a baseline of zero. In `check`, pre-push, and the deploy gate. |
-| `bun run check:home-load` | ~1s | The homepage's words, numbers, folds, buttons, fields, score-name mentions, jargon terms, sentences above grade 12 and longest sentence, against a budget that only falls. `tests/homeLoadBudget.test.tsx` holds it in every gate; when that fails, this prints the table and the value to lower the budget to after a cut. |
+| `bun run check:home-load` | ~1s | The homepage's words, numbers, folds, buttons, fields, score-name mentions, jargon terms, sentences above grade 12 and longest sentence, against a budget that only falls. `tests/homeLoadBudget.test.tsx` holds it in every gate; when that fails, this prints the table and what to cut. |
+| `bun run pins` | ~2s | Updates every pinned result, the brief's formats and the homepage's budget, and prints each change once with where it is printed. `--dry-run` only prints. The homepage's budget goes down by itself; `--raise "<why>"` puts it up and records the reason. |
 | `bun run check:agent-docs` | ~0.3s | Every command and relative link in the agent docs resolves, and every guide is indexed. `tests/agentDocsFreshness.test.ts` holds it. |
 | `bun run secrets:check` | ~5s | Production's secrets against `lib/runtime/deploymentSecrets.ts`: exits 1 when a required one is missing, lists the optional ones unset with what each costs. Needs `npx wrangler login`. `/api/health`'s `missingSecrets` asks the running Worker the same. |
 | `bun run check:production-edge` | ~3s | Production `/` and `/api/health`: names a Cloudflare challenge, a 403 or a DNS failure. `check:production-assets` probes every static asset and OG route. |
@@ -170,8 +171,8 @@ Canonical modules — extend these before creating new ones:
   `BriefDocument` (`lib/report/briefArtifact.ts`), built once by `buildBriefDocument` /
   `buildBriefDocumentFromReport` (`lib/report/briefDocument.ts`) from a reading and its
   `WeeklyCallContract`; add a format as `(document) => text`, never from the assessment directly.
-  `tests/briefFormatsPinned.test.ts` pins every format; regenerate with
-  `WHETHER_UPDATE_BRIEF_GOLDEN=1` in the commit that means to move a string
+  `tests/briefFormatsPinned.test.ts` pins every format; `bun run pins` updates them and prints
+  what moved, in the commit that means to move a string
 - **Alerts between Mondays** — `lib/alert/*`: `alertEvaluator` decides, `flashMoves` judges
   raw-input moves against the previous snapshot, `checkRegimeChange` posts Slack,
   `alertDelivery` mails subscribers
