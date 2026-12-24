@@ -19,7 +19,7 @@ metadata.robots = noindexRobots;
 
 export default async function DecisionShieldOverviewPage() {
   const pagePath = "/resources/decision-shield-overview";
-  /* The week the reader is in, before the explanation (AGENTS.md, "Thin SEO page"). */
+  /* The week the reader is in, before the explanation (docs/agents/product-stance.md, "Thin SEO page"). */
   const { reportData, postureSummary } = await loadPostureLine(pagePath);
 
   return (

@@ -83,7 +83,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
    * authority and appeared in no crawlable path — an inverted hierarchy. They
    * were also thin enough to deserve it: a heading, a sentence, and the
    * site-wide call. Now that each carries its own signal's reading they clear
-   * the bar in AGENTS.md (current posture, immediate implication, citeable
+   * the bar in docs/agents/product-stance.md (current posture, immediate implication, citeable
    * summary, link back), so the remaining reason to withhold them is staleness,
    * which is the same rule the scenario pages already follow.
    *

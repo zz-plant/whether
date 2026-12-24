@@ -23,7 +23,7 @@ import { basisClause, type ScoringBasis } from "./scoringBasis";
  * attribute no component in this app sets, so it only ever copied its own
  * not-found string.
  *
- * Rule 3 in AGENTS.md ("Artifact quality matters") and the trust rule that
+ * Rule 3 in docs/agents/product-stance.md ("Artifact quality matters") and the trust rule that
  * provenance travels with the claim both land in the same place here: a format
  * may reorder or re-mark the fields, but it may not drop the date, the bounded
  * conditions, or the source.

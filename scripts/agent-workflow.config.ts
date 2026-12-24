@@ -409,6 +409,7 @@ export const TASK_PROFILES: TaskProfile[] = [
     ],
     docs: [
       "AGENTS.md",
+      "docs/agents/product-stance.md",
       "docs/agents/README.md",
       "docs/agents/project-layout.md",
       "docs/agents/engineering-principles.md",

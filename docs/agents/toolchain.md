@@ -1,8 +1,8 @@
 # Toolchain, gates and where things live
 
 Mechanics for working in this repo: what each command costs, how the gates work, where the
-canonical modules are, and the gotchas that cost someone a day. Product stance and the hard
-rules live in [AGENTS.md](../../AGENTS.md); the task router is
+canonical modules are, and the gotchas that cost someone a day. The hard rules live in
+[AGENTS.md](../../AGENTS.md) and the product stance in [product-stance.md](product-stance.md); the task router is
 [docs/agents/README.md](README.md).
 
 ## Commands and what they cost
@@ -204,7 +204,8 @@ snapshots, `docs/` specs.
 
 ## Nested AGENTS.md — check before editing these
 
-`lib/report/` · `app/components/home/` · `app/operate/components/` · `app/signals/`
+`lib/report/` · `lib/email/` · `lib/alert/` · `lib/export/` · `lib/agent/` · `app/api/` ·
+`app/components/home/` · `app/operate/components/` · `app/signals/` · `app/styles/` · `worker/`
 
 ## Docs routing
 
@@ -217,7 +218,7 @@ reading the set. Product specs live in `docs/`.
   `.playwright-cli/`) are gitignored and were purged in Aug 2026 — don't recreate them. Write
   scratch output to a temp dir, not the repo root.
 - **Architectural invariants** (read deadlines, cron not self-fetching, materialized history) are
-  listed in AGENTS.md and are load-bearing. Don't relax them casually.
+  listed in [invariants.md](invariants.md) and are load-bearing. Don't relax them casually.
 - **UI work** has dedicated skills: `whether-ui-loop` (screenshot iteration) and
   `whether-ui-standards`. Use them instead of editing CSS blind.
 - **Other repo-local skills** live under `.claude/skills/` — see
