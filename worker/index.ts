@@ -6,6 +6,7 @@
 import { refreshCompanyFilings } from "../lib/companies/companyFilingStore";
 import sitemap from "../app/sitemap";
 import { getWhetherKv } from "../lib/runtime/kv";
+import { backUpSavedData } from "../lib/backup/savedDataBackup";
 import { syncSitemapToIndexNow } from "../lib/seo/indexNowSitemapSync";
 import { handleImageOptimization } from "vinext/server/image-optimization";
 import handler from "vinext/server/app-router-entry";
@@ -24,6 +25,7 @@ import { refreshMonthlyRegimeHistory } from "../lib/summary/refreshMonthlyRegime
 import { recordActivationFunnel } from "../lib/telemetry/recordActivationFunnel";
 import { sendOpsFailureNotice, type FailedStep } from "../lib/delivery/opsNotice";
 import { recordRunOutcome } from "../lib/delivery/runOutcomes";
+import { readBrowserChecks } from "../lib/delivery/browserChecks";
 import { checkGitHubToken, checkMonthEndArchive, checkWeekPublished } from "../lib/delivery/upkeepChecks";
 import { checkWeeklyClaims } from "../lib/delivery/weeklyClaimsCheck";
 import { siteUrl } from "../lib/siteUrl";
@@ -86,6 +88,8 @@ interface Env {
   WHETHER_BRIEF_FREEZE_WORKFLOW?: string;
   GITHUB_TOKEN?: string;
   GITHUB_REPOSITORY?: string;
+  /* The private bucket lib/backup/savedDataBackup.ts copies saved data to. */
+  WHETHER_BACKUPS?: unknown;
   WHETHER_DURABLE_KV: { get(key: string): Promise<string | null>; put(key: string, value: string): Promise<void> };
   /* Read by lib/runtime/versionMetadata.ts so /api/health can name the running build. */
   CF_VERSION_METADATA?: { id: string; tag: string; timestamp: string };
@@ -236,6 +240,12 @@ export default {
     /* A few companies each night: filings arrive quarterly, and the pages read only what this stores. */
     if (isDailyIngestion) {
       await step("companies/refresh-filings", () => refreshCompanyFilings());
+    }
+
+    /* Production only, like the bucket: a lane without one has nothing of anyone's to lose. */
+    if (isDailyIngestion && env.WHETHER_BACKUPS) {
+      await step("upkeep/backup", () => backUpSavedData());
+      await step("upkeep/browser-checks", () => readBrowserChecks());
     }
 
     /* After the day's refreshes, so the sitemap carries today's dates: tell IndexNow which URLs

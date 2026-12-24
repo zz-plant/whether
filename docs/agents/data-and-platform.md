@@ -158,6 +158,19 @@ read rather than after it, so the flag and the secret can be set in either order
 promoted. Checklist: `docs/cloudflare-deployment-runbook.md`, "Promoting the brief freeze to
 production".
 
+## Backups and browser checks
+
+Since 2026-12-24 the daily run copies `WHETHER_DURABLE_KV` to the private `whether-backups` bucket
+(`lib/backup/savedDataBackup.ts`). It copies every key except the prefixes in `REBUILT_PREFIXES`, so
+**a new kind of record is backed up without being added anywhere**. Add a prefix to that list only
+when the site can fetch or work the records out again. The copies hold subscribers' addresses: keep
+them, and anything read from them, out of logs, errors, fixtures and pull requests. Restoring:
+runbook, "Backups".
+
+The same run reads what two outside checks found when they opened the site in WebKit and in Safari
+(`lib/delivery/browserChecks.ts`, `upkeep/browser-check/README.md`). `upkeep/browser-check/` deploys
+as its own Worker and is not part of the site's bundle.
+
 ## Source files for a published week
 
 Since 2026-12-22 the freeze also keeps the file a week's rates can be checked in
