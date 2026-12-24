@@ -104,7 +104,7 @@ describe("deploy gate test scope", () => {
     assert.deepEqual(stages, [["lint", "typecheck", "test", "assets", "suppressions", "dead-exports"], ["landmarks"]]);
     // Network and git-history checks stay on pre-push and `bun run check`, where they can
     // run; type-aware lint stays where someone is watching.
-    for (const absent of ["audit", "hotspot-preflight", "lint:types"]) {
+    for (const absent of ["audit", "hotspot-preflight", "lint:types", "test:ahead"]) {
       assert.ok(!stages.flat().includes(absent), `the deploy gate must not run ${absent}`);
     }
     // The landmark audit spawns a dev server and compiles every route against it. Run
@@ -125,7 +125,7 @@ describe("deploy gate test scope", () => {
     assert.deepEqual(invocations, ["bun scripts/run-checks.mjs --preset pre-push --reuse"]);
 
     assert.deepEqual(stageNames(["--preset", "pre-push"]), [
-      ["lint", "lint:types", "typecheck", "test", "assets", "suppressions", "dead-exports", "hotspot-preflight", "landmarks"],
+      ["lint", "lint:types", "typecheck", "test", "test:ahead", "assets", "suppressions", "dead-exports", "hotspot-preflight", "landmarks"],
     ]);
     assert.equal(resolveCheckPlan(["--preset", "pre-push"], {}).deployGate, false);
   });

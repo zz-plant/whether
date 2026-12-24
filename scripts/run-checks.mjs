@@ -337,9 +337,10 @@ const runStage = async (selected) => {
     for (const result of failed) {
       const testFiles = [...result.output.matchAll(/\b(tests\/[A-Za-z0-9_./-]+\.(?:test|spec)\.[jt]sx?)\b/g)]
         .map((match) => match[1]);
-      if ((result.task.name === "test" || result.task.name === "test:changed") && testFiles.length > 0) {
+      if (/^test(:|$)/.test(result.task.name) && testFiles.length > 0) {
+        const runner = result.task.name === "test:ahead" ? "test:ahead" : "test";
         for (const file of [...new Set(testFiles)].slice(0, 6)) {
-          rerunCommands.add(`bun run test ${file}`);
+          rerunCommands.add(`bun run ${runner} ${file}`);
         }
       } else {
         rerunCommands.add(`bun run ${result.task.script}`);

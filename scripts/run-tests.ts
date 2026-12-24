@@ -6,8 +6,9 @@
  * - a test file outside ./tests fails the run, because the runner would never execute it;
  * - the deploy gate leaves out tests/tools/ (external interpreters), shuffles the order
  *   and takes a longer per-test ceiling; a local run is unchanged;
- * - NODE_ENV is pinned to test, and provider keys, webhook URLs and Cloudflare credentials
- *   are stripped, so a result never depends on what a shell or a build container exports.
+ * - NODE_ENV is pinned to test, and provider keys, webhook URLs, Cloudflare credentials
+ *   and GitHub tokens are stripped, so a result never depends on what a shell or a build
+ *   container exports.
  */
 import path from 'node:path';
 import { type ChildProcessByStdio, spawn } from 'node:child_process';
@@ -191,7 +192,8 @@ const mergedNoProxy = [...new Set([...existingNoProxy, ...loopbackBypass])].join
 childEnv.NO_PROXY = mergedNoProxy;
 childEnv.no_proxy = mergedNoProxy;
 // The suite serves its own upstreams. A webhook URL is a credential in its entirety; the
-// Cloudflare four are always present in the build container and nowhere else.
+// Cloudflare four are always present in the build container and nowhere else. An agent's
+// sandbox often exports a GitHub token, which made a "no token" test read a real one.
 for (const key of [
   'FRED_API_KEY',
   'ALPHA_VANTAGE_API_KEY',
@@ -200,6 +202,8 @@ for (const key of [
   'CLOUDFLARE_API_TOKEN',
   'CLOUDFLARE_ANALYTICS_READ_TOKEN',
   'WHETHER_TELEMETRY_DATASET',
+  'GITHUB_TOKEN',
+  'GH_TOKEN',
 ]) {
   delete childEnv[key];
 }
