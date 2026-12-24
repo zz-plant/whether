@@ -31,10 +31,11 @@ export const SKILLS_DIRECTORY = ".claude/skills";
 export const LESSONS_TABLE = { file: "docs/agents/lessons/README.md", heading: "## Read before you touch" };
 
 /**
- * The long docs a task can be pointed at, section by section. `ui-ux-standards.md` is 900+
- * lines; naming the whole file made a spacing tweak read every section. A row here is
- * matched against the task's words and printed by `agent:route`; the section title must
- * still exist in the doc (`tests/agentWorkflow.test.ts` checks that).
+ * The UI standards, section by section: one row per § number, naming the topic file in
+ * `docs/agents/ui/` that holds it. A row is matched against the task's words and printed by
+ * `agent:route`, so a spacing tweak opens one section of one file. The title must open the
+ * section's heading in that file, and `docs/agents/ui-ux-standards.md` (the index) must link
+ * every number to the same file (`tests/agentWorkflow.test.ts` checks both).
  */
 export const DOC_SECTIONS: Array<{
   doc: string;
@@ -42,24 +43,36 @@ export const DOC_SECTIONS: Array<{
   title: string;
   keywords: string[];
 }> = [
-  { doc: "docs/agents/ui-ux-standards.md", section: "§I", title: "Interaction physics & latency", keywords: ["latency", "click", "scroll", "focus"] },
-  { doc: "docs/agents/ui-ux-standards.md", section: "§II", title: "Strict accessibility", keywords: ["accessibility", "keyboard", "aria", "screen reader", "contrast", "touch target"] },
-  { doc: "docs/agents/ui-ux-standards.md", section: "§IV", title: "Semantic rigor", keywords: ["semantics", "semantic", "heading", "landmark"] },
-  { doc: "docs/agents/ui-ux-standards.md", section: "§V", title: "URL & state determinism", keywords: ["url", "query", "back button"] },
-  { doc: "docs/agents/ui-ux-standards.md", section: "§VI", title: "Mobile hostility defense", keywords: ["mobile", "phone", "hover", "viewport"] },
-  { doc: "docs/agents/ui-ux-standards.md", section: "§IX", title: "Homepage weekly brief motion guardrails", keywords: ["homepage motion", "brief motion"] },
-  { doc: "docs/agents/ui-ux-standards.md", section: "§X", title: "Shared action-link primitives", keywords: ["action link", "link"] },
-  { doc: "docs/agents/ui-ux-standards.md", section: "§XI", title: "Report Shell Hierarchy", keywords: ["shell", "hierarchy", "report card"] },
-  { doc: "docs/agents/ui-ux-standards.md", section: "§XII", title: "Disclosure", keywords: ["disclosure", "collapse", "expand", "details"] },
-  { doc: "docs/agents/ui-ux-standards.md", section: "§XIV", title: "Shape register", keywords: ["shape", "radius", "corner", "border"] },
-  { doc: "docs/agents/ui-ux-standards.md", section: "§XV", title: "Encoding a number", keywords: ["figure", "chart", "axis"] },
-  { doc: "docs/agents/ui-ux-standards.md", section: "§XVI", title: "Colour that means something", keywords: ["colour", "color", "accent", "regime colour"] },
-  { doc: "docs/agents/ui-ux-standards.md", section: "§XVIII", title: "Type register", keywords: ["typography", "font", "heading size"] },
-  { doc: "docs/agents/ui-ux-standards.md", section: "§XXI", title: "Spacing ownership", keywords: ["spacing", "margin", "padding", "gap"] },
-  { doc: "docs/agents/ui-ux-standards.md", section: "§XXIII", title: "Motion a reader doesn't notice", keywords: ["motion", "animation", "transition"] },
-  { doc: "docs/agents/ui-ux-standards.md", section: "§XXVI", title: "Controls as instrument parts", keywords: ["control", "input", "toggle", "select"] },
-  { doc: "docs/agents/ui-ux-standards.md", section: "§XXVIII", title: "Every frame is a screenshot", keywords: ["screenshot", "frame", "share card"] },
-  { doc: "docs/agents/ui-ux-standards.md", section: "§XXIX", title: "How containers wrap and stack", keywords: ["container", "wrap", "stack", "responsive"] },
+  { doc: "docs/agents/ui/interaction-accessibility-motion.md", section: "§I", title: "Interaction physics & latency", keywords: ["latency", "click", "scroll", "focus"] },
+  { doc: "docs/agents/ui/interaction-accessibility-motion.md", section: "§II", title: "Strict accessibility", keywords: ["accessibility", "keyboard", "aria", "screen reader", "contrast", "touch target"] },
+  { doc: "docs/agents/ui/interaction-accessibility-motion.md", section: "§III", title: "Data integrity & form hygiene", keywords: ["form", "validation", "submit", "destructive action"] },
+  { doc: "docs/agents/ui/interaction-accessibility-motion.md", section: "§IV", title: "Semantic rigor", keywords: ["semantics", "semantic", "heading", "landmark"] },
+  { doc: "docs/agents/ui/interaction-accessibility-motion.md", section: "§V", title: "URL & state determinism", keywords: ["url", "query", "back button"] },
+  { doc: "docs/agents/ui/interaction-accessibility-motion.md", section: "§VI", title: "Mobile hostility defense", keywords: ["mobile", "phone", "hover", "viewport"] },
+  { doc: "docs/agents/ui/interaction-accessibility-motion.md", section: "§VII", title: "Zero-tolerance metrics", keywords: ["layout shift", "cls", "lcp", "console warning"] },
+  { doc: "docs/agents/ui/page-structure.md", section: "§VIII", title: "IA boundary checklist", keywords: ["ia", "information architecture", "navigation"] },
+  { doc: "docs/agents/ui/interaction-accessibility-motion.md", section: "§IX", title: "Homepage weekly brief motion guardrails", keywords: ["homepage motion", "brief motion"] },
+  { doc: "docs/agents/ui/controls.md", section: "§X", title: "Shared action-link primitives", keywords: ["action link", "link"] },
+  { doc: "docs/agents/ui/page-structure.md", section: "§XI", title: "Report Shell Hierarchy", keywords: ["shell", "hierarchy", "report card"] },
+  { doc: "docs/agents/ui/page-structure.md", section: "§XII", title: "Disclosure", keywords: ["disclosure", "collapse", "expand", "details"] },
+  { doc: "docs/agents/ui/layout-and-shape.md", section: "§XIII", title: "Depth and enclosure", keywords: ["shadow", "elevation", "depth", "nested card"] },
+  { doc: "docs/agents/ui/layout-and-shape.md", section: "§XIV", title: "Shape register", keywords: ["shape", "radius", "corner", "border"] },
+  { doc: "docs/agents/ui/figures-and-charts.md", section: "§XV", title: "Encoding a number", keywords: ["figure", "chart", "axis"] },
+  { doc: "docs/agents/ui/colour.md", section: "§XVI", title: "Colour that means something", keywords: ["colour", "color", "accent", "regime colour"] },
+  { doc: "docs/agents/ui/figures-and-charts.md", section: "§XVII", title: "Responsive diagrams", keywords: ["diagram", "legend", "svg"] },
+  { doc: "docs/agents/ui/type.md", section: "§XVIII", title: "Type register", keywords: ["typography", "font", "heading size"] },
+  { doc: "docs/agents/ui/page-structure.md", section: "§XIX", title: "Reading order and narrative progression", keywords: ["reading order", "document order", "section order", "narrative"] },
+  { doc: "docs/agents/ui/page-structure.md", section: "§XX", title: "Action placement vs. comprehension", keywords: ["action placement", "copy button", "cta"] },
+  { doc: "docs/agents/ui/layout-and-shape.md", section: "§XXI", title: "Spacing ownership", keywords: ["spacing", "margin", "padding", "gap"] },
+  { doc: "docs/agents/ui/type.md", section: "§XXII", title: "What the font files draw", keywords: ["font", "typeface", "font file"] },
+  { doc: "docs/agents/ui/interaction-accessibility-motion.md", section: "§XXIII", title: "Motion a reader doesn't notice", keywords: ["motion", "animation", "transition"] },
+  { doc: "docs/agents/ui/glyphs-and-decoration.md", section: "§XXIV", title: "Glyphs beside words", keywords: ["icon", "glyph"] },
+  { doc: "docs/agents/ui/glyphs-and-decoration.md", section: "§XXV", title: "Decoration that encodes something", keywords: ["decoration", "gradient", "emoji", "kicker", "stat tile"] },
+  { doc: "docs/agents/ui/controls.md", section: "§XXVI", title: "Controls as instrument parts", keywords: ["control", "input", "toggle", "select"] },
+  { doc: "docs/agents/ui/controls.md", section: "§XXVII", title: "Display or control", keywords: ["badge", "stamp", "callout", "looks clickable"] },
+  { doc: "docs/agents/ui/frames.md", section: "§XXVIII", title: "Every frame is a screenshot", keywords: ["screenshot", "frame", "share card"] },
+  { doc: "docs/agents/ui/layout-and-shape.md", section: "§XXIX", title: "How containers wrap and stack", keywords: ["container", "wrap", "stack", "responsive"] },
+  { doc: "docs/agents/ui/figures-and-charts.md", section: "§XXX", title: "The record band", keywords: ["record band", "band"] },
 ];
 
 /**

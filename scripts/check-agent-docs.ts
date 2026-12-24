@@ -68,7 +68,7 @@ export function checkAgentDocs({ repoRoot = process.cwd() }: { repoRoot?: string
     const text = readFileSync(path.join(root, file), "utf8");
 
     // A long guide without a section index is read whole or not at all. `ui-ux-standards.md`
-    // crossed 50KB and earned its "Read the section you need" table; keep the next one honest.
+    // reached 100KB behind such a table before it was split by topic into docs/agents/ui/.
     if (Buffer.byteLength(text, "utf8") > MAX_DOC_BYTES) {
       const head = text.split("\n").slice(0, 120).join("\n");
       if (!INDEX_HEADINGS.some((heading) => head.includes(heading))) {
