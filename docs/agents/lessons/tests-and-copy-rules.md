@@ -23,7 +23,7 @@ passes on a behaviour change is answering a different question from the one in i
 
 **The rule.** If the claim is about rendered output and the thing renders in this suite, render it.
 Pages and components do: `renderToStaticMarkup` works for a component, and for a page that reads no
-upstream (`tests/toolkitHowToAnchors.test.tsx` renders `/toolkits/[slug]` and checks the HowTo's
+upstream (~~`tests/toolkitHowToAnchors.test.tsx`~~ renders `/toolkits/[slug]` and checks the HowTo's
 `#step-N` fragments resolve to real anchors). A route handler is even easier — call it and parse the
 response, as the feed test does for everything except that one literal. What does **not** render here
 is a page behind the report read path: the suite serves no upstreams, so `app/page.tsx` suspends at
@@ -151,7 +151,7 @@ a failing test or a dead export, and the suite was green through all of them.
   pages are read by the same person for the same reason. (`/pricing` and this test went with the
   paid tier on 2026-10-14.)
 - **The mockup's copy button handed over an unmarked sample.** `/mockups/*` is gated off production
-  by `app/mockups/layout.tsx` and only runs on the preview lane, which the audit initially missed —
+  by ~~`app/mockups/layout.tsx`~~ and only runs on the preview lane, which the audit initially missed —
   the route is not the problem. What left it was: the copied text was branded "Whether" and carried
   a posture, an action and a pause condition, so in a channel it read as the Monday brief. It leads
   with a SAMPLE line now, the same rule `tests/downloadableResourceArtifacts.test.ts` holds for the
@@ -173,7 +173,7 @@ a failing test or a dead export, and the suite was green through all of them.
   decision card's `diagnostics`, and rendered by nothing. A *field* rather than an export, so
   `check:dead-exports` could not see it — and `tests/homeBriefModel.test.ts` asserted on its score
   and its four breakdown rows without ever asking whether a reader could reach it, which is the
-  mechanism that kept the four features above alive. `docs/adoption-driven-change-plan.md` had
+  mechanism that kept the four features above alive. `docs/archive/adoption-driven-change-plan.md` had
   already put the choice as "surface it or remove the computation entirely"; surfacing it would have
   meant inventing the surface.
 - **`review:hotspot-preflight` could not read a merge commit.** Its default range was `HEAD~1` — the

@@ -6,7 +6,7 @@ Prepared 2026-08-10. Target: front page via Show HN, linking https://whether.wor
 
 **Do not post yet.** Show HN is a one-shot channel with a multi-year cooldown, and the landing
 experience currently converts a spike into a flat retention curve. Four things gate the post, from
-`docs/product-marketing-review-2026-08-29.md`:
+`docs/archive/product-marketing-review-2026-08-29.md`:
 
 | Gate | State |
 | --- | --- |

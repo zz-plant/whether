@@ -14,7 +14,7 @@ the same scripts the old workflow did, opens a PR, and never merges it.
 | Whether — claims read-through (Tue, after the Monday send) | `trig_011EVxtoaiNMXk6CnKUPdfnZ` | Tue 02:13 | nothing committed: a read-only report, pushed to the owner's phone, comparing each claim in `docs/claims-ledger.md` across the live surfaces, and whether the weekly and month-end comparison bases are current. Superseded by the Worker's Tuesday checks since 2026-12-22 ("What stops without failing") |
 
 A third, "Whether — weekly Slack brief refresh" (`trig_017b1YkXqvsje8pseMXcUftp`, disabled),
-regenerated `docs/briefs/latest-weekly-slack-brief.md`. That file was deleted on 2026-10-06. Nothing
+regenerated ~~`docs/briefs/latest-weekly-slack-brief.md`~~. That file was deleted on 2026-10-06. Nothing
 in `app/`, `lib/` or `worker/` read it, and `/share`, `GET /api/brief/slack` and the Monday post all
 build the same text from the live read, so the committed copy could only ever be the older one —
 and it was: refreshed once in seven weeks, it still said 2026-09-14 while the archive held w40.
@@ -169,8 +169,8 @@ unreachable, and no longer asks for pull requests. w42 and w43 were never frozen
 routine hit the usage cap on Oct 22, and the Monday freeze Workflow has opened no pull request since
 it was enabled), so the Oct 26 reading compared with Sep 30; w44 was frozen by hand.
 
-**The separate monthly and weekly summary files were removed (2026-11-05).** `data/monthly_summaries_2012_2025.json`
-and `data/weekly_summaries_2018_2026.json` held the same rows as `data/summary_archive.json`, minus
+**The separate monthly and weekly summary files were removed (2026-11-05).** ~~`data/monthly_summaries_2012_2025.json`~~
+and ~~`data/weekly_summaries_2018_2026.json`~~ held the same rows as `data/summary_archive.json`, minus
 the `cadence` field, and the only code reading them was the writer merging each into itself. The
 data-file census did not flag them because the writer named them. The Tuesday routine's prompt listed the
 monthly file as one of its three, so that prompt had to change with them.
@@ -277,7 +277,7 @@ about eleven hours to merge. November 2026 ends on a Monday, January and Februar
 Sunday. Until production has the token, refresh those months by hand once FRED has a print dated
 on or after the month's last day: the monthly, weekly and quarterly generators, then
 `bun run archive:index`. The routine's stored prompt still predates 2026-11-05: it names
-`data/monthly_summaries_2012_2025.json`, which no longer exists, and may commit two of the six
+~~`data/monthly_summaries_2012_2025.json`~~, which no longer exists, and may commit two of the six
 files the hand refresh changed.
 
 These routines run in a sandbox whose egress proxy denies hosts by policy, and the data pipeline
@@ -405,7 +405,7 @@ the deploy reached *after* `bun run check` had already passed. The inner gate ne
 a deploy happened.
 
 **The inner gate is gone (2026-10-07).** From 2026-09-03 it was skipped "by evidence": the outer run
-wrote a per-commit marker of what had passed (`scripts/check-gate-marker.mjs`, under
+wrote a per-commit marker of what had passed (~~`scripts/check-gate-marker.mjs`~~, under
 `.cache/check-gate/`), and `vinext-run build` ran only what the marker did not cover, so that a
 dashboard command silently changed away from `check:vinext` would still be gated. That was a
 marker file, an age bound, a dirty-tree rule, a union across the two stages, a 250-line test and a
@@ -456,9 +456,9 @@ now pins the rule.
 one that is not.** After `fa1cc6e` merged, every build failed on two assertions — the memo example
 still reading as the blank form, and `public/embed.js` still holding the hardcoded origin — while
 `lint`, `typecheck` and every other test passed, and the same suite was green here through six
-consecutive `WHETHER_DEPLOY_GATE=1` runs. The tell was inside one file: in `tests/embedRoute.test.ts`
-the case that reads `public/embed.js` failed while the case beside it, reading `app/api/embed/route.ts`
-and `app/share/embedBuilder.tsx` from the same commit, passed. `app/`, `lib/` and `tests/` were fresh
+consecutive `WHETHER_DEPLOY_GATE=1` runs. The tell was inside one file: in ~~`tests/embedRoute.test.ts`~~
+the case that reads `public/embed.js` failed while the case beside it, reading ~~`app/api/embed/route.ts`~~
+and ~~`app/share/embedBuilder.tsx`~~ from the same commit, passed. `app/`, `lib/` and `tests/` were fresh
 and `public/` was not — and the stale content was byte-for-byte what the last *successful* build
 (03:03, pre-merge) still serves in production. The log's `Restoring from build output cache` step is
 the mechanism: something wrote over `public/` after the clone. Two files from one commit cannot

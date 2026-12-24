@@ -1,5 +1,7 @@
 # Roadmap prioritized spec (2026-09-18)
 
+> Archived 2026-12-24. Tiers 1 to 3 shipped, apart from T3.5, a measurement read that waits on traffic. Do not build from this; the paths and routes in it are as they were. Current: `ROADMAP.md`.
+
 Prioritized, detailed spec for the open items in `ROADMAP.md`. The priority is tied to the
 cadence strategy in the roadmap's **Engagement by cadence** section and the repo's decision
 framework (one-screen brief → bounded decisions → exports/citation → trust/resilience →

@@ -110,7 +110,7 @@ Read:
 - `../ui-iteration-workflow.md`
 
 Fast path:
-- `bun run ui:iterate -- --only operator-brief-mobile,operator-brief-desktop`
+- `bun run ui:iterate -- --only home-mobile,home-desktop`
 
 ### Skill or MCP workflow changes
 

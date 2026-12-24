@@ -3,8 +3,7 @@
 Status: decided, 2026-10-09. The owner chose Synoptic, as recommended below: its colours with the
 shipped type, and dark kept as the default theme. `docs/decisions/feature-log/01-product-surfaces.md` §1.1.69 records
 what was applied, including the one set of condition fills used in both themes and the line
-states' own tokens. The mockup routes still 404 in production (`app/mockups/layout.tsx`); the
-preview lane and local dev keep them, and they now draw over the applied palette.
+states' own tokens. The mockup routes were removed on 2026-11-15.
 
 ## The question
 
@@ -32,10 +31,10 @@ Each route draws the shipped components with this week's reading:
 The site's theme toggle switches each route between dark and light.
 
 Nothing is forked. Each direction is a stylesheet beside its page (`<direction>/tokens.css`) that
-names its values as `--p-*`. `app/mockups/palette/paletteBase.css` points the site's own tokens
+names its values as `--p-*`. ~~`app/mockups/palette/paletteBase.css`~~ points the site's own tokens
 at those values with `:root:has([data-palette])`, so the redirect only matches while a mockup page
 is mounted. New faces are subset to the same Unicode range as Archivo and live in
-`app/mockups/palette/fonts/`. They are OFL, and the licence text is in each file's name table.
+~~`app/mockups/palette/fonts/`~~. They are OFL, and the licence text is in each file's name table.
 
 ## The constraint the directions share
 

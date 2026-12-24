@@ -1,5 +1,7 @@
 # SEO and semantic-matching audit — missed opportunities (2026-09-10)
 
+> Archived 2026-12-24. Every finding was closed by 2026-09-15. Do not build from this; the paths and routes in it are as they were. Current: `docs/seo/roadmap.md`.
+
 Scope: indexation, structured data, and query-to-page matching across the rendered site.
 Method: static read of `app/`, `lib/seo*`, `lib/search/`, `content/`, plus head/JSON-LD captured
 from a local `bun run dev` server at `127.0.0.1:3000`. Findings marked **verified** were observed

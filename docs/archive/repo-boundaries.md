@@ -1,5 +1,7 @@
 # Repo Boundaries
 
+> Archived 2026-12-24. The split it proposes did not happen. Do not build from this; the paths and routes in it are as they were. Current: `docs/architecture.md`.
+
 > **⚠️ HISTORICAL** — This document references `content/concepts/*` and other directories that no longer exist. The current architecture is documented in `docs/architecture.md` and `docs/feature-specs-current.md`.
 
 This repo is moving toward three explicit systems:

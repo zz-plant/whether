@@ -22,7 +22,7 @@ rules live in [AGENTS.md](../../AGENTS.md); the task router is
 | `bun run audit` | <1s | `bun audit --audit-level=critical`. Highs are dev-only transitives; see `run-checks.mjs`. |
 | `bun run check:dead-exports` | ~3s | Exports nothing references, against a baseline of zero. In `check`, pre-push, and the deploy gate. |
 | `bun run check:home-load` | ~1s | The homepage's words, numbers, folds, buttons, fields, score-name mentions, jargon terms, sentences above grade 12 and longest sentence, against a budget that only falls. `tests/homeLoadBudget.test.tsx` holds it in every gate; when that fails, this prints the table and the value to lower the budget to after a cut. |
-| `bun run check:agent-docs` | ~0.3s | Every command and relative link in the agent docs resolves, and every guide is indexed. `tests/agentDocsFreshness.test.ts` holds it. |
+| `bun run check:agent-docs` | ~0.4s | Every command and relative link in the agent docs resolves, and every guide is indexed. Every backticked file path in a doc that describes the repo as it is exists, unless it is struck through (~~`lib/oldModule.ts`~~) because the file is gone. `tests/agentDocsFreshness.test.ts` holds it. |
 | `bun run secrets:check` | ~5s | Production's secrets against `lib/runtime/deploymentSecrets.ts`: exits 1 when a required one is missing, lists the optional ones unset with what each costs. Needs `npx wrangler login`. `/api/health`'s `missingSecrets` asks the running Worker the same. |
 | `bun run check:production-edge` | ~3s | Production `/` and `/api/health`: names a Cloudflare challenge, a 403 or a DNS failure. `check:production-assets` probes every static asset and OG route. |
 | `bun run skills:sync` | <1s | After editing `.claude/skills/` or `.codex/skills-overlay/`: regenerates the `.codex/skills/` mirror. |
@@ -98,6 +98,7 @@ the task instead of reading them all.
 - A PreToolUse hook refuses a bare `git stash` and `WORKERS_CI=1`: both have discarded other sessions' uncommitted work in a shared checkout ([lesson](lessons/toolchain-and-gates.md#shared-checkout-guard-2026-11-12)).
 - `bun run agent:route -- "<task>"` before broad searching; it names docs, sections, first files, owning tests, skills and the minimum checks.
 - Stale worktrees under `.claude/worktrees` slow every filesystem walk; `bun run agent:worktrees` shows which are clean and old enough to prune.
+- Finish or drop a plan, and it moves to `docs/archive/` in the same pull request. Never build from a doc in there.
 - When a fix changes documented behaviour, update the matching doc in the same commit
   (`docs/feature-specs-current.md` drifts fastest).
 
@@ -113,7 +114,7 @@ the task instead of reading them all.
 
 Details: [docs/agents/mcp-and-skills-playbook.md](mcp-and-skills-playbook.md).
 
-### UI capture / mockups
+### UI capture
 
 | Command | What it does |
 | --- | --- |
@@ -121,7 +122,6 @@ Details: [docs/agents/mcp-and-skills-playbook.md](mcp-and-skills-playbook.md).
 | `bun run ui:iterate:list` | Lists available capture targets. |
 | `bun run ui:frames` | Frame audit: every screen-height frame of each live route at a laptop and a phone, checked for the site, date and conditions and for blocks taller than a frame, with an advisory count of frames that keep a focal point at Slack's preview size. Writes `artifacts/ui/frames/`; `-- --theme light` walks the light theme into `artifacts/ui/frames-light/`; `-- --strict` exits 1 on a failure. ui-ux-standards §XXVIII. |
 | `bun run ui:shots` | Raw capture only (skips dev-server management) — use if you already have one running. |
-| `bun run ui:mockups` | Prints mockup URLs for local exploration. |
 
 Use the `whether-ui-loop` skill instead of running these ad hoc — it sequences capture, review, and
 recapture correctly.

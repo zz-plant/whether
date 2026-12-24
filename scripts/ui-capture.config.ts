@@ -81,8 +81,7 @@ const DESKTOP = { width: 1600, height: 1400 };
 
 /**
  * The live operator routes. These are the surfaces the product is judged on, so
- * layout work needs before/after evidence for them — the mockup targets below
- * only cover staged concepts under /mockups.
+ * layout work needs before/after evidence for them.
  */
 const liveRoutes = [
   { slug: "home", label: "Weekly brief (/)", path: "/" },

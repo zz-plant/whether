@@ -1,5 +1,7 @@
 # Build speed audit (Cloudflare Pages + Next on Pages)
 
+> Archived 2026-12-24. It times a build pipeline that was retired. Do not build from this; the paths and routes in it are as they were. Current: `docs/cloudflare-deployment-runbook.md`.
+
 Historical note: this audit describes the retired `next-on-pages` pipeline and is preserved only for baseline comparison against the current Vinext lane.
 
 Based on the 2026-03-12 CI log, the slowest stages are:

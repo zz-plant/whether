@@ -5,7 +5,7 @@ import { SignalReadingPanel } from "../app/signals/components/signalReadingPanel
 import { buildSignalClusterReading, type SignalReadingSource } from "../lib/report/signalClusterReading";
 
 /*
- * /signals/[cluster] is a primary surface (docs/glossary-retirement-plan.md): most
+ * /signals/[cluster] is a primary surface (docs/archive/glossary-retirement-plan.md): most
  * readers arrive from a search result, and nothing on the page expands desk
  * shorthand. So the panel is judged on what it renders — the curve page used to
  * print "0.3pp", "Curve slope" and "the zero line where the curve inverts".

@@ -1,5 +1,7 @@
 # Outstanding issues audit (2026-03-02, updated 2026-08-29)
 
+> Archived 2026-12-24. Its open items were closed or moved. Do not build from this; the paths and routes in it are as they were. Current: `docs/implementation-status.md`.
+
 This document reconciles open work tracked in `docs/implementation-status.md` and `ROADMAP.md`.
 It is intentionally **source-bound** (only items that are explicitly unchecked/open in those trackers).
 

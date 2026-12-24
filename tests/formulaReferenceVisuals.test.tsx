@@ -71,7 +71,7 @@ describe("formula reference visuals", () => {
   });
 
   /*
-   * The method layer defines its own terms in place (docs/glossary-retirement-plan.md,
+   * The method layer defines its own terms in place (docs/archive/glossary-retirement-plan.md,
    * Phase 4). Every instrument a formula names is glossed inside the card that uses it,
    * and nothing points the reader at a separate page to decode it.
    */

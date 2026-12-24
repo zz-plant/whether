@@ -27,7 +27,6 @@ Recommended pull sequence:
 - Configure destination toggles per consumer/profile: `POST /api/alert-preferences`.
 - Trigger delivery runs: `POST /api/alert-deliveries`.
 - Inspect run history: `GET /api/alert-deliveries` (cron secret). Each alert email that sent is one row; `?clientId=<SHA-256 hex of the address>` narrows it to one subscriber.
-- Operator audit trail for saved Decision Shield runs: `GET /api/decision-memory?clientId=<id>` or `GET /api/decision-memory?clientId=<id>&format=csv`.
 
 ## 3) Reliability and publish gates
 
@@ -118,7 +117,7 @@ Enforce the retrieved payback and reversal triggers strictly in your output.
 
 ## 6) Deployment & Persistence Notes
 
-- Alert/posture primitives use repository abstractions with durable KV bindings when available (`lib/storage/regimeAlertRepository.ts`, `lib/storage/postureDecisionEventRepository.ts`).
+- Alert/posture primitives use repository abstractions with durable KV bindings when available (`lib/storage/regimeAlertRepository.ts`, `lib/storage/postureTransitionEventRepository.ts`).
 - Ingestion snapshots/materialized read models use the same pattern (`lib/ingestion/store.ts`) and automatically fall back to local file-backed storage in `.cache/ingestion` when durable KV is unavailable. `WHETHER_INGESTION_DIR` moves that directory; the test preload sets it to a fresh one per run, so a reading an earlier online run left in the checkout never reaches the suite.
 - If durable KV bindings are unavailable or failing, repositories degrade to local fallback and report backend status (`durable` vs `local-fallback`) in API responses where relevant.
 - See [`docs/cloudflare-deployment-runbook.md`](../cloudflare-deployment-runbook.md) for KV namespace provisioning (`npx cf kv namespaces create`).

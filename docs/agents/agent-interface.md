@@ -113,7 +113,7 @@ Machine-discovery routes:
 - `GET /.well-known/whether-agent.json` provides a machine-readable JSON manifest (endpoints, cadences, MCP tools).
 - `GET /.well-known/api-catalog` is the RFC 9727 catalog: it points to `/openapi.json` (OpenAPI 3.1 for the HTTP reads) and `/api-docs`, and to the manifest for the MCP server. Served by `worker/index.ts` from `lib/agent/apiCatalog.ts`.
   It is served from `worker/index.ts`, not from a route under `app/` — vinext enumerates App Router
-  files with Node's `glob`, where `*` skips a leading dot, so a route under `app/.well-known/` is
+  files with Node's `glob`, where `*` skips a leading dot, so a route in a `.well-known` folder under `app/` is
   never registered and 404s. It did, in production, for as long as it existed. The manifest body
   lives in `lib/agentManifest.ts`; Invariant 10 in `tests/architectureInvariants.test.ts` fails if
   any route file reappears under a dot-directory.
@@ -383,31 +383,11 @@ words).
 4. Generate outputs in the order declared by `skills`, using `decision_delta` for “what changed / what changes now” and `flip_watch` for bounded reversal monitoring.
 5. Keep provenance and source URLs attached in any user-facing response.
 
-## Verified ledger writes (client tokens)
-
-`POST /api/decision-memory` scopes a caller by `x-whether-client-id`, an id the caller chooses. A write
-carrying only the id still lands in the ledger, recorded as unverified. An integrator whose entries
-should name the person who made them also sends `x-whether-client-token`; a valid token sets the entry's
-`verifiedOwner` (`app/api/decision-memory/route.ts`).
-
-Tokens are minted out of band, like an API key, by someone who holds the deployment's secret:
-
-```bash
-WHETHER_LEDGER_SECRET=<the deployment's secret> bun scripts/issue-ledger-token.ts <client-id>
-```
-
-- The token is an HMAC-SHA256 of the client id under `WHETHER_LEDGER_SECRET` (`lib/api/clientToken.ts`):
-  valid for that id only, and only on a deployment holding the same secret.
-- The secret must be at least 16 characters. When it is unset or shorter, the script exits 1 and every
-  write stays unverified; the endpoint accepts writes either way.
-- The client id must be 3–128 characters, the range the API accepts.
-- No endpoint mints tokens. One would let anyone sign any id, which is what the token exists to prevent.
-
 ## Place in the revisable delegation loop
 
 Whether holds the **act** step in the [STD-07 Revisable Delegation Record](https://ethotechnics.org/standards/std-07-revisable-delegation-record) loop. It turns changed conditions into weekly operating guidance, and the operator acts. It authorizes nothing and takes no action itself.
 
-- **Export:** a reader's saved decisions in STD-07 shape at `GET /api/decision-memory?format=records`, as newline-delimited JSON, SHA-256 chained, oldest first. The endpoint returns only the requesting owner's records.
+- **Export:** none since 2026-11-15, when `/api/decision-memory` was removed with the server-side decision ledger. `/auth.md` and the manifest's `revisableDelegation.records` still name that address, which answers 404.
 - **Conformance:** Level 2 (append-only, hashed, chained), declared in [`/.well-known/whether-agent.json`](https://whether.work/.well-known/whether-agent.json).
 - **Siblings:** [Ambit](https://github.com/zz-plant/ambit) (capability and authorization), [Refract](https://github.com/refract-org/refract) (discrepancy), [NextConsensus](https://nextconsensus.com) (belief), [Ethotechnics](https://ethotechnics.org) (record shape and vocabulary).
 

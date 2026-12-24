@@ -34,7 +34,7 @@ Turn current Whether artifacts into leadership-ready outputs that can be scanned
 - `docs/one-screen-weekly-brief-spec.md`
 - `docs/feature-specs-current.md`
 - `docs/editorial-guardrails.md`
-- `app/operations/components/`
+- `app/operate/components/`
 
 ## Workflow
 

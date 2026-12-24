@@ -293,7 +293,7 @@ Moved out of the mechanics doc so it is read when a task touches lint, the suite
 - **The test runner's guards (moved here from its header, 2026-10-07).** `scripts/run-tests.ts`
   only ever looks under `./tests`, so a test file written anywhere else is silently never run, and
   reads as coverage in review because it is a real suite that passes when invoked directly.
-  `lib/report/forecastModel.test.ts` sat outside for long enough to accumulate 14 cases against a
+  ~~`lib/report/forecastModel.test.ts`~~ sat outside for long enough to accumulate 14 cases against a
   core model, none of which the suite executed. The runner now fails on a stray test file, scanning
   from the repository root rather than from a list of source roots: an allowlist of roots reproduces
   the bug it is meant to catch, because the next stray file lands in the directory nobody thought to
