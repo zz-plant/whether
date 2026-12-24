@@ -204,7 +204,7 @@ export const isCashDay = (value: unknown): value is string =>
   && new Date(`${value}T00:00:00Z`).toJSON()?.slice(0, 10) === value;
 
 /** A date as a day on the reader's own calendar. */
-const toCashDay = (date: Date) =>
+export const toCashDay = (date: Date) =>
   `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 
 /**
