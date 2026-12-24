@@ -13,10 +13,10 @@ import config from "../cloudflare.config";
  *   has been SQLite-backed since migration v1; a deploy that stops declaring it, or declares
  *   another storage engine, is asking the platform to delete or convert a live namespace.
  * - Worker Previews. Every pushed branch deploys one, at a public URL, running branch code. It
- *   gets its own Durable Object namespace and no secrets from Cloudflare, but KV, telemetry,
- *   rate-limit counters and Workflows are shared unless the config says otherwise: a preview on
- *   production's KV would poison the ISR cache and write production records, and one bound to
- *   the production Workflow would start it with production's bindings.
+ *   gets no secrets from Cloudflare, but KV, telemetry, rate-limit counters, Workflows and a
+ *   Durable Object bound by the Worker's name are shared unless the config says otherwise: a
+ *   preview on production's KV would poison the ISR cache and write production records, and one
+ *   bound to the production Workflow would start it with production's bindings.
  */
 const BindingSchema = z.object({ type: z.string() }).loose();
 const WorkerSchema = z.object({
@@ -54,13 +54,14 @@ describe("cloudflare.config.ts", () => {
     assert.deepEqual(shared, []);
   });
 
-  it("gives a preview no Workflow, no mail, no bucket and no schedule", () => {
+  it("gives a preview no Workflow, no Durable Object, no mail, no bucket and no schedule", () => {
     const preview = shape(true);
     assert.deepEqual(
-      Object.entries(preview.env).filter(([, binding]) => ["workflow", "send-email", "r2"].includes(binding.type)),
+      Object.entries(preview.env).filter(([, binding]) => ["workflow", "durable-object", "send-email", "r2"].includes(binding.type)),
       [],
     );
     assert.deepEqual(Object.values(preview.exports).filter((entry) => entry.type === "workflow"), []);
+    assert.equal(preview.env.WHETHER_INGEST_COORDINATOR, undefined);
     assert.deepEqual(preview.triggers, []);
     assert.deepEqual(preview.env.WHETHER_ENABLE_MOCKUPS, { type: "text", value: "1" });
   });
@@ -69,6 +70,8 @@ describe("cloudflare.config.ts", () => {
     const production = shape(false);
     assert.equal(production.env.REGIME_HISTORY_WORKFLOW?.type, "workflow");
     assert.equal(production.env.BRIEF_FREEZE_WORKFLOW?.type, "workflow");
+    assert.equal(production.env.INGEST_COORDINATOR?.type, "durable-object");
+    assert.deepEqual(production.env.WHETHER_INGEST_COORDINATOR, { type: "text", value: "1" });
     assert.equal(production.env.EMAIL?.type, "send-email");
     assert.deepEqual(production.env.WHETHER_SOURCE_DATA, { type: "r2", name: "whether-source-data" });
     assert.deepEqual(production.env.WHETHER_BACKUPS, { type: "r2", name: "whether-backups" });
