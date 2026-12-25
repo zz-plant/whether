@@ -9,7 +9,7 @@ For AI/agent operating rules, use `AGENTS.md` and `docs/agents/*`.
 
 Prerequisites, install steps and the everyday commands are in the README:
 [Run it locally](README.md#run-it-locally) and [Common commands](README.md#common-commands).
-In short: Bun 1.3.14+ and Node.js 22.18+ (`mise install` sets up both), then `bun install` and
+In short: Bun 1.4.5+ and Node.js 22.18+ (`mise install` sets up both), then `bun install` and
 `bun run dev`.
 
 Two things to know before your first push:

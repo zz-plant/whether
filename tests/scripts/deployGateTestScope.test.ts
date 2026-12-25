@@ -159,7 +159,7 @@ describe("deploy gate test scope", () => {
       assert.doesNotMatch(file, /oven-sh\/setup-bun@/, `${name} no longer carries its own bun setup copy`);
     }
     const composite = await readFile(".github/actions/setup-bun/action.yml", "utf8");
-    assert.match(composite, /bun-version: 1\.3\.14/, "the pinned bun version is defined once, in the action");
+    assert.match(composite, /bun-version: 1\.4\.5/, "the pinned bun version is defined once, in the action");
   });
 
   it("keeps `bun run check` as every task, in one stage", async () => {

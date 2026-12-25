@@ -19,7 +19,7 @@ export const attributesOf = (html: string, selector: string, name: string): stri
   new HTMLRewriter()
     .on(selector, {
       element: (element) => {
-        /* An empty attribute reads as null before Bun 1.4, which is what Cloudflare's build runs. */
+        /* An empty attribute reads as null before Bun 1.4. */
         if (element.hasAttribute(name)) values.push(visibleTextOf(element.getAttribute(name) ?? ""));
       },
     })

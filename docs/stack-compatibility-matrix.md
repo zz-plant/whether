@@ -4,7 +4,7 @@ This matrix is the checked-in source of truth for stack upgrade candidates, bloc
 
 | Element | Current | Candidate | Status | Blockers / risks | Evidence |
 | --- | --- | --- | --- | --- | --- |
-| Bun | 1.3.14 (package manager pin; 1.3.11 in the sandbox) | 1.4.0 (npm `latest`) | **Trial**: read the release notes before moving the pin | bun.com was unreachable from the session that checked, so 1.4's changes are unverified here. `bun test --randomize` (present in 1.3.11) is adopted in the deploy gate. | `package.json`; `bun test --help`; 2026-09-02 |
+| Bun | 1.4.5 (package manager pin) | 1.5.0 (npm `latest`) | **Hold**: wait for a patch release of 1.5 | 1.4.3 and earlier trust compromised eMudhra certificates. 1.5.0 is a new minor (2026-12-18) and makes `bun test` require `await` on async assertions. `bun test --randomize` is adopted in the deploy gate. | `package.json`; [advisory GHSA-26q8-h657-pf84](https://github.com/oven-sh/bun/security/advisories/GHSA-26q8-h657-pf84); 2026-12-24 |
 | Node.js | `>=22` (engine target) | 22 LTS | **GO for active lane** | Vinext requires Node 22+, so keep deploy/build environments pinned there. | `package.json` |
 | Next.js (compat surface under Vinext) | 16.3.4 | in-range minors | **GO** | Only `next/*` import aliases and types are used; Vinext resolves them. 16.2.9 → 16.3.4 typechecked and passed the suite. | `bun update` 2026-09-02; `bun run typecheck`; `bun run test` |
 | React / React DOM | 19.2.8 | 19.3 (canary) · React Compiler 1.0 | **Hold** | Compiler arrives via Vinext 1.0's `react: { compiler: true }`; trial it on preview when 1.0.0 ships. | npm dist-tags 2026-09-02 |

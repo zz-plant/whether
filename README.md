@@ -86,7 +86,7 @@ Captured from whether.work on Nov 17, 2026. [docs/assets/README.md](docs/assets/
 
 ## Run it locally
 
-**Prerequisites:** [Bun](https://bun.sh) 1.3.14 or later and Node.js 22.18 or later. If you use
+**Prerequisites:** [Bun](https://bun.sh) 1.4.5 or later and Node.js 22.18 or later. If you use
 [mise](https://mise.jdx.dev), `mise install` sets up both.
 
 ```bash
