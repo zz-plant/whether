@@ -154,6 +154,7 @@ Do this before spawning or briefing a subagent:
 - `ui/` — the UI standards by topic: `interaction-accessibility-motion.md`, `page-structure.md`, `controls.md`, `layout-and-shape.md`, `figures-and-charts.md`, `colour.md`, `glyphs-and-decoration.md`, `type.md`, `frames.md`
 - `mcp-and-skills-playbook.md` — practical MCP + repo-skill workflows, including the canonical subagent handoff packet
 - `agent-interface.md` — HTTP and MCP entrypoints for agentic integrations
+- `../../app/components/agent/AGENTS.md` — shared agent-era UI primitives (citations, copy/handoff, trace, status, drop zone, feedback)
 - `ide-policy-integration.md` — recipes for other repositories: an agent-instructions snippet, a git hook and a GitHub Actions step that run `whether check` on a proposal
 - `product-stance.md` — what the site is for, the hard product rules, and how to choose when a request leaves room
 - `invariants.md` — how the site stays fast and up, and what a change must not undo

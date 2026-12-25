@@ -88,6 +88,10 @@ What this rules out: a meaning line that is a constant (the same words every wee
 for one regime), a claim whose evidence is only a chart, and a second surface
 answering a question the answer pages already answer.
 
+## Vocabulary ratchets vs UI chrome
+
+Decision vocabulary is a hard rule: conditions, guidance, the five areas, pause/restart lines and exports use the canonical names in the glossary above. UI chrome is not decision vocabulary — control labels and microcopy such as "Choose file", "Run portfolio triage" or "Copy result" are ordinary plain-English labels and do not need to route through `lib/report/wording/reportCopy.ts`. When a copy ratchet fires on a genuine UI label, prefer a clearer label or an explicit exception in the test over an awkward sentence. Decision vocabulary still wins everywhere it appears.
+
 ## Questions and answers, as people say them (2026-11-18)
 
 The owner's rule: the site asks and answers the way an operator would out loud or in a Slack

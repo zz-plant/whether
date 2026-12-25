@@ -10,7 +10,7 @@ How is one or two sentences, only when it isn't obvious. Delete any part below t
 a small fix needs none of them.
 -->
 
-**Checked:** <!-- what you ran and what it said, and what you couldn't check -->
+**Checked:** <!-- what you ran and what it said, and what you couldn't check. For UI changes, name the themes and viewports you captured. -->
 
 **Decision:** <!-- only when the weekly guidance changes: what should a team do differently, and what would reverse it? -->
 

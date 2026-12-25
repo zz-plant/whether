@@ -125,8 +125,11 @@ describe("deploy gate test scope", () => {
     assert.deepEqual(invocations, ["bun scripts/run-checks.mjs --preset pre-push --reuse"]);
 
     assert.deepEqual(stageNames(["--preset", "pre-push"]), [
-      ["lint", "lint:types", "typecheck", "test", "test:ahead", "assets", "suppressions", "dead-exports", "hotspot-preflight", "landmarks"],
+      ["lint", "lint:types", "typecheck", "test", "assets", "suppressions", "dead-exports", "hotspot-preflight"],
     ]);
+    for (const deferred of ["test:ahead", "landmarks"]) {
+      assert.ok(!presetTasks("pre-push").includes(deferred), `${deferred} stays in check and the deploy gate, not the push hook`);
+    }
     assert.equal(resolveCheckPlan(["--preset", "pre-push"], {}).deployGate, false);
   });
 
@@ -145,7 +148,7 @@ describe("deploy gate test scope", () => {
     assert.deepEqual(invocations, ["- run: bun scripts/run-checks.mjs --preset ci"]);
 
     assert.deepEqual(stageNames(["--preset", "ci"]), [
-      ["lint", "lint:types", "typecheck", "test", "assets", "audit", "landmarks"],
+      ["lint", "lint:types", "typecheck", "test", "test:ahead", "assets", "audit", "landmarks"],
     ]);
     assert.equal(resolveCheckPlan(["--preset", "ci"], {}).deployGate, false);
 
