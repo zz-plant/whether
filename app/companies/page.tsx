@@ -77,6 +77,7 @@ export default async function CompaniesPage() {
               Markdown
             </Link>
             <CopyMenu
+              compact
               items={[
                 { label: "JSON", value: JSON.stringify(heatIndex, null, 2), hint: "The heat-index payload" },
                 { label: "Markdown", value: heatIndex.markdown, hint: "The index summary" },

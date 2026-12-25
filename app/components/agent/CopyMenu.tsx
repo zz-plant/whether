@@ -18,10 +18,12 @@ type CopyMenuItem = {
 export function CopyMenu({
   items,
   label = "Copy as",
+  compact = false,
   className = "",
 }: {
   items: readonly CopyMenuItem[];
   label?: string;
+  compact?: boolean;
   className?: string;
 }) {
   const menuId = `copy-menu-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
@@ -60,7 +62,9 @@ export function CopyMenu({
         aria-expanded={open}
         aria-controls={menuId}
         onClick={() => setOpen((value) => !value)}
-        className="weather-button weather-focus-ring weather-press-scale inline-flex min-h-[44px] items-center gap-1.5 px-3 py-2 text-fluid-sm font-semibold"
+        className={`weather-button weather-focus-ring weather-press-scale inline-flex min-h-[44px] items-center gap-1.5 font-semibold ${
+          compact ? "px-2 py-1 text-fluid-nano" : "px-3 py-2 text-fluid-sm"
+        }`}
       >
         {copied ? <Check aria-hidden="true" size={16} /> : <Copy aria-hidden="true" size={16} />}
         {copied ? `Copied ${copied}` : label}
@@ -70,7 +74,7 @@ export function CopyMenu({
         <div
           id={menuId}
           role="menu"
-          className="absolute right-0 top-full z-[var(--z-menu)] mt-2 w-64 rounded-lg border border-[color:var(--border-default)] bg-[var(--bg-raised)] p-1 shadow-xl"
+          className="absolute left-0 top-full z-[var(--z-menu)] mt-2 w-64 max-w-[min(16rem,calc(100vw-2rem))] rounded-lg border border-[color:var(--border-default)] bg-[var(--bg-raised)] p-1 shadow-xl sm:left-auto sm:right-0"
         >
           {items.map((item) => (
             <button
