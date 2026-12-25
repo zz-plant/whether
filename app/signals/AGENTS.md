@@ -2,24 +2,27 @@
 
 This directory owns the evidence surface for the weekly guidance.
 
+`/signals` ("Why this guidance?") is the one page for why the guidance reads as it does and whether to believe it. `/trust` redirects here (2026-12-23); its sections live in `app/trust` and are assembled by `components/guidanceChecks.tsx`.
+
 Use this guide when editing `/signals`, evidence-mode routing, threshold tuning, replay, or signal diagnostics.
 
 ## What this directory owns
 
 - Evidence depth for why the guidance changed
+- How the scores are worked out, the sources and their freshness, and what would make the guidance wrong
 - Threshold, replay, and signal diagnostic tools
 - Compact implication-first summaries that support the canonical weekly guidance
 
 ## What this directory must not own
 
 - The canonical operating guidance itself
-- New trust-audit surfaces that belong to `/trust`
+- A closed question for every series we hold. It had seven; two are left, and a new one needs a reader who asks it
 - Planning/export behavior that belongs to `/planning`
 - Long-form educational content that weakens the evidence job
 
 ## Evidence rules
 
-- `/signals` should answer: what moved, how close are we to the watch lines, and what would change if the evidence crossed them.
+- `/signals` should answer: what moved, how is that worked out, is the data current, how close are we to the watch lines, and what would change if the evidence crossed them.
 - Explanation should support action. It should not become a parallel recommendation engine.
 - Threshold and replay tools should stay explicitly subordinate to the current weekly guidance.
 - Advanced controls are allowed, but implication-first reading should remain viable for a first pass.
@@ -27,10 +30,10 @@ Use this guide when editing `/signals`, evidence-mode routing, threshold tuning,
 ## Canonical upstream sources
 
 Treat these as upstream:
-- `lib/report/reportData.ts`
-- `lib/report/trustStatus.ts`
+- `lib/report/data/reportData.ts`
+- `lib/report/data/trustStatus.ts`
 - `lib/report/homeBrief/signalIndicators.ts`
-- `lib/report/decisionKnobs.ts`
+- `lib/report/decisions/decisionKnobs.ts`
 - `app/signals/evidencePageModel.ts`
 
 ## Working rules

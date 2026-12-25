@@ -10,7 +10,7 @@ Whether exposes read-first JSON endpoints for weekly posture transmission, caden
 - **Cost:** Whether is free.
 - **Auth:** none for the reads. The routes the scheduler owns (creating a regime alert, `/api/alert-deliveries`, `/api/decision-events`) take `Authorization: Bearer <WHETHER_CRON_SECRET>`. Decision memory reads and writes one owner's entries, named by an `x-whether-client-id` header, and answers 401 without it.
 - **Automation headers:** send `Accept: application/json`; include `Authorization: Bearer <token>` when your deployment is access-controlled.
-- **Crawlers:** `robots.txt` opens every path `/api-docs`, `/llms.txt` and the agent manifest advertise (`tests/robotsRoute.test.ts`), and keeps `/api/health`, telemetry, the alert digest and the scheduler's routes closed. It carries the Content-Signal declaration (`search=yes, ai-input=yes, ai-train=yes`, rendered from `lib/seo/robotsTxt.ts`).
+- **Crawlers:** `robots.txt` opens every path `/api-docs`, `/llms.txt` and the agent manifest advertise (`tests/lib/seo/robotsRoute.test.ts`), and keeps `/api/health`, telemetry, the alert digest and the scheduler's routes closed. It carries the Content-Signal declaration (`search=yes, ai-input=yes, ai-train=yes`, rendered from `lib/seo/robotsTxt.ts`).
 - **Markdown negotiation:** `GET /` with `Accept: text/markdown` answers the Markdown brief (`/brief.md`) instead of HTML; every HTML response also carries `Link` headers naming the manifest, `/llms.txt`, `/brief.md` and the API catalog (`lib/runtime/agentResponse.ts`, applied in `worker/index.ts`).
 - **Rate limiting:** platform-default protections apply; explicit per-endpoint quotas are not yet published.
 - **Versioning:** most payloads include `version: "v1"`.
@@ -27,8 +27,10 @@ Whether exposes read-first JSON endpoints for weekly posture transmission, caden
 | `/api/posture/current` | GET | The current guidance as a small stable object: conditions, funding pressure, direction, confidence, week, summary, url, version. |
 | `/api/scores` | GET | Both scores, their deltas, the distance to the change line and the score nearer to crossing. |
 | `/api/decision` | GET | The week's guidance as one object: the action, each area's action with its pause and restart lines, decisions to revisit, the lines that would change the guidance. |
+| `/api/slack/command` | POST | Slack's `/whether` command, signed by Slack or refused (`slack/README.md`). |
 | `/api/weekly` | GET | Weekly summary copy + structured fields + summary hash. |
 | `/api/brief/slack` | GET | Slack-ready plain-text weekly brief payload for automation. |
+| `/api/brief/agenda` | GET | This week's meeting agenda as plain text, from the live reading, for a script that keeps a calendar invite up to date (`calendar/README.md`). `ready` is false and `agenda` null when the reading could not be published. |
 | `/embed/call-strip?theme=<light|dark>` | GET | This week's guidance as a whole document for a frame (Notion, Coda, any iframe): conditions, guidance, each area's action and line, the change line, the reading's date. No site chrome, `noindex`, and the one route `frame-ancestors *` allows. Follows the device setting without `theme`. |
 | `/api/oembed?url=<whether.work URL>&format=json` | GET | oEmbed `rich` response framing `/embed/call-strip`, for `/`, `/share` and the embed itself; honours `maxwidth`/`maxheight`. 400 without a usable `url`, 404 for any other address, 501 for any format but JSON. |
 | `/api/image/brief` | GET | The brief card as a PNG, 1200×800; `layout=landscape|square|portrait`, `theme=light`, `month` + `year` for a past month-end, `stage` to calibrate. `ticker` and `sector` only add a label. |
@@ -36,7 +38,8 @@ Whether exposes read-first JSON endpoints for weekly posture transmission, caden
 | `/api/badge` | GET | The week's conditions as an SVG badge, marked when the reading is a saved copy. |
 | `/api/image/slide?stage=<seed|series-a|series-b|growth>` | GET | The call as a 16:9 meeting slide, hand-written SVG. |
 | `/api/export/board-slide?format=<pptx|pdf>&stage=<mode>` | GET | The same slide as a file: a one-slide native PPTX (default) or a one-page 16:9 PDF, served as an attachment named by ISO week. |
-| `/brief.md`, `/feed.xml`, `/calendar.ics` | GET | The brief in Markdown, the RSS feed, and a subscribable calendar with each Monday's guidance and that week's meeting agenda for the last 26 weeks. |
+| `/brief.md`, `/feed.xml`, `/calendar.ics` | GET | The brief in Markdown, the RSS feed, and a subscribable calendar with each Monday's guidance and that week's meeting agenda for the last 26 weeks. `/monday-review.ics` is a file, not a feed: the repeating Monday review, for Outlook and Apple Calendar. |
+| `/brief/<week>/source/<file>` | GET | Treasury's daily rates CSV as saved when that week was published. The file's name and SHA-256 are in the week's record under `sourceFiles`; a week with none answers 404. |
 | `/history/record.csv`, `/history/record.json` | GET | Every month-end reading since January 2012, oldest first: date, conditions, funding pressure, risk appetite, room to move, and whether conditions changed that month. The record /history draws; CC BY 4.0. |
 
 ### B) Validate drift and consistency
@@ -60,7 +63,6 @@ Whether exposes read-first JSON endpoints for weekly posture transmission, caden
 | --- | --- | --- |
 | `/api/regime-alerts` | GET, POST | Read regime alert events; the `POST` that creates one takes the cron secret. |
 | `/api/weekly-digest` | GET | Build digest summary from stored alert events, including top-level counts plus `degraded`/`backend` markers. |
-| `/api/decision-memory` | GET, POST | List/create one owner's Decision Memory entries (`{ entries, followUps, count }`), with `?format=csv` for a spreadsheet and `?format=records` for revisable delegation records (NDJSON). Needs `x-whether-client-id`. |
 | `/api/alert-deliveries` | GET, POST | List delivery history and create delivery attempts (`{ deliveries }`). Both take the cron secret. |
 | `/api/slack/subscribe` | POST | Register a Slack Incoming Webhook (`webhookUrl`) plus optional `channelName` for weekly brief delivery; pings the channel to verify (bounded at 5s) and stores the subscription in KV. Deleting the webhook in Slack stops delivery. |
 | `/api/teams/subscribe` | POST | Register a Microsoft Teams Workflows webhook (`webhookUrl`, from the channel's "Send webhook alerts to a channel" workflow) plus optional `channelName`. Accepts `*.environment.api.powerplatform.com` and `*.logic.azure.com` workflow trigger URLs only, refuses retired Office 365 connector URLs with a pointer to Workflows, posts a welcome Adaptive Card (bounded at 5s) and stores the subscription in KV. The channel then gets the Monday brief, mid-week alerts and the month-end pulse as Adaptive Cards. Deleting or turning off the workflow stops delivery.
@@ -80,6 +82,9 @@ Whether exposes read-first JSON endpoints for weekly posture transmission, caden
 | `/llms-full.txt` | GET | The indexable answer pages, guides and terms in one Markdown file. |
 | `/.well-known/whether-agent.json` | GET | JSON discovery manifest for agent/tool clients: where to `start` per surface, the `views`, how to tell whether a reading is live and current (`automation`), and the MCP endpoint with every tool and its arguments (`mcp.tools`). |
 | `/.well-known/api-catalog` | GET, HEAD | The RFC 9727 API catalog (`application/linkset+json`): one entry for the HTTP reads, whose `service-desc` is `/openapi.json` and `service-doc` is `/api-docs`, and one for the MCP server, described by the manifest. No `status` link, since `/api/health` stays closed to crawlers. Every HTML response names it in a `Link: rel="api-catalog"` header. |
+| `/.well-known/ai-catalog.json` | GET, HEAD | The AI Catalog (`application/ai-catalog+json`): the MCP server card and the OpenAPI document. Every HTML response names it in a `Link: rel="ai-catalog"` header. |
+| `/api/mcp/server-card` | GET, HEAD | The MCP Server Card (SEP-2127): the server's registry name, version, endpoint and protocol versions. Tools are left to `tools/list`. |
+| `/.well-known/agent-skills/index.json` | GET, HEAD | The Agent Skills index: the plugin's skill, with a SHA-256 of the file it links. |
 | `/openapi.json` | GET | OpenAPI 3.1 for the public reads the manifest and `/api-docs` advertise. Views, cadences and tool names are read from the constants the routes check; the compact state carries its full schema (`lib/agent/openApi.ts`). |
 | `/auth.md` | GET | What it takes to sign in, in one page: nothing for the reads; the one credential-free write (email subscribe) and the authenticated routes named so an agent does not hunt for a login. |
 | `/api/mcp` | POST | MCP streamable-HTTP server (JSON-RPC 2.0). Tools are defined once in `lib/agent/tools.ts`; see `docs/agents/agent-interface.md`. CORS is open for the transport and the reads, so a browser-based client can call it; `?tool=subscribe` stays closed. |
@@ -138,9 +143,9 @@ Since 2026-10-09 no page, paste or email prints "Confidence". The number measure
 | | `MED` / `MEDIUM` | Some |
 | | `LOW` | Little |
 | `confidence.percent` / `confidencePercent` | 30 to 92 | Not printed on pages; the calibration study's "Published %" column |
-| (derived from `scores` and `thresholds`) | the nearer score, chosen as the band chooses it | "A common risk-appetite move from Freezing" on the trust strip (the points as a move the month-end record makes, `describeScoreMoveBand`; "Risk appetite 1 pt from Freezing" until 2026-11-03); "(risk appetite is 1 point away)" in pastes, after "Room before a change: little" |
+| (derived from `scores` and `thresholds`) | the nearer score, chosen as the band chooses it | "Freezing if risk appetite falls 1 pt" on the trust strip and in the running head (`formatMarginReading`, 2026-12-22); "(risk appetite is 1 point away)" in pastes, after "Room before a change: little" |
 
-The band still steps down a level on a saved copy older than 48 hours, as `confidence.label` always has; the strip's Sources cell names the saved copy. Wording lives in `lib/report/reportFormatting.ts` (`MARGIN_LABEL`, `formatMarginBand`, `formatMargin`); the points come from `resolveNearestLineMargin` in `lib/report/confidence.ts`.
+The band still steps down a level on a saved copy older than 48 hours, as `confidence.label` always has; the strip's Sources cell names the saved copy. Wording lives in `lib/report/wording/reportFormatting.ts` (`MARGIN_LABEL`, `formatMarginBand`, `formatMargin`); the points come from `resolveNearestLineMargin` in `lib/report/scores/confidence.ts`.
 
 The nested `agentHandoff.payload` now exposes:
 

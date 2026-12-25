@@ -26,15 +26,16 @@ export const SKILLS_DIRECTORY = ".claude/skills";
 /**
  * The topic → lessons-file table the router reads instead of keeping its own copy.
  * `docs/agents/lessons/README.md` is the one list; a row added there is routed here with
- * no second edit. `tests/agentWorkflow.test.ts` fails if the table stops parsing.
+ * no second edit. `tests/scripts/agentWorkflow.test.ts` fails if the table stops parsing.
  */
 export const LESSONS_TABLE = { file: "docs/agents/lessons/README.md", heading: "## Read before you touch" };
 
 /**
- * The long docs a task can be pointed at, section by section. `ui-ux-standards.md` is 900+
- * lines; naming the whole file made a spacing tweak read every section. A row here is
- * matched against the task's words and printed by `agent:route`; the section title must
- * still exist in the doc (`tests/agentWorkflow.test.ts` checks that).
+ * The UI standards, section by section: one row per § number, naming the topic file in
+ * `docs/agents/ui/` that holds it. A row is matched against the task's words and printed by
+ * `agent:route`, so a spacing tweak opens one section of one file. The title must open the
+ * section's heading in that file, and `docs/agents/ui-ux-standards.md` (the index) must link
+ * every number to the same file (`tests/scripts/agentWorkflow.test.ts` checks both).
  */
 export const DOC_SECTIONS: Array<{
   doc: string;
@@ -42,24 +43,36 @@ export const DOC_SECTIONS: Array<{
   title: string;
   keywords: string[];
 }> = [
-  { doc: "docs/agents/ui-ux-standards.md", section: "§I", title: "Interaction physics & latency", keywords: ["latency", "click", "scroll", "focus"] },
-  { doc: "docs/agents/ui-ux-standards.md", section: "§II", title: "Strict accessibility", keywords: ["accessibility", "keyboard", "aria", "screen reader", "contrast", "touch target"] },
-  { doc: "docs/agents/ui-ux-standards.md", section: "§IV", title: "Semantic rigor", keywords: ["semantics", "semantic", "heading", "landmark"] },
-  { doc: "docs/agents/ui-ux-standards.md", section: "§V", title: "URL & state determinism", keywords: ["url", "query", "back button"] },
-  { doc: "docs/agents/ui-ux-standards.md", section: "§VI", title: "Mobile hostility defense", keywords: ["mobile", "phone", "hover", "viewport"] },
-  { doc: "docs/agents/ui-ux-standards.md", section: "§IX", title: "Homepage weekly brief motion guardrails", keywords: ["homepage motion", "brief motion"] },
-  { doc: "docs/agents/ui-ux-standards.md", section: "§X", title: "Shared action-link primitives", keywords: ["action link", "link"] },
-  { doc: "docs/agents/ui-ux-standards.md", section: "§XI", title: "Report Shell Hierarchy", keywords: ["shell", "hierarchy", "report card"] },
-  { doc: "docs/agents/ui-ux-standards.md", section: "§XII", title: "Disclosure", keywords: ["disclosure", "collapse", "expand", "details"] },
-  { doc: "docs/agents/ui-ux-standards.md", section: "§XIV", title: "Shape register", keywords: ["shape", "radius", "corner", "border"] },
-  { doc: "docs/agents/ui-ux-standards.md", section: "§XV", title: "Encoding a number", keywords: ["figure", "chart", "axis"] },
-  { doc: "docs/agents/ui-ux-standards.md", section: "§XVI", title: "Colour that means something", keywords: ["colour", "color", "accent", "regime colour"] },
-  { doc: "docs/agents/ui-ux-standards.md", section: "§XVIII", title: "Type register", keywords: ["typography", "font", "heading size"] },
-  { doc: "docs/agents/ui-ux-standards.md", section: "§XXI", title: "Spacing ownership", keywords: ["spacing", "margin", "padding", "gap"] },
-  { doc: "docs/agents/ui-ux-standards.md", section: "§XXIII", title: "Motion a reader doesn't notice", keywords: ["motion", "animation", "transition"] },
-  { doc: "docs/agents/ui-ux-standards.md", section: "§XXVI", title: "Controls as instrument parts", keywords: ["control", "input", "toggle", "select"] },
-  { doc: "docs/agents/ui-ux-standards.md", section: "§XXVIII", title: "Every frame is a screenshot", keywords: ["screenshot", "frame", "share card"] },
-  { doc: "docs/agents/ui-ux-standards.md", section: "§XXIX", title: "How containers wrap and stack", keywords: ["container", "wrap", "stack", "responsive"] },
+  { doc: "docs/agents/ui/interaction-accessibility-motion.md", section: "§I", title: "Interaction physics & latency", keywords: ["latency", "click", "scroll", "focus"] },
+  { doc: "docs/agents/ui/interaction-accessibility-motion.md", section: "§II", title: "Strict accessibility", keywords: ["accessibility", "keyboard", "aria", "screen reader", "contrast", "touch target"] },
+  { doc: "docs/agents/ui/interaction-accessibility-motion.md", section: "§III", title: "Data integrity & form hygiene", keywords: ["form", "validation", "submit", "destructive action"] },
+  { doc: "docs/agents/ui/interaction-accessibility-motion.md", section: "§IV", title: "Semantic rigor", keywords: ["semantics", "semantic", "heading", "landmark"] },
+  { doc: "docs/agents/ui/interaction-accessibility-motion.md", section: "§V", title: "URL & state determinism", keywords: ["url", "query", "back button"] },
+  { doc: "docs/agents/ui/interaction-accessibility-motion.md", section: "§VI", title: "Mobile hostility defense", keywords: ["mobile", "phone", "hover", "viewport"] },
+  { doc: "docs/agents/ui/interaction-accessibility-motion.md", section: "§VII", title: "Zero-tolerance metrics", keywords: ["layout shift", "cls", "lcp", "console warning"] },
+  { doc: "docs/agents/ui/page-structure.md", section: "§VIII", title: "IA boundary checklist", keywords: ["ia", "information architecture", "navigation"] },
+  { doc: "docs/agents/ui/interaction-accessibility-motion.md", section: "§IX", title: "Homepage weekly brief motion guardrails", keywords: ["homepage motion", "brief motion"] },
+  { doc: "docs/agents/ui/controls.md", section: "§X", title: "Shared action-link primitives", keywords: ["action link", "link"] },
+  { doc: "docs/agents/ui/page-structure.md", section: "§XI", title: "Report Shell Hierarchy", keywords: ["shell", "hierarchy", "report card"] },
+  { doc: "docs/agents/ui/page-structure.md", section: "§XII", title: "Disclosure", keywords: ["disclosure", "collapse", "expand", "details"] },
+  { doc: "docs/agents/ui/layout-and-shape.md", section: "§XIII", title: "Depth and enclosure", keywords: ["shadow", "elevation", "depth", "nested card"] },
+  { doc: "docs/agents/ui/layout-and-shape.md", section: "§XIV", title: "Shape register", keywords: ["shape", "radius", "corner", "border"] },
+  { doc: "docs/agents/ui/figures-and-charts.md", section: "§XV", title: "Encoding a number", keywords: ["figure", "chart", "axis"] },
+  { doc: "docs/agents/ui/colour.md", section: "§XVI", title: "Colour that means something", keywords: ["colour", "color", "accent", "regime colour"] },
+  { doc: "docs/agents/ui/figures-and-charts.md", section: "§XVII", title: "Responsive diagrams", keywords: ["diagram", "legend", "svg"] },
+  { doc: "docs/agents/ui/type.md", section: "§XVIII", title: "Type register", keywords: ["typography", "font", "heading size"] },
+  { doc: "docs/agents/ui/page-structure.md", section: "§XIX", title: "Reading order and narrative progression", keywords: ["reading order", "document order", "section order", "narrative"] },
+  { doc: "docs/agents/ui/page-structure.md", section: "§XX", title: "Action placement vs. comprehension", keywords: ["action placement", "copy button", "cta"] },
+  { doc: "docs/agents/ui/layout-and-shape.md", section: "§XXI", title: "Spacing ownership", keywords: ["spacing", "margin", "padding", "gap"] },
+  { doc: "docs/agents/ui/type.md", section: "§XXII", title: "What the font files draw", keywords: ["font", "typeface", "font file"] },
+  { doc: "docs/agents/ui/interaction-accessibility-motion.md", section: "§XXIII", title: "Motion a reader doesn't notice", keywords: ["motion", "animation", "transition"] },
+  { doc: "docs/agents/ui/glyphs-and-decoration.md", section: "§XXIV", title: "Glyphs beside words", keywords: ["icon", "glyph"] },
+  { doc: "docs/agents/ui/glyphs-and-decoration.md", section: "§XXV", title: "Decoration that encodes something", keywords: ["decoration", "gradient", "emoji", "kicker", "stat tile"] },
+  { doc: "docs/agents/ui/controls.md", section: "§XXVI", title: "Controls as instrument parts", keywords: ["control", "input", "toggle", "select"] },
+  { doc: "docs/agents/ui/controls.md", section: "§XXVII", title: "Display or control", keywords: ["badge", "stamp", "callout", "looks clickable"] },
+  { doc: "docs/agents/ui/frames.md", section: "§XXVIII", title: "Every frame is a screenshot", keywords: ["screenshot", "frame", "share card"] },
+  { doc: "docs/agents/ui/layout-and-shape.md", section: "§XXIX", title: "How containers wrap and stack", keywords: ["container", "wrap", "stack", "responsive"] },
+  { doc: "docs/agents/ui/figures-and-charts.md", section: "§XXX", title: "The record band", keywords: ["record band", "band"] },
 ];
 
 /**
@@ -90,7 +103,7 @@ export const TOOL_HINTS: Array<{
   {
     id: "brief-golden",
     keywords: ["brief format", "format string", "share format", "export format", "brief golden"],
-    command: "WHETHER_UPDATE_BRIEF_GOLDEN=1 bun run test tests/briefFormatsPinned.test.ts",
+    command: "bun run pins",
     why: "Every share format is pinned; regenerate the golden in the commit that means to move a string.",
   },
   {
@@ -150,13 +163,13 @@ export const TOOL_HINTS: Array<{
   {
     id: "ui-ratchets",
     keywords: ["ratchet", "touch target", "raw palette"],
-    command: "RATCHET_REPORT=1 bun run test tests/uiPrimitiveRatchet.test.ts tests/themeRawPaletteRatchet.test.ts",
+    command: "RATCHET_REPORT=1 bun run test tests/repoRules/uiPrimitiveRatchet.test.ts tests/repoRules/themeRawPaletteRatchet.test.ts",
     why: "Prints the current counts to write as the next baseline after a migration.",
   },
   {
     id: "reader-vocabulary",
     keywords: ["reader vocabulary", "banned word", "ratcheted word"],
-    command: "WHETHER_VOCABULARY_REPORT=1 bun run test tests/readerVocabulary.test.tsx",
+    command: "WHETHER_VOCABULARY_REPORT=1 bun run test tests/repoRules/readerVocabulary.test.tsx",
     why: "Lists each surface's count of every ratcheted word.",
   },
   {
@@ -182,9 +195,9 @@ export const TOOL_HINTS: Array<{
 /** The canonical product surfaces the repo index lists as their own category. */
 export const CORE_SURFACES: string[] = [
   "app/page.tsx",
-  "lib/report/homeBriefModel.ts",
-  "lib/report/reportData.ts",
-  "lib/report/decisionKnobs.ts",
+  "lib/report/homeBrief/homeBriefModel.ts",
+  "lib/report/data/reportData.ts",
+  "lib/report/decisions/decisionKnobs.ts",
   "lib/playbook.ts",
 ];
 
@@ -198,7 +211,7 @@ export const PATH_PROFILE_HINTS: Array<{ profile: string; prefixes: string[] }> 
   { profile: "skill-mcp", prefixes: ["scripts/agent-workflow", ".claude/skills/", "docs/agents/mcp-and-skills-playbook"] },
   { profile: "visual-iteration", prefixes: ["app/styles/", "public/visual-assets/", "docs/assets/"] },
   { profile: "playbook-decision", prefixes: ["lib/regimeEngine", "lib/playbook", "lib/thresholds", "lib/decisionDomainCatalog"] },
-  { profile: "data-trust", prefixes: ["lib/report/reportData", "lib/report/trustStatus", "lib/report/reportFormatting", "lib/runtime/", "lib/timeMachine/", "lib/operatingState/", "lib/marketData/", "lib/summary/"] },
+  { profile: "data-trust", prefixes: ["lib/report/data/reportData", "lib/report/data/trustStatus", "lib/report/wording/reportFormatting", "lib/runtime/", "lib/timeMachine/", "lib/operatingState/", "lib/marketData/", "lib/summary/"] },
   { profile: "product-ui", prefixes: ["app/", "lib/report/", "lib/export/", "lib/navigation/"] },
   { profile: "docs-workflow", prefixes: ["docs/", "AGENTS.md", "CLAUDE.md", "README.md"] },
   { profile: "bugfix", prefixes: ["tests/"] },
@@ -239,7 +252,7 @@ export const TASK_PROFILES: TaskProfile[] = [
     skills: ["agent-skill-architect", "subagent-handoff", "system-skill-router"],
     checks: [
       "Verify links, commands, and references manually.",
-      "bun test tests/agentWorkflow.test.ts",
+      "bun test tests/scripts/agentWorkflow.test.ts",
     ],
   },
   {
@@ -303,7 +316,7 @@ export const TASK_PROFILES: TaskProfile[] = [
     skills: ["whether-ui-loop", "whether-ui-standards"],
     checks: [
       "bun run lint",
-      "bun run ui:iterate -- --only operator-brief-mobile,operator-brief-desktop",
+      "bun run ui:iterate -- --only home-mobile,home-desktop",
     ],
   },
   {
@@ -330,14 +343,14 @@ export const TASK_PROFILES: TaskProfile[] = [
       "docs/agents/quality-and-pr.md",
     ],
     targets: [
-      "lib/report/reportData.ts",
-      "lib/report/trustStatus.ts",
-      "lib/report/reportFormatting.ts",
+      "lib/report/data/reportData.ts",
+      "lib/report/data/trustStatus.ts",
+      "lib/report/wording/reportFormatting.ts",
       "lib/timeMachine/",
     ],
     skills: ["signal-provenance-audit"],
     checks: [
-      "bun run test tests/trustStatusFailureModes.test.ts",
+      "bun run test tests/lib/report/data/trustStatusFailureModes.test.ts",
       "bun run lint",
     ],
   },
@@ -365,14 +378,14 @@ export const TASK_PROFILES: TaskProfile[] = [
     ],
     targets: [
       "lib/playbook.ts",
-      "lib/report/operatingCalls.ts",
+      "lib/report/decisions/operatingCalls.ts",
       "lib/thresholds.ts",
       "lib/regimeEngine.ts",
     ],
     skills: [],
     checks: [
-      "bun run test tests/playbook.test.ts",
-      "bun run test tests/regimeEngine.test.ts",
+      "bun run test tests/lib/playbook.test.ts",
+      "bun run test tests/lib/regimeEngine.test.ts",
       "bun run lint",
     ],
   },
@@ -396,6 +409,7 @@ export const TASK_PROFILES: TaskProfile[] = [
     ],
     docs: [
       "AGENTS.md",
+      "docs/agents/product-stance.md",
       "docs/agents/README.md",
       "docs/agents/project-layout.md",
       "docs/agents/engineering-principles.md",
@@ -403,15 +417,17 @@ export const TASK_PROFILES: TaskProfile[] = [
     ],
     targets: [
       "app/page.tsx",
+      "app/components/home/",
+      "app/homePageModel.ts",
       "app/components/DecisionHero.tsx",
-      "lib/report/homeBriefModel.ts",
-      "lib/report/decisionKnobs.ts",
+      "lib/report/homeBrief/homeBriefModel.ts",
+      "lib/report/decisions/decisionKnobs.ts",
     ],
     skills: ["whether-ui-standards", "whether-ui-loop"],
     checks: [
       "bun run lint",
-      "bun run test tests/homeBriefModel.test.ts",
-      "bun run test tests/homeRouteDecisionTransmissionContract.test.tsx",
+      "bun run test tests/lib/report/homeBrief/homeBriefModel.test.ts",
+      "bun run test tests/app/components/home/homeRouteDecisionTransmissionContract.test.tsx",
     ],
   },
   {
@@ -426,7 +442,7 @@ export const TASK_PROFILES: TaskProfile[] = [
     ],
     targets: [
       "app/page.tsx",
-      "lib/report/reportData.ts",
+      "lib/report/data/reportData.ts",
     ],
     skills: ["feature-audit"],
     checks: [

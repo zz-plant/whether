@@ -1,7 +1,7 @@
 import { DefinedTerm } from "./ui/definedTerm";
 import Link from "next/link";
-import { MARGIN_LABEL, formatMarginBand, formatMarginReading } from "../../lib/report/reportFormatting";
-import { NOT_COUNTED_REASON, SCORING_BASIS_LABEL, type ScoringBasisKey } from "../../lib/report/scoringBasis";
+import { MARGIN_LABEL, NEXT_CHANGE_LABEL, formatMarginBand, formatMarginReading, type MarginReading } from "../../lib/report/wording/reportFormatting";
+import { NOT_COUNTED_REASON, SCORING_BASIS_LABEL, type ScoringBasisKey } from "../../lib/report/scores/scoringBasis";
 import { MarkReadout } from "./ui/markReadout";
 import { DatedText } from "./ui/datedText";
 
@@ -31,13 +31,18 @@ export type TrustStripProps = {
    * null when an input was imputed, which the cell says instead of a distance.
    * Absent where the caller holds no scores, and the cell prints the band.
    */
-  margin?: { signal: "tightness" | "riskAppetite"; points: number } | null;
+  margin?: MarginReading | null;
   /** Whether the call could change at the next reading; said in the margin cell, after the distance. */
   couldChangeNextWeek: boolean;
   /** Why it could, when the distance does not already say: "a change is waiting on a second reading". */
   changeReason?: string;
   /** The reading is a saved copy, not this week's: the margin cell says nothing about next week. */
   savedCopy?: boolean;
+  /**
+   * The card this strip sits on already says how current the sources are and which inputs are
+   * left out (`describeHeroConfidence`'s "Before you act"), so the strip doesn't say it again.
+   */
+  caveatsOnCard?: boolean;
   /** The report intro on a task page keeps freshness and scoring warnings. */
   sourceSummary?: boolean;
   /**
@@ -68,8 +73,8 @@ export type TrustStripProps = {
     note?: string | null;
     omitReason?: boolean;
   };
-  /** Where the full explanation lives. Omit on /trust itself. */
-  href?: "/trust";
+  /** Where the full explanation lives. Omit on /signals, which holds it. */
+  href?: "/signals#source-board";
   /** How the strip sits below `sm`. "grid" (the default) is the two-column
    *  grid, label over value. "line" runs the pairs as one wrapped line and,
    *  when the strip links to /trust, leaves out the sources cell while every
@@ -92,7 +97,7 @@ const describeMarginCell = (
   confidenceLabel: TrustStripProps["confidenceLabel"],
   regime: string | undefined,
 ) => {
-  if (margin === null) return "Not measured: an input is missing";
+  if (margin === null) return "Can't tell: an input is missing";
   return margin ? formatMarginReading(margin, regime) : formatMarginBand(confidenceLabel);
 };
 
@@ -113,6 +118,7 @@ export function TrustStrip({
   changeReason,
   savedCopy = false,
   sourceSummary = false,
+  caveatsOnCard = false,
   baseRate,
   basis,
   href,
@@ -157,6 +163,8 @@ export function TrustStrip({
     /** `caveat`: read this reading with care (the caveat diamond); `easing`: in the state it should be (a filled dot, lit). Never the crossed red, which is for lines. */
     tone?: "caveat" | "easing";
     routine?: boolean;
+    /** The distance to a change, under whichever of its two labels fits the value. */
+    isMargin?: boolean;
   }[] = [
     /* "Data as of": the date the guidance rests on. The report intro's other date
        is when the sources were last checked, and it says so (2026-10-09). */
@@ -169,12 +177,13 @@ export function TrustStrip({
        answering "Yes" beside "1 pt from its change line" (2026-10-09). It always
        prints, because whether the call holds is the fact a phone reader needs. */
     {
-      label: MARGIN_LABEL,
+      label: margin ? NEXT_CHANGE_LABEL : MARGIN_LABEL,
+      isMargin: true,
       value: describeMarginCell(margin, confidenceLabel, regime),
       ...(savedCopy ? {} : { detail: describeNextWeek(couldChangeNextWeek, changeReason), detailKind: "next-week" as const }),
       ...(baseRate
         ? {
-            baseRate: `Past conditions held ${baseRate.held} of ${baseRate.months} months at this distance`,
+            baseRate: `At this distance, conditions stayed the same in ${baseRate.held} of ${baseRate.months} months`,
             ...(baseRate.marks?.length === baseRate.months ? { baseRateMarks: baseRate.marks } : {}),
           }
         : {}),
@@ -215,11 +224,14 @@ export function TrustStrip({
   const cellLayout = line
     ? "max-sm:inline max-sm:not-first:before:mx-1.5 max-sm:not-first:before:text-slate-600 max-sm:not-first:before:content-['·'] sm:flex sm:flex-row sm:items-baseline sm:gap-1.5"
     : "flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:gap-1.5";
+  /* A note on why the published week differs is said nowhere else, so its cell stays. */
+  const saidOnCard = (label: string) =>
+    caveatsOnCard && (label === "Sources" || (label === SCORING_BASIS_LABEL && !basis.note));
   const termLayout = line ? "max-sm:inline " : "";
   return (
     <div className={`${layout} ${className}`.trim()} data-trust-strip>
       <dl className="contents">
-        {cells.filter((cell) => !(foldRoutine && cell.routine) && !(sourceSummary && cell.label === MARGIN_LABEL)).map((cell) => (
+        {cells.filter((cell) => !(foldRoutine && cell.routine) && !saidOnCard(cell.label) && !(sourceSummary && cell.isMargin)).map((cell) => (
           /* The margin cell carries two facts, so on the phone grid it takes the
              row the could-change cell used to share with it. */
           <div
@@ -232,7 +244,7 @@ export function TrustStrip({
                 broke onto two lines and read as two labels. */}
             <dt className={`${compactLabels && line && cell.label !== "Data as of" ? "max-sm:sr-only " : ""}${termLayout}${line ? "max-sm:after:content-[':'] " : ""}text-slate-500 sm:shrink-0 sm:whitespace-nowrap`}>
               {/* Tap-to-define on a strip that links to /trust (2026-11-03): the label is a coined term. */}
-              {href && cell.label === MARGIN_LABEL ? <DefinedTerm term="confidence">{cell.label}</DefinedTerm> : cell.label}
+              {href && cell.isMargin ? <DefinedTerm term="confidence">{cell.label}</DefinedTerm> : cell.label}
             </dt>
             {line ? " " : null}
             {/* A state carries a mark as well as its ink (a lit dot when live, the
@@ -318,7 +330,7 @@ export function TrustStrip({
             href={href}
             className={`weather-hit ${line ? "" : "col-span-2 justify-self-start "}text-slate-400 underline decoration-slate-600 underline-offset-4 hover:text-slate-200`}
           >
-            How this is judged
+            How we work this out
           </Link>
         </>
       ) : null}
@@ -352,7 +364,7 @@ export function BaseRateMarks({ marks }: { marks: readonly BaseRateMark[] }) {
   return (
     <MarkReadout
       as="span"
-      label={`The ${marks.length} month-ends at this distance${firstYear ? ` since ${firstYear}` : ""}, oldest first: filled where conditions held the next month`}
+      label={`The ${marks.length} months at this distance${firstYear ? ` since ${firstYear}` : ""}, oldest first. Filled means conditions were the same the next month`}
       className="inline-flex max-w-[24em] flex-wrap items-center gap-[0.2em] align-[-0.05em] whitespace-normal text-slate-400"
     >
       {marks.map((mark, index) => (

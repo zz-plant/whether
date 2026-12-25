@@ -12,9 +12,9 @@ export function HomeMoreLinks() {
     <span data-home-more-links className="flex flex-wrap items-center gap-x-4 gap-y-1 text-fluid-sm">
       <ActionLink href="/operate/financial" variant="inline">Runway</ActionLink>
       <ActionLink href="/resources#answers" variant="inline">Answers</ActionLink>
-      <ActionLink href="/trust#counterevidence" variant="inline">Counterevidence</ActionLink>
-      <ActionLink href="/companies#restructuring-heat-heading" variant="inline">Restructuring heat</ActionLink>
-      <ActionLink href="/share#portfolio-studio" variant="inline">Portfolio studio</ActionLink>
+      <ActionLink href="/signals#counterevidence" variant="inline">Counterevidence</ActionLink>
+      <ActionLink href="/companies#restructuring-heat-heading" variant="inline">Restructuring</ActionLink>
+      <ActionLink href="/share#portfolio-studio" variant="inline">Portfolio</ActionLink>
     </span>
   );
 }

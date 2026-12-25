@@ -1,7 +1,7 @@
-import type { loadHomePageAssembly } from "../lib/report/homePageAssemblyLoader";
-import { buildCadenceCallModel, type CadenceCallHorizon } from "../lib/report/cadenceCallModel";
+import type { loadHomePageAssembly } from "../lib/report/home/homePageAssemblyLoader";
+import { buildCadenceCallModel, type CadenceCallHorizon } from "../lib/report/home/cadenceCallModel";
 import { buildBriefArtifact } from "../lib/report/homeBrief/briefArtifactBuilder";
-import { formatBriefArtifact, resolveSharedBriefUrl } from "../lib/report/briefArtifact";
+import { formatBriefArtifact, resolveSharedBriefUrl } from "../lib/report/brief/briefArtifact";
 import type { previousScoresFromDynamics } from "../lib/export/scoreReference";
 import type { getMonthlyRegimeHistory } from "../lib/summary/monthlyRegimeHistory";
 import { siteUrl } from "../lib/siteUrl";

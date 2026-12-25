@@ -8,9 +8,10 @@ import { JsonLdScript } from "../components/jsonLdScript";
 import { MondayCallCta } from "../components/mondayCallCta";
 import { SectionTabs } from "../components/sectionTabs";
 import { ContentPageShell } from "../components/ui/contentPageShell";
+import { LinkTileList } from "../components/ui/linkTileList";
 
 const title = "What public tech companies have filed";
-const description = "What 50 public tech companies have filed, and this week's conditions beside the figures.";
+const description = "What 50 public tech companies have filed, next to this week's conditions.";
 
 export const metadata: Metadata = buildPageMetadata({
   title,
@@ -116,25 +117,20 @@ export default async function CompaniesPage() {
       <section className="weather-panel space-y-3 px-6 max-sm:px-0 py-6">
         <h1 className="text-fluid-2xl font-semibold text-slate-100">What public tech companies have filed</h1>
         <p className="text-sm text-slate-300">
-          Public filings paired with this week&apos;s conditions (not affiliated with these companies). At a private company?{" "}
+          Each company&apos;s public filings, next to this week&apos;s conditions. We aren&apos;t affiliated with any of them. At a private company?{" "}
           <Link href="/roles" className="underline decoration-slate-600 underline-offset-4 hover:text-slate-100">
             Start with your role
           </Link>
           .
         </p>
-        {/* One company a row on a phone; each reaches up only across the row gap
-            (`--weather-hit-up`, controls.css), not into the name above it. */}
-        <ul className="weather-grid gap-x-4 gap-y-2 text-sm [--col-min:10rem] [--weather-hit-up:8px]">
-          {COMPANIES.map((company) => (
-            <li key={company.slug}>
-              <Link href={`/companies/${company.slug}`} className="weather-hit text-[var(--accent-action)] underline underline-offset-4">
-                {company.name}
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <div className="pt-3">
+          <LinkTileList
+            links={COMPANIES.map((company) => ({ href: `/companies/${company.slug}`, label: company.name, note: company.ticker }))}
+            minWidth="11rem"
+          />
+        </div>
       </section>
-      <MondayCallCta lead="Every Monday: these conditions, the action they call for, and a note the day they change." />
+      <MondayCallCta lead="Get this week's conditions and what to do about them every Monday, plus a note the day they change." />
     </ContentPageShell>
   );
 }

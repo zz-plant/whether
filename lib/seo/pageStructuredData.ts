@@ -3,11 +3,11 @@ import { siteUrl } from "../siteUrl";
 import { buildAuthorSchema, buildPublisherSchema, publishedDataLicenseUrl, weeklyPublicationName } from "../publisher";
 import { buildGroupBreadcrumbs, createBreadcrumbTrail } from "../navigation/breadcrumbs";
 import type { PostureArchivePeriod } from "../summary/postureArchiveTypes";
-import type { PublishedBrief } from "../report/publishedBriefs";
+import type { PublishedBrief } from "../report/brief/publishedBriefs";
 import { MARKET_DATA_PROVIDER_LABELS, type SaaSValuationSnapshot } from "../saasMultiples";
-import type { SeoDecisionPayload } from "../report/seoDecisionPayload";
-import { MONTH_END_RECORD_CSV_PATH, MONTH_END_RECORD_JSON_PATH } from "../report/monthEndRecordPaths";
-import { isDecisionArea, type DecisionArea } from "../report/boundedDecisionRules";
+import type { SeoDecisionPayload } from "../report/signals/seoDecisionPayload";
+import { MONTH_END_RECORD_CSV_PATH, MONTH_END_RECORD_JSON_PATH } from "../report/history/monthEndRecordPaths";
+import { isDecisionArea, type DecisionArea } from "../report/decisions/boundedDecisionRules";
 import { conditionTermSlug, definedTermReference, type DefinedTermSlug } from "./definedTerms";
 import { getRegimePublicLabel, isRegimeKey } from "../regimePresentation";
 
@@ -338,7 +338,7 @@ export const buildHistoryStructuredData = ({
       /* The page's title, as the tab and a search result print it; it was "Regime History and
          Track Record", in the engine's word for conditions. */
       name: "Has it been right?",
-      description: "Every brief records what would have changed the guidance, and none has been edited since.",
+      description: "Every brief says what would have changed our guidance, and we haven't edited any of them since.",
       inLanguage: "en",
       isPartOf: isPartOfSite,
       publisher: buildPublisherSchema(organizationName),
@@ -353,7 +353,7 @@ export const buildHistoryStructuredData = ({
       "@id": `${url}#dataset`,
       name: "Whether month-end record",
       description:
-        "Every month-end reading since January 1990: the two scores, the room to move they make, the conditions they set, each change in conditions and how long each lasted. Scored from public US Treasury and market series with today's formula.",
+        "Every month-end since January 1990: the two scores, room to move, conditions, each change in conditions and how long each lasted. Scored from public US Treasury and market series with today's formula.",
       url,
       creator: buildPublisherSchema(organizationName),
       license: publishedDataLicenseUrl,
@@ -365,7 +365,7 @@ export const buildHistoryStructuredData = ({
         scoreVariable("Room to move"),
       ],
       measurementTechnique: buildCanonicalUrl("/about#method"),
-      /* The files that hold the whole record (`lib/report/monthEndRecordDownload.ts`), and this week's
+      /* The files that hold the whole record (`lib/report/history/monthEndRecordDownload.ts`), and this week's
          reading beside them. `/api/cli/history` was the download until 2026-12-04, and it answers the
          last 52 weeks without scores, short of the "every month-end since 2012" this node describes. */
       distribution: [
@@ -453,7 +453,7 @@ export const buildApiDocsStructuredData = (): JsonLdGraph => {
       "@id": `${url}#api`,
       name: "Whether Agent API",
       description:
-        "Programmatic access to the weekly operating guidance, the month-end record, SaaS multiples and the decision rules: an MCP server, REST endpoints, a Markdown brief and an embeddable widget. No API key.",
+        "Read the weekly operating guidance, the month-end record, SaaS multiples and the decision rules from code: an MCP server, REST endpoints, a Markdown brief and an embeddable widget. No API key.",
       documentation: url,
       url: buildCanonicalUrl("/api/agent"),
       termsOfService: buildCanonicalUrl("/terms-of-service"),
@@ -510,7 +510,7 @@ export const buildToolkitHowTo = (toolkit: {
     },
     buildBreadcrumbList(
       buildGroupBreadcrumbs(`/toolkits/${toolkit.slug}`, [
-        { name: "More tools", path: "/resources#more-tools" },
+        { name: "Worksheets", path: "/resources#more-tools" },
         { name: toolkit.title, path: `/toolkits/${toolkit.slug}` },
       ]),
     ),
@@ -620,13 +620,13 @@ export const buildCalibrationStudyStructuredData = ({
 }): JsonLdGraph => {
   const page = buildCanonicalUrl("/history");
   const url = `${page}#confidence-record`;
-  const name = "How often the guidance held up";
+  const name = "How often conditions stayed the same near a change";
   /* "Room before a change", the reader's name for the distance since 2026-10-28; this said
      "margin", which a reader took for a profit margin. */
   const description =
-    `A calibration study of Whether's published room before a change against ${totals.months} month-to-month comparisons. `
-    + "The room before a change is how far the scores are from changing conditions. "
-    + "Every band understates how often conditions held, and distance from a change line does not order the outcome.";
+    `We checked our published room before a change against ${totals.months} month-to-month comparisons. `
+    + "Room before a change is how far the scores are from a change in conditions. "
+    + "In every band, conditions stayed the same more often than we'd published, and being further from a change line didn't consistently mean they stayed the same more often.";
 
   return graph([
     {
@@ -657,10 +657,10 @@ export const buildCalibrationStudyStructuredData = ({
     {
       "@type": "Dataset",
       "@id": `${page}#calibration-dataset`,
-      name: "How often conditions held, by distance from a change",
+      name: "How often conditions stayed the same, by distance from a change",
       description:
-        `Month-end readings and whether their conditions held the following month, by distance from the nearest change line. `
-        + `${totals.held} of ${totals.months} held.`,
+        `Whether conditions were the same a month later, by distance from the nearest change line. `
+        + `They were in ${totals.held} of ${totals.months} months.`,
       ...(totals.months > 0 ? { temporalCoverage: "2012-01/.." } : {}),
       measurementTechnique: url,
       url,
@@ -673,8 +673,8 @@ export const buildCalibrationStudyStructuredData = ({
         url: "https://fred.stlouisfed.org/",
       },
       variableMeasured: [
-        { "@type": "PropertyValue", name: "Month-end readings compared", value: totals.months },
-        { "@type": "PropertyValue", name: "Readings whose conditions held one month later", value: totals.held },
+        { "@type": "PropertyValue", name: "Months compared", value: totals.months },
+        { "@type": "PropertyValue", name: "Months whose conditions were the same a month later", value: totals.held },
       ],
     },
   ]);

@@ -19,7 +19,7 @@
  * would silently drop its history from a merge.
  */
 import { z } from "zod";
-import { extractCalibrationMonths, extractCalibrationWeeks } from "../report/confidenceCalibration";
+import { extractCalibrationMonths, extractCalibrationWeeks } from "../report/scores/confidenceCalibration";
 import { carryUnchangedEntries } from "./carryUnchangedEntries";
 import { buildPostureArchivePeriods, buildPostureArchiveYears, buildPostureOgTimeline } from "./postureArchiveIndex";
 import { dehydratePostureArchivePeriod } from "./postureArchiveTypes";
@@ -219,8 +219,8 @@ const nextSummaryArchive = (
   return {
     archive: toCompactArrayJsonFile(sorted),
     // The confidence record reads a four-field extract of this file so its pages do not
-    // bundle the full archive (lib/report/confidenceCalibration.ts). Written with the archive,
-    // so no stage can refresh one and forget the other; tests/confidenceCalibration.test.ts
+    // bundle the full archive (lib/report/scores/confidenceCalibration.ts). Written with the archive,
+    // so no stage can refresh one and forget the other; tests/lib/report/scores/confidenceCalibration.test.ts
     // fails if they ever disagree.
     calibrationMonths: `${JSON.stringify(extractCalibrationMonths(sorted))}\n`,
     calibrationWeeks: `${JSON.stringify(extractCalibrationWeeks(sorted))}\n`,

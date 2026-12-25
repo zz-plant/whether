@@ -69,8 +69,8 @@ export default function ContactPage() {
               •
             </span>
             <span>
-              <span className="font-semibold text-slate-100">Corrections.</span> Point at the dated brief or archive
-              period. Published records get a correction note rather than a silent edit.
+              <span className="font-semibold text-slate-100">Corrections.</span> Give the date of the brief or
+              archive period. If it&apos;s wrong, we&apos;ll add a correction note and leave the original up.
             </span>
           </li>
           <li className="flex gap-2">
@@ -78,8 +78,7 @@ export default function ContactPage() {
               •
             </span>
             <span>
-              <span className="font-semibold text-slate-100">Method questions.</span> The formulas and sources are
-              published on the sources page. Start there.
+              <span className="font-semibold text-slate-100">Method questions.</span> Start with the sources page, which has the formulas and where the data comes from.
             </span>
           </li>
           <li className="flex gap-2">
@@ -87,8 +86,7 @@ export default function ContactPage() {
               •
             </span>
             <span>
-              <span className="font-semibold text-slate-100">Integration questions.</span> The machine-readable
-              weekly brief is documented in the API reference.
+              <span className="font-semibold text-slate-100">Integration questions.</span> The API reference covers the machine-readable weekly brief.
             </span>
           </li>
         </ul>
@@ -96,7 +94,7 @@ export default function ContactPage() {
           <ActionLink href={publisherProfilePath} variant="pill">
             About Whether
           </ActionLink>
-          <ActionLink href="/trust" variant="pill">
+          <ActionLink href="/signals#source-board" variant="pill">
             Sources and formulas
           </ActionLink>
           <ActionLink href="/api-docs" variant="pill">

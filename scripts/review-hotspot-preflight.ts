@@ -189,8 +189,11 @@ async function addedTypeAssertions(base: string, head: string): Promise<string[]
  */
 export const DECISION_SURFACES = [
   /^app\/page\.tsx$/,
+  /* What app/page.tsx held until 2026-12-24: the week's model and each section's own file. */
+  /^app\/homePage(Model|Reading|Signals|Areas|Trust|Hero)\.ts$/,
+  /^app\/components\/home\/Home(WeeklyCall|SkyNotices|CallActions|WhatChanged|WhyConditions|WhatWouldChange|HowUnusual|AreaList|CloseLinks)\.tsx$/,
   /^app\/components\/DecisionHero\.tsx$/,
-  /^lib\/report\/(homeBriefModel|reportData|decisionKnobs|operatingCalls|boundedDecisionRules|trustStatus|regimeDescription|briefDocument)\.ts$/,
+  /^lib\/report\/(homeBrief\/homeBriefModel|data\/reportData|decisions\/decisionKnobs|decisions\/operatingCalls|decisions\/boundedDecisionRules|data\/trustStatus|wording\/regimeDescription|brief\/briefDocument)\.ts$/,
   /^lib\/(playbook|thresholds|regimeEngine|regimeEngineCore|regimeEngineScoring|regimeStateMachine|decisionDomainCatalog)\.ts$/,
 ];
 
@@ -236,7 +239,7 @@ async function main() {
 
   if (riskySourceChanges.length > 0 && !hasTestChanges) {
     failures.push(
-      `Risky decision-logic files changed without tests: ${riskySourceChanges.join(", ")}. Add/adjust tests under tests/*.test.ts.`,
+      `Risky decision-logic files changed without tests: ${riskySourceChanges.join(", ")}. Add/adjust tests in the matching folder under tests/.`,
     );
   }
 

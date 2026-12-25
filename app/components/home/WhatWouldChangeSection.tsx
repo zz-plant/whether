@@ -1,21 +1,12 @@
 import Link from "next/link";
 import { HomeSection } from "./HomeSection";
 import { BoundedValue } from "../ui/boundedValue";
-import { DECISION_CONTRACT_LABELS, BOUNDED_CALL_CONTRAST } from "../../../lib/report/reportCopy";
+import { DECISION_CONTRACT_LABELS, BOUNDED_CALL_CONTRAST } from "../../../lib/report/wording/reportCopy";
 import { HOME_SECTIONS, type HomeLadderLine, type HomeQuestion } from "../../../lib/report/home/homeSectionModel";
 import { RegimeRadar, type RegimeRadarProps } from "./RegimeRadar";
-import {
-  RuleChartChooser,
-  RuleChartFigure,
-  RuleChartLines,
-  RuleChartProvider,
-  RuleChartReadings,
-  RuleLines,
-} from "./RuleRegionsChart";
+import { RuleChartLines, RuleLines } from "./RuleRegionsChart";
 import type { RegimeKey } from "../../../lib/types";
-import type { DecisionArea } from "../../../lib/report/boundedDecisionRules";
-import type { RuleChartModel } from "../../../lib/report/ruleRegions";
-import type { RuleChartReadingKey } from "../../../lib/report/ruleChartParams";
+import type { RuleChartModel } from "../../../lib/report/decisions/ruleRegions";
 import { regimeAtCoordinates } from "../../../lib/regimePhaseSpace";
 import { DEFAULT_THRESHOLDS } from "../../../lib/regimeEngineCore";
 import { Fold } from "../ui/fold";
@@ -74,15 +65,10 @@ type FlipProximityLine = {
  * where the reading sits per screen. Below `md` the card has no room for it and
  * it stays here.
  *
- * Since 2026-11-18 the chart also draws the rules (`ruleChart`, `RuleRegionsChart`): an
- * area chosen over it shades that area's pause and restart regions, and the pause or
- * restart line beside it follows the choice. It opens on the guidance's lead rule, so the
- * first picture is the sentence beside it, or on the decision the reader chose. A second
- * row plots another reading, with the left-out inputs counted or after a Fed cut or hike,
- * and names the areas that would then move. Where the short rate makes the whole of
- * funding pressure, the funding-pressure lines carry the rate each comes with, and the
- * fold's "That is the 1-month Treasury bill rate falling …" line, which those labels now
- * draw, is left out.
+ * The homepage's map left this section on 2026-12-22 for one of its own (`WeatherMap.tsx`),
+ * open on the page: it sat behind "Explore the chart", inside "Why Freezing?". The pause or
+ * restart line here still follows the area chosen on it. A read with no rules to draw keeps
+ * the small chart.
  */
 export function WhatWouldChangeSection({
   feelsLike,
@@ -127,21 +113,10 @@ export function WhatWouldChangeSection({
     caption: string | null;
     caveat: string | null;
   };
-  /**
-   * Each area's regions and lines for the chart (`buildRuleChartModel`), with the area and
-   * switch the URL names. Without it the chart draws the conditions alone, as before.
-   */
-  ruleChart?:
-    | (RuleChartModel & {
-        initialArea?: DecisionArea;
-        initialReading: RuleChartReadingKey | null;
-        /** The page's query, which the chart's links keep. */
-        query?: Record<string, string | undefined>;
-      })
-    | null;
+  /** Each area's own lines, which follow the area chosen on the weather map (`RuleChartProvider`). */
+  ruleChart?: Pick<RuleChartModel, "areas" | "defaultArea" | "fundingPressureRates"> | null;
 }) {
   const chart = ruleChart && ladders.length > 0 ? ruleChart : null;
-  const rateTicks = Boolean(chart?.fundingPressureRates && chart.fundingPressureRates.values.length > 0);
   const tightnessLadder = ladders.find((ladder) => ladder.metric === "tightness");
   const riskAppetiteLadder = ladders.find((ladder) => ladder.metric === "riskAppetite");
   const tightnessVal = tightnessLadder?.value ?? 50;
@@ -171,9 +146,7 @@ export function WhatWouldChangeSection({
     trail: conditionsTrail?.points,
     trailCaption: conditionsTrail?.caption,
     caveat: conditionsTrail?.caveat,
-    /* Not where the chart can plot the counted reading itself (2026-11-18): the glyph drew
-       that point a second time, beside the choice that plots it. */
-    feelsLike: chart?.readings.some((reading) => reading.key === "counted") ? null : feelsLike,
+    feelsLike,
     readingsId: "conditions-chart-readings",
   };
   /* The plot caps itself at 16rem (256px, ~318 with the rate column); the figure
@@ -185,14 +158,15 @@ export function WhatWouldChangeSection({
      market's units and the record that grades them read as one row (2026-12-02). */
   const proof = (
     <p className="max-w-[52ch] text-fluid-sm text-slate-400">
-      How often these lines held:{" "}
+      How these lines have done:{" "}
       <Link href="/history#confidence-record" className="weather-hit text-sky-300 underline decoration-sky-700 underline-offset-4 hover:text-sky-200">
         the calibration study
       </Link>{" "}
-      ·{" "}
+      and{" "}
       <Link href="/history" className="weather-hit text-sky-300 underline decoration-sky-700 underline-offset-4 hover:text-sky-200">
         the record
       </Link>
+      .
     </p>
   );
 
@@ -203,9 +177,8 @@ export function WhatWouldChangeSection({
       {/* The everyday size leads; the instrument and the record's count are the
           secondary line, for the reader who wants the market's own units. */}
       {marketMoves.map((line) => {
-        /* The rate the change line sits at is on the chart's funding-pressure
-           axis when it labels rates, so the bill's move is not said again. */
-        const instrument = rateTicks && line.axis === "tightness" ? null : line.instrument;
+        /* The rate each funding-pressure line sits at is on the map, so the bill's move is not said again. */
+        const instrument = chart?.fundingPressureRates && line.axis === "tightness" ? null : line.instrument;
         const detail = [instrument, line.scale].filter(Boolean).join(" ");
         return (
           <li key={line.sentence} data-flip-axis={line.axis}>
@@ -246,7 +219,7 @@ export function WhatWouldChangeSection({
               </div>
             </dl>
           ) : null}
-          {marketMoves.length > 0 && !chart ? rateTerms : null}
+          {!chart ? rateTerms : null}
         </div>
       ) : null}
 
@@ -271,17 +244,6 @@ export function WhatWouldChangeSection({
     </>
   );
 
-  const chartFigure = chart ? (
-    <RuleChartFigure
-      radar={radar}
-      areas={chart.areas}
-      readings={chart.readings}
-      fundingPressureRates={chart.fundingPressureRates}
-      captionAside
-      className={chartWidth}
-    />
-  ) : null;
-
   const body = (
       /* One column: the map with its key beside it (2026-12-02), then the rules and
          their proof as a band under it. The map was a narrow column with the rules
@@ -299,7 +261,7 @@ export function WhatWouldChangeSection({
   );
 
   return (
-    /* "What would change our mind?", answered with the week's "Conditions change if" sentence
+    /* "What would change this guidance?", answered with the week's "Conditions change if" sentence
        (`buildHomeQuestions`). A read that published no line keeps the label and the claim. */
     <HomeSection
       id={HOME_SECTIONS.watch.id}
@@ -308,39 +270,15 @@ export function WhatWouldChangeSection({
       surface="sheet"
     >
       {chart ? (
-        <RuleChartProvider
-          defaultArea={chart.defaultArea}
-          initialArea={chart.initialArea}
-          initialReading={chart.initialReading}
-          areas={chart.areas.map((entry) => entry.area)}
-          query={chart.query}
-        >
-          {/* The nearest trigger leads and the rules follow; the chart, its area and
-              reading switches and the rates fold behind one press (2026-12-08). The
-              chooser above the chart, open on every visit, put six switches between
-              the answer and the rule it answers. A link that names a reading opens it. */}
-          <div className="space-y-4">
-            <div className="weather-switch items-start gap-x-8 gap-y-4 [--col-min:18rem]">
-              {rules}
-              {proof}
-            </div>
-            <Fold className="text-fluid-sm" data-rule-chart-explore open={chart.initialReading !== null || undefined} tone="inline" summary="Explore the chart">
-              <div className="space-y-4 pt-3">
-                <div className="space-y-2">
-                  <RuleChartChooser areas={chart.areas.map((entry) => entry.area)} />
-                  <RuleChartReadings readings={chart.readings} />
-                </div>
-                {chartFigure}
-                {rateList ? (
-                  <div className="space-y-1">
-                    <p className="font-medium text-slate-300">In interest-rate terms</p>
-                    {rateList}
-                  </div>
-                ) : null}
-              </div>
-            </Fold>
+        /* The nearest trigger leads and the rules follow. The map these lines are drawn on has
+           a section of its own now, open on the page (2026-12-22). */
+        <div className="space-y-4">
+          <div className="weather-switch items-start gap-x-8 gap-y-4 [--col-min:18rem]">
+            {rules}
+            {proof}
           </div>
-        </RuleChartProvider>
+          {rateTerms}
+        </div>
       ) : (
         body
       )}

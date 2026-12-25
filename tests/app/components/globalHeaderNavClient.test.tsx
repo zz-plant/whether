@@ -1,0 +1,77 @@
+import assert from "node:assert/strict";
+import { describe, it, mock } from "bun:test";
+import { renderToStaticMarkup } from "react-dom/server";
+import { GlobalHeaderNavClient, MobileNavContent } from "../../../app/components/globalHeaderNavClient";
+import * as nextNavigation from "next/navigation";
+
+const mockAny: any = mock;
+
+/* The header reads the app router; renderToStaticMarkup mounts none. Installed
+   here so the file answers for its own dependencies rather than passing on
+   another suite's ordering luck. */
+mockAny.module("next/navigation", () => ({
+  ...nextNavigation,
+  usePathname: () => "/",
+  useSearchParams: () => new URLSearchParams(),
+  useRouter: () => ({ push: () => {}, replace: () => {}, prefetch: () => {} }),
+}));
+
+describe("MobileNavContent", () => {
+  /* The grab handle says the sheet swipes away; the × says it closes (2026-11-03). */
+  it("carries a close button beside the handle, ahead of the menu", () => {
+    const html = renderToStaticMarkup(<MobileNavContent currentPathname="/" onClose={() => {}} />);
+    const close = html.indexOf('aria-label="Close menu"');
+    assert.ok(close > -1);
+    assert.ok(close < html.indexOf("Search or jump to a page"), "first in the sheet's reading order");
+  });
+});
+
+describe("GlobalHeaderNavClient", () => {
+  it("renders the header's three groups as plain tabs in order, and a single utility row", () => {
+    const html = renderToStaticMarkup(<GlobalHeaderNavClient pathname="/" />);
+    const bar = html.slice(html.indexOf('aria-label="Primary"'), html.indexOf('aria-label="Utility"'));
+    const utility = html.slice(html.indexOf('aria-label="Utility"'));
+
+    const positions = ["This week", "Plan", "History"].map((label) => {
+      const index = bar.indexOf(`<span>${label}</span>`);
+      assert.ok(index > -1, `the bar renders ${label}`);
+      return index;
+    });
+    assert.deepEqual(positions, [...positions].sort((a, b) => a - b), "tabs keep IA order");
+    for (const retired of ["Brief", "Decide", "Why this guidance?", "Resolve", "Trust", "Record", "Guides"]) {
+      assert.ok(!bar.includes(`<span>${retired}</span>`), `the top tab row no longer carries ${retired}`);
+    }
+    assert.ok(utility.includes('href="/about"'), "the utility row links /about");
+    assert.ok(!utility.includes('href="/share"'), "Share is not duplicated beside the header Share button");
+    assert.ok(!html.includes("<details"), "no More menu");
+    assert.ok(!html.includes('href="/api-docs"'), "API & MCP is reached from /share, not the header");
+    /* No submenus since 2026-11-25: the sub-tab row, the Menu sheet, the footer and the
+       palette list each group's pages. */
+    assert.ok(!bar.includes("popover"), "no tab opens a submenu");
+    assert.ok(!bar.includes("<button"), "the bar holds links only");
+    assert.equal(bar.split("<a ").length - 1, 3, "one link per group");
+  });
+
+  it("names each tab's one-key shortcut in its title, so hovering a tab teaches it", () => {
+    const html = renderToStaticMarkup(<GlobalHeaderNavClient pathname="/" />);
+    for (const key of ["w", "p", "h"]) {
+      assert.ok(html.includes(`Press ${key}.`), `the tab's title names the ${key} key`);
+    }
+  });
+
+  it("marks the group current on a nested route", () => {
+    const html = renderToStaticMarkup(<GlobalHeaderNavClient pathname="/signals/capital-tightness-watch" />);
+    const bar = html.slice(html.indexOf('aria-label="Primary"'), html.indexOf('aria-label="Utility"'));
+    assert.match(bar, /<a[^>]*href="\/"[^>]*aria-current="page"|<a[^>]*aria-current="page"[^>]*href="\/"/, "This week is current");
+    assert.equal(bar.split('aria-current="page"').length - 1, 1, "exactly one tab is active");
+  });
+
+  /* Guides, which has no tab in the bottom bar, is reached here (2026-11-25). */
+  it("lists every group's pages, Guides included, and the utility links in the mobile sheet", () => {
+    const html = renderToStaticMarkup(<MobileNavContent currentPathname="/" onClose={() => {}} />);
+    for (const label of ["This week", "Why this guidance?", "Plan", "Runway planner", "History", "Guides", "Roles", "Advice vs. market", "Share and embed", "API &amp; MCP", "About", "Contact"]) {
+      assert.ok(html.includes(label), `the sheet lists ${label}`);
+    }
+    assert.ok(html.includes("Search or jump to a page"), "the sheet opens search");
+  });
+});

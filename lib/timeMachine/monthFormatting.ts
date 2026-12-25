@@ -56,7 +56,7 @@ export const parseMonthInput = (value: string): ParsedMonthInput | null => {
   return { year, month };
 };
 
-export const toMonthInput = (year: number, month: number) => {
+const toMonthInput = (year: number, month: number) => {
   return `${year}-${String(month).padStart(2, "0")}`;
 };
 
@@ -82,6 +82,23 @@ const addCalendarMonths = (now: Date, count: number) => {
   );
 };
 
+/** The day a span of months from `now` lands on: whole calendar months, then that share of the next by days. */
+export const dateAfterMonths = (now: Date, months: number) => {
+  const whole = Math.floor(months);
+  const from = addCalendarMonths(now, whole);
+  const to = addCalendarMonths(now, whole + 1);
+  return new Date(from.getTime() + (months - whole) * (to.getTime() - from.getTime()));
+};
+
+/** Months from one day to a later one, counted the way `dateAfterMonths` adds them. Zero when it isn't later. */
+export const monthsElapsed = (from: Date, to: Date) => {
+  if (to.getTime() <= from.getTime()) return 0;
+  let whole = (to.getFullYear() - from.getFullYear()) * 12 + to.getMonth() - from.getMonth();
+  if (addCalendarMonths(from, whole).getTime() > to.getTime()) whole -= 1;
+  const start = addCalendarMonths(from, whole).getTime();
+  return whole + (to.getTime() - start) / (addCalendarMonths(from, whole + 1).getTime() - start);
+};
+
 /**
  * The month a span of months from `now` lands in, on the reader's calendar: "Dec 2027".
  *
@@ -94,10 +111,7 @@ const addCalendarMonths = (now: Date, count: number) => {
  * local calendar is the reader's.
  */
 export const formatMonthAfter = (now: Date, months: number) => {
-  const whole = Math.floor(months);
-  const from = addCalendarMonths(now, whole);
-  const to = addCalendarMonths(now, whole + 1);
-  const date = new Date(from.getTime() + (months - whole) * (to.getTime() - from.getTime()));
+  const date = dateAfterMonths(now, months);
   return formatMonthLabel(date.getFullYear(), date.getMonth() + 1);
 };
 

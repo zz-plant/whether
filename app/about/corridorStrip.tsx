@@ -1,4 +1,4 @@
-import { DECISION_CONTRACT_LABELS } from "../../lib/report/reportCopy";
+import { DECISION_CONTRACT_LABELS } from "../../lib/report/wording/reportCopy";
 
 /**
  * The three lines of one decision, drawn on the axis they share.
@@ -131,10 +131,9 @@ export function CorridorStrip({
         </text>
       </svg>
       <figcaption className="text-fluid-nano leading-relaxed text-slate-400">
-        The worked example on the funding-pressure score, zoomed to {min}&ndash;{max}: the{" "}
+        The example above, on funding pressure from {min} to {max}: the{" "}
         {DECISION_CONTRACT_LABELS.slot.reversal.toLowerCase()} at {resumeLine}, the change line at {changeLine}, the{" "}
-        {DECISION_CONTRACT_LABELS.slot.threshold.toLowerCase()} at {pauseLine}. A score between the outer two changes
-        nothing: whatever&apos;s running keeps running, and whatever&apos;s paused stays paused.
+        {DECISION_CONTRACT_LABELS.slot.threshold.toLowerCase()} at {pauseLine}. Between the outer two, nothing changes. What&apos;s running keeps running and what&apos;s paused stays paused.
       </figcaption>
     </figure>
   );

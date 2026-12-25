@@ -5,9 +5,10 @@ import {
 } from "../../../lib/ingestion/materialized";
 import { getDefaultIngestionStore } from "../../../lib/ingestion/store";
 import type { MaterializedSignalReadModel } from "../../../lib/ingestion/types";
-import { buildInputFreshness } from "../../../lib/report/inputFreshness";
-import { buildWeekInputMoves } from "../../../lib/report/weekInputMoves";
-import { loadWeeklyBriefSnapshot } from "../../../lib/report/weeklyBriefSnapshot";
+import { buildInputFreshness } from "../../../lib/report/data/inputFreshness";
+import { buildDegradedSourceRows } from "../../../lib/report/data/sourceHealth";
+import { buildWeekInputMoves } from "../../../lib/report/changes/weekInputMoves";
+import { loadWeeklyBriefSnapshot } from "../../../lib/report/brief/weeklyBriefSnapshot";
 import type { ReportShellModel } from "../../components/reportShell";
 
 export const INPUTS_PAGE_PATH = "/trust/inputs";
@@ -74,6 +75,9 @@ export async function buildInputsPageModel(now: Date = new Date()) {
     },
     trust: {
       trustStatusTone: freshness.flagged.length > 0 ? "warning" : "stable",
+      /* The count /trust judges its own label by, so the two pages name one state: this one
+         said "All sources live" over "6 inputs stale" (to 2026-12-22). */
+      degradedSourceRows: buildDegradedSourceRows(reportData.sourceHealth),
     },
     chrome: { sidebarVariant: "full" },
   };

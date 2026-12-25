@@ -16,12 +16,12 @@ import {
   DataTableRowHeader,
 } from "../../components/ui/dataTable";
 import { toRoute } from "../../../lib/navigation/routeType";
-import { DECISION_CONTRACT_LABELS } from "../../../lib/report/reportCopy";
-import type { SignalReferenceRow } from "../../../lib/report/evidenceReaderModel";
-import { comparisonBasis, type ComparisonBasis } from "../../../lib/report/comparisonBasis";
+import { DECISION_CONTRACT_LABELS } from "../../../lib/report/wording/reportCopy";
+import type { SignalReferenceRow } from "../../../lib/report/signals/evidenceReaderModel";
+import { comparisonBasis, type ComparisonBasis } from "../../../lib/report/changes/comparisonBasis";
 import { buildSignalsFocusHref, focusTabs, type FocusTab } from "../evidenceQueryState";
-import { describeSignalRelations, type SignalFlow } from "../../../lib/report/signalFlow";
-import { regimeSignalLabelByKey } from "../../../lib/report/reportFormatting";
+import { describeSignalRelations, type SignalFlow } from "../../../lib/report/signals/signalFlow";
+import { regimeSignalLabelByKey } from "../../../lib/report/wording/reportFormatting";
 import { SignalRail } from "./signalRail";
 import { SignalFlowDiagram } from "./signalFlowDiagram";
 
@@ -253,10 +253,10 @@ export const SignalsWhatChangedSection = ({
         <SignalFlowDiagram flow={flow} />
       ) : null}
       <p className="text-fluid-sm text-slate-400">
-        <ActionLink href="/#what-would-change" variant="inline">
+        <ActionLink href="/#weather-map" variant="inline">
           {DECISION_CONTRACT_LABELS.watch.flipWatch}
         </ActionLink>
-        : each score&rsquo;s pause and restart lines, on the brief.
+        : see each score&rsquo;s pause and restart lines on the brief.
       </p>
       {focusInstruments.length > 0 ? (
         <ul className="space-y-1 text-sm text-slate-300" aria-label="Also check">

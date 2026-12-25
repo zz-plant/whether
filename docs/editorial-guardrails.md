@@ -7,13 +7,13 @@ Use this guide for long-form governance resources, pillar pages, and board-facin
 | Concept | Use (reader-facing) | Never use | Canonical source |
 | --- | --- | --- | --- |
 | Conditions | `Freezing`, `Cloudy`, `Stormy`, `Sunny` | `SCARCITY`, `DEFENSIVE`, `VOLATILE`, `EXPANSION`, `Contraction`, `risk-off` | `lib/regimePresentation.ts` (`REGIME_LABELS`) |
-| Stance | `this week's guidance` / `weekly operating guidance` | `the call`, `posture`, `verdict`, `a guidance` | `lib/report/reportCopy.ts` |
-| Forward estimate | `forecast` | `outlook` (for forward estimate), deterministic `will` | `lib/report/forecastModel.ts` |
-| Bounded slots (UI) | `Do now`, `Pause if`, `Restart when`, `Conditions change if` | `Change course if`, `Re-open when`, `Stop or tighten if` | `lib/report/reportCopy.ts` (`DECISION_CONTRACT_LABELS`) |
-| Bounded slots (exports) | `Action`, `Pause line`, `Restart line` | `Threshold`, `Reversal`, `boundary`, `trigger` | `lib/report/reportCopy.ts` |
-| Tracked verdicts | `RECONSIDER`, `WATCH`, `No change` | `needs attention`, `attention needed`, `review now`, `stands` | `lib/report/localTrackedDecisions.ts` (`summarizeTrackedDecisions`) |
+| Stance | `this week's guidance` / `weekly operating guidance` | `the call`, `posture`, `verdict`, `a guidance` | `lib/report/wording/reportCopy.ts` |
+| Forward estimate | `forecast` | `outlook` (for forward estimate), deterministic `will` | `lib/report/scores/forecastModel.ts` |
+| Bounded slots (UI) | `Do now`, `Pause if`, `Restart when`, `Conditions change if` | `Change course if`, `Re-open when`, `Stop or tighten if` | `lib/report/wording/reportCopy.ts` (`DECISION_CONTRACT_LABELS`) |
+| Bounded slots (exports) | `Action`, `Pause line`, `Restart line` | `Threshold`, `Reversal`, `boundary`, `trigger` | `lib/report/wording/reportCopy.ts` |
+| Tracked verdicts | `RECONSIDER`, `WATCH`, `No change` | `needs attention`, `attention needed`, `review now`, `stands` | `lib/report/decisions/localTrackedDecisions.ts` (`summarizeTrackedDecisions`) |
 | Category line | `weekly operating guidance for startup leaders` | `macro dashboard`, `data platform`, `pacing authority`, `meeting shorthand` | `lib/seo.ts` (`canonicalPositioningLine`) |
-| Client-saved items | `saved in this browser` / `watch this decision` | `track staleness`, `tracked locally`, `attention queue` | `app/components/home/CommitmentTest.tsx` |
+| Client-saved items | `saved in this browser` / `watch this decision` | `track staleness`, `tracked locally`, `attention queue` | `app/components/home/AskDecisionFollowUps.tsx` |
 
 ## Tone and voice
 - Write for directors, founders, and executive staff who need operating clarity under uncertainty.
@@ -102,7 +102,7 @@ message. The register above says where the question comes from; this says how it
 - **An answer starts with the answer.** The first words are the reply a person would give —
   "Yes", "No", "Not yet", "About two quarter-point Fed cuts", "Usually longer than six months" —
   then the number, then the reason, each a short sentence. "Not yet. Hiring restarts when funding
-  pressure falls below 66; it is 90." The explanation, the drawing and the method follow it.
+  pressure falls below 66. It's 90 now." The explanation, the drawing and the method follow it.
 - **It still uses this guide's words.** Conditions, the five areas, the three scores' names, the
   verbs pause and restart, sizes as Fed steps or common/unusual/rare moves, counts not odds. A
   conversational question does not license a synonym: "Is it still Freezing?" is fine, "Is the
@@ -125,8 +125,8 @@ message. The register above says where the question comes from; this says how it
 - A required disclosure (not advice, illustrative figures, "a distance, not a probability") stays,
   once, after the answer.
 - The ledger and its evidence rule are in [objections.md](objections.md); the patterns in
-  `tests/fixtures/presupposedObjections.ts` run in `tests/readerVocabulary.test.tsx`,
-  `tests/readerClauseShapes.test.tsx` and `tests/contentVocabulary.test.ts`.
+  `tests/fixtures/presupposedObjections.ts` run in `tests/repoRules/readerVocabulary.test.tsx`,
+  `tests/repoRules/readerClauseShapes.test.tsx` and `tests/repoRules/contentVocabulary.test.ts`.
 
 ## CTA policy
 - Every long-form pillar should include a midpoint CTA and end CTA.
@@ -149,7 +149,7 @@ message. The register above says where the question comes from; this says how it
   Contraction / Transitional Mixed / Guarded Expansion / Expansion; it returns the weather name
   now (`lib/regimePresentation.ts`).
 - **Forecast outcomes render as weather names too** (2026-09-22). `ForecastRegimeLabel`
-  (Expansion / Mixed / Scarcity / Defensive, `lib/report/forecastModel.ts`) stays a typed
+  (Expansion / Mixed / Scarcity / Defensive, `lib/report/scores/forecastModel.ts`) stays a typed
   internal layer. Four names for four states was the second vocabulary a reader had to look up.
   Nothing prints an outcome since the interpretation layer went (2026-10-27), and with it
   `forecastWeatherLabel`; a surface that prints one again maps it to the weather name.
@@ -160,7 +160,7 @@ message. The register above says where the question comes from; this says how it
   call changes to Stormy" and "call changes at 70" both read as the recommendation changing.
   The state is **conditions** ("conditions turn Stormy", "Conditions by month"); the line is
   **the change line** in labels and "the line where conditions change" in prose. The
-  retired senses are ratcheted at zero by `tests/readerVocabulary.test.tsx`, as is "Posture";
+  retired senses are ratcheted at zero by `tests/repoRules/readerVocabulary.test.tsx`, as is "Posture";
   do not mint recommendation/verdict/call as user-facing stance synonyms ("verdict" is
   internal). Identifiers, API fields and `#anchors` keep `call`: they are contracts, not copy.
 - **The forward-look noun is forecast** ("why the forecast shifted", the forecast cone).
@@ -168,7 +168,7 @@ message. The register above says where the question comes from; this says how it
   "{regime} outlook" chip is a pass-through descriptor of current conditions, not a
   forecast synonym.
 - **Bounded-decision slot labels come from `DECISION_CONTRACT_LABELS`**
-  (`lib/report/reportCopy.ts`): general imperative forms on screens are Do now / Pause if /
+  (`lib/report/wording/reportCopy.ts`): general imperative forms on screens are Do now / Pause if /
   Restart when, and the line where conditions themselves change is Conditions change if. "Change
   course if" and "Re-open when" are retired (2026-09-22): the first read as the guidance changing,
   which it named only on some surfaces, and the second was a third name for the restart line.
@@ -179,7 +179,7 @@ message. The register above says where the question comes from; this says how it
   reintroduce Stop or tighten if / Open up again when, or the Keep this closed / Proceed with
   guardrails / Stage the next move / Move ahead now lane states.
 - **Decision-attention verdicts are `RECONSIDER` / `WATCH` / `No change`** (single source:
-  `lib/report/decisionStaleness.ts`). These label recorded decisions whose supporting
+  `lib/report/decisions/decisionStaleness.ts`). These label recorded decisions whose supporting
   assumptions have moved: RECONSIDER when two assumptions moved outside the recorded range,
   WATCH when one did, No change when all hold. Alert headlines reuse the same vocabulary
   (`buildDecisionVerdictHeadline` in `lib/alert/decisionDeltaRules.ts`: RECONSIDER / WATCH
@@ -197,7 +197,7 @@ message. The register above says where the question comes from; this says how it
   channel, and a category that changes per surface does not survive that retelling.
 - **The metric noun is "Room to move"** — the one proper noun in this vocabulary a
   competitor cannot use, so it is spelled out on first mention rather than shortened to
-  "the score". `buildBoldnessScore` in `lib/report/weeklyLeadershipBrief.ts` is the source.
+  "the score". `buildBoldnessScore` in `lib/report/homeBrief/weeklyLeadershipBrief.ts` is the source.
 - **The product noun is "Whether Weekly Brief"** (short "Weekly Brief", casual "the
   brief"). "Report" stays internal (function names, keys, docs). User-visible,
   shareable, and metadata surfaces must not print "Whether Report". Every paste opens on it
@@ -205,11 +205,11 @@ message. The register above says where the question comes from; this says how it
   Memo" were three more product names for the same text, and the board memo's "Macro
   Posture", "Operating Threshold" and "Posture Flips If" kept retired slot words alive in a
   format the vocabulary test did not render.
-- **Signal names are Funding pressure, Risk appetite and Recession warning gauge**
+- **Signal names are Funding pressure, Risk appetite and Long vs. short rates**
   (2026-10-09), in full on charts and in inline metrics alike; "Capital tightness",
   "Pressure" and "Appetite" alone are retired. The three watch pages keep their slugs
   (`capital-tightness-watch`, `risk-appetite-watch`, `yield-curve-flip-watch`) and are titled
-  "Funding pressure watch", "Risk appetite watch" and "Recession warning gauge watch". Their
+  "Funding pressure watch", "Risk appetite watch" and "Long vs. short rates watch". Their
   fifteen area pages lead with the area a reader searches for: "Hiring and funding pressure this
   week" (`signalScenarioTitle`, 2026-12-02; "Funding pressure watch: Hiring" until then).
 - **Operational transmission (signals to startup behavior)**: Plain-English explanations must
@@ -222,12 +222,12 @@ message. The register above says where the question comes from; this says how it
 - **The five areas are Hiring, Roadmap, Fundraising, Spending and New bets**
   (`decisionAreaLabel`). Slugs (`product-tempo`, `capital-raising`, `burn-discipline`,
   `expansion-bets`) are contracts and stay; no surface prints them or a verb-phrase stand-in
-  ("Raise money", "Approve new spend"). `tests/readerVocabulary.test.tsx` bans the retired names.
+  ("Raise money", "Approve new spend"). `tests/repoRules/readerVocabulary.test.tsx` bans the retired names.
 - **The call has three bounded-state markers**: certainty (input confidence), flip, and
   transition. "Flip" is the call/decision reversal (bounded decision slot "Reversal");
   "transition" is the forecast-outcome change (stuck forecast indicators). If they
   diverge, flip describes the call reversal, transition describes forecast changes.
-- **The distance from a change line is "Room before a change"** on screens, gauges, pastes and
+- **The distance from a change line is "Next change" where the value names the change, else "Room before a change"** on screens, gauges, pastes and
   email (2026-10-28; "Margin" until then, which a reader took for a profit margin),
   answered "Plenty", "Some" or "Little" after the label, with the nearer score's points where
   the surface holds them. The bands said "Clear of / Within reach of / Close to the line" until
@@ -254,7 +254,7 @@ message. The register above says where the question comes from; this says how it
   what would change it, so a sentence says the area's verb ("Hiring — a rare move from restarting",
   "No area paused or restarted since Sep 30") or the number ("risk appetite is 55, above 50"). "Pause
   line", "Restart line" and "Change line" stay as labels beside a number (a ladder tick, a
-  table header in exports, a chart), and the method sections (/about#method, /trust) are where
+  table header in exports, a chart), and the method sections (/about#method, /signals) are where
   the lines are explained. A new sentence that needs "line" to make sense is a sign the number
   or the verb is missing from it.
 - **A distance says how big a move it takes** (2026-11-03). The two scores are 0–100 numbers no
@@ -267,17 +267,17 @@ message. The register above says where the question comes from; this says how it
   size a reader meets in the news ("Less than one quarter-point Fed cut turns conditions Stormy")
   and names the instrument after it, with the count as a ratio ("about 1 month in 6 since 2012").
   Both are counts of past months in either direction, never a chance: no "likely", no odds.
-  `describeScoreMoveBand` and `describeRateMoveInFedSteps` in `lib/report/marketMoveScale.ts`.
+  `describeScoreMoveBand` and `describeRateMoveInFedSteps` in `lib/report/scores/marketMoveScale.ts`.
 - **One side of a rule per area** (2026-11-03). Only one side can change an area: an area on hold
   changes when it restarts, any other area when it pauses. A row, a paste and a score line print
   that side alone, with its number and distance ("restarts below 66 (24 pts away)", "Pause if:
   Risk appetite < 44 (9 pts away)"). Both sides print on `/operate`, where a reader sets rules of
   their own. `docs/decisions/feature-log/01-product-surfaces.md` §1.1.101 has the before and after.
-- **The guard reaches the content layer too** (2026-10-30). `tests/readerVocabulary.test.tsx`
+- **The guard reaches the content layer too** (2026-10-30). `tests/repoRules/readerVocabulary.test.tsx`
   renders `app/` routes, so it never saw the article bodies, resource metadata or downloadable
   templates — and that is where the retired words survived longest: one public memo carried
   "Posture at quarter end: Defensive · Confidence: MED" and "the call moved off Expansion".
-  `tests/contentVocabulary.test.ts` now scans `content/**/*.json` and `public/downloads/*.md`
+  `tests/repoRules/contentVocabulary.test.ts` now scans `content/**/*.json` and `public/downloads/*.md`
   for the retired senses (not the bare word: "compliance posture" is ordinary English). Slugs,
   paths and JSON keys stay as they are — they are contracts, not copy.
 
@@ -292,7 +292,7 @@ inventory of every heading in `app/`):
   week's bounded call"), "Continue decision flow" ("Where to go next"), "Epoch" ("period"),
   "Transmission Synthesizer", "Operator Loop", "Canon references", "Included instruments",
   "Other handoffs", "Red-Team" and "Stress-Tester" (both "Plan stress test"), "Post-MVP", and a
-  visible "Primary keyword:" eyebrow. Invariant 9 in `tests/architectureInvariants.test.ts`
+  visible "Primary keyword:" eyebrow. Invariant 9 in `tests/repoRules/architectureInvariants.test.ts`
   fails on any of them in a non-comment line under `app/` or `lib/`.
 - **Eyebrow classifies, heading states, description elaborates.** The eyebrow is the shortest
   of the three. Never put the sentence in the eyebrow and the label in the heading — "Escalate
@@ -312,9 +312,9 @@ inventory of every heading in `app/`):
   say…", "Whether serves the guidance through…": cut the announcement and print the content, with
   the subject (the guidance, the reading, the record) as the subject. A status line drops the
   narrator too: "Showing Mar 2020", not "This page is showing Mar 2020". Still fine: the publisher
-  speaking for its own practice on `/about`, `/trust`, `/calibration` and `/history` ("We re-scored
+  speaking for its own practice on `/about`, `/signals`, `/calibration` and `/history` ("We re-scored
   the record…"), "this site" as the party the privacy policy is about, and a pointer that carries
-  information ("the table below has every value"). `tests/readerClauseShapes.test.tsx` holds the
+  information ("the table below has every value"). `tests/repoRules/readerClauseShapes.test.tsx` holds the
   announcing verbs (found 2026-11-09).
 - **A title gives a person's verb only to a person.** A brief, a filing, a record, a reading or a
   post cannot say, tell, warn, think or want anything; a title that has one do it gives the thing
@@ -326,12 +326,12 @@ inventory of every heading in `app/`):
   "Advice to grow faster". A person keeps their verbs ("Sales says…", "why a board trusts…"),
   verbs a thing can do are fine ("What the record shows"), and a participle on a noun is not a
   clause ("Recommended tools"). A title that opens on a past-tense speech verb has no subject, so
-  the reader supplies the nearest thing: give it one. `tests/titleSubjects.test.ts` reads every
+  the reader supplies the nearest thing: give it one. `tests/repoRules/titleSubjects.test.ts` reads every
   title in `app/`, `lib/` and `content/`.
 - **Sentence case everywhere.** Capitals only for proper nouns: Whether, Room to move, the
   weather regime names, FRED. No all-caps in source — `.type-eyebrow` uppercases in CSS — and no
   emoji in a heading or label.
-- **One name per thing, across surfaces.** The paste-a-plan tester is "Plan stress test" on `/`
+- **One name per thing, across surfaces.** The box that takes a plan is "Check a decision" on `/`
   and `/operate`; the single-decision block is "This week's bounded call"; a per-area list is
   "Bounded calls". Slot labels come from `DECISION_CONTRACT_LABELS`, and a Title Case variant
   ("Action Now", "Pause Guardrail") is still a synonym — Invariant 8 matches case-insensitively.
@@ -342,7 +342,7 @@ inventory of every heading in `app/`):
 ## Sentence shape (2026-10-09)
 
 From a line-editing pass over every rendered string, run the way it was run on the owner's other
-sites. `tests/readerClauseShapes.test.tsx` holds the first two rules; the rest are for review.
+sites. `tests/repoRules/readerClauseShapes.test.tsx` holds the first two rules; the rest are for review.
 
 - **A list is one kind of phrase.** All noun phrases or all wh-clauses, or a full sentence. "Look
   up what the guidance said in any past month, and how it held up." and "This week's guidance, why
@@ -373,3 +373,49 @@ sites. `tests/readerClauseShapes.test.tsx` holds the first two rules; the rest a
   conditions") and in a stored record.
 - **Not staccato.** Splitting stops at one idea per sentence; a page of five-word sentences is as
   hard to read as a page of clauses.
+
+## Machine tics (2026-12-22)
+
+The owner asked for the "Claude/ai copywriting tics" gone from the whole site. Most of these are fine
+once. Repeated on every page they are what makes copy read as generated, so judge by frequency.
+
+- **Contrast pairs.** "Judge commitments in total, not one line at a time" is now "Add up every
+  commitment before judging any of them". The rule above still holds: keep the negative half when a
+  reader would otherwise believe it.
+- **Denial tails.** A sentence that only says what a thing doesn't do ("It does not rank your
+  backlog"). One plain limit per page is enough.
+- **Semicolon joins.** "Do X; do Y" is two sentences, or one with "and" or "because".
+- **Stacked gates.** "Only when", "only after", "only if". Usually "when", "once" or "if" says it.
+- **The ", so …" tail** on sentence after sentence. Often the first half was enough.
+- **Threes and matched halves.** "Delivery, retention or the next milestone"; "the evidence that
+  promotes the bet and the condition that stops it". Name the one that matters. A list that counts
+  real things (the five areas, a form's fields) stays.
+- **Closing maxims.** "Layoffs are a cash decision with a long shadow." Say the fact or stop.
+- **Stagey verbs.** Evidence that "carries", a plan that "rests on", runway that is "bought". Use the
+  verb a person would.
+- **One skeleton for every item.** Eleven toolkits shared "When conditions say slow down, A; when they
+  say speed up, B". Replacing a tic with another uniform shape is the same fault.
+
+`tests/fixtures/copyTics.ts` puts a ceiling per page on the four a pattern can see. The rest are for
+review.
+
+## Talk to a founder (2026-12-23)
+
+The owner's note on the pass above: still too stiff and literal, and things act like people too often.
+That pass counted repeated shapes. It left alone a line that was correct, unrepeated and that nobody
+would say out loud, and most of those were chart captions, labels and generated status lines.
+
+- **Say it the way you'd say it to a founder.** "Each drawing is that score over the 6 month-ends
+  before the change and the change month, with the side it left up" is now "The small charts show the 6
+  months leading up to each change". Skip precision the reader has no use for, and don't explain a
+  chart anyone can read. Contractions are fine. Use "we" for what we do and "you" for the reader.
+- **Only people act like people, in body copy as well as titles.** Scores, conditions, weeks, briefs,
+  pages, rules and filings don't read, say, hold, stand, agree, know, wait or change their mind. "Those
+  month-ends read Cloudy" is "those months come out Cloudy", "The guidance stands" is "The guidance
+  hasn't changed", "until the scores agree" is "until the two scores point the same way". Dead
+  metaphors nobody notices ("rates fell", "the chart shows") stay.
+- **Plainer never means stronger.** A caveat, a count, "in this sample" and an admitted miss keep
+  their meaning.
+
+`tests/fixtures/copyTics.ts` fails a page on the clearest of these ("read Cloudy", "the guidance
+stands", "conditions held", "the scores agree", "the site reads"). Stiffness needs a reader.

@@ -1,12 +1,12 @@
 import { formatPoints, scoreReferenceParts } from "../../app/components/ui/scoreCell";
 import { DEFAULT_THRESHOLDS, type RegimeThresholds } from "../regimeEngineCore";
-import { ruleMetricLabel, type RuleConditionMetric } from "../report/boundedDecisionRules";
-import { buildSharedCorridorRails, formatPointsToLine } from "../report/operatingCalls";
-import type { ComparedWith, ReportDynamics } from "../report/reportDataTypes";
-import { findSignalDelta, type SignalDynamicsSource } from "../report/evidenceReaderModel";
-import { comparisonBasis } from "../report/comparisonBasis";
-import { describeScoreMovementLine } from "../report/scoreMovement";
-import { signalReadingMeaning } from "../report/signalTranslations";
+import { ruleMetricLabel, type RuleConditionMetric } from "../report/decisions/boundedDecisionRules";
+import { buildSharedCorridorRails, formatPointsToLine } from "../report/decisions/operatingCalls";
+import type { ComparedWith, ReportDynamics } from "../report/data/reportDataTypes";
+import { findSignalDelta, type SignalDynamicsSource } from "../report/signals/evidenceReaderModel";
+import { comparisonBasis } from "../report/changes/comparisonBasis";
+import { describeScoreMovementLine } from "../report/changes/scoreMovement";
+import { signalReadingMeaning } from "../report/wording/signalTranslations";
 
 /**
  * The two scores as every export prints them: value, the earlier reading, and
@@ -82,15 +82,15 @@ const roundToTenth = (value: number) => Math.round(value * 10) / 10;
  * The earlier scores from the week's dynamics, or null when no comparison was
  * made. `directionLabel: "unavailable"` is the loader saying there was no
  * previous reading, which is a different fact from "nothing moved"
- * (`tests/noComparisonHonesty.test.ts`); a signal absent from both lists moved
+ * (`tests/lib/report/changes/noComparisonHonesty.test.ts`); a signal absent from both lists moved
  * under the reporting floor, so the earlier reading equals this week's for it.
  *
  * The comparison behind the dynamics is last week's published brief, or the
  * previous month-end where the archive has none from the previous one to two
- * weeks (`lib/report/comparisonReading.ts`); until 2026-10-07 it was always the
+ * weeks (`lib/report/changes/comparisonReading.ts`); until 2026-10-07 it was always the
  * month-end (Aug 31 for both the Sep 18 and the Sep 25 reads). The date rides
  * along as `comparedWith` so every surface that prints these scores can say
- * which (`lib/report/comparisonBasis.ts`); `docs/feature-specs-current.md`
+ * which (`lib/report/changes/comparisonBasis.ts`); `docs/feature-specs-current.md`
  * §1.1.25 has the evidence.
  */
 export const previousScoresFromDynamics = (

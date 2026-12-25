@@ -11,7 +11,7 @@ import { describeAgentTools } from "./tools";
  * (`/.well-known/api-catalog`) points an agent to.
  *
  * Only the routes the agent manifest and `/api-docs` already advertise as public reads are here,
- * so robots.txt opens every path this lists (`tests/apiCatalog.test.ts`). The views, cadences,
+ * so robots.txt opens every path this lists (`tests/lib/agent/apiCatalog.test.ts`). The views, cadences,
  * decision models and MCP tool names are read from the constants the routes check, and the
  * compact state's schema is the one `get_state` returns, so a value this lists is one the route
  * accepts. Response bodies other than the state are described as objects, not invented shapes:
@@ -38,7 +38,7 @@ const cadenceParam = {
   name: "cadence",
   in: "query",
   required: false,
-  description: "The horizon of the brief. Only weekly is published as guidance; the others are context.",
+  description: "The horizon of the brief. Only weekly is published as guidance. The others are context.",
   schema: { type: "string", enum: [...supportedAgentCadences], default: "weekly" },
 };
 
@@ -52,7 +52,7 @@ export const buildOpenApiDocument = (baseUrl: string) => {
       version: "v1",
       summary: "Weekly operating guidance for startup leaders.",
       description:
-        "Public, read-only JSON. No account, key or OAuth; every operation here answers a plain GET. " +
+        "Public, read-only JSON. No account, key or OAuth. Every operation here answers a plain GET. " +
         `Start with GET /api/agent?view=state and read automation.ready before acting on a reading without a person looking. ` +
         `The agent manifest (${baseUrl}${WHETHER_AGENT_MANIFEST_PATH}) lists the same endpoints with the MCP tools and their arguments.`,
       license: { name: "MIT", identifier: "MIT" },
@@ -91,8 +91,8 @@ export const buildOpenApiDocument = (baseUrl: string) => {
                 },
               },
             },
-            "400": refusal("An unknown cadence, view or format, or a combination the route does not answer; the body lists what it accepts."),
-            "404": refusal("An unknown week or period; the body lists the ones on record."),
+            "400": refusal("An unknown cadence, view or format, or a combination that isn't supported. The body lists what is."),
+            "404": refusal("An unknown week or period. The body lists the ones on record."),
           },
         },
       },
@@ -106,7 +106,7 @@ export const buildOpenApiDocument = (baseUrl: string) => {
           ],
           responses: {
             "200": json("The tool's result."),
-            "400": refusal("An unknown tool or argument; the body says what would have worked."),
+            "400": refusal("An unknown tool or argument. The body lists what would have worked."),
           },
         },
         post: {
@@ -136,13 +136,13 @@ export const buildOpenApiDocument = (baseUrl: string) => {
       "/api/monthly": read("getMonthlySummary", "The monthly summary with structured fields and a summary hash."),
       "/api/quarterly": read("getQuarterlySummary", "The quarterly summary with provenance."),
       "/api/yearly": read("getYearlySummary", "The yearly summary with provenance."),
-      "/api/cadence": read("getCadenceAlignment", "Whether the weekly and monthly readings agree, with the mismatches."),
-      "/api/treasury": read("getTreasuryYields", "The Treasury yields the scores read, with live or fallback metadata."),
+      "/api/cadence": read("getCadenceAlignment", "Whether the weekly and monthly readings match, and where they don't."),
+      "/api/treasury": read("getTreasuryYields", "The Treasury yields the scores are built from, with live or fallback metadata."),
       "/api/posture/current": read("getCurrentPosture", "The current guidance as a small stable object."),
       "/api/scores": read("getScores", "Both scores, their deltas, and the distance to the change line."),
       "/api/decision": read("getDecision", "The week's guidance: the action, each area's pause and restart lines, and what would change it."),
-      "/api/comps": read("getComps", "The SaaS basket's median EV/Revenue, with the source that answered.", {
-        responses: { "200": json("The basket median and its source."), "503": refusal("No source answered.") },
+      "/api/comps": read("getComps", "The SaaS basket's median EV/Revenue, and the source it came from.", {
+        responses: { "200": json("The basket median and its source."), "503": refusal("No source was available.") },
       }),
     },
     components: {

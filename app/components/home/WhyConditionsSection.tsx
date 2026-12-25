@@ -1,7 +1,8 @@
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { HomeSection } from "./HomeSection";
 import { getRegimePublicLabel } from "../../../lib/regimePresentation";
-import { NOT_COUNTED_REASON } from "../../../lib/report/scoringBasis";
+import { NOT_COUNTED_REASON } from "../../../lib/report/scores/scoringBasis";
 import { regimeAtCoordinates } from "../../../lib/regimePhaseSpace";
 import { DEFAULT_THRESHOLDS } from "../../../lib/regimeEngineCore";
 import { HOME_SECTIONS, describeWhyConditions, diagnosisHeading, type HomeQuestion } from "../../../lib/report/home/homeSectionModel";
@@ -44,7 +45,10 @@ export function WhyConditionsSection({
   warning,
   chartHref,
   question,
+  figures,
 }: {
+  /** Each score on its ladder with the sum that makes it (`ScoreFigures`), as the first evidence. */
+  figures?: ReactNode;
   /** The heading and its answer, as the page marks them up (`buildHomeQuestions`). */
   question?: Pick<HomeQuestion, "question" | "answer"> | null;
   regime: string;
@@ -105,16 +109,17 @@ export function WhyConditionsSection({
        table under it: it printed the two scores a third time on the brief. */
     <HomeSection id={HOME_SECTIONS.diagnosis.id} heading={shown.question} lead={shown.answer}>
       <div className="min-w-0 space-y-3">
+        {figures ? <div className="pb-5">{figures}</div> : null}
         {notCounted.length > 0 ? (
           /* The band hugs its paragraph (2026-11-17): prose stops at 60ch, and a band
              held to `max-w-3xl` ran 300px past it, a box half empty in a laptop frame. */
           <div className="weather-caveat-band w-fit max-w-3xl px-4 py-3" data-excluded-inputs>
             <p className="weather-caveat-mark text-fluid-sm font-semibold">
-              {countedRegimeLabel !== readingLabel ? `Why it feels like ${countedRegimeLabel}` : "What the headline reading leaves out"}
+              {countedRegimeLabel !== readingLabel ? `Why it feels like ${countedRegimeLabel}` : "Not counted in the scores"}
             </p>
             <p className="mt-1 text-fluid-sm leading-relaxed text-slate-200">
               {warning
-                ? `${warning}${countedRegimeLabel !== readingLabel ? ` Counting those inputs would put the scores in ${countedRegimeLabel}.` : ""}`
+                ? warning
                 : `Counting ${[...new Set(notCounted.map((entry) => entry.label))].join(" and ")} would put ${notCounted
                     .map((entry) => `${entry.metric === "tightness" ? "funding pressure" : "risk appetite"} at ${entry.score}`)
                     .join(" and ")}.`}{" "}
@@ -125,7 +130,7 @@ export function WhyConditionsSection({
             {chartHref ? (
               <p className="mt-1 text-fluid-sm">
                 <PlainActionLink href={chartHref} variant="inline" data-counted-chart-link="">
-                  See it charted
+                  See it on the chart
                 </PlainActionLink>
               </p>
             ) : null}
@@ -134,19 +139,19 @@ export function WhyConditionsSection({
 
         {showSaturationNote ? (
           <p className="max-w-3xl text-fluid-sm leading-relaxed text-slate-300" data-saturation-note="">
-            Funding pressure is pinned at its 4.0% rate ceiling (uncapped pressure{" "}
-            <span className="font-semibold tabular-nums text-slate-100">{Math.round(tightnessPressure!)}</span> vs. published{" "}
-            <span className="font-semibold tabular-nums text-slate-100">{Math.round(tightness)}</span>): rate moves above 4.0% do not change the headline number.
+            Rates above the 4.0% ceiling don&rsquo;t push funding pressure any higher. Without it, the score would be{" "}
+            <span className="font-semibold tabular-nums text-slate-100">{Math.round(tightnessPressure!)}</span> instead of{" "}
+            <span className="font-semibold tabular-nums text-slate-100">{Math.round(tightness)}</span>.
           </p>
         ) : null}
 
         <p className="max-w-3xl text-fluid-sm leading-relaxed text-slate-400" data-coincident-note="">
-          These scores read current funding conditions, not a forecast.
+          These scores show conditions now. They aren&rsquo;t a forecast.
         </p>
       </div>
 
       <p className="mt-4 text-fluid-sm text-slate-400">
-        <Link href="/trust#formula-reference" className="weather-hit underline decoration-slate-600 underline-offset-4 hover:text-slate-200">
+        <Link href="/signals#formula-reference" className="weather-hit underline decoration-slate-600 underline-offset-4 hover:text-slate-200">
           How scores are set
         </Link>
         {" · "}

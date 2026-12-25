@@ -1,18 +1,11 @@
 # UI iteration workflow
 
-Use `/mockups` as the default place for fast visual experiments before changing primary routes.
+Look at a visual change before calling it done: capture the page before you edit, capture it after, in both
+themes and at a phone and a desktop width, and compare.
 
-## Why
-
-- isolate design work from the live operator flow
-- compare concepts quickly at mobile, tablet, and desktop widths
-- keep visual state shareable through URL params
-- make screenshot review easier for product and engineering
-
-## Routes
-
-- `/mockups` — index of current visual experiments
-- `/mockups/operator-brief` — operator-first weekly brief concept
+To try a bigger idea, build it on a branch. Every pull request gets a preview of the whole site from
+Cloudflare, linked in the bot's comment, so there is no separate mockup area (`/mockups` was removed on
+2026-11-15).
 
 ## Screenshot workflow
 
@@ -33,9 +26,10 @@ Defaults:
 Useful options:
 
 ```bash
-bun run ui:iterate -- --only operator-brief-mobile,operator-brief-desktop
+bun run ui:iterate -- --only planning-mobile,planning-desktop
 bun run ui:iterate -- --theme light --only home-mobile,home-desktop
 bun run ui:iterate -- --visitor returning --only home-mobile,home-desktop
+bun run ui:iterate -- --browser webkit --only home-mobile,home-desktop
 bun run ui:iterate -- --base-url http://127.0.0.1:3001
 bun run ui:iterate -- --dev-script dev
 bun run ui:iterate -- --no-dev
@@ -60,40 +54,27 @@ before. This flag seeds last week's slug and writes
 and manifest. Until 2026-10-05 no capture had shown the returning reader's page, and it drew the
 same two score ladders three times. Other routes render the same either way.
 
+`--browser webkit` captures in WebKit, the engine under Safari and every iPhone browser, and writes
+`<id>-webkit.png` beside the Chromium set, with its own gallery and manifest. Install it once per
+machine with `bunx playwright install webkit` (on Linux, `--with-deps`). Use it for a change to
+canvas, blur, sticky or snapping scroll, or anything drawn over the sky. It does not show Apple's
+fonts or the iPhone's moving address bar; `upkeep/browser-check/` opens the live site in Safari
+itself. `ui:shots` and `ui:frames` take the same flag. Added 2026-12-24.
+
 What `ui:iterate` does:
 
 - reuses an already-running app only when the weekly brief HTML and its referenced assets are coherent
 - otherwise starts `bun run dev` against the target host and port
 - if a stale local server is occupying the requested port, auto-starts a clean local dev server on a nearby free port instead of capturing the broken one
 - waits for the homepage asset references to come up clean and probes `/api/health` when available
-- captures the requested mockup targets
+- captures the requested targets
 - writes a browsable screenshot gallery for quick review
 
 `ui:shots` remains available when you already own the dev server and only want raw capture + gallery output, but it now fails fast if the base URL is serving HTML that references missing `/assets/*` files.
 
-## URL controls
-
-Mockups support lightweight URL-driven view presets:
-
-- `?viewport=mobile|tablet|desktop|full`
-- `?density=compact|comfortable`
-
-Examples:
-
-- `/mockups/operator-brief?viewport=mobile&density=compact`
-- `/mockups/operator-brief?viewport=desktop&density=comfortable`
-
 ## Working pattern
 
-1. Start new UI concepts in `/mockups` instead of reshaping production routes immediately.
-2. Keep each mockup focused on one strong product idea.
-3. Use the built-in viewport and density controls to compare scan behavior.
-4. Use `artifacts/ui/index.html` as the default comparison surface before moving on.
-5. Only pull the winning idea into `/`, `/signals`, `/operate`, `/resolve`, or `/trust` after the concept is visually coherent.
-
-## Scope rules
-
-- mockups should be noindex
-- mockups may use static or representative data
-- mockups should prefer shared design tokens and existing primitives where practical
-- mockups should not become a second app or long-lived dumping ground
+1. Capture the page as it is, in both themes.
+2. Make the change, then capture the same targets again.
+3. Open `artifacts/ui/index.html` and compare. Fix what looks wrong and recapture.
+4. Put before and after pictures of a visible change in the pull request.

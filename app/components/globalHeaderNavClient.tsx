@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useMemo } from "react";
-import { Search, Share2 } from "lucide-react";
+import { Search, Share2 } from "../../packages/ui/src/icons";
 import { openShareRail } from "./globalShareRail";
 import { CloseIcon } from "./uiIcons";
 import { ThemeToggleButton } from "./themeToggleButton";

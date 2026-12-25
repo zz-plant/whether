@@ -1,5 +1,5 @@
 import type { DecisionPageDefinition } from "../../app/answers/decisionPages";
-import type { BoundedDecisionRule, DecisionArea } from "../report/boundedDecisionRules";
+import type { BoundedDecisionRule, DecisionArea } from "../report/decisions/boundedDecisionRules";
 import { getRegimePublicLabel } from "../regimePresentation";
 import { buildCanonicalUrl } from "../seo";
 import { resolveAnswerUpdatedAt } from "./contentLedger";
@@ -25,10 +25,17 @@ type AnswerObject = {
   shortAnswer: string;
   /**
    * What the page prints under the question and `get_answer` returns first: this week's standing
-   * ("No, not this week: hiring is open until risk appetite falls below 44; it is 52."), then
+   * ("No, not this week: hiring is open until risk appetite falls below 44. It's 52 now."), then
    * `shortAnswer`. The rule alone where the page's area has no numbered line.
    */
   leadAnswer: string;
+  /**
+   * The first words of `leadAnswer`, up to the area's standing ("Not this week: fundraising is on
+   * hold."): what the page sets largest under the question. Absent where the area has no numbered line.
+   */
+  verdict?: string;
+  /** The area `verdict` is about: the one the question names, else `leadArea`. */
+  verdictArea?: DecisionArea;
   /** The first of the page's areas the week has a rule for; the lead sentence is about it unless the question names another. */
   leadArea?: DecisionArea;
   directAnswer: string;
@@ -73,7 +80,7 @@ export const buildAnswerObject = ({
   reading?: AnswerReading | null;
 }): AnswerObject => {
   const permalink = buildCanonicalUrl(`/answers/${page.slug}`);
-  const { leadArea, leadAnswer } = buildAnswerLead({ page, mappedRules, scores });
+  const { leadArea, leadAnswer, verdict, verdictArea } = buildAnswerLead({ page, mappedRules, scores });
 
   return {
     slug: page.slug,
@@ -82,6 +89,7 @@ export const buildAnswerObject = ({
     category: page.category,
     shortAnswer: page.shortAnswer,
     leadAnswer,
+    ...(verdict && verdictArea ? { verdict, verdictArea } : {}),
     ...(leadArea ? { leadArea } : {}),
     directAnswer: page.directAnswer,
     audience: page.audience,

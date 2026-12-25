@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { buildPageMetadata } from "../../../lib/seo";
 import { getRegimePublicLabel } from "../../../lib/regimePresentation";
-import type { InputFreshnessRow } from "../../../lib/report/inputFreshness";
-import type { DayMove, InputMove, ScoreReading } from "../../../lib/report/weekInputMoves";
+import type { InputFreshnessRow } from "../../../lib/report/data/inputFreshness";
+import type { DayMove, InputMove, ScoreReading } from "../../../lib/report/changes/weekInputMoves";
 import { ReportShell } from "../../components/reportShell";
 import { ReportSection } from "../../components/reportSection";
 import { INPUTS_PAGE_PATH, INPUTS_PAGE_TITLE, buildInputsPageModel } from "./inputsPageModel";
@@ -15,7 +15,7 @@ export const revalidate = 900;
 export const metadata: Metadata = buildPageMetadata({
   title: INPUTS_PAGE_TITLE,
   description:
-    "Every input behind the weekly guidance with the date of its newest figure, where it came from and whether it is stale, and each move this week with what it did to the two scores.",
+    "Every input behind the weekly guidance: how new it is, where it comes from and whether it's stale. Then what moved this week and what each move did to the two scores.",
   path: INPUTS_PAGE_PATH,
   imageAlt: "Whether input freshness and this week's moves",
   imageParams: { template: "method", eyebrow: "Trust" },
@@ -102,7 +102,7 @@ function MoveItem({ move }: { move: InputMove }) {
 
 const readingWords = (reading: ScoreReading | null) =>
   reading
-    ? `funding pressure ${reading.fundingPressure}, risk appetite ${reading.riskAppetite}, reads ${reading.conditions}`
+    ? `funding pressure ${reading.fundingPressure}, risk appetite ${reading.riskAppetite}, ${reading.conditions}`
     : null;
 
 function DayItem({ day }: { day: DayMove }) {
@@ -138,12 +138,11 @@ export default async function InputsPage() {
     <ReportShell model={reportShellModel}>
       <ReportSection id="input-freshness" title="Is every input current?" description={freshness.summary}>
         <p className="text-sm leading-6 text-slate-300">
-          Rates, market and economic series are read live from Federal Reserve Economic Data (FRED), the St. Louis
-          Fed&rsquo;s service, every hour or two. When a read fails the brief uses the copy shipped with the site, and
-          the startup-market series are a snapshot updated by hand.{" "}
+          We check rates, market and economic data every hour or two at Federal Reserve Economic Data (FRED), the St. Louis Fed&rsquo;s service. If a check fails, the brief uses the copy saved with
+          the site. We update the startup-market numbers by hand.{" "}
           {readsModel
-            ? "Each row is the newest reading the site holds."
-            : "The site's hourly readings are not available here, so each row is the reading this week's brief used."}
+            ? "Each row is the newest figure we have."
+            : "The hourly figures aren't available here, so these are the ones this week's brief used."}
         </p>
         {freshness.flagged.length > 0 ? (
           <div
@@ -182,16 +181,15 @@ export default async function InputsPage() {
 
       <ReportSection id="week-moves" title="What moved this week?" description={moves.headline}>
         {moves.quiet ? (
-          <p className="text-sm text-slate-300">Moves show here, day by day, as each input posts a new figure.</p>
+          <p className="text-sm text-slate-300">New figures will show up here day by day.</p>
         ) : (
           <div className="space-y-6 text-sm text-slate-300">
             <p>
-              Each day&rsquo;s readings scored the way the brief scores them, from{" "}
-              {moves.baselineLabel ?? "the first reading"} to {moves.latestLabel ?? "the newest reading"}. A move is
-              credited with what it did on its own, with every other input held where it was. The published conditions
-              are {getRegimePublicLabel(publishedRegime)}; they change only once a reading has held past a change line.
+              These are the scores day by day, from {moves.baselineLabel ?? "the first reading"} to{" "}
+              {moves.latestLabel ?? "the newest reading"}, worked out the same way as the brief. Each figure is the effect of that one input, if nothing
+              else had changed. The published conditions are {getRegimePublicLabel(publishedRegime)}. They change once a score has stayed past its line.
               {moves.fundingPressureAtCeiling
-                ? " Funding pressure is at its ceiling, so a rise in rates cannot push it higher."
+                ? " Funding pressure is already as high as it goes, so higher rates won't move it."
                 : null}
             </p>
             {moves.now ? (
@@ -220,7 +218,7 @@ export default async function InputsPage() {
               {notCounted.length > 0 ? (
                 <>
                   <h4 className="mt-4 text-xs font-semibold uppercase tracking-wide text-slate-400">
-                    Shown, not counted
+                    Shown but not counted
                   </h4>
                   <ul className="divide-y divide-[color:var(--border-default)]">
                     {notCounted.map((move) => (
@@ -231,7 +229,7 @@ export default async function InputsPage() {
               ) : null}
               {moves.missing.length > 0 ? (
                 <p className="mt-3 text-xs text-slate-400">
-                  No daily readings are held for {joinNames(moves.missing)}, so they are left out.
+                  We don&rsquo;t have daily figures for {joinNames(moves.missing)}, so they&rsquo;re left out.
                 </p>
               ) : null}
             </div>
@@ -239,7 +237,7 @@ export default async function InputsPage() {
               <h3 className="text-sm font-semibold text-slate-100">Day by day, newest first</h3>
               {moves.days.length === 0 ? (
                 <p className="mt-1">
-                  No input has posted a new figure since {moves.baselineLabel ?? "the week opened"}.
+                  No new figures since {moves.baselineLabel ?? "the week began"}.
                 </p>
               ) : (
                 <ol className="divide-y divide-[color:var(--border-default)]">
@@ -254,7 +252,7 @@ export default async function InputsPage() {
       </ReportSection>
 
       <p className="text-sm text-slate-300">
-        <Link href="/trust#source-board" className={linkClass}>
+        <Link href="/signals#source-board" className={linkClass}>
           Back to the source summary
         </Link>{" "}
         and how the two scores are worked out.

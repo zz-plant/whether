@@ -17,12 +17,12 @@ Three guards keep it that way: `bun run lint` runs
 `shared-pieces/use-shared-piece` (scripts/lint/sharedPiecesPlugin.mjs), which
 flags a hand-written `<details>`, `<table>`, clipboard write or share-sheet call
 outside the shared pieces; each piece's own test checks its markup; and
-`tests/sharedPiecesCatalog.test.ts` fails when a file in any of the three
+`tests/repoRules/sharedPiecesCatalog.test.ts` fails when a file in any of the three
 folders is missing from this page.
 
 The variables the `@whether/ui` pieces read are listed in
 `packages/ui/src/tokens.css`; whether declares the same names in
-`app/styles/tokens.css`, light and dark (`tests/uiPackageTokens.test.ts`).
+`app/styles/tokens.css`, light and dark (`tests/app/styles/uiPackageTokens.test.ts`).
 
 ## @whether/ui (packages/ui/src)
 
@@ -67,12 +67,14 @@ The variables the `@whether/ui` pieces read are listed in
 | `hearingBubbles.tsx` | `HearingBubbles`: what the reader may hear in the room, each copyable. |
 | `inputTrail.tsx` | `InputTrailChart`: an input's recent path. |
 | `ladderLines.ts` | `buildLadderLines`: the lines a score ladder draws, as data. |
+| `linkTileList.tsx` | `LinkTileList`: an index of short names as link tiles on one ruled sheet. |
 | `markReadout.tsx` | `MarkReadout` and its tap helpers: one readout for a drawing's marks on hover, focus and tap. |
 | `ordinalMarker.tsx` | `OrdinalMarker`: where an item sits in a list. |
 | `plainLanguage.tsx` | The plain-English notes under scores and signals. |
 | `ruleRegionMap.tsx` | `RuleRegionMap`: the 0–100 plane of rule regions. |
 | `ruleRegionShapes.tsx` | `RuleRegionShapes`, `RuleRegionOutline`: a reader's own region lines over the map. |
 | `scoreCell.tsx` | `ScoreCell` and formatters: a score with its reference. |
+| `scoreCheckNote.tsx` | `ScoreCheckNote`: a score as a sum a reader can redo, with its public series linked. |
 | `scoreLadder.tsx` | `ScoreLadder`: a score drawn against its lines. |
 | `segmentedControl.tsx` | Re-export of `@whether/ui/segmentedControl`. |
 | `slidePanel.tsx` | Re-export of `@whether/ui/slidePanel`. |
@@ -91,9 +93,7 @@ The variables the `@whether/ui` pieces read are listed in
 | `rules.tsx` | `HRule`, `ThresholdBand`: a horizontal rule or a shaded band at a threshold. |
 | `plotScaleLabels.tsx` | `PlotScaleLabels`: a stretched plot's scale as page text in the gutter. |
 | `scorePlane.tsx` | `scorePlane`, `planeQuadrants`, `PlaneChangeLines`: the two-score plane. |
-| `series.tsx` | `SeriesPaths`, `GapColumns`: a series with holes in it. |
 | `linePath.ts` | `linePath`: points to a path's `d`, breaking at gaps. |
-| `extent.ts` | `paddedExtent`: an autoscaled axis's padded domain. |
 
 ## Elsewhere
 
@@ -111,8 +111,8 @@ The variables the `@whether/ui` pieces read are listed in
   which `Fold` does not carry.
 - The four navigation bars (global header, mobile tab bar, sidebar, running
   head): they are site chrome, not tabs.
-- Ten drawings whose shapes are one-offs (the formula reference charts, the
-  margin reliability chart, change follow-through, the record band, the
+- Nine drawings whose shapes are one-offs (the formula reference charts,
+  change follow-through, the record band, the
   signal flow diagram, the corridor strip, the advice study teaser, the quiet
   week fold, the rule region map and the score ladder), and the social card
   images under `app/api/og`.

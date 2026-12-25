@@ -2,9 +2,10 @@ import "./globals.css";
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import { GlobalHeader } from "./components/globalHeader";
-import { CategoryLine, RecordBand } from "./components/recordBand";
+import { RecordBand } from "./components/recordBand";
 import { RecordBandRouteGate } from "./components/recordBandRouteGate";
 import { MonthCursor } from "./components/monthCursor";
+import { SkyCarry } from "./components/skyCarry";
 import { STORAGE_KEYS } from "../lib/storage/keys";
 import { navigationGroups, pagesInGroup, utilityLinks } from "../lib/navigation/informationArchitecture";
 import { GlobalCommandPalette } from "./components/globalCommandPalette";
@@ -175,7 +176,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   themeColor: [
     { media: "(prefers-color-scheme: dark)", color: "#10141c" },
-    { media: "(prefers-color-scheme: light)", color: "#eef1f6" },
+    { media: "(prefers-color-scheme: light)", color: "#f6f8fb" },
   ],
 };
 
@@ -213,7 +214,7 @@ export default function RootLayout({
             full navigation fetches it again, and a link clicked inside the site
             is the router's, which prefetches its own payload (that is what makes
             "Build this week's plan →" open at once).
-            `tests/documentPrefetch.test.ts` holds this. */}
+            `tests/repoRules/documentPrefetch.test.ts` holds this. */}
         {/* No `hrefLang="x-default"` here. It lived in the layout, so every page
             declared the homepage as its x-default target — the same inherited-
             pointer problem as the canonical above. x-default names the fallback
@@ -253,10 +254,12 @@ export default function RootLayout({
             Skip to content
           </a>
           <GlobalHeader />
-          {/* The record band on History, the category line on every other route. */}
-          <RecordBandRouteGate band={<RecordBand />} line={<CategoryLine />} />
+          {/* The record band, on History alone. */}
+          <RecordBandRouteGate band={<RecordBand />} />
           {/* One month across every drawing on a page; the band's readout is one of them. */}
           <MonthCursor />
+          {/* The sky stays while the page under it changes. */}
+          <SkyCarry />
           <GlobalCommandPalette />
           <ServiceWorkerRegistrar />
           <GlobalTimeMachine />

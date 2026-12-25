@@ -5,8 +5,8 @@ import { HistoricalBanner } from "../components/historicalBanner";
 import { formatDateUTC } from "../../lib/formatters";
 import { ReturningVisitorDeltaStrip } from "../components/changeSinceLastRead/visitorStrip";
 import { OperatorWorkflowRouteTracker } from "../components/operatorWorkflowRouteTracker";
-import { regimeSignalLabel } from "../../lib/report/signalTranslations";
-import type { RegimeSignalKey } from "../../lib/report/reportFormatting";
+import { regimeSignalLabel } from "../../lib/report/wording/signalTranslations";
+import type { RegimeSignalKey } from "../../lib/report/wording/reportFormatting";
 import { buildSignalsPageModel, focusLabelByTab, type SignalsPageSearchParams } from "./evidencePageModel";
 import { signalsEvidenceSections } from "./components/evidencePageBody";
 import { SIGNALS_PAGE_QUESTION } from "./signalsQuestions";
@@ -19,11 +19,11 @@ export const revalidate = 900;
 export const metadata: Metadata = buildPageMetadata({
   /* Both inside a result line since 2026-11-26: the title ran 69 characters with the suffix,
      the description 199. */
-  title: "Interest rates and funding data behind the guidance",
+  title: "Why this guidance? The rates and funding data behind it",
   description:
-    "It follows two scores, funding pressure and risk appetite, built from public rates and market data. See how each input moved this week and how close it is to a change.",
+    "It's based on two scores, funding pressure and risk appetite, built from public rates and market data. See what moved this week, how each score is worked out and how current the data is.",
   path: "/signals",
-  imageAlt: "Why did the guidance change? The evidence behind this week's guidance",
+  imageAlt: "Why this guidance? The evidence behind this week",
   imageParams: {
     template: "signals",
     title: SIGNALS_PAGE_QUESTION,
@@ -51,9 +51,8 @@ export default async function SignalsPage({
           fetchedAtLabel: model.fetchedAtLabel,
         },
         page: {
-          /* The question the header tab ("Why it changed") asks, and its answer first: the
-             guidance follows two scores, and how they moved (2026-11-25). The title was "Why
-             the weekly brief changed" over "The evidence behind this week's guidance." */
+          /* The nav's question, and its answer first: the guidance follows two scores, and
+             this is how they moved. */
           pageTitle: model.pageQuestion,
           pageSummary: model.pageAnswer,
           sectionLinks: model.sectionLinks,
@@ -61,8 +60,11 @@ export default async function SignalsPage({
         },
         trust: {
           trustStatusTone: model.trust.trustStatusTone,
+          degradedSourceRows: model.degradedSourceRows,
           showOfflineBadge: model.isFallback && !model.historicalSelection,
-          strip: { ...model.trustStrip, href: "/trust" },
+          // No link, since it points at this page, and no months held: "What would make this
+          // guidance wrong?" counts them for this distance and every other.
+          strip: { ...model.trustStrip, baseRate: null },
         },
         // No closing "Open the plan" card (2026-10-09): Decide is a header tab.
         payloads: {
@@ -93,7 +95,7 @@ export default async function SignalsPage({
         ]}
         openPanelHref="#what-changed"
       />
-      {/* The three sections, in the reader's order, as an array: the shell
+      {/* The sections, in the reader's order, as an array: the shell
           wraps each array entry in its own divided row. */}
       {signalsEvidenceSections({
         model,

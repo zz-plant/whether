@@ -2,7 +2,7 @@
  * Regime Engine entry point: the scorer and its description, composed.
  *
  * `scoreRegime` (`regimeEngineScoring.ts`) is the deterministic, copy-free
- * engine; `describeRegimeAssessment` (`report/regimeDescription.ts`) writes its
+ * engine; `describeRegimeAssessment` (`report/wording/regimeDescription.ts`) writes its
  * codes into the stored `RegimeAssessment`. The scorer takes every input as an
  * argument, the policy composites' rate history included; this layer supplies
  * the bundled one (`TREASURY_POLICY_HISTORY`, read from the Time Machine
@@ -19,7 +19,7 @@ import type {
 import { TREASURY_POLICY_HISTORY } from "./policy/history";
 import { scoreRegime } from "./regimeEngineScoring";
 import type { RegimeMachineSnapshot } from "./regimeStateMachine";
-import { describeRegimeAssessment } from "./report/regimeDescription";
+import { describeRegimeAssessment } from "./report/wording/regimeDescription";
 
 export * from "./regimeEngineCore";
 export {

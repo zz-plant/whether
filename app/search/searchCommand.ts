@@ -39,11 +39,11 @@ export const resolveSearchCommandHref = (query: string, results: ReturnType<type
   }
 
   if (commandJob === "risk") {
-    return "/trust#revisit-call";
+    return "/signals#revisit-call";
   }
 
   if (commandJob === "trust") {
-    return "/trust#trust-snapshot";
+    return "/signals#source-board";
   }
 
   if (commandJob === "approve") {

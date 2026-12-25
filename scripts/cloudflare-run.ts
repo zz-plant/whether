@@ -3,6 +3,8 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 
+import { keepFailureOutput } from "./build-failure.ts";
+import { checkRelease, readBeforeRelease, releaseCheckDeps } from "./release-check.ts";
 import { isWorkerBundleCurrent } from "./worker-bundle.ts";
 
 /**
@@ -99,6 +101,10 @@ async function main() {
     process.exit(runCfDryRun(childEnv));
   }
 
+  /* Only where nobody is watching. A deploy from a workstation is somebody's to check. */
+  const releaseCheck = process.env.WORKERS_CI === "1" ? releaseCheckDeps(childEnv) : null;
+  const before = releaseCheck ? await readBeforeRelease(releaseCheck) : null;
+
   const { status, output } = await runCloudflareDeployCaptured(deployArgs, childEnv);
   if (status !== 0) {
     process.exit(status);
@@ -124,6 +130,15 @@ async function main() {
   }
 
   console.log(`[cloudflare-run] published version ${versionId}`);
+  if (releaseCheck && before) {
+    const verdict = await checkRelease(releaseCheck, {
+      version: versionId,
+      before,
+      undo: process.env.WHETHER_RELEASE_UNDO === "1",
+    });
+    /* A failed build is what the Worker's release watch emails the owner about. */
+    if (verdict === "broken" || verdict === "undone") process.exit(1);
+  }
   process.exit(0);
 }
 
@@ -401,5 +416,6 @@ function ensureCfAuth(env: NodeJS.ProcessEnv): void {
 // Run only when invoked as the command, so importing findPublishedVersionId for a test
 // does not start a deploy.
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  await keepFailureOutput(`node scripts/cloudflare-run.ts ${process.argv.slice(2).join(" ")}`);
   await main();
 }

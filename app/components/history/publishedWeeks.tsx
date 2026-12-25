@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { buildPublishedBriefPath, publishedBriefWeekLabel, type PublishedBrief } from "../../../lib/report/publishedBriefs";
+import { buildPublishedBriefPath, publishedBriefWeekLabel, type PublishedBrief } from "../../../lib/report/brief/publishedBriefs";
 import { getRegimePublicLabel } from "../../../lib/regimePresentation";
 
 const DAY = 86_400_000;
@@ -20,7 +20,7 @@ const shortDate = (time: number) =>
  * published and left open where none was, so the gaps show at a glance. The cells state
  * no reason for an empty week; the list under it names each stretch of them in a line of
  * its own, with the reason where one is recorded (`UNPUBLISHED_WEEKS`,
- * lib/report/publishedBriefs.ts).
+ * lib/report/brief/publishedBriefs.ts).
  */
 export function PublishedWeeks({ briefs }: { briefs: readonly PublishedBrief[] }) {
   if (briefs.length === 0) return null;
@@ -59,7 +59,7 @@ export function PublishedWeeks({ briefs }: { briefs: readonly PublishedBrief[] }
       <figcaption className="flex flex-wrap justify-between gap-x-4 text-xs tabular-nums text-slate-400">
         <span>{shortDate(first)}</span>
         <span>
-          One cell a week. {empty === 0 ? "Every week has a brief." : `${empty} of ${cells.length} ${cells.length === 1 ? "week has" : "weeks have"} no brief and stay empty.`}
+          One cell per week. {empty === 0 ? "Every week has a brief." : `${empty} of ${cells.length} ${cells.length === 1 ? "week has" : "weeks have"} no brief.`}
         </span>
         <span>{shortDate(last)}</span>
       </figcaption>

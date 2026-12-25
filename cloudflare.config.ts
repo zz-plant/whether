@@ -5,11 +5,10 @@
  *
  * One Worker, `whether`, in two shapes. Production is every ordinary build. A Worker Preview is a
  * build with `isPreview` set (`cf previews deploy`, or `CLOUDFLARE_PREVIEW_BUILD=true` under
- * vinext); every pushed branch deploys one, at a public URL named after the branch. A Preview
- * inherits nothing from production: Cloudflare gives it its own Durable Object namespace and no
- * secrets, and its cron triggers never fire. What it does share unless told otherwise — KV,
- * Analytics Engine, rate-limit counters, Workflows — it gets its own of here, or does not get at
- * all, so branch code cannot write production data, start a production Workflow or send mail.
+ * vinext); every pushed branch deploys one, and Cloudflare links it on the pull request. A Preview
+ * inherits no secrets from production, and its cron triggers never fire. What it does share unless
+ * told otherwise — KV, Analytics Engine, rate-limit counters, Workflows, and any Durable Object
+ * bound by the Worker's name — it gets its own of here, or does not get at all, so branch code cannot write production data, start a production Workflow or send mail.
  * Until 2026-11-03 the preview shape was a separate `whether-preview` Worker that was never deployed.
  *
  * Secrets are not here. `cf` cannot set one yet, so they are still set with
@@ -68,19 +67,27 @@ const buildWorker = (shape: Shape): WorkerConfig => {
     assets: { notFoundHandling: "none" },
     // Daily 02:00 UTC ingest, and the weekly send at 14:00 UTC Monday. Weekdays are written as
     // names: Cloudflare counts 1 = Sunday, so the "0 14 * * 1" this replaced sent the Monday
-    // brief on Sundays from May to October 2026. tests/cronSchedule.test.ts rejects a numeric
-    // weekday, and worker/index.ts treats exactly "0 2 * * *" as the daily run. Cron triggers
-    // target production only, so a Preview declares none.
+    // brief on Sundays from May to October 2026. tests/worker/cronSchedule.test.ts rejects a numeric
+    // weekday, and worker/index.ts matches each of these strings exactly. Every ten minutes the
+    // third looks at what reached production (lib/delivery/releaseWatch.ts). Cron triggers target
+    // production only, so a Preview declares none.
     triggers:
       shape === "production"
-        ? [triggers.scheduled({ schedule: "0 2 * * *" }), triggers.scheduled({ schedule: "0 14 * * MON" })]
+        ? [
+            triggers.scheduled({ schedule: "0 2 * * *" }),
+            triggers.scheduled({ schedule: "0 14 * * MON" }),
+            triggers.scheduled({ schedule: "*/10 * * * *" }),
+          ]
         : [],
     env: {
       NEXT_PUBLIC_SITE_URL: bindings.text("https://whether.work"),
-      WHETHER_INGEST_COORDINATOR: bindings.text("1"),
       GITHUB_REPOSITORY: bindings.text("zz-plant/whether"),
       ...(shape === "production"
         ? {
+            // A named Durable Object binding reaches the deployed Worker's objects, from a Preview
+            // too, so branch code would write production's signal store. A Preview reads its own KV.
+            WHETHER_INGEST_COORDINATOR: bindings.text("1"),
+            INGEST_COORDINATOR: bindings.durableObject({ worker: "whether", exportName: "IngestCoordinator" }),
             WHETHER_HISTORY_WORKFLOW: bindings.text("1"),
             WHETHER_BRIEF_FREEZE_WORKFLOW: bindings.text("1"),
             // Both data Workflows merge their own pull request once Cloudflare's branch build of
@@ -88,6 +95,20 @@ const buildWorker = (shape: Shape): WorkerConfig => {
             // "0" hands the merge back to a person without a code change.
             WHETHER_AUTOMERGE_DATA_PRS: bindings.text("1"),
             EMAIL: bindings.sendEmail({}),
+            // Compares what the pages say, once a week (lib/copy/repeatedPages.ts), and does
+            // nothing else: no page, brief or call is written by a model. Workers AI has no local
+            // stand-in, so vite.config.ts and scripts/serve-worker.mjs turn remote bindings off:
+            // otherwise serving the site anywhere would stop to ask for a Cloudflare sign-in.
+            AI: bindings.ai(),
+            // Treasury's rates file for each published week (lib/report/brief/briefSourceData.ts). The
+            // bucket and its lock rule are made by hand before the first deploy that binds it
+            // (docs/cloudflare-deployment-runbook.md, "Source files"); this only names it. Previews
+            // get none, so branch code cannot write to it.
+            WHETHER_SOURCE_DATA: bindings.r2({ name: "whether-source-data" }),
+            // Daily copies of the saved data, subscribers' addresses included, and what the two
+            // browser checks last found (lib/backup/savedDataBackup.ts, lib/delivery/browserChecks.ts).
+            // Private, never served, and made by hand before the first deploy that binds it.
+            WHETHER_BACKUPS: bindings.r2({ name: "whether-backups" }),
             // A Preview's Workflow binding would start the production Workflow, which runs
             // production's code against production's bindings; previews get none.
             REGIME_HISTORY_WORKFLOW: bindings.workflow({
@@ -117,8 +138,6 @@ const buildWorker = (shape: Shape): WorkerConfig => {
       WHETHER_DURABLE_KV: bindings.kv({ id: resources.durableKvId }),
       // Vinext ISR / data cache (fetch, "use cache", unstable_cache): vite.config.ts's cache.data adapter.
       VINEXT_KV_CACHE: bindings.kv({ id: resources.cacheKvId }),
-      // Each Preview gets its own namespace for this class, created by Cloudflare.
-      INGEST_COORDINATOR: bindings.durableObject({ worker: "whether", exportName: "IngestCoordinator" }),
       IMAGES: bindings.images({}),
       // The deployed version (id, tag, timestamp), so /api/health can name the running build.
       CF_VERSION_METADATA: bindings.versionMetadata(),

@@ -66,8 +66,19 @@ gate's own output can be thousands of lines, so the per-task `❌` scrolls out o
 2026-09-15 the run ends by repeating each failure with the lines that named it, which is the part
 that survives.
 
+**The same lines go on the pull request (2026-12-24).** When a build command fails on Workers Builds,
+`scripts/build-failure.ts` takes the end of its output, removes anything the environment calls a
+secret, and saves it to production's KV under `ops:build-failure:<commit>` for a day. The live
+Worker's ten-minute release watch posts it as one comment on the pull request and replaces that
+comment on the next failure (`lib/delivery/buildFailureNotes.ts`), so nobody needs a Cloudflare
+sign-in to read why a build failed. A failed production release is posted on the pull request that
+was merged. It uses the build's own token, which needs Workers KV Storage: Edit; Cloudflare's default
+build token has it, and without it the build log says so and nothing else changes. If no comment has
+come fifteen minutes after a red check, either `bun install` failed (nothing here has run by then)
+or the live Worker is down, and the dashboard is the place to look.
+
 If the build command in the dashboard is ever changed, change `check:vinext` (or the `deploy`
-preset) instead: the tests in `tests/deployGateTestScope.test.ts` pin what that script runs, and
+preset) instead: the tests in `tests/scripts/deployGateTestScope.test.ts` pin what that script runs, and
 the dashboard has no test.
 
 ### "the working tree is not the commit it claims to be"
@@ -121,7 +132,7 @@ holds the GitHub token or a Slack webhook) and reach library code through `globa
 (`lib/runtime/settings.ts`) reads one by name, falling back to `process.env` for scripts and
 local runs, and treats an empty value as unset at either source. The site serves
 without any of them: each provider key switches a read from a keyless path to a keyed one, and
-the Slack signing secret gates one webhook route.
+the Slack signing secret gates the two routes the Slack app calls.
 
 The list itself is `DEPLOYMENT_SECRETS` in `lib/runtime/deploymentSecrets.ts`, and two things read
 it. `bun run secrets:check` compares it with `wrangler secret list` for production and exits 1 when a
@@ -147,11 +158,11 @@ that first reads it.
 | `FRED_API_KEY` | `lib/fred.ts` (`fetchFredRows`) | FRED reads stay on the chart-export CSV. A vintage request (`asOf`) throws instead of returning today's revision. |
 | `ALPHA_VANTAGE_API_KEY` | `lib/saasMultiples.ts` | The SaaS comps median reads SEC EDGAR filings priced with Cboe's delayed quotes, falling back to Yahoo Finance. Neither needs a key. |
 | `GITHUB_TOKEN` | `worker/workflows/regimeHistoryRefresh.ts`, `worker/workflows/weeklyBriefFreeze.ts` | Both Workflows fail loudly at their first line rather than skipping, the freeze before it spends a live read and the archive rebuild before it fetches FRED. Production has never had it: every regime-history instance from 2026-10-19 to at least 2026-11-25, and the 2026-11-23 brief freeze, ended "GITHUB_TOKEN is not configured". Each writes a failing `cron-step` row naming the missing secret, so a lane switched on without it says so on `/trust` instead of going quiet. Fine-grained token on this repository only: contents and pull requests, write (metadata, read, comes with it). There is no checks permission to grant: GitHub offers none for fine-grained tokens. The Workflow reads its branch build before merging (`WHETHER_AUTOMERGE_DATA_PRS`) from the check-runs endpoint (`lib/github/repoClient.ts`), which a public repository answers to any token; if the repository goes private, that read needs a GitHub App or a classic token with `repo` (corrected 2026-11-26). |
-| `SLACK_SIGNING_SECRET` | `lib/api/slackSignature.ts` (`requireSlackSignature`), from `app/api/webhooks/slack/actions/route.ts` | Production answers every interactive Slack action with 503 `slack_signing_secret_not_configured`; outside production the route accepts unsigned requests so it can be exercised without a Slack app. With it, the route checks `X-Slack-Signature` (HMAC-SHA256 over `v0:{timestamp}:{raw body}`) and refuses timestamps more than five minutes off, both with 401. Set it on both lanes; the value is the app's signing secret under Basic Information at api.slack.com. |
+| `SLACK_SIGNING_SECRET` | `lib/api/slackSignature.ts` (`requireSlackSignature`), from `app/api/webhooks/slack/actions/route.ts` and `app/api/slack/command/route.ts` | Production answers every interactive Slack action, `/whether` and "Check with Whether" with 503 `slack_signing_secret_not_configured`; outside production the route accepts unsigned requests so it can be exercised without a Slack app. With it, the route checks `X-Slack-Signature` (HMAC-SHA256 over `v0:{timestamp}:{raw body}`) and refuses timestamps more than five minutes off, both with 401. Set it on both lanes; the value is the app's signing secret under Basic Information at api.slack.com. |
 | `SLACK_WEBHOOK_URL` | `lib/delivery/slack.ts` (`slackChannel.listTargets`), for the Monday brief, both crons' `check-regime-change` alerts and the month-end pulse | The operator's own channel is not a target. Every post still goes to the channels subscribed through the form (the per-team webhook registry), and the three tripwire alerts — a regime change, a flip window narrowing, and (since 2026-09-17) a flash, an outsized move in the short rate or the curve since the previous read — are still recorded in the step's result and still reach alert subscribers by email through `alert-deliveries`. |
-| `WHETHER_OPS_EMAIL` | `lib/delivery/opsNotice.ts` (`sendOpsFailureNotice`), at the end of each cron run and from both Workflows when they fail | Failures are recorded on `/trust` and reach nobody: every run with a failed step writes a failing `ops-notice` row saying the address is unset. With it, a run where any step failed sends one email to that address through the `EMAIL` binding, naming each failed step and its error; a run where everything succeeded sends nothing. The address is not a secret, but set it with `npx wrangler secret put … --name whether` so it stays out of the repository. |
+| `WHETHER_OPS_EMAIL` | `lib/delivery/opsNotice.ts` (`sendOpsFailureNotice`), at the end of each cron run and from both Workflows when they fail | Failures are recorded on `/signals` and reach nobody: every run with a failed step writes a failing `ops-notice` row saying the address is unset. With it, a run where any step failed sends one email to that address through the `EMAIL` binding, naming each failed step and its error; a run where everything succeeded sends nothing. The coordinator's hourly alarm mails the same address when a scheduled run stops running. The address is not a secret, but set it with `npx wrangler secret put … --name whether` so it stays out of the repository. |
 | `CLOUDFLARE_ACCOUNT_ID` | `lib/telemetry/runHistory.ts`, `lib/export/briefScreenshot.ts` | Both readers below report themselves unconfigured. The account id is not a secret, but it is set the same way so the two tokens cannot be present without it. |
-| `CLOUDFLARE_ANALYTICS_READ_TOKEN` | `lib/telemetry/runHistory.ts` (`loadCronRunHistory`), from `app/trust/trustPageModel.ts` | `/trust` renders no "Scheduled runs" section. With it, the page reads the `cron-step` stream back through the Analytics Engine SQL API and shows runs, failures, and last success per scheduled step for the trailing 30 days, cached 15 minutes per isolate under a 2.5s deadline. Token permission: Account Analytics: Read. |
+| `CLOUDFLARE_ANALYTICS_READ_TOKEN` | `lib/telemetry/runHistory.ts` (`loadCronRunHistory`), from `app/signals/evidencePageModel.ts` | `/signals` renders no "When the data jobs last ran" section. With it, the page reads the `cron-step` stream back through the Analytics Engine SQL API and shows runs, failures, and last success per scheduled step for the trailing 30 days, cached 15 minutes per isolate under a 2.5s deadline. Token permission: Account Analytics: Read. |
 | `CLOUDFLARE_BROWSER_RENDERING_TOKEN` | `lib/export/briefScreenshot.ts` (`captureAndStoreBriefScreenshot`), from the Monday cron | The `artifact/brief-screenshot` cron step reports `skipped_unconfigured` and the Slack brief goes out as text blocks. With it, the cron captures the weekly-call block at `/?screenshot=1` through the Browser Rendering screenshot endpoint, stores the PNG in KV under the record date for 60 days, and the Slack post carries it as an image block served from `/api/image/brief-screenshot?date=YYYY-MM-DD`. Token permission: Browser Rendering: Edit. One capture a week sits well inside the free plan's ten minutes of browser time a day. |
 
 The FRED key is free and allows 120 requests a minute. Alpha Vantage's free tier allows 25 requests
@@ -186,7 +197,7 @@ Two platform pieces are declared on both lanes and switched on by text variables
   `BRIEF_FREEZE_WORKFLOW`, freezes this week's brief into `data/published_briefs.json` behind a
   pull request, from inside Cloudflare where FRED is reachable. `WHETHER_BRIEF_FREEZE_WORKFLOW =
   "1"` makes the Monday cron start one instance after the email and Slack steps. Its first step
-  runs the same readiness guard as `bun run brief:freeze` (`lib/report/publishedBriefRecord.ts`
+  runs the same readiness guard as `bun run brief:freeze` (`lib/report/brief/publishedBriefRecord.ts`
   builds the record for both) and retries hourly, up to five times, when the live read is not
   publishable yet. The archive stays append-only: a week the base branch already carries is left
   untouched and the run reports no change. It needs `GITHUB_TOKEN` and `GITHUB_REPOSITORY`; the
@@ -213,7 +224,7 @@ secret refuses in seconds and names the secret in its `brief-freeze` row rather 
    `GITHUB_REPOSITORY` only restates `DEFAULT_GITHUB_REPOSITORY`, but a lane that writes to a
    repository should say which one rather than inherit it from a constant two modules away.
 
-Then watch `/trust` → Scheduled runs for a `Brief freeze outcome` row on the next Monday, and
+Then watch `/signals` → When the data jobs last ran for a `Brief freeze outcome` row on the next Monday, and
 `automation/weekly-brief-freeze-<slug>` for the pull request.
 
 ### Data pull requests merge themselves (2026-10-14)
@@ -222,7 +233,7 @@ With `WHETHER_AUTOMERGE_DATA_PRS` set to `"1"` on the production lane, both data
 
 The branch build is a real gate only because its deploy command became `bun run deploy:cloudflare:branch-check` on 2026-10-14 ("Branch builds" below). Under `npx wrangler preview`, every branch build failed after the gate passed, so a Workflow would never have merged anything. If that command changes again, check that a green branch build still means the deploy gate passed.
 
-A pull request the Workflow may not merge stays open, and the run fails with the reason. That puts it on `/trust` as a failing outcome row and, where `WHETHER_OPS_EMAIL` is set, in the owner's failure email. Set the var to `"0"` to hand merging back to a person.
+A pull request the Workflow may not merge stays open, and the run fails with the reason. That puts it on `/signals` as a failing outcome row and, where `WHETHER_OPS_EMAIL` is set, in the owner's failure email. Set the var to `"0"` to hand merging back to a person.
 
 Why not wait for a longer preview trial: `data/published_briefs.json` is deliberately never
 backfilled, so every week spent proving this is a week the record can never honestly claim. The
@@ -232,14 +243,98 @@ a bad run throws and opens nothing, and it now writes its own failing row either
 To retire one, remove its binding and, for the object, change its export to
 `exports.durableObject({ state: "deleted" })` rather than dropping it: `worker.exports` replaced
 Wrangler's ordered `migrations` list, so the declaration is the class's whole lifecycle, and
-`tests/cloudflareConfig.test.ts` holds it to SQLite on both lanes until someone means otherwise. The
+`tests/worker/cloudflareConfig.test.ts` holds it to SQLite on both lanes until someone means otherwise. The
 coordinator's promotion criterion, so it is a decision and not a drift: two consecutive weeks on
 the preview lane in which its `GET /status` reports a model and a scheduled alarm on every check,
-and the `refresh-operating-state` row on the preview `/trust` run history shows no failures.
+and the `refresh-operating-state` row on the preview `/signals` run history shows no failures.
+
+### Source files for published weeks (`WHETHER_SOURCE_DATA`)
+
+Production binds the R2 bucket `whether-source-data`, where the Monday freeze keeps Treasury's rates
+file for the week (`docs/agents/data-and-platform.md`, "Source files for a published week"). The
+binding names the bucket, so **create the bucket before the first deploy that carries the binding**:
+
+```bash
+npx wrangler r2 bucket create whether-source-data
+npx wrangler r2 bucket lock add whether-source-data keep-published-weeks weeks/ --retention-indefinite
+npx wrangler r2 bucket lock list whether-source-data
+```
+
+The rule stops anything under `weeks/` from being overwritten or deleted for as long as the rule is
+there. Whoever owns the account can remove it. Leave the bucket private: the site serves the files
+through `/brief/<week>/source/<file>`, which checks each one against the hash in its record. Worker
+Previews bind no bucket, so a freeze there publishes without a file and says so.
+
+Then watch `/signals` → When the data jobs last ran for a "Brief source file saved" row on the next Monday.
+
+### Backups (`WHETHER_BACKUPS`)
+
+Every day at 02:00 UTC production copies the records nothing else could rebuild (subscribers, Slack
+and Teams channels, alerts, the log of condition changes) from `WHETHER_DURABLE_KV` to the private R2
+bucket `whether-backups` (`lib/backup/savedDataBackup.ts`). A copy that fails, or a list that lost
+records overnight, is emailed to the owner like any other failed step. **Create the bucket before the
+first deploy that carries the binding**:
+
+```bash
+npx wrangler r2 bucket create whether-backups
+```
+
+The copies hold subscribers' addresses and channels' webhook URLs. Leave the bucket private, turn on
+no public address for it, and never attach a copy to an issue or a pull request. The site deletes a
+copy after 35 days and always keeps the newest seven.
+
+**To put records back**, download the newest good copy and look before writing:
+
+```bash
+npx wrangler r2 object get whether-backups/latest.json --remote --pipe
+npx wrangler r2 object get whether-backups/kv/<name from latest.json> --remote --file copy.json.gz
+bun run backup:restore copy.json.gz            # counts what is missing, writes nothing
+bun run backup:restore copy.json.gz --apply    # puts back only what is missing
+rm copy.json.gz
+```
+
+It never overwrites a record that still exists, so somebody who left the list since the copy was made
+stays off it. A record deleted on purpose, such as an address someone asked to have removed, would
+come back: delete it again after a restore. For a record that is damaged but still there, delete the
+key first.
+
+`latest.json` names the last copy that looked right. When a list shrinks it stays where it was and
+the email repeats daily, until the list recovers or you delete `latest.json` to accept the new count.
+
+The bucket is in the same Cloudflare account as the site, so it covers a mistake and not a lost
+account. The copy outside Cloudflare is the Mac's, and is optional: `upkeep/browser-check/README.md`.
+The same bucket holds what the two browser checks last found, under `browser-checks/`.
+
+## Releases nobody is watching (2026-12-22)
+
+Everything here runs on Cloudflare. None of it needs GitHub Actions, a new secret, or anyone's session.
+
+**The check after a release.** When Workers Builds releases `main`, `scripts/cloudflare-run.ts` reads the main pages
+(`scripts/smoke-page-checks.ts`) before the upload and again after it (`scripts/release-check.ts`). A page that worked
+before and fails five tries in a row, over more than a minute, makes the release broken and fails its build. With the
+build variable `WHETHER_RELEASE_UNDO=1` (Cloudflare, Workers, whether, Settings, Build), it also puts the version before
+back, using the token the build deploys with. Without the variable it reports and changes nothing. It leaves the release
+alone when the answers say nothing about the site (403, 429, no connection), when another version is live by then, and when
+Cloudflare refuses the rollback, which it does across a Durable Object class change. Undoing starts no build, so it
+cannot loop.
+
+**The release watch.** A cron every ten minutes (`lib/delivery/releaseWatch.ts`) compares the newest commit on `main`, its
+Workers Builds check, and the commit that is running. It sends `WHETHER_OPS_EMAIL` one email per release that failed, was
+undone, or is not live after two hours. While `main` is in that state nothing else reaches production, the weekly brief
+included, so the email says to fix or revert it. If a broken release stops the Worker's cron and undo is off or fails, no
+email can go out.
+
+**Routine merges.** The same cron merges an open pull request the owner labeled `routine`. `lib/github/routineMerge.ts`
+lists the conditions: the owner set the label last, nothing was pushed since (by GitHub's record of the push), it is a branch
+of this repository, every file is on the list in `lib/github/routinePaths.ts`, its Workers Builds check passed, and the
+newest release is live and healthy. It merges one at a time. One it may not merge stays open, and the owner gets one email
+saying why. Create the label to switch this on; delete it to switch it off. The site's `GITHUB_TOKEN` already has the
+permissions it needs. GitHub cannot tell the owner's own click from a tool signed in as the owner, so a tool with that access
+can set the label too.
 
 ## Validating config without deploying
 
-`bun run test tests/cloudflareConfig.test.ts tests/cronSchedule.test.ts` evaluates
+`bun run test tests/worker/cloudflareConfig.test.ts tests/worker/cronSchedule.test.ts` evaluates
 `cloudflare.config.ts` for production and for a preview offline. `bun run deploy:cloudflare:dry-run`
 builds production and runs `cf deploy --prebuilt --dry-run`, which validates the Build Output and
 prints every binding it resolved without credentials or a request; run it after any config edit.
@@ -292,7 +387,7 @@ Locally the production dry run is a manual check: `bun run deploy:cloudflare:dry
 
 Every pushed branch gets its own Workers Builds run from the Worker's Previews base config: the same build command (`bun run check:vinext`), then the base config's deploy command, `bun run deploy:cloudflare:branch-check`. Since 2026-11-03 that deploys a Worker Preview of the branch: it builds with `isPreview` set, runs the adapter's contract check, uploads with `cf previews deploy`, and prints the Preview's URL into the build log (`[cloudflare-run] preview: …`). Packaging, binding and bundle-size failures still show on the pull request's check before the merge, and so does a Preview that would not upload — which also keeps a data pull request from merging itself, so a red preview upload is worth reading.
 
-What a Preview runs against is the reason this waited. Cloudflare gives each Preview its own Durable Object namespace and none of production's secrets, and cron triggers never fire on one; but KV, Analytics Engine, rate-limit counters and Workflows are shared unless the configuration says otherwise, and the read path writes to KV in the background. So `cloudflare.config.ts` gives a Preview the preview resources (`WHETHER_DURABLE_KV_PREVIEW`, created 2026-11-03 because the id `wrangler.toml` named had never existed; `VINEXT_KV_CACHE_PREVIEW`; `whether_telemetry_preview`; its own rate-limit namespaces), no Workflow binding (it would start the production Workflow), no `EMAIL`, and the mockups switch on. `tests/cloudflareConfig.test.ts` fails if a Preview ever shares a resource with production. Preview URLs are public, like the site.
+What a Preview runs against is the reason this waited. A Preview gets none of production's secrets, and cron triggers never fire on one; but a Durable Object bound by the Worker's name, KV, Analytics Engine, rate-limit counters and Workflows are shared unless the configuration says otherwise, and the read path writes to KV in the background. So `cloudflare.config.ts` gives a Preview the preview resources (`WHETHER_DURABLE_KV_PREVIEW`, created 2026-11-03 because the id `wrangler.toml` named had never existed; `VINEXT_KV_CACHE_PREVIEW`; `whether_telemetry_preview`; its own rate-limit namespaces), no `INGEST_COORDINATOR` binding (it would write production's signal store; until 2026-12-24 a Preview had one), no Workflow binding (it would start the production Workflow), no `EMAIL`, and the mockups switch on. `tests/worker/cloudflareConfig.test.ts` fails if a Preview ever shares a resource with production. Preview URLs are public, like the site.
 
 The command was `npx wrangler preview` until 2026-10-14, which every branch failed: it ran Wrangler against the raw sources, without the vinext build, and could not resolve `@opentelemetry/api` or `virtual:vinext-image-adapters`. From then until 2026-11-03 it validated a separate `whether-preview` Worker that was never deployed, and uploaded nothing. Previews cap at 500 per Worker and 100 deployments each, and every pushed branch makes one; remove a merged branch's with `npx cf previews delete <branch>` if the count nears the cap.
 
@@ -318,11 +413,13 @@ To deploy one from a workstation, `npx cf auth login` first.
 
 ## Runtime bindings
 
-`cloudflare.config.ts` declares the following bindings on both lanes:
+`cloudflare.config.ts` declares the following bindings, on both lanes unless one says otherwise:
 
 - `ASSETS` — Workers Static Assets binding for vinext output.
 - `IMAGES` — Workers Images binding used by the `/_vinext/image` worker route.
 - `WHETHER_SUBSCRIBE_RATE_LIMITER` and `WHETHER_PUBLIC_WRITE_RATE_LIMITER` — Workers [rate limiting](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/) bindings (`bindings.rateLimit`), read through `lib/runtime/rateLimit.ts`. The first fronts every path that sends a verification email (`/api/email/subscribe`, `/api/subscribe`, `/api/mcp?tool=subscribe`, all through `subscribeAndSendVerification`) at 5 a minute per connecting address; the second fronts the browser telemetry intake at 60 a minute. A refused request answers 429 with `Retry-After`. Counters are per Cloudflare location and eventually consistent, so this is abuse control, not accounting. The namespace is account-wide and shared counters follow it, which is why the preview lane declares its own. Absent (tests, `bun run dev`), every check allows.
+- `WHETHER_SOURCE_DATA` — R2 bucket `whether-source-data`, on production only; see "Source files for published weeks" above.
+- `WHETHER_BACKUPS` — R2 bucket `whether-backups`, private and on production only; see "Backups" above.
 - `CF_VERSION_METADATA` — Workers [Version Metadata](https://developers.cloudflare.com/workers/runtime-apis/bindings/version-metadata/) binding. Surfaces `id`, `tag`, and `timestamp` for the live deploy. `app/api/health/route.ts` reads `globalThis.CF_VERSION_METADATA.id` to populate the `commitSha` field, replacing the previous Pages-only `CF_PAGES_COMMIT_SHA` lookup.
 - `ANALYTICS` — Workers [Analytics Engine](https://developers.cloudflare.com/analytics/analytics-engine/) dataset (`whether_telemetry` on production, `whether_telemetry_preview` on the preview lane). All three first-party telemetry routes (`/api/telemetry/web-vitals`, `/api/telemetry/operator-workflow`, `/api/telemetry/content-measurement`) write through `lib/telemetry/analyticsEngine.ts`. Schema: `index1 = stream`, `blob1 = stream`, `blob2 = JSON event payload`, with optional typed `doubles` (e.g. web-vitals `value` and `delta`). Datasets auto-create on first write — no extra provisioning needed. When the binding is absent (local dev / tests) the helper falls back to a tagged `console.info` line so behavior matches the previous black-hole path without throwing. **Querying**: the Analytics Engine binding only supports `writeDataPoint` from Workers; to read the data, use the [Cloudflare GraphQL Analytics API](https://developers.cloudflare.com/analytics/graphql-api/) with an API token that has `Workers Analytics Engine` read permissions. Filter on `dataset = 'whether_telemetry'` and extract fields from the JSON blob in `blob2`. `lib/telemetry/runHistory.ts` does this from the Worker for the `cron-step` stream so `/trust` can show what the scheduled jobs did (see `CLOUDFLARE_ANALYTICS_READ_TOKEN` above); `WHETHER_TELEMETRY_DATASET` names the lane's dataset for that read, and is set on the preview lane only.
 
@@ -332,7 +429,7 @@ To deploy one from a workstation, `npx cf auth login` first.
 
 All repositories (`lib/operatingState/snapshotStore.ts`, `lib/storage/postureTransitionEventRepository.ts`, `lib/storage/regimeAlertRepository.ts`, `lib/ingestion/store.ts`, and the subscriber, Slack-webhook and alert stores) store in `WHETHER_DURABLE_KV`; the shared accessor is `getWhetherKv()` in `lib/runtime/kv.ts`, which refuses a binding without `list()`. Stored JSON is read back through `getJson` / `parseStoredJson` in the same module, narrowed by a zod schema or the store's own parser; an unparseable or non-matching record reads as no record. Every `get…Store()` / `get…Repository()` picks KV or its in-memory fallback through `selectStoreByBinding` (`lib/runtime/storeSelection.ts`), which re-checks the binding on each call the way `getDefaultIngestionStore` does, so a call that ran before the binding was installed no longer leaves the isolate writing to memory.
 
-The consolidated state architecture operates around `refreshOperatingState()`, which executes the single authoritative signal refresh, pure regime evaluation, `OperatingSnapshot` persistence, state machine update, and transition recording. Current brief reads project the latest committed `OperatingSnapshot`; explicit historical reads continue to reconstruct the requested period. Read paths perform zero writes while the materialized signal store is current; a cold store ingests inline, and a stale one takes the refresh lock and refreshes off the request (Invariants 1, 1b, 1c in `tests/architectureInvariants.test.ts`).
+The consolidated state architecture operates around `refreshOperatingState()`, which executes the single authoritative signal refresh, pure regime evaluation, `OperatingSnapshot` persistence, state machine update, and transition recording. Current brief reads project the latest committed `OperatingSnapshot`; explicit historical reads continue to reconstruct the requested period. Read paths perform zero writes while the materialized signal store is current; a cold store ingests inline, and a stale one takes the refresh lock and refreshes off the request (Invariants 1, 1b, 1c in `tests/repoRules/architectureInvariants.test.ts`).
 
 Both lanes' namespaces exist and their ids are in `cloudflare.config.ts`. To create another
 namespace, `npx cf kv namespaces create --title <title>`, then add a `bindings.kv({ id })` entry to
@@ -358,5 +455,5 @@ If a build (local, or the Workers Builds log) reports a new warning class, treat
 
 ## Shared UI import exceptions
 
-- None live today: `app/components/uiIcons.tsx` imports Lucide icons from `lucide-react` directly, and `simple-icons` is not a dependency (the inlined-SVG workaround that `app/components/workAppIcon.tsx` carried is gone with it).
-- If a shared client module ever needs per-icon or third-party brand icons again, treat any deep import path inside shared UI (`lucide-react/dist/esm/icons/*`, `simple-icons/components/*`) as an explicit bundle-cost tradeoff that must be re-measured in `bun run build`.
+- None live today: every icon is drawn in `packages/ui/src/icons.tsx` with no package behind it, and `simple-icons` is not a dependency (the inlined-SVG workaround that ~~`app/components/workAppIcon.tsx`~~ carried is gone with it).
+- If a shared client module ever needs per-icon or third-party brand icons again, treat any deep import path inside shared UI (such as `simple-icons/components/*`) as an explicit bundle-cost tradeoff that must be re-measured in `bun run build`.

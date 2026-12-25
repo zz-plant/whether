@@ -4,7 +4,7 @@ import Link from "next/link";
 import type { RegimeKey } from "../../../lib/regimeEngine";
 import { CONDITION_SIDE_MEANINGS, getOrderedRegimeLegend, REGIME_STYLE_TOKENS } from "../../../lib/regimePresentation";
 import { ConditionIcon } from "../ui/conceptIcons";
-import { regimeSignalLabel } from "../../../lib/report/signalTranslations";
+import { regimeSignalLabel } from "../../../lib/report/wording/signalTranslations";
 import { STORAGE_KEYS } from "../../../lib/storage/keys";
 import { formatThresholdNumber } from "../../../lib/formatters";
 import { createBrowserSource, useBrowserSource } from "../browserSource";
@@ -178,10 +178,10 @@ export function ConditionsLegend({
             );
           })}
           <Link
-            href="/trust#formula-reference"
+            href="/signals#formula-reference"
             className="weather-hit text-sky-300 underline decoration-sky-700 underline-offset-4 hover:text-sky-200"
           >
-            {currentRegime ? "The four conditions and how they are set" : "How they are set"}
+            {currentRegime ? "How the four conditions are set" : "How they are set"}
           </Link>
         </span> : null}
       </p>

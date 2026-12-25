@@ -14,7 +14,7 @@
  */
 import { siteUrl } from "../siteUrl";
 import { OG_BG, OG_RULE, OG_TEXT, OG_TEXT_MUTED, OG_TEXT_SECONDARY } from "../image/ogTheme";
-import { SHARE_REFERRAL_PARAM, SHARE_REFERRAL_VALUE } from "../report/briefArtifact";
+import { SHARE_REFERRAL_PARAM, SHARE_REFERRAL_VALUE } from "../report/brief/briefArtifact";
 import { HOME_MONDAY_EMAIL_HASH } from "../report/home/homeSectionModel";
 
 /** Escapes text for an HTML body or a quoted attribute. The one copy every email uses. */
@@ -164,7 +164,7 @@ export const renderEmailShell = ({
     `<hr style="border:none;border-top:1px solid ${OG_RULE};margin-top:24px;" />`,
     `<table role="presentation" style="width:100%;border-collapse:collapse;"><tr>`,
     `<td style="font-size:0.7rem;color:${OG_TEXT_MUTED};padding-top:12px;">`,
-    `<a href="${baseUrl}/trust" style="color:${OG_TEXT_MUTED};text-decoration:underline;">Methodology</a>`,
+    `<a href="${baseUrl}/signals#formula-reference" style="color:${OG_TEXT_MUTED};text-decoration:underline;">Methodology</a>`,
     ` · `,
     `<a href="${baseUrl}/share" style="color:${OG_TEXT_MUTED};text-decoration:underline;">Share</a>`,
     ` · `,

@@ -5,7 +5,7 @@ import {
   companyFilingLookupSchema,
   describeLookupFailure,
   type companyFilingSchema,
-} from "../../../lib/report/companyFiling";
+} from "../../../lib/report/company/companyFiling";
 import type { z } from "zod";
 
 type CompanyFiling = z.infer<typeof companyFilingSchema>;
@@ -13,7 +13,7 @@ type CompanyFiling = z.infer<typeof companyFilingSchema>;
 const SAMPLE_TICKERS = ["NET", "DOCU", "DDOG", "ABNB"] as const;
 
 /**
- * Fills the figures below from a public company's latest SEC filing, so a public company's
+ * Fills the planner's figures from a public company's latest SEC filing, so a public company's
  * operator types one word instead of four numbers. It says what it will change before it does.
  */
 export function CompanyFilingLookup({ onFiling }: { onFiling: (filing: CompanyFiling) => void }) {
@@ -50,7 +50,7 @@ export function CompanyFilingLookup({ onFiling }: { onFiling: (filing: CompanyFi
       <div className="flex flex-wrap items-end gap-2">
         <div className="min-w-0 flex-1">
           <label htmlFor={inputId} className="block text-sm text-slate-200">
-            Public company? Your ticker
+            Your ticker
           </label>
           <input
             id={inputId}

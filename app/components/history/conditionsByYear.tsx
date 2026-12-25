@@ -1,5 +1,5 @@
-import type { RecordCalendar } from "../../../lib/report/recordCalendar";
-import { isLightField } from "../../../lib/report/recordBandCodec";
+import type { RecordCalendar } from "../../../lib/report/history/recordCalendar";
+import { isLightField } from "../../../lib/report/history/recordBandCodec";
 import { formatMonthShortUtc } from "../../../lib/formatters";
 import { ConditionIcon, ConditionWord } from "../ui/conceptIcons";
 import { HistoryReadout } from "./historyReadout";
@@ -143,15 +143,14 @@ export function ConditionsByYear({
       {/* The month under the pointer or the focus; at rest, the grid's domain. One line
           tall at every width, so a long month's words never move the grid. */}
       <p data-readout aria-hidden="true" className="min-h-[2.75rem] text-fluid-sm leading-snug tabular-nums text-slate-300 @[30rem]:min-h-[1.5rem]">
-        <span data-readout-rest>{calendar.rangeLabel} · one cell per month-end</span>
+        <span data-readout-rest>{calendar.rangeLabel} · one cell per month</span>
         <span data-readout-live hidden />
       </p>
       <DataTable
         className="w-full table-fixed border-collapse"
         caption={
           <>
-            Conditions at each month-end, {calendar.rangeLabel}, a row per year and a column per month. Each month opens the
-            brief as it read then.
+            Conditions at the end of each month, {calendar.rangeLabel}. Each month links to its guidance.
           </>
         }
       >
@@ -169,7 +168,7 @@ export function ConditionsByYear({
         >
           <DataTable
             className="mt-3 w-full table-fixed border-collapse"
-            caption={`Conditions at each month-end, ${calendar.rangeLabel}, older years.`}
+            caption={`Conditions at the end of each month, ${calendar.rangeLabel}, older years.`}
           >
             {colgroup}
             {tableHead}

@@ -17,11 +17,11 @@
  * token roles mirrored in `lib/image/ogTheme.ts`, in both themes.
  */
 import type { HomePageAssembly } from "../report/home/contracts";
-import { briefArtifactOf, briefSourceFromReportData, buildBriefDocument } from "../report/briefDocument";
-import { resolveSharedBriefUrl } from "../report/briefArtifact";
-import { areaRuleLine } from "../report/operatingCalls";
-import { weeklyCallChangeLines } from "../report/weeklyCallContract";
-import { buildFlipProximity } from "../report/flipProximity";
+import { briefArtifactOf, briefSourceFromReportData, buildBriefDocument } from "../report/brief/briefDocument";
+import { resolveSharedBriefUrl } from "../report/brief/briefArtifact";
+import { areaRuleLine } from "../report/decisions/operatingCalls";
+import { weeklyCallChangeLines } from "../report/brief/weeklyCallContract";
+import { buildFlipProximity } from "../report/scores/flipProximity";
 import { REGIME_ORDER } from "../regimePresentation";
 import type { RegimeKey } from "../types";
 import { siteUrl } from "../siteUrl";
@@ -197,8 +197,8 @@ ${documentHead(theme)}
 </head>
 <body>
 <main id="main-content">
-<h1>This week's guidance could not be read just now.</h1>
-<div class="foot"><p>The frame tries again each time the page opens.</p><a href="${escapeHtml(`${siteUrl}/`)}" target="_blank" rel="noopener">Open the brief on Whether →</a></div>
+<h1>We can't load this week's guidance right now.</h1>
+<div class="foot"><p>Reload the page to try again.</p><a href="${escapeHtml(`${siteUrl}/`)}" target="_blank" rel="noopener">Open the brief on Whether →</a></div>
 </main>
 </body>
 </html>`;

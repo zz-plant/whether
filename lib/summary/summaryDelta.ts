@@ -88,7 +88,7 @@ export const buildSummaryDelta = (weeklySummary: WeeklySummary, monthlySummary: 
   // read "Regime steady in Freezing.", the engine's noun in a reader sentence.
   const regimeBullet = regimeChanged
     ? `Conditions changed to ${monthlySummary.regimeLabel}.`
-    : `Conditions held at ${monthlySummary.regimeLabel}.`;
+    : `Conditions are still ${monthlySummary.regimeLabel}.`;
   const constraintBullet = `${buildConstraintSummary(added, removed)}.`;
   const provenance = {
     weeklyAgeHours,

@@ -10,11 +10,24 @@ import type { ReactElement } from "react";
  */
 export { OG_FONT_BODY, OG_FONT_DISPLAY, OG_FONT_STAMP } from "../../../lib/image/ogFonts";
 
-export {
-  OG_BG, OG_PANEL, OG_BORDER, OG_BORDER_STRONG, OG_TEXT, OG_TEXT_SECONDARY, OG_TEXT_MUTED,
-  OG_ACCENT, OG_LINE_CROSSED, OG_LINE_CROSSED_MARK, OG_LINE_CROSSED_BG, OG_CONDITION_INK,
-} from "../../../lib/image/ogTheme";
-import { OG_BORDER_STRONG } from "../../../lib/image/ogTheme";
+import { OG_BG_LIGHT, OG_SKY, OG_SKY_PAPER, ogSkyGround } from "../../../lib/image/ogTheme";
+import type { RegimeKey } from "../../../lib/types";
+
+/**
+ * The cards' own surfaces: the light theme, which is what the link opens on.
+ *
+ * They were drawn in the night slate until 2026-12-22, so a shared link was a dark
+ * card in front of a light page. `CARD_PAPER` is the page ground and the sheet on
+ * it; `cardSky` is the opening sky a page that reads the week starts on, and a card
+ * for such a page starts on it too. Stormy's sky is the one dark one, as on the site.
+ */
+export const CARD_PAPER = { ground: OG_BG_LIGHT, ...OG_SKY_PAPER.light } as const;
+
+/** A condition's sky for a card: its ground and the two inks that read on it. */
+export const cardSky = (regime: RegimeKey) => {
+  const sky = OG_SKY.light[regime];
+  return { ground: ogSkyGround(sky, CARD_PAPER.ground), ink: sky.ink, muted: sky.muted };
+};
 
 /**
  * The share cards' signature: a horizon line with rising strokes, tinted by
@@ -24,13 +37,15 @@ import { OG_BORDER_STRONG } from "../../../lib/image/ogTheme";
  */
 export const GlyphMotif = ({
   tone,
+  horizon = tone,
   size = 36,
 }: {
   tone: string;
+  horizon?: string;
   size?: number;
 }): ReactElement => (
   <svg width={size} height={size} viewBox="0 0 32 32">
-    <line x1={4} y1={26} x2={28} y2={26} stroke={OG_BORDER_STRONG} strokeWidth={2.4} strokeLinecap="round" />
+    <line x1={4} y1={26} x2={28} y2={26} stroke={horizon} strokeWidth={2.4} strokeLinecap="round" />
     <line x1={6} y1={22} x2={11} y2={16} stroke={tone} strokeWidth={2.4} strokeLinecap="round" />
     <line x1={13} y1={19} x2={18} y2={12} stroke={tone} strokeWidth={2.4} strokeLinecap="round" />
     <line x1={20} y1={15} x2={25} y2={7} stroke={tone} strokeWidth={2.4} strokeLinecap="round" />

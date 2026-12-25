@@ -1,4 +1,4 @@
-import type { DecisionArea } from "./report/boundedDecisionRules";
+import type { DecisionArea } from "./report/decisions/boundedDecisionRules";
 import { getResourceArticleDecisionAreas, resourceArticles, type ResourceArticle } from "./resourceArticles";
 import { resourcePillarPages } from "./resourcesContent";
 import { isIndexableResourceArticleSlug, isIndexableResourcePillarSlug } from "./seo/indexationPolicy";
@@ -61,7 +61,7 @@ export const buildResourceHubEntries = (): ResourceHubEntry[] => [
     href: "/resources/how-vc-firms-can-enforce-capital-discipline-across-portfolios",
     title: "How VC firms can enforce capital discipline across portfolios",
     description:
-      "A portfolio-level operating standard: one guidance reading, one set of pause and restart lines, applied across every company a firm backs.",
+      "Use the same guidance, and the same pause and restart lines, at every company your firm backs.",
     kind: "standalone",
   },
 ];

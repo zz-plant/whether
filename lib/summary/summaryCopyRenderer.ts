@@ -1,5 +1,5 @@
-import { DECISION_CONTRACT_LABELS } from "../report/reportCopy";
-import { MARGIN_LABEL } from "../report/reportFormatting";
+import { DECISION_CONTRACT_LABELS } from "../report/wording/reportCopy";
+import { MARGIN_LABEL } from "../report/wording/reportFormatting";
 import { buildComplianceStamp } from "../exportNotices";
 import { formatExportConfidenceWord } from "../export/exportTerms";
 import { formatSourceLine, type SummaryConfidence } from "./summaryFormatting";
@@ -64,8 +64,6 @@ export const renderWeeklySummaryCopy = ({
     ...structured.climate.summary,
     "",
     "",
-    "This is what conditions reward right now.",
-    "",
     "",
     "---",
     "",
@@ -76,14 +74,14 @@ export const renderWeeklySummaryCopy = ({
     "",
     "---",
     "",
-    "EXECUTION PRIORITIES THAT TRAVEL WELL",
+    "WORK TO PUT FIRST",
     "",
     ...toBullets(structured.executionPriorities),
     "",
     "",
     "---",
     "",
-    "WATCHOUTS THAT BREAK EXECUTION",
+    "WHAT TO AVOID",
     "",
     ...toBullets(structured.watchouts),
     "",
@@ -108,7 +106,7 @@ export const renderWeeklySummaryCopy = ({
     MARGIN_LABEL.toUpperCase(),
     "",
     `${MARGIN_LABEL}: ${confidenceWord}`,
-    "Uncertainty: this is an interpretive read, not a forecast. Check the assumptions against your own numbers before you act on it.",
+    "This is our reading of the data, not a forecast. Check it against your own numbers before you act.",
     "",
     "",
     "---",

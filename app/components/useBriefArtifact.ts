@@ -1,6 +1,6 @@
 "use client";
 
-import { parseBriefArtifact, type BriefArtifact } from "../../lib/report/briefArtifact";
+import { parseBriefArtifact, type BriefArtifact } from "../../lib/report/brief/briefArtifact";
 import { BRIEF_ARTIFACT_ELEMENT_ID } from "./briefArtifactScript";
 import { createBrowserSource, useBrowserSource } from "./browserSource";
 
@@ -15,7 +15,7 @@ import { createBrowserSource, useBrowserSource } from "./browserSource";
  *
  * The parse has to be cached, not just the read. `parseBriefArtifact` allocates,
  * and `getSnapshot` runs on every render — returning a fresh object each time is
- * the one way this conversion could spin. `tests/browserSource.test.ts` pins that.
+ * the one way this conversion could spin. `tests/app/components/browserSource.test.ts` pins that.
  */
 const briefArtifactSource = createBrowserSource<BriefArtifact | null>({
   read: () => {

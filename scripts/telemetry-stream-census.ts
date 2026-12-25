@@ -36,9 +36,9 @@ const DECLARED_STREAMS = TELEMETRY_STREAMS;
 
 /** What reads each stream today, so a zero row can be judged against intent. */
 const READERS: Record<string, string> = {
-  "cron-step": "lib/telemetry/runHistory.ts → /trust",
+  "cron-step": "lib/telemetry/runHistory.ts → /signals",
   "content-measurement": "scripts/seo-page-metrics.ts → SEO refresh queue",
-  activation: "lib/telemetry/activationFunnelReport.ts → /trust; scripts/first-act-report.ts → which section a visit first used",
+  activation: "lib/telemetry/activationFunnelReport.ts → /signals; scripts/first-act-report.ts → which section a visit first used",
   search: "this census only",
   "dead-click": "scripts/dead-click-report.ts → which parts of a page are pressed and do nothing",
   "agent-tool": "scripts/agent-tool-report.ts → which tools agents call and where they are refused",

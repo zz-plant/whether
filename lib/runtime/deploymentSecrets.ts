@@ -66,7 +66,7 @@ export const DEPLOYMENT_SECRETS: readonly DeploymentSecret[] = [
   {
     name: "SLACK_SIGNING_SECRET",
     requiredOn: never,
-    withoutIt: "Production answers every interactive Slack action with 503.",
+    withoutIt: "Production answers every interactive Slack action and the /whether command with 503.",
   },
   {
     name: "SLACK_WEBHOOK_URL",
@@ -76,12 +76,12 @@ export const DEPLOYMENT_SECRETS: readonly DeploymentSecret[] = [
   {
     name: "CLOUDFLARE_ACCOUNT_ID",
     requiredOn: never,
-    withoutIt: "/trust shows no scheduled runs and the Slack brief carries no screenshot.",
+    withoutIt: "/signals shows no scheduled runs and the Slack brief carries no screenshot.",
   },
   {
     name: "CLOUDFLARE_ANALYTICS_READ_TOKEN",
     requiredOn: never,
-    withoutIt: "/trust renders no Scheduled runs section, and the Monday reader-return record is skipped.",
+    withoutIt: "/signals renders no scheduled runs, and the Monday reader-return record is skipped.",
   },
   {
     name: "CLOUDFLARE_BROWSER_RENDERING_TOKEN",

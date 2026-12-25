@@ -21,19 +21,27 @@ export const MCP_SERVER_INFO = {
   version: "1.1.0",
 } as const;
 
+/* The server as the official MCP Registry lists it (`server.json`), read by the server card.
+   `tests/lib/agent/aiCatalog.test.ts` holds the two together. */
+export const MCP_SERVER_REGISTRY = {
+  name: "io.github.zz-plant/whether",
+  title: "Whether",
+  description: "This week's call on startup hiring, fundraising and burn, from U.S. rates and credit data.",
+} as const;
+
 /* Read by the client at initialize and usually placed in the model's context, so it says
    which questions Whether answers, where to start and what to check before acting, and leaves
    the per-tool detail to the tool descriptions. A model reaches for a server whose instructions
    name the question it was asked; until 2026-10-28 these opened on "public macro data" and never
    said hire, raise or burn. It names tools by hand, as prose grouped by use; get_signals,
    get_analog_playbook and list_agent_skills are left to tools/list on purpose.
-   `tests/agentDiscoveryParity.test.ts` fails on a name the registry does not serve, and on a
+   `tests/lib/agent/agentDiscoveryParity.test.ts` fails on a name the registry does not serve, and on a
    tool added to the registry until it is named here or left out on purpose there.
 
    The opening paragraph stands on its own within 512 characters: ChatGPT's developer-mode
    guide asks servers to keep the first 512 self-contained, and until 2026-12-08 that cut fell
    mid-sentence, before the reading's date, the link and the advice limit were named.
-   `tests/mcpServerInstructions.test.ts` holds it there. */
+   `tests/lib/mcp/mcpServerInstructions.test.ts` holds it there. */
 export const MCP_SERVER_INSTRUCTIONS_LEAD =
   "Whether gives startup leaders this week's call on hiring, fundraising and burn, from U.S. interest-rate and " +
   "credit-market data, published every Monday. Use it when someone asks whether to hire or freeze hiring, raise now " +
@@ -46,15 +54,15 @@ export const MCP_SERVER_INSTRUCTIONS =
   `${MCP_SERVER_INSTRUCTIONS_LEAD}\n\n` +
   `${AGENT_START_TOOL} is one small answer: the conditions, the margin, whether the data is live and current ` +
   "(when automation.ready is false, do not act on it without a person looking), " +
-  "where each score sits against its pause, resume and change lines, what moved each score, and the guidance. " +
-  "The call is the same for every company; what it means for one depends on its runway and stage, so apply it to those " +
+  "where each score is against its pause, resume and change lines, what moved each score, and the guidance. " +
+  "The call is the same for every company. What it means for one depends on its runway and stage, so apply it to those " +
   "when the user gives them. " +
   "get_brief is the full weekly brief (about 22KB), for its wording, provenance and the other cadences. " +
-  "get_changes_since says whether the published call changed since a week you name; a scheduled agent passes the nextSince it got last time and acts only when changed is true. " +
+  "get_changes_since tells you whether the published call changed since a week you name. A scheduled agent passes the nextSince it got last time and acts only when changed is true. " +
   "get_standup_line is the daily standup line with guidance movement and flip conditions. " +
   "get_decision_rules gives the bounded rules behind the guidance. " +
-  "get_answer pulls one decision answer — hiring, raising capital, burn — with its current standing and the rules in force. " +
-  "get_context and get_projection place today's conditions in history and estimate how soon they change; both default to today's reading. " +
+  "get_answer pulls one decision answer (hiring, raising capital, burn) with its current standing and the rules in force. " +
+  "get_context and get_projection place today's conditions in history and estimate how soon they change. Both default to today's reading. " +
   "get_record is the month-end record as tables: each change in conditions with the months either side of it, and each score split by input. " +
   "get_recent_history gives one signal's trailing window, get_comps the SaaS valuation multiples, " +
   "check_decision_staleness checks whether a recorded decision's macro and company assumptions still hold, " +

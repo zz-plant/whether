@@ -1,48 +1,50 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { weeklyHeadline } from "../../lib/report/reportEvidence";
-import { decisionAreaCorporateTransmission, decisionAreaLabel } from "../../lib/report/boundedDecisionRules";
+import { dateDirectionLabel, weeklyHeadline } from "../../lib/report/data/reportEvidence";
+import { decisionAreaCorporateTransmission, decisionAreaLabel, describeRuleChange } from "../../lib/report/decisions/boundedDecisionRules";
 import {
   answerPages,
   getDecisionPageContentMeasurement,
 } from "./decisionPages";
 import { findPublishedDecisionPage } from "../../lib/answers/answerContentStore";
-import { buildSeoDecisionPayload } from "../../lib/report/seoDecisionPayload";
+import { buildSeoDecisionPayload } from "../../lib/report/signals/seoDecisionPayload";
 import { selectRelatedAnswers } from "../../lib/seo/relatedAnswers";
 import { indexableSignalsClusters, signalScenarioTitle } from "../signals/clusterRoutes";
 import { buildAnswerFaqStructuredData } from "../../lib/seo/pageStructuredData";
 import { buildAnswerSectionHeadings } from "../../lib/seo/answerSectionHeadings";
 import { isIndexableAnswerSlug } from "../../lib/seo/indexationPolicy";
-import { loadWeeklyBriefSnapshot } from "../../lib/report/weeklyBriefSnapshot";
+import { loadWeeklyBriefSnapshot } from "../../lib/report/brief/weeklyBriefSnapshot";
 import { SecondaryPageSection } from "../components/secondaryPageShell";
 import { Breadcrumbs } from "../components/ui/breadcrumbs";
 import { buildGroupBreadcrumbs, toVisibleBreadcrumbs } from "../../lib/navigation/breadcrumbs";
 import { ActionLink } from "../components/ui/actionLink";
-import { ROLES } from "../../lib/report/companyRoles";
+import { ROLES } from "../../lib/report/company/companyRoles";
 import { ScoreLadder } from "../components/ui/scoreLadder";
 import { AreaTable } from "../components/ui/areaTable";
 import { buildHomeAreaRows } from "../../lib/report/home/homeSectionModel";
-import { resolveLineState } from "../../lib/report/operatingCalls";
+import { resolveLineState } from "../../lib/report/decisions/operatingCalls";
 import { DecisionHero } from "../components/DecisionHero";
-import { buildTrustStripProps } from "../../lib/report/evidenceReaderModel";
-import { buildDegradedSourceRows } from "../../lib/report/sourceHealth";
-import { formatDecisionReversal, formatDecisionThreshold, formatMarginStamp, publicDecisionLabels } from "../../lib/report/reportFormatting";
-import { DECISION_CONTRACT_LABELS } from "../../lib/report/reportCopy";
-import { buildFlipThreshold, buildWeekCallChangesIf } from "../../lib/report/reportEvidence";
+import { buildTrustStripProps } from "../../lib/report/signals/evidenceReaderModel";
+import { buildDegradedSourceRows } from "../../lib/report/data/sourceHealth";
+import { formatDecisionReversal, formatDecisionThreshold, formatMarginStamp, publicDecisionLabels } from "../../lib/report/wording/reportFormatting";
+import { DECISION_CONTRACT_LABELS } from "../../lib/report/wording/reportCopy";
+import { buildFlipThreshold, buildWeekCallChangesIf } from "../../lib/report/data/reportEvidence";
 import { formatThresholdNumber } from "../../lib/formatters";
 import { buildDecisionAnswerContextSummary } from "./decisionAnswerCopy";
 import {
   DATA_CURRENCY_ACTION,
   DATA_CURRENCY_ACTION_HREF,
   buildDataCurrencyNotice,
-} from "../../lib/report/dataCurrencyNotice";
+} from "../../lib/report/signals/dataCurrencyNotice";
 import { ContentMeasurementTracker } from "../components/contentMeasurementTracker";
 import { PlainEnglishScoreNote, SignalScaleNote } from "../components/ui/plainLanguage";
-import { signalPlainEnglish, type CompositeSignalKey } from "../../lib/report/signalTranslations";
+import { signalPlainEnglish, type CompositeSignalKey } from "../../lib/report/wording/signalTranslations";
 import { ReportCta } from "../components/reportCta";
+import { SubscribeForm } from "../components/SubscribeForm";
+import { planLinesFromRules } from "../../lib/alert/planLines";
 import { JsonLdScript } from "../components/jsonLdScript";
 import { ContentPageShell } from "../components/ui/contentPageShell";
-import { isSavedCopy } from "../../lib/report/provenanceStatus";
+import { isSavedCopy } from "../../lib/report/data/provenanceStatus";
 import { buildAnswerObject } from "../../lib/answers/answerObject";
 import { buildAnswerReading } from "../../lib/answers/answerReading";
 import { getTimeMachineRegimeSeries } from "../../lib/timeMachine/timeMachineCache";
@@ -101,12 +103,14 @@ export async function DecisionAnswerPageContent({
     pageKey: `/answers/${page.slug}`,
     provenanceLinks: [reportData.treasury.source, reportData.macroSeries[0]?.sourceUrl].filter((link): link is string => Boolean(link)),
   });
-  /* The week's headline action, from the source the homepage h1 reads, leads the
-     card; the area this page is about follows as an area line. The card opened on
-     the area's rule and then printed a different do-now line, so the answer page had
-     its own headline, and neither was the week's. */
+  /* The question's own answer leads the card, and the week's headline action, from the source
+     the homepage h1 reads, closes its lines (2026-12-22). It led the card until then, so a
+     reader who asked "Should startups raise capital now?" met "Only say yes to things that
+     bring in cash" in the largest type and "Not this week" six lines down. */
   const headline = weeklyHeadline(snapshot.weeklyCall);
   const { leadArea, leadAnswer } = answer;
+  /* A held week, or a read that failed, has no standing to answer from: its card keeps the hold's own call. */
+  const leadsWithAnswer = Boolean(answer.verdict) && !degraded && !snapshot.weeklyCall.policyOverrideActive;
   const leadRoles = leadArea ? ROLES.filter((role) => role.areas.includes(leadArea)) : [];
   /* This week's answer first, then the page's rule for any week (2026-11-25): the card under
      the question, the copied brief and the FAQ markup all lead with it. The object builds it
@@ -115,6 +119,25 @@ export async function DecisionAnswerPageContent({
   const areaDoNowLabel = leadArea
     ? `${decisionAreaLabel(leadArea)} · ${DECISION_CONTRACT_LABELS.action.doNow}`
     : DECISION_CONTRACT_LABELS.action.doNow;
+  /* The one line that can change the lead area today, beside today's score (2026-12-22). The card
+     printed both sides, so an area already on hold led with a pause line already crossed and
+     left the reader to find which of four numbers still mattered. The rules table and the
+     copied brief keep the whole rule. */
+  const verdictRule = mappedRules.find((rule) => rule.area === (answer.verdictArea ?? leadArea));
+  const verdictChange = leadsWithAnswer && verdictRule ? describeRuleChange(verdictRule, assessment.scores) : null;
+  /* What the sign-up under the answer watches (2026-12-23): the area the answer is about, on its
+     published lines. A held week or a failed read has no standing, so it offers Monday's email. */
+  const watchLine = verdictChange && verdictRule ? planLinesFromRules([verdictRule])[0] : undefined;
+  const watch = watchLine && verdictChange ? { line: watchLine, onHold: verdictChange.side === "resume" } : undefined;
+  const changeLines = verdictChange
+    ? [{
+        label: verdictChange.side === "resume" ? DECISION_CONTRACT_LABELS.reversal.resumeWhen : DECISION_CONTRACT_LABELS.threshold.pauseIf,
+        value: verdictChange.text,
+      }]
+    : [
+        { label: DECISION_CONTRACT_LABELS.threshold.pauseIf, value: formatDecisionThreshold(payload.triggerThreshold) },
+        { label: DECISION_CONTRACT_LABELS.reversal.resumeWhen, value: formatDecisionReversal(payload.reversalCondition) },
+      ];
   const contextSummary = buildDecisionAnswerContextSummary({
     displayLabel: displayRegime.label,
     canonicalRegime: displayRegime.canonicalRegime,
@@ -142,7 +165,7 @@ export async function DecisionAnswerPageContent({
     `For: ${page.audience}`,
     ...(answer.reading ? [`${answer.reading.heading}: ${answer.reading.lines.join(" ")}`] : []),
     `What to check at your company: ${answer.companyInputs.join(" ")}`,
-    `Decision note to complete: ${answer.decisionNote}`,
+    `Decision note to fill in: ${answer.decisionNote}`,
     `Market guidance as of ${recordDateLabel}`,
     `${publicDecisionLabels.call}: ${headline.composed}`,
     `${areaDoNowLabel}: ${payload.immediateAction}`,
@@ -168,7 +191,7 @@ export async function DecisionAnswerPageContent({
        "Threshold context: risk appetite 42 vs 50, tightness 79 vs 70" — two bare
        comparisons, one of them under the engine's name for a score the rest of
        the site calls funding pressure. */
-    answer: `${leadAnswer} Market guidance as of ${recordDateLabel}: ${payload.currentCall} Risk appetite is ${assessment.scores.riskAppetite.toFixed(0)} of 100, against ${formatThresholdNumber(assessment.thresholds.riskAppetiteRegime)}, where conditions change; funding pressure is ${assessment.scores.tightness.toFixed(0)} of 100, against ${formatThresholdNumber(assessment.thresholds.tightnessRegime)}.`,
+    answer: `${leadAnswer} Market guidance as of ${recordDateLabel}: ${payload.currentCall} Risk appetite is ${assessment.scores.riskAppetite.toFixed(0)} of 100, and conditions change at ${formatThresholdNumber(assessment.thresholds.riskAppetiteRegime)}. Funding pressure is ${assessment.scores.tightness.toFixed(0)} of 100, and conditions change at ${formatThresholdNumber(assessment.thresholds.tightnessRegime)}.`,
     payload,
     datePublishedIso: reportData.treasury.record_date,
     dateModifiedIso: reportData.treasury.fetched_at,
@@ -191,7 +214,7 @@ export async function DecisionAnswerPageContent({
         answer: `${page.audience}. It covers ${page.mappedDecisionAreas.map(decisionAreaLabel).join(", ").toLowerCase()}.`,
       },
       {
-        question: "How current is this reading?",
+        question: "How current is the data?",
         answer: `Data as of ${recordDateLabel}, checked ${fetchedAtLabel}. ${formatMarginStamp(homeBriefModel.confidenceLabel)}.`,
       },
       {
@@ -237,22 +260,22 @@ export async function DecisionAnswerPageContent({
       <div data-content-measurement-root={pagePath} className="weather-page-stack">
         <Breadcrumbs items={toVisibleBreadcrumbs(buildGroupBreadcrumbs(pagePath, [{ name: page.title, path: pagePath }]))} />
         {/* The answer as the card the brief opens on: the week's stamp, the question,
-            this week's answer to it, the lines it holds between, and the trust strip.
+            this week's answer to it, the line that would change it, and the trust strip.
             This page used to open on a generic header and a "Short answer" box of
             enduring advice, with the week's conditions in small print further down,
             so a reader arriving from search met explanation before the answer. */}
         <DecisionHero
           question={page.title}
-          weeklyCall={headline.action}
-          direction={headline.directionLabel}
-          callDetail={leadAnswer}
+          weeklyCall={leadsWithAnswer && answer.verdict ? answer.verdict : headline.action}
+          direction={dateDirectionLabel(headline.directionLabel, reportData.treasury.record_date, reportDynamics.comparedWith)}
+          callDetail={leadsWithAnswer ? page.shortAnswer : leadAnswer}
           regime={assessment.regime}
           lines={[
             { label: areaDoNowLabel, value: payload.immediateAction },
-            { label: DECISION_CONTRACT_LABELS.threshold.pauseIf, value: formatDecisionThreshold(payload.triggerThreshold) },
-            { label: DECISION_CONTRACT_LABELS.reversal.resumeWhen, value: formatDecisionReversal(payload.reversalCondition) },
+            ...changeLines,
+            ...(leadsWithAnswer ? [{ label: "This week’s guidance", value: headline.action }] : []),
           ]}
-          trust={buildTrustStripProps({
+          trust={{ ...buildTrustStripProps({
             recordDateLabel,
             // `degraded` is assembly failing outright; a read that fell back to the
             // bundled snapshot succeeds, so the fallback flags are what move under an outage.
@@ -261,7 +284,7 @@ export async function DecisionAnswerPageContent({
             confidenceLabel: homeBriefModel.confidenceLabel,
             assessment,
             scoringBasis: reportData.scoringBasis,
-          })}
+          }), baseRate: null }}
         />
         {dataCurrency ? (
           <p className="weather-caveat-band weather-caveat-mark px-3 py-2 text-xs">
@@ -274,7 +297,12 @@ export async function DecisionAnswerPageContent({
             this button closed a "Copy this answer" section further down; the
             decision note it sat beside is under "What to check at your company"
             now, whose inputs the note asks for (2026-11-11). */}
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-4">
+          {/* A reader from search has the answer, and the next thing they need is to hear when it
+              changes (2026-12-23). It leads the copy button, which is outlined for it. */}
+          <div className="min-w-[min(100%,20rem)] max-w-xl flex-1" data-print-hide>
+            <SubscribeForm inline watch={watch} moreHref="/share#subscribe-email" />
+          </div>
           <ReportCta
             href={pagePath}
             label="Copy decision brief"
@@ -286,7 +314,7 @@ export async function DecisionAnswerPageContent({
               intent: measurement.intent,
               ctaId: "copy_decision_brief_header",
             }}
-            className="weather-button-primary inline-flex min-h-[44px] items-center justify-center px-4 py-2 text-xs font-semibold"
+            className="weather-button inline-flex min-h-[44px] items-center justify-center px-4 py-2 text-fluid-sm font-semibold"
           />
         </div>
 
@@ -319,7 +347,7 @@ export async function DecisionAnswerPageContent({
             ))}
           </ul>
           <div className="weather-inset mt-3 text-xs text-slate-300">
-            <span className="font-medium text-slate-100">Your company:</span> Set your stage and runway to fit this rule and its pause line to your cash, in the <ActionLink href="/" variant="inline">Weekly Brief →</ActionLink>
+            <span className="font-medium text-slate-100">Your company:</span> To fit this rule and its pause line to your cash, enter your stage and runway in the <ActionLink href="/" variant="inline">Weekly Brief →</ActionLink>
           </div>
         </SecondaryPageSection>
 
@@ -344,7 +372,7 @@ export async function DecisionAnswerPageContent({
                 </p>
               ) : null}
               <p className="leading-snug text-slate-200">
-                <span className="font-semibold text-slate-100">Shared rule of thumb:</span> {leadTransmission.ruleOfThumb}
+                <span className="font-semibold text-slate-100">Rule of thumb:</span> {leadTransmission.ruleOfThumb}
               </p>
               <p className="leading-relaxed text-slate-400">
                 <span className="font-medium text-slate-300">
@@ -362,9 +390,9 @@ export async function DecisionAnswerPageContent({
           <ul className="mt-2 list-disc space-y-2 pl-5 text-sm text-slate-200">
             {answer.companyInputs.map((input) => <li key={input}>{input}</li>)}
           </ul>
-          <h3 className="mt-4 text-sm font-semibold text-slate-100">Decision note to complete</h3>
+          <h3 className="mt-4 text-sm font-semibold text-slate-100">Decision note to fill in</h3>
           <p className="mt-2 text-sm text-slate-200">{answer.decisionNote}</p>
-          <p className="mt-2 text-sm text-slate-200">Fill in the company inputs before using it as an approval.</p>
+          <p className="mt-2 text-sm text-slate-200">Fill in your own details before you use it as an approval.</p>
           {answer.watchouts && answer.watchouts.length > 0 ? (
             <>
               <h3 className="mt-4 text-sm font-semibold text-slate-100">Common ways this goes wrong</h3>
@@ -380,22 +408,23 @@ export async function DecisionAnswerPageContent({
               a reader who clicks through from here meets a table they have read
               before rather than a second shape for one thing. */}
           <AreaTable
-            caption="What this week's guidance changes for each decision area"
+            caption="This week's rule for each decision area"
             rows={mappedRules.map((rule) => {
               /* Where this week's scores sit against the rule's own lines, in the
                  words and badge the homepage's area rows print. */
               const standing = ruleStanding.find((row) => row.area === rule.area);
+              /* The one line that can change the area, beside today's score; the rule's own
+                 sentence where it states no number. The copied brief keeps both sentences. */
+              const change = describeRuleChange(rule, assessment.scores);
               return {
                 area: rule.area,
                 rule: rule.doNow[0] ?? rule.recommendation,
                 pause: {
-                  line: rule.pauseTrigger,
-                  distance: standing?.pause?.distance,
+                  line: change?.side === "pause" ? change.text : rule.pauseTrigger,
                   state: standing?.pause ? resolveLineState(standing.pause.points, "pause", standing.pause.met) : undefined,
                 },
                 resume: {
-                  line: rule.resumeTrigger,
-                  distance: standing?.resume?.distance,
+                  line: change?.side === "resume" ? change.text : rule.resumeTrigger,
                   state: standing?.resume ? resolveLineState(standing.resume.points, "resume", standing.resume.met) : undefined,
                 },
                 scores: [...rule.pause.conditions, ...rule.resume.conditions].map((condition) => condition.metric),
@@ -451,7 +480,7 @@ export async function DecisionAnswerPageContent({
                   from the plan named none of them. */}
               {leadRoles.length > 0 ? (
                 <>
-                  <p className="pt-2 text-slate-400">What it means for a role:</p>
+                  <p className="pt-2 text-slate-400">What it means for your role:</p>
                   <ul data-answer-role-links className="flex flex-wrap gap-x-4 gap-y-1 [--weather-hit-up:6px]">
                     {leadRoles.map((role) => (
                       <li key={role.slug}>

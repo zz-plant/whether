@@ -51,7 +51,7 @@
    2026-10-27: the chain was copied by hand into nine components, and two had
    drifted to a 2px rule, one of them without its diamond. Padding and type size
    stay with each use; a band across a page and a note inside a card are not one
-   size. A leaf, never a container (tests/surfaceDepthLadder.test.ts). */
+   size. A leaf, never a container (tests/app/styles/surfaceDepthLadder.test.ts). */
 .weather-caveat-band {
   /* A ruled top edge since 2026-11-10; it was a 4px left stripe, the callout
      every generated page wears. The diamond on the first line is still the mark.

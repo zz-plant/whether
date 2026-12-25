@@ -4,7 +4,7 @@ import { describeToolParams } from "./agent/registry";
 import { describeAgentTools } from "./agent/tools";
 import { supportedAgentCadences } from "./agentInterface";
 import { MCP_PROTOCOL_VERSIONS, MCP_SERVER_INFO, MCP_SERVER_INSTRUCTIONS } from "./mcp/serverIdentity";
-import { PUBLISH_MAX_RECORD_AGE_DAYS } from "./report/briefPublishGuard";
+import { PUBLISH_MAX_RECORD_AGE_DAYS } from "./report/brief/briefPublishGuard";
 import {
   REVISABLE_DELEGATION_RECORD_SCHEMA_VERSION,
   REVISABLE_DELEGATION_SCHEMA_URL,
@@ -12,7 +12,7 @@ import {
   REVISABLE_DELEGATION_STANDARD_URL,
   WHETHER_REVISABLE_DELEGATION_CONFORMANCE_LEVEL,
 } from "./export/revisableDelegationRecord";
-import { buildUseConstraint } from "./report/useConstraint";
+import { buildUseConstraint } from "./report/wording/useConstraint";
 
 /**
  * The agent discovery manifest, and the one path that can actually serve it.
@@ -21,7 +21,7 @@ import { buildUseConstraint } from "./report/useConstraint";
  * in production for as long as it existed. vinext enumerates App Router files
  * with Node's `glob`, where `*` does not match a leading dot, so a route under
  * `app/.well-known/` is never registered — the request fell through to the app
- * shell and rendered HTML. Nothing caught it: `tests/agentRoutes.test.ts`
+ * shell and rendered HTML. Nothing caught it: `tests/app/api/agentRoutes.test.ts`
  * imported the route module and called `GET()` directly, which exercises the
  * handler but never the router. Meanwhile `robots.ts`, the `<link>` in
  * `app/layout.tsx`, `/llms.txt`, `agentInterface.links.discovery` and four docs

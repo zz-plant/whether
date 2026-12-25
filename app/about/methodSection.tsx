@@ -1,5 +1,5 @@
-import { DECISION_CONTRACT_LABELS } from "../../lib/report/reportCopy";
-import { sharedDecisionLines } from "../../lib/report/boundedDecisionRules";
+import { DECISION_CONTRACT_LABELS } from "../../lib/report/wording/reportCopy";
+import { sharedDecisionLines } from "../../lib/report/decisions/boundedDecisionRules";
 import { RISK_APPETITE_REGIME_THRESHOLD, TIGHTNESS_REGIME_THRESHOLD } from "../../lib/regimeEngine";
 import { CorridorStrip } from "./corridorStrip";
 import { TemplateActions } from "./templateActions";
@@ -95,12 +95,12 @@ export function MethodSection() {
       <Fold tone="section" className="group" summary="Agree on them in advance">
         <div className="mt-4 space-y-4">
           <p className="text-base text-slate-300 leading-relaxed">
-            Write down when you would pause and when you would restart before committing cash. When either
-            happens, review the decision against the condition you agreed on.
+            Before you commit cash, write down when you would pause and when you would restart. When either
+            happens, go back to the decision and check it against what you agreed.
           </p>
           <p className="text-base text-slate-300 leading-relaxed">
-            They give you a reason to review a decision. They cannot establish that it is right or safe;
-            check your cash position and the costs of stopping or restarting.
+            Crossing a line means it&apos;s time to look again. Before you decide, check your cash position and what
+            stopping or restarting would cost.
           </p>
         </div>
       </Fold>
@@ -111,7 +111,7 @@ export function MethodSection() {
       <Fold id="template" tone="section" className="group" summary="Decision template to print or copy">
         <div className="mt-4 space-y-4">
           <p className="text-base text-slate-300 leading-relaxed">
-            Complete this before committing cash.
+            Fill this in before you commit cash.
           </p>
 
           <div className="border border-dashed border-slate-600 rounded-xl p-6 space-y-6 print:border-black print:border-solid">

@@ -20,14 +20,14 @@ export const dynamicParams = true;
 export const revalidate = 3600;
 
 const companyDescription = (company: CompanyEntry) =>
-  `When ${company.name} sets next year's budgets and files its next report, and its filed revenue, R&D, cash flow and debt.`;
+  `When ${company.name} sets next year's budgets and files its next report, plus its latest filed revenue, R&D, cash flow and debt.`;
 
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
   const company = findCompany((await params).company);
   if (!company) return {};
   const { indexable } = await loadCompanyPage(company);
   const metadata = buildPageMetadata({
-    /* The filings are the source, not a speaker (tests/titleSubjects.test.ts). */
+    /* The filings are the source, not a speaker (tests/repoRules/titleSubjects.test.ts). */
     title: `${company.name}: hiring and spending in its filings`,
     description: companyDescription(company),
     path: `/companies/${company.slug}`,
@@ -41,7 +41,7 @@ export default async function CompanyPage({ params }: { params: Promise<Params> 
   const company = findCompany((await params).company);
   if (!company) notFound();
 
-  const { conditions, situation } = await loadCompanyPage(company);
+  const { conditions, regime, situation } = await loadCompanyPage(company);
   const path = `/companies/${company.slug}`;
   return (
     <ContentPageShell data-content-measurement-root={path}>
@@ -68,28 +68,28 @@ export default async function CompanyPage({ params }: { params: Promise<Params> 
           ]),
         )}
       />
-      <section className="weather-panel space-y-3 px-6 max-sm:px-0 py-6">
+      {/* The title promises the week's conditions first, so the lead gives them (2026-12-22),
+          on the week's sky; they were the third section down, under the calendar. */}
+      <section className="weather-page-sky space-y-3" data-regime={regime}>
         <h1 className="text-fluid-2xl font-semibold text-slate-100">{company.name}: this week&apos;s conditions and its latest filings</h1>
         <p className="text-sm text-slate-300">
-          What {company.name} has filed, beside the week every company reads. Whether isn&apos;t affiliated with {company.name}.
+          {company.name}&apos;s latest filings, next to this week&apos;s conditions. Whether isn&apos;t affiliated with {company.name}.
         </p>
-      </section>
-      {situation ? <CompanyCalendarSection company={company} situation={situation} /> : null}
-      <section className="weather-panel space-y-3 px-6 max-sm:px-0 py-6">
         <WeekConditionsLines conditions={conditions} />
       </section>
+      {situation ? <CompanyCalendarSection company={company} situation={situation} /> : null}
       {situation ? <CompanyPositionSection company={company} situation={situation} /> : null}
       <section className="weather-panel space-y-3 px-6 max-sm:px-0 py-6" data-testid="company-operating-bridge">
         <h2 className="text-lg font-semibold text-slate-100">Apply these conditions to your own plan</h2>
         <p className="text-sm text-slate-300">
-          Public filings show how {company.name} paces spend and headcount; calibrate your own cash, compare past regimes, or pull a meeting-ready artifact for this week.
+          {company.name}&apos;s filings show how it spends and hires. To plan your own, check your runway, look at past conditions or take a slide to this week&apos;s meeting.
         </p>
         <div className="flex flex-wrap gap-2">
           <ActionLink href="/operate/financial" variant="pill">
             Runway planner &rarr;
           </ActionLink>
           <ActionLink href="/history" variant="pill">
-            Regime history &rarr;
+            Past conditions &rarr;
           </ActionLink>
           <ActionLink href="/share#board-slide" variant="pill">
             Board slide &rarr;
@@ -99,7 +99,7 @@ export default async function CompanyPage({ params }: { params: Promise<Params> 
           </ActionLink>
         </div>
       </section>
-      <MondayCallCta lead="Every Monday: the conditions beside these filings, the action they call for, and a note the day they change." />
+      <MondayCallCta lead="Get these conditions and what to do about them every Monday, plus a note the day they change." />
     </ContentPageShell>
   );
 }

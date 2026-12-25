@@ -36,7 +36,7 @@ export type FrameFact = "site" | "date" | "conditions";
 
 /**
  * Same ISO-week arithmetic and slug as lib/isoWeek.ts, which a Node script cannot import.
- * tests/uiCaptureLib.test.ts holds the two to the same answer.
+ * tests/scripts/uiCaptureLib.test.ts holds the two to the same answer.
  */
 export const isoWeekSlug = (date: Date): string => {
   const target = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
@@ -81,16 +81,14 @@ const DESKTOP = { width: 1600, height: 1400 };
 
 /**
  * The live operator routes. These are the surfaces the product is judged on, so
- * layout work needs before/after evidence for them — the mockup targets below
- * only cover staged concepts under /mockups.
+ * layout work needs before/after evidence for them.
  */
 const liveRoutes = [
   { slug: "home", label: "Weekly brief (/)", path: "/" },
-  { slug: "evidence", label: "Why it changed", path: "/signals" },
+  { slug: "evidence", label: "Why this guidance?", path: "/signals" },
   { slug: "planning", label: "Decide", path: "/operate" },
   // Guides took Resolve's direct answers on 2026-10-08; /resolve redirects.
   { slug: "guides", label: "Guides", path: "/resources" },
-  { slug: "trust", label: "How much to trust this week", path: "/trust" },
   // Added 2026-08-29. These were never captured, so the UI facelift that reviewed
   // the five above could not have seen them, and two are on the path a launch
   // visitor actually walks: /brief is where every shared artifact links, and

@@ -92,7 +92,7 @@
     {
       "files": [
         "app/components/weeklyDecisionCard.tsx",
-        "lib/report/homePageAssembler.ts"
+        "lib/report/home/homePageAssembler.ts"
       ],
       "rules": {
         "max-lines": [

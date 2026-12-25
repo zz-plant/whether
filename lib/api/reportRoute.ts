@@ -1,5 +1,5 @@
-import { loadReportDataSafe, type ReportData, type ReportDataFallback, type ReportSearchParams } from "../report/reportData";
-import { loadHomePageReportData } from "../report/homePageData";
+import { loadReportDataSafe, type ReportData, type ReportDataFallback, type ReportSearchParams } from "../report/data/reportData";
+import { loadHomePageReportData } from "../report/home/homePageData";
 
 type ReportRouteContext = {
   reportData: ReportData | ReportDataFallback;

@@ -1,47 +1,68 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { COMPANIES } from "../../../lib/companies/companyRegistry";
 import { ClipboardActionRow } from "../../components/clipboardActionRow";
 import { OperatorProfileNumberField } from "../../components/operatorProfileFields";
 import { getClipboardUiState, useClipboardCopy } from "../../components/useClipboardCopy";
 import { useOperatorProfile } from "../../components/useOperatorProfile";
 import { useOperatorStage } from "../../components/useOperatorStage";
-import { useHydrated } from "../../components/browserSource";
-import { applyCompanyFiling, isPlannerSector, resolveProfileRunway, setOperatorProfileField } from "../../../lib/operatorProfile";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { locationHashSource, useBrowserSource, useHydrated } from "../../components/browserSource";
+import { applyCompanyFiling, isPlannerSector, profileCashAsOf, resolveProfileRunway, setOperatorProfileField } from "../../../lib/operatorProfile";
+import { useSearchParams } from "next/navigation";
 import {
+  buildCopiedRunwayPlanQuery,
   buildSharedRunwayPlanQuery,
-  plannerEditStands,
+  EMPTIED_PLAN_FRAGMENT,
+  followOpenedPlan,
+  isSamePlan,
+  linkHoldsFigures,
+  planFragment,
+  readPlanFragment,
   readSharedRunwayPlan,
   resolveSharedRunwayProfile,
+  splitPlanFromQuery,
+  type OpenedPlan,
 } from "./runwayPlanLink";
 import { buildBudgetMemoMarkdown } from "./budgetMemo";
-import { toRoute } from "../../../lib/navigation/routeType";
-import { isOperatorStage, OPERATOR_STAGE_OPTIONS, operatorStageLabel, type OperatorStage } from "../../../lib/report/operatorStage";
+import {
+  isOperatorStage,
+  OPERATOR_STAGE_OPTIONS,
+  operatorStageLabel,
+  plannerStageForOperatorStage,
+  type OperatorStage,
+} from "../../../lib/report/company/operatorStage";
 import {
   buildRunwayPlan,
   describeRunwayPlanInYourNumbers,
   formatRunwayPlanCompactBlock,
+  plannerSafeBand,
   type PlannerPosture,
   type PlannerSector,
-} from "../../../lib/report/runwayPlanner";
+} from "../../../lib/report/company/runwayPlanner";
 import {
   CASH_FLOW_POSITIVE_PLANNER_NOTE,
   describeMissingRunwayInputs,
   resolveRunwayPlannerRequest,
-} from "../../../lib/report/runwayPlannerInputs";
+} from "../../../lib/report/company/runwayPlannerInputs";
 import type { RegimeAssessment } from "../../../lib/regimeEngine";
-import type { ReportData } from "../../../lib/report/reportData";
-import { ScoreCell } from "../../components/ui/scoreCell";
-import { describeProfileFiling } from "../../../lib/report/companyFiling";
+import type { ReportData } from "../../../lib/report/data/reportData";
+import { describeProfileFiling } from "../../../lib/report/company/companyFiling";
 import { CompanyFilingLookup } from "./companyFilingLookup";
-import { buildEngineeringPaybackLines, buildProjectPaybacks, resolvePaybackBar } from "../../../lib/report/projectPayback";
-import { runwayBandForMonths } from "../../../lib/report/operatorRunway";
+import { buildEngineeringPaybackLines, buildProjectPaybacks, resolvePaybackBar } from "../../../lib/report/company/projectPayback";
+import { runwayBandForMonths } from "../../../lib/report/company/operatorRunway";
 import { ProjectPaybackSection } from "./projectPaybackSection";
-import { RunwayMacroFanChart, RunwayMacroFanGhost } from "./runwayMacroFanChart";
-import { buildRunwayMacroFanModel, computeMacroSpellBenchmark } from "../../../lib/report/runwayMacroFan";
+import { HiresAgainstRaise, RaiseLineFields } from "./raisePlan";
+import { RunwayCashChart } from "./runwayCashChart";
+import { isAreaHeld, RunwayAction, RunwayHeadline } from "./runwayAnswer";
+import { paybackStrictness, RunwayWorking } from "./runwayWorking";
+import { buildRunwayCashChart, describePastStretches, pastStretches } from "../../../lib/report/company/runwayCashChart";
+import { buildCanonicalBoundedDecisionRules } from "../../../lib/report/decisions/boundedDecisionRules";
+import { getRegimePublicLabel } from "../../../lib/regimePresentation";
+import { formatCommitmentUsd } from "../../../lib/planCommitment";
+import { describePastHolds, pastHoldMonths, resolveRaiseLine } from "../../../lib/report/company/raiseDate";
+import { monthsElapsed } from "../../../lib/timeMachine/monthFormatting";
 import { getTimeMachineRegimeSeries } from "../../../lib/timeMachine/timeMachineCache";
 import { Fold } from "../../components/ui/fold";
 
@@ -54,89 +75,37 @@ const sectorOptions: Array<{ value: PlannerSector; label: string }> = [
 const STAGE_PRESETS: ReadonlyArray<{
   stage: OperatorStage;
   label: string;
-  badge: string;
+  figures: string;
   cashUsd: number;
   monthlyBurnUsd: number;
   monthlyRevenueUsd: number;
 }> = [
-  { stage: "seed", label: "Seed", badge: "$1.2M cash · $80k/mo spend", cashUsd: 1_200_000, monthlyBurnUsd: 80_000, monthlyRevenueUsd: 15_000 },
-  { stage: "series-a", label: "Series A", badge: "$3.5M cash · $220k/mo spend", cashUsd: 3_500_000, monthlyBurnUsd: 220_000, monthlyRevenueUsd: 60_000 },
-  { stage: "series-b", label: "Series B+", badge: "$8.5M cash · $450k/mo spend", cashUsd: 8_500_000, monthlyBurnUsd: 450_000, monthlyRevenueUsd: 200_000 },
+  { stage: "seed", label: "Seed", figures: "$1.2M cash, $80k spend and $15k revenue a month", cashUsd: 1_200_000, monthlyBurnUsd: 80_000, monthlyRevenueUsd: 15_000 },
+  { stage: "series-a", label: "Series A", figures: "$3.5M cash, $220k spend and $60k revenue a month", cashUsd: 3_500_000, monthlyBurnUsd: 220_000, monthlyRevenueUsd: 60_000 },
+  { stage: "series-b", label: "Series B+", figures: "$8.5M cash, $450k spend and $200k revenue a month", cashUsd: 8_500_000, monthlyBurnUsd: 450_000, monthlyRevenueUsd: 200_000 },
 ];
 
-const strictnessLabel = (value: number) => {
-  if (value <= 0) return { label: "Relaxed", tone: "border-emerald-400/40 bg-emerald-500/10 text-emerald-100" };
-  if (value === 1) return { label: "Cautious", tone: "border-slate-600/60 bg-slate-800/40 text-slate-100" };
-  if (value === 2) return { label: "Strict", tone: "border-amber-400/40 bg-amber-500/10 text-amber-100" };
-  return { label: "Maximum strictness", tone: "border-rose-400/40 bg-rose-500/10 text-rose-100" };
+/** Puts a plan in the fragment without a navigation, so nothing is requested and no history entry is added. */
+const showPlanInFragment = (fragment: string, search = window.location.search) => {
+  window.history.replaceState(window.history.state, "", `${window.location.pathname}${search}${fragment}`);
+  locationHashSource.refresh();
 };
 
-/**
- * A number against its scale, drawn.
- *
- * Every card in the planner is one of three shapes — a point on a 0–100 gauge,
- * a min–max band with the operator's own figure marked, or a point inside a
- * floor–ceiling range — and each used to be a sentence carrying three to five
- * numbers. The sentence stays under the bar as its caption.
- */
-const RangeBar = ({
-  min,
-  max,
-  band,
-  point,
-  marker,
-  unit = "",
-  tone = "ink",
-  label,
-}: {
-  min: number;
-  max: number;
-  /** A shaded span, e.g. the safe runway band or the raise window. */
-  band?: { from: number; to: number };
-  /** The recommended or current value. */
-  point?: number;
-  /** A second value to compare against, e.g. the operator's own runway. */
-  marker?: { value: number; label: string };
-  unit?: string;
-  /** "ink" for a neutral figure: the action colour is for controls (ui-ux-standards §XXVII). */
-  tone?: "ink" | "emerald" | "amber" | "rose";
-  label: string;
-}) => {
-  const span = max - min || 1;
-  const pct = (value: number) => `${Math.min(100, Math.max(0, ((value - min) / span) * 100))}%`;
-  const bandColor = { ink: "bg-slate-300/25", emerald: "bg-emerald-400/25", amber: "bg-amber-400/25", rose: "bg-rose-400/25" }[tone];
-  const pointColor = { ink: "bg-slate-300", emerald: "bg-emerald-300", amber: "bg-amber-300", rose: "bg-rose-300" }[tone];
-  const fmt = (value: number) => `${Number.isInteger(value) ? value : value.toFixed(1)}${unit}`;
-  return (
-    <div className="mt-3" aria-label={label}>
-      <div className="relative h-2 w-full rounded-full bg-slate-800/80">
-        {band ? (
-          <span
-            className={`absolute inset-y-0 rounded-full ${bandColor}`}
-            style={{ left: pct(band.from), width: `calc(${pct(band.to)} - ${pct(band.from)})` }}
-          />
-        ) : null}
-        {typeof point === "number" ? (
-          <span
-            className={`absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full ${pointColor} ring-2 ring-slate-950`}
-            style={{ left: pct(point) }}
-          />
-        ) : null}
-        {marker ? (
-          <span
-            className="absolute -top-1 h-4 w-0.5 -translate-x-1/2 bg-slate-100"
-            style={{ left: pct(marker.value) }}
-          />
-        ) : null}
-      </div>
-      <div className="mt-1 flex justify-between text-fluid-nano tabular-nums text-slate-500">
-        <span>{fmt(min)}</span>
-        {band ? <span className="text-slate-300">{fmt(band.from)}–{fmt(band.to)}</span> : null}
-        {marker ? <span className="text-slate-100">{marker.label} {fmt(marker.value)}</span> : null}
-        <span>{fmt(max)}</span>
-      </div>
-    </div>
-  );
+/** The figures one press clears: the ones an example or a filing fills. */
+const COMPANY_FIGURES = ["cashUsd", "runwayMonths", "monthlyBurnUsd", "monthlyRevenueUsd", "monthlyGrowthPct"] as const;
+
+const monthAndDay = (day: Date) => day.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+
+/** "Nov 20", with the year once it isn't this one. */
+const formatShortDay = (day: Date, now: Date) =>
+  day.getFullYear() === now.getFullYear() ? monthAndDay(day) : `${monthAndDay(day)}, ${day.getFullYear()}`;
+
+const describeOldCash = (day: string, monthsLeft: number, filed: boolean) => {
+  const from = `Every date here counts from ${day}, ${filed ? "the end of the period filed" : "when this cash was entered"}.`;
+  const left = Math.round(monthsLeft * 10) / 10;
+  return left > 0
+    ? `${from} If cash has fallen as planned, ${left} ${left === 1 ? "month is" : "months are"} left. Enter today's cash to be sure.`
+    : `${from} Enter today's cash.`;
 };
 
 const postureForPolicyPosture = (posture: RegimeAssessment["policyAssessment"]["posture"]): PlannerPosture => {
@@ -144,6 +113,12 @@ const postureForPolicyPosture = (posture: RegimeAssessment["policyAssessment"]["
   if (posture === "TRANSITION") return "TRANSITION";
   return "SAFETY_MODE";
 };
+
+/** Each fold below the answer is a ruled row on the page's own paper, not a box in a box (§XIII). */
+const foldClassName = "border-t border-[color:var(--border-subtle)] py-1";
+const foldSummaryClassName = "text-fluid-base font-semibold text-slate-100";
+const quietButtonClassName =
+  "weather-hit weather-focus-ring text-fluid-sm text-[var(--accent-action)] underline underline-offset-4";
 
 const selectClassName =
   "mt-1 min-h-[44px] w-full rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] px-3 py-2 text-base text-[var(--app-text)]";
@@ -155,6 +130,12 @@ const selectClassName =
  * offer to copy its board memo, and a reader could not tell those numbers from
  * their own. Until the three required figures are entered it says what is
  * missing instead of sizing nobody's plan.
+ *
+ * Three figures and an answer beside them (2026-12-22). Until then a reader met a stage
+ * benchmark row, a public-company ticker lookup, seven fields and an empty chart before any
+ * runway, and the runway was then printed inside an input. What refines the answer (growth,
+ * sector, stage), fills it (a filing, an example) or backs it (the working, past conditions,
+ * the memo) is one fold away.
  */
 export function RunwayPlannerPanel({
   assessment,
@@ -169,120 +150,152 @@ export function RunwayPlannerPanel({
 }) {
   const { profile: storedProfile, setProfileField, setProfileFromFiling } = useOperatorProfile();
   const { stage: storedStage, setStage } = useOperatorStage();
-  const router = useRouter();
-  const pathname = usePathname();
   const searchParams = useSearchParams();
+  const hash = useBrowserSource(locationHashSource);
 
   /*
    * Precedence stated once, in render, rather than resolved by whichever effect
-   * runs last — the rule `thresholdsPanel` paid for. The link wins where it
-   * speaks and the stored profile fills the rest, so following someone's plan
-   * shows their figures without overwriting yours.
+   * runs last — the rule `thresholdsPanel` paid for. A link's plan stands alone,
+   * so following one neither overwrites your figures nor borrows them.
    */
-  const shared = useMemo(() => readSharedRunwayPlan(searchParams), [searchParams]);
-  const linkedProfile = useMemo(() => resolveSharedRunwayProfile(storedProfile, shared.profile), [storedProfile, shared.profile]);
+  const query = searchParams?.toString() ?? "";
 
-  /*
-   * The plan as last edited here, until the address bar catches up with it.
-   * `router.replace` lands a server round trip after the edit, and until then
-   * the link still holds the plan before it. Read back as "the link wins", that
-   * older link was the base the next edit was built on, so a second field typed
-   * inside the round trip wrote the first one back to its old value — in the
-   * stored profile's place, permanently, because the link wins (2026-10-13,
-   * found when a project row's fields went missing one after another).
-   *
-   * `plannerEditStands` says when the address bar has caught up, or been
-   * replaced by someone else's link.
-   */
-  const currentQuery = searchParams?.toString() ?? "";
-  const [ownEdit, setOwnEdit] = useState<{
-    profile: typeof linkedProfile;
-    stage: typeof storedStage;
-    queries: readonly string[];
-  } | null>(null);
-  if (ownEdit && !plannerEditStands(ownEdit.queries, currentQuery)) setOwnEdit(null);
-  const profile = ownEdit?.profile ?? linkedProfile;
-  const stage = ownEdit ? ownEdit.stage : shared.stage ?? storedStage;
+  /* The opened link's plan is held here, not re-read from the address each render: see `followOpenedPlan`. */
+  const [opened, setOpened] = useState<OpenedPlan>(() => followOpenedPlan(null, { hash: "", query }));
+  if (opened.hash !== hash || opened.query !== query) setOpened(followOpenedPlan(opened, { hash, query }));
+  const linkedPlan = opened.plan;
+  const shared = useMemo(() => readSharedRunwayPlan(new URLSearchParams(linkedPlan)), [linkedPlan]);
+  const edited = opened.edited;
+  const profile = useMemo(
+    () => edited?.profile ?? resolveSharedRunwayProfile(storedProfile, shared.profile),
+    [edited, storedProfile, shared.profile],
+  );
+  const holdsFigures = linkHoldsFigures(shared.profile);
+  const stage = edited ? edited.stage : holdsFigures ? shared.stage : shared.stage ?? storedStage;
+  /* Your own link, opened where the same figures are saved, is your plan and not someone else's. */
+  const fromLink =
+    edited !== undefined
+    || (holdsFigures && !isSamePlan({ profile, stage }, { profile: storedProfile, stage: storedStage }));
 
-  /* Every edit writes both, so the address bar is always the plan on screen and
-     "copy link" needs no separate button to keep in sync. */
-  const syncPlanLink = useCallback(
-    (nextProfile: typeof profile, nextStage: typeof stage) => {
-      const query = buildSharedRunwayPlanQuery(nextProfile, nextStage);
-      setOwnEdit((previous) => ({
-        profile: nextProfile,
-        stage: nextStage,
-        queries: [...(previous?.queries ?? [currentQuery]), query],
-      }));
-      router.replace(toRoute(query ? `${pathname}?${query}` : pathname), { scroll: false });
+  /* A link from before 2026-12-22 has its plan in the query. It is moved behind the `#` once
+     read, or the tabs, a refresh and the reader's next edit would each send it again. */
+  useEffect(() => {
+    const { plan, rest } = splitPlanFromQuery(query);
+    if (plan) showPlanInFragment(planFragment(plan), rest ? `?${rest}` : "");
+  }, [query]);
+
+  /** Lets the opened plan go, which puts the reader's own figures back. */
+  const closePlan = useCallback(() => {
+    setOpened((previous) => ({ hash: previous.hash, query: previous.query, plan: "" }));
+    if (readPlanFragment(window.location.hash)) showPlanInFragment("");
+  }, []);
+
+  /* Every edit goes through here. Your own figures are saved in this browser and go nowhere else.
+     A plan from a link changes in its link alone: your saved figures, stage and runway band are
+     what the rest of the site reads, and none of them is about someone else's company. */
+  const commit = useCallback(
+    (next: { profile: typeof profile; stage: typeof stage }, saveAsOwn: () => void) => {
+      if (fromLink) {
+        const plan = buildSharedRunwayPlanQuery(next.profile, next.stage);
+        setOpened((previous) => ({ ...previous, plan, edited: next }));
+        showPlanInFragment(planFragment(plan) || EMPTIED_PLAN_FRAGMENT);
+        return;
+      }
+      saveAsOwn();
+      // The link would still win over what was just saved, where it says something else.
+      const settingChanged = next.stage !== stage || next.profile.sector !== profile.sector;
+      if (linkedPlan && (holdsFigures || settingChanged)) closePlan();
     },
-    [currentQuery, pathname, router, setOwnEdit],
+    [fromLink, linkedPlan, holdsFigures, stage, profile.sector, closePlan],
   );
 
   const commitProfileField = useCallback(
     <K extends keyof typeof profile>(key: K, value: (typeof profile)[K] | undefined) => {
-      setProfileField(key, value);
-      // Through the profile's own setter, so cash and a typed runway replace each other in the link too.
-      syncPlanLink(setOperatorProfileField(profile, key, value), stage);
+      // Through the profile's own setter, so cash and a typed runway replace each other in a link too.
+      commit({ profile: setOperatorProfileField(profile, key, value), stage }, () => setProfileField(key, value));
     },
-    [profile, setProfileField, stage, syncPlanLink],
+    [profile, setProfileField, stage, commit],
   );
 
   const applyPreset = useCallback(
     (preset: (typeof STAGE_PRESETS)[number]) => {
-      setProfileField("cashUsd", preset.cashUsd);
-      setProfileField("monthlyBurnUsd", preset.monthlyBurnUsd);
-      setProfileField("monthlyRevenueUsd", preset.monthlyRevenueUsd);
-      setStage(preset.stage);
       let next = setOperatorProfileField(profile, "cashUsd", preset.cashUsd);
       next = setOperatorProfileField(next, "monthlyBurnUsd", preset.monthlyBurnUsd);
       next = setOperatorProfileField(next, "monthlyRevenueUsd", preset.monthlyRevenueUsd);
-      syncPlanLink(next, preset.stage);
+      commit({ profile: next, stage: preset.stage }, () => {
+        setProfileField("cashUsd", preset.cashUsd);
+        setProfileField("monthlyBurnUsd", preset.monthlyBurnUsd);
+        setProfileField("monthlyRevenueUsd", preset.monthlyRevenueUsd);
+        setStage(preset.stage);
+      });
     },
-    [profile, setProfileField, setStage, syncPlanLink],
+    [profile, setProfileField, setStage, commit],
   );
+
+  const clearFigures = useCallback(() => {
+    let next = profile;
+    for (const key of COMPANY_FIGURES) next = setOperatorProfileField(next, key, undefined);
+    commit({ profile: next, stage }, () => {
+      for (const key of COMPANY_FIGURES) setProfileField(key, undefined);
+    });
+  }, [profile, setProfileField, stage, commit]);
 
   /* Series B+ is the nearest of the four stages to a listed company (`operatorStage.ts`). */
   const applyFiling = useCallback(
     (filing: Parameters<typeof setProfileFromFiling>[0]) => {
-      setProfileFromFiling(filing);
-      setStage("series-b");
-      syncPlanLink(applyCompanyFiling(profile, filing), "series-b");
+      commit({ profile: applyCompanyFiling(profile, filing), stage: "series-b" }, () => {
+        setProfileFromFiling(filing);
+        setStage("series-b");
+      });
     },
-    [profile, setProfileFromFiling, setStage, syncPlanLink],
+    [profile, setProfileFromFiling, setStage, commit],
   );
 
   const resolution = useMemo(() => resolveRunwayPlannerRequest(profile, stage), [profile, stage]);
   const runway = useMemo(() => resolveProfileRunway(profile), [profile]);
-
-  const macroSpellBenchmark = useMemo(
-    () => computeMacroSpellBenchmark(getTimeMachineRegimeSeries(Number.MAX_SAFE_INTEGER), assessment.regime),
-    [assessment.regime],
-  );
 
   const matchedCompany = useMemo(() => {
     const filingTicker = profile.filing?.ticker.toUpperCase();
     return filingTicker ? COMPANIES.find((company) => company.ticker.toUpperCase() === filingTicker) : undefined;
   }, [profile.filing]);
 
-  const macroFanModel = useMemo(() => {
-    if (!resolution.ready) return null;
-    const initialCash =
-      typeof profile.cashUsd === "number" && profile.cashUsd > 0
-        ? profile.cashUsd
-        : resolution.request.runway * resolution.request.burn;
-    const netBurn = resolution.request.burn - resolution.request.revenue;
-    const series = getTimeMachineRegimeSeries(Number.MAX_SAFE_INTEGER);
+  const stretches = useMemo(
+    () => pastStretches(getTimeMachineRegimeSeries(Number.MAX_SAFE_INTEGER), assessment.regime),
+    [assessment.regime],
+  );
 
-    return buildRunwayMacroFanModel({
-      initialCashUsd: initialCash,
-      netMonthlyBurnUsd: netBurn,
-      newMonthlyCostUsd: 0,
-      maxMonths: 36,
-      macroSeries: series,
-      currentRegime: assessment.regime,
+  /* A bootstrapped company's funding is its revenue: a raise date says nothing to it. */
+  const raiseLine = useMemo(
+    () => (stage === "bootstrapped" ? null : resolveRaiseLine({ raiseAtRunwayMonths: profile.raiseAtRunwayMonths, raiseCloseMonths: profile.raiseCloseMonths })),
+    [stage, profile.raiseAtRunwayMonths, profile.raiseCloseMonths],
+  );
+  const commitRaiseLine = useCallback(
+    (closeMonths: number, cushionMonths: number) => {
+      const atMonths = Math.round((closeMonths + cushionMonths) * 10) / 10;
+      const next = setOperatorProfileField(setOperatorProfileField(profile, "raiseCloseMonths", closeMonths), "raiseAtRunwayMonths", atMonths);
+      commit({ profile: next, stage }, () => {
+        setProfileField("raiseCloseMonths", closeMonths);
+        setProfileField("raiseAtRunwayMonths", atMonths);
+      });
+    },
+    [profile, stage, commit, setProfileField],
+  );
+
+  /* The published lines for the two areas this page speaks to, so a raise date never stands
+     alone in a week the guidance has Fundraising on hold. */
+  const [raiseRule, spendRule] = useMemo(() => {
+    const rules = buildCanonicalBoundedDecisionRules({
+      regime: assessment.regime,
+      thresholds: assessment.thresholds,
+      scores: assessment.scores,
     });
-  }, [profile.cashUsd, resolution, assessment.regime]);
+    return (["capital-raising", "burn-discipline"] as const).map((area) => rules.find((rule) => rule.area === area));
+  }, [assessment.regime, assessment.scores, assessment.thresholds]);
+  const raiseHeld = isAreaHeld(raiseRule, assessment.scores);
+  const pastHolds = useMemo(
+    () => (raiseRule && raiseHeld ? describePastHolds(pastHoldMonths(getTimeMachineRegimeSeries(Number.MAX_SAFE_INTEGER), raiseRule)) : null),
+    [raiseRule, raiseHeld],
+  );
 
   const output = useMemo(
     () =>
@@ -298,19 +311,44 @@ export function RunwayPlannerPanel({
     [assessment.policyAssessment.posture, assessment.regime, assessment.scores.tightness, assessment.scores.riskAppetite, resolution],
   );
 
-  /* Dates count forward from today, so they wait for the browser: a shared
-     link renders this panel on the server, whose today can be another month. */
+  /* Dates count from the day of the cash figure on the reader's own calendar, so they wait for
+     the browser: a shared link renders this panel on the server, whose today can be another month. */
   const hydrated = useHydrated();
+  const { now, cashAsOf } = useMemo(() => {
+    const today = new Date();
+    return { now: today, cashAsOf: profileCashAsOf(profile, today) };
+  }, [profile]);
   const inYourNumbers = useMemo(
     () =>
       output && resolution.ready && hydrated
-        ? describeRunwayPlanInYourNumbers(output, resolution.request, new Date(), {
-            raiseAtRunwayMonths: profile.raiseAtRunwayMonths,
+        ? describeRunwayPlanInYourNumbers(output, resolution.request, now, {
+            cashAsOf,
+            raiseLine,
+            raiseHeld,
             hiringPauseAtRunwayMonths: profile.hiringPauseAtRunwayMonths,
           })
         : null,
-    [output, resolution, hydrated, profile.raiseAtRunwayMonths, profile.hiringPauseAtRunwayMonths],
+    [output, resolution, hydrated, now, cashAsOf, raiseLine, raiseHeld, profile.hiringPauseAtRunwayMonths],
   );
+
+  /* Over a month old, the figure is worth asking for again; the dates hold still either way. */
+  const cashDay = hydrated && cashAsOf < now ? formatShortDay(cashAsOf, now) : null;
+  const cashAgeMonths = hydrated ? monthsElapsed(cashAsOf, now) : 0;
+
+  /* Cash falls by net burn, so typed months stand for that many months of it. Counted in total
+     spend until 2026-12-22, 26 typed months were drawn running out at 34. */
+  const cashChart = useMemo(() => {
+    if (!resolution.ready || !output) return null;
+    const { burn, revenue, runway: runwayMonths } = resolution.request;
+    return buildRunwayCashChart({
+      cashUsd: typeof profile.cashUsd === "number" && profile.cashUsd > 0 ? profile.cashUsd : runwayMonths * (burn - revenue),
+      runwayMonths,
+      raise: inYourNumbers?.raise ?? null,
+      hold: output.safeRunwayBand,
+      asOf: hydrated ? cashAsOf : null,
+      start: cashAgeMonths >= 1 ? monthAndDay(cashAsOf) : "now",
+    });
+  }, [profile.cashUsd, resolution, output, inYourNumbers, hydrated, cashAsOf, cashAgeMonths]);
 
   /* The planner's projects against the bar the published rules set for this
      week's conditions and this runway. Net burn is spend less revenue, the
@@ -334,11 +372,8 @@ export function RunwayPlannerPanel({
   );
   const { status, error, activeTarget, copiedTarget, copyToClipboard } = useClipboardCopy({ commitment: "copied_brief" });
   const clipboardState = getClipboardUiState("runway-plan", { status, error, activeTarget, copiedTarget });
+  const linkClipboardState = getClipboardUiState("plan-link", { status, error, activeTarget, copiedTarget });
   const memoClipboardState = getClipboardUiState("budget-memo", { status, error, activeTarget, copiedTarget });
-  /* The level comes through as a number; the label is display copy, never something to parse back. */
-  const paybackStrictnessLevel = output ? output.decisionKnobs.paybackStrictnessLevel : 0;
-  const paybackStrictnessState = strictnessLabel(paybackStrictnessLevel);
-
   const memoMarkdown = useMemo(() => {
     if (!output || !resolution.ready) return "";
     const { request, growthAssumedFlat } = resolution;
@@ -350,344 +385,360 @@ export function RunwayPlannerPanel({
       output,
       request,
       growthAssumedFlat,
-      paybackStrictness: { level: paybackStrictnessLevel, label: paybackStrictnessState.label },
+      paybackStrictness: paybackStrictness(output),
       stageLabel: stage ? operatorStageLabel(stage) : "Series A (default)",
       sectorLabel: sectorOptions.find((option) => option.value === request.sector)?.label ?? request.sector,
       inYourNumbers,
       engineering: projectPayback?.lines ?? null,
     });
-  }, [assessment, sensors, macroSeries, recordDateLabel, output, paybackStrictnessLevel, paybackStrictnessState.label, resolution, stage, inYourNumbers, projectPayback]);
+  }, [assessment, sensors, macroSeries, recordDateLabel, output, resolution, stage, inYourNumbers, projectPayback]);
 
+  /* The band rests on conditions, stage, sector and growth, so it stands before any cash is typed. */
+  const sectorLabel = sectorOptions.find((option) => option.value === (profile.sector ?? "b2b-saas"))?.label;
+  const safeBand = useMemo(
+    () =>
+      output?.safeRunwayBand ??
+      plannerSafeBand({
+        regime: assessment.regime,
+        stage: plannerStageForOperatorStage(stage ?? "series-a", profile.monthlyRevenueUsd),
+        sector: profile.sector ?? "b2b-saas",
+        growthRate: profile.monthlyGrowthPct ?? 0,
+      }),
+    [assessment.regime, output, profile.monthlyGrowthPct, profile.monthlyRevenueUsd, profile.sector, stage],
+  );
+
+  /* Cash first: it is the figure a founder can read off a bank app. A runway typed in still
+     works, and typing either replaces the other (`setOperatorProfileField`), so one box shows. */
+  const [askFor, setAskFor] = useState<"cash" | "months" | null>(null);
+  const asksMonths =
+    (askFor ?? (profile.runwayMonths !== undefined && profile.cashUsd === undefined ? "months" : "cash")) === "months";
+  const months = runway && runway.basis !== "cash-flow-positive" ? runway.months : undefined;
+  const ownFigures = COMPANY_FIGURES.some((key) => storedProfile[key] !== undefined);
+  const hasFigures = COMPANY_FIGURES.some((key) => profile[key] !== undefined);
+  const example = STAGE_PRESETS.find(
+    (preset) =>
+      preset.cashUsd === profile.cashUsd
+      && preset.monthlyBurnUsd === profile.monthlyBurnUsd
+      && preset.monthlyRevenueUsd === profile.monthlyRevenueUsd,
+  );
+  const growthLabel = profile.monthlyGrowthPct ? `${profile.monthlyGrowthPct}% monthly growth` : "no growth";
   return (
-    <section className="weather-panel-static mt-6 space-y-4 p-6" aria-label="Runway planner">
-      <div>
-        {/* No heading or intro of its own: the page's h1 is "Runway planner", and
-            the intro under it says what the planner sizes against. An h3 gave the
-            outline the same name twice, and a "Runway and burn" paragraph said the
-            intro's sentence again directly under it (2026-10-09). */}
-        {/* Native disclosure: the method is evidence for the figures below,
-            and its open state is nobody else's business, so no query key. */}
-        <Fold tone="label" summaryClassName="text-slate-200" summary="How is this calculated?">
-          <p className="rounded-md border border-slate-700/70 bg-slate-950/70 p-3 text-xs text-slate-300">
-            Scores your runway against the safe band, monthly burn-to-revenue (capped at 4x, including at zero revenue), compounding monthly growth, and this week&apos;s conditions.
-          </p>
-        </Fold>
-      </div>
+    <section className="space-y-6" aria-label="Runway planner">
+      {/* Figures, answer, refinements: that order on a phone, so the answer follows the last box
+          typed into. With room for two columns the refinements sit under the figures. */}
+      <div className="@container">
+        <div className="grid items-start gap-x-6 gap-y-5 @3xl:grid-cols-[19rem_minmax(0,1fr)] @3xl:grid-rows-[auto_1fr]">
+          <div id="ops-runway-inputs" className="space-y-4">
+            <div className="grid grid-cols-2 gap-x-3 gap-y-4">
+              <div className="col-span-2">
+                {asksMonths ? (
+                  <OperatorProfileNumberField
+                    key="months"
+                    field="runwayMonths"
+                    label="Runway (months)"
+                    placeholder="e.g. 14"
+                    value={months}
+                    onCommit={(value) => commitProfileField("runwayMonths", value)}
+                    labelClassName="block text-sm font-semibold text-slate-200"
+                  />
+                ) : (
+                  <OperatorProfileNumberField
+                    key="cash"
+                    field="cashUsd"
+                    label="Cash in the bank ($)"
+                    placeholder="e.g. $2.1M"
+                    value={profile.cashUsd}
+                    onCommit={(value) => commitProfileField("cashUsd", value)}
+                    labelClassName="block text-sm font-semibold text-slate-200"
+                  />
+                )}
+              </div>
+              <OperatorProfileNumberField
+                field="monthlyBurnUsd"
+                label="Monthly spend ($)"
+                hint="Everything, before revenue."
+                placeholder="e.g. $180k"
+                value={profile.monthlyBurnUsd}
+                onCommit={(value) => commitProfileField("monthlyBurnUsd", value)}
+                labelClassName="block text-sm font-semibold text-slate-200"
+              />
+              <OperatorProfileNumberField
+                field="monthlyRevenueUsd"
+                label="Monthly revenue ($)"
+                hint="0 if there is none yet."
+                placeholder="e.g. $40k"
+                value={profile.monthlyRevenueUsd}
+                onCommit={(value) => commitProfileField("monthlyRevenueUsd", value)}
+                labelClassName="block text-sm font-semibold text-slate-200"
+              />
+            </div>
 
-      {/* Cash first: it is the figure a founder can read off a bank app, and
-          runway is worked out from it. A runway typed in still works, and
-          typing either replaces the other (`setOperatorProfileField`). */}
-      <div id="ops-runway-inputs" className="space-y-3">
-        {/* Stage Benchmark Presets Row */}
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[color:var(--border-subtle)] bg-[color:var(--bg-panel)] p-2.5">
-          <p className="text-xs font-medium text-slate-300">
-            Explore with a stage benchmark:
-          </p>
-          <div className="flex flex-wrap items-center gap-1.5">
-            {STAGE_PRESETS.map((preset) => (
-              <button
-                key={preset.stage}
-                type="button"
-                onClick={() => applyPreset(preset)}
-                className={`weather-hit inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium transition-colors ${
-                  stage === preset.stage
-                    ? "border-[color:var(--border-strong)] bg-[color:var(--bg-card)] text-slate-100"
-                    : "border-[color:var(--border-subtle)] bg-[color:var(--bg-nested)] text-slate-300 hover:border-[color:var(--border-default)] hover:text-slate-100"
-                }`}
-              >
-                <span>{preset.label}</span>
-                <span className="hidden sm:inline text-fluid-nano text-slate-400">({preset.badge})</span>
+            {profile.filing ? (
+              <p data-testid="company-filing-source" className="text-fluid-sm text-slate-300">
+                {describeProfileFiling(profile.filing, Boolean(runway?.debtLimitsRunway))}
+                {matchedCompany ? (
+                  <>
+                    {" "}
+                    <Link
+                      href={`/companies/${matchedCompany.slug}`}
+                      data-company-filing-page-link
+                      className="weather-hit weather-focus-ring font-semibold text-sky-300 underline decoration-slate-600 underline-offset-4 transition-colors hover:text-sky-200"
+                    >
+                      Open {matchedCompany.name}&apos;s role notes, 8-K history and calendar (.ics) &rarr;
+                    </Link>
+                  </>
+                ) : null}
+              </p>
+            ) : null}
+
+            {/* An example writes over the figures, so it is offered only where there are none, and
+                named as one for as long as it is what the page shows. */}
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-6 text-fluid-sm text-slate-400" data-figure-shortcuts>
+              {fromLink ? (
+                <>
+                  <span className="basis-full font-semibold text-slate-200" data-plan-from-link>
+                    This plan came from a link. Your changes stay in the link and don&apos;t touch your own figures.
+                  </span>
+                  <button type="button" onClick={closePlan} className={quietButtonClassName}>
+                    {ownFigures ? "Back to your own figures" : "Close this plan"}
+                  </button>
+                </>
+              ) : null}
+              {hasFigures ? (
+                <>
+                  {example ? <span className="font-semibold text-slate-200">Example {example.label} figures, not yours.</span> : null}
+                  <button type="button" onClick={clearFigures} className={quietButtonClassName}>
+                    Clear these figures
+                  </button>
+                </>
+              ) : (
+                <span className="inline-flex flex-wrap items-center gap-x-3 gap-y-6">
+                  <span>Try an example:</span>
+                  {STAGE_PRESETS.map((preset) => (
+                    <button
+                      key={preset.stage}
+                      type="button"
+                      title={preset.figures}
+                      onClick={() => applyPreset(preset)}
+                      className={quietButtonClassName}
+                    >
+                      {preset.label}
+                    </button>
+                  ))}
+                </span>
+              )}
+              <button type="button" onClick={() => setAskFor(asksMonths ? "cash" : "months")} className={quietButtonClassName}>
+                {asksMonths ? "Enter cash instead" : "Enter runway in months instead"}
               </button>
-            ))}
-          </div>
-        </div>
+            </div>
 
-        <CompanyFilingLookup onFiling={applyFiling} />
-        {profile.filing ? (
-          <p data-testid="company-filing-source" className="text-xs text-slate-300">
-            {describeProfileFiling(profile.filing, Boolean(runway?.debtLimitsRunway))}
-            {matchedCompany ? (
+          </div>
+
+          {/* One id whether or not there is an answer yet: exactly one state is in the DOM, and the
+              nav chip that points here has to land somewhere either way. */}
+          <div id="ops-runway-risk" className="weather-surface p-5 @3xl:col-start-2 @3xl:row-span-2 @3xl:row-start-1">
+            {resolution.ready || !resolution.cashFlowPositive ? (
+              <RunwayHeadline
+                band={safeBand}
+                conditions={getRegimePublicLabel(assessment.regime)}
+                months={months}
+                atLeast={runway?.basis === "cash" && profile.monthlyRevenueUsd === undefined}
+                runsOut={inYourNumbers?.runsOut}
+                basis={
+                  resolution.ready && runway?.basis === "cash"
+                    ? `${formatCommitmentUsd(runway.cashUsd)} in the bank${cashDay ? ` on ${cashDay}` : ""}, falling ${formatCommitmentUsd(runway.netBurnUsd)} a month.`
+                    : null
+                }
+                stale={
+                  resolution.ready && cashDay && cashAgeMonths >= 1
+                    ? describeOldCash(cashDay, resolution.request.runway - cashAgeMonths, Boolean(profile.filing))
+                    : null
+                }
+                chart={cashChart ? <RunwayCashChart chart={cashChart} /> : null}
+                /* One stretch of history at a time: the raise row states the holds while there is one. */
+                pastStretches={cashChart && stretches && !(pastHolds && raiseLine) ? describePastStretches(stretches) : null}
+                missing={resolution.ready ? null : hasFigures ? describeMissingRunwayInputs(resolution.missing) : "Enter three figures to see how long your cash lasts."}
+              />
+            ) : (
+              <div aria-live="polite">
+                <p className="text-xs font-semibold text-slate-400">Your runway</p>
+                <p className="mt-2 text-fluid-lg font-semibold text-slate-100">{CASH_FLOW_POSITIVE_PLANNER_NOTE}</p>
+              </div>
+            )}
+
+            {output && inYourNumbers ? (
               <>
-                {" "}
-                <Link
-                  href={`/companies/${matchedCompany.slug}`}
-                  data-company-filing-page-link
-                  className="weather-hit weather-focus-ring font-semibold text-sky-300 underline decoration-slate-600 underline-offset-4 transition-colors hover:text-sky-200"
-                >
-                  Open {matchedCompany.name}&apos;s role notes, 8-K history and calendar (.ics) &rarr;
-                </Link>
+                <dl className="mt-5" data-runway-actions>
+                  {raiseLine && inYourNumbers.raise ? (
+                    <RunwayAction
+                      label="Raise"
+                      testId="planner-raise-dates"
+                      why={inYourNumbers.raise.leaves}
+                      rule={raiseRule}
+                      scores={assessment.scores}
+                      after={
+                        <>
+                          {inYourNumbers.raise.hold ? (
+                            <p className="mt-2 text-fluid-sm text-slate-300" data-testid="planner-raise-hold">
+                              <span className="font-semibold text-slate-100">{inYourNumbers.raise.hold}</span>
+                              {pastHolds ? ` ${pastHolds}` : null}
+                            </p>
+                          ) : null}
+                          <RaiseLineFields line={raiseLine} onChange={commitRaiseLine} />
+                        </>
+                      }
+                    >
+                      {inYourNumbers.raise.headline}
+                    </RunwayAction>
+                  ) : null}
+                  {raiseLine && inYourNumbers.raise && !inYourNumbers.raise.due && resolution.ready ? (
+                    <HiresAgainstRaise
+                      cashUsd={resolution.request.runway * (resolution.request.burn - resolution.request.revenue)}
+                      netBurnUsd={resolution.request.burn - resolution.request.revenue}
+                      line={raiseLine}
+                      asOf={cashAsOf}
+                      now={now}
+                    />
+                  ) : null}
+                  {inYourNumbers.burnChange ? (
+                    <RunwayAction label="Spending" testId="planner-burn-dollars" rule={spendRule} scores={assessment.scores}>
+                      {inYourNumbers.burnChange}
+                    </RunwayAction>
+                  ) : null}
+                  {inYourNumbers.floorClose ? (
+                    <RunwayAction label={`Getting to ${safeBand.minMonths} months`} testId="planner-floor-gap" detail>
+                      {inYourNumbers.floorClose}
+                    </RunwayAction>
+                  ) : null}
+                  {inYourNumbers.ownLines.length > 0 ? (
+                    <RunwayAction label="Your own line for hiring" testId="planner-own-lines" detail>
+                      {inYourNumbers.ownLines.map((line) => (
+                        <span key={line} className="block">{line}</span>
+                      ))}
+                    </RunwayAction>
+                  ) : null}
+                </dl>
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-[color:var(--border-subtle)] pt-4">
+                  <ClipboardActionRow
+                    label="Copy plan summary"
+                    state={clipboardState}
+                    buttonVariant="primary"
+                    onClick={() => {
+                      void copyToClipboard(shareBlock, "runway-plan");
+                    }}
+                  />
+                  <ClipboardActionRow
+                    label="Copy link to this plan"
+                    state={linkClipboardState}
+                    onClick={() => {
+                      const { origin, pathname } = window.location;
+                      void copyToClipboard(`${origin}${pathname}${planFragment(buildCopiedRunwayPlanQuery(profile, stage, cashAsOf))}`, "plan-link");
+                    }}
+                  />
+                  <p className="basis-full text-fluid-sm text-slate-400">Both include these figures. Whoever you send them to will see them.</p>
+                </div>
               </>
             ) : null}
-          </p>
-        ) : null}
+          </div>
 
-        <div className="weather-grid gap-3 [--col-min:13rem] [--grid-max:4]">
-          <OperatorProfileNumberField
-            field="cashUsd"
-            label="Cash in the bank ($)"
-            hint="Runway is worked out from it."
-            placeholder="e.g. $2.1M"
-            value={profile.cashUsd}
-            onCommit={(value) => commitProfileField("cashUsd", value)}
-            className="weather-surface p-3"
-            labelClassName="block text-sm text-slate-200"
-          />
-          <OperatorProfileNumberField
-            field="runwayMonths"
-            label="Runway (months)"
-            hint={
-              runway?.basis === "cash"
-                ? "Worked out: cash over spend less revenue. Typing a figure replaces the cash."
-                : runway?.basis === "cash-flow-positive"
-                  ? "Revenue covers your spending, so no runway is counting down."
-                  : "Or leave it blank, enter your cash, and we'll work it out."
-            }
-            placeholder="e.g. 14"
-            value={runway && runway.basis !== "cash-flow-positive" ? runway.months : undefined}
-            onCommit={(value) => commitProfileField("runwayMonths", value)}
-            className="weather-surface p-3"
-            labelClassName="block text-sm text-slate-200"
-          />
-          <OperatorProfileNumberField
-            field="monthlyBurnUsd"
-            label="Monthly spend ($)"
-            hint="Everything you spend in a month, before revenue."
-            placeholder="e.g. $450k"
-            value={profile.monthlyBurnUsd}
-            onCommit={(value) => commitProfileField("monthlyBurnUsd", value)}
-            className="weather-surface p-3"
-            labelClassName="block text-sm text-slate-200"
-          />
-          <OperatorProfileNumberField
-            field="monthlyRevenueUsd"
-            label="Monthly revenue ($)"
-            placeholder="e.g. $300k, or 0"
-            value={profile.monthlyRevenueUsd}
-            onCommit={(value) => commitProfileField("monthlyRevenueUsd", value)}
-            className="weather-surface p-3"
-            labelClassName="block text-sm text-slate-200"
-          />
-          <OperatorProfileNumberField
-            field="monthlyGrowthPct"
-            label="Monthly revenue growth (%)"
-            hint="Leave it blank for no growth."
-            placeholder="e.g. 6"
-            value={profile.monthlyGrowthPct}
-            onCommit={(value) => commitProfileField("monthlyGrowthPct", value)}
-            optional
-            className="weather-surface p-3"
-            labelClassName="block text-sm text-slate-200"
-          />
-          <label className="weather-surface p-3 text-sm text-slate-200">
-            Sector
-            <select
-              className={selectClassName}
-              style={{ colorScheme: "light dark" }}
-              value={profile.sector ?? "b2b-saas"}
-              onChange={(event) => {
-                if (isPlannerSector(event.target.value)) commitProfileField("sector", event.target.value);
-              }}
-            >
-              {sectorOptions.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="weather-surface p-3 text-sm text-slate-200">
-            Stage
-            <select
-              className={selectClassName}
-              style={{ colorScheme: "light dark" }}
-              value={stage ?? ""}
-              onChange={(event) => {
-                const next = isOperatorStage(event.target.value) ? event.target.value : null;
-                setStage(next);
-                syncPlanLink(profile, next);
-              }}
-            >
-              <option value="">Not set · defaults to Series A</option>
-              {OPERATOR_STAGE_OPTIONS.map((option) => (
-                <option key={option.key} value={option.key}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
-            <span className="mt-1 block text-fluid-nano text-slate-500">Same stage as the weekly guidance.</span>
-          </label>
+          <div className="space-y-4">
+            <div className="border-b border-[color:var(--border-subtle)]">
+              {/* The summary states what the answer assumes, so it is on the page before it is opened. */}
+              <Fold
+                className={foldClassName}
+                tone="label"
+                summaryClassName="text-fluid-sm text-slate-200"
+                summary={
+                  <span>
+                    <span className="font-normal text-slate-400">Assumes </span>
+                    {stage ? operatorStageLabel(stage) : "Series A"}, {sectorLabel}, {growthLabel}
+                  </span>
+                }
+              >
+                <div className="space-y-4 pb-3">
+                  <label className="block text-sm text-slate-200">
+                    Stage
+                    <select
+                      className={selectClassName}
+                      style={{ colorScheme: "light dark" }}
+                      value={stage ?? ""}
+                      onChange={(event) => {
+                        const next = isOperatorStage(event.target.value) ? event.target.value : null;
+                        commit({ profile, stage: next }, () => setStage(next));
+                      }}
+                    >
+                      <option value="">Not set · defaults to Series A</option>
+                      {OPERATOR_STAGE_OPTIONS.map((option) => (
+                        <option key={option.key} value={option.key}>
+                          {option.label}
+                        </option>
+                      ))}
+                    </select>
+                    {fromLink ? null : <span className="mt-1 block text-fluid-nano text-slate-500">Same stage as the weekly guidance.</span>}
+                  </label>
+                  <label className="block text-sm text-slate-200">
+                    Sector
+                    <select
+                      className={selectClassName}
+                      style={{ colorScheme: "light dark" }}
+                      value={profile.sector ?? "b2b-saas"}
+                      onChange={(event) => {
+                        if (isPlannerSector(event.target.value)) commitProfileField("sector", event.target.value);
+                      }}
+                    >
+                      {sectorOptions.map((option) => (
+                        <option key={option.value} value={option.value}>
+                          {option.label}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <OperatorProfileNumberField
+                    field="monthlyGrowthPct"
+                    label="Monthly revenue growth (%)"
+                    hint="Leave it blank for no growth."
+                    placeholder="e.g. 6"
+                    value={profile.monthlyGrowthPct}
+                    onCommit={(value) => commitProfileField("monthlyGrowthPct", value)}
+                    optional
+                    labelClassName="block text-sm text-slate-200"
+                  />
+                </div>
+              </Fold>
+              <Fold className={foldClassName} tone="label" summaryClassName="text-fluid-sm text-slate-200" summary="Public company? Fill from an SEC filing">
+                <div className="pb-3">
+                  <CompanyFilingLookup onFiling={applyFiling} />
+                </div>
+              </Fold>
+            </div>
+            {fromLink ? null : <p className="text-fluid-sm text-slate-400">Your figures stay in this browser, where the plan stress test uses them too. We see only the range your runway falls in, such as 12–24 months.</p>}
+          </div>
         </div>
       </div>
 
-      {/* The same id on both branches, because exactly one of them is ever in the
-          DOM and the nav chip that points here has to land somewhere either way.
-          Before this, "Runway analysis" did nothing until figures were entered —
-          which is the visit where a reader most needs to be told what is missing. */}
-      {!resolution.ready || !output ? (
-        <div id="ops-runway-risk" className="weather-surface !border-dashed p-5" aria-live="polite">
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <p className="text-sm font-semibold text-slate-100">
-              {resolution.ready
-                ? "Sizing the plan…"
-                : resolution.cashFlowPositive
-                  ? CASH_FLOW_POSITIVE_PLANNER_NOTE
-                  : describeMissingRunwayInputs(resolution.missing)}
-            </p>
-            <span className="rounded bg-[color:var(--bg-panel)] px-2 py-0.5 text-fluid-nano text-slate-400">
-              Runway analysis
-            </span>
-          </div>
-
-          <div className="mt-3 flex flex-wrap gap-2 text-xs">
-            <span className={`inline-flex items-center gap-1 rounded-md px-2 py-1 ${typeof profile.cashUsd === "number" || typeof profile.runwayMonths === "number" ? "border border-emerald-500/30 bg-emerald-950/20 text-emerald-300" : "border border-amber-500/30 bg-amber-950/20 text-amber-300"}`}>
-              {typeof profile.cashUsd === "number" || typeof profile.runwayMonths === "number" ? "Cash or runway set" : "Needed: cash or runway"}
-            </span>
-            <span className={`inline-flex items-center gap-1 rounded-md px-2 py-1 ${typeof profile.monthlyBurnUsd === "number" ? "border border-emerald-500/30 bg-emerald-950/20 text-emerald-300" : "border border-amber-500/30 bg-amber-950/20 text-amber-300"}`}>
-              {typeof profile.monthlyBurnUsd === "number" ? "Monthly spend set" : "Needed: monthly spend"}
-            </span>
-            {/* Needed, not optional: the planner waits for revenue (`resolveRunwayPlannerRequest`),
-                and the line above asked for it while this chip said "Revenue: optional". 0 counts. */}
-            <span className={`inline-flex items-center gap-1 rounded-md px-2 py-1 ${typeof profile.monthlyRevenueUsd === "number" ? "border border-emerald-500/30 bg-emerald-950/20 text-emerald-300" : "border border-amber-500/30 bg-amber-950/20 text-amber-300"}`}>
-              {typeof profile.monthlyRevenueUsd === "number" ? `Revenue: $${(profile.monthlyRevenueUsd / 1000).toFixed(0)}k/mo` : "Needed: monthly revenue, or 0"}
-            </span>
-          </div>
-
-          <p className="mt-3 text-fluid-sm text-slate-400">
-            Your figures stay in this browser and are shared with the plan stress test.
-          </p>
-
-          <RunwayMacroFanGhost benchmark={macroSpellBenchmark} className="mt-4" />
-        </div>
-      ) : (
-        <>
-          <div id="ops-runway-risk" className="weather-switch gap-3 [--col-min:16rem]">
-            <article className="weather-surface p-4">
-              {/* The score with its reference: the line it is judged against here
-                  is where it would sit if conditions worsened, which is the one
-                  the planner computes. No last week — the planner has none. */}
-              <ScoreCell
-                label="Runway risk"
-                value={output.runwayRisk.score}
-                line={{ value: output.runwayRisk.macroRiskDownsideFlip, label: "If conditions worsen" }}
-                previous={null}
-              >
-                <dt className="text-slate-400">Level</dt>
-                <dd className="text-slate-300">{output.runwayRisk.level}</dd>
-              </ScoreCell>
-              <RangeBar
-                min={0}
-                max={100}
-                band={{ from: output.runwayRisk.macroRiskBase, to: output.runwayRisk.macroRiskDownsideFlip }}
-                point={output.runwayRisk.score}
-                tone={output.runwayRisk.score >= 60 ? "rose" : output.runwayRisk.score >= 35 ? "amber" : "emerald"}
-                label="Runway risk now and if conditions worsen"
-              />
-              <p className="mt-2 text-fluid-sm text-slate-400">{output.runwayRisk.summary}</p>
-            </article>
-            <article className="weather-surface p-4">
-              <p className="text-xs font-semibold text-slate-400">Safe runway band</p>
-              <p className="mt-2 flex items-baseline gap-2 tabular-nums">
-                <span className="text-2xl font-semibold text-slate-100">{output.safeRunwayBand.minMonths}–{output.safeRunwayBand.maxMonths}</span>
-                <span className="text-sm text-slate-500">months</span>
-                <span className={`ml-auto text-fluid-nano ${resolution.request.runway < output.safeRunwayBand.minMonths ? "text-semantic-caution-fg" : "text-slate-400"}`}>
-                  yours <span className="text-slate-100">{resolution.request.runway}</span>
+      {resolution.ready && output ? (
+        <div className="border-b border-[color:var(--border-subtle)]">
+          {/* The company's own line for hiring, agreed before it is needed. The published lines say
+              when the market changes the plan; this says when the company's cash does. The month it
+              arrives prints in the answer. The line for raising is the raise date's own two boxes. */}
+          <Fold
+            id="ops-runway-lines"
+            className={foldClassName}
+            tone="label"
+            summaryClassName={foldSummaryClassName}
+            summary={
+              <span>
+                Your own line for hiring{" "}
+                <span className="font-normal text-slate-400">
+                  {profile.hiringPauseAtRunwayMonths === undefined ? "None set yet" : `pause at ${profile.hiringPauseAtRunwayMonths} months`}
                 </span>
+              </span>
+            }
+          >
+            <div className="max-w-2xl space-y-3 pb-3">
+              <p className="text-fluid-sm text-slate-300">
+                Decide this now, while nothing is urgent. You&apos;ll see above which month you&apos;d hit it at today&apos;s net burn. It&apos;s in the memo and the copied link too.
               </p>
-              <RangeBar
-                min={0}
-                max={Math.max(output.safeRunwayBand.maxMonths, resolution.request.runway) + 6}
-                band={{ from: output.safeRunwayBand.minMonths, to: output.safeRunwayBand.maxMonths }}
-                marker={{ value: resolution.request.runway, label: "yours" }}
-                unit="mo"
-                tone="emerald"
-                label="Safe runway band against your runway"
-              />
-              <p className="mt-2 text-fluid-sm text-slate-400">{output.safeRunwayBand.summary}</p>
-              {inYourNumbers?.floorGap ? (
-                <p data-testid="planner-floor-gap" className="mt-2 text-fluid-sm text-semantic-caution-fg">{inYourNumbers.floorGap}</p>
-              ) : null}
-            </article>
-            <article className="weather-surface p-4">
-              <p className="text-xs font-semibold text-slate-400">Raise timing window</p>
-              <p className="mt-2 flex items-baseline gap-2 tabular-nums">
-                <span className="text-2xl font-semibold text-slate-100">
-                  month {output.raiseTimingWindow.startMonth}–{output.raiseTimingWindow.endMonth}
-                </span>
-                <span className="ml-auto text-fluid-nano text-slate-400">
-                  safe runway in <span className="text-slate-100">{output.raiseTimingWindow.timeToSafeRunwayTargetMonths} mo</span>
-                </span>
-              </p>
-              <RangeBar
-                min={0}
-                max={Math.max(output.raiseTimingWindow.endMonth, output.raiseTimingWindow.timeToSafeRunwayTargetMonths, resolution.request.runway) + 3}
-                band={{ from: output.raiseTimingWindow.startMonth, to: output.raiseTimingWindow.endMonth }}
-                marker={{ value: resolution.request.runway, label: "runway ends" }}
-                point={output.raiseTimingWindow.timeToSafeRunwayTargetMonths}
-                unit="mo"
-                tone="ink"
-                label="Raise window against runway"
-              />
-              {inYourNumbers ? (
-                <p data-testid="planner-raise-dates" className="mt-2 text-sm text-slate-100">
-                  {inYourNumbers.raiseWindow}
-                  {inYourNumbers.runsOut ? ` ${inYourNumbers.runsOut}` : null}
-                </p>
-              ) : null}
-              <p className="mt-2 text-fluid-sm text-slate-400">{output.raiseTimingWindow.summary}</p>
-            </article>
-            <article className="weather-surface p-4">
-              <p className="text-xs font-semibold text-slate-400">Burn adjustment range</p>
-              <p className="mt-2 flex items-baseline gap-2 tabular-nums">
-                <span className="text-2xl font-semibold text-slate-100">
-                  {output.burnAdjustmentRange.recommendedDeltaPercent > 0 ? "+" : ""}
-                  {output.burnAdjustmentRange.recommendedDeltaPercent}%
-                </span>
-                <span className="text-sm text-slate-500">
-                  within {output.burnAdjustmentRange.floorPercent}% to {output.burnAdjustmentRange.ceilingPercent > 0 ? "+" : ""}{output.burnAdjustmentRange.ceilingPercent}%
-                </span>
-              </p>
-              <RangeBar
-                min={-Math.max(Math.abs(output.burnAdjustmentRange.floorPercent), Math.abs(output.burnAdjustmentRange.ceilingPercent), 10) - 5}
-                max={Math.max(Math.abs(output.burnAdjustmentRange.floorPercent), Math.abs(output.burnAdjustmentRange.ceilingPercent), 10) + 5}
-                band={{ from: output.burnAdjustmentRange.floorPercent, to: output.burnAdjustmentRange.ceilingPercent }}
-                point={output.burnAdjustmentRange.recommendedDeltaPercent}
-                marker={{ value: 0, label: "hold" }}
-                unit="%"
-                tone={output.burnAdjustmentRange.recommendedDeltaPercent < 0 ? "amber" : "ink"}
-                label="Recommended burn change inside its range"
-              />
-              {inYourNumbers?.burnChange ? (
-                <p data-testid="planner-burn-dollars" className="mt-2 text-sm text-slate-100">{inYourNumbers.burnChange}</p>
-              ) : null}
-              <p className="mt-2 text-fluid-sm text-slate-400">{output.burnAdjustmentRange.summary}</p>
-              <p className={`mt-3 inline-flex rounded-sm border px-2 py-1 text-xs font-semibold ${paybackStrictnessState.tone}`}>
-                Payback bar: {paybackStrictnessState.label.toLowerCase()}
-              </p>
-            </article>
-          </div>
-
-          {/* The company's own lines on its own runway, agreed before they are
-              needed. The published lines say when the market changes the plan;
-              these say when the company's cash does, and the month that is. */}
-          {macroFanModel ? <RunwayMacroFanChart model={macroFanModel} /> : null}
-
-          <section id="ops-runway-lines" aria-labelledby="ops-runway-lines-heading" className="weather-surface space-y-3 p-4">
-            <div>
-              <p id="ops-runway-lines-heading" className="text-xs font-semibold text-slate-400">Your own runway lines</p>
-              <p className="mt-1 text-fluid-sm text-slate-400">
-                Agree them now, while nothing is urgent. Each one shows the month you&apos;d hit it at
-                today&apos;s net burn, and goes out with the link and the memo.
-              </p>
-            </div>
-            <div className="weather-switch gap-3 [--col-min:13rem]">
-              <OperatorProfileNumberField
-                field="raiseAtRunwayMonths"
-                label="Start raising at (months of runway)"
-                placeholder="e.g. 12"
-                value={profile.raiseAtRunwayMonths}
-                onCommit={(value) => commitProfileField("raiseAtRunwayMonths", value)}
-                optional
-              />
               <OperatorProfileNumberField
                 field="hiringPauseAtRunwayMonths"
                 label="Pause hiring at (months of runway)"
@@ -695,46 +746,53 @@ export function RunwayPlannerPanel({
                 value={profile.hiringPauseAtRunwayMonths}
                 onCommit={(value) => commitProfileField("hiringPauseAtRunwayMonths", value)}
                 optional
+                className="max-w-xs"
               />
             </div>
-            {inYourNumbers && inYourNumbers.ownLines.length > 0 ? (
-              <ul data-testid="planner-own-lines" aria-live="polite" className="space-y-1 text-sm text-slate-100">
-                {inYourNumbers.ownLines.map((line) => (
-                  <li key={line}>{line}</li>
-                ))}
-              </ul>
-            ) : null}
-          </section>
+          </Fold>
 
           {projectPayback ? (
-            <ProjectPaybackSection
-              regime={assessment.regime}
-              bar={projectPayback.bar}
-              runwayMonths={resolution.request.runway}
-              engineerWeekCostUsd={profile.engineerWeekCostUsd}
-              entries={profile.paybackProjects ?? []}
-              paybacks={projectPayback.paybacks}
-              scores={{ tightness: assessment.scores.tightness, riskAppetite: assessment.scores.riskAppetite }}
-              changeLines={{ tightness: assessment.thresholds.tightnessRegime, riskAppetite: assessment.thresholds.riskAppetiteRegime }}
-              onEngineerWeekCostChange={(value) => commitProfileField("engineerWeekCostUsd", value)}
-              onEntriesChange={(next) => commitProfileField("paybackProjects", next)}
-            />
+            <Fold
+              className={foldClassName}
+              tone="label"
+              summaryClassName={foldSummaryClassName}
+              open={(profile.paybackProjects?.length ?? 0) > 0 || undefined}
+              summary="Does a project pay back in time?"
+            >
+              <ProjectPaybackSection
+                regime={assessment.regime}
+                bar={projectPayback.bar}
+                runwayMonths={resolution.request.runway}
+                engineerWeekCostUsd={profile.engineerWeekCostUsd}
+                entries={profile.paybackProjects ?? []}
+                paybacks={projectPayback.paybacks}
+                scores={{ tightness: assessment.scores.tightness, riskAppetite: assessment.scores.riskAppetite }}
+                changeLines={{ tightness: assessment.thresholds.tightnessRegime, riskAppetite: assessment.thresholds.riskAppetiteRegime }}
+                onEngineerWeekCostChange={(value) => commitProfileField("engineerWeekCostUsd", value)}
+                onEntriesChange={(next) => commitProfileField("paybackProjects", next)}
+              />
+            </Fold>
           ) : null}
 
-          <div className="weather-surface p-4">
-            <p className="text-xs font-semibold text-slate-400">The rules this sets</p>
-            <ul className="mt-3 space-y-2 text-sm text-slate-200">
-              <li>• {output.boundedRules.capitalRaising}</li>
-              <li>• {output.boundedRules.burnDiscipline}</li>
-            </ul>
-            {resolution.growthAssumedFlat ? (
-              <p className="mt-3 text-fluid-sm text-slate-400">Growth was left blank, so revenue is held flat for the next six months.</p>
-            ) : null}
-          </div>
+          <Fold
+            className={foldClassName}
+            tone="label"
+            summaryClassName={foldSummaryClassName}
+            summary={
+              <span>
+                How is this worked out?{" "}
+                <span className="font-normal text-slate-400">
+                  Runway risk {output.runwayRisk.score} of 100, {output.runwayRisk.level}
+                </span>
+              </span>
+            }
+          >
+            <RunwayWorking output={output} raiseLine={raiseLine} growthAssumedFlat={resolution.growthAssumedFlat} />
+          </Fold>
 
-          <Fold id="ops-board-memo" className="weather-surface p-5" tone="label" summaryClassName="text-slate-200" summary="Budget memo">
-            <div className="space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
+          <Fold id="ops-board-memo" className={foldClassName} tone="label" summaryClassName={foldSummaryClassName} summary="Budget memo">
+            <div className="space-y-3 pb-3">
+              <div className="flex flex-wrap items-center justify-between gap-3">
                 <p className="text-fluid-sm text-slate-400">Built from the figures above. Check them before you send it.</p>
                 <ClipboardActionRow
                   label="Copy memo"
@@ -750,20 +808,8 @@ export function RunwayPlannerPanel({
               </pre>
             </div>
           </Fold>
-
-          <div className="flex items-center justify-between gap-3">
-            <p className="text-xs text-slate-400">A short version of this plan, for Slack or a note.</p>
-            <ClipboardActionRow
-              label="Copy plan summary"
-              state={clipboardState}
-              onClick={() => {
-                void copyToClipboard(shareBlock, "runway-plan");
-              }}
-              compact
-            />
-          </div>
-        </>
-      )}
+        </div>
+      ) : null}
     </section>
   );
 }

@@ -21,7 +21,7 @@ import { publisherAuthor, publisherContactPath } from "../../lib/publisher";
  *
  * So this page is an inventory, not boilerplate: every item names the thing
  * that stores it. Anything added to lib/storage/keys.ts, TELEMETRY_STREAMS, or
- * a new KV keyspace belongs here the same day — tests/privacyPolicy.test.tsx
+ * a new KV keyspace belongs here the same day — tests/app/privacyPolicy.test.tsx
  * fails when a storage key or a stream is not accounted for.
  */
 export const metadata: Metadata = buildPageMetadata({
@@ -38,15 +38,14 @@ const subheading = "text-lg font-semibold text-slate-100";
 
 export default function PrivacyPage() {
   return (
-    <LegalPageShell title="Privacy" effectiveDate="12/08/2026">
+    <LegalPageShell title="Privacy" effectiveDate="12/24/2026">
       <section className="space-y-4">
         <p className={paragraph}>
-          The guidance is built on public macroeconomic data, and reading it needs no account. Neither do
-          the API, the MCP endpoint, or embeds, so most readers are never asked for anything.
+          The guidance is built on public macroeconomic data, and you can read it without an account. The API,
+          the MCP endpoint and embeds don&apos;t need one either. Most readers are never asked for anything.
         </p>
         <p className={paragraph}>
-          It is written against the code rather than from a template. Where it names a store, that is
-          the store.
+          This policy was written from the code. Where it names a place something is stored, the code stores it there.
         </p>
       </section>
 
@@ -62,13 +61,18 @@ export default function PrivacyPage() {
             tells no third party that you did.
           </li>
           <li>
+            One button is an exception you choose. &ldquo;Compare the two&rdquo; on a published brief has your
+            browser fetch a dated copy from GitHub, which then sees the request as it would for any page you open there.
+          </li>
+          <li>
             No account, key, or email is required to read the weekly guidance, call the API, use the MCP
             endpoint, or embed the brief.
           </li>
           <li>
-            Text you type into the search box is never sent. The search measurement carries which
-            kind of result the query routed to, how many things matched, and whether it matched
-            nothing. The record has no field that could hold the words.
+            The search measurement doesn&apos;t record the words you search for. It records which kind of result the
+            query led to, how many things matched and whether nothing did. The search page does send your words to
+            this site as you type, in page addresses, so they can appear in the request logs described in 2.6. What
+            you type in the header&apos;s search stays in your browser until you open the full search results.
           </li>
           <li>Nothing here is sold, rented, or shared for advertising, and no profile is built across sites.</li>
         </ul>
@@ -81,59 +85,67 @@ export default function PrivacyPage() {
           <div className="space-y-2">
             <h3 className={subheading}>2.1 Your email address, if you subscribe</h3>
             <p className={paragraph}>
-              Subscribing stores your address, the time you subscribed and whether you have confirmed it.
-              It records whether you want the Monday brief itself and whether you opted in to alerts between
-              Mondays: conditions changing, a score crossing its line, or an outsized move in a market input.
-              If you set pause and restart lines for your own plan on the planning page, it stores them as
-              numbers on the two scores for each area you chose, held unconfirmed until you click the link.
-              If you left that box ticked, it also stores the runway band you had chosen when you set those
-              lines, and the date. The band is one of four, such as 12–24 months, and never a cash or runway
-              figure. It is replaced or cleared with the lines. Finally, it stores a random token for the
-              unsubscribe link and, while a request is waiting for you, a separate one-time code for its
-              confirmation link. It keeps the times of any confirmation emails sent to your address in the
-              last day, to stop anyone sending it more than three in an hour or six in a day. If Cloudflare,
-              which sends the emails, refuses to send to your address because mail to it bounced or was
-              marked as spam, it stores when that first happened. A second refusal a day or more later stops
-              all mail to the address until you confirm a request from it again. It is held in
-              Cloudflare KV and used to send you those emails and nothing else. Nothing is sent until you
-              confirm. Any later request for your address changes nothing until you open the link it sends
-              and press Confirm on the page that link shows. That holds for turning alerts or the Monday brief
-              on or off, setting plan lines, and subscribing again after leaving. The email and confirmation page state
-              what the request would change. A confirmation link works once, for 7 days, and stops working
-              when a newer request is made for your address. Every email carries an unsubscribe link. It
-              opens a page with one button, so a mail filter that opens links to scan them cannot unsubscribe
-              you. Pressing it deactivates the record immediately and drops any request still waiting.
+              Subscribing stores your address, the time you subscribed and whether you have confirmed it. It also
+              stores whether you want the Monday brief and whether you opted in to alerts between Mondays:
+              conditions changing, a score crossing its line, or an outsized move in a market input. This record is
+              held in Cloudflare KV and used to send you those emails and nothing else.
+            </p>
+            <p className={paragraph}>
+              If you set pause and restart lines for your own plan on the planning page, they are stored as numbers
+              on the two scores for each area you chose, and stay unconfirmed until you click the link. If you left
+              the box for your runway band ticked, the band you had chosen when you set those lines is stored with
+              them, and the date. The band is one of four, such as 12–24 months, and never a cash or runway figure.
+              It is replaced or cleared with the lines. Asking on an answer page for an email about one area, such
+              as hiring, stores that area&rsquo;s published lines the same way.
+            </p>
+            <p className={paragraph}>
+              The record also holds a random token for the unsubscribe link and, while a request is waiting for you,
+              a separate one-time code for its confirmation link. It keeps the times of any confirmation emails sent
+              to your address in the last day, to stop anyone sending it more than three in an hour or six in a day.
+              If Cloudflare, which sends the emails, refuses to send to your address because mail to it bounced or
+              was marked as spam, it stores when that first happened. A second refusal a day or more later stops all
+              mail to the address until you confirm a request from it again.
+            </p>
+            <p className={paragraph}>
+              Nothing is sent until you confirm. Any later request for your address changes nothing until you open
+              the link it sends and press Confirm on the page it opens. That goes for turning alerts or the Monday
+              brief on or off, setting plan lines, and subscribing again after leaving. The email and confirmation
+              page state what the request would change. A confirmation link works once, for 7 days, and stops working
+              when a newer request is made for your address.
+            </p>
+            <p className={paragraph}>
+              Every email has an unsubscribe link. It opens a page with one button, so a mail filter that opens
+              links to scan them cannot unsubscribe you. Pressing the button deactivates the record immediately and
+              drops any request still waiting.
             </p>
           </div>
 
           <div className="space-y-2">
-            <h3 className={subheading}>2.2 A random identifier for your browser</h3>
+            <h3 className={subheading}>2.2 A random identifier your browser may still hold</h3>
             <p className={paragraph}>
-              Your browser generates a random identifier and keeps it in local storage the first time
-              you use a feature that saves something: recording a decision, or saving a Decision Shield
-              preset. It is sent with those requests so that what one browser saved can only
-              be read back by that browser.
+              Until December 23, 2026, saving a decision or a Decision Shield preset made your browser generate a
+              random identifier and keep it in local storage. Nothing on this site makes, reads or sends one now.
             </p>
             <p className={paragraph}>
-              It is not derived from anything about you, is never joined to your email address, and is
-              not part of any measurement. Clearing site data in your browser
-              removes it. The next thing you save gets a new one, and the old records become
-              unreachable.
+              It was not derived from anything about you and was never joined to your email address. If your
+              browser still holds one, clearing site data removes it.
             </p>
           </div>
 
           <div className="space-y-2">
             <h3 className={subheading}>2.3 Things you deliberately save</h3>
             <p className={paragraph}>
-              Decisions you record are stored in Cloudflare KV against the identifier above, with the
-              reading at the time so a later week can be compared against the decision&apos;s
-              own assumptions. Everything else you set stays in your browser and is never sent: your
-              operator profile, Decision Shield presets, drafts of your own pause and restart lines, the last
-              guidance this browser saw, the number of decisions you last recorded, the theme, and the
-              one-time explainers you have dismissed. The brief reads that number so it asks for your record
-              only when there is one. A Decision Shield link you copy is the exception. The plan you typed is
-              written into the link, so whoever opens it sends that text to this site. There it can appear in
-              the request logs described in 2.6.
+              Everything you set stays in your browser and is never sent: your operator profile, the decisions
+              you watch, drafts of your own pause and restart lines, the last guidance this browser saw, the
+              theme, and the one-time explainers you have dismissed. A decision you type into &ldquo;Check a
+              decision&rdquo; is answered in your browser too. A link you copy to that answer is the exception. The
+              decision you typed is written into the link, so whoever opens it sends that text to this site.
+              There it can appear in the request logs described in 2.6.
+            </p>
+            <p className={paragraph}>
+              A runway plan link you copy holds its figures after a # sign, a part of the address that browsers
+              do not send. Whoever opens it sees the plan, and this site does not. Runway links copied before
+              December 22, 2026 hold the figures in the part that is sent, so opening one sends them here once.
             </p>
           </div>
 
@@ -141,9 +153,10 @@ export default function PrivacyPage() {
             <h3 className={subheading}>2.4 Three cookies, set only by a choice you make</h3>
             <p className={paragraph}>
               Picking a company stage writes a cookie so the panels on a page agree with each other
-              and the guidance is calibrated the same way everywhere. Picking a cash runway band writes a
-              second one for the same reason, with the day you picked it, which lets the guidance allow for the
-              months since. Each holds only the choice you made, never a cash figure.
+              and the guidance is calibrated the same way everywhere. Picking a cash runway band, or typing
+              figures that put you in one, writes a second for the same reason, with the day you did it, so the
+              guidance can allow for the months since. It holds the band, such as 12–24 months, never a figure
+              you typed.
               Picking a decision under &ldquo;What are you deciding?&rdquo; writes a third, holding only
               that area&rsquo;s name, so your next visit opens on the same answer. Each is read only by
               this site and set by no other action.
@@ -158,19 +171,23 @@ export default function PrivacyPage() {
             <h3 className={subheading}>2.5 Usage measurement</h3>
             <p className={paragraph}>
               Pages report how fast they loaded, which route was moved to from which, whether a
-              subscription was made, and whether the brief was copied and in which format. They also
-              report the shape of a search, described above. A visit
-              to the brief also reports where it arrived from, as a coarse bucket: a search engine, a link
-              or typed directly, never the referring URL. It reports whether this browser had opened the
-              brief before, and whether the visit used any control on the page, with the section of the page the first
-              one was in, though not which control.
-              A click that did nothing, on something that looked as if it would (a chart, a stamp, a
-              glyph), reports the page, the section it was in and that kind of element: not the words
-              clicked or where on the screen. A visit that arrives from outside the site reports the kind
-              of page it arrived on (an answer page, say, not which one) and the same coarse bucket, and
-              then whether that tab went on to a second page: not which page, nor how long it stayed. The
-              tab remembers its first page in session storage until it closes. These go to Cloudflare Analytics Engine, and section 5
-              turns them off for one browser.
+              subscription was made, and whether the brief was copied and in which format. They also report the
+              shape of a search, described above.
+            </p>
+            <p className={paragraph}>
+              A visit to the brief also reports where it arrived from, as a coarse bucket: a search engine, a link
+              or typed directly, never the referring URL. It reports whether this browser had opened the brief
+              before, whether the visit used any control on the page, and the section the first one was in. It does
+              not report which control. A visit that arrives from outside the site reports the kind of page it
+              arrived on (an answer page, say, not which one) and the same coarse bucket, and then whether that tab
+              went on to a second page. It does not report which page that was or how long it stayed. The tab
+              remembers its first page in session storage until it closes.
+            </p>
+            <p className={paragraph}>
+              A click that did nothing, on something that looked as if it would (a chart, a stamp, a glyph), reports
+              the page, the section it was in and that kind of element. The words clicked and the place on
+              the screen are left out. Everything in 2.5 up to here goes to Cloudflare Analytics Engine, and section 5
+              turns it off for one browser.
             </p>
             <p className={paragraph}>
               A request to the MCP server records which tool ran, how it ended and a label from a fixed
@@ -186,9 +203,14 @@ export default function PrivacyPage() {
               can appear in the request logs described in 2.6.
             </p>
             <p className={paragraph}>
-              What is written is the event and nothing around it: no IP address, no user-agent
-              string, and none of the identifiers above. The intake refuses any record carrying a
-              field it does not expect.
+              If your workspace adds Whether&apos;s Slack app, Slack sends this site the words typed after
+              /whether, or the message someone picks for &ldquo;Check with Whether&rdquo;, along with the ids and
+              names Slack attaches to every request. The words are used to work out the answer. None of it is
+              stored or recorded, and only the person who asked sees the reply.
+            </p>
+            <p className={paragraph}>
+              For all of these, only the event is written: no IP address, no user-agent string, and none of the
+              identifiers above. A record with a field the intake does not expect is refused.
             </p>
           </div>
 
@@ -198,8 +220,7 @@ export default function PrivacyPage() {
               Your browser keeps a copy of the pages you have opened, and of the fonts and scripts they
               need, so the brief still opens without a connection. It is a copy of what this site already
               sent you. No record of what you read is made here or anywhere else, and nothing about it is
-              sent back. When offline, the page identifies which reading is displayed rather than
-              letting an earlier reading pass for the current one. Clearing site data removes it.
+              sent back. When you are offline, the page names the reading it is showing. Clearing site data removes it.
             </p>
           </div>
 
@@ -213,8 +234,8 @@ export default function PrivacyPage() {
             </p>
             <p className={paragraph}>
               The notification itself carries no content. Your browser fetches what it says when it is
-              shown, which keeps the reading current. Turning notifications off in the page removes the
-              stored subscription; blocking them in your browser stops them arriving either way.
+              shown, which keeps the reading current. Turning notifications off in the page removes the stored
+              subscription. Blocking them in your browser also stops them arriving.
             </p>
           </div>
 
@@ -223,7 +244,7 @@ export default function PrivacyPage() {
             <p className={paragraph}>
               Endpoints that send email or accept public writes are rate-limited against the network
               address Cloudflare reports for the request. That address is used as a counter key
-              inside Cloudflare&apos;s rate limiter; this site does not store it.
+              inside Cloudflare&apos;s rate limiter. This site does not store it.
             </p>
             <p className={paragraph}>
               This site runs on Cloudflare, which processes every request to serve
@@ -254,10 +275,16 @@ export default function PrivacyPage() {
           them to be deleted or the browser that owns them is cleared. Cloudflare keeps the request logs
           and traces in 2.6 for up to seven days. Measurement is retained by Cloudflare Analytics Engine on its own schedule and is read back
           only in aggregate, over a trailing window, for the operational history published on{" "}
-          <Link href="/trust" className="text-sky-300 underline-offset-2 hover:underline">
-            the readiness page
+          <Link href="/signals#source-board" className="text-sky-300 underline-offset-2 hover:underline">
+            the trust page
           </Link>
           .
+        </p>
+        <p className={paragraph}>
+          We back up subscriptions and saved settings every day, so a mistake can&rsquo;t wipe them out. The backups
+          are private, and each one is deleted after about 35 days. They stay on Cloudflare, and the editor may keep a
+          copy on their own computer in case the Cloudflare account is lost. If you ask us to delete your address, it
+          comes off the live list right away and out of the last backup within that time.
         </p>
       </section>
 
@@ -269,8 +296,8 @@ export default function PrivacyPage() {
             <MeasurementChoice />
           </li>
           <li>
-            Clear site data for this site to remove everything held in your browser: the identifier,
-            presets, drafts, and the stage, runway and decision cookies.
+            Clear site data for this site to remove everything held in your browser: your figures,
+            watched decisions, drafts, and the stage, runway and decision cookies.
           </li>
           <li>
             Ask for a copy of what is held against your address, or for it to be deleted, by emailing{" "}
@@ -280,7 +307,7 @@ export default function PrivacyPage() {
             >
               {publisherAuthor.email}
             </a>
-            . It is one person reading that inbox, so say which address to look up.
+            . One person reads that inbox, so say which address to look up.
           </li>
         </ul>
       </section>
@@ -288,13 +315,13 @@ export default function PrivacyPage() {
       <section className="space-y-4">
         <h2 className={heading}>6. Changes</h2>
         <p className={paragraph}>
-          The source is public, so changes to this policy are visible in its history alongside the
-          code that made them necessary. Material changes will move the effective date above. Reach
-          the editor through the{" "}
+          The source is public, so changes to this policy show in its history next to the code that made them
+          necessary. A material change moves the effective date above. If this policy doesn&apos;t answer your question,
+          ask the editor through the{" "}
           <Link href={publisherContactPath} className="text-sky-300 underline-offset-2 hover:underline">
             contact page
-          </Link>{" "}
-          with anything this policy does not answer.
+          </Link>
+          .
         </p>
       </section>
     </LegalPageShell>

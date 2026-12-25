@@ -13,7 +13,7 @@ import {
   MONDAY_AGENDA_TITLE,
   formatBriefArtifact,
   type BriefFormatId,
-} from "../../lib/report/briefArtifact";
+} from "../../lib/report/brief/briefArtifact";
 import { siteUrl } from "../../lib/siteUrl";
 import { buildAssistantLinks } from "../../lib/export/askAssistant";
 import { Switch } from "@base-ui/react/switch";
@@ -127,9 +127,9 @@ export function ShareRail({ onClose }: { onClose: () => void }) {
       case "ceo":
         return `${context}This week's guidance, in case it changes anything on your side.\n${briefUrl}`;
       case "finance":
-        return `${context}This week's guidance, with its sources and how fresh the data is.\n${briefUrl}/trust`;
+        return `${context}This week's guidance, with its sources and how fresh the data is.\n${briefUrl}/signals`;
       case "team":
-        return `${context}This week's guidance, the move it calls for, and the evidence behind it.\n${briefUrl}`;
+        return `${context}This week's guidance, the one thing to do about it, and the evidence behind it.\n${briefUrl}`;
       default:
         return `${context}This week's guidance from Whether.\n${briefUrl}`;
     }
@@ -228,8 +228,7 @@ export function ShareRail({ onClose }: { onClose: () => void }) {
                     {MONDAY_AGENDA_TITLE} · {MONDAY_AGENDA_MINUTES} min
                   </p>
                   <p className="text-xs leading-relaxed text-[var(--app-text-muted)]">
-                    {MONDAY_AGENDA_STEPS.map((step) => step.label).join(" · ")}. The Agenda
-                    format below is the item to paste; the hold brings it back every Monday.
+                    {MONDAY_AGENDA_STEPS.map((step) => step.label).join(" · ")}. The Agenda format below is ready to paste, and the calendar hold repeats every Monday.
                   </p>
                 </>
               ) : null}

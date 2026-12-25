@@ -11,7 +11,7 @@
  * This is deliberately not a company model. It holds the handful of numbers
  * the engines already divide by, and nothing the product does not consume.
  */
-import type { PlannerSector } from "./report/runwayPlanner";
+import type { PlannerSector } from "./report/company/runwayPlanner";
 
 export const OPERATOR_PROFILE_STORAGE_KEY = "whether.operatorProfile";
 const OPERATOR_PROFILE_VERSION = 1;
@@ -24,6 +24,7 @@ export type OperatorProfileNumberKey =
   | "monthlyGrowthPct"
   | "grossMarginPct"
   | "raiseAtRunwayMonths"
+  | "raiseCloseMonths"
   | "hiringPauseAtRunwayMonths"
   | "engineerWeekCostUsd";
 
@@ -36,7 +37,7 @@ export type PaybackProjectNumberKey =
 
 /**
  * One piece of engineering work the runway planner checks against the payback
- * bar (`lib/report/projectPayback.ts`). Every field is optional because a row
+ * bar (`lib/report/company/projectPayback.ts`). Every field is optional because a row
  * is filled in a field at a time; the model says what is still missing.
  */
 export type PaybackProjectEntry = { name?: string } & Partial<Record<PaybackProjectNumberKey, number>>;
@@ -60,6 +61,11 @@ export type OperatorProfile = {
    */
   cashUsd?: number;
   runwayMonths?: number;
+  /**
+   * The day the cash (or the typed runway) was true, "2026-12-23": the day it was entered, or the
+   * filing's period end. The planner counts its dates from it, so a saved plan keeps its dates.
+   */
+  cashAsOf?: string;
   /** Total monthly spend (gross burn). What cash falls by is this less revenue: `netMonthlyBurnUsd`. */
   monthlyBurnUsd?: number;
   monthlyRevenueUsd?: number;
@@ -72,8 +78,11 @@ export type OperatorProfile = {
    * start raising when runway reaches this many months, and pause hiring at
    * this many. The planner says the month each arrives at today's net burn.
    * They are the company's, beside the published lines, never in place of them.
+   * `raiseCloseMonths` is how much of the first is the time a round takes to close; the rest is
+   * the cash left when it does (`resolveRaiseLine`, which holds the defaults).
    */
   raiseAtRunwayMonths?: number;
+  raiseCloseMonths?: number;
   hiringPauseAtRunwayMonths?: number;
   /** What one engineer-week costs the company, loaded: the unit every project's build cost is counted in. */
   engineerWeekCostUsd?: number;
@@ -96,6 +105,7 @@ export const OPERATOR_PROFILE_LIMITS: Record<OperatorProfileNumberKey, { min: nu
   monthlyGrowthPct: { min: -100, max: 300 },
   grossMarginPct: { min: 0, max: 100 },
   raiseAtRunwayMonths: { min: 1, max: 60 },
+  raiseCloseMonths: { min: 1, max: 24 },
   hiringPauseAtRunwayMonths: { min: 1, max: 60 },
   engineerWeekCostUsd: { min: 100, max: 100_000 },
 };
@@ -129,6 +139,7 @@ const NUMBER_KEYS: readonly OperatorProfileNumberKey[] = [
   "monthlyGrowthPct",
   "grossMarginPct",
   "raiseAtRunwayMonths",
+  "raiseCloseMonths",
   "hiringPauseAtRunwayMonths",
   "engineerWeekCostUsd",
 ];
@@ -186,6 +197,29 @@ const parseProfileFiling = (value: unknown): ProfileFiling | null => {
   return { ticker, name, periodEnd, debtUsd, longTermInvestmentsUsd: investments };
 };
 
+/** A real calendar day written "2026-12-23". */
+export const isCashDay = (value: unknown): value is string =>
+  typeof value === "string"
+  && /^\d{4}-\d{2}-\d{2}$/.test(value)
+  && new Date(`${value}T00:00:00Z`).toJSON()?.slice(0, 10) === value;
+
+/** A date as a day on the reader's own calendar. */
+export const toCashDay = (date: Date) =>
+  `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+
+/**
+ * The day to count the profile's runway from. Figures saved before 2026-12-24 have no day of
+ * their own, and the last edit is the latest they can be from. Never later than `now`: today
+ * when the figure is today's, so its dates and `now` share a clock.
+ */
+export const profileCashAsOf = (profile: OperatorProfile, now: Date): Date => {
+  const edited = profile.updatedAt ? new Date(profile.updatedAt) : null;
+  const day = profile.cashAsOf ?? (edited && !Number.isNaN(edited.valueOf()) ? toCashDay(edited) : undefined);
+  if (day === undefined || day >= toCashDay(now)) return now;
+  const [year = 0, month = 1, date = 1] = day.split("-").map(Number);
+  return new Date(year, month - 1, date, now.getHours(), now.getMinutes(), now.getSeconds());
+};
+
 /**
  * Reads a stored profile of any shape. Fields that are missing, the wrong
  * type, or outside their limits are dropped one at a time, so a corrupted
@@ -201,6 +235,7 @@ export const parseOperatorProfile = (value: unknown): OperatorProfile => {
     if (withinLimits(key, candidate)) profile[key] = candidate;
   }
   if (isPlannerSector(record.sector)) profile.sector = record.sector;
+  if (isCashDay(record.cashAsOf)) profile.cashAsOf = record.cashAsOf;
   const filing = parseProfileFiling(record.filing);
   if (filing) profile.filing = filing;
   const paybackProjects = parsePaybackProjects(record.paybackProjects);
@@ -235,6 +270,10 @@ export const setOperatorProfileField = <K extends keyof OperatorProfile>(
     if (key === "cashUsd") delete next.runwayMonths;
     if (key === "runwayMonths") delete next.cashUsd;
   }
+  if (key === "cashUsd" || key === "runwayMonths") {
+    if (value === undefined) delete next.cashAsOf;
+    else next.cashAsOf = toCashDay(now);
+  }
   return next;
 };
 
@@ -267,6 +306,7 @@ export const applyCompanyFiling = (
   return {
     ...rest,
     cashUsd: filing.cashUsd,
+    ...(isCashDay(filing.periodEnd) ? { cashAsOf: filing.periodEnd } : {}),
     monthlyBurnUsd: Math.max(0, Math.round((filing.revenueTtmUsd - (filing.operatingCashFlowTtmUsd - (filing.capitalSpendingTtmUsd ?? 0))) / 12)),
     monthlyRevenueUsd: Math.round(filing.revenueTtmUsd / 12),
     ...(monthlyGrowthPct !== undefined ? { monthlyGrowthPct } : {}),

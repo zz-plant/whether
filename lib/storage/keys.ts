@@ -12,12 +12,6 @@ import { OPERATOR_PROFILE_STORAGE_KEY } from "../operatorProfile";
 
 export const STORAGE_KEYS = {
   theme: "whether-theme",
-  /* The per-browser identifier every owned record is scoped by. It had a reader
-     and a writer in `app/components/clientIdentity.ts` and was not in this
-     registry, so the one key the privacy census most needs to see was the one
-     it could not: /privacy 2.2 describes it, and nothing failed if that stopped
-     being true. */
-  clientId: "whether-client-id",
   homeOrientationDismissed: "whether.home.orientation.dismissed",
   reviewedRecordDates: "whether_reviewed",
   operatorProfile: OPERATOR_PROFILE_STORAGE_KEY,
@@ -28,11 +22,4 @@ export const STORAGE_KEYS = {
   measurementOff: "whether.measurement.off",
   /** Session storage: the page template this tab landed on and whether it has gone on since (`lib/landingTelemetry.ts`). */
   landing: "whether.landing",
-  /* How many decisions this browser last knew its record to hold, beside the id the
-     record is keyed by (`app/components/decisionLedgerClient.ts`). The record itself
-     is server-side; this is only what lets the homepage skip asking about it when the
-     answer has always been none. */
-  decisionMemory: (clientId: string) => `whether.decisionMemory:${clientId}`,
-  decisionShieldPresets: (clientId?: string | null) =>
-    clientId ? `whether.decisionShieldPresets:${clientId}` : "whether.decisionShieldPresets",
 } as const;

@@ -24,12 +24,12 @@
  * not a send.
  */
 import type { OperatingSnapshot } from "./types";
-import type { WeeklyCallContract } from "../report/weeklyCallContract";
+import type { WeeklyCallContract } from "../report/brief/weeklyCallContract";
 import type { MacroSeriesReading, TreasuryData } from "../types";
 import { getOperatingSnapshotStore } from "./snapshotStore";
-import { assessPublishReadiness } from "../report/briefPublishGuard";
-import { loadReportDataSafe, type ReportData } from "../report/reportData";
-import { isSavedCopy } from "../report/provenanceStatus";
+import { assessPublishReadiness } from "../report/brief/briefPublishGuard";
+import { loadReportDataSafe, type ReportData } from "../report/data/reportData";
+import { isSavedCopy } from "../report/data/provenanceStatus";
 
 type SnapshotReading = {
   source: "given" | "stored";

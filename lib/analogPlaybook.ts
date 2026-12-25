@@ -4,7 +4,7 @@
  * the consensus trap, the winning counter-intuitive move, and the reversal marker.
  */
 import type { RegimeScores } from "./regimeEngine";
-import { regimeSignalLabel } from "./report/signalTranslations";
+import { regimeSignalLabel } from "./report/wording/signalTranslations";
 
 type AnalogCoordinate = {
   key: "baseRate" | "curveSlope" | "tightness" | "riskAppetite";
@@ -56,17 +56,17 @@ const HISTORICAL_CYCLES: HistoricalCycle[] = [
   {
     id: "q3_2007",
     period: "Q3 2007",
-    regimeType: "High rates, recession warning about to fire",
+    regimeType: "High rates, long-term rates already below short-term",
     baseRate: 5.25,
     curveSlope: -0.25,
     tightness: 70,
     riskAppetite: 40,
     consensusTrap:
-      "Hired enterprise sales ahead of a fourth-quarter rebound that did not come, as enterprise buying cycles lengthened.",
+      "Hired enterprise sales ahead of a fourth-quarter rebound that didn't come. Enterprise buying cycles got longer.",
     winningMove:
-      "Moved to annual contracts paid up front, with a 15% discount for doing so; turned open engineering roles into 6-month contract-to-hire positions.",
+      "Moved customers to annual contracts paid up front, with a 15% discount for doing so. Turned open engineering roles into 6-month contract-to-hire positions.",
     reversalMarker:
-      "The recession warning gauge climbing back above +0.25%, with funding pressure falling two months in a row, marked the safe time to expand again.",
+      "The gap between long and short rates climbed back above +0.25% and funding pressure fell two months in a row. After that it was safe to expand again.",
   },
   {
     id: "q4_2018",
@@ -79,9 +79,9 @@ const HISTORICAL_CYCLES: HistoricalCycle[] = [
     consensusTrap:
       "Froze product releases and cut marketing spend in a panic, right before the Federal Reserve stopped raising rates.",
     winningMove:
-      "Kept shipping core product while spending elsewhere was cut; moved annual cloud contracts to month-to-month.",
+      "Kept shipping core product while cutting spending elsewhere, and moved annual cloud contracts to month-to-month.",
     reversalMarker:
-      "The Federal Reserve's pause, and risk appetite rising past 55, marked the time to restart sales and marketing spending.",
+      "The Federal Reserve paused and risk appetite rose past 55. That was the time to restart sales and marketing spending.",
   },
   {
     id: "q2_2022",
@@ -92,9 +92,9 @@ const HISTORICAL_CYCLES: HistoricalCycle[] = [
     tightness: 78,
     riskAppetite: 28,
     consensusTrap:
-      "Kept spending heavily on the assumption that the next venture round would still come at 2021 valuations.",
+      "Kept spending heavily, assuming the next venture round would still come at 2021 valuations.",
     winningMove:
-      "Cut non-essential software subscriptions at once; extended runway past 24 months to avoid raising at a lower valuation than the last round.",
+      "Cut non-essential software subscriptions at once, and extended runway past 24 months to avoid raising at a lower valuation than the last round.",
     reversalMarker:
       "Short-term rates stopped climbing and funding pressure settled below 65.",
   },
@@ -107,11 +107,11 @@ const HISTORICAL_CYCLES: HistoricalCycle[] = [
     tightness: 25,
     riskAppetite: 85,
     consensusTrap:
-      "Hired fast without the onboarding to support it; output per person fell and fixed costs swelled.",
+      "Hired fast without the onboarding to support it. Output per person fell and fixed costs swelled.",
     winningMove:
-      "Raised enough for several years while borrowing cost almost nothing; signed long-term contracts with large anchor customers.",
+      "Raised enough for several years while borrowing cost almost nothing, and signed long-term contracts with large anchor customers.",
     reversalMarker:
-      "Inflation rising above 3.5%, and the gap between long- and short-term rates narrowing, marked the end of cheap money.",
+      "Inflation rose above 3.5% and the gap between long- and short-term rates narrowed. Cheap money was over.",
   },
 ];
 
@@ -184,7 +184,7 @@ export function getHistoricalAnalogPlaybook(assessment: AnalogPlaybookInput): An
 
   const matchBasis: AnalogCoordinate[] = [
     { key: "baseRate", label: "Short-term borrowing rate", historical: bestMatch.baseRate, live: baseRate, unit: "%" },
-    { key: "curveSlope", label: "Recession warning gauge (10-year minus 2-year rate)", historical: bestMatch.curveSlope, live: currentSlope, unit: "%" },
+    { key: "curveSlope", label: "Long vs. short rates (10-year minus 2-year rate)", historical: bestMatch.curveSlope, live: currentSlope, unit: "%" },
     { key: "tightness", label: regimeSignalLabel.tightness, historical: bestMatch.tightness, live: tightness, unit: "pts" },
     { key: "riskAppetite", label: regimeSignalLabel.riskAppetite, historical: bestMatch.riskAppetite, live: riskAppetite, unit: "pts" },
   ];

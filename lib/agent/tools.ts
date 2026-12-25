@@ -3,29 +3,36 @@ import { buildAgentInterfaceResponse, loadAgentInterfaceContext, pullRecentSiteI
 import { agentSkills } from "../agentSkills";
 import { agentStateSchema, buildAgentState } from "../agentState";
 import { getHistoricalAnalogPlaybook } from "../analogPlaybook";
-import { companyFinancialProfileFor, routePlanText, stressTestDecisionPlan, type PlanStressTestResult } from "../decisionShield";
+import {
+  companyFinancialProfileFor,
+  routePlanText,
+  stressTestCommitments,
+  stressTestDecisionPlan,
+  type PlanCommitmentInput,
+  type PlanStressTestResult,
+} from "../decisionShield";
 import { loadCanonicalReportInputs } from "../ingestion/materialized";
 import { buildPublishedChanges, InvalidSinceWeekError } from "./publishedChanges";
 import { buildRecordTables } from "./recordTables";
 import { DEFAULT_THRESHOLDS } from "../regimeEngineCore";
-import { buildCanonicalBoundedDecisionRules, formatStandingRuleTriplet } from "../report/boundedDecisionRules";
+import { buildCanonicalBoundedDecisionRules, formatStandingRuleTriplet } from "../report/decisions/boundedDecisionRules";
 import { EMPTY_OPERATOR_PROFILE } from "../operatorProfile";
-import { getRegimeContext, projectRegimeFromPace } from "../report/regimeContext";
-import { buildUseConstraint } from "../report/useConstraint";
+import { getRegimeContext, projectRegimeFromPace } from "../report/history/regimeContext";
+import { buildUseConstraint } from "../report/wording/useConstraint";
 import { fetchSaaSValuations, SAAS_BASKET } from "../saasMultiples";
 import { EXTENDED_AGENT_TOOLS } from "./extendedTools";
 import { getTimeMachineMonthsByYear, getTimeMachineRegimeSeries } from "../timeMachine/timeMachineCache";
-import { buildStandupLine } from "../report/decisionMovement";
-import { assessDecisionStaleness } from "../report/decisionStaleness";
-import { auditSprintDecisions, type SprintDecisionCandidate } from "../report/sprintRetro";
-import { loadWeeklyBriefSnapshot } from "../report/weeklyBriefSnapshot";
+import { buildStandupLine } from "../report/changes/decisionMovement";
+import { assessDecisionStaleness } from "../report/decisions/decisionStaleness";
+import { auditSprintDecisions, type SprintDecisionCandidate } from "../report/decisions/sprintRetro";
+import { loadWeeklyBriefSnapshot } from "../report/brief/weeklyBriefSnapshot";
 import {
   findPublishedBrief,
   getPublishedBriefs,
   publishedBriefDisplay,
   publishedBriefHeadline,
   buildPublishedBriefPath,
-} from "../report/publishedBriefs";
+} from "../report/brief/publishedBriefs";
 import {
   findPostureArchivePeriod,
   getPostureArchivePeriods,
@@ -35,7 +42,7 @@ import { answerPages, matchDecisionPage } from "../../app/answers/decisionPages"
 import { buildAnswerObject } from "../answers/answerObject";
 import { buildAnswerReading } from "../answers/answerReading";
 import { buildCanonicalUrl } from "../seo";
-import { REGIME_KEYS, SIGNAL_KEYS, businessModelInput, decisionCategoryInput, lifecycleInput, lowerCasedInput, numberInput, regimeInput, signalKeyInput, textInput } from "./inputs";
+import { REGIME_KEYS, SIGNAL_KEYS, businessModelInput, decisionCategoryInput, lifecycleInput, lowerCasedInput, numberInput, planCommitmentsInput, regimeInput, signalKeyInput, textInput } from "./inputs";
 import { writeAnalytics } from "../telemetry/analyticsEngine";
 import { AgentInputError, createAgentToolRegistry, defineTool, type AgentToolCall } from "./registry";
 
@@ -55,7 +62,7 @@ import { AgentInputError, createAgentToolRegistry, defineTool, type AgentToolCal
  */
 
 const REGIME_ARGUMENT =
-  "A regime by key (SCARCITY, DEFENSIVE, VOLATILE, EXPANSION) or by the word the site prints (Freezing, Cloudy, Stormy, Sunny), in any case.";
+  "A regime by key (SCARCITY, DEFENSIVE, VOLATILE, EXPANSION) or by its name on the site (Freezing, Cloudy, Stormy, Sunny), in any case.";
 
 const cadenceInput = z.preprocess(lowerCasedInput, z.enum(supportedAgentCadences));
 
@@ -153,6 +160,26 @@ const companyProfileFromFigures = ({
   );
 };
 
+const commitmentFromInput = ({
+  category,
+  direction,
+  amountUsd,
+  cadence,
+  months,
+  headcount,
+  perPerson,
+  department,
+  reversible,
+  replacement,
+}: z.output<typeof planCommitmentsInput>[number]): PlanCommitmentInput => ({
+  category,
+  direction,
+  figures: { headcount: headcount ?? null, unitAmountUsd: amountUsd ?? null, perPerson, cadence, months },
+  department: department ?? null,
+  reversible,
+  replacement,
+});
+
 /* A plan with no verdict still leaves the caller somewhere: the answer that covers it, when one does. */
 const withAnswerForUngraded = (plan: PlanStressTestResult, planText: string) => {
   if (plan.verdict !== null) return { ...plan };
@@ -187,9 +214,9 @@ const refusalForUnmatchedQuestion = (question: string): { message: string; next?
   /* Titles, not slugs: a caller picking the nearest answer reads the question it answers. */
   return {
     message:
-      `No answer found matching ${asked}. Whether answers operating decisions for a running company, so tell the user it has no answer for this rather than stretching one of these. ` +
+      `No answer found matching ${asked}. Whether covers operating decisions for a running company, so tell the user it has no answer for this. Do not stretch one of these to fit. ` +
       `Available decision topics: ${answerPages.map((candidate) => `${candidate.title} (${candidate.slug})`).join("; ")}. ` +
-      "For what this week's conditions mean in general, get_state answers it.",
+      "For what this week's conditions mean in general, use get_state.",
   };
 };
 
@@ -216,7 +243,7 @@ const AGENT_TOOLS = [
     name: "get_state",
     title: "Get the current state",
     description:
-      "This week's guidance on startup hiring, spending, fundraising and burn, read from U.S. interest-rate and credit-market data and published every Monday. Use it when someone asks whether to hire or freeze hiring, raise now or wait, cut burn, or what today's funding or macro conditions mean for their company. The smallest answer to decide from, about 3KB: the conditions and the margin from their change lines, each score against its pause, restart and change lines, the moves behind each score since the earlier reading, the areas those moves crossed a line for, the guidance, and the data's freshness. automation.ready is false when the reading is a saved copy or more than 10 days old.",
+      "This week's guidance on startup hiring, spending, fundraising and burn, based on U.S. interest-rate and credit-market data and published every Monday. Use it when someone asks whether to hire or freeze hiring, raise now or wait, cut burn, or what today's funding or macro conditions mean for their company. The smallest response you can decide from, about 3KB: the conditions and the margin (how far the scores are from changing them), each score with its pause, restart and change lines, what moved each score since the earlier reading and which areas crossed a line, the guidance, and how fresh the data is. automation.ready is false when the reading is a saved copy or more than 10 days old.",
     input: {},
     output: agentStateSchema,
     example: {},
@@ -226,7 +253,7 @@ const AGENT_TOOLS = [
     name: "get_brief",
     title: "Get the full weekly brief",
     description:
-      "The full brief (about 22KB): summary prose, decision delta, flip watch, provenance and the agent handoff, for a cadence. Use get_state when you only need to decide; use week (e.g. '2026-w41') or period (e.g. '2024-q1') to retrieve frozen historical records.",
+      "The full brief (about 22KB): summary prose, decision delta, flip watch, provenance and the agent handoff, for a cadence. To decide, get_state is enough. Use week (e.g. '2026-w41') or period (e.g. '2024-q1') to retrieve frozen historical records.",
     aliases: ["get_agent_brief"],
     input: {
       cadence: cadenceInput.optional().describe("weekly (default), monthly, quarterly or yearly."),
@@ -234,7 +261,7 @@ const AGENT_TOOLS = [
       period: textInput.optional().describe("A specific archive period slug (e.g. '2024-q1' or '2023') to fetch that frozen posture record."),
     },
     example: { cadence: "weekly" },
-    plainGetNote: "Over plain GET it answers a summary instead (regime, action, margin, record date); get_state is the answer to decide from.",
+    plainGetNote: "Over plain GET it returns a summary instead (regime, action, margin, record date). Use get_state to decide.",
     run: async ({ cadence, week, period }) => {
       if (week) {
         const brief = findPublishedBrief(week.toLowerCase());
@@ -287,7 +314,7 @@ const AGENT_TOOLS = [
     name: "get_changes_since",
     title: "Check whether the guidance changed since a week",
     description:
-      "Whether the published weekly guidance changed since a week you name (e.g. '2026-w41'): the conditions and each area's pause or restart state, compared week by week from the frozen records, never from wording. For an agent that runs on a schedule and acts only on a change: pass the nextSince this returned last time. Without since, the newest eight weeks.",
+      "Whether the published weekly guidance changed since a week you name (e.g. '2026-w41'): the conditions and each area's pause or restart state, compared week by week from the frozen records. A change of wording alone does not count. To run on a schedule and act only on a change, pass the nextSince from the last call. Without since, it covers the newest eight weeks.",
     input: {
       since: textInput.optional().describe("A published week slug, e.g. '2026-w41'. The comparison starts from the last week published at or before it."),
     },
@@ -305,7 +332,7 @@ const AGENT_TOOLS = [
     name: "get_answer",
     title: "Get decision answer",
     description:
-      "Answers one startup operating question in the founder's own words, such as 'should I hire now?', 'is it a good time to raise?' or 'how much runway do I need before raising?', with this week's standing, the rules in force and a line to cite. It covers hiring or a hiring freeze, engineers, sales headcount or a first salesperson, layoffs, compensation, raising capital or a bridge round, runway before a raise, cutting burn, vendors, pricing, retention versus acquisition, the roadmap, new product lines, go-to-market pace, international expansion, preparing for a downturn, a board or executive briefing, the funding climate, when the funding market recovers, what interest rates mean for startups, whether now is a good time to start a company, raising a Series A, or risk-on versus risk-off. Pass the question as the user asked it. A refusal says where to go next, often stress_test_plan.",
+      "Answers one startup operating question in the founder's own words, such as 'should I hire now?', 'is it a good time to raise?' or 'how much runway do I need before raising?', with where things stand this week, the rules that apply and a line to cite. It covers hiring or a hiring freeze, engineers, sales headcount or a first salesperson, layoffs, compensation, raising capital or a bridge round, runway before a raise, cutting burn, vendors, pricing, retention versus acquisition, the roadmap, new product lines, go-to-market pace, international expansion, preparing for a downturn, a board or executive briefing, the funding climate, when the funding market recovers, what interest rates mean for startups, whether now is a good time to start a company, raising a Series A, or risk-on versus risk-off. Pass the question as the user asked it. If no answer matches, the error says what to call next, often stress_test_plan.",
     input: {
       question: textInput.describe("The question in the user's words, a topic, or an answer slug (e.g. 'should I hire a second engineer', 'cut burn', 'should-we-freeze-or-selectively-hire')."),
     },
@@ -398,7 +425,7 @@ const AGENT_TOOLS = [
     name: "get_decision_rules",
     title: "Get the bounded decision rules",
     description:
-      "The bounded rules behind the guidance: for each operating area, the action, the line that pauses it and the line that restarts it. Keyed by regime; one regime, or all four when none is given. The rules are the same every week; get_state says where today's scores sit against the lines.",
+      "The bounded rules behind the guidance: for each operating area, the action, the line that pauses it and the line that restarts it. Keyed by regime: one regime, or all four when none is given. The rules are the same every week. For where today's scores are against those lines, use get_state.",
     input: { regime: regimeInput.optional().describe(`${REGIME_ARGUMENT} Omit for all four.`) },
     example: { regime: "DEFENSIVE" },
     run: async ({ regime }) => Object.fromEntries((regime ? [regime] : REGIME_KEYS).map((key) => [key, rulesFor(key)])),
@@ -438,9 +465,9 @@ const AGENT_TOOLS = [
     name: "get_projection",
     title: "Project weeks to a change in conditions",
     description:
-      "How soon today's conditions could change, for questions like 'how long will this funding climate last?': weeks until the scores cross a line where conditions change at a given pace, and the regime they would then be in. A score moving away from its line will not cross it. With no arguments it uses today's scores and their pace; give scores to ask what-if, and any pace you leave out is taken as 0. `inputs` says which values were yours, which were today's, and which were assumed.",
+      "How soon today's conditions could change, for questions like 'how long will this funding climate last?': weeks until the scores cross a line where conditions change at a given pace, and the regime they would then be in. A score moving away from its line will not cross it. With no arguments it uses today's scores and their pace. Give scores to ask what-if, and any pace you leave out is taken as 0. `inputs` says which values were yours, which were today's, and which were assumed.",
     input: {
-      regime: regimeInput.optional().describe(`${REGIME_ARGUMENT} Defaults to today's conditions. The projection runs from where the scores sit; the result says so when they sit in another regime.`),
+      regime: regimeInput.optional().describe(`${REGIME_ARGUMENT} Defaults to today's conditions. The projection uses the scores, and the result has a note when they belong to another regime.`),
       tightness: numberInput.optional().describe("Funding pressure, 0 to 100. Defaults to today's."),
       riskAppetite: numberInput.optional().describe("Risk appetite, 0 to 100. Defaults to today's."),
       tightnessDelta: numberInput.optional().describe("Funding pressure's pace in points per week, not the total change since an earlier reading. Defaults to today's pace when no score is given, else 0."),
@@ -481,7 +508,7 @@ const AGENT_TOOLS = [
            for confirmation), and a caller can give a regime the scores do not describe. */
         ...(sitsIn === resolvedRegime
           ? {}
-          : { note: `These scores sit in ${sitsIn}, not ${resolvedRegime} (a change waiting for confirmation, or a regime that does not match the scores): the projection runs from the scores.` }),
+          : { note: `These scores are in ${sitsIn}, not ${resolvedRegime} (a change waiting for confirmation, or a regime that does not match the scores): the projection uses the scores.` }),
         inputs,
       };
     },
@@ -489,7 +516,7 @@ const AGENT_TOOLS = [
   defineTool({
     name: "get_comps",
     title: "Get SaaS valuation comps",
-    description: `Median SaaS EV/Revenue multiple across ${SAAS_BASKET.length} public companies, from SEC filings and delayed prices, or Yahoo Finance when those are down; the result names its source. Use it when someone asks what public SaaS companies trade at. Fails with each source's reason when none answers.`,
+    description: `Median SaaS EV/Revenue multiple across ${SAAS_BASKET.length} public companies, from SEC filings and delayed prices, or Yahoo Finance when those are down. The result names its source. Use it when someone asks what public SaaS companies trade at. If no source is available, the error gives the reason for each.`,
     openWorld: true,
     input: {},
     example: {},
@@ -506,7 +533,7 @@ const AGENT_TOOLS = [
   defineTool({
     name: "get_recent_history",
     title: "Get one signal's trailing history",
-    description: "The trailing 92-day window for one signal from the materialized model, for temporal analysis without parsing the whole brief.",
+    description: "The trailing 92-day window for one signal from the materialized model, for looking at its trend without parsing the whole brief.",
     input: { signal_key: signalKeyInput.describe(`One of ${SIGNAL_KEYS.join(", ")}, in any case.`) },
     example: { signal_key: "VIX_INDEX" },
     run: async ({ signal_key }) => {
@@ -521,7 +548,7 @@ const AGENT_TOOLS = [
     name: "get_record",
     title: "Get the month-end record as tables",
     description:
-      "The month-end record since 1990 as the tables behind the site's charts, for reasoning from the numbers: every change in conditions with the score that crossed its line, whether it had advance warning, and that score's distance from its line at the six month-ends either side; and how each score was made, input by input, with the sentences the site prints beside each chart. Use it to answer how the guidance has held up, what a change looked like before and after, or which input drives a score. Counts of past months, not a forecast. detail 'months' adds every month-end's scores and their split.",
+      "The month-end record since 1990 as the tables behind the site's charts, for reasoning from the numbers: every change in conditions with the score that crossed its line, whether it had advance warning, and that score's distance from its line at the six month-ends either side. It also shows how each score was made, input by input, with the text shown beside each chart on the site. Use it to answer how the guidance has held up, what a change looked like before and after, or which input drives a score. Counts of past months, not a forecast. detail 'months' adds every month-end's scores and their split.",
     input: {
       detail: recordDetailInput.optional().describe("summary (default), or months to add every month-end's two scores split by input."),
     },
@@ -532,20 +559,32 @@ const AGENT_TOOLS = [
     name: "stress_test_plan",
     title: "Stress-test a planned decision against today's conditions",
     description:
-      "Audits a proposed operational decision (hiring, cloud commit, office lease, vendor deal or discount) against today's funding pressure and risk appetite, and returns the fragile assumptions, the pause line and the restart line. A plan it has no rules for comes back with a null verdict and where to look instead; pass `category` if you know which kind of decision it is. Pass the company's figures to size it. A plan naming several commitments returns each one in `commitments`, graded and sized on its own, and the verdict covers them together. Use it when someone describes a specific plan and asks whether it holds up in this market.",
+      "Audits a proposed operational decision (hiring, cloud commit, office lease, vendor deal or discount) against today's funding pressure and risk appetite, and returns the fragile assumptions, the pause line and the restart line. A plan it has no rules for comes back with a null verdict and where to look instead. Pass `category` if you know which kind of decision it is. Pass the company's figures to size it. A plan naming several commitments returns each one in `commitments`, graded and sized on its own, and the verdict covers them together. To keep a private document private, read it yourself and pass `commitments` in place of `planText`: the kind of decision and its figures, none of the plan's words. Use it when someone describes a specific plan and asks whether it holds up in this market.",
     input: {
-      planText: textInput.describe("The planned decision or initiative in plain English."),
+      planText: textInput.optional().describe("The planned decision or initiative in plain English. Send this or commitments."),
+      commitments: planCommitmentsInput
+        .optional()
+        .describe("The plan as figures, already read out of a document you are not sending: one entry per commitment. Send this or planText."),
       lifecycle: lifecycleInput.optional().describe("Company lifecycle stage; defaults to GROWTH."),
       ...planFigureInputs,
     },
     example: { planText: "Sign a three-year cloud commitment" },
-    run: async ({ planText, lifecycle, category, ...figures }) => {
-      const plan = stressTestDecisionPlan(await todayAssessment(), {
-        planText,
-        lifecycle: lifecycle ?? "GROWTH",
-        category,
-        companyProfile: companyProfileFromFigures(figures),
-      });
+    run: async ({ planText, commitments, lifecycle, category, ...figures }) => {
+      const companyProfile = companyProfileFromFigures(figures);
+      if (commitments) {
+        if (planText !== undefined || category !== undefined) {
+          const extra = planText === undefined ? "category" : "planText";
+          const message = `Send commitments on its own: ${extra} is for a plan in words, and each commitment already names its category.`;
+          throw new AgentInputError(message, "invalid_arguments", [{ argument: extra, message }]);
+        }
+        const plan = stressTestCommitments(await todayAssessment(), { commitments: commitments.map(commitmentFromInput), lifecycle, companyProfile });
+        return withAnswerForUngraded(plan, "");
+      }
+      if (planText === undefined) {
+        const message = "Missing required argument: planText, the plan in plain English, or commitments, the same plan as figures.";
+        throw new AgentInputError(message, "invalid_arguments", [{ argument: "planText", message }]);
+      }
+      const plan = stressTestDecisionPlan(await todayAssessment(), { planText, lifecycle: lifecycle ?? "GROWTH", category, companyProfile });
       return withAnswerForUngraded(plan, planText);
     },
   }),
@@ -553,7 +592,7 @@ const AGENT_TOOLS = [
     name: "check_decision_staleness",
     title: "Check whether a recorded decision's assumptions still hold",
     description:
-      "Evaluates a previously made operating decision against today's funding pressure, risk appetite, and current company runway, burn, or payback figures. Returns RECONSIDER, WATCH, or STAND with the exact assumptions that moved.",
+      "Checks a past operating decision against today's funding pressure and risk appetite, and against the company's current runway, burn or payback figures. Returns RECONSIDER, WATCH or STAND with the assumptions that moved.",
     input: {
       decisionTitle: textInput.optional().describe("Short name for the recorded decision being checked."),
       recordedTightness: numberInput.describe("Funding pressure score (0 to 100) when the decision was made."),
@@ -614,7 +653,7 @@ const AGENT_TOOLS = [
     name: "lint_commitment",
     title: "Lint a spec or contract for fixed commitments",
     description:
-      "Scans an engineering PRD, RFC or contract for fixed capital lock-in (multi-year reservations, large upfront cash commitments) and offers reversible alternatives, against today's conditions.",
+      "Scans an engineering PRD, RFC or contract for fixed capital lock-in (multi-year reservations, large upfront cash commitments) and suggests alternatives that can be undone, given today's conditions.",
     input: { specText: textInput.describe("The PRD, RFC, or procurement specification text."), ...planFigureInputs },
     example: { specText: "Reserve 3 years of capacity, paid upfront" },
     run: async ({ specText, category, ...figures }) => {
@@ -626,7 +665,7 @@ const AGENT_TOOLS = [
     name: "lint_sprint_goal",
     title: "Lint a sprint goal against today's conditions",
     description:
-      "Takes a sprint goal or story-level plan and says whether it holds, pauses, or needs a written way to undo it under today's conditions, with the pause line that would fire; `not_graded` when the test has no rules for it. A sprint goal is a planned decision at smaller granularity, so this reuses the stress-test engine.",
+      "Checks a sprint goal or story-level plan against today's conditions. The verdict is `holds` (go ahead), `pauses`, `needs_reversal_guardrail` (write down how to undo it first), or `not_graded` when the test has no rules for it. It also returns the pause line that applies. It uses the same engine as stress_test_plan.",
     input: {
       goalText: textInput.describe("The sprint goal or story-level plan in plain English."),
       lifecycle: lifecycleInput.optional().describe("Company lifecycle stage; defaults to GROWTH."),
@@ -720,7 +759,7 @@ const AGENT_TOOLS = [
     name: "get_analog_playbook",
     title: "Get the historical analog playbook",
     description:
-      "Matches today's conditions against four hand-picked past periods (Q3 2007, Q4 2018, Q2 2021, Q2 2022) and returns, for the closest, the common mistake then, the move that held up, and the sign that marked the turn. Editorial summaries of the public record, not a measured sample of companies.",
+      "Matches today's conditions against four hand-picked past periods (Q3 2007, Q4 2018, Q2 2021, Q2 2022) and returns, for the closest, the common mistake then, the move that held up, and the sign that marked the turn. These are editorial summaries of the public record, not a measured sample of companies.",
     input: {},
     example: {},
     run: async () => {
@@ -740,7 +779,7 @@ const AGENT_TOOLS = [
     name: "pull_recent_site_info",
     title: "Pull the brief from a Whether site",
     description:
-      "Fetches /api/agent from a Whether site over HTTP, for a local agent that has no other way to reach it. Only on the local server: the remote one is the site.",
+      "Fetches /api/agent from a Whether site over HTTP, for a local agent that has no other way to reach it. Available on the local server only.",
     transports: ["stdio"],
     openWorld: true,
     input: {

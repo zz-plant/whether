@@ -1,9 +1,9 @@
 import type { DecisionDepartment } from "../decisionMemory";
 import { getRegimePublicLabel } from "../regimePresentation";
-import { sharedDecisionLines } from "../report/boundedDecisionRules";
+import { sharedDecisionLines } from "../report/decisions/boundedDecisionRules";
 import { RISK_APPETITE_REGIME_THRESHOLD, TIGHTNESS_REGIME_THRESHOLD } from "../regimeEngineCore";
 import type { FlashMove } from "./flashMoves";
-import { regimeSignalLabel } from "../report/signalTranslations";
+import { regimeSignalLabel } from "../report/wording/signalTranslations";
 import { formatScoreValue } from "../formatters";
 
 const ROLE_PRESETS = ["CFO", "COO", "CTO", "CPO"] as const;

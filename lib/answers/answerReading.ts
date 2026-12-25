@@ -1,10 +1,10 @@
 import type { AnswerPageData } from "../answerContentSource";
 import type { RegimeAssessment } from "../regimeEngine";
-import type { ScopedVariantDecisionAdjustment } from "../report/boundedDecisionRules";
+import type { ScopedVariantDecisionAdjustment } from "../report/decisions/boundedDecisionRules";
 import { isRegimeKey, getRegimePublicLabel } from "../regimePresentation";
-import { BASE_RATE_SOURCE_LABELS } from "../report/regimeDescription";
-import { describeSpellLengths, describeWhatFollowed } from "../report/lastTimeCallChanged";
-import { stageRunwayBand } from "../report/runwayPlanner";
+import { BASE_RATE_SOURCE_LABELS } from "../report/wording/regimeDescription";
+import { describeSpellLengths, describeWhatFollowed } from "../report/history/lastTimeCallChanged";
+import { stageRunwayBand } from "../report/company/runwayPlanner";
 import type { TimeMachineRegimeEntry } from "../timeMachine/timeMachineCache";
 import { formatThresholdNumber } from "../formatters";
 
@@ -91,26 +91,26 @@ const rates = ({ assessment, recordDateLabel }: ReadingInputs): AnswerReading | 
   if (scores.baseRateUsed !== "MISSING") {
     lines.push(
       `${BASE_RATE_SOURCE_LABELS[scores.baseRateUsed]} yields ${percent(scores.baseRate)} as of ${recordDateLabel}. ` +
-        `It is the cost of money in the funding-pressure score, which adds pressure once it is above ${percent(thresholds.baseRateTightness)}.`,
+        `We use it as the cost of money, and it adds to funding pressure when it's above ${percent(thresholds.baseRateTightness)}.`,
     );
   }
   if (twoYear !== null && tenYear !== null) {
     const gap = tenYear - twoYear;
     const shape = gap >= 0
       ? `the 10-year is ${points(gap)} above the 2-year`
-      : `the 10-year is ${points(gap)} below the 2-year, so the curve is inverted`;
+      : `the 10-year is ${points(gap)} below the 2-year (an inverted curve)`;
     lines.push(
       `The 2-year Treasury yields ${percent(twoYear)} and the 10-year ${percent(tenYear)}, so ${shape}. ` +
-        "That gap feeds the risk-appetite score: the wider it is, the more investors are leaning into risk.",
+        "We use that gap in the risk appetite score. A wider gap means investors are more willing to take risk.",
     );
   }
   if (lines.length === 0) return null;
   lines.push(
-    `Funding pressure is ${Math.round(scores.tightness)} of 100 against a line of ${formatThresholdNumber(thresholds.tightnessRegime)}, ` +
-      `and risk appetite is ${Math.round(scores.riskAppetite)} against ${formatThresholdNumber(thresholds.riskAppetiteRegime)}, ` +
+    `Funding pressure is ${Math.round(scores.tightness)} of 100 (conditions change at ${formatThresholdNumber(thresholds.tightnessRegime)}) ` +
+      `and risk appetite is ${Math.round(scores.riskAppetite)} (conditions change at ${formatThresholdNumber(thresholds.riskAppetiteRegime)}), ` +
       `which makes conditions ${getRegimePublicLabel(assessment.regime)}.`,
   );
-  return { kind: "rates", heading: "Where rates stand in the latest reading", lines };
+  return { kind: "rates", heading: "Where rates are now", lines };
 };
 
 const stage = ({ kind, assessment, startupVariantPolicy }: ReadingInputs): AnswerReading | null => {
@@ -127,7 +127,7 @@ const stage = ({ kind, assessment, startupVariantPolicy }: ReadingInputs): Answe
     adjustment.reversalTriggerDiscipline,
     ...(band
       ? [
-          `The runway planner's safe band for a ${adjustment.label} company in ${label} conditions is ${band.minMonths} to ${band.maxMonths} months, before your sector and growth rate move it.`,
+          `The runway planner's safe band for a ${adjustment.label} company in ${label} conditions is ${band.minMonths} to ${band.maxMonths} months, before any adjustment for your sector and growth rate.`,
         ]
       : []),
   ].filter((line) => line.trim().length > 0);

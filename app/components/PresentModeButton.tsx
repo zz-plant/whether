@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback } from "react";
-import { Presentation } from "lucide-react";
+import { Presentation } from "../../packages/ui/src/icons";
 
 type Props = {
   className?: string;

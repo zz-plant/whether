@@ -16,7 +16,7 @@
      page title 26-34. There were eight, with nano, micro, xs and sm one pixel apart, and
      Tailwind's fixed text-xs and text-sm running beside them at 683 call sites, so a
      desktop page drew 12, 12.7, 13, 14, 15, 16 and 17px and the eye could separate none of
-     them. tests/typeSteps.test.tsx holds the ratio. */
+     them. tests/app/styles/typeSteps.test.tsx holds the ratio. */
   --text-fluid-nano: clamp(0.75rem, 0.66rem + 0.15vw, 0.8125rem);
   --text-fluid-sm: clamp(0.875rem, 0.75rem + 0.45vw, 0.9375rem);
   --text-fluid-base: clamp(1rem, 0.85rem + 0.5vw, 1.0625rem);
@@ -74,7 +74,7 @@
 
   /* Conditions. One fill per condition, the same in both themes and the same
      four hexes as REGIME_HEX_COLORS (lib/regimePhaseSpace.ts) and the
-     data-regime map below; tests/regimeColourContract.test.tsx holds all
+     data-regime map below; tests/app/styles/regimeColourContract.test.tsx holds all
      three together. Forecast (2026-11-12, .impeccable/surfaces/app-page-tsx.md)
      colours each condition as the sky it names: Sunny gold, Cloudy an overcast
      grey-blue, Stormy a deep storm slate, Freezing an icy pale blue. Covenant's
@@ -211,7 +211,7 @@
      never for a text-bearing element; a pill beside a 2px chip was two badge
      shapes for one class of information. docs/agents/ui-ux-standards.md §XIV
      holds the role map. Keep these in lockstep with the @theme inline block
-     below, which generates the rounded-* utilities; tests/shapeRegister.test.ts
+     below, which generates the rounded-* utilities; tests/repoRules/shapeRegister.test.ts
      fails when the two drift, which they did once and produced two scales. */
   --radius-sm: 2px;
   --radius-md: 3px;
@@ -226,13 +226,17 @@
      steps clearly off the one under it, or cards separate only by their
      hairlines and the page reads flat (DD-006). Night Observatory tiers:
      deep slate ground, elevated briefing sheets, lifted controls, recessed wells. */
-  --bg-body: light-dark(#eef1f6, #10141c);
+  --bg-body: light-dark(#f6f8fb, #10141c);
   --bg-panel: #161b26;
   --bg-surface: light-dark(#ffffff, #161b26);
   --bg-surface-muted: light-dark(rgba(255, 255, 255, 0.88), rgba(22, 27, 38, 0.88));
   --bg-raised: light-dark(#ffffff, #1f2738);
+  /* A field you type in: the white sheet by day, a well at night. On paper the nested tier
+     read as a disabled field. */
+  --field-ground: light-dark(#ffffff, #0a0d14);
   --bg-nested: light-dark(#e5eaf1, #0a0d14);
-  --bg-nested-light: light-dark(rgba(15, 20, 25, 0.04), rgba(232, 236, 244, 0.05));
+  /* The paper's own blue, thinned: as 4% ink it printed a neutral grey on the white sheets. */
+  --bg-nested-light: light-dark(rgba(38, 74, 124, 0.07), rgba(168, 192, 232, 0.07));
 
   /* Borders — drawn in the text ink, crisp architectural hairlines. */
   --border-faint: light-dark(rgba(15, 20, 25, 0.08), rgba(232, 236, 244, 0.08));
@@ -257,6 +261,10 @@
   --line-crossed-ink: #f0666a;
   --line-crossed: light-dark(#c4242b, #e5484d);
   --line-crossed-bg: light-dark(#f6e2df, #2a1719);
+  /* The filled stamp, for a line that is crossed rather than close: white clears 6.5:1 on
+     the light fill and 5.8:1 on the dark one. */
+  --line-crossed-fill: light-dark(#b81f27, #c4242b);
+  --line-crossed-on-fill: #ffffff;
   --line-clear-ink: var(--app-text);
   --line-clear: var(--app-text-secondary);
 
@@ -301,7 +309,7 @@
   /* The record band's two line inks (record-band.css). Constants of the plate,
      the same in both themes as the condition fills are: the pale line prints on
      the one dense field (Stormy's navy), the dark one on the light fields
-     (Sunny, Cloudy, Freezing) — `isLightField` in lib/report/recordBandCodec.ts,
+     (Sunny, Cloudy, Freezing) — `isLightField` in lib/report/history/recordBandCodec.ts,
      which the week cells' patterns in record-band.css follow too. (Until
      2026-11-18 the comment and the week cells still followed Covenant's fills,
      where Stormy was a light field: dark rules on navy, pale ones on pale blue.) */
@@ -422,7 +430,7 @@
      the skip link needed an invented `z-index: 60` to escape the header it
      shares a layer with; and the toast could appear under the command palette
      it was reporting on. Values that meet a global layer come from here now,
-     through `z-[var(--z-…)]`, and `tests/zLayers.test.ts` holds it.
+     through `z-[var(--z-…)]`, and `tests/repoRules/zLayers.test.ts` holds it.
 
      10/20 are also used as *local* stacking inside a positioned parent (a
      chart's cursor over its track, a card's content over its own wash). That
@@ -608,7 +616,7 @@ html[data-screenshot="true"] body {
   --color-foreground: var(--foreground);
   --color-background: var(--background);
   /* Generates the rounded-* utilities. Mirrors the :root scale above, and
-     tests/shapeRegister.test.ts fails when the two drift. The old
+     tests/repoRules/shapeRegister.test.ts fails when the two drift. The old
      calc(var(--radius) * n) chain derived everything from 0.25rem and
      collapsed sm..2xl into 2.4-7.2px, with rounded-3xl resolving to 0px. */
   --radius-sm: 2px;
@@ -691,7 +699,7 @@ html[data-theme="light"] {
   /* Most dual-theme surfaces, borders, washes, shadows, and shadcn tokens now
      resolve via CSS light-dark() on :root once color-scheme switches here.
      The explicit paper/ink values below remain pinned for OG card parity
-     (tests/regimeColourContract.test.tsx) and condition text contrast. */
+     (tests/app/styles/regimeColourContract.test.tsx) and condition text contrast. */
   --bg-panel: #ffffff;
   --border-subtle: rgba(15, 20, 25, 0.14);
 
@@ -713,7 +721,7 @@ html[data-theme="light"] {
   --color-slate-700: #4f5b6d;
 
   --accent-action: #0f1419;
-  --cta-ink: #eef1f6;
+  --cta-ink: #f6f8fb;
 }
 
 /* The regime map. Attribute values are the RegimeKey names; the inline
@@ -741,6 +749,7 @@ html[data-theme="light"] {
 @property --regime-sky-ink { syntax: "<color>"; inherits: true; initial-value: #000; }
 @property --regime-sky-muted { syntax: "<color>"; inherits: true; initial-value: #000; }
 @property --regime-sky-cloud { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --regime-sky-light { syntax: "<color>"; inherits: true; initial-value: #fff; }
 
 /* The sky (Forecast, 2026-11-12; .impeccable/surfaces/app-page-tsx.md): the
    homepage's first screen sits on its condition, so a storm week and a sunny
@@ -756,17 +765,18 @@ html[data-theme="light"] {
   --regime-sky-muted: var(--app-text-secondary);
   /* The clouds on it: white, faint at night, a touch more by day, least on a storm. */
   --regime-sky-cloud: rgba(255, 255, 255, 0.05);
+  --regime-sky-light: #ffffff;
 }
 html[data-theme="light"] { --regime-sky-cloud: rgba(255, 255, 255, 0.32); }
 html[data-theme="light"] [data-regime="VOLATILE"] { --regime-sky-cloud: rgba(255, 255, 255, 0.08); }
-[data-regime="EXPANSION"] { --regime-sky-top: #523d0e; --regime-sky: #342608; --regime-sky-ink: #faedd0; --regime-sky-muted: #d9c28e; }
-[data-regime="DEFENSIVE"] { --regime-sky-top: #273545; --regime-sky: #19232f; --regime-sky-ink: #e6eef6; --regime-sky-muted: #aec0d4; }
-[data-regime="VOLATILE"] { --regime-sky-top: #262f54; --regime-sky: #161c34; --regime-sky-ink: #edf0fa; --regime-sky-muted: #b4bfdc; }
-[data-regime="SCARCITY"] { --regime-sky-top: #1a3856; --regime-sky: #102438; --regime-sky-ink: #e6f2ff; --regime-sky-muted: #a5c8e8; }
-html[data-theme="light"] [data-regime="EXPANSION"] { --regime-sky-top: #fae08c; --regime-sky: #e8b133; --regime-sky-ink: #1b1404; --regime-sky-muted: #47350c; }
-html[data-theme="light"] [data-regime="DEFENSIVE"] { --regime-sky-top: #c0ceda; --regime-sky: #97acc0; --regime-sky-ink: #0e1620; --regime-sky-muted: #26384b; }
-html[data-theme="light"] [data-regime="VOLATILE"] { --regime-sky-top: #36426e; --regime-sky: #222a49; --regime-sky-ink: #eef2f9; --regime-sky-muted: #c4cde3; }
-html[data-theme="light"] [data-regime="SCARCITY"] { --regime-sky-top: #cde6f8; --regime-sky: #9acbec; --regime-sky-ink: #0a1b34; --regime-sky-muted: #203f64; }
+[data-regime="EXPANSION"] { --regime-sky-top: #12101f; --regime-sky: #6b430f; --regime-sky-ink: #faedd0; --regime-sky-muted: #dcc794; --regime-sky-light: #ffe6a8; }
+[data-regime="DEFENSIVE"] { --regime-sky-top: #0b1118; --regime-sky: #26394d; --regime-sky-ink: #e6eef6; --regime-sky-muted: #b4c5d8; --regime-sky-light: #cfdcea; }
+[data-regime="VOLATILE"] { --regime-sky-top: #090a1b; --regime-sky: #262f5c; --regime-sky-ink: #edf0fa; --regime-sky-muted: #b7c1de; --regime-sky-light: #b9c4f0; }
+[data-regime="SCARCITY"] { --regime-sky-top: #07101f; --regime-sky: #17405f; --regime-sky-ink: #e6f2ff; --regime-sky-muted: #abcdec; --regime-sky-light: #d6ecff; }
+html[data-theme="light"] [data-regime="EXPANSION"] { --regime-sky-top: #fae08c; --regime-sky: #e8b133; --regime-sky-ink: #1b1404; --regime-sky-muted: #47350c; --regime-sky-light: #fffbe6; }
+html[data-theme="light"] [data-regime="DEFENSIVE"] { --regime-sky-top: #c0ceda; --regime-sky: #97acc0; --regime-sky-ink: #0e1620; --regime-sky-muted: #26384b; --regime-sky-light: #f4f8fb; }
+html[data-theme="light"] [data-regime="VOLATILE"] { --regime-sky-top: #36426e; --regime-sky: #222a49; --regime-sky-ink: #eef2f9; --regime-sky-muted: #c4cde3; --regime-sky-light: #8b97c4; }
+html[data-theme="light"] [data-regime="SCARCITY"] { --regime-sky-top: #cde6f8; --regime-sky: #9acbec; --regime-sky-ink: #0a1b34; --regime-sky-muted: #203f64; --regime-sky-light: #ffffff; }
 
 /* The action colour is the ink, in every week (Covenant, 2026-11-10). From
    2026-10-14 a shell that knew its regime drew links, buttons and focus rings

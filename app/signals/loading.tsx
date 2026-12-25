@@ -4,7 +4,7 @@ export default function Loading() {
   return (
     <RouteLoadingShell
       currentPath="/signals"
-      pageTitle="Why it changed"
+      pageTitle="Why this guidance?"
     />
   );
 }

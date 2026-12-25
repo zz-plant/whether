@@ -5,8 +5,8 @@ import { PremiseOutcomeScatterChart } from "./premiseOutcomeScatterChart";
 import { describePremiseAnswer } from "./calibrationQuestions";
 import { buildCalibrationStudyStructuredData } from "../../../lib/seo/pageStructuredData";
 import { loadPremiseTestBacktestModel } from "../../../lib/research/premiseBacktestModel";
-import { confidenceCalibrationTotals } from "../../../lib/report/confidenceCalibration";
-import { countRecord } from "../../../lib/report/trackRecord";
+import { confidenceCalibration, confidenceCalibrationTotals } from "../../../lib/report/scores/confidenceCalibration";
+import { countRecord } from "../../../lib/report/history/trackRecord";
 import { getTimeMachineRegimeSeries } from "../../../lib/timeMachine/timeMachineCache";
 import { formatMonthYearShortFromValue } from "../../../lib/formatters";
 
@@ -30,6 +30,8 @@ export const CALIBRATION_STUDY_ANCHOR = "confidence-record";
  */
 export function CalibrationStudy() {
   const totals = confidenceCalibrationTotals();
+  /* The heading asks about being close, so the answer is the closest group's own count. */
+  const nearest = confidenceCalibration()[0];
   /* The record's own counts (`countRecord`), the ones the rest of /history and /about
      print, so the study cannot say "six" while they say seven. */
   const record = countRecord(getTimeMachineRegimeSeries(Number.MAX_SAFE_INTEGER));
@@ -42,7 +44,11 @@ export function CalibrationStudy() {
       <JsonLdScript data={buildCalibrationStudyStructuredData({ totals, questions: [premiseQuestion] })} />
 
       <ConfidenceRecordSection
-        description={`Checked across ${totals.months} month-to-month comparisons since 1990: how often conditions held at each distance from the change line.`}
+        description={
+          nearest?.to && nearest.months > 0
+            ? `${nearest.held * 2 > nearest.months ? "Usually not by the next month." : "Often, by the next month."} A score was less than ${nearest.to} points from a change in ${nearest.months} months since 1990, and conditions were the same a month later in ${nearest.held} of them.`
+            : `We checked ${totals.months} months since 1990 against the month that followed.`
+        }
       />
 
       {/* The question, asked as one, and its answer first (2026-11-25). */}
@@ -54,18 +60,18 @@ export function CalibrationStudy() {
         <div className="weather-switch items-start gap-x-8 gap-y-6 [--col-min:20rem]">
           <ul className="space-y-2 text-base text-slate-300">
             <li>
-              <span className="text-slate-100">Sample.</span> {totals.months} monthly readings with a following month to compare.
+              <span className="text-slate-100">Sample.</span> {totals.months} months, each compared with the one after it.
               {record ? (
                 <>
-                  {" "}The record holds {record.readings} readings, {since} to {formatMonthYearShortFromValue(record.latestRecordDate)}.
+                  {" "}The full record is {record.readings} months, {since} to {formatMonthYearShortFromValue(record.latestRecordDate)}.
                 </>
               ) : null}
             </li>
             <li>
-              <span className="text-slate-100">Outcome.</span> Whether conditions stayed the same one month later. Every month counts the same, and nothing else is scored.
+              <span className="text-slate-100">Outcome.</span> Whether conditions were the same a month later. Every month counts equally, and that&rsquo;s the only thing we scored.
             </li>
             <li>
-              <span className="text-slate-100">Bands.</span> Pre-set distance bands from the nearest change line (in funding-pressure points, converting risk-appetite points the same way).
+              <span className="text-slate-100">Bands.</span> We sorted months by how far the nearest score was from changing conditions, using cutoffs set beforehand. Risk appetite points are converted to funding pressure points.
             </li>
             <li>
               <span className="text-slate-100">Sources.</span> Rates from the{" "}
@@ -79,18 +85,18 @@ export function CalibrationStudy() {
             </li>
           </ul>
           <div className="space-y-2">
-            <h3 className="text-sm font-semibold text-slate-100">What it does not show</h3>
+            <h3 className="text-sm font-semibold text-slate-100">What it doesn&rsquo;t show</h3>
             <ul className="space-y-2 text-base text-slate-300">
               {/* No count here: the "Has it been right?" tiles above print the changes in
                   conditions, and a page prints each count once. */}
               <li>
-                Too few changes in conditions since {since} to fit a probability to each band. A fitted curve would read about 97% every week and could not tell the bands apart.
+                Conditions haven&rsquo;t changed often enough since {since} to put a probability on each distance. A fitted curve would come out around 97% every week, however close the scores were.
               </li>
               <li>
-                Only the one-month horizon is tested; nothing here measures a quarter.
+                We only tested one month ahead. A whole quarter is untested.
               </li>
               <li>
-                One model over U.S. rates. It is evidence about this score, not about forecasting in general.
+                It&rsquo;s one model built on U.S. rates, and the result applies to this score alone.
               </li>
             </ul>
           </div>

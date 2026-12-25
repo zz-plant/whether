@@ -11,7 +11,6 @@ type PremiseSignalQuarter = {
 
 type PremiseOutcomeDistribution = {
   regime: "tight" | "calm";
-  label: string;
   count: number;
   medianForwardValue: number;
   minForwardValue: number;
@@ -59,7 +58,6 @@ export const loadPremiseTestBacktestModel = (): PremiseTestBacktestModel => {
     verdict: premiseData.p1.verdict,
     tightDistribution: {
       regime: "tight",
-      label: "Funding pressure > 70 (Tight)",
       count: tightSignals.length,
       medianForwardValue: medianOf(tightValues),
       minForwardValue: Math.min(...tightValues),
@@ -68,7 +66,6 @@ export const loadPremiseTestBacktestModel = (): PremiseTestBacktestModel => {
     },
     calmDistribution: {
       regime: "calm",
-      label: "Funding pressure ≤ 70 (Calm)",
       count: calmSignals.length,
       medianForwardValue: medianOf(calmValues),
       minForwardValue: Math.min(...calmValues),

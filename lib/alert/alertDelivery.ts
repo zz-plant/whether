@@ -15,12 +15,12 @@ import type { DeliveryOutcome } from "../delivery/fanOut";
 import { unsubscribeHeaders } from "../email/emailShell";
 import { getSubscriberStore, type Subscriber } from "../email/subscriberStore";
 import type { OperatingSnapshot } from "../operatingState/types";
-import type { WeeklyCallContract } from "../report/weeklyCallContract";
+import type { WeeklyCallContract } from "../report/brief/weeklyCallContract";
 import { assessReadingReadiness, resolveOperatingSnapshot } from "../operatingState/resolveSnapshot";
 import { getRegimePublicLabel } from "../regimePresentation";
 import { sentMarkers } from "../delivery/onceFor";
 import { describeConditions } from "../export/exportTerms";
-import { buildBriefDocumentFromReport } from "../report/briefDocument";
+import { buildBriefDocumentFromReport } from "../report/brief/briefDocument";
 import { getRegimeAlertRepository } from "../storage/regimeAlertRepository";
 import { buildLineage } from "../storage/lineage";
 import { sha256Hex } from "../crypto";
@@ -126,7 +126,7 @@ export const deliverAlertToSubscriber = async (
          the sentences the brief prints under the same labels. */
       template = decisionVerdictEmail({
         headline: `CONDITIONS TURNED ${getRegimePublicLabel(conditions.regime).toUpperCase()}`,
-        why: `Conditions are now ${describeConditions(conditions.regime)}. Last week's plan rested on the previous conditions.`,
+        why: `Conditions are now ${describeConditions(conditions.regime)}. Last week's plan was made for the previous conditions.`,
         actionNow: conditions.actionNow,
         reversal: conditions.callChangesIf,
         unsubscribeToken,

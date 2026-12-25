@@ -1,0 +1,218 @@
+/*
+ * The weather map (app/components/home/WeatherMap.tsx, 2026-12-22): four skies meeting at the
+ * two lines where conditions change, the year's path across them, and a point to drag.
+ *
+ * Each corner is its condition's own sky, with that sky's inks, so the map takes no colour the
+ * site does not already have. A pause line is the crossed red and solid; a restart line is the
+ * ink and dashed, so the two part in greyscale too.
+ */
+.weather-map {
+  display: grid;
+  gap: 2rem;
+}
+.weather-map-picture { display: grid; gap: 0.75rem; min-width: 0; }
+.weather-map-axis {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  max-width: none;
+  font-size: var(--fs-sm);
+  color: var(--app-text-muted);
+}
+.weather-map-plane {
+  position: relative;
+  aspect-ratio: 1;
+  --weather-map-corner: var(--radius-2xl);
+  user-select: none;
+  cursor: crosshair;
+}
+.weather-map-sky {
+  position: absolute;
+  color: var(--regime-sky-ink);
+}
+/* The sky the point is under is drawn whole; the others step back, and their words do not. */
+.weather-map-sky::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(180deg, var(--regime-sky-top), var(--regime-sky));
+  opacity: 0.72;
+  transition: opacity 200ms var(--ease-out);
+}
+/* The corners are rounded sky by sky, so a point at the edge of the scale is still drawn whole. */
+.weather-map-sky[data-corner="top left"] { border-top-left-radius: var(--weather-map-corner); }
+.weather-map-sky[data-corner="top right"] { border-top-right-radius: var(--weather-map-corner); }
+.weather-map-sky[data-corner="bottom left"] { border-bottom-left-radius: var(--weather-map-corner); }
+.weather-map-sky[data-corner="bottom right"] { border-bottom-right-radius: var(--weather-map-corner); }
+.weather-map-sky[data-here]::before { opacity: 1; }
+.weather-map-word {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: var(--font-display);
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  line-height: 1;
+}
+.weather-map-word svg { width: 1.1em; height: 1.1em; color: inherit; }
+.weather-map-sky[data-corner^="top"] .weather-map-word { top: 0.9rem; }
+.weather-map-sky[data-corner^="bottom"] .weather-map-word { bottom: 0.9rem; }
+.weather-map-sky[data-corner$="left"] .weather-map-word { left: 0.9rem; }
+.weather-map-sky[data-corner$="right"] .weather-map-word { right: 0.9rem; }
+
+.weather-map-lines { position: absolute; inset: 0; width: 100%; height: 100%; }
+.weather-map-lines :is(line, path) { fill: none; vector-effect: non-scaling-stroke; }
+.weather-map-lines [data-side="pause"] { stroke: var(--line-crossed); stroke-width: 2; }
+.weather-map-lines [data-side="resume"] { stroke: var(--app-text); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.weather-map-path-casing { stroke: var(--bg-body); stroke-width: 6; stroke-linejoin: round; opacity: 0.8; }
+.weather-map-path { stroke: var(--app-text); stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round; }
+.weather-map-lead { stroke: var(--app-text); stroke-width: 1.25; stroke-dasharray: 2 4; }
+
+/* A line's name sits on paper at the line's end, clear of the corner words. */
+.weather-map-line-name {
+  position: absolute;
+  padding: 0.15rem 0.4rem;
+  border-radius: var(--radius-sm);
+  background: var(--bg-body);
+  color: var(--app-text);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.weather-map-line-name[data-side="pause"] { color: var(--line-crossed-ink); }
+.weather-map-line-name[data-metric="tightness"] { right: 0.5rem; transform: translateY(-50%); }
+.weather-map-line-name[data-metric="riskAppetite"] { top: 3rem; transform: translateX(-50%); }
+.weather-map-line-name[data-metric="riskAppetite"][data-side="resume"] { top: 4.75rem; }
+
+.weather-map-month {
+  position: absolute;
+  width: 0.6rem;
+  height: 0.6rem;
+  margin: -0.3rem 0 0 -0.3rem;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--bg-body) 45%, var(--app-text) 52%);
+}
+.weather-map-month > span {
+  position: absolute;
+  left: calc(100% + 0.35rem);
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 0.1rem 0.35rem;
+  border-radius: var(--radius-sm);
+  background: var(--bg-body);
+  font-size: 0.75rem;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.weather-map-today {
+  position: absolute;
+  width: 1.35rem;
+  height: 1.35rem;
+  margin: -0.675rem 0 0 -0.675rem;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--bg-body) 60%, transparent) 50%, var(--app-text) 56%);
+}
+.weather-map-month[data-month-active] { outline: 2px solid var(--app-text); outline-offset: 2px; }
+/* 44px to take hold of; the mark inside it is 26. Only the handle holds the page still under
+   a finger, so a swipe that starts anywhere else on the map still scrolls. */
+.weather-map-handle {
+  position: absolute;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin: -1.375rem 0 0 -1.375rem;
+  cursor: grab;
+  touch-action: none;
+}
+.weather-map-handle:active { cursor: grabbing; }
+.weather-map-handle::before {
+  content: "";
+  position: absolute;
+  inset: 0.5625rem;
+  border: 4px solid var(--bg-body);
+  border-radius: 50%;
+  background: var(--app-text);
+  box-shadow: var(--elev-control);
+}
+.weather-map-handle > span {
+  position: absolute;
+  top: calc(100% - 0.5rem);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0.15rem 0.45rem;
+  border-radius: var(--radius-sm);
+  background: var(--app-text);
+  color: var(--bg-body);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.weather-map-handle[data-name="above"] > span { top: auto; bottom: calc(100% - 0.5rem); }
+.weather-map-handle[data-name="left"] > span { top: 50%; left: auto; right: calc(100% - 0.4rem); transform: translateY(-50%); }
+.weather-map-handle[data-name="right"] > span { top: 50%; left: calc(100% - 0.4rem); transform: translateY(-50%); }
+.weather-map-key { max-width: none; display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 1.25rem; }
+.weather-map-key i {
+  display: inline-block;
+  width: 1.25rem;
+  margin-right: 0.35rem;
+  border-top: 2px solid var(--app-text);
+  vertical-align: middle;
+}
+.weather-map-key i[data-side="pause"] { border-color: var(--line-crossed); }
+.weather-map-key i[data-side="resume"] { border-top-style: dashed; }
+
+.weather-map-answer { display: grid; align-content: start; gap: 1.25rem; min-width: 0; }
+.weather-map-verdict { display: grid; gap: 0.25rem; }
+.weather-map-condition {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--regime-ink);
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 1.5rem + 1.6vw, 2.75rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+.weather-map-condition svg { width: 0.85em; height: 0.85em; }
+.weather-map-slider { display: grid; gap: 0.15rem; }
+.weather-map-slider input {
+  flex: 1;
+  min-width: 0;
+  height: 2.75rem;
+  accent-color: var(--app-text);
+  cursor: pointer;
+}
+/* The one choice on the map, in the key it changes. */
+.weather-map-lines-for { display: inline-flex; align-items: center; margin-left: -0.75rem; color: var(--app-text); font-weight: 600; }
+.weather-map-lines-for a {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: var(--radius-lg);
+  color: var(--app-text-muted);
+}
+.weather-map-lines-for a:hover { color: var(--app-text); }
+.weather-map-lines-for a[aria-current] { background: var(--bg-nested); color: var(--app-text); }
+.weather-map-lines-for svg { width: 1.25rem; height: 1.25rem; }
+.weather-map-lines-for > span { margin-left: 0.5rem; }
+
+.weather-map-count { display: grid; gap: 0.75rem; margin: 0; max-width: 40rem; }
+.weather-map-count dl { display: grid; gap: 0.5rem; margin: 0; font-size: var(--fs-sm); }
+.weather-map-count dl > div { display: grid; grid-template-columns: minmax(0, 11rem) minmax(0, 1fr); align-items: center; gap: 0.75rem; }
+.weather-map-count dd { display: flex; align-items: center; gap: 0.75rem; margin: 0; white-space: nowrap; }
+.weather-map-count-bar { flex: 1; min-width: 3rem; height: 0.75rem; border-radius: var(--radius-sm); background: var(--bg-nested); }
+.weather-map-count-bar i { display: block; height: 100%; border-radius: inherit; background: var(--app-text); }
+
+@media (min-width: 900px) {
+  .weather-map { grid-template-columns: minmax(0, 1fr) minmax(0, 22rem); column-gap: 3.5rem; }
+  .weather-map-plane { aspect-ratio: 4 / 3; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .weather-map-sky::before { transition: none; }
+}

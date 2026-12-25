@@ -2,7 +2,7 @@ import { WHETHER_AGENT_MANIFEST_PATH } from "../agent/discovery";
 import { answerPageContent } from "../answerContentSource";
 import { resourceArticles } from "../resourceArticles";
 import { resourcePillarPages } from "../resourcesContent";
-import { TERM_DEFINITIONS } from "../report/reportCopy";
+import { TERM_DEFINITIONS } from "../report/wording/reportCopy";
 import { canonicalPositioningLine } from "../seo";
 import {
   isIndexableAnswerSlug,
@@ -45,16 +45,16 @@ export const buildLlmsFullCorpus = (baseUrl: string): string => {
     heading(1, "Whether — full text corpus"),
     `Whether is weekly operating guidance for startup leaders. ${canonicalPositioningLine}`,
     [
-      "This file is the site's stable editorial content in one document. It does not carry this week's guidance.",
-      `That changes weekly under one URL: fetch ${baseUrl}/brief.md for it, or ${baseUrl}/api/agent for JSON.`,
-      `A dated, citable copy of a past week lives at ${baseUrl}/brief/<year>-w<week>.`,
+      "These are the site's answer pages, guides and terms in one document. This week's guidance isn't in here.",
+      `For that, fetch ${baseUrl}/brief.md, or ${baseUrl}/api/agent for JSON. Both change every week.`,
+      `A dated, citable copy of a past week is at ${baseUrl}/brief/<year>-w<week>.`,
     ].join(" "),
     `Endpoint map: ${baseUrl}/llms.txt · Agent manifest: ${baseUrl}${WHETHER_AGENT_MANIFEST_PATH}`,
   ]);
 
   const answerBlock = answers.length === 0 ? null : section([
     heading(2, "Decision answers"),
-    "Each answers one operating question. The reading behind them moves weekly; the framing does not.",
+    "Each page covers one operating question. The data behind them changes every week, but this text doesn't.",
     ...answers.map((page) =>
       section([
         heading(3, page.title),

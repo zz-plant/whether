@@ -19,8 +19,7 @@ export const normalizePathname = (pathname: string) =>
 
 /*
  * The one route that draws the record band (2026-11-25): History, where the band is the
- * page's lead figure and `RecordPlateCanvas` opens it. Every other route keeps the
- * category line the band's summary carried, without the record behind it: on the brief,
+ * page's lead figure and `RecordPlateCanvas` opens it. On the brief,
  * Plan and Guides it was a second way into History beside the header's tab.
  */
 export const RECORD_BAND_PATH = "/history";
@@ -111,7 +110,7 @@ type SectionTabLink = {
  * The sub-tab row for the group a path is on: its pages in order, then its
  * cross-links. Null when that would be one link, or for a path in no group.
  * History has one page since 2026-11-25 (the calibration study is a section of
- * it), and keeps its row for the two cross-links into /trust.
+ * it), and keeps its row for the two cross-links into /signals.
  */
 export const resolveSectionTabs = (pathname: string): { group: NavigationGroup; links: SectionTabLink[] } | null => {
   const group = findActiveGroup(pathname);

@@ -10,9 +10,9 @@
 import { formatNumberWithUnit } from "../../../lib/formatters";
 import type { RegimeAssessment } from "../../../lib/regimeEngine";
 import { getRegimePublicLabel } from "../../../lib/regimePresentation";
-import { paceLabel } from "../../../lib/report/paceLabels";
-import type { EngineeringPaybackLines } from "../../../lib/report/projectPayback";
-import type { buildRunwayPlan, describeRunwayPlanInYourNumbers, RunwayPlannerRequest } from "../../../lib/report/runwayPlanner";
+import { paceLabel } from "../../../lib/report/wording/paceLabels";
+import type { EngineeringPaybackLines } from "../../../lib/report/company/projectPayback";
+import { describeRaiseForCopy, type buildRunwayPlan, type describeRunwayPlanInYourNumbers, type RunwayPlannerRequest } from "../../../lib/report/company/runwayPlanner";
 import type { MacroSeriesReading, SensorReading } from "../../../lib/types";
 
 const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
@@ -51,7 +51,8 @@ export const buildBudgetMemoMarkdown = ({
 }) => {
   const datedLines = inYourNumbers
     ? [
-        `- **In dates**: ${[inYourNumbers.raiseWindow, inYourNumbers.runsOut].filter(Boolean).join(" ")}`,
+        inYourNumbers.raise ? `- **When to raise**: ${describeRaiseForCopy(inYourNumbers.raise)}` : null,
+        inYourNumbers.runsOut ? `- **Our cash**: ${inYourNumbers.runsOut}` : null,
         inYourNumbers.burnChange ? `- **In dollars**: ${inYourNumbers.burnChange}` : null,
         inYourNumbers.floorGap ? `- **Against the safe band**: ${inYourNumbers.floorGap}` : null,
         ...inYourNumbers.ownLines.map((line) => `- **Our line**: ${line}`),
@@ -76,11 +77,10 @@ ${engineering.projects.map((line) => `- ${line}`).join("\n")}
 **Conditions**: ${conditions} · Pace: ${pace}
 
 ## 1. Summary
-Conditions this week are **${conditions}**, read from U.S. credit conditions and investor appetite. The pace they set is **${pace}**.
+Conditions this week are **${conditions}**, based on U.S. credit conditions and investor appetite. The pace to plan for is **${pace}**.
 
-The budget and spending limits below follow from those conditions:
+The budget and spending limits below are based on those conditions:
 - **Runway risk**: ${output.runwayRisk.summary}
-- **When to raise**: ${output.raiseTimingWindow.summary}
 - **How far burn can move**: ${output.burnAdjustmentRange.summary}
 - **Payback bar**: ${paybackStrictness.label.toLowerCase()} (${paybackStrictness.level} of 3).
 ${datedLines}
@@ -88,16 +88,16 @@ ${datedLines}
 - **Runway**: ${request.runway} months
 - **Monthly spend**: ${usd.format(request.burn)}
 - **Monthly revenue**: ${usd.format(request.revenue)}
-- **Monthly revenue growth**: ${growthAssumedFlat ? "not entered; assumed flat" : `${request.growthRate}%`}
+- **Monthly revenue growth**: ${growthAssumedFlat ? "not entered, assumed flat" : `${request.growthRate}%`}
 - **Stage / sector**: ${stageLabel} · ${sectorLabel}
 
-## 3. The rules this sets
+## 3. The rules for this plan
 - **Fundraising**: ${output.boundedRules.capitalRaising}
 - **Spending**: ${output.boundedRules.burnDiscipline}
 ${engineeringSection}
 ## ${sourcesNumber}. Sources
 - **Short-term borrowing rate**: ${sensor("BASE_RATE")} (Source: US Treasury)
-- **Recession warning gauge (10-year minus 2-year)**: ${sensor("CURVE_SLOPE")} (Source: US Treasury)
+- **Long vs. short rates (10-year minus 2-year)**: ${sensor("CURVE_SLOPE")} (Source: US Treasury)
 - **Corporate borrowing premium**: ${macro("BBB_CREDIT_SPREAD")}, the extra interest mid-grade companies pay over the government (Source: St. Louis Fed, Moody's BBB corporate bond yield minus the 10-year Treasury)
 - **Inflation, year over year**: ${macro("CPI_YOY")} (Source: Bureau of Labor Statistics, consumer price index)
 - **Unemployment rate**: ${macro("UNEMPLOYMENT_RATE")} (Source: Bureau of Labor Statistics)

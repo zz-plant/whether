@@ -1,3 +1,5 @@
+import { HOME_SECTIONS } from "../../lib/report/home/homeSectionModel";
+
 /**
  * The questions /operate's steps ask, and the first sentence that answers each
  * (docs/editorial-guardrails.md, "Questions and answers, as people say them").
@@ -52,7 +54,7 @@ export const buildPlanQuestions = ({
     areas: {
       question: "When does each area pause or restart?",
       answer:
-        "At two different scores: each area pauses at one and restarts at another, set apart so one noisy week can't reverse a decision.",
+        "At two different scores. They're set apart so one noisy week can't reverse a decision.",
     },
     playbook: {
       question: "What should we stop, start and keep small?",
@@ -62,8 +64,8 @@ export const buildPlanQuestions = ({
           : "Hold new commitments until this week's rules load.",
     },
     test: {
-      question: "Does this plan fit this week?",
-      answer: "Describe it below to find out. A hire, a price change, a roadmap bet or an acquisition is scored against this week's guidance.",
+      question: HOME_SECTIONS.ask.heading,
+      answer: "Type it the way you’d say it, with what it costs if you know, and get this week’s rule for it.",
     },
     ownRules: {
       question: "Want your own numbers?",
@@ -71,7 +73,7 @@ export const buildPlanQuestions = ({
     },
     finance: {
       question: "How much runway should we keep?",
-      answer: runwayAnswer ?? "Enough to hold this week's plan through the quarter; the runway planner sizes it against your figures.",
+      answer: runwayAnswer ?? "Enough to get through the quarter on this week's plan. The runway planner works it out from your figures.",
     },
   } satisfies Record<string, PlanQuestion>;
 };

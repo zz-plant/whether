@@ -1,5 +1,5 @@
 import { ScreenshotCaption } from "../../components/screenshotCaption";
-import type { PaybackBar, ProjectPayback, SizedProjectPayback } from "../../../lib/report/projectPayback";
+import type { PaybackBar, ProjectPayback, SizedProjectPayback } from "../../../lib/report/company/projectPayback";
 
 /**
  * The runway planner's projects against the payback bar: one row per project,
@@ -112,7 +112,7 @@ export function ProjectPaybackChart({
   const drawsHollow = sized.some((project) => project.breakEvenMonth !== null && !breaksEvenWell(project));
   const filledMeaning = bar.kind === "months" ? `breaks even inside the ${bar.months}-month bar` : "breaks even before the cash runs out";
   const hollowMeaning =
-    bar.kind === "months" ? "breaks even past the bar or after the cash runs out" : bar.kind === "cash-gate" ? "held by the cash gate" : "breaks even after the cash runs out";
+    bar.kind === "months" ? "breaks even past the bar or after the cash runs out" : bar.kind === "cash-gate" ? "paused while you have under six months of cash" : "breaks even after the cash runs out";
 
   return (
     <figure

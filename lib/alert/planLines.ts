@@ -7,9 +7,9 @@ import {
   type BoundedDecisionRule,
   type DecisionArea,
   type RuleCondition,
-} from "../report/boundedDecisionRules";
-import { ageRunwayBand, describeRunwayBandAge, isRunwayBand, runwayBandPhrase, runwayBandSublabel, type RunwayBand } from "../report/operatorRunway";
-import { buildRunwayConditionedNotes, resolveRunwayForNotes } from "../report/runwayConditionedNotes";
+} from "../report/decisions/boundedDecisionRules";
+import { ageRunwayBand, describeRunwayBandAge, isRunwayBand, runwayBandPhrase, runwayBandSublabel, type RunwayBand } from "../report/company/operatorRunway";
+import { buildRunwayConditionedNotes, resolveRunwayForNotes } from "../report/company/runwayConditionedNotes";
 import { isRegimeKey } from "../regimePresentation";
 import { formatDateUTC } from "../formatters";
 
@@ -18,7 +18,7 @@ import { formatDateUTC } from "../formatters";
  * pause it and the conditions that resume it, on the two published scores.
  *
  * The guidance moves a few times a year (`lineCrossingMonths` in
- * `lib/report/trackRecord.ts`), so the use that fits it is a set of lines agreed
+ * `lib/report/history/trackRecord.ts`), so the use that fits it is a set of lines agreed
  * when a plan is made and an email the day one is crossed. The published lines
  * are the same for every company; these let a team move them, say releasing the
  * second half of a hiring plan at funding pressure 60 rather than 66.
@@ -206,7 +206,7 @@ const describeCrossingAtRunway = (area: DecisionArea, regime: string, runway: Pl
     return note ? `${note} (${age})` : `${age} ${runwayBandSublabel(band)}.`;
   }
   return note
-    ? `${note} (Your runway band, set on ${setOn}.)`
+    ? `${note} (Based on the runway band you set on ${setOn}.)`
     : `With ${runwayBandPhrase(band)} of runway, the band you set on ${setOn}: ${runwayBandSublabel(band).toLowerCase()}.`;
 };
 
@@ -226,10 +226,10 @@ export const describePlanLineCrossing = (
   return crossing.side === "pause"
     ? {
       headline: `${area}: pause now, by your rule`,
-      body: `You set ${area.toLowerCase()} to pause if ${clause}. ${today} The plan you made for ${area.toLowerCase()} pauses until your restart condition holds.${atRunway}`,
+      body: `You set ${area.toLowerCase()} to pause if ${clause}. ${today} Your plan for ${area.toLowerCase()} is on pause until your restart condition is met.${atRunway}`,
     }
     : {
       headline: `${area}: clear to restart, by your rule`,
-      body: `You set ${area.toLowerCase()} to restart when ${clause}. ${today} The work you held can resume.${atRunway}`,
+      body: `You set ${area.toLowerCase()} to restart when ${clause}. ${today} You can restart the work you paused.${atRunway}`,
     };
 };

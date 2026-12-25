@@ -1,8 +1,8 @@
 # Toolchain, gates and where things live
 
 Mechanics for working in this repo: what each command costs, how the gates work, where the
-canonical modules are, and the gotchas that cost someone a day. Product stance and the hard
-rules live in [AGENTS.md](../../AGENTS.md); the task router is
+canonical modules are, and the gotchas that cost someone a day. The hard rules live in
+[AGENTS.md](../../AGENTS.md) and the product stance in [product-stance.md](product-stance.md); the task router is
 [docs/agents/README.md](README.md).
 
 ## Commands and what they cost
@@ -14,15 +14,16 @@ rules live in [AGENTS.md](../../AGENTS.md); the task router is
 | `bun run test:changed` | ~1–8s | Runs the tests that import your changed files. `-- --path <file>` names them explicitly; `-- --deep` adds one hop; `-- --list` prints them; `-- --full` runs the suite. |
 | `bun run test -t "<name>"` | ~3s | Filter by test name. Stays one process: under sharding, a file with no matching test exits non-zero and the whole run reads as red. |
 | `bun run test` | ~25–35s | 4,600+ tests / 550+ files across 3 shards. Before commit, not per-edit. Prints failures and totals only (about 40 lines when one test fails); `WHETHER_TEST_LOGS=1` adds the app's console output. `BUN_TEST_RANDOMIZE=1` shuffles like the gate; `BUN_TEST_SEED=<n>` replays a gate failure. |
+| `bun run test:ahead` | ~40s | The suite with the clock six months on, for a test that would expire. In `check` and pre-push since 2026-12-24; not in the deploy gate. Takes a path like `test`. When it fails, pin the clock in that test with `setSystemTime`. |
 | `bun run typecheck` | ~2s | TypeScript 7 (native), with `noUncheckedIndexedAccess` on. Run after any type-surface change. |
 | `bun run lint` | ~2s | oxlint, syntactic. The gate. Config in `.oxlintrc.json`. |
 | `bun run lint:types` | ~3s | oxlint type-aware (tsgolint). In `check` and pre-push since 2026-09-16; not in the deploy gate. |
-| `bun run check` | ~35s | lint + typecheck + test + assets + audit + preflight + landmarks, concurrently. Pre-merge only. The landmark audit is the long pole. |
+| `bun run check` | ~35s | lint + typecheck + test + test:ahead + assets + audit + preflight + landmarks, concurrently. Pre-merge only. The landmark audit is the long pole. |
 | `bun run check <task…>` | varies | Only the named tasks, e.g. `bun run check lint typecheck`. Task names are in `scripts/check-tasks.ts`. |
 | `bun run audit` | <1s | `bun audit --audit-level=critical`. Highs are dev-only transitives; see `run-checks.mjs`. |
 | `bun run check:dead-exports` | ~3s | Exports nothing references, against a baseline of zero. In `check`, pre-push, and the deploy gate. |
-| `bun run check:home-load` | ~1s | The homepage's words, numbers, folds, buttons, fields, score-name mentions, jargon terms, sentences above grade 12 and longest sentence, against a budget that only falls. `tests/homeLoadBudget.test.tsx` holds it in every gate; when that fails, this prints the table and the value to lower the budget to after a cut. |
-| `bun run check:agent-docs` | ~0.3s | Every command and relative link in the agent docs resolves, and every guide is indexed. `tests/agentDocsFreshness.test.ts` holds it. |
+| `bun run check:home-load` | ~1s | The homepage's words, numbers, folds, buttons, fields, score-name mentions, jargon terms, sentences above grade 12 and longest sentence, against a budget that only falls. `tests/app/components/home/homeLoadBudget.test.tsx` holds it in every gate; when that fails, this prints the table and the value to lower the budget to after a cut. |
+| `bun run check:agent-docs` | ~0.4s | Every command and relative link in the agent docs resolves, and every guide is indexed. Every backticked file path in a doc that describes the repo as it is exists, unless it is struck through (~~`lib/oldModule.ts`~~) because the file is gone. `tests/scripts/agentDocsFreshness.test.ts` holds it. |
 | `bun run secrets:check` | ~5s | Production's secrets against `lib/runtime/deploymentSecrets.ts`: exits 1 when a required one is missing, lists the optional ones unset with what each costs. Needs `npx wrangler login`. `/api/health`'s `missingSecrets` asks the running Worker the same. |
 | `bun run check:production-edge` | ~3s | Production `/` and `/api/health`: names a Cloudflare challenge, a 403 or a DNS failure. `check:production-assets` probes every static asset and OG route. |
 | `bun run skills:sync` | <1s | After editing `.claude/skills/` or `.codex/skills-overlay/`: regenerates the `.codex/skills/` mirror. |
@@ -53,17 +54,18 @@ same verdict is the header of `scripts/check-reuse.ts`.
 **The hook clears git's exported environment before running the gate, and must keep doing so.**
 Git hands every hook `GIT_DIR`, `GIT_INDEX_FILE`, and friends, and every `git` the gate shells
 out to inherits them — which silently redirects those calls at the pushing repository.
-`tests/deployGateWorktree.test.ts` builds a throwaway repo with `git init` and gets this one
+`tests/scripts/deployGateWorktree.test.ts` builds a throwaway repo with `git init` and gets this one
 instead; `review:hotspot-preflight` resolves its base against the wrong index. Both pass
 standalone and fail only under the hook, so the symptom reads as flakiness. Reproduce it with
-`GIT_DIR=$PWD/.git bun run test tests/deployGateWorktree.test.ts`. Note that this worktree is
+`GIT_DIR=$PWD/.git bun run test tests/scripts/deployGateWorktree.test.ts`. Note that this worktree is
 often shared with other sessions, so a pre-push failure may be someone else's in-flight edit
 rather than yours — check `git status` first. The hook runs `run-checks.mjs --preset pre-push`
-(lint, lint:types, typecheck, test, assets, suppressions, dead-exports, hotspot-preflight,
+(lint, lint:types, typecheck, test, test:ahead, assets, suppressions, dead-exports, hotspot-preflight,
 landmarks); every gate's task list is declared once, in `scripts/check-tasks.ts`. It
 deliberately omits `audit`, which needs the network — run `bun run check` before a merge to
 pick that one up. Cloudflare Workers Builds still builds and deploys every push, which is the
-only remote gate left.
+only remote gate left. When it fails, the end of its log is posted on the pull request within
+about ten minutes ([the runbook](../cloudflare-deployment-runbook.md) says how).
 
 ## Read before you touch
 
@@ -80,7 +82,7 @@ the task instead of reading them all.
 - **Check the undrawn fields.** A value computed and rendered nowhere is where invented data survives.
 - **Read a default's comment before calling it a defect.** Rendering tells you what a reader sees, not whether someone chose it.
 - **Render before asserting** for UI: `whether-ui-loop`, or `renderToStaticMarkup` where the page renders offline.
-- **The engine writes no copy and reads no data.** Wording goes in `lib/report/regimeDescription.ts`; Invariant 12 in `tests/architectureInvariants.test.ts` rejects engine imports of `lib/report/`, React or `data/`. A scoring change bumps `ENGINE_VERSION` (`tests/engineVersion.test.ts`).
+- **The engine writes no copy and reads no data.** Wording goes in `lib/report/wording/regimeDescription.ts`; Invariant 12 in `tests/repoRules/architectureInvariants.test.ts` rejects engine imports of `lib/report/`, React or `data/`. A scoring change bumps `ENGINE_VERSION` (`tests/lib/engineVersion.test.ts`).
 - **Runtime plumbing goes through `lib/runtime/`.** `readSetting` for a binding-or-env value, `getWhetherKv` for KV, `getJson`/`parseStoredJson` for JSON out of KV, `selectStoreByBinding` for a store singleton, `withRetry`/`createCircuitBreaker` for upstream retries. `constantTimeCompare(supplied, expected)`: supplied value first.
 - **A send goes through `lib/delivery/` and `renderEmailShell`.** A sender that resolves its own Slack targets or copies the email shell is how the 2026-09-17 `siteUrl` fix missed the alert mail.
 
@@ -98,6 +100,7 @@ the task instead of reading them all.
 - A PreToolUse hook refuses a bare `git stash` and `WORKERS_CI=1`: both have discarded other sessions' uncommitted work in a shared checkout ([lesson](lessons/toolchain-and-gates.md#shared-checkout-guard-2026-11-12)).
 - `bun run agent:route -- "<task>"` before broad searching; it names docs, sections, first files, owning tests, skills and the minimum checks.
 - Stale worktrees under `.claude/worktrees` slow every filesystem walk; `bun run agent:worktrees` shows which are clean and old enough to prune.
+- Finish or drop a plan, and it moves to `docs/archive/` in the same pull request. Never build from a doc in there.
 - When a fix changes documented behaviour, update the matching doc in the same commit
   (`docs/feature-specs-current.md` drifts fastest).
 
@@ -106,14 +109,14 @@ the task instead of reading them all.
 | Command | What it does |
 | --- | --- |
 | `bun run agent:doctor` | Preflight: branch, dirty-worktree, relevant `AGENTS.md`, task-profile check, owning tests for the changed files. |
-| `bun run agent:route -- "<task>"` | Recommends docs, sections, first files, owning tests, skills, lessons, specialised tools and minimum checks. Lessons come from the table in `docs/agents/lessons/README.md`; sections from `DOC_SECTIONS`; tools from `TOOL_HINTS` in `scripts/agent-workflow.config.ts`. Add `--path <file>` to name the files the task will touch, or `--changed` to read the working tree; when the task words match no profile, the paths pick one. |
+| `bun run agent:route -- "<task>"` | Recommends docs, sections, first files, tests, skills, lessons, specialised tools and minimum checks, and shows up to three past commits worded like the task with the files each changed. First files come from the area the words name (`scripts/agent-workflow.areas.ts`); the kind of work from `TASK_PROFILES`, lessons from the table in `docs/agents/lessons/README.md`, sections from `DOC_SECTIONS` and tools from `TOOL_HINTS` (`scripts/agent-workflow.config.ts`). Add `--path <file>` to name the files the task will touch, or `--changed` to read the working tree. When it says no area matched, name the page or the file. |
 | `bun run agent:handoff -- --job "<job>"` | Generates a canonical subagent handoff packet with repo defaults. |
 | `bun run agent:index` | Refreshes the repo cache under `artifacts/agent/`, including source→test edges. |
 | `bun run agent:worktrees` | Lists git worktrees with age, dirty count, ahead/merged and size. `-- --prune --yes` removes clean worktrees older than 14 days; a branch keeps its commits. |
 
 Details: [docs/agents/mcp-and-skills-playbook.md](mcp-and-skills-playbook.md).
 
-### UI capture / mockups
+### UI capture
 
 | Command | What it does |
 | --- | --- |
@@ -121,7 +124,6 @@ Details: [docs/agents/mcp-and-skills-playbook.md](mcp-and-skills-playbook.md).
 | `bun run ui:iterate:list` | Lists available capture targets. |
 | `bun run ui:frames` | Frame audit: every screen-height frame of each live route at a laptop and a phone, checked for the site, date and conditions and for blocks taller than a frame, with an advisory count of frames that keep a focal point at Slack's preview size. Writes `artifacts/ui/frames/`; `-- --theme light` walks the light theme into `artifacts/ui/frames-light/`; `-- --strict` exits 1 on a failure. ui-ux-standards §XXVIII. |
 | `bun run ui:shots` | Raw capture only (skips dev-server management) — use if you already have one running. |
-| `bun run ui:mockups` | Prints mockup URLs for local exploration. |
 
 Use the `whether-ui-loop` skill instead of running these ad hoc — it sequences capture, review, and
 recapture correctly.
@@ -130,6 +132,7 @@ recapture correctly.
 
 | Command | What it does |
 | --- | --- |
+| `bun run pins` | Updates every pinned result, the brief's formats and the homepage's budget, and prints each change once with where it is printed. `--dry-run` only prints. The homepage's budget goes down by itself; `--raise "<why>"` puts it up and records the reason. |
 | `bun run review:hotspot-preflight` | Runs as part of `bun run check`; flags decision-logic files changed without tests and added `as` casts, read from the parsed file so prose in a comment, string or JSX text cannot match. One comparison: the working tree against a base, which is the merge-base with `main` (so a branch is judged on everything it changes), `HEAD~1` on `main` itself, or `--base <ref>`. `--head <ref>` names a commit instead of the working tree. On pre-push the hook sets both from git's stdin plan (`scripts/pre-push-range.ts`), so a push is judged on the commits it sends, whichever ref is checked out; one that brings `main` into a branch is judged against the merge-base instead, so `main`'s own changes are not blamed on the branch. |
 | `bun run audit:jev-copy` | Advisory, needs a running server and Workers AI credentials: asks Jev (`typesafe/jev`) the 2026-09-22 copy audit's four questions of every sentence on the reader routes; `-- --mode brief` asks whether the generated brief contradicts the latest published call. `-- --model jev,clef-flash` runs Cloudflare's Jev-compatible Clef models alongside and lists the sentences they disagree on. `-- --mode evidence` ranks source-backed candidates for the call; `-- --mode counterevidence` asks the third question — whether a claim would weaken the call — and builds the review packet; `-- --mode eval` scores labeled cases, including counterevidence cases from `bun run reviewed-cases:add`. Exits non-zero if any model call failed. Not in the gate — the suite is offline and a model's answer is not a check. No decision model is ever used for the call itself. |
 | `bun run evidence:pool` | Advisory, needs a local Ollama with `embeddinggemma-2:740m`: embeds a recurring passage file and the weekly call's canonical document, and writes the exact input `--mode counterevidence` judges — passages retrieved for the call (side `support`) and for the conditions that would change it (side `challenge`). The sides are retrieval hypotheses Clef verifies; embeddings cache by content hash in `.cache/evidence-pool/`. |
@@ -140,38 +143,38 @@ recapture correctly.
 | `bun run telemetry:traffic` | Requests by route and user-agent family over the last 7 days (`-- --days N`, at most 7; `-- --json`), as a shaded grid from the zone's request log, with the agents that made most of a route's requests or spent most of theirs on one route named under it. Needs an analytics read token and `CLOUDFLARE_ZONE_ID`; the wrangler OAuth token reads it but cannot look the zone up by host. A user agent is what the client claimed. |
 | `bun run review:comment-trends` | Summarizes recurring PR review comment patterns from GitHub. |
 | `bun run mcp:whether` | Starts a stdio MCP server (`get_agent_brief`, `list_agent_skills`, `pull_recent_site_info`) — see [docs/agents/agent-interface.md](agent-interface.md). |
-| `bun run smoke:prod` | Runs post-deploy synthetic smoke checks against the production site. The words each page must still say live in `scripts/smoke-page-checks.mjs`, and the landmark audit asks them of the local worker too, so renaming a heading fails the gate instead of every smoke run after the deploy. |
+| `bun run smoke:prod` | Runs post-deploy synthetic smoke checks against the production site. The words each page must still say live in `scripts/smoke-page-checks.ts`, and the landmark audit asks them of the local worker too, so renaming a heading fails the gate instead of every smoke run after the deploy. |
 
 ## Where things live
 
 Canonical modules — extend these before creating new ones:
 
 - **Weekly brief / homepage** — `app/page.tsx`, `app/components/DecisionHero.tsx`,
-  `lib/report/homeBriefModel.ts`, `lib/report/reportData.ts`, `lib/report/decisionKnobs.ts`
-- **Bounded rules / playbooks** — `lib/playbook.ts`, `lib/report/operatingCalls.ts`,
+  `lib/report/homeBrief/homeBriefModel.ts`, `lib/report/data/reportData.ts`, `lib/report/decisions/decisionKnobs.ts`
+- **Bounded rules / playbooks** — `lib/playbook.ts`, `lib/report/decisions/operatingCalls.ts`,
   `lib/thresholds.ts`, `lib/regimeEngine.ts`
-- **Company calibration (stage, runway)** — `lib/report/operatorStage.ts`,
-  `lib/report/operatorRunway.ts`, `buildScopedVariantDecisionAdjustment` and
-  `scaleAdjustmentToRunway` in `lib/report/boundedDecisionRules.ts`; one cookie each, read by
-  `lib/report/operatorContext.ts`. A public company fills its figures from a ticker:
-  `lib/report/companyFiling.ts`, `fetchSecCompanyFiling` in `lib/marketData/secEdgar.ts`
+- **Company calibration (stage, runway)** — `lib/report/company/operatorStage.ts`,
+  `lib/report/company/operatorRunway.ts`, `buildScopedVariantDecisionAdjustment` and
+  `scaleAdjustmentToRunway` in `lib/report/decisions/boundedDecisionRules.ts`; one cookie each, read by
+  `lib/report/company/operatorContext.ts`. A public company fills its figures from a ticker:
+  `lib/report/company/companyFiling.ts`, `fetchSecCompanyFiling` in `lib/marketData/secEdgar.ts`
 - **Company and role pages** — `app/companies/`, `lib/companies/` (the pilot list, the stored
-  filings), `lib/report/companySituation.ts` (what a page may say beside a company's name),
-  `lib/report/companyRoles.ts` (each role's decisions and what it can ask for)
-- **Role pages (any company)** — `app/roles/`, `lib/report/companyRoles.ts` (`ROLES`),
-  `lib/report/leadershipQuestions.ts` (what to ask, and what the answer means),
-  `lib/report/workQuestions.ts` (what comes up under each set of conditions, and which tool helps).
+  filings), `lib/report/company/companySituation.ts` (what a page may say beside a company's name),
+  `lib/report/company/companyRoles.ts` (each role's decisions and what it can ask for)
+- **Role pages (any company)** — `app/roles/`, `lib/report/company/companyRoles.ts` (`ROLES`),
+  `lib/report/company/leadershipQuestions.ts` (what to ask, and what the answer means),
+  `lib/report/company/workQuestions.ts` (what comes up under each set of conditions, and which tool helps).
   The stage variants (`/roles/<role>/<stage>`) were deleted on 2026-12-13 and redirect to the role hub
 - **Share artifacts** — `/share` owns every copy, file and image format; builders in
   `lib/export/*` (`briefBuilders`, `investorUpdateSnippet`, `portfolioNote`, `meetingSlideExport`,
-  `boardSlideDeck`). The page reads `lib/report/weeklyBriefSnapshot.ts`; the slide and image
+  `boardSlideDeck`). The page reads `lib/report/brief/weeklyBriefSnapshot.ts`; the slide and image
   routes read `lib/export/exportSnapshot.ts`. Both resolve the stored operating snapshot first,
   so they draw the same week unless report assembly falls back. Every format renders one
-  `BriefDocument` (`lib/report/briefArtifact.ts`), built once by `buildBriefDocument` /
-  `buildBriefDocumentFromReport` (`lib/report/briefDocument.ts`) from a reading and its
+  `BriefDocument` (`lib/report/brief/briefArtifact.ts`), built once by `buildBriefDocument` /
+  `buildBriefDocumentFromReport` (`lib/report/brief/briefDocument.ts`) from a reading and its
   `WeeklyCallContract`; add a format as `(document) => text`, never from the assessment directly.
-  `tests/briefFormatsPinned.test.ts` pins every format; regenerate with
-  `WHETHER_UPDATE_BRIEF_GOLDEN=1` in the commit that means to move a string
+  `tests/lib/export/briefFormatsPinned.test.ts` pins every format; `bun run pins` updates them and prints
+  what moved, in the commit that means to move a string
 - **Alerts between Mondays** — `lib/alert/*`: `alertEvaluator` decides, `flashMoves` judges
   raw-input moves against the previous snapshot, `checkRegimeChange` posts Slack,
   `alertDelivery` mails subscribers
@@ -180,28 +183,29 @@ Canonical modules — extend these before creating new ones:
   (the one email shell and `escapeHtml`), and `resolveOperatingSnapshot` / `assessReadingReadiness`
   in `lib/operatingState/resolveSnapshot.ts` for which reading a send acts on
 - **Regime engine** — `lib/regimeEngineScoring.ts` (`scoreRegime`, codes only),
-  `lib/regimeStateMachine.ts`, `lib/regimeEngineCore.ts`; the copy in `lib/report/regimeDescription.ts`;
+  `lib/regimeStateMachine.ts`, `lib/regimeEngineCore.ts`; the copy in `lib/report/wording/regimeDescription.ts`;
   `lib/regimeEngine.ts` composes them (`evaluateRegime`). One replay walk:
   `lib/timeMachine/regimeReplay.ts`; the archive generators' cadence logic: `lib/summary/regimeArchiveReplay.ts`, the files they write: `lib/summary/regimeArchiveFiles.ts`
 - **Runtime helpers** — `lib/runtime/` (settings, KV and stored JSON, store selection, retry and
   circuit breaker, background work), `lib/crypto.ts`, `lib/constantTimeCompare.ts`
-- **Trust / continuity** — `lib/report/trustStatus.ts`, `lib/report/reportFormatting.ts`,
+- **Trust / continuity** — `lib/report/data/trustStatus.ts`, `lib/report/wording/reportFormatting.ts`,
   `lib/timeMachine/*`
 - **Agent surfaces** — the state (`lib/agentState.ts`, served at `/api/agent?view=state`), and every tool an
   agent can call in `lib/agent/tools.ts`: the two MCP transports (`lib/mcp/`), the `/api/mcp?tool=` shim, the
-  manifest and `/llms.txt` all read it, and `tests/agentDiscoveryParity.test.ts` holds them to it. Add a tool
+  manifest and `/llms.txt` all read it, and `tests/lib/agent/agentDiscoveryParity.test.ts` holds them to it. Add a tool
   there, once. The words a tool takes: `lib/agent/inputs.ts`; the mechanism (definitions, parsing,
   refusals, list/call): `lib/agent/registry.ts`; the server for both MCP transports: `lib/mcp/server.ts`;
   the manifest path, start pointers, endpoints and views: `lib/agent/discovery.ts`.
 - **Operator-domain catalog** — `lib/decisionDomainCatalog.ts`
 - **Navigation IA** — `lib/navigation/informationArchitecture.ts`
 
-Layout: `app/` routes + UI, `lib/` logic, `tests/` suites, `scripts/` tooling, `data/` fallback
-snapshots, `docs/` specs.
+Layout: `app/` routes + UI, `lib/` logic, `tests/` suites in the same folders
+as the code (`tests/repoRules/` for rules across the repo), `scripts/` tooling, `data/` fallback snapshots, `docs/` specs.
 
 ## Nested AGENTS.md — check before editing these
 
-`lib/report/` · `app/components/home/` · `app/operate/components/` · `app/signals/`
+`lib/report/` · `lib/email/` · `lib/alert/` · `lib/export/` · `lib/agent/` · `app/api/` ·
+`app/components/home/` · `app/operate/components/` · `app/signals/` · `app/styles/` · `worker/`
 
 ## Docs routing
 
@@ -214,14 +218,14 @@ reading the set. Product specs live in `docs/`.
   `.playwright-cli/`) are gitignored and were purged in Aug 2026 — don't recreate them. Write
   scratch output to a temp dir, not the repo root.
 - **Architectural invariants** (read deadlines, cron not self-fetching, materialized history) are
-  listed in AGENTS.md and are load-bearing. Don't relax them casually.
+  listed in [invariants.md](invariants.md) and are load-bearing. Don't relax them casually.
 - **UI work** has dedicated skills: `whether-ui-loop` (screenshot iteration) and
   `whether-ui-standards`. Use them instead of editing CSS blind.
 - **Other repo-local skills** live under `.claude/skills/` — see
   [.claude/skills/README.md](../../.claude/skills/README.md) for the full index (research briefs, feature
   audits, PR hygiene, provenance audits, executive briefs, skill authoring, subagent handoffs).
   `.claude/skills/` is canonical; `bun run skills:sync` regenerates `.codex/skills/` from it plus `.codex/skills-overlay/`. Never edit the mirror;
-  `tests/skillsMirror.test.ts` fails on drift.
+  `tests/scripts/skillsMirror.test.ts` fails on drift.
 - **FRED marks a missing observation with an empty CSV field, not only `"."`.** `Number("")`
   is `0`, so any parser that guards only against the dot reads a market holiday as a zero print.
   Seven month-ends in `data/time_machine_cache.json` carried all-zero yields, and the stress

@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
-import { Presentation } from "lucide-react";
+import { Presentation } from "../../../packages/ui/src/icons";
 
 type BoardSlidePreviewLinkProps = {
   href: string;
@@ -12,7 +12,7 @@ type BoardSlidePreviewLinkProps = {
 };
 
 /**
- * Inline link to `/share#image-artifacts` with a native `popover="hint"` + `interestfor`
+ * Inline link to `/share#board-slide` with a native `popover="hint"` + `interestfor`
  * hovercard showing a lazy-loaded 16:9 miniature of the rendered board slide.
  *
  * Zero network bytes and zero extra text on initial SSR: the preview image and caption

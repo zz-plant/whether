@@ -12,7 +12,7 @@ It is public: no key, no sign-in, and nothing from the sheet is sent.
 | Google Sheets | The custom function `=WHETHER(key, [score])` | [whether.gs](whether.gs) |
 | Excel | A Power Query table of `Field` and `Value`, read with `XLOOKUP` | [whether-state.pq](whether-state.pq) |
 
-Copy from those two files; this page holds no copy of either. `tests/spreadsheetFunction.test.ts`
+Copy from those two files; this page holds no copy of either. `tests/app/api/spreadsheetFunction.test.ts`
 runs `whether.gs` against the state the route builds, and holds the key tables below to the script.
 
 ## Google Sheets
@@ -89,7 +89,7 @@ to `""`. Refresh with **Data → Refresh All**, or set the query to refresh when
 
 Every area reads the same pause line per score; areas differ in which lines apply. Hiring's rule
 pauses net-new hiring when either score is past its pause line (`buildCanonicalBoundedDecisionRules`
-in `lib/report/boundedDecisionRules.ts`). To shade planned net-new hires while that holds, in Google
+in `lib/report/decisions/boundedDecisionRules.ts`). To shade planned net-new hires while that holds, in Google
 Sheets:
 
 1. Put `=WHETHER("pause_met", "tightness")` in `H1` and `=WHETHER("pause_met", "risk_appetite")` in `H2`.

@@ -13,13 +13,13 @@ import { toRoute, type Route } from "../../../lib/navigation/routeType";
 import type { RegimeThresholds } from "../../../lib/regimeEngine";
 import { DEFAULT_THRESHOLDS } from "../../../lib/regimeEngine";
 import { buildThresholdSearchParams, THRESHOLD_PARAM_KEYS } from "../../../lib/thresholds";
-import { formatChangeLines } from "../../../lib/report/evidenceInstrumentSummaries";
+import { formatChangeLines } from "../../../lib/report/signals/evidenceInstrumentSummaries";
 import {
   writeInputChoiceParams,
   type InputChoice,
   type InputChoiceModel,
   type InputChoiceOption,
-} from "../../../lib/report/countedInputs";
+} from "../../../lib/report/signals/countedInputs";
 import { SectionPanelHeader } from "../../components/sectionPanelHeader";
 import { ActionLink } from "../../components/ui/actionLink";
 import { SpinnerIcon } from "../../components/uiIcons";
@@ -235,7 +235,7 @@ const InputChoiceFieldset = ({ model }: { model: InputChoiceModel }) => {
         </div>
         {/* The link names the section it opens: each box's points are that arithmetic. */}
         <p className="mt-2 text-fluid-sm text-slate-400">
-          <ActionLink href="/trust#formula-reference" variant="inline">
+          <ActionLink href="/signals#formula-reference" variant="inline">
             How the scores are worked out
           </ActionLink>
         </p>
@@ -275,13 +275,13 @@ export const ThresholdsPanel = ({
     {
       id: "balanced",
       label: "Standard",
-      detail: "The published lines.",
+      detail: "The lines we publish.",
       thresholds: appliedDefaults,
     },
     {
       id: "early-alert",
       label: "Sooner warnings",
-      detail: "Lines closer to today's scores, so conditions change sooner.",
+      detail: "Lines closer to today's scores. Conditions change sooner.",
       thresholds: {
         baseRateTightness: 4.5,
         tightnessRegime: 48,
@@ -291,7 +291,7 @@ export const ThresholdsPanel = ({
     {
       id: "strict",
       label: "Slower to change",
-      detail: "Lines further out, so conditions change only on a bigger move.",
+      detail: "Lines further out. It takes a bigger move to change conditions.",
       thresholds: {
         baseRateTightness: 6,
         tightnessRegime: 56,
@@ -428,8 +428,8 @@ export const ThresholdsPanel = ({
           titleId="thresholds-title"
           description={
             inputChoice
-              ? "Your lines and inputs stay in the URL, so a shared link opens with them."
-              : "Your lines stay in the URL, so a shared link opens with them."
+              ? "Your lines and inputs are saved in the URL. Anyone you send the link to will see the same ones."
+              : "Your lines are saved in the URL. Anyone you send the link to will see the same ones."
           }
           aside={
             /* A labelled value, not a control: it was set in `weather-pill`,
@@ -447,7 +447,7 @@ export const ThresholdsPanel = ({
           <div className="weather-surface p-4">
             <p className="type-eyebrow">Presets</p>
             <p className="mt-2 text-sm text-slate-300">
-              Start with a preset. Open &ldquo;Edit exact numbers&rdquo; only if you need lines of your own.
+              Start with a preset, or open &ldquo;Edit exact numbers&rdquo; to set your own lines.
             </p>
             <div className="mt-3 weather-switch gap-3 [--col-min:12rem]">
               {thresholdPresets.map((preset) => (
@@ -583,8 +583,8 @@ export const ThresholdsPanel = ({
                     changes the call sooner" was true of funding pressure and backwards
                     for risk appetite — the "Sooner warnings" preset raises that line. */}
                 <ul className="list-disc space-y-1 pl-4">
-                  <li>A lower funding pressure line, or a higher risk appetite line, makes conditions change sooner.</li>
-                  <li>Moving either one the other way means it takes a bigger move to change conditions.</li>
+                  <li>Lower the funding pressure line, or raise the risk appetite line, and conditions change sooner.</li>
+                  <li>Move either one the other way and it takes a bigger change in the scores to get there.</li>
                 </ul>
               </div>
             </Fold>
@@ -613,7 +613,7 @@ export const ThresholdsPanel = ({
                   </ul>
                 ) : (
                   <p className="text-xs text-slate-400">
-                    Using the defaults.
+                    You haven&rsquo;t changed anything yet.
                   </p>
                 )}
               </div>

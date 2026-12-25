@@ -4,34 +4,58 @@ Moved out of the mechanics doc ([toolchain.md](../toolchain.md)). Read before wr
 
 ## Tests that read source instead of behaviour
 
-22 test files (counted 2026-09-16) match a regex against a file's source rather than asserting on
-what it does.
+96 of the suite's 584 test files read a file and name TypeScript under `app/`, `lib/`, `worker/` or
+`packages/` (counted 2026-12-24, 114 the day before the conversion below).
 That is not automatically wrong, and the split is sharp enough to state as a rule.
 
 **Legitimate, and most of them.** A `.husky` hook, a workflow YAML, `package.json`, `next.config.js`
 and a `scripts/*.mjs` are configuration: there is no behaviour to render, and the fact *is* the text.
-So is a module-level declaration a render cannot see — `"use client"`, `alternates.canonical`,
-`export const revalidate` — which `tests/crawlableRouteContract.test.ts` explains where it uses one.
-A third case is narrower and real: `tests/feedRoute.test.ts` reads its route to check no URL is
+So is `"use client"`, a declaration no render shows. `metadata` and `revalidate` are exports, so
+import them and check the value (`tests/app/crawlableRouteContract.test.ts`).
+A third case is narrower and real: `tests/app/feedRoute.test.ts` reads its route to check no URL is
 hardcoded, which no rendered assertion can distinguish, because the hardcoded literal and the
 configured default are the same string.
 
 **The failure mode, when it is one.** A source regex breaks on a rename and passes on a regression.
-`tests/homePageHeading.test.tsx` carried the evidence in its own comment: one assertion "failed when
+`tests/app/components/home/homePageHeading.test.tsx` carried the evidence in its own comment: one assertion "failed when
 the ternary became a `??`, with the rendered heading unchanged". A test that fails on a refactor and
 passes on a behaviour change is answering a different question from the one in its name.
 
 **The rule.** If the claim is about rendered output and the thing renders in this suite, render it.
 Pages and components do: `renderToStaticMarkup` works for a component, and for a page that reads no
-upstream (`tests/toolkitHowToAnchors.test.tsx` renders `/toolkits/[slug]` and checks the HowTo's
+upstream (~~`tests/toolkitHowToAnchors.test.tsx`~~ renders `/toolkits/[slug]` and checks the HowTo's
 `#step-N` fragments resolve to real anchors). A route handler is even easier — call it and parse the
-response, as the feed test does for everything except that one literal. What does **not** render here
-is a page behind the report read path: the suite serves no upstreams, so `app/page.tsx` suspends at
-its data boundary and streams a shell. Assertions about that route stay source-level and say so at
-the site.
+response, as the feed test does for everything except that one literal.
 
-Two files were converted on 2026-09-16 under this rule; the remaining source reads were checked
-against it and left.
+**Every page tried renders here, the homepage included.** Until 2026-12-24 this section said that
+`app/page.tsx` suspends at its data boundary and streams a shell. It doesn't: with the upstreams
+unreachable the read path falls back to the bundled snapshot, and the whole page renders in about
+100 ms. `worker/index.ts` is the exception, because the suite cannot import `cloudflare:workers`.
+Use the shared fixtures, and call `serveUnreachableUpstreams()` first:
+
+- `tests/fixtures/renderHome.ts`: `renderHome()` is the finished homepage HTML. Options give it an
+  archived month, a cadence, a cookie, a saved copy, or a reading with other scores.
+- `tests/fixtures/renderPage.ts`: `renderToHtml()` waits for every Suspense boundary, so it takes any
+  page or the root layout. `propsHandedTo()` reads what a page hands a component that draws nothing
+  on the server.
+- `tests/fixtures/renderOverlay.tsx`: `renderOverlay()` draws the share panel, the command palette, a
+  slide panel or a picker as opened. They are portalled, so a plain server render draws nothing.
+- `tests/fixtures/htmlQuery.ts`: `countOf`, `textsOf`, `attributesOf` and `documentOrder` ask the HTML
+  by CSS selector, so a test does not depend on attribute order.
+
+39 files were converted on 2026-12-24, each converted claim checked by breaking the behaviour and
+watching it fail. 19 of them no longer read any TypeScript source. What remains:
+
+- **20 of the converted files**, for the part a render can't reach. That is mostly click handlers,
+  timers, scroll state and listeners, because the suite has no DOM. The rest is `"use client"`,
+  which modules a client component imports, and scans.
+- **34 repo-wide scans.** "No file may do X" is a claim about the source, and a render can't make it.
+- **9 that read the Worker's entry, its schedule or its deploy scripts.**
+- **33 others.** Most read a listener, a canvas drawing, a stylesheet contract or a document. A few
+  single assertions in them could still be converted. Do that when you next change the file.
+
+Before you trust a converted test, break the behaviour once and see it go red. A rendered assertion
+can be as empty as a regex: one that says a retired component's tag is absent passes forever.
 
 ## Who the copy is written for (2026-09-16)
 
@@ -43,7 +67,7 @@ Four surfaces were addressed to the wrong reader, all in the same way: they rend
   identifiers — into the sentence. Someone searching a hiring question could land on an amber box
   reading "Degraded data mode: cluster-duplicate-no-distinct-datapoint-or-interpretation; this
   answer is marked noindex." Whether a page is indexed is a fact about a crawler; the gate ids are a
-  fact about our own editorial bar. `lib/report/dataCurrencyNotice.ts` now splits the reasons: the
+  fact about our own editorial bar. `lib/report/signals/dataCurrencyNotice.ts` now splits the reasons: the
   four that mean the reading is not current become one sentence in the reader's terms, and the rest
   — thin section, duplicate cluster, missing copy button — render nothing at all, because a warning
   about data that is fine is the one that teaches a reader to ignore the next one. It takes the
@@ -68,13 +92,13 @@ The rule this leaves: **reader-facing copy carries no crawler, engine or infrast
 vocabulary**, and where a label means the same thing on more than one surface it belongs in
 `lib/report/` rather than being reworded per component (`lib/report/AGENTS.md` already says so).
 Three tests hold it, each rendering the thing it judges rather than reading its source:
-`tests/answerPageReaderCopy.test.tsx` renders all eleven answer pages and fails on
-`/tightness|noindex|riskAppetite/`, `tests/runHistoryPanelCopy.test.tsx` renders every state the
+`tests/app/answers/answerPageReaderCopy.test.tsx` renders all eleven answer pages and fails on
+`/tightness|noindex|riskAppetite/`, `tests/app/trust/runHistoryPanelCopy.test.tsx` renders every state the
 panel has and fails on `/worker|cron|telemetry|binding|dataset/`, and
-`tests/dataCurrencyNotice.test.ts` drives the real gate and asserts no reason id it produces can
+`tests/lib/report/signals/dataCurrencyNotice.test.ts` drives the real gate and asserts no reason id it produces can
 reach a rendered sentence. The answer pages render offline because `loadWeeklyBriefSnapshot` falls
 back to the bundled snapshot — which is worth knowing generally: **a page that reads through a
-loader that degrades gracefully is testable here**, unlike one that suspends at a data boundary.
+loader that degrades gracefully is testable here**, and the homepage is one of them.
 
 ## One name per concept, counted (2026-09-22)
 
@@ -90,14 +114,14 @@ sure. And an approvals-committee register that assumed a board, a CEO, a finance
 Mon/Thu operating review, printed into the Slack brief.
 
 Two findings were worse than wording, and shipped first on their own
-(`tests/exportsCarryNoFixtureCompany.test.ts`): the Slack brief carried a "Financial implications"
+(`tests/lib/export/exportsCarryNoFixtureCompany.test.ts`): the Slack brief carried a "Financial implications"
 block computed from a hardcoded company (13 months of runway, $700k burn, growth-stage B2B SaaS)
 with nothing marking it as a sample, in the artifact that travels furthest; and the board annex
 asserted, under "Prepared for the Board of Directors", that management had "backfilled
 revenue-critical roles only" and "preserved forward cash buffer above 18 months". A published
 field with no reading behind it, twice more, both about the reader's own company.
 
-The naming decisions live in `lib/report/AGENTS.md` as a table, and `tests/readerVocabulary.test.tsx`
+The naming decisions live in `lib/report/AGENTS.md` as a table, and `tests/repoRules/readerVocabulary.test.tsx`
 holds them the way the suppression census holds its numbers: it renders every route that renders
 offline and runs every export, alert and email builder, bans the words that are never a reader's
 (engine keys, `tightness`, pipeline/payload/cache/override, hysteresis/whipsaw, the fixture
@@ -117,7 +141,7 @@ reading behind it" class above and were deleted on 2026-11-05.
 Found by rendering the routes and reading them — `bun run ui:shots` against a dev server, then
 looking at the PNGs — rather than by reading source. None of these is a lint finding, a type error,
 a failing test or a dead export, and the suite was green through all of them.
-`tests/pageReaderContradictions.test.tsx` pins each one.
+`tests/app/pageReaderContradictions.test.tsx` pins each one.
 
 - **`/history` said "Reading now" over a month-end reading.** Every figure on that page comes from
   the monthly series, so the last plotted point is the last *completed* month — up to five weeks
@@ -151,10 +175,10 @@ a failing test or a dead export, and the suite was green through all of them.
   pages are read by the same person for the same reason. (`/pricing` and this test went with the
   paid tier on 2026-10-14.)
 - **The mockup's copy button handed over an unmarked sample.** `/mockups/*` is gated off production
-  by `app/mockups/layout.tsx` and only runs on the preview lane, which the audit initially missed —
+  by ~~`app/mockups/layout.tsx`~~ and only runs on the preview lane, which the audit initially missed —
   the route is not the problem. What left it was: the copied text was branded "Whether" and carried
   a posture, an action and a pause condition, so in a channel it read as the Monday brief. It leads
-  with a SAMPLE line now, the same rule `tests/downloadableResourceArtifacts.test.ts` holds for the
+  with a SAMPLE line now, the same rule `tests/lib/downloadableResourceArtifacts.test.ts` holds for the
   downloadable artifacts.
 
 ## The three left open, closed 2026-09-18
@@ -165,15 +189,15 @@ a failing test or a dead export, and the suite was green through all of them.
   `trackRecord.currentRegime`. So the page rendered Sunny throughout on a week the brief was calling
   Freezing, and a reader one click from `/` watched the site change its mind. The status line still
   names the archive's regime, which describes the numbers on the page; the accent is neutral now.
-  `tests/regimeColourContract.test.tsx` already carried the principle and the exception — "/history/compare
+  `tests/app/styles/regimeColourContract.test.tsx` already carried the principle and the exception — "/history/compare
   is the one exception by design: it shows two weeks, and keying it to either would mislead" — so
   `/history`, which shows 176 months and counts all four regimes in a panel of its own, is the
   second exception rather than a new rule.
 - **`startupClimateIndex` is gone.** It was computed on every build, carried into the weekly
   decision card's `diagnostics`, and rendered by nothing. A *field* rather than an export, so
-  `check:dead-exports` could not see it — and `tests/homeBriefModel.test.ts` asserted on its score
+  `check:dead-exports` could not see it — and `tests/lib/report/homeBrief/homeBriefModel.test.ts` asserted on its score
   and its four breakdown rows without ever asking whether a reader could reach it, which is the
-  mechanism that kept the four features above alive. `docs/adoption-driven-change-plan.md` had
+  mechanism that kept the four features above alive. `docs/archive/adoption-driven-change-plan.md` had
   already put the choice as "surface it or remove the computation entirely"; surfacing it would have
   meant inventing the surface.
 - **`review:hotspot-preflight` could not read a merge commit.** Its default range was `HEAD~1` — the
@@ -271,7 +295,7 @@ latitude on a homepage that stopped drawing it, and defined confidence in raw po
 `resolveDistanceToFlip` counts a risk-appetite point as 4.5 — so a week with risk appetite 6 points
 from its line read "High" beside a ladder whose Medium band ends at 12.
 
-`tests/pageReaderContradictions.test.tsx` → "the site gives one account…" pins each. When a page
+`tests/app/pageReaderContradictions.test.tsx` → "the site gives one account…" pins each. When a page
 describes what the scores read, check it against `/trust#formula-reference`, which imports its
 constants from the engine; prose elsewhere does not.
 
@@ -288,7 +312,7 @@ the next one. The two rules also disagreed the other way: 3 raw points from the 
 is inside the engine's band and 13.5 on the scaled distance, so the strip said Yes and the brief said
 "not close to changing".
 
-`couldCallChangeNextWeek` (`lib/report/trustStatus.ts`) is the one rule now, and the home model's
+`couldCallChangeNextWeek` (`lib/report/data/trustStatus.ts`) is the one rule now, and the home model's
 `transitionWatch` is computed from it, so the brief, the memo lines, the change-watch row and the
 exports that read the model all agree with the strip. **When two surfaces print the same claim,
 trace each to its flag before you choose a wording.** The words differed only because the flags did.
@@ -297,7 +321,7 @@ The same brief's provenance section printed "**Action:** Safe to use for near-te
 with normal approval flow." under "Freeze new commitments and protect runway". The line described
 the data, but it carried the decision contract's own label for the operating action. It is
 `DATA_CAVEAT_LABEL` now, and on live data it reads "None."
-`tests/pageReaderContradictions.test.tsx` renders `/brief.md` and the strip for three readings, and
+`tests/app/pageReaderContradictions.test.tsx` renders `/brief.md` and the strip for three readings, and
 checks that the provenance section uses no operating-action label.
 
 ## Clause shapes, counted (2026-10-09)
@@ -307,7 +331,7 @@ wh-clause stapled onto a list ("Look up what the guidance said in any past month
 up."), and a gloss printed twice in one sentence, most of them from one place — the rule-line
 builders, which put "(already true at 90)" inside a met line and "(90 today)" after each score of
 the change line. The builders were fixed once (`formatReadingsNow`, `buildCallChangeLines`), so
-every page, paste, email and alert moved together, and `tests/readerClauseShapes.test.tsx` renders
+every page, paste, email and alert moved together, and `tests/repoRules/readerClauseShapes.test.tsx` renders
 the offline pages, all 74 `/history/[period]` pages, the page descriptions, the navigation, every
 golden paste, the frozen records' updates and `/llms.txt`, and fails on either shape. Its
 exceptions are listed at the top of the file. It allows a list whose items are all wh-clauses,

@@ -6,9 +6,9 @@ import {
   isRuleConditionMet,
   type RuleCondition,
   type RuleConditionMetric,
-} from "../report/boundedDecisionRules";
-import { DECISION_CONTRACT_LABELS } from "../report/reportCopy";
-import { buildWeekCallChangesIf } from "../report/reportEvidence";
+} from "../report/decisions/boundedDecisionRules";
+import { DECISION_CONTRACT_LABELS } from "../report/wording/reportCopy";
+import { buildWeekCallChangesIf } from "../report/data/reportEvidence";
 
 type DecisionArea = "posture" | "hiring" | "spend" | "risk";
 type ConfidenceLevel = RegimeAssessment["diagnostics"]["confidence"];
@@ -131,7 +131,7 @@ export const buildDecisionDeltaRules = (
     rules.push({
       code: "regime-change",
       decisionArea: "posture",
-      action: `Conditions changed from ${getRegimePublicLabel(previous.regime)} to ${getRegimePublicLabel(current.regime)}; reread last week's plan.`,
+      action: `Conditions changed from ${getRegimePublicLabel(previous.regime)} to ${getRegimePublicLabel(current.regime)}. Reread last week's plan.`,
       /* Not one line, so no number: 0 here is a placeholder, and the alert's
          reason printed it as "Trigger 0.00 vs The line where conditions change
          0.00". `reversal` names both lines with their numbers. */

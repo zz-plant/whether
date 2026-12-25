@@ -1181,8 +1181,7 @@ const callMcpTool = async (settings, name, args) => {
   return parsedBody.result.structuredContent;
 };
 
-/* Slot labels as the site's stress-test paste prints them (`buildShareText` in
-   app/operate/components/decisionShieldUtils.ts; the nouns are DECISION_CONTRACT_LABELS'). */
+/* Slot labels are DECISION_CONTRACT_LABELS' nouns (lib/report/wording/reportCopy.ts). */
 const checkText = ({ reading, result, use }) => {
   const lines = [`Whether check, reading of ${reading.recordDate ?? "an unknown date"}${reading.conditions?.label ? ` (${reading.conditions.label})` : ""}`];
   if (reading.automation && reading.automation.ready !== true) {
@@ -1795,7 +1794,7 @@ const run = async () => {
 
   program
     .command("state")
-    .description("Show the state an agent decides from: conditions, confidence, whether the data is live and current, and each score against its lines")
+    .description("Show what an agent needs to decide: conditions, confidence, whether the data is live and current, and each score against its lines")
     .action(withSettings(async (settings, flags) => cmdState(settings, flags)));
 
   program

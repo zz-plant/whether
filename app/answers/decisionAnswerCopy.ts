@@ -1,15 +1,15 @@
 import { getRegimePublicLabel } from "../../lib/regimePresentation";
 import type { RegimeKey } from "../../lib/regimeEngine";
-import { comparisonBasis } from "../../lib/report/comparisonBasis";
-import { revisitDecisionPhrase } from "../../lib/report/decisionTransmissionCopy";
-import { describeScoresMovement, type SignalDynamicsSource } from "../../lib/report/evidenceReaderModel";
+import { comparisonBasis } from "../../lib/report/changes/comparisonBasis";
+import { revisitDecisionPhrase } from "../../lib/report/wording/decisionTransmissionCopy";
+import { describeScoresMovement, type SignalDynamicsSource } from "../../lib/report/signals/evidenceReaderModel";
 
 /*
  * This used to render as a key:value line — "Operating posture: Cloudy ·
  * Weekly momentum: improving · Revisit decisions: NO" — three engine labels a
  * first-time reader had to decode. It is one sentence now, and a week with no
  * comparison says so rather than reading as "stable" (the fifth direction,
- * see tests/noComparisonHonesty.test.ts).
+ * see tests/lib/report/changes/noComparisonHonesty.test.ts).
  *
  * The direction is the two scores' (`describeScoresMovement`), named against
  * the reading they were compared with. It read `directionLabel` and no date,
@@ -34,12 +34,13 @@ export const buildDecisionAnswerContextSummary = ({
     : null;
   const movement = describeScoresMovement(reportDynamics);
   const basis = comparisonBasis(reportDynamics.comparedWith);
-  const standing = `${revisitDecisionPhrase(revisitDecisions, basis)}.`;
+  const phrase = `${revisitDecisionPhrase(revisitDecisions, basis)}.`;
+  const standing = `${phrase.charAt(0).toUpperCase()}${phrase.slice(1)}`;
 
   return {
     summaryLine: movement
-      ? `Conditions are ${displayLabel} and ${movement} ${basis.since}; ${standing}`
-      : `Conditions are ${displayLabel}; no comparison with last week is available, so ${standing}`,
+      ? `Conditions are ${displayLabel} and ${movement} ${basis.since}. ${standing}`
+      : `Conditions are ${displayLabel}. We can't compare this with last week, so ${phrase}`,
     classificationLine,
   };
 };

@@ -1,7 +1,7 @@
 import type { CSSProperties, ReactElement } from "react";
 import { scoreReadingDetail, type ScoreReadingParts } from "../export/scoreReference";
 import { getRegimePublicLabel, isRegimeKey } from "../regimePresentation";
-import { formatMarginStamp } from "../report/reportFormatting";
+import { formatMarginStamp } from "../report/wording/reportFormatting";
 import { OG_FONT_BODY, OG_FONT_DISPLAY, OG_FONT_STAMP, toImageSafeText } from "./ogFonts";
 import { OG_BG, OG_SKY, OG_SKY_PAPER, OG_TEXT, OG_TEXT_MUTED, ogSkyGround } from "./ogTheme";
 import { SANS_EM, DISPLAY_EM, fitLines, wrappedLines } from "./textFit";
@@ -112,7 +112,7 @@ type CardPalette = {
 const PLAIN_GROUND = {
   dark: { ground: OG_BG, ink: OG_TEXT, muted: OG_TEXT_MUTED },
   /* The light theme's page and inks (--bg-body, --app-text, --app-text-muted in tokens.css). */
-  light: { ground: "#eef1f6", ink: "#0f1419", muted: "#4a5568" },
+  light: { ground: "#f6f8fb", ink: "#0f1419", muted: "#4a5568" },
 } as const;
 
 const cardPalette = (theme: BriefImageTheme, regime: string): CardPalette => {

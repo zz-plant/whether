@@ -41,4 +41,4 @@ body:
     id: environment
     attributes:
       label: Browser, client or runtime
-      placeholder: Safari 19 on iPhone · Claude Code · Bun 1.3.14
+      placeholder: Safari 19 on iPhone · Claude Code · Bun 1.4.5

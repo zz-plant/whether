@@ -12,8 +12,8 @@
  * a number into the permanent series that no source backs. Degraded means the Treasury or
  * any fetch-backed macro series came from the bundled snapshot (`listCachedLiveMacroSeries`).
  */
-import { loadReportData } from "../report/reportData";
-import { listCachedLiveMacroSeries } from "../report/sourceHealth";
+import { loadReportData } from "../report/data/reportData";
+import { listCachedLiveMacroSeries } from "../report/data/sourceHealth";
 import type { RegimeKey } from "../regimeEngine";
 import { getWhetherKv, parseStoredJson } from "../runtime/kv";
 import type { MacroSeriesReading } from "../types";

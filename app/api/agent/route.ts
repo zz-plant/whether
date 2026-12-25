@@ -10,14 +10,14 @@ import { buildAgentStateResponse } from "../../../lib/agentState";
 import { buildPublishedChanges, InvalidSinceWeekError } from "../../../lib/agent/publishedChanges";
 import { buildJevHandoff } from "../../../lib/jev/jevHandoff";
 import { DECISION_MODELS, isDecisionModel } from "../../../lib/jev/jevClient";
-import { buildUseConstraint } from "../../../lib/report/useConstraint";
+import { buildUseConstraint } from "../../../lib/report/wording/useConstraint";
 import {
   findPublishedBrief,
   getPublishedBriefs,
   publishedBriefDisplay,
   publishedBriefHeadline,
   buildPublishedBriefPath,
-} from "../../../lib/report/publishedBriefs";
+} from "../../../lib/report/brief/publishedBriefs";
 import {
   findPostureArchivePeriod,
   getPostureArchivePeriods,
@@ -69,7 +69,7 @@ export async function GET(request: Request) {
      view they would answer something other than what was asked, silently. */
   if (view !== DEFAULT_AGENT_VIEW && (weekParam || periodParam)) {
     return NextResponse.json(
-      { error: `view=${view} cannot be combined with week or period; those answer one frozen record.`, allowedViews: AGENT_VIEWS },
+      { error: `view=${view} cannot be combined with week or period, which each answer one frozen record.`, allowedViews: AGENT_VIEWS },
       { status: 400, headers: agentApiCorsHeaders },
     );
   }
@@ -160,7 +160,7 @@ export async function GET(request: Request) {
 
   if (view !== "full" && format === "jev") {
     return NextResponse.json(
-      { error: `view=${view} cannot be combined with format=jev; the Jev request carries its own state.`, allowedViews: AGENT_VIEWS },
+      { error: `view=${view} cannot be combined with format=jev. The Jev request carries its own state.`, allowedViews: AGENT_VIEWS },
       { status: 400, headers: agentApiCorsHeaders },
     );
   }

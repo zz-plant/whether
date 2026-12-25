@@ -38,6 +38,7 @@ const PARSERS: Record<OperatorProfileNumberKey, (raw: string) => number | null> 
   monthlyGrowthPct: parsePlainNumberInput,
   grossMarginPct: parsePlainNumberInput,
   raiseAtRunwayMonths: parsePlainNumberInput,
+  raiseCloseMonths: parsePlainNumberInput,
   hiringPauseAtRunwayMonths: parsePlainNumberInput,
   engineerWeekCostUsd: parseMoneyInput,
 };
@@ -50,6 +51,7 @@ const UNIT_HINTS: Record<OperatorProfileNumberKey, string> = {
   monthlyGrowthPct: "Enter a percentage, like 6.",
   grossMarginPct: "Enter a percentage, like 75.",
   raiseAtRunwayMonths: "Enter months of runway, like 12.",
+  raiseCloseMonths: "Enter months, like 6.",
   hiringPauseAtRunwayMonths: "Enter months of runway, like 9.",
   engineerWeekCostUsd: "Enter dollars, like $4,500.",
 };

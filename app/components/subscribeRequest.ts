@@ -9,8 +9,8 @@
  */
 
 import type { PlanLines } from "../../lib/alert/planLines";
-import type { RunwayBand } from "../../lib/report/operatorRunway";
-import type { OperatorStage } from "../../lib/report/operatorStage";
+import type { RunwayBand } from "../../lib/report/company/operatorRunway";
+import type { OperatorStage } from "../../lib/report/company/operatorStage";
 
 type SubscribeResult = { ok: boolean; message: string };
 
@@ -21,6 +21,8 @@ type SubscribeOptions = {
   weekly?: boolean;
   /** Lines for the reader's own plan, set on /operate. They count once the address confirms. */
   planLines?: PlanLines[];
+  /** `planLines` joins the lines already watched instead of replacing them. */
+  addPlanLines?: boolean;
   /** The reader's runway band, sent with `planLines` so a crossing email can say what it means at it. */
   runwayBand?: RunwayBand;
   /** The band does not age: nothing is counting down, so the emails read it as sent. */
@@ -57,6 +59,7 @@ export async function requestSubscription(
         ...(typeof options?.alerts === "boolean" ? { alerts: options.alerts } : {}),
         ...(typeof options?.weekly === "boolean" ? { weekly: options.weekly } : {}),
         ...(options?.planLines ? { planLines: options.planLines } : {}),
+        ...(options?.addPlanLines ? { addPlanLines: true } : {}),
         ...(options?.runwayBand ? { runwayBand: options.runwayBand } : {}),
         ...(options?.stage ? { stage: options.stage } : {}),
       }),

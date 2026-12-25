@@ -10,8 +10,8 @@ import {
 import { formatDateUTC } from "../../../lib/formatters";
 import { buildAuthorSchema, buildPublisherSchema } from "../../../lib/publisher";
 import { graph } from "../../../lib/seo/pageStructuredData";
-import { formatDecisionReversal, formatDecisionThreshold, publicDecisionLabels } from "../../../lib/report/reportFormatting";
-import { decisionAreaLabel, type BoundedDecisionRule } from "../../../lib/report/boundedDecisionRules";
+import { formatDecisionReversal, formatDecisionThreshold, publicDecisionLabels } from "../../../lib/report/wording/reportFormatting";
+import { decisionAreaLabel, type BoundedDecisionRule } from "../../../lib/report/decisions/boundedDecisionRules";
 import type { ResourceArticle, ResourceArticleEmbed } from "../../../lib/resourceArticles";
 import { CopyAnchorButton } from "./copyAnchorButton";
 import { isIndexableResourceArticleSlug, noindexRobots } from "../../../lib/seo/indexationPolicy";
@@ -199,7 +199,7 @@ export function ResourceArticlePage({ article, decisionArtifact }: { article: Re
             </p>
             <p className="text-sm text-slate-200 print:text-slate-700">{article.description}</p>
             <div className="flex flex-wrap gap-2 text-sm">
-              <Link href="/resources/decision-shield-overview" className="text-sky-200 underline underline-offset-4">Decision Shield</Link>
+              <Link href="/resources/decision-shield-overview" className="text-sky-200 underline underline-offset-4">How we check a decision</Link>
               <span className="text-slate-400">•</span>
               <Link href="/resources/capital-posture-template" className="text-sky-200 underline underline-offset-4">Capital planning template</Link>
             </div>
@@ -273,7 +273,7 @@ export function ResourceArticlePage({ article, decisionArtifact }: { article: Re
               {article.toolLink.label}
             </Link>
             <ActionLink href="/resources/decision-shield-overview" variant="pill" className="justify-center" data-conversion-event="request">
-              Decision Shield overview
+              How we check a decision
             </ActionLink>
             <div className="space-y-2 border-t border-slate-700/80 pt-3 text-xs text-slate-300">
               <p className="font-semibold text-slate-100">Related pages</p>

@@ -6,16 +6,16 @@ import { Sparkline, interquartileRange, sparklineDomain, type SparklinePoint } f
 import { ScoreLadder } from "../ui/scoreLadder";
 import { GovernedAreas } from "../ui/governedAreas";
 import { SignalContextDetails } from "../ui/plainLanguage";
-import { signalPlainEnglish } from "../../../lib/report/signalTranslations";
-import type { ScoreMoveRanges } from "../../../lib/report/marketMoveScale";
+import { signalPlainEnglish } from "../../../lib/report/wording/signalTranslations";
+import type { ScoreMoveRanges } from "../../../lib/report/scores/marketMoveScale";
 import type { RegimeKey } from "../../../lib/types";
 import { TrendGlyph, trendToneClass } from "../illustrations/TrendGlyph";
 import { HOME_DECISION_PARAM, HOME_SECTIONS, buildHomeViewHref, changedHeading, type SignalChangeRow } from "../../../lib/report/home/homeSectionModel";
-import { comparisonBasis, type ComparisonBasis } from "../../../lib/report/comparisonBasis";
-import { describeSignalMoveMeaning, type SignalMoveMeaning } from "../../../lib/report/signalMoveMeaning";
+import { comparisonBasis, type ComparisonBasis } from "../../../lib/report/changes/comparisonBasis";
+import { describeSignalMoveMeaning, type SignalMoveMeaning } from "../../../lib/report/changes/signalMoveMeaning";
 import { INPUT_TRAIL_PARAM, type InputTrail, type InputTrailKey, type InputTrailSpan } from "../../../lib/report/home/inputTrail";
-import { areasMovedBy } from "../../../lib/report/signalFlow";
-import type { DecisionArea } from "../../../lib/report/boundedDecisionRules";
+import { areasMovedBy } from "../../../lib/report/signals/signalFlow";
+import type { DecisionArea } from "../../../lib/report/decisions/boundedDecisionRules";
 import { InputTrailChart } from "../ui/inputTrail";
 import { DatedText, type KnownDate } from "../ui/datedText";
 import { ChosenAreaScope, MovesChosenArea } from "./homeView";
@@ -130,7 +130,7 @@ function InputHistoryGrid({ series }: { series: readonly { key: string; label: s
       <p className="mb-2 text-fluid-sm font-medium text-slate-300">Inputs over the last ~90 days</p>
       <ul className="weather-grid gap-x-4 gap-y-3 [--col-min:10rem]">
         {usable.map((entry) => (
-          <li key={entry.key} className="min-w-0">
+          <li key={entry.key} className="min-w-0" data-signal={entry.key}>
             <div className="flex items-baseline justify-between gap-2">
               <span className="truncate text-fluid-nano text-slate-300" title={entry.term}>
                 {entry.label}
@@ -174,7 +174,7 @@ export function WhatChangedSection({
   query,
   dates,
 }: {
-  /** The guidance block above draws both scores on their ladders from `md` up; this table keeps its ladders for a phone, where the block draws one. */
+  /** The guidance block above draws both scores on their ladders, so their rows here draw none. */
   drawnAbove?: boolean;
   /**
    * On `/` (2026-11-18), the rows follow the area open on the brief: a row that moves it
@@ -265,7 +265,7 @@ export function WhatChangedSection({
           stack
           className="weather-signal-table text-sm md:min-w-[42rem] md:table-fixed"
           data-testid="what-changed-table"
-          caption={`How each signal compares with ${basis.reference}, and where it stands now`}
+          caption={`Each signal now, compared with ${basis.reference}`}
         >
           {/* The signal column carries the meaning, the scale note and what the
               score means at its level, so it needs room: left to itself the
@@ -303,14 +303,14 @@ export function WhatChangedSection({
                  score and this table's ladder is gone. */
               const saturationNote = row.saturatedPressure !== undefined ? (
                 <p
-                  className={`weather-caveat-mark max-w-[48ch] text-xs text-caveat-fg ${merged ? "max-md:hidden" : ""}`.trim()}
+                  className="weather-caveat-mark max-w-[48ch] text-xs text-caveat-fg"
                 >
                   {/* The meaning beside it already says the score is at its top when it
                       held there (2026-11-11), so the note gives only the uncapped number. */}
                   {!comparisonUnavailable && (meanings.get(row.key) ?? meaningOf(row, basis)).capped
                     ? null
                     : "This is as high as the score goes. "}
-                  Uncapped it would be {row.saturatedPressure.toFixed(0)}, so a further rise can&rsquo;t show here.
+                  Without the cap it would be {row.saturatedPressure.toFixed(0)}, but the score can&rsquo;t go any higher.
                 </p>
               ) : null;
               return (
@@ -340,7 +340,7 @@ export function WhatChangedSection({
                         const term = compact ? undefined : SIGNAL_ROW_TERMS[row.key];
                         return term ? (
                           <span className="text-xs font-normal text-slate-400">
-                            <DefinedTerm term={term} label={`What is the ${row.label.toLowerCase()}?`}>
+                            <DefinedTerm term={term} label={`What does ${row.label} mean?`}>
                               What is this?
                             </DefinedTerm>
                           </span>
@@ -420,7 +420,7 @@ export function WhatChangedSection({
                     {merged ? saturationNote : null}
                   </div>
                 </DataTableRowHeader>
-                <DataTableCell className={`py-2.5 max-md:p-0 md:min-w-[14rem] ${merged ? "md:hidden" : ""}`.trim()}>
+                {merged ? null : <DataTableCell className="py-2.5 max-md:p-0 md:min-w-[14rem]">
                   {row.lines && typeof row.value === "number" ? (
                     <div className="space-y-2">
                       {/* The ladder opens what the name beside it opens (2026-11-03): a
@@ -484,14 +484,14 @@ export function WhatChangedSection({
                       {compact ? null : (
                         <span className="block">
                           {row.key === "baseRate"
-                            ? "Feeds into funding pressure, so it counts through that score."
-                            : "Feeds into both scores, so it counts through them."}
+                            ? "Counts toward funding pressure."
+                            : "Counts toward both scores."}
                         </span>
                       )}
                     </div>
                   )}
                   {!compact ? <MonthEndHistory points={history?.[row.key]} label={row.label} /> : null}
-                </DataTableCell>
+                </DataTableCell>}
               </DataTableRow>
               );
             })}

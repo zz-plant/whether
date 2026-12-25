@@ -1,8 +1,8 @@
 import type { HTMLAttributes, ReactNode } from "react";
-import type { LucideProps } from "lucide-react";
+import type { IconProps } from "../../../packages/ui/src/icons";
 import { REGIME_ICONS, REGIME_LABELS } from "../../../lib/regimePresentation";
-import { DECISION_AREA_ICONS, decisionAreaLabel, type DecisionArea } from "../../../lib/report/boundedDecisionRules";
-import { LINE_STATE_ICONS, type LineState } from "../../../lib/report/operatingCalls";
+import { DECISION_AREA_ICONS, decisionAreaLabel, type DecisionArea } from "../../../lib/report/decisions/boundedDecisionRules";
+import { LINE_STATE_ICONS, type LineState } from "../../../lib/report/decisions/operatingCalls";
 import type { RegimeKey } from "../../../lib/types";
 import { cn } from "../../../lib/utils";
 import { ICON_STROKE_WIDTH } from "../uiIcons";
@@ -12,8 +12,8 @@ import { ICON_STROKE_WIDTH } from "../uiIcons";
  * and where an area stands against its pause line. One component per concept,
  * each reading the one mapping that concept has — `REGIME_ICONS`
  * (lib/regimePresentation.ts), `DECISION_AREA_ICONS` (the area metadata in
- * lib/report/boundedDecisionRules.ts) and `LINE_STATE_ICONS`
- * (lib/report/operatingCalls.ts) — so a page cannot pick its own sun.
+ * lib/report/decisions/boundedDecisionRules.ts) and `LINE_STATE_ICONS`
+ * (lib/report/decisions/operatingCalls.ts) — so a page cannot pick its own sun.
  *
  * The rules every caller inherits:
  * - A glyph sits beside its words and never replaces them. Each is
@@ -36,13 +36,13 @@ const SIZE_CLASS: Record<IconSize, string> = {
   card: "size-5",
 };
 
-type ConceptIconProps = Omit<LucideProps, "ref" | "size"> & {
+type ConceptIconProps = Omit<IconProps, "ref" | "size"> & {
   size?: IconSize;
 };
 
 /* A caller that sets the drawing's own width and height (a glyph nested in a
    chart's viewBox) gets no CSS size, which would override the attributes. */
-const sizeClass = (size: IconSize, props: Pick<LucideProps, "width" | "height">) =>
+const sizeClass = (size: IconSize, props: Pick<IconProps, "width" | "height">) =>
   props.width === undefined && props.height === undefined ? SIZE_CLASS[size] : undefined;
 
 /** The condition's weather glyph, in that condition's ink. */
@@ -140,10 +140,10 @@ const LINE_STATE_INK: Record<LineState, string> = {
   clear: "text-line-clear-fg",
 };
 
-/* A line in force is a status, so it is drawn as a stamp (§XIV); "close" keeps
-   the neutral edge, because nothing has happened yet. */
+/* A line in force is a status, so it is drawn as a stamp (§XIV), filled (2026-12-22) as the
+   area rows on `/` fill it; "close" keeps the neutral edge, because nothing has happened yet. */
 const LINE_STATE_STAMP: Record<LineState, string> = {
-  crossed: "border-line-crossed-border/50 bg-line-crossed-border/10 font-semibold",
+  crossed: "border-[color:var(--line-crossed-fill)] bg-[var(--line-crossed-fill)] font-semibold [&>*]:text-[var(--line-crossed-on-fill)]",
   near: "border-[color:var(--border-strong)] font-medium",
   clear: "border-line-clear-border/50 bg-line-clear-border/10 font-semibold",
 };

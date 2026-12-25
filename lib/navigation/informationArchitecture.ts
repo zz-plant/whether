@@ -28,7 +28,6 @@ export type NavigationGroupKey = "this-week" | "decide" | "record" | "guides";
 type NavigationPageKey =
   | "weekly-brief"
   | "signals"
-  | "trust"
   | "planning"
   | "runway"
   | "history"
@@ -87,7 +86,8 @@ export const navigationGroupByKey: Record<NavigationGroupKey, NavigationGroup> =
     description: "This week's guidance, the evidence behind it and its sources.",
     shortcut: "w",
     inHeader: true,
-    memberPrefixes: [],
+    /* /trust/inputs, every input's newest figure: a page under the sources, not a tab. */
+    memberPrefixes: ["/trust/inputs"],
     crossLinks: [],
     footerLinks: [],
   },
@@ -111,21 +111,21 @@ export const navigationGroupByKey: Record<NavigationGroupKey, NavigationGroup> =
     /* "History", the word in its own URL and the one a reader uses (2026-10-28); "Record"
        was the archive's name for itself. */
     label: "History",
-    description: "The guidance for every past month and week, scored against what happened next.",
+    description: "Our guidance for every past month and week, checked against what happened next.",
     shortcut: "h",
     inHeader: true,
     memberPrefixes: ["/brief"],
-    /* The sources and the score derivation stay on /trust, where they judge this
+    /* The sources and the score derivation stay on /signals, where they judge this
        week's reading; the record reaches them rather than holding a second copy. */
     crossLinks: [
-      { href: "/trust#source-board", label: "Is the data current?" },
-      { href: "/trust#formula-reference", label: "How are the scores worked out?" },
+      { href: "/signals#source-board", label: "Is the data current?" },
+      { href: "/signals#formula-reference", label: "How are the scores worked out?" },
     ],
     /* One page since 2026-11-25, when the calibration study became a section of it, so
        its footer column names two of its sections rather than standing empty. */
     footerLinks: [
       { href: "/history#published-briefs", label: "Published briefs" },
-      { href: "/history#confidence-record", label: "How often it held near a change" },
+      { href: "/history#confidence-record", label: "When it's close, do conditions change?" },
     ],
   },
   guides: {
@@ -136,14 +136,14 @@ export const navigationGroupByKey: Record<NavigationGroupKey, NavigationGroup> =
     shortcut: "g",
     inHeader: false,
     /* /resolve/<slug> (help by role and situation) and /toolkits/<slug> are the
-       "More tools" at the foot of Guides; /answers/<slug> are its answers. /roles and
+       "Worksheets" at the foot of Guides; /answers/<slug> are its answers. /roles and
        /companies are the group's own pages since 2026-11-06, so their pages under them
        belong to the group through those. */
     memberPrefixes: ["/answers", "/resources", "/resolve", "/toolkits"],
     crossLinks: [],
     footerLinks: [
       { href: "/resources#answers", label: "Answers by decision area" },
-      { href: "/resources#more-tools", label: "More tools" },
+      { href: "/resources#more-tools", label: "Worksheets" },
     ],
   },
 };
@@ -167,34 +167,25 @@ export const navigationPages: readonly NavigationPage[] = [
     group: "this-week",
     href: "/",
     label: "This week",
-    description: "See this week's guidance, the move it calls for, and a brief you can share.",
+    description: "This week's guidance, with a brief you can share.",
     placement: "tab",
   },
   {
     key: "signals",
     group: "this-week",
     href: "/signals",
-    label: "Why it changed",
-    description: "See what changed, what drove it and which scores to watch.",
+    /* The question after the guidance itself. "Why it changed" and "Can I trust this?" were two
+       pages until 2026-12-23, and both explained the two scores. */
+    label: "Why this guidance?",
+    description: "What changed, how the scores are worked out, how current the data is and what would make us wrong.",
     placement: "tab",
-  },
-  {
-    key: "trust",
-    group: "this-week",
-    href: "/trust",
-    /* The reader's question, not the page's mechanism (2026-11-06). "Method"
-       named what the page holds; "Can I trust this?" is what the reader asks
-       before acting on a call they cannot undo. */
-    label: "Can I trust this?",
-    description: "Check how fresh the data is, which sources answered and how much room is left before a change.",
-    placement: "secondary",
   },
   {
     key: "planning",
     group: "decide",
     href: "/operate",
     label: "Plan",
-    description: "Each area's rule this week, a test for one move, and the rules you set for your own plan.",
+    description: "This week's rule for each area, a way to check one decision, and rules for your own plan.",
     placement: "tab",
   },
   {
@@ -202,7 +193,7 @@ export const navigationPages: readonly NavigationPage[] = [
     group: "decide",
     href: "/operate/financial",
     label: "Runway planner",
-    description: "Work out runway, a raise window and a memo from your cash, burn and revenue.",
+    description: "Enter your cash, burn and revenue to get your runway, a date to start raising by and a memo.",
     placement: "tab",
   },
   {
@@ -210,7 +201,7 @@ export const navigationPages: readonly NavigationPage[] = [
     group: "record",
     href: "/history",
     label: "History",
-    description: "See how funding pressure and risk appetite have changed over time and how the guidance held up.",
+    description: "Funding pressure and risk appetite for every month since 1990, and every brief we've published.",
     placement: "tab",
   },
   {
@@ -218,7 +209,7 @@ export const navigationPages: readonly NavigationPage[] = [
     group: "guides",
     href: "/resources",
     label: "Guides",
-    description: "Direct answers and long-form guides for each decision area, and the governance frameworks behind them.",
+    description: "Short answers and longer guides for each decision area, and the frameworks behind them.",
     placement: "tab",
   },
   {
@@ -226,7 +217,7 @@ export const navigationPages: readonly NavigationPage[] = [
     group: "guides",
     href: "/roles",
     label: "Roles",
-    description: "What each kind of tech worker can ask for this week, and what to ask leadership, at any company.",
+    description: "What you can ask for in your role this week, and what to ask leadership, at any tech company.",
     placement: "secondary",
   },
   {
@@ -234,7 +225,7 @@ export const navigationPages: readonly NavigationPage[] = [
     group: "guides",
     href: "/companies",
     label: "Companies",
-    description: "This week's conditions beside what 50 public tech companies have filed.",
+    description: "The latest filings from 50 public tech companies, next to this week's conditions.",
     placement: "secondary",
   },
   /* Guides rather than History since 2026-11-25: a study of what investors and essayists
@@ -246,7 +237,7 @@ export const navigationPages: readonly NavigationPage[] = [
     group: "guides",
     href: "/research/advice-vs-market",
     label: "Advice vs. market",
-    description: "407 investor posts and 35 essays placed against the monthly record since 2012.",
+    description: "407 investor posts and 35 essays, compared with market conditions since 2012.",
     placement: "secondary",
   },
 ];

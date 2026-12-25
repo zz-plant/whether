@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { TERM_DEFINITIONS } from "../../../lib/report/reportCopy";
+import { TERM_DEFINITIONS } from "../../../lib/report/wording/reportCopy";
 import { CloseIcon } from "../uiIcons";
 import { CLOSE_CONTROL_CLASS } from "./closeControl";
 

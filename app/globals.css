@@ -3,5 +3,11 @@
 @import './styles/layout.css';
 @import './styles/components.css';
 @import './styles/forecast.css';
-/* DO NOT add `layer(components)` to forecast.css — ContentPageShell rules rely on being unlayered (tests/cssLayerContracts.test.ts).
- * ALWAYS run `bun run test tests/cssLayerContracts.test.ts tests/unlayeredClassUtilities.test.ts` after editing imports here. */
+@import './styles/weather-map.css';
+@import './styles/ask-decision.css';
+@import './styles/tool-runner.css';
+@import './styles/brief-cover.css';
+@import './styles/area-cards.css';
+@import './styles/figure-sources.css';
+/* DO NOT add `layer(components)` to forecast.css — ContentPageShell rules rely on being unlayered (tests/app/styles/cssLayerContracts.test.ts).
+ * ALWAYS run `bun run test tests/app/styles/cssLayerContracts.test.ts tests/repoRules/unlayeredClassUtilities.test.ts` after editing imports here. */

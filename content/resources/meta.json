@@ -3,25 +3,25 @@
     {
       "slug": "reversibility",
       "term": "Reversibility",
-      "definition": "How far a decision can be undone inside a set window without damaging customer trust, compliance, morale or runway.",
-      "boardPrompt": "How would we roll this back within 30 days, and who can make that call without asking?"
+      "definition": "How much of a decision you can undo within a set time without hurting customer trust, compliance, morale or runway.",
+      "boardPrompt": "How would we roll this back within 30 days, and who can do it without asking?"
     },
     {
       "slug": "escalation-thresholds",
       "term": "Escalation thresholds",
-      "definition": "Levels agreed in advance at which a decision moves from management to the executive team or the board.",
+      "definition": "The levels, agreed ahead of time, at which a decision goes from management to the executive team or the board.",
       "boardPrompt": "Which metric, at what level and for how long, means the board hears about it right away?"
     },
     {
       "slug": "30-day-confirmation-logic",
       "term": "30-day confirmation logic",
-      "definition": "The rule that a move in the data has to hold for about a month before you loosen or lock in a spending rule.",
-      "boardPrompt": "Which numbers have to hold for 30 days before we add commitments, and what do we do if they don't?"
+      "definition": "A move in the data has to last about a month before you loosen or lock in a spending rule.",
+      "boardPrompt": "Which numbers have to stay good for 30 days before we add commitments, and what do we do if they don't?"
     },
     {
       "slug": "capital-regime",
       "term": "Capital conditions",
-      "definition": "The conditions capital is spent under: what it costs, how dependable demand is and how many financing options remain.",
+      "definition": "What money costs right now, how dependable demand is and how many ways you still have to raise.",
       "boardPrompt": "Under these conditions, which commitments are required, optional, deferred or ruled out this quarter?"
     }
   ],
@@ -29,7 +29,7 @@
   "resourceSupportingPages": {
     "decisionShieldOverview": {
       "path": "/resources/decision-shield-overview",
-      "title": "Decision Shield overview"
+      "title": "How we check a decision"
     },
     "capitalPostureTemplate": {
       "path": "/resources/capital-posture-template",

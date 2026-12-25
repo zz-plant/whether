@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import process from "node:process";
-import { chromium } from "@playwright/test";
+import { chromium, webkit, type Browser } from "@playwright/test";
 import {
   captureStorageSeeds,
   galleryTitle,
@@ -88,6 +88,25 @@ export const parseCaptureVisitor = (args: string[]): CaptureVisitor => {
   return visitor;
 };
 
+/**
+ * `--browser webkit` renders in the engine under Safari and every iPhone browser. Some of what
+ * this site draws with (canvas, `backdrop-filter`, sticky positions, scroll timelines) is where
+ * the two engines differ, and until 2026-12-24 a capture could only be Chromium. It is Playwright's
+ * WebKit on this machine, so it can miss what belongs to Safari itself: Apple's fonts and the
+ * iPhone's moving address bar.
+ */
+export type CaptureBrowser = "chromium" | "webkit";
+
+const isCaptureBrowser = (value: string): value is CaptureBrowser => value === "chromium" || value === "webkit";
+
+export const parseCaptureBrowser = (args: string[]): CaptureBrowser => {
+  const browser = readArgValue(args, "--browser", "chromium");
+  if (!isCaptureBrowser(browser)) {
+    throw new Error(`\`--browser\` must be one of chromium, webkit; got "${browser}".`);
+  }
+  return browser;
+};
+
 export const parseCaptureOptions = (args: string[]): {
   args: string[];
   baseUrl: string;
@@ -95,6 +114,7 @@ export const parseCaptureOptions = (args: string[]): {
   onlyIds: string[];
   theme: CaptureTheme;
   visitor: CaptureVisitor;
+  browser: CaptureBrowser;
   targets: UiCaptureTarget[];
 } => {
   const onlyIds = parseOnlyIds(readArgValue(args, "--only", ""));
@@ -106,6 +126,7 @@ export const parseCaptureOptions = (args: string[]): {
     onlyIds,
     theme: parseCaptureTheme(args),
     visitor: parseCaptureVisitor(args),
+    browser: parseCaptureBrowser(args),
     targets: resolveCaptureTargets(onlyIds),
   };
 };
@@ -384,7 +405,7 @@ const resolveExecutableOverride = (): string | undefined => {
   return existsSync(candidate) ? candidate : undefined;
 };
 
-export const launchChromium = async (): Promise<Awaited<ReturnType<typeof chromium.launch>>> => {
+const launchChromium = async (): Promise<Browser> => {
   try {
     return await chromium.launch();
   } catch (error) {
@@ -397,21 +418,41 @@ export const launchChromium = async (): Promise<Awaited<ReturnType<typeof chromi
   }
 };
 
-const captureVariantSuffix = (theme: CaptureTheme = "dark", visitor: CaptureVisitor = "first"): string =>
-  `${visitor === "returning" ? "-returning" : ""}${theme === "light" ? "-light" : ""}`;
+/** Starts the engine asked for. A WebKit that is not installed says how to install it, once per machine. */
+export const launchCaptureBrowser = async (browser: CaptureBrowser = "chromium"): Promise<Browser> => {
+  if (browser === "chromium") return launchChromium();
+  try {
+    return await webkit.launch();
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : String(error);
+    throw new Error(
+      `WebKit could not start. Install it once with \`bunx playwright install webkit\` (on Linux add \`--with-deps\`), then run this again.\n${detail}`,
+      { cause: error },
+    );
+  }
+};
+
+const captureVariantSuffix = (
+  theme: CaptureTheme = "dark",
+  visitor: CaptureVisitor = "first",
+  browser: CaptureBrowser = "chromium",
+): string =>
+  `${visitor === "returning" ? "-returning" : ""}${theme === "light" ? "-light" : ""}${browser === "webkit" ? "-webkit" : ""}`;
 
 export const captureFileName = (
   targetId: string,
   theme: CaptureTheme = "dark",
   visitor: CaptureVisitor = "first",
-): string => `${targetId}${captureVariantSuffix(theme, visitor)}.png`;
+  browser: CaptureBrowser = "chromium",
+): string => `${targetId}${captureVariantSuffix(theme, visitor, browser)}.png`;
 
 /** The first screen of a target, as a phone screenshot would frame it. */
 const firstScreenFileName = (
   targetId: string,
   theme: CaptureTheme = "dark",
   visitor: CaptureVisitor = "first",
-): string => captureFileName(`${targetId}-screen`, theme, visitor);
+  browser: CaptureBrowser = "chromium",
+): string => captureFileName(`${targetId}-screen`, theme, visitor, browser);
 
 export type CaptureResult = {
   id: string;
@@ -434,16 +475,18 @@ export const captureTargets = async ({
   targets,
   theme = "dark",
   visitor = "first",
+  browser: engine = "chromium",
 }: {
   baseUrl: string;
   outDir: string;
   targets: UiCaptureTarget[];
   theme?: CaptureTheme;
   visitor?: CaptureVisitor;
+  browser?: CaptureBrowser;
 }): Promise<CaptureResult[]> => {
   await mkdir(outDir, { recursive: true });
 
-  const browser = await launchChromium();
+  const browser = await launchCaptureBrowser(engine);
   const captures: CaptureResult[] = [];
 
   try {
@@ -460,7 +503,7 @@ export const captureTargets = async ({
         );
       }
       const url = new URL(target.path, baseUrl).toString();
-      const outputFileName = captureFileName(target.id, theme, visitor);
+      const outputFileName = captureFileName(target.id, theme, visitor, engine);
       const outputPath = path.resolve(process.cwd(), outDir, outputFileName);
 
       // Collected regardless of whether the caller checks them, so a capture
@@ -485,7 +528,7 @@ export const captureTargets = async ({
       });
       let screenFileName: string | null = null;
       if (target.firstScreen) {
-        screenFileName = firstScreenFileName(target.id, theme, visitor);
+        screenFileName = firstScreenFileName(target.id, theme, visitor, engine);
         await page.evaluate(() => window.scrollTo(0, 0));
         await page.screenshot({
           path: path.resolve(process.cwd(), outDir, screenFileName),
@@ -499,7 +542,7 @@ export const captureTargets = async ({
 
       captures.push({
         id: target.id,
-        label: `${target.label}${visitor === "returning" ? " / returning" : ""}${theme === "light" ? " / light" : ""}`,
+        label: `${target.label}${visitor === "returning" ? " / returning" : ""}${theme === "light" ? " / light" : ""}${engine === "webkit" ? " / WebKit" : ""}`,
         path: target.path,
         viewport: target.viewport,
         fullPage: target.fullPage ?? true,
@@ -710,21 +753,23 @@ export const writeCaptureArtifacts = async ({
   captures,
   theme = "dark",
   visitor = "first",
+  browser = "chromium",
 }: {
   baseUrl: string;
   outDir: string;
   captures: CaptureResult[];
   theme?: CaptureTheme;
   visitor?: CaptureVisitor;
+  browser?: CaptureBrowser;
 }): Promise<{ manifestPath: string; galleryPath: string; generatedAt: string }> => {
-  const suffix = captureVariantSuffix(theme, visitor);
+  const suffix = captureVariantSuffix(theme, visitor, browser);
   const manifestPath = path.resolve(process.cwd(), outDir, `manifest${suffix}.json`);
   const galleryPath = path.resolve(process.cwd(), outDir, `index${suffix}.html`);
   const generatedAt = new Date().toISOString();
 
   await writeFile(
     manifestPath,
-    `${JSON.stringify({ baseUrl, generatedAt, theme, visitor, captures }, null, 2)}\n`,
+    `${JSON.stringify({ baseUrl, generatedAt, theme, visitor, browser, captures }, null, 2)}\n`,
     "utf8",
   );
   await writeFile(

@@ -1,7 +1,7 @@
 import { ChangeFollowThrough } from "./ChangeFollowThrough";
 import { ViewSwitch, ViewSwitchChoices } from "./homeView";
 import { buildHomeViewHref } from "../../../lib/report/home/homeSectionModel";
-import { COMPARE_PARAM, describeAgainstToday, type LastTimeCallChanged } from "../../../lib/report/lastTimeCallChanged";
+import { COMPARE_PARAM, describeAgainstToday, type LastTimeCallChanged } from "../../../lib/report/history/lastTimeCallChanged";
 
 /** Where a compare link lands on a full load: the card, not the top of the section. */
 const CARD_ID = "last-change";
@@ -73,7 +73,7 @@ export function LastTimeCallChangedCard({
       aria-labelledby={`${CARD_ID}-question`}
       className="space-y-3 border-t border-[color:var(--border-subtle)] pt-4"
     >
-      <p id={`${CARD_ID}-question`} className="type-eyebrow">Like which time?</p>
+      <p id={`${CARD_ID}-question`} className="type-eyebrow">Compare with an earlier change</p>
       {/* The default, the last change the same way, carries no key: its link is the plain page. */}
       <ViewSwitchChoices
         param={COMPARE_PARAM}

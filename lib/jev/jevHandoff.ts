@@ -1,5 +1,5 @@
 import type { buildAgentPayload } from "../agentHandoff";
-import { decisionAreaLabel, type DecisionArea } from "../report/boundedDecisionRules";
+import { decisionAreaLabel, type DecisionArea } from "../report/decisions/boundedDecisionRules";
 import { DECISION_MODELS, type DecisionModel, type JevQuestion } from "./jevClient";
 
 /**
@@ -121,7 +121,7 @@ export const buildJevHandoff = ({
     input === "text" ? `Set request.state.plan to a short description of the plan, then send request to ${DECISION_MODELS[model]}.`
       : `Add your own base64 data URL to request.${input === "audio" ? "audio" : "videos"}, then send request directly to ${DECISION_MODELS[model]}. Maximum duration: ${input === "audio" ? "300" : "60"} seconds per clip.`,
     "Whether never receives the plan: this response is the whole exchange with Whether.",
-    "Act on an answer in your own code, with your own threshold. A noul near 0.5 is a coin toss; route it to a person.",
+    "Act on an answer in your own code, with your own threshold. A noul near 0.5 is a coin toss, so send it to a person.",
     "If plan_action_stated is low or unresolved, ask for a concrete plan; a low conflict probability alone never establishes permission.",
     "Choice/Score confidence describes the model's distribution, not overall correctness. Whether's Margin measures distance from a change line and is not a probability.",
     "If reversibility_stated is low, ignore the reversibility score and ask for the missing terms. Missing pause terms are a review prompt; copy any suggested line from Whether's canonical decision rule.",

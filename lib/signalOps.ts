@@ -2,9 +2,9 @@ import type { RegimeAssessment, RegimeChangeReason } from "./regimeEngine";
 import { applyConfidenceGate, buildDecisionDeltaRules, buildDecisionVerdictHeadline } from "./alert/decisionDeltaRules";
 import { formatDateUTC, formatScoreValue, formatSignedDelta, formatThresholdNumber } from "./formatters";
 import { getRegimePublicLabel } from "./regimePresentation";
-import { ruleMetricLabel, type RuleConditionMetric } from "./report/boundedDecisionRules";
-import { DECISION_CONTRACT_LABELS } from "./report/reportCopy";
-import { joinSentences, withoutReadingsNow } from "./report/reportFormatting";
+import { ruleMetricLabel, type RuleConditionMetric } from "./report/decisions/boundedDecisionRules";
+import { DECISION_CONTRACT_LABELS } from "./report/wording/reportCopy";
+import { joinSentences, withoutReadingsNow } from "./report/wording/reportFormatting";
 
 type AlertChannel = "slack" | "email" | "webhook";
 
@@ -125,7 +125,7 @@ export const buildSignalAlertPayload = (
             delta.reversal,
           ),
         }))
-      : payload.reasons ?? [{ code: "signals-updated", message: "Signal values updated; no score crossed a line." }];
+      : payload.reasons ?? [{ code: "signals-updated", message: "Signal values updated. No score crossed a line." }];
 
   return {
     ...payload,
@@ -228,7 +228,7 @@ export const buildWeeklyDigest = (
     return {
       summary: "No alerts this week.",
       bullets: [
-        "Evidence updated; no score crossed a line.",
+        "Evidence updated. No score crossed a line.",
         ...(lastRecorded ? [`Last recorded alert: conditions were ${conditionsOf(lastRecorded)}.`] : []),
       ],
     };

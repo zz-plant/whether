@@ -1,23 +1,10 @@
 import type { CSSProperties, ReactElement } from "react";
-import type { HomeSharePreview } from "../../../lib/report/homeSharePreview";
-import { DECISION_CONTRACT_LABELS } from "../../../lib/report/reportCopy";
-import { formatMarginStamp } from "../../../lib/report/reportFormatting";
-import { OG_SKY, ogSkyGround } from "../../../lib/image/ogTheme";
+import type { HomeSharePreview } from "../../../lib/report/home/homeSharePreview";
+import { DECISION_CONTRACT_LABELS } from "../../../lib/report/wording/reportCopy";
+import { formatMarginStamp } from "../../../lib/report/wording/reportFormatting";
 import { BeeScene } from "../../../lib/image/beeMascot";
 import { SANS_EM, DISPLAY_EM, fitLines, wrappedLines } from "../../../lib/image/textFit";
-import {
-  GlyphMotif,
-  OG_BG,
-  OG_BORDER,
-  OG_FONT_BODY,
-  OG_FONT_DISPLAY,
-  OG_FONT_STAMP,
-  OG_BORDER_STRONG,
-  OG_PANEL,
-  OG_TEXT,
-  OG_TEXT_MUTED,
-  OG_TEXT_SECONDARY,
-} from "./ogTheme";
+import { CARD_PAPER, GlyphMotif, OG_FONT_BODY, OG_FONT_DISPLAY, OG_FONT_STAMP, cardSky } from "./ogTheme";
 
 /*
  * The weekly card, drawn for the size it is seen at.
@@ -31,9 +18,10 @@ import {
  * reader decides on: the conditions, the call, why, what moved, and what would
  * change it, with nothing smaller than 22px.
  *
- * It sits on the week's sky since 2026-11-17 (`OG_SKY`, the night skies: these
- * formats are drawn dark), with the condition as a word in the display voice and
- * the two boxes as panels on it, the way the homepage's first screen is built.
+ * It sits on the week's sky since 2026-11-17, and on the day sky since 2026-12-22,
+ * the one the homepage opens on: until then it was the night sky, a dark card in front
+ * of a light page. The condition is a word in the display voice and the two boxes are
+ * sheets of paper on it, the way the homepage's first screen is built.
  * Until then it was the page colour under an 8px rule with the word in a ruled
  * box, and a Sunny week's unfurl and a Freezing week's were the same picture.
  */
@@ -43,8 +31,6 @@ const frameStyle: CSSProperties = {
   width: "100%",
   height: "100%",
   padding: "44px 56px 38px",
-  background: OG_BG,
-  color: OG_TEXT,
   fontFamily: `${OG_FONT_BODY}, ui-sans-serif, system-ui, sans-serif`,
   position: "relative",
 };
@@ -69,6 +55,9 @@ const CONTENT_WIDTH = 1200 - 56 * 2;
  * than under it; the boxes below keep the full width.
  */
 const BEE_SIZE = 148;
+/* Drawn round the picture in the sky's ink: its ground is the same day sky as the card's,
+   a step out of phase, so without a frame it read as a faint smudge of a square. */
+const BEE_BORDER = 3;
 const BEE_GAP = 28;
 const BEE_TOP = 44 + 32 + 26;
 const TOP_TEXT_WIDTH = CONTENT_WIDTH - BEE_SIZE - BEE_GAP;
@@ -133,7 +122,7 @@ export const layoutReportCard = (
   return { headlineSize, whyItMatters, boxValueSize, changeSummary, flipCondition };
 };
 
-const box = (label: string, value: string, valueSize: number, labelColor: string, background: string, border: string) => (
+const box = (label: string, value: string, valueSize: number, labelColor: string) => (
   <div
     style={{
       display: "flex",
@@ -141,24 +130,24 @@ const box = (label: string, value: string, valueSize: number, labelColor: string
       flex: 1,
       gap: 8,
       padding: "18px 22px",
-      borderRadius: 8,
-      background,
-      border,
+      borderRadius: 4,
+      background: CARD_PAPER.panel,
+      border: `1px solid ${CARD_PAPER.border}`,
     }}
   >
     <div style={{ display: "flex", fontSize: 20, fontWeight: 600, color: labelColor }}>{label}</div>
-    <div style={{ display: "flex", fontSize: valueSize, lineHeight: 1.3, color: OG_TEXT_SECONDARY }}>{value}</div>
+    <div style={{ display: "flex", fontSize: valueSize, lineHeight: 1.3, color: CARD_PAPER.secondary }}>{value}</div>
   </div>
 );
 
 export const renderReportOgImage = (preview: HomeSharePreview): ReactElement => {
-  const sky = OG_SKY.dark[preview.regime];
+  const sky = cardSky(preview.regime);
   /* The card travels furthest of anything the site makes; "MED" is the engine's code, not a word. */
   const confidence = formatMarginStamp(preview.confidenceLabel);
   const layout = layoutReportCard(preview);
 
   return (
-    <div style={{ ...frameStyle, background: ogSkyGround(sky, OG_BG), color: sky.ink }}>
+    <div style={{ ...frameStyle, background: sky.ground, color: sky.ink }}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
           <GlyphMotif tone={sky.ink} size={32} />
@@ -172,8 +161,10 @@ export const renderReportOgImage = (preview: HomeSharePreview): ReactElement => 
         <div style={{ display: "flex", fontSize: 22, color: sky.muted }}>{`Week of ${preview.weekLabel}`}</div>
       </div>
 
-      <div style={{ display: "flex", position: "absolute", top: BEE_TOP, right: 56 }}>
-        <BeeScene regime={preview.regime} size={BEE_SIZE} radius={16} decorative />
+      <div
+        style={{ display: "flex", position: "absolute", top: BEE_TOP, right: 56, border: `${BEE_BORDER}px solid ${sky.ink}`, borderRadius: 4 }}
+      >
+        <BeeScene regime={preview.regime} size={BEE_SIZE - BEE_BORDER * 2} radius={2} decorative />
       </div>
 
       <div style={{ display: "flex", flexDirection: "column", width: TOP_TEXT_WIDTH }}>
@@ -194,7 +185,7 @@ export const renderReportOgImage = (preview: HomeSharePreview): ReactElement => 
           </div>
           {/* Only when the card is not this week's live reading, and why. A caution, in
               the sky's ink as cautions on the homepage's sky are: the front red is a
-              line's colour and falls under 4.5:1 on Sunny's night sky. */}
+              line's colour and falls under 4.5:1 on every day sky. */}
           {preview.contextLabel ? (
             <div style={{ display: "flex", fontSize: 22, fontWeight: 600, color: sky.ink }}>
               {preview.contextLabel}
@@ -223,11 +214,11 @@ export const renderReportOgImage = (preview: HomeSharePreview): ReactElement => 
       <div style={{ display: "flex", flex: 1 }} />
 
       <div style={{ display: "flex", gap: 16, marginTop: BOX_ROW_GAP }}>
-        {box("What changed", layout.changeSummary, layout.boxValueSize, OG_TEXT_MUTED, OG_PANEL, `1px solid ${OG_BORDER}`)}
+        {box("What changed", layout.changeSummary, layout.boxValueSize, CARD_PAPER.muted)}
         {/* Neutral, as the site prints it: the line where the call changes is
-            not a line crossed, so it takes the ink and a stronger edge rather
+            not a line crossed, so its label takes the ink rather
             than the front red (it was amber until 2026-10-09). */}
-        {box(DECISION_CONTRACT_LABELS.watch.postureFlips, layout.flipCondition, layout.boxValueSize, OG_TEXT, OG_PANEL, `1px solid ${OG_BORDER_STRONG}`)}
+        {box(DECISION_CONTRACT_LABELS.watch.postureFlips, layout.flipCondition, layout.boxValueSize, CARD_PAPER.text)}
       </div>
 
       {/* Single expression on purpose: satori rejects a div holding mixed text

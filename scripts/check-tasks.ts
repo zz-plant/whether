@@ -2,7 +2,7 @@
  * Every check `scripts/run-checks.mjs` can run, and the named sets the gates run.
  *
  * Each list exists once, here: `.husky/pre-push` runs `--preset pre-push` and
- * `check:vinext` runs `--preset deploy`. `tests/deployGateTestScope.test.ts` holds every
+ * `check:vinext` runs `--preset deploy`. `tests/scripts/deployGateTestScope.test.ts` holds every
  * consumer to this file. Side-effect free: the tests import this, not `run-checks.mjs`.
  *
  * Why each task is in or out of a gate: docs/agents/lessons/toolchain-and-gates.md and
@@ -25,6 +25,9 @@ const CHECK_TASKS: CheckTask[] = [
   { name: "lint:types", script: "lint:types" },
   { name: "typecheck", script: "typecheck" },
   { name: "test", script: "test" },
+  // The suite six months on, so a test that passes only until some date fails while its author is
+  // here. Never in the deploy preset: there it would stop a release today over a day in June.
+  { name: "test:ahead", script: "test:ahead" },
   // The tests that import the changed files. On demand: `test` covers it wherever the suite runs.
   { name: "test:changed", script: "test:changed", onDemand: true },
   { name: "assets", script: "assets:gate" },
@@ -52,6 +55,7 @@ export const REUSABLE_TASKS: string[] = [
   "lint:types",
   "typecheck",
   "test",
+  "test:ahead",
   "assets",
   "suppressions",
   "dead-exports",
@@ -73,6 +77,7 @@ const CHECK_PRESETS: Record<string, CheckPreset> = {
         "lint:types",
         "typecheck",
         "test",
+        "test:ahead",
         "assets",
         "suppressions",
         "dead-exports",
@@ -84,7 +89,8 @@ const CHECK_PRESETS: Record<string, CheckPreset> = {
   /*
    * `bun run check:vinext`, which Workers Builds runs on every push before anything is
    * built or deployed. Not `lint:types` (might flake where nobody is watching), `audit`
-   * (network) or `hotspot-preflight` (git history). The landmark audit is its own stage: it
+   * (network), `hotspot-preflight` (git history) or `test:ahead` (it judges a later day, and a
+   * failure there must not hold up this week's brief). The landmark audit is its own stage: it
    * spawns a dev server, and on a small box one competing with lint, tsc and the suite turns
    * a slow route into one that "never answered".
    */

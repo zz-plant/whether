@@ -9,7 +9,7 @@ Whether is a macro-signals dashboard whose whole value is that an operator can t
 
 ## Start with the repo's own standards
 
-The canonical rules live in `docs/agents/ui-ux-standards.md`. Read it before editing UI — don't work from memory of it, and don't restate it here. It covers:
+The canonical rules live in `docs/agents/ui/`, one file per topic. `docs/agents/ui-ux-standards.md` is the index: the rules for every UI change, and a table from each section number to its file. Read the index before editing UI, then open the file for the section your change touches. Don't work from memory of either, and don't restate them here. The sections cover:
 
 | Section | What it governs |
 |---|---|
@@ -69,7 +69,7 @@ These come from the Web Interface Guidelines and matter specifically for this co
 
 ## Read the font file, not the font's name
 
-A type designer's habit (§XXII): a page can only set what `public/fonts/*.woff2` contains. Before you put a symbol in copy or chrome, or reach for an OpenType feature, list what the file draws. §XXII gives the fontTools one-liner. The files are subset to the site's text (`app/styles/fonts.css` records the build). Source Sans 3, the text face since 2026-11-12, draws → ← ↑ ↓ ↔ ≤ ≥ ≈ ≠ Δ ‰ −, but no ▾ ✓ ✕ or other symbols, no italic and no small capitals. Bricolage Grotesque, the display face, draws the same less ↔ ↕ and Δ, and `--font-display` lists Source Sans 3 behind it for those. The share cards draw the same two faces from static instances in `public/fonts/og` (`scripts/generate-og-fonts.mjs`). Anything outside the file is set in the reader's OS font, so it looks different on every platform. Chrome marks come from `app/components/uiIcons.tsx`, and `tests/craftDetails.test.ts` holds the line for the common ones. A symbol the copy needs goes into the file, under a new hashed name (`tests/fontAssets.test.ts`).
+A type designer's habit (§XXII): a page can only set what `public/fonts/*.woff2` contains. Before you put a symbol in copy or chrome, or reach for an OpenType feature, list what the file draws. §XXII gives the fontTools one-liner. The files are subset to the site's text (`app/styles/fonts.css` records the build). Source Sans 3, the text face since 2026-11-12, draws → ← ↑ ↓ ↔ ≤ ≥ ≈ ≠ Δ ‰ −, but no ▾ ✓ ✕ or other symbols, no italic and no small capitals. Bricolage Grotesque, the display face, draws the same less ↔ ↕ and Δ, and `--font-display` lists Source Sans 3 behind it for those. The share cards draw the same two faces from static instances in `public/fonts/og` (`scripts/generate-og-fonts.mjs`). Anything outside the file is set in the reader's OS font, so it looks different on every platform. Chrome marks come from `app/components/uiIcons.tsx`, and `tests/repoRules/craftDetails.test.ts` holds the line for the common ones. A symbol the copy needs goes into the file, under a new hashed name (`tests/app/styles/fontAssets.test.ts`).
 
 ## Reduced motion is under-covered
 

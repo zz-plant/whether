@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Drawer } from "@base-ui/react/drawer";
-import { Home, LayoutGrid, Archive, BookOpen, Menu, ChevronUp } from "lucide-react";
+import { Home, LayoutGrid, Archive, BookOpen, Menu, ChevronUp } from "../../packages/ui/src/icons";
 import { pagesInGroup, type NavigationGroupKey } from "../../lib/navigation/informationArchitecture";
 import {
   findActivePage,
@@ -37,7 +37,7 @@ const TAB_CLASS =
  * Tapping an inactive group tab navigates straight to its hub; tapping the active
  * tab opens a compact popover directly above the bar listing that group's 2–3 pages
  * so a reader can jump between Plan / Runway planner / SaaS multiples (or This week /
- * Why it changed / Can I trust this?) without scrolling to the top or opening the
+ * Why this guidance?) without scrolling to the top or opening the
  * full Menu drawer.
  */
 function ActiveGroupTab({

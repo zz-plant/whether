@@ -1,11 +1,10 @@
-import type { loadHomePageAssembly } from "../lib/report/homePageAssemblyLoader";
-import type { ComparisonBasis } from "../lib/report/comparisonBasis";
+import type { loadHomePageAssembly } from "../lib/report/home/homePageAssemblyLoader";
+import type { ComparisonBasis } from "../lib/report/changes/comparisonBasis";
 import { getRegimePublicLabel, isRegimeKey } from "../lib/regimePresentation";
-import { describeSpellLengths } from "../lib/report/lastTimeCallChanged";
-import type { RunwayBand } from "../lib/report/operatorRunway";
+import { describeSpellLengths } from "../lib/report/history/lastTimeCallChanged";
+import type { RunwayBand } from "../lib/report/company/operatorRunway";
 import type { TimeMachineRegimeEntry } from "../lib/timeMachine/timeMachineCache";
 import {
-  ALERT_ANSWER,
   buildHomeQuestions,
   changedHeading,
   describeHeldAreas,
@@ -52,13 +51,14 @@ export function buildHomePageQuestions({
 }: {
   reportData: ReportData;
   dynamics: Dynamics;
+  /** The areas the "What’s on hold?" section answers with; none on a live week, whose rows in the brief answer it. */
   areaRows: readonly Pick<HomeAreaRow, "area" | "pause">[];
   signalChangeRows: readonly SignalChangeRow[];
   basis: ComparisonBasis;
   scores: { tightness: number; riskAppetite: number };
   deltas: { tightness: number; riskAppetite: number };
   savedReadingDate?: string;
-  /** The week's "Conditions change if" sentence, which answers "What would change our mind?". */
+  /** The week's "Conditions change if" sentence, which answers "What would change this guidance?". */
   reversalTrigger: string | undefined;
   /** Every month-end on record; null on an archived view. */
   record: readonly TimeMachineRegimeEntry[] | null;
@@ -99,7 +99,6 @@ export function buildHomePageQuestions({
     },
     watch: reversalTrigger,
     record: spellLengths?.lead,
-    alert: ALERT_ANSWER,
   });
   const comparedWith = dynamics.comparedWith;
   const dates: KnownDate[] = basis.date && comparedWith?.recordDate ? [{ label: basis.date, iso: comparedWith.recordDate.slice(0, 10) }] : [];

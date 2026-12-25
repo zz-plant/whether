@@ -82,7 +82,7 @@ export function RulesBeforeCommit({
           naming the conditions sat under the step titled "Rules before you
           commit", on a page whose intro stamps the conditions. */}
       <p className="text-sm text-slate-200">
-        {playbook ? playbook.insight : "This week's rules did not load. Hold new commitments until they do."}
+        {playbook ? playbook.insight : "This week's rules didn't load. Hold new commitments until they do."}
       </p>
       <div id={rulesId} className="weather-switch gap-x-8 gap-y-6 [--col-min:13rem]">
         {lists.map((list) => (

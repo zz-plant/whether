@@ -11,7 +11,7 @@ import { loadPostureLine } from "../postureLine";
 
 const title = "How VC firms can enforce capital discipline across portfolios";
 const description =
-  "Portfolio-wide governance framework for VC firms: an implementation model, one set of threshold words for every company, and a memo block to forward to a board.";
+  "Four rules for running the same capital discipline at every company a VC firm backs, with a 90-day rollout and a summary to forward to a board.";
 const path = "/resources/how-vc-firms-can-enforce-capital-discipline-across-portfolios";
 const imageParams = { template: "guides", title: "VC portfolio capital discipline" };
 
@@ -36,7 +36,7 @@ const articleSchema = graph([
     url: buildCanonicalUrl(path),
     mainEntityOfPage: buildCanonicalUrl(path),
     datePublished: "2026-03-03",
-    dateModified: "2026-10-25",
+    dateModified: "2026-12-23",
     image: [buildPageImageUrl(title, description, imageParams)],
   },
 ]);
@@ -47,7 +47,7 @@ export default async function Page() {
   const pagePath = path;
   /* The week the reader is in, from the same helper the pillars and articles
      use: an authority page arrived at from search must meet the current
-     posture before the essay (AGENTS.md, "Thin SEO page"). */
+     posture before the essay (docs/agents/product-stance.md, "Thin SEO page"). */
   const { reportData, postureSummary } = await loadPostureLine(pagePath);
 
   return (
@@ -63,8 +63,8 @@ export default async function Page() {
           How VC firms can enforce capital discipline across portfolios
         </h1>
         <p className="text-sm text-slate-200">
-          Portfolio governance breaks when each company uses different threshold language, board packet formats, and escalation clocks.
-          One set of words, thresholds and formats across every portfolio company fixes that.
+          If every company has its own thresholds, its own board packet and its own deadlines for escalating, you can&apos;t compare them.
+          Get them all using the same words, thresholds and formats.
         </p>
         <div className="space-y-1 border-l-2 border-[var(--border-subtle)] pl-3">
           <p className="type-eyebrow">This week</p>
@@ -79,10 +79,10 @@ export default async function Page() {
       <section className="weather-panel space-y-4 px-6 max-sm:px-0 py-6">
         <h2 className="text-lg font-semibold text-slate-100">Four rules for every portfolio company</h2>
         <ol className="space-y-2 text-sm text-slate-200">
-          <li>1. Standardize Safe / Risky / Dangerous commitment classes across every company.</li>
-          <li>2. Require one monthly memo format: the current guidance, the thresholds breached, the action taken, and the steps that can still be undone.</li>
-          <li>3. Use one escalation rule: a threshold still breached at the second monthly check-in gets a written addendum to the board pack, with an owner, an action and a rollback date.</li>
-          <li>4. Use the same reversibility words everywhere, so every rollback has a written window, an owner and an order for who hears first.</li>
+          <li>1. Use the same Safe / Risky / Dangerous commitment classes at every company.</li>
+          <li>2. Require one monthly memo format: the current guidance, which thresholds they&apos;ve crossed, what they did about it, and what they can still undo.</li>
+          <li>3. Use one escalation rule. If a threshold is still breached at the second monthly check-in, the company adds a written addendum to the board pack, with an owner, an action and a rollback date.</li>
+          <li>4. Talk about reversibility in the same words everywhere. For every rollback, write down how long it has, who owns it and who hears first.</li>
         </ol>
       </section>
 
@@ -90,18 +90,18 @@ export default async function Page() {
         <h2 className="text-lg font-semibold text-slate-100">The first 90 days</h2>
         <div className="space-y-3 text-sm text-slate-200">
           <p><span className="font-semibold text-slate-100">Days 1–30:</span> score every company against one rubric and find where they use different words for the same commitment class.</p>
-          <p><span className="font-semibold text-slate-100">Days 31–60:</span> roll out standardized board packet language and require exception logs with expiry dates.</p>
-          <p><span className="font-semibold text-slate-100">Days 61–90:</span> compare thresholds across the portfolio, run reversal drills, then lock one set of threshold definitions for a quarter.</p>
+          <p><span className="font-semibold text-slate-100">Days 31–60:</span> get every company using the same words in its board packet, and ask for exception logs with expiry dates.</p>
+          <p><span className="font-semibold text-slate-100">Days 61–90:</span> compare thresholds across the portfolio, run reversal drills, then settle on one set of threshold definitions and don&apos;t change it for a quarter.</p>
         </div>
       </section>
 
       <section className="weather-panel space-y-4 px-6 max-sm:px-0 py-6">
         <h2 className="text-lg font-semibold text-slate-100">Summary to forward</h2>
         <div className="rounded-lg border border-slate-700/70 bg-slate-900/40 p-4 text-sm text-slate-100">
-          <p>Portfolio recommendation: keep one governance vocabulary for two quarters before changing any threshold.</p>
-          <p className="mt-2">Control rule: any breach lasting two checkpoints requires a board addendum with owner, action, and rollback timeline.</p>
-          <p className="mt-2">Capital discipline effect: tranche release is conditioned on comparable evidence packets across all portfolio companies.</p>
-          <p className="mt-2">Reversibility requirement: every irreversible commitment must include a contingency plan and explicit escalation authority.</p>
+          <p>We recommend that every company uses the same governance terms for two quarters before we change any threshold.</p>
+          <p className="mt-2">If a breach lasts two checkpoints, the company sends its board an addendum with an owner, an action and a rollback timeline.</p>
+          <p className="mt-2">We release a tranche once we can compare the evidence packets across all portfolio companies.</p>
+          <p className="mt-2">Every irreversible commitment needs a contingency plan and a named person to escalate to.</p>
         </div>
       </section>
 

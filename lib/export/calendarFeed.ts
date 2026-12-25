@@ -14,9 +14,9 @@
  * the event in the meeting instead of preparing for it.
  */
 import { DEFAULT_THRESHOLDS } from "../regimeEngineCore";
-import { MONDAY_AGENDA_STEPS, MONDAY_AGENDA_TITLE } from "../report/briefArtifact";
-import { decisionAreaLabel, decisionAreaOrder, isDecisionArea, ruleMetricLabel } from "../report/boundedDecisionRules";
-import { comparisonBasis } from "../report/comparisonBasis";
+import { MONDAY_AGENDA_STEPS, MONDAY_AGENDA_TITLE } from "../report/brief/briefArtifact";
+import { decisionAreaLabel, decisionAreaOrder, isDecisionArea, ruleMetricLabel } from "../report/decisions/boundedDecisionRules";
+import { comparisonBasis } from "../report/changes/comparisonBasis";
 import {
   areaStateAt,
   buildDecisionMovement,
@@ -26,20 +26,20 @@ import {
   describeStandupStatus,
   type DecisionMovement,
   type MovementGroup,
-} from "../report/decisionMovement";
+} from "../report/changes/decisionMovement";
 import { formatPoints } from "../report/home/homeSectionModel";
-import { DECISION_CONTRACT_LABELS } from "../report/reportCopy";
-import { isImprovingSignalDelta } from "../report/reportEvidence";
+import { DECISION_CONTRACT_LABELS } from "../report/wording/reportCopy";
+import { isImprovingSignalDelta } from "../report/data/reportEvidence";
 import {
   buildPublishedBriefPath,
   isHeldPublishedBrief,
   publishedBriefDisplay,
   publishedBriefHeadline,
   type PublishedBrief,
-} from "../report/publishedBriefs";
+} from "../report/brief/publishedBriefs";
 import { buildCanonicalUrl } from "../seo";
 import { formatDateUTC } from "../formatters";
-import type { CompanySituation } from "../report/companySituation";
+import type { CompanySituation } from "../report/company/companySituation";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 /** About six months of Mondays: enough to scroll back through, small enough to refresh quickly. */
@@ -127,13 +127,13 @@ const recordAreaLines = (brief: PublishedBrief): AreaLines[] =>
 
 /* What each kind of movement asks of the meeting, after the clause that names it. */
 const MOVEMENT_QUESTION: Record<MovementGroup["kind"], string> = {
-  paused: "Which commitment already under way there should wait for the restart line?",
-  lifted: "Which decision held back by the pause is worth reopening?",
-  resumable: "Which decision held back by the pause is ready to restart?",
-  resumeLost: "Which plan counted on a restart there, and does it wait now?",
+  paused: "What's already under way there that should wait until it restarts?",
+  lifted: "Which paused decision is worth another look?",
+  resumable: "Which paused decision is ready to restart?",
+  resumeLost: "Which plan was counting on a restart there, and should it wait now?",
 };
 
-const NOTHING_ON_HOLD_QUESTION = "Which decision is waiting on conditions rather than on your own numbers?";
+const NOTHING_ON_HOLD_QUESTION = "What are we holding off on because of conditions, and would our own numbers support it?";
 
 /**
  * One question for the meeting, from what the week changed, most decisive first: an
@@ -167,8 +167,8 @@ const agendaQuestion = ({
     const keeps = largest.delta > 0 ? "rising" : "falling";
     const fact = `${ruleMetricLabel[largest.metric]} ${largest.delta > 0 ? "rose" : "fell"} ${formatPoints(Math.abs(largest.delta))} ${window}.`;
     return isImprovingSignalDelta(largest.metric, largest.delta)
-      ? `${fact} Which decision held back for conditions would you reopen if it keeps ${keeps}?`
-      : `${fact} Does every commitment you have planned still fit your runway if it keeps ${keeps}?`;
+      ? `${fact} If it keeps ${keeps}, what would you take off hold first?`
+      : `${fact} If it keeps ${keeps}, does your runway still cover everything you've planned?`;
   }
   const revisit = MONDAY_AGENDA_STEPS.find((step) => step.id === "revisit")?.prompt;
   return anyOnHold && revisit ? revisit : NOTHING_ON_HOLD_QUESTION;
@@ -208,7 +208,7 @@ export const buildWeekAgenda = (brief: PublishedBrief): string[] => {
         .sort((left, right) => decisionAreaOrder.indexOf(left.area) - decisionAreaOrder.indexOf(right.area))
         .map((lines) => decisionAreaLabel(lines.area))
     : [];
-  const holdLine = scores && areas.length > 0 ? (onHold.length > 0 ? `On hold: ${joinAnd(onHold)}.` : "No area is on hold.") : null;
+  const holdLine = scores && areas.length > 0 ? (onHold.length > 0 ? `On hold: ${joinAnd(onHold)}.` : "Nothing is on hold.") : null;
   const basis = comparisonBasis(display.previous?.comparedWith);
   const scoreMoves = SCORE_METRICS.flatMap((metric): ScoreMove[] => {
     const change = display.scoreChange(metric);
@@ -229,6 +229,25 @@ export const buildWeekAgenda = (brief: PublishedBrief): string[] => {
   ];
 };
 
+/**
+ * A week as a meeting's description: the conditions, the guidance, the lines that would change
+ * them, the agenda answered for the week, and the link. The feed's events carry it, and so does
+ * `/api/brief/agenda`, which a team's own invite is kept up to date from.
+ */
+export const buildMeetingDescription = (brief: PublishedBrief, url: string): string => {
+  const display = publishedBriefDisplay(brief);
+  return [
+    `Conditions: ${display.conditions}`,
+    `Guidance: ${publishedBriefHeadline(brief).composed}`,
+    ...(display.pauseIf ? [`${DECISION_CONTRACT_LABELS.threshold.pauseIf}: ${display.pauseIf}`] : []),
+    `${DECISION_CONTRACT_LABELS.watch.postureFlips}: ${display.conditionsChangeIf}`,
+    "",
+    ...buildWeekAgenda(brief),
+    "",
+    `Full brief: ${url}`,
+  ].join("\n");
+};
+
 const briefEvent = (brief: PublishedBrief) => {
   const display = publishedBriefDisplay(brief);
   const url = buildCanonicalUrl(buildPublishedBriefPath(brief.slug));
@@ -239,16 +258,7 @@ const briefEvent = (brief: PublishedBrief) => {
     stamp,
     day: mondayOf(brief.recordDate),
     summary: `Whether: ${display.conditions}. ${guidance}`,
-    description: [
-      `Conditions: ${display.conditions}`,
-      `Guidance: ${guidance}`,
-      ...(display.pauseIf ? [`${DECISION_CONTRACT_LABELS.threshold.pauseIf}: ${display.pauseIf}`] : []),
-      `${DECISION_CONTRACT_LABELS.watch.postureFlips}: ${display.conditionsChangeIf}`,
-      "",
-      ...buildWeekAgenda(brief),
-      "",
-      `Full brief: ${url}`,
-    ].join("\n"),
+    description: buildMeetingDescription(brief, url),
     url,
   });
 };
@@ -287,6 +297,33 @@ export const buildBriefCalendarFeed = (briefs: readonly PublishedBrief[], now: D
     name: "Whether weekly guidance",
     description: "Each Monday's operating conditions and guidance for startup leaders.",
     events: [...upcoming, ...recent.flatMap(briefEvent)],
+  });
+};
+
+export const MONDAY_REVIEW_FILE_PATH = "/monday-review.ics";
+
+/**
+ * The Monday review as a repeating event in a file, for Outlook and Apple Calendar. The repeating
+ * hold was a Google Calendar link only. It carries the standing agenda, not a week's numbers, for
+ * the reason the Google hold does: it repeats. 9:00 with no zone is 9:00 wherever it is opened.
+ */
+export const buildMondayReviewFile = ({ title, description, now }: { title: string; description: string; now: Date }): string => {
+  const nextMonday = compactDate(new Date(mondayOf(now).valueOf() + 7 * DAY_MS));
+  return calendar({
+    name: "Whether: Monday review",
+    description: "The Monday guidance review, every week.",
+    events: [
+      "BEGIN:VEVENT",
+      "UID:monday-review@whether.work",
+      `DTSTAMP:${compactStamp(now)}`,
+      `DTSTART:${nextMonday}T090000`,
+      `DTEND:${nextMonday}T093000`,
+      "RRULE:FREQ=WEEKLY;BYDAY=MO",
+      `SUMMARY:${escapeText(title)}`,
+      `DESCRIPTION:${escapeText(description)}`,
+      `URL:${buildCanonicalUrl("/")}`,
+      "END:VEVENT",
+    ],
   });
 };
 
@@ -349,7 +386,7 @@ export const buildCompanyCalendarFeed = (
       stamp: now,
       day: at(report.dueByIso),
       summary: `${company.name}: ${report.annual ? "annual" : "quarterly"} report due`,
-      description: `The report for the quarter ending around ${formatDateUTC(report.quarterEndIso)} is due by about this date. Whether's page reads the new figures within a week of the filing:\n\n${url}`,
+      description: `The report for the quarter ending around ${formatDateUTC(report.quarterEndIso)} is due by about this date. We add the new figures to this page within a week of the filing:\n\n${url}`,
       url,
     }),
   );

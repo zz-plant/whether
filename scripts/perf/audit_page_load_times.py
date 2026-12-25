@@ -18,7 +18,7 @@ URLS = [
     "https://whether.work/signals",
     "https://whether.work/operate",
     "https://whether.work/decisions",
-    "https://whether.work/trust",
+    "https://whether.work/trust/inputs",
     "https://whether.work/history",
     "https://whether.work/resources",
     "https://whether.work/companies",

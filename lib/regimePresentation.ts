@@ -1,4 +1,4 @@
-import { Cloud, CloudLightning, Snowflake, Sun, type LucideIcon } from "lucide-react";
+import { Cloud, CloudLightning, Snowflake, Sun, type Icon } from "../packages/ui/src/icons";
 import type { RegimeKey } from "./regimeEngine";
 
 export const REGIME_ORDER: readonly RegimeKey[] = [
@@ -23,7 +23,7 @@ export const REGIME_LABELS: Record<RegimeKey, string> = {
  * `RegimeGlyph` drew one condition once, on the hero's stamp; these are the
  * weather the words already name.
  */
-export const REGIME_ICONS: Record<RegimeKey, LucideIcon> = {
+export const REGIME_ICONS: Record<RegimeKey, Icon> = {
   SCARCITY: Snowflake,
   DEFENSIVE: Cloud,
   VOLATILE: CloudLightning,
@@ -59,15 +59,15 @@ export const REGIME_WEATHER_RATIONALES: Record<RegimeKey, string> = {
 };
 
 /**
- * What the two scores add up to, said in the weather the word names (2026-11-05):
- * price is what money costs, and going out in it is whether investors will. It closes
- * the section that explains the word; the facts above it are the evidence.
+ * What the two scores add up to: what money costs, and whether investors are willing. It
+ * closes the section that explains the word; the facts above it are the evidence. It was
+ * said as weather ("investors won't go out in it") until 2026-12-23.
  */
 export const REGIME_WEATHER_LINES: Record<RegimeKey, string> = {
-  SCARCITY: "Money is pricey, and investors won't go out in it.",
-  DEFENSIVE: "Investors will still go out in this, and they'll charge you for it.",
-  VOLATILE: "Money is cheap, and investors still won't go out in it.",
-  EXPANSION: "Money is cheap, and investors are out in it.",
+  SCARCITY: "Money is expensive, and investors are holding back.",
+  DEFENSIVE: "Investors are still willing to fund you, but the money is expensive.",
+  VOLATILE: "Money is cheap, but investors are holding back.",
+  EXPANSION: "Money is cheap, and investors are willing to fund you.",
 };
 
 /**

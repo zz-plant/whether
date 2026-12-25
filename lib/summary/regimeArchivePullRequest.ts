@@ -6,7 +6,7 @@
  * account's weekly usage cap rejected for weeks at a time and whose prompt committed three of
  * the files the generators write (docs/agents/lessons/automation-and-deploy-gate.md). The
  * Workflow then only copied the month in progress from KV into the month rail, a pull request
- * `tests/summaryDerivedHistory.test.ts` fails whenever the month is not yet in the archive, since
+ * `tests/lib/summary/summaryDerivedHistory.test.ts` fails whenever the month is not yet in the archive, since
  * the rail must equal the archive's month-ends. This runs the generators' own code instead
  * (`regimeArchiveRebuild.ts`), so the rail, the archive, the Time Machine cache and the
  * `/history` index land together and agree.
@@ -29,7 +29,7 @@ const WEEKLY_LANDING_DAY = 2;
  * Whether a rebuild's changes are worth a pull request today. It runs daily, but most days'
  * changes are FRED revising the Chicago Fed index's history or a week scored before Friday's
  * print arrived, which next Tuesday's rebuild carries anyway; landing each would be several
- * deploys a week. A month-end is different: `tests/summaryDerivedHistory.test.ts` fails on main
+ * deploys a week. A month-end is different: `tests/lib/summary/summaryDerivedHistory.test.ts` fails on main
  * from the ninth of the month without it, and its first print is often not on FRED until the
  * second or third business day, so it lands the day it appears.
  */
@@ -125,7 +125,7 @@ const buildPullRequestBody = (commit: Extract<RegimeArchiveCommitResult, { commi
     "- **What should be revisited now?**",
     "  - Nothing, unless a stored period's conditions changed: that is a FRED revision or an engine change, and worth reading.",
     "- **What would flip/reverse this call?**",
-    "  - A failing branch build. The suite replays the archive (`tests/regimeArchiveReplay.test.ts`) and checks the derived files against it (`tests/summaryDerivedHistory.test.ts`).",
+    "  - A failing branch build. The suite replays the archive (`tests/lib/summary/regimeArchiveReplay.test.ts`) and checks the derived files against it (`tests/lib/summary/summaryDerivedHistory.test.ts`).",
     "",
     "## Surface + owner (required)",
     "- **Primary surface touched**: the regime archive under `data/`.",

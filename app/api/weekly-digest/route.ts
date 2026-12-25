@@ -1,7 +1,7 @@
 import { buildVersionedApiEnvelope, jsonResponse } from "../../../lib/api/edgeResponse";
 import { loadReportRouteContext } from "../../../lib/api/reportRoute";
 import { buildWeeklyDigest } from "../../../lib/signalOps";
-import { buildPostureState, readPostureDecisionEvents } from "../../../lib/report/postureStateSource";
+import { buildPostureState, readPostureDecisionEvents } from "../../../lib/report/brief/postureStateSource";
 import { getRegimeAlertRepository } from "../../../lib/storage/regimeAlertRepository";
 
 export async function GET() {

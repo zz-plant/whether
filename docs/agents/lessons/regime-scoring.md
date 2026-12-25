@@ -18,13 +18,13 @@ of them, which is less obvious.
   `pressure > 100`, which is a different question, because pressure also uncaps the inversion
   term and leaves the add-on out: it flagged a 0% bill with a deep inversion at 25, and missed
   Nov 2025 and Sep 2026, flat at 90 on 99 and 94 points of pressure.
-  `tests/regimeEngineProperties.test.ts` holds the flag to that meaning in both directions.
+  `tests/lib/regimeEngineProperties.test.ts` holds the flag to that meaning in both directions.
 
   For the same reason, `pressure − score` is not the points a pinned score hides, and neither is
   `pressure − 100`; the margin has shipped both. Pressure keeps the inversion past its 25-point cap,
   which a falling rate never sheds, and it leaves out the add-on the score carries.
-  `resolveTightnessGap` (`lib/report/confidence.ts`) counts along the base rate, and
-  `tests/regimeMath.test.ts` holds it to the scorer (spec §1.1.80).
+  `resolveTightnessGap` (`lib/report/scores/confidence.ts`) counts along the base rate, and
+  `tests/lib/regimeMath.test.ts` holds it to the scorer (spec §1.1.80).
 
   The delta row used to render only when the delta was non-zero, so at the ceiling it vanished:
   100/100, no direction, and the reader left to infer from the ceiling tag that the silence meant
@@ -78,9 +78,9 @@ of them, which is less obvious.
   fitted to the base rate would report ~97% every week and discriminate nothing.
 
   So the percent keeps measuring distance, which is honest, and the record is published beside it
-  rather than folded into it (`lib/report/confidenceCalibration.ts`, rendered at
+  rather than folded into it (`lib/report/scores/confidenceCalibration.ts`, rendered at
   `/trust#confidence-record`). It is derived from the bundled archive at module load, so the monthly
-  refresh improves it instead of dating it. `tests/confidenceCalibration.test.ts` asserts the two
+  refresh improves it instead of dating it. `tests/lib/report/scores/confidenceCalibration.test.ts` asserts the two
   findings as properties rather than pinning the counts, and fails if a later archive ever makes
   distance order the outcome — which is exactly when the copy would need rewriting.
 
@@ -97,8 +97,8 @@ of them, which is less obvious.
   from the risk line, so the rules disagreed, and the brief model preferred the contract's label on
   every route that built one. Every surface that prints the word or the percent (pages, the posture
   state the APIs serve, every export, the email, the confidence-drop alert, the CLI) now reads
-  `resolvePublishedConfidence` in `lib/report/confidence.ts`, which also decides once what counts as
-  a stale fallback. `tests/trustStripAgreement.test.tsx` runs `/`, `/signals`, `/operate`, `/trust`,
+  `resolvePublishedConfidence` in `lib/report/scores/confidence.ts`, which also decides once what counts as
+  a stale fallback. `tests/app/components/trustStripAgreement.test.tsx` runs `/`, `/signals`, `/operate`, `/trust`,
   the posture state and every `/share` paste through the real loader against that week's reading.
 
   The engine's label stays: it is the state machine's confirmation gate, and a gate is not a
@@ -131,7 +131,7 @@ tight flag, because in the record risk appetite decides every tight reading. The
 scored beside every weekly reading (`OperatingSnapshot.shadowRamps`, `lib/research/`) and used for
 nothing. Before proposing a ramp change, read the results; a change outside that rule needs its own
 registration. `lib/research/candidateRamps.ts` mirrors `scoreRegime` with the level ramp swapped,
-and `tests/candidateRamps.test.ts` fails if a scorer change makes the two disagree on any month.
+and `tests/lib/research/candidateRamps.test.ts` fails if a scorer change makes the two disagree on any month.
 
 
 ## The call is scored on the record's inputs (2026-10-09)
@@ -146,9 +146,9 @@ run on.
 
 - **Only `RECORD_BASIS_MARKET_INPUTS` move a published score** (`engine-2026-10-09`). The rest are
   scored into `scores.offRecord` (the previous engine's numbers, and which inputs moved them) and
-  shown: `ScoringBasis` in `lib/report/scoringBasis.ts` says what they would make each score, and
+  shown: `ScoringBasis` in `lib/report/scores/scoringBasis.ts` says what they would make each score, and
   warns when they would cross a line. Add an input to the basis only in the change that puts its
-  month-end history in the archive; `tests/recordBasis.test.ts` checks every cached month carries it.
+  month-end history in the archive; `tests/lib/report/scores/recordBasis.test.ts` checks every cached month carries it.
 - **"Backtestable" is a property of the public series, not of the input's importance.** FRED's
   high-yield series begins 2023-10-10 (ICE licensing), so it stays off the basis however good a
   stress read it is. The Chicago Fed index runs from 1971 and joined with its backfill
@@ -173,7 +173,7 @@ move a published score, above). On the Sep 25 read risk appetite fell 13: 2 from
 and 11 from startup-market inputs the earlier score never had, and the "pause line crossed" it triggered
 (43 against 44) was those inputs, not the market moving. Before printing or acting on a difference between two
 readings, ask whether the readings share their inputs; if they do not, say which part of the difference is
-the inputs. `explainScoreMovement` (`lib/report/scoreMovement.ts`) does that for the two scores, and
+the inputs. `explainScoreMovement` (`lib/report/changes/scoreMovement.ts`) does that for the two scores, and
 `docs/decisions/feature-log/01-product-surfaces.md` §1.1.27 has the numbers and the like-for-like question it leaves open.
 
 ## The engine decides; `lib/report/` says it (2026-10-06)
@@ -187,7 +187,7 @@ layer imported each other.
 
 The scorer (`scoreRegime`, `lib/regimeEngineScoring.ts`) now returns codes: the regime key, contributor codes,
 warning codes, a transition `cause` (`held` / `pending` / `committed`, with the lines crossed and whether it
-was a shock), refusal codes. `describeRegimeAssessment` (`lib/report/regimeDescription.ts`) writes them into
+was a shock), refusal codes. `describeRegimeAssessment` (`lib/report/wording/regimeDescription.ts`) writes them into
 the same `RegimeAssessment`, field for field and in the same key order — a stored snapshot is JSON, and a
 re-read one must equal the one written. `evaluateRegime` composes the two and kept its signature. The state
 machine lives at `lib/regimeStateMachine.ts`, and `advanceRegimeState` returns the step with its `cause`;
@@ -220,7 +220,7 @@ against FRED-shaped series rebuilt from the bundle and a frozen clock: every fil
 **The bundle is enough to replay the archives.** Each month-end's yields, the base-rate pair, the daily VIX
 tail, the weekly Chicago Fed observations (since 2026-10-09) and every weekly and pre-2012 quarterly input are on record, and rebuilt into series they reproduce the
 monthly archive's record dates, regimes and both scores for all 176 months, and the Time Machine cache entry
-for entry, apart from the fetch timestamp. `tests/regimeArchiveReplay.test.ts` holds the generators' own code
+for entry, apart from the fetch timestamp. `tests/lib/summary/regimeArchiveReplay.test.ts` holds the generators' own code
 to that, so a change that moves an archived month fails offline instead of surfacing at the next
 regeneration.
 
@@ -233,7 +233,7 @@ file nothing at the call site named. The history is an argument now — `scoreRe
 `computePolicyAssessment(…, policyHistory)`, with the window selection in the engine — and `evaluateRegime`
 supplies the bundled series (`TREASURY_POLICY_HISTORY`, `lib/policy/history.ts`). `lib/regimeEngine.ts` and
 `lib/policy/history.ts` are the only engine-layer files that import bundled data or `lib/report/`;
-`tests/architectureInvariants.test.ts` holds the rest to that.
+`tests/repoRules/architectureInvariants.test.ts` holds the rest to that.
 
 ## Which calibration scored it: `ENGINE_VERSION` (2026-10-06)
 
@@ -247,25 +247,25 @@ change looked the same in `data/`. `ENGINE_VERSION` (`lib/regimeEngineCore.ts`) 
   snapshot id and KV key. That changed every hash once, which was traced before it shipped: the hash names
   the snapshot, its per-reading KV key (no reader) and a field in the ingest-pipeline telemetry; nothing
   compares it between runs, triggers on it, or sends anything because of it.
-- `tests/engineVersion.test.ts` fingerprints the scorer's output (codes and numbers, no copy) on a fixed
+- `tests/lib/engineVersion.test.ts` fingerprints the scorer's output (codes and numbers, no copy) on a fixed
   synthetic grid and pins the digest to the version, so a scoring change under an unchanged version fails.
   The grid is synthetic so a regeneration of the bundled data never reads as a new calibration. Bump the
   version and add a digest; never overwrite an old one.
 - The live record is locked to one engine (2026-12-08). The weekly briefs from 2026-10-26 on are the only
-  calls scored by an engine fixed before their outcomes, so `tests/engineLock.test.ts` pins `ENGINE_VERSION`
+  calls scored by an engine fixed before their outcomes, so `tests/lib/engineLock.test.ts` pins `ENGINE_VERSION`
   to `engine-2026-10-21` and checks every stamped brief in that window names it. A bump fails it on purpose:
   it ends the test window, so it waits on the owner, and the lock then starts a new window at the first
   brief the new engine scores. `data/published_briefs.json` is the log (date, conditions, scores, inputs,
   engine), append-only.
 - A bump no longer drops "what changed this week" to the month-end (2026-10-07). Published briefs store
   the inputs their scores were scored from (`inputs`), and the week after a bump scores last week's again
-  with the new engine (`rescoreStoredInputs`, `lib/report/comparisonReading.ts`; spec §1.1.53). A
+  with the new engine (`rescoreStoredInputs`, `lib/report/changes/comparisonReading.ts`; spec §1.1.53). A
   calibration that starts reading an input records do not store has to add it to the stored inputs
-  (`PublishedBriefInputsSchema`, `buildStoredInputs`); `tests/weeklyComparison.test.tsx` fails when the
+  (`PublishedBriefInputsSchema`, `buildStoredInputs`); `tests/lib/report/changes/weeklyComparison.test.tsx` fails when the
   set of market series that moves a score changes.
 
 **The weekly, quarterly and yearly archives are pinned the same way (2026-10-06).** They store no scores, so
-`tests/regimeArchiveReplay.test.ts` holds their regime and record date: all 452 weeks inside the bundled VIX
+`tests/lib/summary/regimeArchiveReplay.test.ts` holds their regime and record date: all 452 weeks inside the bundled VIX
 tails, and every quarter and year from 2012. Two limits are stated in the test rather than passed by luck:
 weeks after the last cached month-end replay without VIX (the tails end there), and 2010-2011 quarters have no
 VIX either, so they thread the walk without being compared. Weekly yields come from the weekly entries' own
@@ -281,7 +281,7 @@ together.
   brief from Nov 20, Cloudy at the month-end). Since 2012 each month-end starts from the state the weekly
   record had reached before its date, without the change that state was still waiting to confirm, so the
   month-end carries the weekly label and does not confirm a change ahead of the weekly record's next read
-  (Feb 28, 2022 would have). `tests/regimeArchiveReplay.test.ts` holds every month-end since 2012 to the
+  (Feb 28, 2022 would have). `tests/lib/summary/regimeArchiveReplay.test.ts` holds every month-end since 2012 to the
   weekly label on its date.
 - The state is stored in each Time Machine cache entry (`weeklyMachineState`), so the runtime walk reads it
   without the weekly series. A what-if walk (threshold overrides) threads the month-ends alone, since the

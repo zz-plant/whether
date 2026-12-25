@@ -1,10 +1,9 @@
 import type { ReactNode } from "react";
-import { MARGIN_LABEL } from "../../lib/report/reportFormatting";
+import { MARGIN_LABEL } from "../../lib/report/wording/reportFormatting";
 import { ReportSection } from "../components/reportSection";
-import { SCORES_QUESTION } from "./trustQuestions";
+import { SCORES_QUESTION } from "../signals/signalsQuestions";
 import { UrlDetails } from "../components/ui/urlDetails";
-import { Fold } from "../components/ui/fold";
-import { compositeSignalScales, signalPlainEnglish } from "../../lib/report/signalTranslations";
+import { compositeSignalScales, signalPlainEnglish } from "../../lib/report/wording/signalTranslations";
 import {
   BASE_RATE_TIGHTNESS_MULTIPLIER,
   BASE_RATE_TIGHTNESS_THRESHOLD,
@@ -28,22 +27,24 @@ import type { RegimeKey } from "../../lib/regimeEngine";
 import { REGIME_HEX_COLORS } from "../../lib/regimePhaseSpace";
 import { SHOCK_CROSSING_POINTS } from "../../lib/regimeStateMachine";
 import { REGIME_LABELS } from "../../lib/regimePresentation";
-import { OPERATING_LATITUDE_GLOSS, OPERATING_LATITUDE_LABEL } from "../../lib/report/reportCopy";
-import { ruleMetricLabel } from "../../lib/report/boundedDecisionRules";
-import { ActionLink } from "../components/ui/actionLink";
+import { OPERATING_LATITUDE_GLOSS, OPERATING_LATITUDE_LABEL } from "../../lib/report/wording/reportCopy";
+import { ruleMetricLabel } from "../../lib/report/decisions/boundedDecisionRules";
 import {
   describeRecordBasisInputs,
   isCountedMarketInput,
   type ScoringBasis,
-} from "../../lib/report/scoringBasis";
-import type { ScoreComposition } from "../../lib/report/scoreComposition";
+} from "../../lib/report/scores/scoringBasis";
+import type { ScoreComposition } from "../../lib/report/scores/scoreComposition";
 import { ScoreCompositionFigure } from "./scoreCompositionFigure";
 import { ScoreCompositionHistoryFigure } from "./scoreCompositionHistoryFigure";
-import type { ScoreCompositionHistory } from "../../lib/report/scoreCompositionHistory";
+import type { ScoreCompositionHistory } from "../../lib/report/scores/scoreCompositionHistory";
+import type { RateDial } from "../../lib/report/scores/rateScenario";
 
-/** The fold over the month-by-month split: `?split-record=1` opens it. */
+/** The month-by-month split's own key, from when it had a fold of its own: it opens the method. */
 export const COMPOSITION_HISTORY_QUERY_KEY = "split-record";
-import type { RateDial } from "../../lib/report/rateScenario";
+
+const FOLD_SUMMARY_CLASS =
+  "flex min-h-11 cursor-pointer list-none items-center gap-2 text-sm font-semibold text-sky-200 hover:text-slate-100";
 
 /** "How hard…" to "how hard…", for a definition that follows its term mid-sentence. */
 const lowerFirst = (sentence: string) => `${sentence.charAt(0).toLowerCase()}${sentence.slice(1)}`;
@@ -76,7 +77,7 @@ const upperFirst = (value: string) => `${value.charAt(0).toUpperCase()}${value.s
 const shownNotCounted = (reads: ReadonlyArray<[Parameters<typeof isCountedMarketInput>[0], string]>) => {
   const shown = reads.filter(([id]) => !isCountedMarketInput(id)).map(([, name]) => name);
   if (shown.length === 0) return "";
-  return ` ${upperFirst(joinAnd(shown))} ${shown.length === 1 ? "is" : "are"} shown, not counted.`;
+  return ` ${upperFirst(joinAnd(shown))} ${shown.length === 1 ? "is" : "are"} shown but not counted.`;
 };
 
 /**
@@ -121,7 +122,7 @@ function RegimeQuadrant() {
     /* 254px wide on a 320px phone: 12.5 units draw the labels at 12px (typography.css). */
     <svg viewBox={`0 0 ${W} ${H}`} className="weather-data-plot weather-phone-labels h-auto w-full max-w-[20rem] text-slate-300 [--phone-label:12.5px]" aria-labelledby="regime-quadrant-title">
       <title id="regime-quadrant-title">
-        {`Four conditions, picked by whether funding pressure is above ${t} and whether risk appetite is below ${r}.`}
+        {`The four conditions, split by funding pressure above or below ${t} and risk appetite above or below ${r}.`}
       </title>
       {cells.map((cell) => (
         <g key={cell.key}>
@@ -220,19 +221,15 @@ function FormulaCard({ title, children }: { title: string; children: ReactNode }
 /**
  * The published scoring methodology. Every number here is imported from the
  * scoring engine's own constants — if the engine changes, this page changes
- * with it. Kept outside the healthy-state <details> collapse on /trust so the
- * "Sources and formulas" links from /about and /threshold land on real content.
+ * with it.
  */
 export function FormulaReference({
   scoringBasis,
   composition = null,
   rateDial = null,
-  compositionFolded = false,
-  compositionOpen = false,
-  plainLanguageFolded = false,
-  plainLanguageOpen = false,
   compositionHistory = null,
-  compositionHistoryOpen = false,
+  compositionOpen = false,
+  methodOpen = false,
   question = SCORES_QUESTION,
 }: {
   /** The heading's question and the sentence that answers it, the words the page's markup carries. */
@@ -245,28 +242,19 @@ export function FormulaReference({
   rateDial?: (RateDial & { initialRate?: number }) | null;
   /** The month-end record split the same way (`buildScoreCompositionHistory`); null when there is no record to split. */
   compositionHistory?: ScoreCompositionHistory | null;
-  /** The server-resolved open state for its fold (`?split-record=1`). */
-  compositionHistoryOpen?: boolean;
-  /** Fold this week's composition behind `?composition` on a stable week (the page decides). */
-  compositionFolded?: boolean;
-  /** The server-resolved open state for that fold (`?composition=1`). */
+  /** The server-resolved open state of this week's split (`?composition=1`, or a shared `?rate=`). */
   compositionOpen?: boolean;
-  /** Fold the plain-language derivation behind `?derivation` on a stable week (the page decides; see the call site). */
-  plainLanguageFolded?: boolean;
-  /** The server-resolved open state for that fold (`?derivation=1`). */
-  plainLanguageOpen?: boolean;
+  /** The server-resolved open state of the method fold (`?derivation=1`, or `?split-record=1` from an older link). */
+  methodOpen?: boolean;
 } = {}) {
   const recordBasis = describeRecordBasisInputs();
   /* The plain-language tier, lifted out so it can render open or folded from
    * one definition. */
   const plainLanguageTier = (
         <div className="weather-surface mb-3 space-y-3 px-4 py-4">
-          {/* Folded, the summary above already says "In plain language". */}
-          {plainLanguageFolded ? null : <p className="type-eyebrow">In plain language</p>}
           <ol className="space-y-2 text-sm text-slate-200">
             <li>
-              <span className="font-semibold text-slate-100">1. Read two things off public U.S.
-              market data.</span>{" "}
+              <span className="font-semibold text-slate-100">1. Take two things from public U.S. market data.</span>{" "}
               {/* "Funding pressure is how hard…", one sentence each. With an em dash
                   the definition's own capital ("Funding pressure — How hard…")
                   read as a new sentence starting mid-line. */}
@@ -279,8 +267,7 @@ export function FormulaReference({
               <span className="font-semibold text-slate-100">2. Score each one 0&ndash;100.</span>{" "}
               <span className="text-slate-300">
                 For funding pressure, {compositeSignalScales.tightness.directionLabel}. For risk
-                appetite, {compositeSignalScales.riskAppetite.directionLabel}. Interest rates set most
-                of each score. Market reads adjust it, and step 3 says which of them count.
+                appetite, {compositeSignalScales.riskAppetite.directionLabel}. Interest rates set most of each score, and the market data in step 3 adjusts it.
               </span>
             </li>
             {/* The record basis (2026-10-09). Until then every market read moved the
@@ -289,19 +276,19 @@ export function FormulaReference({
                 Cloudy. The lists come from the engine's own set, so a read that
                 joins the archive moves here when it moves there. */}
             <li id="record-basis">
-              <span className="font-semibold text-slate-100">3. Count only what the record can test.</span>{" "}
+              <span className="font-semibold text-slate-100">3. Count only what we can test against past months.</span>{" "}
               <span className="text-slate-300">
-                {upperFirst(joinAnd(recordBasis.counted))} move the scores. Each has month-end history since 1990.
+                {upperFirst(joinAnd(recordBasis.counted))} count toward the scores. We have each one month by month since 1990.
                 {recordBasis.shownBecause.length > 0
-                  ? ` ${upperFirst(recordBasis.shownBecause.join("; "))}. We score and show each of them, but none of them moves the scores.`
+                  ? ` ${recordBasis.shownBecause.map(upperFirst).join(". ")}. We show them, but they don't count.`
                   : null}
               </span>
               {scoringBasis && scoringBasis.notCounted.length > 0 ? (
                 <span className="mt-1 block text-slate-300" data-not-counted>
-                  This week they would put{" "}
+                  Counting them this week would put{" "}
                   {joinAnd(
                     scoringBasis.notCounted.map(
-                      (entry) => `${ruleMetricLabel[entry.metric].toLowerCase()} at ${entry.score}, where the published score is ${entry.published}`,
+                      (entry) => `${ruleMetricLabel[entry.metric].toLowerCase()} at ${entry.score}, where we published ${entry.published}`,
                     ),
                   )}
                   .
@@ -309,9 +296,9 @@ export function FormulaReference({
               ) : null}
             </li>
             <li>
-              <span className="font-semibold text-slate-100">4. Turn the pair into conditions.</span>{" "}
+              <span className="font-semibold text-slate-100">4. Turn the two scores into conditions.</span>{" "}
               <span className="text-slate-300">
-                The quadrant the two scores land in sets the conditions.
+                Each score is above or below its line, and that gives four combinations.
               </span>
             </li>
           </ol>
@@ -328,90 +315,33 @@ export function FormulaReference({
        no description, since "The full derivation, from public data series to the weekly
        guidance" restated the heading (2026-11-11). The answer is the plain steps' gist. */
     <ReportSection id="formula-reference" title={question.question} description={question.answer}>
-      {/* Where this week's scores sit is the brief's section, linked; this page drew the
-          same two ladders, pause, change and restart lines and all, until 2026-10-27. What
-          follows is how the scores are made. */}
-      <p className="mb-3 text-sm text-slate-300">
-        <ActionLink href="/#what-would-change" variant="inline">
-          Where this week&rsquo;s scores sit against their lines
-        </ActionLink>
-        , on the brief.
-      </p>
-
-      {/* What this week's scores are made of: open on a degraded week, where the
-          reader is auditing the inputs; folded on a stable one so the source board
-          leads. Server-rendered inside the fold, so search and find-in-page reach it. */}
+      {/* The answer is the sentence above; the two folds are its working. The brief's own sums sit
+          under "Why Sunny?", so a reader who came for one number has had it. */}
       {composition ? (
-        compositionFolded ? (
-          <UrlDetails
-            queryKey="composition"
-            initialOpen={compositionOpen}
-            className="weather-auto-chevron group mb-3"
-            summaryClassName="flex min-h-11 cursor-pointer list-none items-center gap-2 text-sm font-semibold text-sky-200 hover:text-slate-100"
-            summary="How this week's scores are made, input by input"
-          >
-            <div className="mt-4" data-composition-fold>
-              <ScoreCompositionFigure composition={composition} rateDial={rateDial} />
-            </div>
-          </UrlDetails>
-        ) : (
-          <ScoreCompositionFigure composition={composition} rateDial={rateDial} />
-        )
-      ) : null}
-
-      {/* Whether this week's split is how the scores are usually made: the same split at
-          every month-end. Evidence for the bars above, so it folds (§XII), and its state
-          is the URL's: a link to it opens on the drawing. */}
-      {compositionHistory ? (
         <UrlDetails
-          queryKey={COMPOSITION_HISTORY_QUERY_KEY}
-          initialOpen={compositionHistoryOpen}
+          queryKey="composition"
+          initialOpen={compositionOpen}
           className="weather-auto-chevron group mb-3"
-          summaryClassName="flex min-h-11 cursor-pointer list-none items-center gap-2 text-sm font-semibold text-sky-200 hover:text-slate-100"
-          summary={`The same split at every month-end, ${compositionHistory.rangeLabel}`}
+          summaryClassName={FOLD_SUMMARY_CLASS}
+          summary="This week’s scores, input by input"
         >
           <div className="mt-4">
-            <ScoreCompositionHistoryFigure history={compositionHistory} />
+            <ScoreCompositionFigure composition={composition} rateDial={rateDial} />
           </div>
         </UrlDetails>
       ) : null}
 
-      {/* A reader who does not already know what a Treasury series or a credit
-          spread is cannot start at the formulas. This tier says what the score
-          does in words first; the grid below it stays exact.
-
-          On a stable week (no warnings, live sources) the tier folds behind the
-          same chevron register as the arithmetic below it — DD-040's open item:
-          the method held the page on a quiet week, ahead of the source board a
-          scanner comes here to check. The ladders above stay open (they are the
-          reading), and a degraded week renders it open: a reader distrusting the
-          data meets the derivation unprompted. `?derivation=1` opens it from a
-          link (§XII); the summary names what is behind it. */}
-      {plainLanguageFolded ? (
-        <UrlDetails
-          queryKey="derivation"
-          initialOpen={plainLanguageOpen}
-          className="weather-auto-chevron group mb-3"
-          summaryClassName="flex min-h-11 cursor-pointer list-none items-center gap-2 text-sm font-semibold text-sky-200 hover:text-slate-100"
-          summary="In plain language: what each score reads, and how the pair sets the conditions"
-        >
-          <div className="mt-4">{plainLanguageTier}</div>
-        </UrlDetails>
-      ) : (
-        plainLanguageTier
-      )}
-
-      {/* Wider gutters than a framed grid needs. The depth ladder in
-          surfaces.css drops the enclosure on these cards — they sit third
-          level and deeper — so spacing and type are what separate them, and
-          a 12px gap sized for bordered cards left four unframed blocks
-          reading as one run of text. */}
-      {/* Folded since 2026-09-30. Open, the four cards were most of this page
-          on a phone (9.2 screens) and the formula lines drew the eye ahead of the
-          status strip a reader comes here to check. The ladders and the plain
-          steps above stay open; the arithmetic is one tap away and still
-          server-rendered, so a search engine and a find-in-page both reach it. */}
-      <Fold tone="section" className="group mb-3" summary="Show the exact arithmetic">
+      {/* The method behind them, once (2026-12-23). It was three folds in a row, the steps in
+          words, the arithmetic and the monthly split, each opened on its own to follow one
+          sum. Server-rendered inside the fold, so search and find-in-page reach it. */}
+      <UrlDetails
+        queryKey="derivation"
+        initialOpen={methodOpen}
+        className="weather-auto-chevron group mb-3"
+        summaryClassName={FOLD_SUMMARY_CLASS}
+        summary="The method: four steps, then the exact arithmetic"
+      >
+      <div className="mt-4">{plainLanguageTier}</div>
       <div className="mt-4 weather-grid gap-x-10 gap-y-8 [--col-min:22rem] [--grid-max:2]">
         <FormulaCard title="Inputs — all public">
           <ul className="space-y-1.5 text-sm text-slate-200">
@@ -419,12 +349,12 @@ export function FormulaReference({
               <span className="text-slate-400">Rates:</span> St. Louis Fed (FRED) daily series DGS1MO (one-month Treasury bill rate, or DGS3MO fallback), DGS2 (2-year), and DGS10 (10-year).
             </li>
             <li>
-              <span className="text-slate-400">Market reads that count:</span> {joinAnd(recordBasis.countedMarket)}.
+              <span className="text-slate-400">Market data we count:</span> {joinAnd(recordBasis.countedMarket)}.
             </li>
             {recordBasis.shown.length > 0 ? (
               <li>
-                <span className="text-slate-400">Shown, not counted:</span>{" "}
-                {joinAnd(recordBasis.shown)}. The record has no month-end history to score them against.
+                <span className="text-slate-400">Shown but not counted:</span>{" "}
+                {joinAnd(recordBasis.shown)}. We don&rsquo;t have enough history to test them against past months.
               </li>
             ) : null}
           </ul>
@@ -453,7 +383,7 @@ export function FormulaReference({
                 + min({TIGHTNESS_INVERSION_POINTS}, inversion depth ×{" "}
                 {CURVE_INVERSION_TIGHTNESS_MULTIPLIER})
               </code>{" "}
-              when the recession warning gauge (10-year minus 2-year rate) is inverted: the ten-year
+              when the gap between long and short rates (10-year minus 2-year rate) is inverted: the ten-year
               rate is below the two-year. Inversion depth is how far below, in percentage points.
               <RampPlot
                 id="ramp-inversion"
@@ -469,7 +399,7 @@ export function FormulaReference({
                 + min({BASE_RATE_VELOCITY_POINTS}, ({BASE_RATE_VELOCITY_LOOKBACK_DAYS}-day rise in the
                 short-term borrowing rate − {BASE_RATE_VELOCITY_THRESHOLD}) × {BASE_RATE_VELOCITY_MULTIPLIER})
               </code>{" "}
-              when {BASE_RATE_VELOCITY_LOOKBACK_DAYS} days of rate history exist (catches fast rate rises before the level alone hits the ramp).
+              when {BASE_RATE_VELOCITY_LOOKBACK_DAYS} days of rate history exist (this picks up a fast rise before the rate itself is high).
             </li>
             <li>
               <span className="text-slate-400">Stress add-ons:</span> high-yield credit spread ≥{" "}
@@ -490,7 +420,7 @@ export function FormulaReference({
         <FormulaCard title="Risk appetite · 0–100 · willingness to fund risk">
           <ul className="space-y-1.5 text-sm text-slate-200">
             <li>
-              Recession warning gauge, mapped linearly: {RISK_APPETITE_MIN_SLOPE}% → 0,{" "}
+              Long vs. short rates, mapped linearly: {RISK_APPETITE_MIN_SLOPE}% → 0,{" "}
               +{RISK_APPETITE_MAX_SLOPE}% → 100 (higher 10Y–2Y spread means more willingness to fund long-term risk).
             </li>
             <li>
@@ -523,8 +453,8 @@ export function FormulaReference({
               <span className="mt-1 block text-xs text-slate-400">
                 {/* A rule, not a record (2026-11-03): the state machine holds conditions while
                     the margin is at its lowest band and lets only a shock crossing through. */}
-                With little {MARGIN_LABEL.toLowerCase()}, conditions hold unless one reading moves a score{" "}
-                {SHOCK_CROSSING_POINTS}+ points past the change line from more than{" "}
+                With little {MARGIN_LABEL.toLowerCase()}, conditions stay the same unless a score jumps{" "}
+                {SHOCK_CROSSING_POINTS}+ points past the change line in one go, from more than{" "}
                 {REGIME_CONFIDENCE_NEAR_THRESHOLD} points away.
               </span>
             </li>
@@ -532,7 +462,7 @@ export function FormulaReference({
               <span className="text-slate-400">{OPERATING_LATITUDE_LABEL}:</span>{" "}
               <code className="text-slate-100">0.7 × risk appetite + 0.3 × (100 − funding pressure)</code>
               <span className="mt-1 block text-xs text-slate-400">
-                0–100 score shown on history and copied briefs; measures {OPERATING_LATITUDE_GLOSS}.
+                A 0–100 score on History and in copied briefs, for {OPERATING_LATITUDE_GLOSS}.
               </span>
             </li>
             <li>
@@ -546,15 +476,15 @@ export function FormulaReference({
           </ul>
         </FormulaCard>
       </div>
-      </Fold>
-
-      {/* No closing line about the engine (2026-10-27). "Every constant above is read
-          from the scoring engine, so a change there changes this page" described how
-          the page is built, and its "Read the engine source" link went to the private
-          repository, a 404 for every reader. */}
+      {compositionHistory ? (
+        <div className="mt-8 space-y-3" data-composition-history>
+          <h3 className="text-sm font-semibold text-slate-100">{`The same split for every month, ${compositionHistory.rangeLabel}`}</h3>
+          <ScoreCompositionHistoryFigure history={compositionHistory} />
+        </div>
+      ) : null}
       {/* One line, here and nowhere else: the method note for a change under test. */}
-      <p className="mt-2 text-xs leading-5 text-slate-400" data-ramp-test-note>
-        Three candidate short-rate ramps are scored alongside each reading; none of them sets the guidance.{" "}
+      <p className="mt-6 text-xs leading-5 text-slate-400" data-ramp-test-note>
+        We&rsquo;re testing three other ways to score the short-term rate. None of them affects the guidance.{" "}
         <a
           href={RAMP_TEST_REGISTRATION_URL}
           className="py-3 font-semibold text-sky-200 underline decoration-slate-600 underline-offset-4 hover:text-slate-100"
@@ -568,6 +498,12 @@ export function FormulaReference({
           What it found →
         </a>
       </p>
+      </UrlDetails>
+
+      {/* No closing line about the engine (2026-10-27). "Every constant above is read
+          from the scoring engine, so a change there changes this page" described how
+          the page is built, and its "Read the engine source" link went to the private
+          repository, a 404 for every reader. */}
     </ReportSection>
   );
 }

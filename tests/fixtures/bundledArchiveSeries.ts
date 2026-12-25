@@ -4,8 +4,8 @@
  * the daily VIX tail behind the stress veto, the weekly Chicago Fed observations around each
  * month-end, and the yields each weekly, quarterly and yearly entry was read at.
  *
- * `tests/regimeArchiveReplay.test.ts` replays the generators on these and holds them to the
- * archive on record; `tests/regimeArchivePullRequest.test.ts` serves them as FRED's CSV export
+ * `tests/lib/summary/regimeArchiveReplay.test.ts` replays the generators on these and holds them to the
+ * archive on record; `tests/lib/summary/regimeArchivePullRequest.test.ts` serves them as FRED's CSV export
  * to the Worker's rebuild. A missing print is an empty field, as FRED writes it.
  */
 import { z } from "zod";

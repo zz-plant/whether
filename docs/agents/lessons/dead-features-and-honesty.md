@@ -11,7 +11,7 @@ test and not a dead export. It is invisible to the whole gate.
 
 - **The first-time guide.** `FIRST_TIME_GUIDE_STEPS` (three steps, each with a worked example),
   `FIRST_TIME_GUIDE_HIGHLIGHTS` and `FIRST_TIME_GUIDE_NEXT_LINKS` sat in `reportCopy.ts` with
-  `tests/reportCopy.test.ts` asserting there were exactly three steps and that each carried an
+  `tests/lib/report/wording/reportCopy.test.ts` asserting there were exactly three steps and that each carried an
   example — and asking nowhere whether a reader could see them. They render now, collapsed, inside
   `FirstVisitExplainer`: that element is already the one thing on `/` addressed to someone who has
   never seen the page, and its own comment records what it cost the last time that spot grew a
@@ -25,13 +25,13 @@ test and not a dead export. It is invisible to the whole gate.
   green and 60 amber — so the whole confidence range landed between 77 and 97, LOW read amber, MED
   read green. Deleted, not recalibrated: the site publishes a confidence label and, since the
   archive study, the record behind it.
-- **The operator feedback pipeline.** `scripts/ingest_operator_feedback.py` (545 lines, the only
-  Python here), `data/cohort_feedback.json` (31KB, eight named operators over six weeks), and a
+- **The operator feedback pipeline.** ~~`scripts/ingest_operator_feedback.py`~~ (545 lines, the only
+  Python here), ~~`data/cohort_feedback.json`~~ (31KB, eight named operators over six weeks), and a
   suite in `tests/tools/` — the one directory the deploy gate drops. No npm script, no route, no
   reader. It could not have been real: the published archive holds one week because the weekly
   routine has never completed a good run, so a six-week feedback cadence never happened. A
   committed file of named operators reads as evidence, which is why it went rather than stayed.
-- **`data/concept_conflicts.json`**, which principle wins under which regime — a good idea, wired to
+- **~~`data/concept_conflicts.json`~~**, which principle wins under which regime — a good idea, wired to
   nothing, referencing slugs no content carries and whose `/concepts` routes are in
   `retiredSitemapPaths`.
 
@@ -53,7 +53,7 @@ The module census above found nine more, and the split it draws is the useful pa
   was extracted from `exportBriefPanel.tsx` so it could be tested; that panel was later deleted, and
   the extraction survived it. It takes the same four arguments as the Slack brief, and `/share` is
   the page that owns copy formats, so it is a fifth card there now.
-- **`lib/runtime/boundary.ts` was the instructive one.** Its `config` getter resolved `cronSecret`
+- **~~`lib/runtime/boundary.ts`~~ was the instructive one.** Its `config` getter resolved `cronSecret`
   and `siteUrl` its own way, and production resolves both elsewhere — `lib/api/cronAuth.ts` and
   `lib/siteUrl.ts`, the latter reading `NEXT_PUBLIC_SITE_URL`, not the `SITE_URL` the boundary read.
   So the only test of "how config resolves" tested a third, divergent copy against the wrong
@@ -68,7 +68,7 @@ The module census above found nine more, and the split it draws is the useful pa
   the write succeeds and goes nowhere durable. Invariant 6 pins *that* now, and says so. Whether it
   should refuse instead is open — this repo has paid for silent fallbacks before — but that is a
   change to a write path, not a cleanup.
-- **Deleted, each for its own reason**: a second Slack dispatcher (`lib/webhooks/`) beside the one
+- **Deleted, each for its own reason**: a second Slack dispatcher (~~`lib/webhooks/`~~) beside the one
   the cron runs; an "official TypeScript SDK" that is not published and duplicates `/api/mcp` and
   `/api/agent`; `DecisionPlanStressTester.tsx`, 425 lines superseded by `PlanStressTestMode` in
   `decisionShieldPanel`; `transitionProbability.ts`, whose own comment said it was "kept for model
@@ -98,10 +98,10 @@ is unmeasured.**
   (`whether-company-metrics`, `whether-decision-log`) naming a module deleted the same day and a key
   nothing has ever written. `/privacy` 2.3 promises everything but recorded decisions "stays in your
   browser and is never sent", which was true only because nothing called it — and
-  `tests/privacyPolicy.test.tsx` enumerates `STORAGE_KEYS` and `TELEMETRY_STREAMS`, neither of which
+  `tests/app/privacyPolicy.test.tsx` enumerates `STORAGE_KEYS` and `TELEMETRY_STREAMS`, neither of which
   a server-side write path appears in. A tested endpoint with no client is not a dormant feature.
-- **A barrel is referenced by construction.** `lib/report/index.ts` was eleven
-  `export * as x from "./x"` lines, imported by nothing except `packages/decision-engine`, whose
+- **A barrel is referenced by construction.** ~~`lib/report/index.ts`~~ was eleven
+  `export * as x from "./x"` lines, imported by nothing except ~~`packages/decision-engine`~~, whose
   entire content was `export * from "../../../lib/report/index"` and which nothing imported at all.
   The scan could never have found it: a namespace re-export always spells its own filename, so every
   file importing `./decisionKnobs` reads as a reference to the barrel's `decisionKnobs`. Both are
@@ -163,7 +163,7 @@ work behind making it true, and there is real work behind this one — so `/pric
 from the promise itself. (`/pricing` went with the paid tier on 2026-10-14; `/privacy` section 1
 states each part of the promise now.)
 
-**The page is an inventory, and `tests/privacyPolicy.test.tsx` keeps it one.** Every `STORAGE_KEYS`
+**The page is an inventory, and `tests/app/privacyPolicy.test.tsx` keeps it one.** Every `STORAGE_KEYS`
 entry and every `TELEMETRY_STREAMS` entry is claimed there by the section that accounts for it, so
 adding a storage key or a stream without deciding what a reader is told fails the suite. The registry
 is hand-written on purpose: the point is that a person looked at the new key and said where it
@@ -203,7 +203,7 @@ being passed around: `"unavailable"` on `ReportDynamics["directionLabel"]` and o
 Widening the union is what enumerated the work — the compiler named the sites, and the ones it could
 not reach (a `Record<string, string>` copy map, a `titleCase` interpolation, a zod enum that would
 have *rejected* the degraded payload) were found by following the same field. `weeklyMovement.score`
-is `number | null` for the same reason a missing distance is not zero. `tests/noComparisonHonesty.test.ts`
+is `number | null` for the same reason a missing distance is not zero. `tests/lib/report/changes/noComparisonHonesty.test.ts`
 pins both halves: nothing claims a comparison when there was none, and a real comparison still says
 what it found.
 
@@ -217,7 +217,7 @@ not check.** The first two resolve through `lib/siteUrl` now, which `app/api-doc
 did for the identical snippet; the script cannot import anything, so it reads its own `<script src>`
 and keeps production as the fallback.
 
-This is `tests/feedRoute.test.ts`'s rule, which had never been carried past the feed: on production
+This is `tests/app/feedRoute.test.ts`'s rule, which had never been carried past the feed: on production
 the hardcoded literal and the configured default are the same string, so no rendered assertion can
 tell them apart, and the lane where they differ is the one this suite never runs in. Those
 assertions are source reads and say so.
@@ -244,8 +244,8 @@ headline whose sign ran backwards.
 What holds it now: `buildPageMetadata` gives a page with no settings a card of its own title and
 description, and the live card is something a page asks for (`template: "report"`: `/` and
 `/share`). `/api/og`'s logic lives in `app/api/og/renderOgElement.tsx`, outside the route, so tests
-can read any card; `tests/shareCardCoverage.test.tsx` walks the sitemap to every page's card, and
-`tests/readerVocabulary.test.tsx` holds every distinct card to the bans. **Give a new page its
+can read any card; `tests/app/api/shareCardCoverage.test.tsx` walks the sitemap to every page's card, and
+`tests/repoRules/readerVocabulary.test.tsx` holds every distinct card to the bans. **Give a new page its
 metadata through `buildPageMetadata`**, and name a template if the plain card is not the right one.
 
 **Drawn for the size it is seen at (2026-09-23).** A feed shows a card at about 500px wide, so
@@ -256,7 +256,7 @@ closed period" on all 83 archive cards); a page can now pass its own `panelLabel
 `panelBody` (all three or none) and a `mix` bar. Archive periods carry their reading count, mix and
 how often conditions changed; signal hubs this week's figure; scenario pages this week's action for that decision —
 the live ones only from a read that is current, because platforms cache a card for days.
-`tests/shareCardContent.test.tsx` holds the type floor, the panels and the gates.
+`tests/app/api/shareCardContent.test.tsx` holds the type floor, the panels and the gates.
 
 ## What a crawler receives (2026-09-23)
 
@@ -267,13 +267,13 @@ rather than what the metadata code intends, found gaps none of the SEO suites co
   `generateMetadata` awaits the report read (every answer page, every published week) sends its
   title, description, canonical and OG tags after the content — 43KB in on an answer page — unless
   the user agent is on the framework's "HTML-limited" list, which names the social unfurlers and
-  Bing and omits Googlebot and every crawler `app/robots.ts` names. Google ignores a canonical
+  Bing and omits Googlebot and every crawler `lib/seo/robotsTxt.ts` names. Google ignores a canonical
   outside `<head>` in the HTML it fetches, and the retrieval crawlers do not run JavaScript.
-  `htmlLimitedBots` in `next.config.js` now adds them; `tests/htmlLimitedBots.test.ts` fails if
+  `htmlLimitedBots` in `next.config.js` now adds them; `tests/lib/seo/htmlLimitedBots.test.ts` fails if
   robots.ts names an agent it does not cover. Check with `curl -A Googlebot` — a browser fetch
   shows the streamed version, which is correct for a browser.
 - **Fifteen sitemap URLs had no inbound link.** The signal hubs' own comment called the scenario
-  pages their children and never linked them. `tests/crawlPaths.test.tsx` holds it.
+  pages their children and never linked them. `tests/app/crawlPaths.test.tsx` holds it.
 - **Breadcrumbs as data.** Eleven routes drew a trail and two described one, one of them a
   different trail. `<Breadcrumbs>` now emits the BreadcrumbList from the items it draws.
 - **`lastmod` was one constant**, 2026-02-01, on fifteen pages, twelve of which did not exist then,
@@ -283,7 +283,7 @@ rather than what the metadata code intends, found gaps none of the SEO suites co
 - **Five lookalike Organization nodes** (a name, sometimes a URL, no `@id`) are the site entity by
   id now, and the RSS feed moved out of `sitemap.xml` into a second `Sitemap:` line in robots.txt.
 - **The allow list was checked against one of three documents (2026-10-27).** robots.txt opens
-  `/api/` paths by name, and `tests/robotsRoute.test.ts` held that list to `/llms.txt` alone. The
+  `/api/` paths by name, and `tests/lib/seo/robotsRoute.test.ts` held that list to `/llms.txt` alone. The
   agent manifest and `/api-docs` advertise API paths too, so seven manifest endpoints and most of
   `/api-docs` (scores, comps, the images, the slide file, the embed) were advertised and disallowed
   at once. The test reads all three now. An endpoint that should stay closed leaves the document
@@ -296,7 +296,7 @@ A second crawl of every sitemap URL, reading each page's JSON-LD and link graph 
 
 - **A reference to a node that is not there.** 351 pages (every company page, `/operate`; the `/roles` pages arrived with it mid-change) published
   `publisher: { "@id": organizationId }` with no Organization node on the page. An id resolves only
-  on its own page, so a consumer read no publisher. `tests/pageStructuredData.test.ts` walks each
+  on its own page, so a consumer read no publisher. `tests/lib/seo/pageStructuredData.test.ts` walks each
   builder for this.
 - **A page that declared only its trail.** Signal watches, scenario pages, `/companies` and
   `/resources` emitted a BreadcrumbList and nothing else. `/operate` called itself `/planning`, a
@@ -323,7 +323,7 @@ data and said "No warning is active… Fine to act on this week" under a header 
 A row now carries `expectsLive`: a live-by-design source is degraded when it is not live, and a
 snapshot-by-design one only when it is past its own window. It was the first thing a new visitor
 was told about the data, and a warning that never turns off is one readers learn to skip on the
-week it is true. `tests/sourceHealth.test.ts` holds all three cases.
+week it is true. `tests/lib/report/data/sourceHealth.test.ts` holds all three cases.
 
 ## One runway setting (2026-09-23)
 
@@ -353,7 +353,7 @@ remounts the page's client components.
 and sold as "a memo example for board updates". A reader who already had the template downloaded the
 same blank document under a second name.
 
-The rule `tests/downloadableResourceArtifacts.test.ts` pins is asymmetric, and that is the point: a
+The rule `tests/lib/downloadableResourceArtifacts.test.ts` pins is asymmetric, and that is the point: a
 file calling itself an example has no unfilled fields and says in the file that its figures are
 illustrative, while the template and the checklist stay blank forms, because that is what those are.
 A memo full of real-looking figures without that label is a live claim, and this repo already keeps
@@ -369,7 +369,7 @@ cache is monthly, the label was written for a weekly one, and nothing tied the t
 
 A word for a period ("last week", "this month", "since Monday") is only as true as the dates behind the
 figure, so it comes from them: `ReportDynamics.comparedWith` carries the earlier reading's date and
-`comparisonBasis` (`lib/report/comparisonBasis.ts`) is the one place it becomes words. A new surface that
+`comparisonBasis` (`lib/report/changes/comparisonBasis.ts`) is the one place it becomes words. A new surface that
 prints a comparison takes its label from there. Where a source has no date the wording stays "last week"
 rather than inventing one, which is also how a test can tell the two paths apart. Full account: `docs/decisions/feature-log/01-product-surfaces.md` §1.1.26.
 
@@ -388,7 +388,7 @@ input the server had not understood, which is worse than an error: it reads as a
 
 - **A set of names a caller can use is generated from the thing that serves it** (`lib/agent/tools.ts`, one
   definition per tool: the transports, the GET shim, the manifest, `/llms.txt` and `/api-docs` all read it),
-  and `tests/agentDiscoveryParity.test.ts` holds every place that must name one to it. The same went for the
+  and `tests/lib/agent/agentDiscoveryParity.test.ts` holds every place that must name one to it. The same went for the
   CLI's completion scripts, which listed the commands by hand and had lost `agent`.
 - **Refuse what you did not understand, and say what would have worked.** `lib/agent/inputs.ts` accepts a
   regime by key or by the site's own word in any case, treats empty as absent, and answers anything else
@@ -417,7 +417,7 @@ whether anything crossed a line. A move of eight points while already past a pau
 a move of one point through it changes what four areas should do. Direction and size cannot tell those apart.
 
 - **Derive "what changed" from the same lines the table prints, through the same predicate**
-  (`lib/report/decisionMovement.ts` uses `isRuleConditionMet`), and give every surface that says it one
+  (`lib/report/changes/decisionMovement.ts` uses `isRuleConditionMet`), and give every surface that says it one
   function. There were three sentences for it (`weeklyMovement.summary`, `decisionShiftSummary`, the table's
   "Changed" cell) and each named a direction and prescribed an action.
 - **A sentence that prescribes belongs to the guidance, not to the change.** "Slow new commitments" was true of
@@ -429,7 +429,7 @@ a move of one point through it changes what four areas should do. Direction and 
   state, because a change from one to the other would describe a pair nobody assessed.
 - **A number read from a widened type must still read the list the big moves land in.** The homepage model is
   handed a looser `reportDynamics` than the loader's, and reading `changedSignals` alone treats a move past
-  the weekly sanity limit (the largest ones) as no move: the same defect `tests/lastWeekDerivation.test.ts`
+  the weekly sanity limit (the largest ones) as no move: the same defect `tests/lib/report/changes/lastWeekDerivation.test.ts`
   records for the page, reproduced one layer down. `SignalDynamicsSource` types what the read needs.
 - **An earlier month is one outcome from one starting point.** "By Dec 2022 the scores stood here" reads as a
   forecast unless the card says the change it matched was a different one (Stormy to Freezing, not Sunny to
@@ -440,7 +440,7 @@ a move of one point through it changes what four areas should do. Direction and 
 
 Five things went, each kept alive by a half that survived its other half.
 
-- **A builder kept as "the live half" after its panel was deleted.** `lib/report/interpretationLayer.ts`
+- **A builder kept as "the live half" after its panel was deleted.** ~~`lib/report/interpretationLayer.ts`~~
   built a layer for every `?view=` on `/`, and its test called it live because the assembler consumed it.
   The assembler only stored it on a model field nothing read; the panel had gone on 2026-08-14 and the
   exports on 2026-10-06, and copy passes kept rewording its sentences after both. It took
@@ -475,7 +475,7 @@ saved-copy flag. `/operate` gates its alert on the second, so on the `ok: true` 
   every live read asks it for the latest snapshot, so the throw takes the same `catch` the 10s deadline
   does, without the wait. A KV binding that throws looked like the same thing and passed alone, but
   `resetOperatingSnapshotStore()` holds an in-memory store for the rest of the process, so after any file
-  that calls it the read succeeded. `tests/savedCopyHomepage.test.tsx` renders `app/page` that way
+  that calls it the read succeeded. `tests/app/components/home/savedCopyHomepage.test.tsx` renders `app/page` that way
   (`renderToReadableStream` and `allReady`), with `loadHomePageAssembly` replaced by the same assembly
   minus cookies and the data cache: mocking `next/cache` instead fails after any file that loads
   `homePageData` first, because its default loader captured the real `unstable_cache` at load. The dev
@@ -507,7 +507,7 @@ main button opening at once. Loading production in a browser showed neither had 
   a link clicked inside the site goes through the router, which prefetches its own payload. That
   payload is what made the button fast.
 
-All of it went (`tests/documentPrefetch.test.ts`). The check that found it is worth repeating after a
+All of it went (`tests/repoRules/documentPrefetch.test.ts`). The check that found it is worth repeating after a
 change to what pages load: open the deployed page in the full Chromium build and read the console and
 the failed requests. Playwright's default headless shell is the wrong tool for this one: after a
 refused prefetch it reports the next full navigation as aborted, which the full build does not do.

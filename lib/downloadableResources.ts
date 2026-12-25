@@ -5,13 +5,13 @@ export const downloadableResources = {
     metadata: {
       title: "Capital planning template",
       description:
-        "Board-ready capital planning template with SAFE/RISKY/DANGEROUS classifications and pause line fields.",
+        "Capital planning template with SAFE/RISKY/DANGEROUS classes and pause line fields, ready to put in front of a board.",
       path: "/resources/capital-posture-template",
       imageAlt: "Capital planning template",
       imageParams: { template: "guides", title: "Capital planning template" },
     },
     heroDescription:
-      "A one-page template for weekly leadership syncs and monthly board packets.",
+      "One page for weekly leadership syncs and monthly board packets.",
     heroItems: [
       "Guidance, room before a change and effective date",
       "SAFE / RISKY / DANGEROUS decision map",
@@ -49,18 +49,18 @@ export const downloadableResources = {
     metadata: {
       title: "Pause line checklist",
       description:
-        "A short checklist for the pause line on a capital decision the board will see: what number it sits at, how long a breach must last, who acts and how to roll back.",
+        "How to set a pause line on a spending decision the board will see: the number, how long a breach must last, who acts and how to roll back.",
       path: "/resources/reversal-trigger-checklist",
       imageAlt: "Pause line checklist",
       imageParams: { template: "guides", title: "Pause line checklist" },
     },
-    heroDescription: "Use before approving any Risky commitment.",
+    heroDescription: "Go through this before you approve any Risky commitment.",
     heroItems: [
-      "Set the pause line's value and how long a breach must last.",
-      "Name the owner and the escalation recipient.",
-      "Write down how to roll back and how long it may take.",
-      "Check the data source and how often it updates.",
-      "Write down when the board hears about a breach.",
+      "Pick the pause line's number and how long a breach must last.",
+      "Name who owns it and who they escalate to.",
+      "Write down how to roll back and how long that may take.",
+      "Check where the data comes from and how often it updates.",
+      "Write down when you'd tell the board about a breach.",
     ],
     heroItemsOrdered: true,
     downloadCta: {
@@ -70,7 +70,7 @@ export const downloadableResources = {
     },
     secondaryCta: {
       href: "/resources/decision-shield-overview",
-      label: "Apply in Decision Shield",
+      label: "See how we check a decision",
       conversionEvent: "request",
     },
     internalLinks: [
@@ -100,13 +100,13 @@ export const downloadableResources = {
        here, because a memo with real-looking figures and no such label is a
        live claim that goes stale the week after it ships. */
     heroDescription:
-      "A worked quarter with guidance, decisions, pause lines and board asks filled in. It shows the format carrying real content before you write your own.",
+      "A filled-in memo for one quarter, with the guidance, decisions, pause lines and board asks. Read it before you write your own.",
     heroItems: [
-      "One-sentence guidance with the reading behind it",
-      "SAFE / RISKY / DANGEROUS decisions classified by reversibility, not size",
-      "Three pause lines, each with a number, a duration, an owner and a consequence",
-      "Board approvals and guardrails requested",
-      "Illustrative figures throughout, not a published reading. The live guidance is on the home page.",
+      "The guidance in one sentence, with the scores behind it",
+      "SAFE / RISKY / DANGEROUS decisions, sorted by how hard they are to undo",
+      "Three pause lines, each with a number, a duration, an owner and what happens next",
+      "The approvals and limits you're asking the board for",
+      "The figures are illustrative. We never published them, and this week's guidance is on the home page.",
     ],
     downloadCta: {
       href: "/downloads/quarterly-capital-posture-memo-example.md",

@@ -3,17 +3,17 @@ import { loadCanonicalReportInputs } from "../ingestion/materialized";
 import { macroSeries as snapshotMacroSeries } from "../macroSnapshot";
 import { buildOperatingSnapshot } from "../operatingState/snapshot";
 import type { OperatingSnapshot } from "../operatingState/types";
-import type { StartupVariantMode } from "../report/boundedDecisionRules";
-import { briefArtifactToSlidePayload } from "../report/briefArtifact";
-import { briefSourceFromSnapshot, buildBriefDocument } from "../report/briefDocument";
+import type { StartupVariantMode } from "../report/decisions/boundedDecisionRules";
+import { briefArtifactToSlidePayload } from "../report/brief/briefArtifact";
+import { briefSourceFromSnapshot, buildBriefDocument } from "../report/brief/briefDocument";
 import {
   publishedBriefDisplay,
   publishedBriefHeadline,
   buildPublishedBriefPath,
   type PublishedBrief,
-} from "../report/publishedBriefs";
-import { buildTrackRecord } from "../report/trackRecord";
-import { describeSlideRecord } from "../report/trackRecordCopy";
+} from "../report/brief/publishedBriefs";
+import { buildTrackRecord } from "../report/history/trackRecord";
+import { describeSlideRecord } from "../report/history/trackRecordCopy";
 import { buildCanonicalUrl } from "../seo";
 import { snapshotData } from "../snapshot";
 import { getTimeMachineRegimeSeries } from "../timeMachine/timeMachineCache";

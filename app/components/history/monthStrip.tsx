@@ -1,9 +1,9 @@
 import { ScreenshotCaption } from "../screenshotCaption";
 import { REGIME_LABELS, REGIME_SEVERITY_RANK, isRegimeKey } from "../../../lib/regimePresentation";
 import { regimeDataAttribute } from "../../../lib/regimeAccent";
-import { countRecord } from "../../../lib/report/trackRecord";
+import { countRecord } from "../../../lib/report/history/trackRecord";
 import { ConditionIcon, ConditionWord } from "../ui/conceptIcons";
-import { regimeSignalLabel } from "../../../lib/report/signalTranslations";
+import { regimeSignalLabel } from "../../../lib/report/wording/signalTranslations";
 import { buildMonthBriefHref } from "../../../lib/timeMachine/monthFormatting";
 
 /**
@@ -143,7 +143,7 @@ export function MonthStrip({ entries, markers, markersLegend, band = true, class
         Conditions by month, {monthLabel(first.recordDate)} to {monthLabel(run.latest)}: they changed {changes}{" "}
         {changes === 1 ? "time" : "times"}, and it&rsquo;s been {run.label} for {run.held} {run.held === 1 ? "month" : "months"}.
         {placedMarkers.length > 0
-          ? ` ${placedMarkers.length} ${placedMarkers.length === 1 ? "event is" : "events are"} marked against the months they were recorded in.`
+          ? ` ${placedMarkers.length} ${placedMarkers.length === 1 ? "event is" : "events are"} marked at the month they were recorded.`
           : null}
       </p>
       {band ? <div className="relative" aria-hidden="true">

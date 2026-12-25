@@ -215,7 +215,7 @@ export function SinceLastVisit({
     <div data-testid="lapsed-return" className="weather-inset space-y-2">
       <div className="flex items-start justify-between gap-2">
         <p className="text-fluid-sm leading-5 text-slate-200">
-          <span className="font-semibold text-slate-50">Monday check &mdash; since your last read on {previous.recordDateLabel}{elapsedLabel}:</span>{" "}
+          <span className="font-semibold text-slate-50">Monday check &mdash; since you last read this on {previous.recordDateLabel}{elapsedLabel}:</span>{" "}
           {regimeChanged
             ? `conditions changed from ${previous.regimeLabel} to ${current.regimeLabel}.`
             : `still ${current.regimeLabel}, but the guidance changed.`}
@@ -239,16 +239,16 @@ export function SinceLastVisit({
           href={compareHrefForRecordDate(previous.recordDate)}
           className="weather-button inline-flex min-h-[36px] items-center px-3 py-1.5 text-fluid-nano font-semibold no-underline text-sky-200 hover:text-slate-50"
         >
-          Compare against your last visit &rarr;
+          Compare with your last visit &rarr;
         </Link>
       </div>
       <p className="text-fluid-nano text-slate-400">
-        Runway is a quarterly question, and this gap is longer.{" "}
+        Runway is worth checking every quarter, and it&rsquo;s been longer than that.{" "}
         <a
-          href="#runway-notes"
+          href="#company-calibration"
           className="text-slate-300 underline decoration-slate-600 underline-offset-4 hover:text-slate-50"
         >
-          Re-check your runway band
+          Check your runway again
         </a>
         .
       </p>

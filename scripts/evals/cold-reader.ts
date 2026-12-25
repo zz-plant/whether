@@ -325,7 +325,7 @@ async function main() {
       ],
     },
     {
-      path: "/trust",
+      path: "/signals",
       label: "trust",
       questions: [
         {

@@ -8,12 +8,12 @@
  * each in its own shape, and the page that explained them was the glossary.
  */
 import type { RegimeScores } from "../regimeEngineCore";
-import { BASE_RATE_SOURCE_LABELS } from "../report/regimeDescription";
+import { BASE_RATE_SOURCE_LABELS } from "../report/wording/regimeDescription";
 import { getRegimePublicLabel, isRegimeKey, REGIME_WEATHER_RATIONALES } from "../regimePresentation";
-import { MARGIN_LABEL, formatMargin, formatMarginBand } from "../report/reportFormatting";
-import { resolveNearestLineMargin } from "../report/confidence";
-import type { BriefDocument } from "../report/briefArtifact";
-import { basisClause } from "../report/scoringBasis";
+import { MARGIN_LABEL, NEXT_CHANGE_LABEL, describeMoveToChange, formatMargin, formatMarginBand } from "../report/wording/reportFormatting";
+import { resolveNearestLineMargin } from "../report/scores/confidence";
+import type { BriefDocument } from "../report/brief/briefArtifact";
+import { basisClause } from "../report/scores/scoringBasis";
 
 /**
  * The margin band ("Little") from either spelling of the engine's
@@ -27,10 +27,15 @@ export const formatExportConfidence = (code: string): string =>
 export const formatExportConfidenceWord = (code: string): string => formatExportConfidence(code).toLowerCase();
 
 /**
- * "Room before a change: little (risk appetite is 1 point away)", from the document's own
- * readings, so every paste prints the distance the band stands for.
+ * "Next change: Cloudy if risk appetite rises 3 points", from the document's own readings, in the
+ * words the pages use. It said "Room before a change: plenty (risk appetite is 3 points away)"
+ * until 2026-12-23, and "plenty" beside 3 points read as a mistake. Where the move can't be said,
+ * a change waiting for its second reading, it still does.
  */
-export const formatDocumentMargin = (document: {
+const distanceInWords = (points: number) => `${points} ${points === 1 ? "point" : "points"}`;
+
+export const describeDocumentNextChange = (document: {
+  conditions: Pick<BriefDocument["conditions"], "regime">;
   confidence: BriefDocument["confidence"];
   readings: Pick<BriefDocument["readings"], "scores"> & {
     thresholds: Pick<BriefDocument["readings"]["thresholds"], "tightnessRegime" | "riskAppetiteRegime">;
@@ -40,7 +45,7 @@ export const formatDocumentMargin = (document: {
       "baseRateUsed" | "curveSlope" | "tightnessPressure" | "tightnessSaturated" | "baseRateVelocityPoints"
     >
   >;
-}): string => {
+}): { label: string; value: string } => {
   const margin = resolveNearestLineMargin({
     scores: {
       ...document.readings.scores,
@@ -52,7 +57,20 @@ export const formatDocumentMargin = (document: {
     },
     thresholds: document.readings.thresholds,
   });
-  return `${MARGIN_LABEL}: ${formatMargin(document.confidence, margin).replace(/^./, (first) => first.toLowerCase())}`;
+  const { scores, thresholds } = document.readings;
+  const belowLine = margin?.signal === "tightness" ? scores.tightness < thresholds.tightnessRegime : scores.riskAppetite < thresholds.riskAppetiteRegime;
+  const move = margin
+    ? describeMoveToChange({ ...margin, belowLine }, document.conditions.regime, distanceInWords)
+    : null;
+  return move
+    ? { label: NEXT_CHANGE_LABEL, value: move }
+    : { label: MARGIN_LABEL, value: formatMargin(document.confidence, margin).replace(/^./, (first) => first.toLowerCase()) };
+};
+
+/** The same, as one line under its label. */
+export const formatDocumentMargin = (document: Parameters<typeof describeDocumentNextChange>[0]): string => {
+  const { label, value } = describeDocumentNextChange(document);
+  return `${label}: ${value}`;
 };
 
 /**

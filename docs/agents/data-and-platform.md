@@ -89,8 +89,8 @@ and its history download now serves a JavaScript proof-of-work page, so it is no
 
 **`/api/health` reports degraded feeds (2026-10-13).** It used to ask only whether a report
 loaded, and a report built from stale inputs loads: it said "ok" while `/trust` read
-"Treasury · Stale · 14h old". It now lists every live source `/trust` counts as degraded
-(`listDegradedLiveSources`, `lib/report/sourceHealth.ts`) under `degradedSources`, each with a
+"Treasury · Stale · 14h old". It now lists every live source `/signals` counts as degraded
+(`listDegradedLiveSources`, `lib/report/data/sourceHealth.ts`) under `degradedSources`, each with a
 `state`: `stale` (past its window), `unconfirmed` (no fetch on record) or `cached` (a fallback
 inside its window). `staleSources` is the `stale` subset. Any entry makes the overall status
 `"degraded"` (HTTP 200). `dependencies.dataFreshness` is `stale`, `ok`, or `unknown` when no
@@ -112,7 +112,7 @@ Friday fetch read "fresh" on Monday with three runs missed.
 active `ingestionStore` (backend, `sqlite`/`kv` storage mode, model and snapshot state, next alarm,
 and whether a legacy KV model was migrated), `decisionEventLog` (backend and latest index),
 `runOutcomes` for every scheduled lane (`ok` / `failing` / `overdue` / `never`, with duration and
-age), and the last `homePageCache` observation (strategy, outcome, cache key). `/trust`'s scheduled
+age), and the last `homePageCache` observation (strategy, outcome, cache key). `/signals`' scheduled
 runs section falls back to the KV-backed latest outcomes when the Analytics Engine read is not
 configured or unavailable, so automation stays observable without a telemetry token.
 
@@ -120,7 +120,7 @@ configured or unavailable, so automation stays observable without a telemetry to
 handlers, and may run in an isolate neither has primed. Its constructor ignored `env` until
 2026-10-13, so the hourly alarm's ingest read no `FRED_API_KEY` through `readSetting`; in
 production every feed sat at the 02:00 cron's fetch all day ("Treasury · Stale · 14h old" on
-`/trust`). It calls `installBindings(env)` now, and `tests/ingestCoordinator.test.ts` holds it.
+`/trust`). It calls `installBindings(env)` now, and `tests/worker/ingestCoordinator.test.ts` holds it.
 Any new Durable Object or Workflow that calls into `lib/` does the same.
 
 `worker/ingestCoordinator.ts` is a SQLite-backed Durable Object that owns the materialized
@@ -141,7 +141,7 @@ own code (`lib/summary/regimeArchiveRebuild.ts` over `regimeArchiveFiles.ts` and
 commit, never over the series bundled into the running deployment. The daily 02:00 UTC cron starts
 it; it opens a pull request on Tuesdays, or on any day a month-end the base lacks appears on FRED.
 Until 2026-11-03 it only copied the KV month in progress into the month rail, which
-`tests/summaryDerivedHistory.test.ts` rejects whenever the archive does not have that month yet.
+`tests/lib/summary/summaryDerivedHistory.test.ts` rejects whenever the archive does not have that month yet.
 Promoted to production (`WHETHER_HISTORY_WORKFLOW=1`); needs `GITHUB_TOKEN`.
 
 ## Brief freeze Workflow
@@ -149,7 +149,7 @@ Promoted to production (`WHETHER_HISTORY_WORKFLOW=1`); needs `GITHUB_TOKEN`.
 `worker/workflows/weeklyBriefFreeze.ts` appends this week's brief to `data/published_briefs.json`
 behind a pull request, from inside Cloudflare. The routine it stands in for ran in a sandbox whose
 egress proxy denies FRED, so every run failed before it had a week to write. The record comes from
-`lib/report/publishedBriefRecord.ts`, which `scripts/freezeWeeklyBrief.ts` also uses, and passes
+`lib/report/brief/publishedBriefRecord.ts`, which `scripts/freezeWeeklyBrief.ts` also uses, and passes
 `assessPublishReadiness` before anything is built; a week that is not publishable makes the first
 step throw, and the platform retries it hourly up to five times. The archive is append-only at the
 merge: a slug the base branch already carries is left exactly as it is. Promoted to production
@@ -158,11 +158,63 @@ read rather than after it, so the flag and the secret can be set in either order
 promoted. Checklist: `docs/cloudflare-deployment-runbook.md`, "Promoting the brief freeze to
 production".
 
+## Backups and browser checks
+
+Since 2026-12-24 the daily run copies `WHETHER_DURABLE_KV` to the private `whether-backups` bucket
+(`lib/backup/savedDataBackup.ts`). It copies every key except the prefixes in `REBUILT_PREFIXES`, so
+**a new kind of record is backed up without being added anywhere**. Add a prefix to that list only
+when the site can fetch or work the records out again. The copies hold subscribers' addresses: keep
+them, and anything read from them, out of logs, errors, fixtures and pull requests. Restoring:
+runbook, "Backups".
+
+The same run reads what two outside checks found when they opened the site in WebKit and in Safari
+(`lib/delivery/browserChecks.ts`, `upkeep/browser-check/README.md`). `upkeep/browser-check/` deploys
+as its own Worker and is not part of the site's bundle.
+
+## Source files for a published week
+
+Since 2026-12-22 the freeze also keeps the file a week's rates can be checked in
+(`lib/report/brief/briefSourceData.ts`): Treasury's own daily rates CSV for the year, fetched when the week
+is published, stored in the `whether-source-data` R2 bucket under `weeks/<slug>/<sha256>.csv` and named
+in the week's record as `sourceFiles`. `/brief/<week>` links it, `/brief/<week>/source/<file>` serves
+it, and `bun run brief:redo <week>` downloads it, checks its hash and scores the week again.
+
+A file is kept only if the rates in it score the week to the record's own numbers. If it does not, or
+cannot be fetched or stored, the week is published without one and the `brief-source-file` row and
+notice say why. No later run adds a file to a published week, and none may be added by hand: a file
+fetched afterwards is what the source says now, not what the week was published with. The weeks up to
+2026-w51 have none, and their pages say so.
+
+What may be copied was read from each publisher's terms on 2026-12-22. Read them again before adding a
+source:
+
+| Source | Used for | Terms | So |
+| --- | --- | --- | --- |
+| US Treasury daily rates | all three rates both scores start from | US government work; no reuse restriction found on its site | copied |
+| FRED (site and API) | usual route for the same rates, the VIX and the index | bars storing, caching or archiving any of its content, or passing on a stored copy, without written consent | never copied into the bucket |
+| Cboe (VIX) | the volatility points in risk appetite | redistribution needs its approval | linked; the closes used are in the record |
+| Chicago Fed (NFCI) | the credit points in funding pressure | republication needs written permission | linked; the value used is in the record |
+
+So the saved file is usually not the response the scorer read, because the live read prefers FRED.
+Page copy says what is true of it (Treasury's file, saved at publication, whose rates are the week's)
+and nothing more. The bucket's lock can be lifted by whoever owns the account, so no copy may say the
+files cannot change; the hash in the repository is what a reader can hold the file to.
+
+## Pages that repeat each other
+
+On Tuesdays the daily run reads the site's own pages in process and compares what they say
+(`lib/copy/repeatedPages.ts`). A page that shares half its sentences with one other page, word for
+word or reworded, is emailed to the owner once. Pages filled from a template (companies, briefs,
+history, signal scenarios) are left out. Workers AI's `@cf/google/embeddinggemma-2` does the
+comparing, on production only, and is the site's only use of the `AI` binding: **no page, brief or call
+is written by a model**. `bun run audit:near-duplicates -- --copy` asks the same question sentence by
+sentence, on a local model, before a page ships.
+
 ## Reading telemetry back
 
 The Analytics Engine binding is write-only from a Worker. `lib/telemetry/runHistory.ts` reads the
 `cron-step` stream through the SQL API with `CLOUDFLARE_ACCOUNT_ID` and
-`CLOUDFLARE_ANALYTICS_READ_TOKEN`, and `/trust` renders it as "Scheduled runs": one row per cron
+`CLOUDFLARE_ANALYTICS_READ_TOKEN`, and `/signals` renders it as "When the data jobs last ran": one row per cron
 step with runs, failures, and last success over 30 days. Unconfigured renders nothing; a failed
 read renders its reason. Every scheduled step writes that stream, including the signal refresh
 itself since 2026-09-14, so an empty window means the cron did not fire, not that nothing was
@@ -170,7 +222,7 @@ measured.
 
 The activation funnel is the second read. `lib/telemetry/activationFunnelReport.ts` counts the
 `activation` stream's four steps per completed ISO week — never the week in flight — and the
-Monday cron records the result to KV (`lib/telemetry/recordActivationFunnel.ts`) so `/trust` can
+Monday cron records the result to KV (`lib/telemetry/recordActivationFunnel.ts`) so `/signals` can
 render "Reader returns" from one KV get instead of a paged SQL query on the render path. An
 unconfigured or failed read writes nothing, so absent credentials never overwrite last week's
 counts with zeros.

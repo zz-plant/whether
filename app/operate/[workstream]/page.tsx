@@ -4,14 +4,17 @@ import { notFound } from "next/navigation";
 import { buildBreadcrumbList, buildPageMetadata } from "../../../lib/seo";
 import { buildWorkstreamStructuredData, graph } from "../../../lib/seo/pageStructuredData";
 import { ReportShell } from "../../components/reportShell";
-import { loadWeeklyBriefSnapshot } from "../../../lib/report/weeklyBriefSnapshot";
+import { loadWeeklyBriefSnapshot } from "../../../lib/report/brief/weeklyBriefSnapshot";
 import { RunwayPlannerPanel } from "../components/runwayPlannerPanel";
+import { splitPlanFromQuery } from "../components/runwayPlanLink";
+import { PlainActionLink } from "../../components/ui/actionLink";
 import { SaasMultiplesSection } from "../components/saasMultiplesSection";
 import { operationsSectionLinks } from "../../../lib/navigation/planningNavigation";
 import { buildGroupBreadcrumbs } from "../../../lib/navigation/breadcrumbs";
 
 import { WORKSTREAMS, isWorkstream, workstreamSlugs } from "../workstreams";
-import { isSavedCopy } from "../../../lib/report/provenanceStatus";
+import { buildDegradedSourceRows, summarizeSourcesBehind } from "../../../lib/report/data/sourceHealth";
+import { isSavedCopy } from "../../../lib/report/data/provenanceStatus";
 
 type Params = { workstream: string };
 
@@ -61,12 +64,17 @@ export default async function OperateWorkstreamPage({
           pageSummary: entry.pageSummary,
           sectionLinks: operationsSectionLinks[entry.slug] ?? operationsSectionLinks.plan,
           currentPath,
-          tabsQuery: new URLSearchParams(
-            Object.entries(resolvedSearchParams ?? {}).flatMap(([key, value]) => (value ? [[key, value]] : [])),
-          ).toString() || undefined,
+          // Without a plan's figures: the browser fetches the tabs ahead, which would send an old link's again.
+          tabsQuery: splitPlanFromQuery(
+            new URLSearchParams(
+              Object.entries(resolvedSearchParams ?? {}).flatMap(([key, value]) => (value ? [[key, value]] : [])),
+            ).toString(),
+          ).rest || undefined,
         },
         trust: {
           trustStatusTone,
+          degradedSourceRows: buildDegradedSourceRows(reportData.sourceHealth),
+          sourcesNote: isFallback || reportData.historicalSelection ? null : summarizeSourcesBehind(reportData.sourceHealth).detail,
           showOfflineBadge: isFallback && !reportData.historicalSelection,
         },
         /* The trail as structured data only. A visible "Decide / Runway planner"
@@ -90,7 +98,16 @@ export default async function OperateWorkstreamPage({
         <div id="ops-runway-planner">
           <RunwayPlannerPanel assessment={assessment} sensors={sensors} macroSeries={macroSeries} recordDateLabel={recordDateLabel} />
         </div>
-        {/* The public SaaS basket, beside the raise window it informs (2026-11-25; it was
+        {/* The page's one next step (2026-12-23). The decision box reads the cash, spend and
+            revenue saved here, so a figure typed above sizes the answer there. */}
+        <section aria-labelledby="runway-next-heading" className="space-y-3" data-next-step>
+          <h2 id="runway-next-heading" className="type-section">Thinking about a hire or a contract?</h2>
+          <p className="max-w-prose text-sm text-slate-300">
+            Type it in and get this week&rsquo;s rule for it, sized to the figures you entered here.
+          </p>
+          <PlainActionLink href="/operate#ops-decision-shield" variant="ghost">Check a decision &rarr;</PlainActionLink>
+        </section>
+        {/* The public SaaS basket, beside the raise date it informs (2026-11-25; it was
             /comps). Behind its own boundary: a slow quote source never holds the planner. */}
         <Suspense fallback={null}>
           <SaasMultiplesSection />

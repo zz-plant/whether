@@ -4,20 +4,30 @@
  */
 import type { RegimeAssessment } from "./regimeEngine";
 import { REGIME_REVERSAL_DAYS } from "./regimeEngine";
-import { BASE_RATE_SOURCE_LABELS } from "./report/regimeDescription";
+import { BASE_RATE_SOURCE_LABELS } from "./report/wording/regimeDescription";
 import { REGIME_LABELS } from "./regimePresentation";
-import { formatSignalReading } from "./report/signalTranslations";
+import { formatSignalReading } from "./report/wording/signalTranslations";
+import { anyPauseConditionMet, buildCanonicalBoundedDecisionRules, decisionAreaLabel, type DecisionArea } from "./report/decisions/boundedDecisionRules";
 import {
+  DECISION_ACTION_AREA,
   DECISION_ACTION_LABELS,
   DECISION_GUARDRAILS,
+  DECISION_VERDICT_LABELS,
   DECISION_VERDICT_MATRIX,
+  DECISION_WAY_IN,
 } from "./decisionShieldConfig";
+import { describeWhatWouldChange } from "./decisionChange";
+import { bringsAYearOfCashIn, namesReplacement, readsAsReplacement, readsAsUndoable } from "./planTerms";
 import {
   computeRunwayShare,
   formatCommitmentUsd,
   parsePlanClauses,
+  sizeCommitment,
+  type ClauseDirection,
+  type CommitmentFigures,
   type ParsedCommitment,
   type ParsedPlanClause,
+  type PlanDepartment,
 } from "./planCommitment";
 import { netMonthlyBurnUsd, resolveProfileRunwayMonths, type OperatorProfile } from "./operatorProfile";
 
@@ -46,9 +56,9 @@ export type DecisionVerdict = "SAFE" | "RISKY" | "DANGEROUS";
 const VERDICT_ORDER: DecisionVerdict[] = ["SAFE", "RISKY", "DANGEROUS"];
 
 const VERDICT_COPY: Record<DecisionVerdict, string> = {
-  SAFE: "a safe move",
-  RISKY: "a risky move",
-  DANGEROUS: "a dangerous move",
+  SAFE: "a move that fits",
+  RISKY: "a move to limit",
+  DANGEROUS: "a move to hold",
 };
 
 const LIFECYCLE_COPY: Record<LifecycleStage, string> = {
@@ -126,18 +136,18 @@ const buildSensorBullets = (assessment: RegimeAssessment): string[] => {
   bullets.push(
     baseRate > baseRateTightness
       ? `${rateLabel} is ${baseRate.toFixed(2)}%, above the ${baseRateTightness}% line where capital gets expensive.`
-      : `${rateLabel} is ${baseRate.toFixed(2)}%, below the ${baseRateTightness}% line, so the cost of capital is manageable.`
+      : `${rateLabel} is ${baseRate.toFixed(2)}%, below the ${baseRateTightness}% line where capital gets expensive.`
   );
 
   if (curveSlope === null) {
-    bullets.push("The recession warning gauge is unavailable this week, so inversion risk is unconfirmed.");
+    bullets.push("There is no reading for the gap between long and short rates this week.");
   } else if (curveSlope < 0) {
     bullets.push(
-      `The recession warning gauge (10-year minus 2-year rate) is ${curveSlope.toFixed(2)}%: long-term rates are below short-term rates. That has historically come before recessions.`
+      `The gap between long and short rates (10-year minus 2-year rate) is ${curveSlope.toFixed(2)}%: long-term rates are below short-term rates. That has historically come before recessions.`
     );
   } else {
     bullets.push(
-      `The recession warning gauge (10-year minus 2-year rate) is +${curveSlope.toFixed(2)}%: long-term rates are above short-term rates. That leaves room for risk-taking.`
+      `The gap between long and short rates (10-year minus 2-year rate) is +${curveSlope.toFixed(2)}%: long-term rates are above short-term rates. That leaves room for risk-taking.`
     );
   }
 
@@ -151,7 +161,24 @@ const buildSensorBullets = (assessment: RegimeAssessment): string[] => {
   return bullets;
 };
 
-const buildReversalTrigger = (assessment: RegimeAssessment) => {
+/**
+ * What this move waits on. A move the weekly guidance covers waits on that area's own
+ * published lines, the ones the table on the same page prints (2026-12-22): a hire was told
+ * to revisit at the lines where conditions change (70 and 50), for 30 days, two sections
+ * under Hiring's restart at 66 and 54. A move no area covers (a discount, a divestiture, a
+ * restructure) has no line of its own, so it waits on conditions.
+ */
+const buildReversalTrigger = (assessment: RegimeAssessment, action: DecisionAction) => {
+  const rule = buildCanonicalBoundedDecisionRules(assessment).find((entry) => entry.area === DECISION_ACTION_AREA[action]);
+  if (rule) {
+    const { tightness, riskAppetite } = assessment.scores;
+    const now = `Funding pressure is ${tightness} and risk appetite is ${riskAppetite} now.`;
+    const held = anyPauseConditionMet(rule, assessment.scores);
+    /* The rule's own sentence can end on the reading ("Funding pressure is 90 now."); the pair is printed once. */
+    const line = (held ? rule.resumeTrigger : rule.pauseTrigger).replace(/\.\s.*$/, ".");
+    return held ? `${line} ${now}` : `This area is running. ${line} ${now}`;
+  }
+
   const { tightnessRegime, riskAppetiteRegime } = assessment.thresholds;
   const cash = `funding pressure (now ${assessment.scores.tightness})`;
   const risk = `risk appetite (now ${assessment.scores.riskAppetite})`;
@@ -186,7 +213,7 @@ export const evaluateDecision = (
     summary: `On this week's signals, ${actionLabel.toLowerCase()} is ${VERDICT_COPY[verdict]} for a ${LIFECYCLE_COPY[input.lifecycle]} company in ${REGIME_LABELS[assessment.regime]} conditions.`,
     bullets,
     guardrail: DECISION_GUARDRAILS[input.action],
-    reversalTrigger: buildReversalTrigger(assessment),
+    reversalTrigger: buildReversalTrigger(assessment, input.action),
   };
 };
 
@@ -254,12 +281,7 @@ const COMMITMENT_SHARE_SEVERE = 0.5;
  * plan graded dangerous purely on size — crediting the week for a call the week
  * did not make, directly above a sizing line that said otherwise.
  */
-type VerdictDriver = "REGIME" | "RUNWAY" | "REVERSIBILITY" | "SIZE";
-
-export const isBusinessModel = (
-  value: string,
-): value is NonNullable<CompanyFinancialProfile["businessModel"]> =>
-  value === "VC_BACKED" || value === "BOOTSTRAPPED";
+export type VerdictDriver = "REGIME" | "HOLD" | "RUNWAY" | "REVERSIBILITY" | "REPLACEMENT" | "PAID_UP_FRONT" | "SIZE";
 
 interface PlanStressTestRequest {
   planText: string;
@@ -308,6 +330,12 @@ export interface GradedPlan {
   boundedGuardrail: string;
   reversalTrigger: string;
   reversibleAlternative: string;
+  /** The area whose pause line is met this week, when the plan falls under it. */
+  heldArea: DecisionArea | null;
+  /** What to hold a plan to that goes ahead because it can be undone. Null for every other plan. */
+  limit: string | null;
+  /** What would move the verdict: the plan's terms or size, or the week. Null where the plan already fits. */
+  whatWouldChange: string | null;
   financialImpactSummary?: string;
 }
 
@@ -334,14 +362,6 @@ interface UngradedPlan {
 
 export type PlanStressTestResult = GradedPlan | UngradedPlan;
 
-export interface PlanComparisonResult {
-  planA: PlanStressTestResult;
-  planB: PlanStressTestResult;
-  /** Null when either plan could not be graded, so there is nothing to prefer. */
-  preferredPlan: "A" | "B" | "TIE" | null;
-  comparativeRecommendation: string;
-}
-
 type Detection = { category: DecisionCategory; action: DecisionAction } | { ungraded: Omit<UngradedPlan, "verdict" | "commitments"> };
 
 const GRADABLE_DECISIONS =
@@ -366,6 +386,11 @@ const VENTURE_DEBT = /\bventure\s+(?:debt|loan)\b/;
 /* "add 3 AWS GPU nodes", "open 2 new instances": a count of machines, the nearest noun after the number. */
 const ADDED_MACHINES =
   /\b(?:add|adding|open)\s+\d{1,4}\s+(?:[a-z0-9][a-z0-9-]*\s+){0,3}?(?:gpus?|servers?|nodes?|instances?|clusters?|machines?|vms?|replicas?)\b/;
+
+/* "open two senior backend roles", "adding 3 new reqs": a count of roles, in digits or in words, with
+   what they are in between. Only beside a hiring verb, so "two people on the project" is not a hire. */
+const OPENED_ROLES =
+  /\b(?:add|adding|open|opening)\s+(?:\d{1,4}|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\s+(?:[a-z][a-z-]*\s+){0,3}?(?:roles?|reqs?|requisitions?|positions?|people|hires?|heads?)\b/;
 
 /* A tender offer is also how a buyer acquires a company, which spends cash the test has a row for.
    The company has to be what the offer is for: "for employees at our startup" only mentions one. */
@@ -428,9 +453,11 @@ const detectCategoryAndAction = (text: string, categoryOverride?: DecisionCatego
      A number of machines is not a number of people: "add 3 AWS GPU nodes"
      was graded as a hire until 2026-11-25. */
   if (
-    /\b(hire|hires|hired|hiring|headcount|recruit|recruiting|poach|engineer|engineers|sdr|developer|contractor|contractors|freelancer|consultant|team member)\b/.test(lower)
+    namesReplacement(lower)
+    || /\b(hire|hires|hired|hiring|headcount|recruit|recruiting|poach|engineer|engineers|sdr|developer|contractor|contractors|freelancer|consultant|team member)\b/.test(lower)
     || (/\b(?:add|adding|open)\s+\d{1,4}\b/.test(lower) && !ADDED_MACHINES.test(lower))
     || /\b\d{1,4}\s+(?:new\s+)?(?:roles?|people)\b/.test(lower)
+    || OPENED_ROLES.test(lower)
     /* Growing a team is hiring, not a new market: "expand our outbound sales team" graded as a
        regional expansion once a plan's clauses were read on their own. */
     || /\b(?:expand|expanding|grow|growing|scale|scaling|build|building)\s+(?:out\s+)?(?:\S+\s+){0,3}?team\b/.test(lower)
@@ -493,11 +520,13 @@ export const routePlanText = (
     : { gradable: true, category: detection.category };
 };
 
+const isDiscount = (text: string) => /\bdiscounts?\b/i.test(text);
+
 /* The pricing row is keyed DISCOUNT, and it also grades vendor deals and annual contracts. A headline
    calling those a discount answered a plan that never offered one. */
 const headlineActionLabel = (action: DecisionAction, text: string) => {
   const lower = text.toLowerCase();
-  if (action !== "DISCOUNT" || /\bdiscounts?\b/.test(lower)) return formatDecisionAction(action);
+  if (action !== "DISCOUNT" || isDiscount(lower)) return formatDecisionAction(action);
   if (/\bannual\s+contracts?\b/.test(lower)) return "Annual contract";
   return /\bpric(?:e|es|ing)\b/.test(lower) ? "This pricing change" : "This deal";
 };
@@ -509,23 +538,36 @@ const buildStressHeadline = ({
   verdictDriver,
   regimeLabel,
   runwayMonths,
+  heldArea,
 }: {
   actionLabel: string;
   verdict: DecisionVerdict;
   verdictDriver: VerdictDriver;
   regimeLabel: string;
   runwayMonths?: number;
+  /** The area whose hold decided, on a `HOLD`. */
+  heldArea?: DecisionArea | null;
 }): string => {
+  const call = DECISION_VERDICT_LABELS[verdict].toLowerCase();
   if (verdictDriver === "SIZE") {
-    return `${actionLabel} is ${verdict} at this size, not on ${regimeLabel} conditions alone.`;
+    return `${actionLabel}: ${call} because of its size.`;
   }
   if (verdictDriver === "RUNWAY") {
-    return `${actionLabel} is ${verdict} on ${runwayMonths} months of runway in ${regimeLabel} conditions.`;
+    return `${actionLabel}: ${call} on ${runwayMonths} months of runway in ${regimeLabel} conditions.`;
+  }
+  if (verdictDriver === "HOLD" && heldArea) {
+    return `${actionLabel}: ${call}, because ${decisionAreaLabel(heldArea).toLowerCase()} is on hold.`;
   }
   if (verdictDriver === "REVERSIBILITY") {
-    return `${actionLabel} is ${verdict} because the plan is structured to be reversible.`;
+    return `${actionLabel}: ${call}, because it can be undone.`;
   }
-  return `${actionLabel} is ${verdict} in ${regimeLabel} conditions.`;
+  if (verdictDriver === "REPLACEMENT") {
+    return `${actionLabel}: ${call}, because it replaces someone who left.`;
+  }
+  if (verdictDriver === "PAID_UP_FRONT") {
+    return `${actionLabel}: ${call}, because it brings in a year of cash.`;
+  }
+  return `${actionLabel}: ${call} in ${regimeLabel} conditions.`;
 };
 
 interface DecisionGradeInput {
@@ -534,6 +576,10 @@ interface DecisionGradeInput {
   lifecycle: LifecycleStage;
   category: DecisionCategory;
   action: DecisionAction;
+  /** Whether it can be undone. The caller's word when given; read out of the text when not. */
+  reversible?: boolean;
+  /** Whether it only replaces someone who left. The caller's word when given; read out of the text when not. */
+  replacement?: boolean;
   profile?: CompanyFinancialProfile;
   /** Returned as the result's `commitment`. */
   commitment: ParsedCommitment;
@@ -544,6 +590,13 @@ interface DecisionGradeInput {
   /** What the headline names when size decides, in place of the decision's own label. */
   sizeSubject?: string;
 }
+
+/** The area this move falls under, when one of that area's own pause lines is met this week. */
+const heldAreaFor = (assessment: RegimeAssessment, action: DecisionAction): DecisionArea | null => {
+  const area = DECISION_ACTION_AREA[action];
+  const rule = area ? buildCanonicalBoundedDecisionRules(assessment).find((entry) => entry.area === area) : undefined;
+  return rule && anyPauseConditionMet(rule, assessment.scores) ? rule.area : null;
+};
 
 const describeSpend = (usd: number, count: number) =>
   count > 1 ? `${formatCommitmentUsd(usd)} across ${count} commitments` : formatCommitmentUsd(usd);
@@ -594,17 +647,42 @@ const gradeDecision = (
     }
   }
 
-  const isExplicitlyReversible = /\b(contract-to-hire|contract to hire|milestone|(?:monthly|flexible) rolling|month-to-month|on-demand|convertible|short-term|reversible)\b/i.test(text);
-  if (isExplicitlyReversible && verdict === "RISKY") {
-    verdict = "SAFE";
-    verdictDriver = "REVERSIBILITY";
+  /*
+   * An area's own hold outranks the conditions (2026-12-23). The matrix grades a move by the
+   * week's condition and the area pauses on its own lines, so in a Cloudy week a hire graded
+   * "Go ahead with limits" here while every page said Hiring was on hold. One rule, in the one
+   * place every surface grades from: the box on the brief and the plan page, the API, Slack and
+   * the agent tool.
+   *
+   * What a held week still allows comes first. Hiring's own rule is "only replace people who
+   * leave", so a replacement fits. A plan that can be undone goes ahead with limits: it fitted
+   * outright in a Cloudy week and was refused in a Freezing one, on the terms this file suggests.
+   * Neither talks past a runway under the line, or past the size below.
+   */
+  const heldArea = heldAreaFor(assessment, action);
+  const undoable = input.reversible ?? readsAsUndoable(text, action);
+  if (verdictDriver !== "RUNWAY" && (heldArea || verdict !== "SAFE")) {
+    if (action === "HIRE" && (input.replacement ?? readsAsReplacement(text, commitment.headcount))) {
+      verdict = "SAFE";
+      verdictDriver = "REPLACEMENT";
+    } else if (bringsAYearOfCashIn(text, action)) {
+      verdict = "SAFE";
+      verdictDriver = "PAID_UP_FRONT";
+    } else if (undoable) {
+      verdict = heldArea || verdict === "DANGEROUS" ? "RISKY" : "SAFE";
+      verdictDriver = "REVERSIBILITY";
+    } else if (heldArea && verdict !== "DANGEROUS") {
+      verdict = "DANGEROUS";
+      verdictDriver = "HOLD";
+    }
   }
+  const beforeSize = { verdict, verdictDriver };
 
   /*
-   * Size last, and deliberately after the reversibility upgrade above.
+   * Size last, and deliberately after the plan's own words above.
    *
-   * That upgrade reads a keyword out of the operator's own sentence, so running
-   * it after this would let the word "reversible" talk a commitment worth half
+   * Those read keywords out of the operator's own sentence, so running them
+   * after this would let the word "reversible" talk a commitment worth half
    * the company's cash back down to SAFE. Structure can soften a posture call;
    * it cannot shrink a number. Ordering is the whole guarantee here, so leave it.
    */
@@ -627,7 +705,7 @@ const gradeDecision = (
     if (runwayShare.share >= COMMITMENT_SHARE_SEVERE) {
       verdict = "DANGEROUS";
       verdictDriver = "SIZE";
-      sizingNote = `${spend} in the first year is ${pct}% of ${runwayShare.cashBasis}. That is at or over the ${Math.round(COMMITMENT_SHARE_SEVERE * 100)}% line, so this is graded dangerous on size alone.`;
+      sizingNote = `${spend} in the first year is ${pct}% of ${runwayShare.cashBasis}. Anything at or over ${Math.round(COMMITMENT_SHARE_SEVERE * 100)}% is a hold on size alone.`;
       fragileAssumptions.push(
         profile?.businessModel === "BOOTSTRAPPED"
           ? `Assumes customer revenue that refills ${pct}% of available cash arrives before this commitment ends.`
@@ -636,14 +714,14 @@ const gradeDecision = (
     } else if (runwayShare.share >= COMMITMENT_SHARE_ELEVATED) {
       verdict = adjustVerdict(verdict, "up");
       verdictDriver = "SIZE";
-      sizingNote = `${spend} in the first year is ${pct}% of ${runwayShare.cashBasis}. That is over the ${Math.round(COMMITMENT_SHARE_ELEVATED * 100)}% line, so the verdict is one step harsher than conditions alone would give.`;
+      sizingNote = `${spend} in the first year is ${pct}% of ${runwayShare.cashBasis}. That is over the ${Math.round(COMMITMENT_SHARE_ELEVATED * 100)}% line and makes the verdict one step more cautious.`;
     } else {
       sizingNote = `${spend} in the first year is ${pct}% of ${runwayShare.cashBasis}, under the ${Math.round(COMMITMENT_SHARE_ELEVATED * 100)}% line that would move the verdict.`;
     }
   } else if (sizedUsd !== null && revenueCoversSpend) {
-    sizingNote = `Read ${describeSpend(sizedUsd, sizedCount)} for the first year. Revenue covers your spending, so there is no burn to size it against: sizing it needs your cash in the bank, and without it the verdict rests on conditions alone.`;
+    sizingNote = `Read ${describeSpend(sizedUsd, sizedCount)} for the first year. Revenue covers your spending, so there is no burn to size it against. Add your cash in the bank to size it. For now the verdict is based on conditions alone.`;
   } else if (sizedUsd !== null) {
-    sizingNote = `Read ${describeSpend(sizedUsd, sizedCount)} for the first year, but sizing it needs your cash, or your runway and monthly spend. Without them the verdict rests on conditions alone.`;
+    sizingNote = `Read ${describeSpend(sizedUsd, sizedCount)} for the first year. To size it, add your cash, or your runway and monthly spend. For now the verdict is based on conditions alone.`;
   } else {
     sizingNote = "No amount in the plan, so this is graded on conditions only. Add a figure to size it against your cash.";
   }
@@ -674,8 +752,8 @@ const gradeDecision = (
     const fundingLoose = tightness <= 60 && riskAppetite >= 50;
     fragileAssumptions.push(
       fundingLoose
-        ? `Funding is loose now; watch for the short-term borrowing rate moving above ${baseRate.toFixed(2)}%.`
-        : "Assumes customer revenue keeps paying for this: funding is tight now, so a shortfall would be costly to raise."
+        ? `Funding is loose now. Watch for the short-term borrowing rate moving above ${baseRate.toFixed(2)}%.`
+        : "Assumes customer revenue keeps paying for this. Funding is tight now, and raising to cover a shortfall would be costly."
     );
   }
 
@@ -685,17 +763,22 @@ const gradeDecision = (
       "Hire for new roles on 6-month contract-to-hire terms that convert at a milestone. When hiring several, keep permanent offers to half the plan.";
   } else if (category === "INFRASTRUCTURE") {
     reversibleAlternative =
-      "Avoid multi-year upfront reservations; use 6-to-12 month convertible commitments or monthly rolling tiers to preserve liquidity.";
+      "Skip multi-year upfront reservations. Use 6-to-12 month convertible commitments or monthly rolling tiers and keep the cash.";
+  } else if (category === "PRICING" && !isDiscount(text)) {
+    /* The row grades vendor deals too, and told someone signing one to discount a year paid up front. */
+    reversibleAlternative = "Take it month to month, or get a break clause in writing before you sign for longer.";
   } else if (category === "PRICING") {
     reversibleAlternative =
-      "Give a discount only for the full year paid upfront, so it brings in cash you don't have to raise.";
+      "Only discount a full year paid upfront. That's cash you don't have to raise.";
   } else if (category === "ROADMAP") {
     reversibleAlternative =
-      "Stage the refactor in 2-week vertical slices, so you can stop after any one of them.";
+      "Split the refactor into 2-week vertical slices and leave yourself free to stop after any one of them.";
   } else {
     reversibleAlternative =
       "Write 90-day reviews into the agreement, with break clauses tied to quarterly revenue targets.";
   }
+
+  const wayIn = DECISION_WAY_IN[action === "DISCOUNT" && !isDiscount(text) ? "VENDOR_DEAL" : action];
 
   return {
     verdict,
@@ -705,6 +788,7 @@ const gradeDecision = (
       verdictDriver,
       regimeLabel,
       runwayMonths: profile?.runwayMonths,
+      heldArea,
     }),
     detectedCategory: category,
     detectedAction: action,
@@ -716,19 +800,30 @@ const gradeDecision = (
     boundedGuardrail: baseEvaluation.guardrail,
     reversalTrigger: baseEvaluation.reversalTrigger,
     reversibleAlternative,
+    heldArea,
+    limit: verdict === "RISKY" && undoable ? wayIn?.limit ?? null : null,
+    whatWouldChange: describeWhatWouldChange({
+      ...beforeSize,
+      sizeLimitUsd: verdictDriver === "SIZE" && runwayShare ? runwayShare.cashUsd * COMMITMENT_SHARE_ELEVATED : null,
+      runwayLineMonths: RUNWAY_CRITICAL_MONTHS,
+      action,
+      terms: wayIn?.terms ?? null,
+      undoable,
+      heldArea,
+    }),
     financialImpactSummary,
   };
 };
 
-const NOT_GRADED_REDUCTION = "Not graded: this pauses, defers or cuts a commitment rather than adding one.";
+const NOT_GRADED_REDUCTION = "Not graded: this pauses, defers or cuts a commitment.";
 
 const NOTHING_ADDED: Omit<UngradedPlan, "verdict" | "commitments"> = {
-  headline: "Not graded: every part of this plan pauses, defers or cuts a commitment, and the stress test grades commitments that add spending.",
+  headline: "Not graded: every part of this plan pauses, defers or cuts a commitment. The stress test grades new spending.",
   nextStep: `${GRADABLE_DECISIONS} Name one of those in the plan to grade it.`,
   answerTopic: null,
 };
 
-type ClauseReading = ParsedPlanClause & { detection: Detection };
+type ClauseReading = ParsedPlanClause & { detection: Detection; reversible?: boolean; replacement?: boolean };
 
 /*
  * A plan's clauses, each placed on a decision row. A plan of one clause is detected as the whole
@@ -778,22 +873,84 @@ export const stressTestDecisionPlan = (
   assessment: RegimeAssessment,
   request: PlanStressTestRequest
 ): PlanStressTestResult => {
-  const lifecycle = request.lifecycle ?? "GROWTH";
-  const profile = request.companyProfile;
   const clauses = readPlanClauses(request.planText, request.category);
+  return gradeClauses(assessment, clauses, { lifecycle: request.lifecycle, profile: request.companyProfile, wholeText: request.planText });
+};
 
+const COMMITMENT_NAMES: Record<DecisionCategory, string> = {
+  HIRING: "Hiring",
+  ROADMAP: "Rewrite or rebuild",
+  PRICING: "Vendor deal",
+  INFRASTRUCTURE: "Infrastructure",
+  M_AND_A: "Acquisition",
+  GEOGRAPHIC_EXPANSION: "New region",
+  RESTRUCTURING: "Restructuring",
+};
+
+/** One commitment as figures: what it is, how much, how many people. No words of the plan's. */
+export type PlanCommitmentInput = {
+  category: DecisionCategory;
+  direction: ClauseDirection;
+  /** People added or, on a cut or a pause, taken off. A count, so never negative. */
+  figures: CommitmentFigures;
+  department: PlanDepartment | null;
+  reversible: boolean;
+  /** Hiring that only replaces someone who left. */
+  replacement?: boolean;
+};
+
+const readCommitmentInput = (input: PlanCommitmentInput): ClauseReading => {
+  const { headcount } = input.figures;
+  const cut = input.direction === "REDUCE";
+  const people = headcount === null ? null : `${headcount} ${headcount === 1 ? "person" : "people"}`;
+  const text = [cut ? `Paused or cut: ${COMMITMENT_NAMES[input.category].toLowerCase()}` : COMMITMENT_NAMES[input.category], input.department, people]
+    .filter((part) => part !== null)
+    .join(", ");
+  return {
+    text,
+    direction: input.direction,
+    commitment: sizeCommitment(input.figures),
+    headcountDelta: headcount === null ? null : cut ? -headcount : headcount,
+    department: input.department,
+    reversible: input.reversible,
+    replacement: input.replacement ?? false,
+    /* The category is given, so the detection reads no text. */
+    detection: detectCategoryAndAction("", input.category),
+  };
+};
+
+/**
+ * The stress test for a plan already read somewhere else (#1778). A caller that runs its own model
+ * over a private document sends what it found, as figures, and the document stays where it is. The
+ * grading is `stressTestDecisionPlan`'s own: the same rows, holds, sizing and combined total.
+ */
+export const stressTestCommitments = (
+  assessment: RegimeAssessment,
+  request: { commitments: readonly PlanCommitmentInput[]; lifecycle?: LifecycleStage; companyProfile?: CompanyFinancialProfile },
+): PlanStressTestResult =>
+  gradeClauses(assessment, request.commitments.map(readCommitmentInput), { lifecycle: request.lifecycle, profile: request.companyProfile });
+
+/** Grades what a plan names, however it was read: each commitment on its own, then all of them against the cash. */
+const gradeClauses = (
+  assessment: RegimeAssessment,
+  clauses: readonly ClauseReading[],
+  { lifecycle = "GROWTH", profile, wholeText }: { lifecycle?: LifecycleStage; profile?: CompanyFinancialProfile; wholeText?: string },
+): PlanStressTestResult => {
   const [only, ...others] = clauses;
-  if (only !== undefined && others.length === 0) {
+  /* A lone cut sent as figures says it is one. In a sentence it still grades as the row it names, kept for callers that rely on it. */
+  if (only !== undefined && others.length === 0 && (wholeText !== undefined || only.direction === "COMMIT")) {
     const { detection, ...clause } = only;
     if ("ungraded" in detection) {
       const reading = { ...clause, category: null, action: null, verdict: null, headline: detection.ungraded.headline };
       return { verdict: null, ...detection.ungraded, commitments: [reading] };
     }
     const graded = gradeDecision(assessment, {
-      text: request.planText,
+      text: wholeText ?? clause.text,
       lifecycle,
       category: detection.category,
       action: detection.action,
+      reversible: clause.reversible,
+      replacement: clause.replacement,
       profile,
       commitment: clause.commitment,
       sizedUsd: clause.commitment.annualUsd,
@@ -806,7 +963,7 @@ export const stressTestDecisionPlan = (
     };
   }
 
-  const gradable: (ParsedPlanClause & { category: DecisionCategory; action: DecisionAction })[] = [];
+  const gradable: (ParsedPlanClause & { reversible?: boolean; replacement?: boolean; category: DecisionCategory; action: DecisionAction })[] = [];
   const commitments: PlanCommitmentReading[] = clauses.map(({ detection, ...clause }) => {
     if (clause.direction === "REDUCE") {
       return { ...clause, ...decisionRow(detection), verdict: null, headline: NOT_GRADED_REDUCTION };
@@ -820,6 +977,8 @@ export const stressTestDecisionPlan = (
       lifecycle,
       category: detection.category,
       action: detection.action,
+      reversible: clause.reversible,
+      replacement: clause.replacement,
       profile,
       commitment: clause.commitment,
       sizedUsd: clause.commitment.annualUsd,
@@ -839,10 +998,10 @@ export const stressTestDecisionPlan = (
    * of every graded commitment together: two commitments of 30% each spend 60% of the cash, which
    * neither shows alone. Ties go to the larger commitment, then to the one written first.
    */
-  const amountOf = (clause: ParsedPlanClause) => clause.commitment.annualUsd ?? -1;
+  const amountOf = (clause: Pick<ParsedPlanClause, "commitment">) => clause.commitment.annualUsd ?? -1;
   const severityOf = (clause: (typeof gradable)[number]) =>
     VERDICT_ORDER.indexOf(
-      gradeDecision(assessment, { text: clause.text, lifecycle, category: clause.category, action: clause.action, profile, commitment: clause.commitment, sizedUsd: null, sizedCount: 0 }).verdict,
+      gradeDecision(assessment, { text: clause.text, lifecycle, category: clause.category, action: clause.action, reversible: clause.reversible, replacement: clause.replacement, profile, commitment: clause.commitment, sizedUsd: null, sizedCount: 0 }).verdict,
     );
   const driver = gradable
     .map((clause) => ({ clause, severity: severityOf(clause) }))
@@ -858,61 +1017,17 @@ export const stressTestDecisionPlan = (
     lifecycle,
     category: driver.category,
     action: driver.action,
+    reversible: driver.reversible,
+    replacement: driver.replacement,
     profile,
     commitment: largest.commitment,
     sizedUsd: totalAnnualUsd,
     sizedCount: amounts.length,
     sizeSubject: gradable.length > 1 ? "This plan" : undefined,
   });
-  return { ...plan, totalAnnualUsd, commitments };
-};
-
-export const compareDecisionPlans = (
-  assessment: RegimeAssessment,
-  planAText: string,
-  planBText: string,
-  companyProfile?: CompanyFinancialProfile
-): PlanComparisonResult => {
-  const planA = stressTestDecisionPlan(assessment, { planText: planAText, companyProfile });
-  const planB = stressTestDecisionPlan(assessment, { planText: planBText, companyProfile });
-
-  if (planA.verdict === null || planB.verdict === null) {
-    const ungraded = planA.verdict !== null ? "Plan B could not" : planB.verdict !== null ? "Plan A could not" : "Neither plan could";
-    return {
-      planA,
-      planB,
-      preferredPlan: null,
-      comparativeRecommendation: `${ungraded} be graded, so there is nothing to compare yet.`,
-    };
-  }
-
-  const scoreMap: Record<DecisionVerdict, number> = {
-    SAFE: 3,
-    RISKY: 2,
-    DANGEROUS: 1,
-  };
-
-  const scoreA = scoreMap[planA.verdict];
-  const scoreB = scoreMap[planB.verdict];
-
-  let preferredPlan: "A" | "B" | "TIE" = "TIE";
-  let comparativeRecommendation = "";
-
-  if (scoreA > scoreB) {
-    preferredPlan = "A";
-    comparativeRecommendation = `Plan A (${planA.verdict}) holds up better than Plan B (${planB.verdict}) in ${REGIME_LABELS[assessment.regime]} conditions.`;
-  } else if (scoreB > scoreA) {
-    preferredPlan = "B";
-    comparativeRecommendation = `Plan B (${planB.verdict}) is safer than Plan A (${planA.verdict}) because it is easier to reverse.`;
-  } else {
-    preferredPlan = "TIE";
-    comparativeRecommendation = `Both plans grade ${planA.verdict}. Prefer the one with the shorter commitment.`;
-  }
-
-  return {
-    planA,
-    planB,
-    preferredPlan,
-    comparativeRecommendation,
-  };
+  /* The line is about the commitment that decided, so in a plan of several it names which. */
+  const whatWouldChange = plan.whatWouldChange && gradable.length > 1 && plan.verdictDriver !== "SIZE"
+    ? `For “${driver.text}”: ${plan.whatWouldChange.charAt(0).toLowerCase()}${plan.whatWouldChange.slice(1)}`
+    : plan.whatWouldChange;
+  return { ...plan, whatWouldChange, totalAnnualUsd, commitments };
 };

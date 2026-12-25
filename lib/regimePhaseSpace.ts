@@ -32,7 +32,7 @@
 import type { RegimeKey } from "./types";
 import { REGIME_ORDER, REGIME_LABELS } from "./regimePresentation";
 import { DEFAULT_THRESHOLDS, type RegimeThresholds } from "./regimeEngineCore";
-import { regimeSignalLabel } from "./report/signalTranslations";
+import { regimeSignalLabel } from "./report/wording/signalTranslations";
 
 /**
  * Regime hues, in hex, for canvases that cannot resolve a CSS class — SVG fills
@@ -44,7 +44,7 @@ import { regimeSignalLabel } from "./report/signalTranslations";
  * The share cards, the meeting slide, the board deck and the email read this
  * table too, so a condition is one colour wherever it is drawn. The same four
  * hexes are the `--color-condition-*` utilities and the data-regime map in
- * app/styles/tokens.css; tests/regimeColourContract.test.tsx holds the three
+ * app/styles/tokens.css; tests/app/styles/regimeColourContract.test.tsx holds the three
  * together.
  *
  * Forecast (2026-11-12, .impeccable/surfaces/app-page-tsx.md): each condition is
@@ -341,9 +341,9 @@ export const resolvePhaseSpan = (raw: string | string[] | undefined) => {
 export const describePhaseGap = (gap: PhaseGap) => {
   const points = `${gap.distance.toLocaleString("en-US")} ${gap.distance === 1 ? "point" : "points"}`;
   if (gap.side === "on") {
-    return `${gap.label} is sitting at ${gap.boundary}; any move decides between here and ${gap.flipsToLabel}.`;
+    return `${gap.label} is exactly at ${gap.boundary}. Any move could change conditions to ${gap.flipsToLabel}.`;
   }
   return gap.side === "above"
-    ? `${gap.label} is ${points} above ${gap.boundary}. Falling back below it alone would read ${gap.flipsToLabel}.`
-    : `${gap.label} is ${points} below ${gap.boundary}. Rising above it alone would read ${gap.flipsToLabel}.`;
+    ? `${gap.label} is ${points} above ${gap.boundary}. If only that fell back below it, conditions would be ${gap.flipsToLabel}.`
+    : `${gap.label} is ${points} below ${gap.boundary}. If only that rose above it, conditions would be ${gap.flipsToLabel}.`;
 };

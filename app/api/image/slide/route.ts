@@ -4,7 +4,7 @@ import { formatMeetingSlideSvg } from "../../../../lib/export/meetingSlideExport
 import {
   isStartupVariantMode,
   type StartupVariantMode,
-} from "../../../../lib/report/boundedDecisionRules";
+} from "../../../../lib/report/decisions/boundedDecisionRules";
 
 export const revalidate = 3600;
 

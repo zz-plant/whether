@@ -6,15 +6,15 @@ import { buildSignalScenarioStructuredData } from "../../../../lib/seo/pageStruc
 import { JsonLdScript } from "../../../components/jsonLdScript";
 import { readProgrammaticPayload } from "../../../../lib/seo/programmaticPayloadBuilder";
 import { shouldNoindexPayload } from "../../../../lib/seo/freshnessIndexation";
-import type { SeoDecisionPayload } from "../../../../lib/report/seoDecisionPayload";
-import { publicDecisionLabels } from "../../../../lib/report/reportFormatting";
+import type { SeoDecisionPayload } from "../../../../lib/report/signals/seoDecisionPayload";
+import { publicDecisionLabels } from "../../../../lib/report/wording/reportFormatting";
 import { pauseConditionOnly } from "../../../../lib/export/exportTerms";
 import {
   DATA_CURRENCY_ACTION,
   DATA_CURRENCY_ACTION_HREF,
   buildDataCurrencyNotice,
-} from "../../../../lib/report/dataCurrencyNotice";
-import { DECISION_CONTRACT_LABELS } from "../../../../lib/report/reportCopy";
+} from "../../../../lib/report/signals/dataCurrencyNotice";
+import { DECISION_CONTRACT_LABELS } from "../../../../lib/report/wording/reportCopy";
 import { findSignalsCluster, signalScenarioTitle } from "../../clusterRoutes";
 import { findDecisionScenario, signalScenarioRoutes } from "../../../seoRouteClusters";
 import { findLeadAnswerForArea } from "../../../answers/decisionPages";
@@ -25,8 +25,8 @@ import { Breadcrumbs } from "../../../components/ui/breadcrumbs";
 import { ActionLink } from "../../../components/ui/actionLink";
 import { buildGroupBreadcrumbs, toVisibleBreadcrumbs } from "../../../../lib/navigation/breadcrumbs";
 import { toRoute } from "../../../../lib/navigation/routeType";
-import { compositeSignalScales } from "../../../../lib/report/signalTranslations";
-import { ruleMetricLabel } from "../../../../lib/report/boundedDecisionRules";
+import { compositeSignalScales } from "../../../../lib/report/wording/signalTranslations";
+import { ruleMetricLabel } from "../../../../lib/report/decisions/boundedDecisionRules";
 
 const signalScenarioIntentBySlug = {
   hiring: "cfo",
@@ -109,7 +109,7 @@ export const buildSignalDecisionScenarioMetadata = ({
        platforms cache never advertises a stale call. */
     imageParams: {
       template: "signals",
-      eyebrow: "Why it changed",
+      eyebrow: "Why this guidance?",
       ...(payload?.immediateAction && !shouldNoindexPayload(payload)
         ? { panelLabel: "This week", panelTitle: payload.immediateAction, panelBody: payload.currentCall }
         : {}),

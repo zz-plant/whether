@@ -1,4 +1,4 @@
-import { buildPublishedBriefPath, buildPublishedBriefTitle, getPublishedBriefs } from "../../lib/report/publishedBriefs";
+import { buildPublishedBriefPath, buildPublishedBriefTitle, getPublishedBriefs } from "../../lib/report/brief/publishedBriefs";
 import { escapeXml, organizationName } from "../../lib/seo";
 import { siteUrl } from "../../lib/siteUrl";
 

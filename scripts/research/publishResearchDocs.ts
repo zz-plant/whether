@@ -16,7 +16,7 @@ const MODULES = [
   {
     path: "lib/research/premiseTestDocs.ts",
     name: "PREMISE_TEST_DOCS",
-    test: "tests/premiseTestDocs.test.ts",
+    test: "tests/lib/research/premiseTestDocs.test.ts",
     sources: {
       registration: "docs/research/premise-test-preregistration.md",
       results: "docs/research/premise-test-results.md",
@@ -25,7 +25,7 @@ const MODULES = [
   {
     path: "lib/research/adviceCorpusDocs.ts",
     name: "ADVICE_CORPUS_DOCS",
-    test: "tests/adviceCorpusDocs.test.ts",
+    test: "tests/lib/research/adviceCorpusDocs.test.ts",
     sources: {
       registration: "docs/research/advice-corpus-preregistration.md",
       results: "docs/research/advice-corpus-results.md",

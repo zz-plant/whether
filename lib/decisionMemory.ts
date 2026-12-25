@@ -86,7 +86,7 @@ export type DecisionMemoryEntry = {
   writeId?: string;
 };
 
-export type DecisionMemoryPayload = {
+type DecisionMemoryPayload = {
   clientId?: string;
   teamId?: string;
   department?: DecisionDepartment;
@@ -206,7 +206,7 @@ import {
   assessDecisionStaleness,
   type MovedAssumption,
   type StalenessVerdict,
-} from "./report/decisionStaleness";
+} from "./report/decisions/decisionStaleness";
 
 type DecisionAssumptionVerdict = StalenessVerdict;
 

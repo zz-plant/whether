@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { fetchSecCompanyFiling } from "../../../lib/marketData/secEdgar";
-import type { CompanyFilingFailure } from "../../../lib/report/companyFiling";
+import type { CompanyFilingFailure } from "../../../lib/report/company/companyFiling";
 import { getWhetherKv } from "../../../lib/runtime/kv";
 import { checkRateLimit, clientKeyFor } from "../../../lib/runtime/rateLimit";
 

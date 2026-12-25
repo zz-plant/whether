@@ -1,23 +1,24 @@
 import { z } from "zod";
-import { formatMarginStamp } from "./report/reportFormatting";
+import { formatMarginStamp } from "./report/wording/reportFormatting";
 import { buildAgentEndpoints } from "./agent/discovery";
 import { REGIME_KEYS } from "./agent/inputs";
 import { loadAgentInterfaceContext, type AgentInterfaceContext } from "./agentInterface";
 import { REGIME_WEATHER_RATIONALES } from "./regimePresentation";
-import { decisionAreaLabel, ruleMetricLabel, type DecisionArea, type RuleCondition } from "./report/boundedDecisionRules";
-import { operatingLeverToDecisionArea } from "./report/businessAreaMap";
-import { assessPublishReadiness } from "./report/briefPublishGuard";
-import { comparisonBasis } from "./report/comparisonBasis";
-import { areaStateAt, buildDecisionMovementForReport } from "./report/decisionMovement";
-import { findSignalDelta } from "./report/evidenceReaderModel";
-import { buildSharedCorridorRails } from "./report/operatingCalls";
-import { describeScoreMovementCaveat, listScoreMovementParts } from "./report/scoreMovement";
-import { toScoringBasisPayload } from "./report/scoringBasis";
-import { signalReadingMeaning } from "./report/signalTranslations";
-import { buildUseConstraint } from "./report/useConstraint";
+import { decisionAreaLabel, ruleMetricLabel, type DecisionArea, type RuleCondition } from "./report/decisions/boundedDecisionRules";
+import { operatingLeverToDecisionArea } from "./report/decisions/businessAreaMap";
+import { assessPublishReadiness } from "./report/brief/briefPublishGuard";
+import { comparisonBasis } from "./report/changes/comparisonBasis";
+import { areaStateAt, buildDecisionMovementForReport } from "./report/changes/decisionMovement";
+import { findSignalDelta } from "./report/signals/evidenceReaderModel";
+import { buildSharedCorridorRails } from "./report/decisions/operatingCalls";
+import { describeScoreMovementCaveat, listScoreMovementParts } from "./report/changes/scoreMovement";
+import { toScoringBasisPayload } from "./report/scores/scoringBasis";
+import { summarizeSourcesBehind } from "./report/data/sourceHealth";
+import { signalReadingMeaning } from "./report/wording/signalTranslations";
+import { buildUseConstraint } from "./report/wording/useConstraint";
 import { siteUrl } from "./siteUrl";
-import { isSavedCopy } from "./report/provenanceStatus";
-import { resolveWeekGuidance } from "./report/weeklyBriefSnapshot";
+import { isSavedCopy } from "./report/data/provenanceStatus";
+import { resolveWeekGuidance } from "./report/brief/weeklyBriefSnapshot";
 
 /**
  * The compact state an agent decides from.
@@ -46,36 +47,36 @@ export const nextWeeklyCallDue = (now: Date): string => {
 const sideSchema = z.enum(["above", "below", "at"]);
 
 const lineSchema = z.object({
-  line: z.number().describe("The score at which this line sits."),
-  distance: z.number().describe("Points between today's score and the line; never negative."),
+  line: z.number().describe("The score where this line is set."),
+  distance: z.number().describe("Points between today's score and the line. Never negative."),
   side: sideSchema.describe("Which side of the line today's score is on."),
 });
 
 const conditionLineSchema = lineSchema.extend({
-  met: z.boolean().describe("True when the line's condition holds today: for the pause line, that the pause applies."),
+  met: z.boolean().describe("True when the line's condition is met today. For the pause line, that means the pause applies."),
 });
 
 const scoreSchema = z.object({
   label: z.string().describe("The name a reader sees for this score."),
   value: z.number().describe("Today's score, 0 to 100."),
   meaning: z.string().describe("What today's level means, in words."),
-  pause: conditionLineSchema.nullable().describe("The line past which new commitments pause; null when none is stated this week."),
-  resume: conditionLineSchema.nullable().describe("The line past which paused work resumes; null when none is stated this week."),
+  pause: conditionLineSchema.nullable().describe("The line past which new commitments pause. Null when none is stated this week."),
+  resume: conditionLineSchema.nullable().describe("The line past which paused work resumes. Null when none is stated this week."),
   change: lineSchema.describe("The line at which the conditions themselves change."),
-  previous: z.number().nullable().describe("The score at the earlier reading in `change.comparedWith`; null when nothing was compared."),
+  previous: z.number().nullable().describe("The score at the earlier reading in `change.comparedWith`. Null when nothing was compared."),
   delta: z.number().nullable().describe("Today's score minus `previous`, over the whole span, not per week."),
   perWeek: z.number().nullable().describe("`delta` spread over the days between the two readings, in points per week: what to pass a velocity."),
   moved: z
     .array(z.object({ source: z.string(), label: z.string(), points: z.number() }))
-    .describe("What `delta` is made of, signed; the points add up to `delta`. Empty when nothing moved or the split is not available."),
+    .describe("What `delta` is made of, signed. The points add up to `delta`. Empty when nothing moved or the split is not available."),
 });
 
-/** Which inputs set the scores (`lib/report/scoringBasis.ts`), shared by the state and the full brief. */
+/** Which inputs set the scores (`lib/report/scores/scoringBasis.ts`), shared by the state and the full brief. */
 const scoringBasisSchema = z
   .object({
     key: z
       .enum(["record", "extended"])
-      .describe("record: only the inputs the archive scores every month-end move the scores, so the record and the calibration study test the score that sets the guidance. extended: a reading scored before 2026-10-09, whose scores also counted inputs the record cannot test."),
+      .describe("record: the scores use only the inputs the archive has for every month-end, so the record and the calibration study test the same score that sets the guidance. extended: a reading scored before 2026-10-09, when the scores also counted inputs the record can't test."),
     label: z.string().describe("The basis in the words a reader sees beside the guidance."),
     warning: z
       .string()
@@ -88,10 +89,10 @@ const scoringBasisSchema = z
           inputs: z.string().describe("What the inputs left out are called."),
           value: z.number().describe("The score with them counted."),
           published: z.number().describe("The published score, which leaves them out."),
-          line: z.string().nullable().describe("The line they would carry the score past; null when none."),
+          line: z.string().nullable().describe("The line they would push the score past. Null when none."),
         }),
       )
-      .describe("Each score the inputs outside the record would move. They move nothing published."),
+      .describe("Each score that the inputs outside the record would move. Nothing published uses them."),
   })
   .describe("Which inputs set the scores. Additive: every other field is unchanged.");
 
@@ -125,14 +126,14 @@ export const agentStateSchema = z.object({
     fallback: z.boolean().describe("True when it is a saved copy, not a live reading."),
     nextCallDue: z
       .string()
-      .describe("ISO time of the next weekly publication (Mondays 14:00 UTC, the cron in cloudflare.config.ts). The guidance is current until then; after it, re-read before quoting."),
+      .describe("ISO time of the next weekly publication (Mondays 14:00 UTC, the cron in cloudflare.config.ts). The guidance is current until then. After it, re-read before quoting."),
   }),
   automation: z
     .object({
       ready: z.boolean(),
       refusal: z.string().nullable().describe("Why not, when `ready` is false: a fallback reading, or one too old to name this week."),
     })
-    .describe("True when the reading is live and current, so a system may act on the data without a person first confirming it is not a saved copy or stale. It says nothing about what the guidance is. Check it before automating."),
+    .describe("True when the reading is live and current, so a system may act on the data without a person first confirming it is not a saved copy or stale. It is about the data, not what the guidance says. Check it before automating."),
   conditions: z.object({
     key: z.enum(REGIME_KEYS).describe("The stable engine key."),
     label: z.string().describe("The word to say to a person."),
@@ -143,7 +144,7 @@ export const agentStateSchema = z.object({
     percent: z
       .number()
       .describe(
-        "The margin as a number: 55 plus the points of distance from the line where conditions change, floored at 35 and capped at 92. It is the raw distance, not a probability, and it does not step down when `label` does for a stale fallback. The label carries the staleness judgment.",
+        "The margin as a number: 55 plus the points of distance from the line where conditions change, floored at 35 and capped at 92. It is the raw distance, not a probability, and it does not step down when `label` does for a stale fallback. Only the label accounts for staleness.",
       ),
     meaning: z.string(),
   }),
@@ -166,7 +167,7 @@ export const agentStateSchema = z.object({
         z.object({
           moved: z
             .enum(["paused", "lifted", "resumable", "resumeLost"])
-            .describe("paused: the pause now applies. lifted: it no longer does, and the restart line is not met yet. resumable: the restart lines now hold. resumeLost: they no longer do."),
+            .describe("paused: the pause now applies. lifted: it no longer does, and the restart line is not met yet. resumable: the restart lines are now met. resumeLost: they no longer are."),
           areas: z
             .array(z.enum(["hiring", "product-tempo", "capital-raising", "burn-discipline", "expansion-bets"]))
             .describe("The areas that moved this way, in the brief's row order."),
@@ -174,14 +175,14 @@ export const agentStateSchema = z.object({
             .array(
               z.object({
                 score: z.enum(["tightness", "riskAppetite"]),
-                line: z.number().describe("The score at which the line sits."),
+                line: z.number().describe("The score where the line is set."),
                 direction: z.enum(["rose", "fell"]).describe("Which way the score went through it."),
               }),
             )
             .describe("The lines that decided it, for any of those areas."),
         }),
       )
-      .describe("How the areas' pause or resume state changed since `comparedWith`, grouped by the way it moved. Empty when none changed, or when nothing was compared; an area not listed is where it was."),
+      .describe("How the areas' pause or resume state changed since `comparedWith`, grouped by the way it moved. Empty when none changed, or when nothing was compared. An area not listed is where it was."),
   }),
   guidance: z.object({
     call: z.string(),
@@ -336,6 +337,7 @@ export const buildAgentState = (
     recordDate,
     now,
   });
+  const sourcesBehind = summarizeSourcesBehind(reportData.sourceHealth);
   const recordAgeDays = daysBetween(recordDate, now.toISOString()) ?? 0;
 
   const scoreState = (metric: "tightness" | "riskAppetite"): AgentState["scores"]["tightness"] => {
@@ -374,7 +376,9 @@ export const buildAgentState = (
     headline: [
       `${label} (${conditionsMeaning}), ${formatMarginStamp(confidence.label).toLowerCase()}, reading of ${recordDate}.`,
       `${scoreHeadline(tightness)}; ${lowerFirst(scoreHeadline(riskAppetite))}.`,
-      readiness.ok ? "The data is live and current." : `Do not automate on this: ${readiness.reason}`,
+      readiness.ok ? "The reading is live and current." : `Do not automate on this: ${readiness.reason}`,
+      /* A live reading can still carry an old source: the startup figures are updated by hand. */
+      ...(readiness.ok && sourcesBehind.detail ? [sourcesBehind.detail] : []),
     ].join(" "),
     freshness: {
       fetchedAt: treasury.fetched_at,
@@ -407,7 +411,7 @@ export const buildAgentState = (
     links: {
       brief: endpoints.brief,
       full: `${endpoints.agent}?cadence=weekly`,
-      trust: `${siteUrl}/trust`,
+      trust: `${siteUrl}/signals`,
     },
   };
 };

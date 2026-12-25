@@ -1,4 +1,4 @@
-import type { ReportEvidenceItem } from "../../lib/report/reportDataTypes";
+import type { ReportEvidenceItem } from "../../lib/report/data/reportDataTypes";
 import { snapshotData } from "../../lib/snapshot";
 
 type SignalClusterDefinition = {
@@ -25,7 +25,7 @@ const signalClusterDefinitions: SignalClusterDefinition[] = [
     title: "Funding pressure watch",
     name: "funding pressure",
     summary: "How hard money is to raise this week, before you commit to anything with a long payback.",
-    evidence: "Short-term Treasury rates and funding pressure's distance from the line where conditions change.",
+    evidence: "Short-term Treasury rates, and how close funding pressure is to changing conditions.",
     evidenceKeys: ["tightness", "baseRate"],
     isIndexable: hasYield(snapshotData.yields.threeMonth) && hasYield(snapshotData.yields.tenYear),
   },
@@ -33,16 +33,16 @@ const signalClusterDefinitions: SignalClusterDefinition[] = [
     slug: "risk-appetite-watch",
     title: "Risk appetite watch",
     name: "risk appetite",
-    summary: "How willing investors are to fund risk this week, for pacing hiring and growth spend.",
-    evidence: "The risk appetite score and the recession warning gauge behind it.",
+    summary: "How willing investors are to take risks this week, for deciding how fast to hire and spend.",
+    evidence: "The risk appetite score and the gap between long and short rates behind it.",
     evidenceKeys: ["riskAppetite"],
     isIndexable: hasYield(snapshotData.yields.twoYear) && hasYield(snapshotData.yields.tenYear),
   },
   {
     slug: "yield-curve-flip-watch",
-    title: "Recession warning gauge watch",
-    name: "the recession warning gauge",
-    summary: "How close long-term rates are to dropping below short-term rates, before you commit to anything you cannot undo.",
+    title: "Long vs. short rates watch",
+    name: "long vs. short rates",
+    summary: "How close long-term rates are to dropping below short-term rates, before you commit to anything you can't undo.",
     evidence: "The 10-year minus 2-year Treasury rate, week by week, from the live Treasury data.",
     evidenceKeys: ["curveSlope"],
     isIndexable: hasYield(snapshotData.yields.twoYear) && hasYield(snapshotData.yields.tenYear),

@@ -3,8 +3,7 @@
 Status: decided, 2026-10-09. The owner chose Synoptic, as recommended below: its colours with the
 shipped type, and dark kept as the default theme. `docs/decisions/feature-log/01-product-surfaces.md` §1.1.69 records
 what was applied, including the one set of condition fills used in both themes and the line
-states' own tokens. The mockup routes still 404 in production (`app/mockups/layout.tsx`); the
-preview lane and local dev keep them, and they now draw over the applied palette.
+states' own tokens. The mockup routes were removed on 2026-11-15.
 
 ## The question
 
@@ -32,10 +31,10 @@ Each route draws the shipped components with this week's reading:
 The site's theme toggle switches each route between dark and light.
 
 Nothing is forked. Each direction is a stylesheet beside its page (`<direction>/tokens.css`) that
-names its values as `--p-*`. `app/mockups/palette/paletteBase.css` points the site's own tokens
+names its values as `--p-*`. ~~`app/mockups/palette/paletteBase.css`~~ points the site's own tokens
 at those values with `:root:has([data-palette])`, so the redirect only matches while a mockup page
 is mounted. New faces are subset to the same Unicode range as Archivo and live in
-`app/mockups/palette/fonts/`. They are OFL, and the licence text is in each file's name table.
+~~`app/mockups/palette/fonts/`~~. They are OFL, and the licence text is in each file's name table.
 
 ## The constraint the directions share
 
@@ -215,7 +214,7 @@ directions. The band's black glyph clears 3:1 on every fill in every direction. 
 
 - Synoptic's Atkinson and Warning card's Big Shoulders would each break §XVIII ("NEVER: add a serif
   or a second sans"). Neither is recommended for now.
-- Dropping sky as the action accent leaves `tests/regimeColourContract.test.tsx`'s rule standing
+- Dropping sky as the action accent leaves `tests/app/styles/regimeColourContract.test.tsx`'s rule standing
   (no regime on the sky ramp), with nothing on the sky ramp at all.
 
 ## Addendum, 2026-10-14: colour roles after the first week live
@@ -232,4 +231,4 @@ The owner found the applied palette too monochrome, and the colour roles muddled
   caveat now has its own role (`--color-caveat-*`), drawn in ink with a hollow ring marker. It is
   told apart by shape, not hue, because every hue not already used by a condition or the red
   lands on a condition for a deuteranope. The spread series is muted ink and dashed.
-  `tests/regimeColourContract.test.tsx` holds both rules.
+  `tests/app/styles/regimeColourContract.test.tsx` holds both rules.

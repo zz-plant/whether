@@ -58,7 +58,7 @@ Improve first-party Whether skills so they are easier to trigger correctly, easi
 5. Add trigger tests with at least two should-use and two should-not-use prompts.
 6. Update `.claude/skills/README.md` if discovery guidance changed, then run `bun run skills:sync` to
    regenerate `.codex/skills/`. Never edit `.codex/skills/` by hand: a file that must differ for Codex
-   goes in `.codex/skills-overlay/`, and `tests/skillsMirror.test.ts` fails when the mirror drifts.
+   goes in `.codex/skills-overlay/`, and `tests/scripts/skillsMirror.test.ts` fails when the mirror drifts.
 
 ## Output contract
 

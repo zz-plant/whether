@@ -1,6 +1,6 @@
 "use client";
 
-import type { TrackRecord } from "../../../lib/report/trackRecord";
+import type { TrackRecord } from "../../../lib/report/history/trackRecord";
 import { ClipboardActionRow } from "../clipboardActionRow";
 import { CheckIcon, CopyIcon } from "../uiIcons";
 import { getClipboardUiState, useClipboardCopy } from "../useClipboardCopy";
@@ -31,7 +31,7 @@ export const buildRecordSummary = (record: TrackRecord, origin: string) =>
     "",
     "## The reading",
     `- **Conditions:** ${describeConditions(record.currentRegime, record.currentRegimeLabel)}`,
-    `- **Held for:** ${record.currentHoldMonths} consecutive months`,
+    `- **Unchanged for:** ${record.currentHoldMonths} consecutive months`,
     `- **Record length:** ${record.monthsCovered} months of public market data`,
     "",
     "## Sources",
@@ -66,7 +66,7 @@ export function ExportBoardAnnexButton({ record, className = "" }: Props) {
       buttonLabels={{ error: "Copy failed: select the page text" }}
       className={className}
       buttonProps={{
-        title: "Copy a short memo of what the monthly record shows",
+        title: "Copy a short memo on the monthly record",
         "aria-label": "Copy the record summary",
       }}
     />

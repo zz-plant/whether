@@ -1,4 +1,4 @@
-import { decisionAreaLabel, decisionAreaOrder, type DecisionArea } from "../report/boundedDecisionRules";
+import { decisionAreaLabel, decisionAreaOrder, type DecisionArea } from "../report/decisions/boundedDecisionRules";
 
 /**
  * Section headings for an answer page, derived from the page rather than shared.

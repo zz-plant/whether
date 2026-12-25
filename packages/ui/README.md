@@ -34,7 +34,7 @@ ink, the semantic button/dialog colors, `--radius-md`, `--bg-panel`, the three
 hairlines, the three stacking layers and `--text-fluid-nano`. Spacing is
 Tailwind's own scale. whether.work declares all of them itself and does not
 import the file; another host imports it after Tailwind and overrides what it
-likes in its own `@theme`. `tests/uiPackageTokens.test.ts` fails when a piece
+likes in its own `@theme`. `tests/app/styles/uiPackageTokens.test.ts` fails when a piece
 reads a variable missing from either list.
 
 ## Host classes
@@ -51,4 +51,4 @@ A few pieces carry a class whose rules live in the host's CSS (for whether,
 ## Peers
 
 React 19, `@base-ui/react`, `class-variance-authority`, `clsx`,
-`tailwind-merge`, `lucide-react`, and Tailwind v4 in the host.
+`tailwind-merge`, and Tailwind v4 in the host.

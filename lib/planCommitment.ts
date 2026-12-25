@@ -59,6 +59,14 @@ const SUFFIX_MULTIPLIERS: Record<string, number> = { k: 1e3, m: 1e6, b: 1e9 };
 const MONEY_PATTERN =
   /\$\s?(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)\s*([kKmMbB])?|\b(\d+(?:\.\d+)?)\s*([kKmMbB])\b|\b(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)\s+(?:dollars?|usd|bucks)\b/gi;
 
+/* "Hire two engineers at $180k each" names a count as plainly as "2" does. */
+const SPELLED_NUMBERS = ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
+
+const readCount = (raw: string): number => {
+  const spelled = SPELLED_NUMBERS.indexOf(raw.toLowerCase());
+  return spelled >= 0 ? spelled + 1 : Number.parseInt(raw, 10);
+};
+
 const PEOPLE_NOUNS =
   "engineers?|developers?|designers?|architects?|leads?|principals?|hires?|reps?|sdrs?|aes?|contractors?|managers?|analysts?|people|persons?|heads?|ftes?|roles?|seats?|reqs?|requisitions?|positions?|headcount";
 
@@ -67,8 +75,8 @@ const PEOPLE_NOUNS =
  * adjectives may sit between, so "3 senior backend engineers" still reads as 3,
  * and the quantifier is lazy so the nearest noun wins.
  */
-const HEADCOUNT_BEFORE_NOUN = new RegExp(`\\b(\\d{1,4})\\s+(?:[a-z][a-z-]*\\s+){0,3}?(?:${PEOPLE_NOUNS})\\b`, "i");
-const HEADCOUNT_AFTER_VERB = /\b(?:hire|hiring|add|adding|recruit|recruiting|open|poach)\s+(\d{1,4})\b/i;
+const HEADCOUNT_BEFORE_NOUN = new RegExp(`\\b(\\d{1,4}|${SPELLED_NUMBERS.join("|")})\\s+(?:[a-z][a-z-]*\\s+){0,3}?(?:${PEOPLE_NOUNS})\\b`, "i");
+const HEADCOUNT_AFTER_VERB = new RegExp(`\\b(?:hire|hiring|add|adding|recruit|recruiting|open|poach)\\s+(\\d{1,4}|${SPELLED_NUMBERS.join("|")})\\b`, "i");
 
 /*
  * Only an explicit per-unit marker licenses multiplying the amount by the
@@ -95,13 +103,7 @@ const TERM_MONTHS = /\b(?:(?:for|over)\s+(\d{1,2}|[a-z]+)\s+months?|(\d{1,2}|[a-
 /* The same term in weeks, which bills as the months it touches: six weeks of a monthly fee is two months of it. */
 const TERM_WEEKS = /\b(?:(?:for|over)\s+(\d{1,2}|[a-z]+)\s+weeks?|(\d{1,2}|[a-z]+)[- ]week\b)/i;
 
-const SPELLED_NUMBERS = ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
-
-const readTermCount = (match: RegExpExecArray | null): number => {
-  const raw = (match?.[1] ?? match?.[2] ?? "").toLowerCase();
-  const spelled = SPELLED_NUMBERS.indexOf(raw);
-  return spelled >= 0 ? spelled + 1 : Number.parseInt(raw, 10);
-};
+const readTermCount = (match: RegExpExecArray | null): number => readCount(match?.[1] ?? match?.[2] ?? "");
 
 const usdFormatter = new Intl.NumberFormat("en-US", {
   style: "currency",
@@ -152,7 +154,7 @@ const readHeadcount = (text: string): number | null => {
   const afterVerb = HEADCOUNT_AFTER_VERB.exec(text);
   const raw = beforeNoun?.[1] ?? afterVerb?.[1];
   if (!raw) return null;
-  const count = Number.parseInt(raw, 10);
+  const count = readCount(raw);
   return Number.isFinite(count) && count > 0 ? count : null;
 };
 
@@ -209,18 +211,42 @@ export const parsePlanCommitment = (planText: string): ParsedCommitment => {
   /* The largest figure in the sentence, not the first. A plan that names two
      numbers is sized by the bigger commitment, and reading order is not a
      reliable guide to which that is. */
-  const unitAmountUsd = Math.max(...tokens);
-  const multiplied = headcount !== null && headcount > 1 && PER_UNIT_MARKER.test(text);
-  const total = multiplied ? unitAmountUsd * headcount! : unitAmountUsd;
-  const months = cadence === "MONTHLY" ? readMonthsInFirstYear(text) : 12;
-  const annualUsd = cadence === "MONTHLY" ? total * months : total;
+  return sizeCommitment({
+    headcount,
+    unitAmountUsd: Math.max(...tokens),
+    perPerson: PER_UNIT_MARKER.test(text),
+    cadence,
+    months: readMonthsInFirstYear(text),
+  });
+};
 
+/** A commitment's own figures, already known, with nothing to read out of a sentence. */
+export type CommitmentFigures = {
+  headcount: number | null;
+  unitAmountUsd: number | null;
+  /** The amount is for each person, so it is multiplied by the headcount. */
+  perPerson: boolean;
+  cadence: CommitmentCadence;
+  /** Months a monthly amount runs in its first year. */
+  months: number;
+};
+
+/**
+ * The first-year cost of one commitment and how it was reached. The one place that arithmetic is
+ * done: a parsed sentence and a caller's own figures (`stressTestCommitments`) both size here.
+ */
+export const sizeCommitment = ({ headcount, unitAmountUsd, perPerson, cadence, months }: CommitmentFigures): ParsedCommitment => {
+  if (unitAmountUsd === null) return { headcount, unitAmountUsd: null, cadence, annualUsd: null, basis: null };
+  const people = perPerson && headcount !== null && headcount > 1 ? headcount : null;
+  const total = people === null ? unitAmountUsd : unitAmountUsd * people;
+  const monthsBilled = cadence === "MONTHLY" ? months : 12;
+  const annualUsd = cadence === "MONTHLY" ? total * monthsBilled : total;
   return {
     headcount,
     unitAmountUsd,
     cadence,
     annualUsd,
-    basis: describeBasis(unitAmountUsd, headcount, multiplied, cadence, months, annualUsd),
+    basis: describeBasis(unitAmountUsd, people, people !== null, cadence, monthsBilled, annualUsd),
   };
 };
 
@@ -246,19 +272,22 @@ export const parsePlanCommitment = (planText: string): ParsedCommitment => {
 /** Whether a clause adds a commitment or pauses, defers or cuts one. */
 export type ClauseDirection = "COMMIT" | "REDUCE";
 
-export type PlanDepartment =
-  | "engineering"
-  | "data"
-  | "sales"
-  | "marketing"
-  | "product"
-  | "design"
-  | "customer success"
-  | "finance"
-  | "legal"
-  | "people"
-  | "security"
-  | "operations";
+export const PLAN_DEPARTMENTS = [
+  "engineering",
+  "data",
+  "sales",
+  "marketing",
+  "product",
+  "design",
+  "customer success",
+  "finance",
+  "legal",
+  "people",
+  "security",
+  "operations",
+] as const;
+
+export type PlanDepartment = (typeof PLAN_DEPARTMENTS)[number];
 
 export type ParsedPlanClause = {
   /** The clause as written in the plan. */
@@ -277,6 +306,7 @@ export type ParsedPlanClause = {
 const COMMIT_VERBS = [
   "hir(?:e|es|ed|ing)",
   "add(?:s|ed|ing)?",
+  "backfill(?:s|ed|ing)?",
   "recruit(?:s|ed|ing)?",
   "poach(?:es|ed|ing)?",
   "onboard(?:s|ed|ing)?",

@@ -1,5 +1,5 @@
 import { buildBriefCalendarFeed } from "../../lib/export/calendarFeed";
-import { getPublishedBriefs } from "../../lib/report/publishedBriefs";
+import { getPublishedBriefs } from "../../lib/report/brief/publishedBriefs";
 
 export const revalidate = 3600;
 

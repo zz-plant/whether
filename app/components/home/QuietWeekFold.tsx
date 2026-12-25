@@ -1,7 +1,5 @@
 import type { ReactNode } from "react";
-import { HOME_MONDAY_EMAIL_HASH } from "../../../lib/report/home/homeSectionModel";
-import type { AreaRuleRegions } from "../../../lib/report/ruleRegions";
-import { ActionLink } from "../ui/actionLink";
+import type { AreaRuleRegions } from "../../../lib/report/decisions/ruleRegions";
 import { RuleRegionShapes } from "../ui/ruleRegionShapes";
 import { Fold } from "../ui/fold";
 
@@ -78,8 +76,8 @@ function QuietWeekMiniRadar({ preview }: { preview: QuietWeekRadarPreview }) {
  * reading". They stay server-rendered, so find-in-page, a search engine and a link
  * to any section still reach them (`AnchorFeedback` opens the fold for a hash).
  *
- * The line above the fold is the alert's promise: the email does the watching, so a
- * reader can skip the weeks nothing moves.
+ * The line above the fold says so. The alert's promise is with the page's one email field,
+ * under the call (2026-12-23).
  */
 export function QuietWeekFold({
   quiet,
@@ -101,23 +99,19 @@ export function QuietWeekFold({
      still says nothing is close to changing above the fold; a week that moved names
      what the fold holds instead. */
   const label = quiet
-    ? `The full reading: what changed, why conditions are ${regimeLabel} and what would change them`
+    ? `The details: what changed, why conditions are ${regimeLabel} and what would change them`
     : `Why ${regimeLabel}?`;
   return (
-    <section data-quiet-week={quiet ? "" : undefined} data-evidence-fold aria-label="The full reading" className="space-y-3 border-t border-[color:var(--border-subtle)] pt-4">
+    <section data-quiet-week={quiet ? "" : undefined} data-evidence-fold aria-label="The details" className="space-y-3">
       {quiet ? (
         <p className="text-fluid-sm text-slate-300">
-          Nothing is close to changing this week.{" "}
-          <ActionLink href={`#${HOME_MONDAY_EMAIL_HASH}`} variant="inline">
-            Monday’s call emails you the day an area pauses or restarts
-          </ActionLink>
-          , and skip the Mondays when nothing moves.
+          Nothing is close to changing this week.
         </p>
       ) : null}
       <Fold
         className="group"
         data-quiet-week-fold
-        summaryClassName="flex min-h-11 cursor-pointer list-none items-center gap-3 text-sm font-semibold text-sky-200 hover:text-slate-100"
+        summaryClassName="weather-home-fold"
         summary={
           preview ? (
             <span className="flex min-w-0 items-center gap-3">

@@ -7,7 +7,7 @@ import {
   parseTimeMachineRequest,
   resolveTimeMachineSelection,
 } from "../../timeMachine/timeMachineSelection";
-import type { HomePageSearchParams } from "../homeMetadata";
+import type { HomePageSearchParams } from "./homeMetadata";
 import type { getMonthlyRegimeHistory } from "../../summary/monthlyRegimeHistory";
 
 type HomeTimeMachineContext = {

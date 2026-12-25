@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
-import { RATE_PARAM, describeFedSteps, describeRateDialAnswer, formatShortRate } from "../../lib/report/fedSteps";
-import type { RateDial } from "../../lib/report/rateScenario";
-import type { CompositionPart, CompositionSource } from "../../lib/report/scoreComposition";
+import { RATE_PARAM, describeFedSteps, describeRateDialAnswer, formatShortRate } from "../../lib/report/scores/fedSteps";
+import type { RateDial } from "../../lib/report/scores/rateScenario";
+import type { CompositionPart, CompositionSource } from "../../lib/report/scores/scoreComposition";
 
 /**
  * One score drawn as the points its inputs gave it, on its 0–100 scale.

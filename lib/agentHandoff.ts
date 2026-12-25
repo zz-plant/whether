@@ -2,10 +2,10 @@
  * Agent handoff helpers for autonomous PM assistants.
  * Provides structured payloads and prompts for downstream automation.
  */
-import { buildCanonicalBoundedDecisionRules, decisionAreaLabel } from "./report/boundedDecisionRules";
-import type { PostureStateContract } from "./report/postureStateContract";
-import type { ReportDynamics } from "./report/reportData";
-import { comparisonBasis } from "./report/comparisonBasis";
+import { buildCanonicalBoundedDecisionRules, decisionAreaLabel } from "./report/decisions/boundedDecisionRules";
+import type { PostureStateContract } from "./report/brief/postureStateContract";
+import type { ReportDynamics } from "./report/data/reportData";
+import { comparisonBasis } from "./report/changes/comparisonBasis";
 import type { RegimeAssessment } from "./regimeEngine";
 import { agentBriefingActions, agentPromptAsks, agentSkills } from "./agentSkills";
 import { getRegimePublicLabel } from "./regimePresentation";
@@ -124,7 +124,7 @@ const buildDecisionDelta = (assessment: RegimeAssessment, support: AgentDecision
      report it as one. Without a previous reading there is no finding to pass
      on, only the current call. */
   const summary = support.reportDynamics.directionLabel === "unavailable"
-    ? `No previous reading to compare this week against. ${support.guidance}`
+    ? `There's no earlier reading to compare this week with. ${support.guidance}`
     : support.reportDynamics.regimeChanged
       ? `Regime changed ${basis.date ? basis.since : "this week"}. ${support.guidance}`
       : changedSignals.length === 0
@@ -175,7 +175,7 @@ const buildFlipWatch = (assessment: RegimeAssessment, support: AgentDecisionSupp
       : `Transition watch is OFF. Primary trigger: ${support.postureState.whatFlipsNext.flipTrigger}`;
   return {
     summary: pendingTransition
-      ? `Flip to ${pendingTransition.candidate_label} is pending confirmation; conditions hold at ${getRegimePublicLabel(assessment.regime)} until the next read confirms it. ${pendingTransition.reason} ${watchSummary}`
+      ? `Flip to ${pendingTransition.candidate_label} is pending confirmation. Conditions stay ${getRegimePublicLabel(assessment.regime)} until the next reading confirms it. ${pendingTransition.reason} ${watchSummary}`
       : watchSummary,
     pending_transition: pendingTransition,
     transition_watch: support.postureState.currentState.transitionWatch,

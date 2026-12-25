@@ -1,5 +1,5 @@
 import type { Route } from "./navigation/routeType";
-import type { DecisionArea } from "./report/boundedDecisionRules";
+import type { DecisionArea } from "./report/decisions/boundedDecisionRules";
 import type {
   ResourceArticleData,
   ResourceArticleEmbedData,

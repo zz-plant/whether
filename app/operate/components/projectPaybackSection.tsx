@@ -11,8 +11,8 @@ import {
   type PaybackProjectNumberKey,
 } from "../../../lib/operatorProfile";
 import { parseMoneyInput } from "../../../lib/planCommitment";
-import { SPENDING_PAYBACK_BAR_MONTHS } from "../../../lib/report/boundedDecisionRules";
-import { describePaybackBar, describeWhatMovesPaybackBar, paybackChartMonths, type PaybackBar, type ProjectPayback } from "../../../lib/report/projectPayback";
+import { SPENDING_PAYBACK_BAR_MONTHS } from "../../../lib/report/decisions/boundedDecisionRules";
+import { describePaybackBar, describeWhatMovesPaybackBar, paybackChartMonths, type PaybackBar, type ProjectPayback } from "../../../lib/report/company/projectPayback";
 import type { RegimeKey } from "../../../lib/regimeEngine";
 import { ProjectPaybackChart } from "./projectPaybackChart";
 import { Fold } from "../../components/ui/fold";
@@ -44,7 +44,7 @@ const PROJECT_FIELDS: readonly ProjectField[] = [
   {
     key: "otherMonthlySavingsUsd",
     label: "Bills it cuts a month ($)",
-    hint: "Compute, vendor or contractor spend it removes.",
+    hint: "Compute, vendor or contractor spend you could drop.",
     placeholder: "e.g. $2k, or 0",
     optional: true,
     parse: parseMoneyOrZeroInput,
@@ -144,7 +144,7 @@ function ProjectRow({
             </span>
           ) : isSized && payback.verdict === "held" ? (
             <span className="inline-flex items-center gap-1 rounded-md border border-rose-400/30 bg-rose-500/10 px-2 py-0.5 text-fluid-nano font-semibold text-rose-300">
-              Held by cash gate
+              Paused, under 6 months of cash
             </span>
           ) : null}
         </div>
@@ -233,7 +233,7 @@ export function ProjectPaybackSection({
         <p className="mt-1 text-sm font-semibold text-slate-100">{describePaybackBar(bar, regime)}</p>
         {whatMovesBar ? <p className="mt-1 text-fluid-sm text-slate-300">{whatMovesBar}</p> : null}
         <p className="mt-1 text-fluid-sm text-slate-400">
-          Measures how fast post-launch savings (hours saved and bills cut) recoup build cost.
+          How fast the hours and bills you save after launch pay back the cost of building it.
         </p>
       </div>
 
@@ -276,7 +276,7 @@ export function ProjectPaybackSection({
               payback.sentence
             ) : (
               <span className="text-slate-400">
-                {payback.name}: add {payback.missing.join(", ")} to size it.
+                {payback.name}: add {payback.missing.join(", ")} to see its payback.
               </span>
             )}
           </li>
@@ -284,8 +284,9 @@ export function ProjectPaybackSection({
       </ul>
       <Fold tone="label" summaryClassName="text-slate-400" summary="Assumptions">
         <p className="mt-1 text-fluid-sm text-slate-400">
-          Payback counts engineer time; runway does not (salaries are already paid). Savings start when work ships,
-          assuming flat revenue. Contractor spend uses the Spending rule&apos;s {SPENDING_PAYBACK_BAR_MONTHS}-month bar.
+          We count engineer time in payback but not in runway, because you&apos;re already paying salaries. Savings start when
+          the work ships, and we assume flat revenue. For contractor spend, use the Spending rule&apos;s{" "}
+          {SPENDING_PAYBACK_BAR_MONTHS}-month bar.
         </p>
       </Fold>
     </section>

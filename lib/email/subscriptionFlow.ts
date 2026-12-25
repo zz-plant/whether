@@ -3,8 +3,8 @@ import { confirmationMailCapped, getSubscriberStore, withPendingApplied, type Su
 import { checkRateLimit, clientKeyFor, RateLimitedError } from "../runtime/rateLimit";
 import { describePlanLines, type PlanLines, type PlanRunway } from "../alert/planLines";
 import type { RolePreset } from "../alert/alertEvaluator";
-import { runwayBandPhrase, type RunwayBand } from "../report/operatorRunway";
-import type { OperatorStage } from "../report/operatorStage";
+import { runwayBandPhrase, type RunwayBand } from "../report/company/operatorRunway";
+import type { OperatorStage } from "../report/company/operatorStage";
 import { escapeHtml } from "./emailShell";
 import { buildEmailActionUrl } from "./publicBaseUrl";
 
@@ -48,7 +48,7 @@ export const describeSubscription = ({
 const describeChanges = (sub: Subscriber): string[] => {
   const after = withPendingApplied(sub);
   if (sub.pendingFlags?.reactivate) {
-    return [`send this address Whether's emails again: ${describeSubscription({ ...after, pendingPlanLines: after.planLines })}`];
+    return [`start emailing this address again: ${describeSubscription({ ...after, pendingPlanLines: after.planLines })}`];
   }
   const changes: string[] = [];
   const { weekly, alerts } = sub.pendingFlags ?? {};
@@ -57,8 +57,8 @@ const describeChanges = (sub: Subscriber): string[] => {
   if (sub.pendingPlanLines) {
     changes.push(
       sub.pendingPlanLines.length === 0
-        ? "clear the plan lines this address watches"
-        : `email this address the day one of these lines is crossed${atRunwayClause(sub.pendingPlanRunway)}, replacing any it watched before: ${describePlanLines(sub.pendingPlanLines)}`,
+        ? "clear the plan lines saved for this address"
+        : `email this address the day one of these lines is crossed${atRunwayClause(sub.pendingPlanRunway)}, replacing any set before: ${describePlanLines(sub.pendingPlanLines)}`,
     );
   }
   if (sub.pendingAlertRoles) {
@@ -91,13 +91,13 @@ export const describeConfirmation = (sub: Subscriber): { kind: "subscribe" | "ch
 export const confirmationLead = (confirmation: NonNullable<ReturnType<typeof describeConfirmation>>) =>
   confirmation.kind === "subscribe"
     ? `Confirm you want ${confirmation.text}.`
-    : `Someone asked to ${confirmation.text}. Confirm only if that was you; otherwise ignore this and nothing changes.`;
+    : `Someone asked to ${confirmation.text}. Confirm if that was you. If it wasn't, ignore this and nothing changes.`;
 
 const confirmationEmail = (sub: Subscriber, verifyUrl: string | null) => {
   const confirmation = describeConfirmation(sub);
   if (!confirmation || !verifyUrl) {
     const standing = describeSubscription({ ...sub, pendingPlanLines: sub.planLines });
-    const note = `Someone asked to subscribe this address to Whether. It already gets ${standing}, so nothing has changed and there is nothing to confirm.`;
+    const note = `Someone asked to subscribe this address to Whether. It already gets ${standing}. Nothing has changed, and there's nothing to confirm.`;
     return {
       subject: "Your Whether subscription",
       html: [
@@ -110,7 +110,7 @@ const confirmationEmail = (sub: Subscriber, verifyUrl: string | null) => {
   }
   const lead = confirmationLead(confirmation);
   const button = confirmation.kind === "subscribe" ? "Confirm subscription" : "Review and confirm";
-  const expiry = "The link works for 7 days, and stops working if another request is made for this address.";
+  const expiry = "The link works for 7 days, or until another request is made for this address.";
   return {
     subject: confirmation.kind === "subscribe" ? "Confirm your Whether subscription" : "Confirm a change to your Whether emails",
     html: [
@@ -131,6 +131,7 @@ export const subscribeAndSendVerification = async ({
   alertRoles,
   weekly,
   planLines,
+  addPlanLines,
   runwayBand,
   runwayBandFixed,
   stage,
@@ -146,6 +147,8 @@ export const subscribeAndSendVerification = async ({
   weekly?: boolean;
   /** Lines for the reader's own plan; they take effect when the address confirms. */
   planLines?: PlanLines[];
+  /** The lines join the ones already watched instead of replacing them (an answer page's one area). */
+  addPlanLines?: boolean;
   /** The reader's runway band, held beside `planLines` and confirmed with them. */
   runwayBand?: RunwayBand;
   /** The band does not age: revenue covers the reader's spending, so nothing counts down. */
@@ -174,7 +177,7 @@ export const subscribeAndSendVerification = async ({
     return { subscriber: existing, verifyUrl: null };
   }
 
-  const subscriber = await store.subscribe(email, { alerts, alertRoles, weekly, planLines, runwayBand, runwayBandFixed, stage });
+  const subscriber = await store.subscribe(email, { alerts, alertRoles, weekly, planLines, addPlanLines, runwayBand, runwayBandFixed, stage });
   /* The request's own link, never the permanent token: that one is in the footer
      of every email this address has been sent. The caller's response is the same
      whichever email goes out, so it says nothing about whether the address is

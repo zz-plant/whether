@@ -8,11 +8,11 @@ import { readAnswerPages } from "../lib/answers/answerContentStore";
 import { signalScenarioRoutes } from "./seoRouteClusters";
 import { readCompanyRecord } from "../lib/companies/companyFilingStore";
 import { COMPANIES } from "../lib/companies/companyRegistry";
-import { ROLES } from "../lib/report/companyRoles";
-import { buildCompanySituation } from "../lib/report/companySituation";
-import { evaluateSeoQualityGates } from "../lib/report/seoQualityGates";
+import { ROLES } from "../lib/report/company/companyRoles";
+import { buildCompanySituation } from "../lib/report/company/companySituation";
+import { evaluateSeoQualityGates } from "../lib/report/signals/seoQualityGates";
 import { isRetiredSitemapPath } from "./sitemapExclusions";
-import { loadWeeklyBriefSnapshot } from "../lib/report/weeklyBriefSnapshot";
+import { loadWeeklyBriefSnapshot } from "../lib/report/brief/weeklyBriefSnapshot";
 import { readProgrammaticPayload } from "../lib/seo/programmaticPayloadBuilder";
 import { isCallStaleForIndexing, shouldNoindexPayload } from "../lib/seo/freshnessIndexation";
 import { resolveAnswerUpdatedAt } from "../lib/answers/contentLedger";
@@ -25,7 +25,7 @@ import {
   isIndexableResourcePillarSlug,
 } from "../lib/seo/indexationPolicy";
 import { buildPostureArchivePath, getPostureArchivePeriods } from "../lib/summary/postureArchive";
-import { buildPublishedBriefPath, getPublishedBriefs, publishedBriefModifiedAt } from "../lib/report/publishedBriefs";
+import { buildPublishedBriefPath, getPublishedBriefs, publishedBriefModifiedAt } from "../lib/report/brief/publishedBriefs";
 
 type ChangeFrequency = NonNullable<MetadataRoute.Sitemap[number]["changeFrequency"]>;
 
@@ -207,11 +207,6 @@ export default async function sitemap(options?: {
   const coreEntries: SitemapEntryDescriptor[] = [
     { path: "", lastModified: reportLastModified, changeFrequency: "weekly", priority: 1 },
     { path: "/signals", lastModified: reportLastModified, changeFrequency: "weekly", priority: 0.9 },
-    // Deep links, not destinations: the adoption plan's one-screen redraft ruled
-    // that trust is an inline line on `/` with the formula reference kept as a
-    // deep link, and compare is a disclosure under history. Both stay indexable;
-    // neither is ranked like a hub.
-    { path: "/trust", lastModified: staticContentLastModified, changeFrequency: "monthly", priority: 0.5 },
     // Every input's newest figure and this week's moves; it changes whenever a series is read.
     { path: "/trust/inputs", lastModified: reportLastModified, changeFrequency: "daily", priority: 0.4 },
     { path: "/operate", lastModified: reportLastModified, changeFrequency: "weekly", priority: 0.84 },

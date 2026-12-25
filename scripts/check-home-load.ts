@@ -36,10 +36,10 @@
  * guide: a short sentence of long words ("Weekly operating guidance for startup leaders.")
  * grades high, and the budget holds it where it stands.
  *
- * The baseline below only falls: lowering it is an edit to this file that lands with the
- * cut that earned it, and raising it is a policy change that belongs in its own PR. The
+ * The budget (scripts/home-load.budget.json) only falls: `bun run pins` lowers it in the pull
+ * request with the cut that earned it, and raising it is a decision the owner makes. The
  * count needs the page rendered, which only a test process can do (it stubs the request,
- * the router and the network), so the gate is `tests/homeLoadBudget.test.tsx`, which runs
+ * the router and the network), so the gate is `tests/app/components/home/homeLoadBudget.test.tsx`, which runs
  * in every suite run. Run this
  * script for the table when that test fails, or after a cut to read the new numbers.
  *
@@ -81,83 +81,13 @@ export type HomeLoadDetail = z.infer<typeof detailSchema>;
 export type HomeLoadReading = z.infer<typeof readingSchema>;
 
 /**
- * The current budget, measured on origin/main on 2026-11-03. Lowering a value is an edit
- * to this file that lands with the work that earned it: set it to what
- * `bun run check:home-load` prints. Raising one is a policy change and belongs in its own PR.
+ * The current budget. `bun run pins` lowers it after a cut and shows what moved; raising a value
+ * takes `--raise "<why>"`, which records the reason in docs/decisions/home-load-budget.md.
  */
-export const HOME_LOAD_BASELINE: HomeLoadMeasure = {
-  /* 1435 → 1399, 266 → 226, 323 → 288, 19 → 14 buttons, 34 → 24 pressure mentions,
-     37 → 29 appetite mentions, 2 → 0 hard sentences (2026-11-21, the one-page brief):
-     the record band folds, the area rows carry their action and line in the brief, and
-     the grouped rules below stop reprinting the action and the facts line stops
-     reprinting the two scores. The budget only falls; this records the cut. */
-  /* 1,399 → 1,345 words and 226 → 207 numbers (2026-11-25): each dot on the conditions
-     chart's month trail printed its two scores a third time as an SVG tooltip, beside the
-     chart's readout and its "Scores on this chart" table. */
-  /* 1,345 → 1,325 words, 207 → 206 numbers and 288 → 285 words before the areas
-     (2026-11-25, spoken questions): each heading became the question a reader would ask
-     and its first sentence the answer, paid for by the claim that led "What would change
-     our mind?" (its answer is the "Conditions change if" sentence it printed below), the
-     runway fold's label that restated its summary, and links named "Why this call" and
-     "Why conditions are …" (now "Why Sunny?", the heading they open). */
-  /* 1,325 → 1,305 words and 21 → 17 fields (2026-11-26, the Monday email under the call):
-     one email field on the page, not two. The call's "Email me Mondays →" link became the
-     form itself, and the alert section's full form, with its channel and frequency radios,
-     moved to /share. */
-  /* 1,305 → 1,296 words and 285 → 276 before the areas (2026-12-01): a clear area's row
-     names its nearest pause line alone, as the two-line pauses' rows always did. Roadmap's
-     glued its qualifier on after a full stop ("Risk appetite < 44. two weekly readings…"). */
-  /* 1,296 → 1,331 words, 206 → 227 numbers, 276 → 301 before the areas and 9 → 10 folds
-     (2026-12-08, the home page ergonomics pass, PR 1918). A deliberate raise, said here and
-     in its PR, for four things the owner asked for by name: each stretch on the "Has this
-     happened before?" plot shows its start year (25 words and numbers), the call carries one
-     "Before you act:" line with the caveats that sat in the trust card and under the history
-     chart, each score bar names its worse and better ends and where the reading sits, and the
-     evidence below the areas folds under one "Why Sunny?" every week. The same pass cut
-     buttons 15 → 13, fields 17 → 14 (the runway test asks for cash and spend first) and
-     jargon 6 → 2 (plain names for the market inputs). */
-  /* 1,331 → 1,289 words and 13 → 11 buttons, with 301 → 1,153 before the areas
-     (2026-12-08, progressive disclosure and the evidence under the call). A deliberate
-     raise of one metric, said here and in its PR, for a layout the owner asked for by
-     name: the evidence (what changed, why, what would change it, the record) now sits as
-     one block right under the call, ahead of the areas' section, so every word of it
-     counts as before the areas. The areas' first answer is still on the first screen, in
-     the brief's five rows above the evidence. The same pass cut words and buttons: each
-     signal row says what it measures in one line instead of a fold and a tap-to-define
-     term, and the rules line opens the stage and runway in place. */
-  words: 1281,
-  numbers: 224,
-  wordsBeforeAreas: 1145,
-  folds: 9,
-  /* 8 → 11 (2026-11-03): three tap-to-define terms on the card (funding pressure, risk
-     appetite, room before a change). A deliberate raise, said here and in its PR.
-     11 → 16 with fields 26 → 21 (2026-11-03): the five area choices were radios and are
-     the area names in the grouped rules now, which open as buttons. The same five
-     controls, counted under another tag; the two move together, never one alone. */
-  /* 16 → 19 (2026-11-08): three quick-copy pills on the brief's action row
-     (1-line standup, 3-bullet exec summary, card as image), so a founder can
-     paste the artifact in under 10 seconds. Same three controls the brief's
-     transmission loop asks for; justified raise, said here.
-     19 → 14 (2026-11-21): the five area-name buttons moved inside the picker's closed
-     disclosure; the area rows above are links, not buttons.
-     → 15 buttons and 9 → 6 jargon terms (2026-11-25, merging the drawings and controls of
-     feature log §1.1.108–109): the conditions chart's "Copy link" is one button, and its rate
-     labels replaced three jargon terms in the "In interest-rate terms" fold.
-     11 → 14 (2026-12-13): three company presets (Seed, Series A, Series B+) under the runway
-     test, so a founder can try a hire or spend against representative numbers in one click.
-     Real buttons rather than the anchors a first pass used: an anchor to a made-up #id is a
-     link to nowhere, and the landmark audit rejects it. Deliberate raise, said here and in
-     its PR; the same pass cut words 1,289 → 1,281, numbers 227 → 224 and folds 10 → 9. */
-  buttons: 14,
-  fields: 14,
-  /* 24 → 18 and 29 → 23 (2026-11-25, distill): lowered to the measure, with the cut
-     that stopped the score figures restating the hiring row's restart. */
-  fundingPressure: 18,
-  riskAppetite: 23,
-  jargon: 2,
-  hardSentences: 0,
-  longestSentence: 22,
-};
+export const HOME_LOAD_BUDGET_PATH = "scripts/home-load.budget.json";
+export const HOME_LOAD_BASELINE: HomeLoadMeasure = measureSchema.parse(
+  JSON.parse(readFileSync(new URL("./home-load.budget.json", import.meta.url), "utf8")),
+);
 
 /** The test writes its reading to the path in this variable when it is set; the CLI reads it back. */
 export const HOME_LOAD_OUT_ENV = "WHETHER_HOME_LOAD_OUT";
@@ -206,7 +136,7 @@ const METRIC_ORDER: readonly HomeLoadMetric[] = [
   "longestSentence",
 ];
 
-const TEST_PATH = "tests/homeLoadBudget.test.tsx";
+const TEST_PATH = "tests/app/components/home/homeLoadBudget.test.tsx";
 
 const NAMED_ENTITIES: Readonly<Record<string, string>> = {
   amp: "&",
@@ -502,8 +432,8 @@ export const describeBreaches = (breaches: readonly HomeLoadBreach[]): string =>
       const fix = METRIC_FIXES[metric];
       return fix === undefined ? [] : [`  To lower "${METRIC_LABELS[metric]}": ${fix}`];
     }),
-    "The budget only falls. Cut the page back to it, or move the weight to a page that is meant to hold it; do not raise HOME_LOAD_BASELINE to make this pass.",
-    "When a change cuts a metric, `bun run check:home-load` prints the new value: set that metric in HOME_LOAD_BASELINE (scripts/check-home-load.ts) to it, in the same PR, lower only.",
+    "The budget only falls. Cut the page back to it, or move the weight to a page that is meant to hold it; do not raise it to make this pass.",
+    "When a change cuts a metric, `bun run pins` lowers the budget (scripts/home-load.budget.json) to match, in the same PR. If the owner asked for what added the weight, `bun run pins --raise \"<why>\"` records it.",
   ].join("\n");
 
 /** The measured table, with the room each metric has left or the cut it is waiting to record. */
@@ -550,8 +480,8 @@ export const formatHomeLoadDetail = (detail: HomeLoadDetail): string => {
 const readReading = (path: string): HomeLoadReading | null =>
   existsSync(path) ? readingSchema.parse(JSON.parse(readFileSync(path, "utf8"))) : null;
 
-/** Runs the census test, prints the table, and returns the exit code. */
-const main = (): number => {
+/** Renders the page offline by running the census test, which writes its reading for this process to read. */
+export const readOfflineHomeLoad = (): { reading: HomeLoadReading | null; status: number | null; output: string } => {
   const scratch = mkdtempSync(join(tmpdir(), "whether-home-load-"));
   const outPath = join(scratch, "measure.json");
   try {
@@ -560,23 +490,28 @@ const main = (): number => {
       encoding: "utf8",
       env: { ...process.env, [HOME_LOAD_OUT_ENV]: outPath },
     });
-    const reading = readReading(outPath);
-    const breaches = reading === null ? [] : findBudgetBreaches(reading.measure, HOME_LOAD_BASELINE);
-
-    if (reading === null || (run.status !== 0 && breaches.length === 0)) {
-      process.stdout.write(`${run.stdout ?? ""}${run.stderr ?? ""}`);
-      process.stdout.write(`[home-load] ${TEST_PATH} failed without a measurement to trust.\n`);
-      return 1;
-    }
-
-    process.stdout.write("[home-load] offline render of /, the page's <main>, against the budget in scripts/check-home-load.ts\n");
-    process.stdout.write(`${formatHomeLoadTable(reading.measure, HOME_LOAD_BASELINE)}\n\n${formatHomeLoadDetail(reading.detail)}\n`);
-    if (breaches.length === 0) return 0;
-    process.stdout.write(`${describeBreaches(breaches)}\n`);
-    return 1;
+    return { reading: readReading(outPath), status: run.status, output: `${run.stdout ?? ""}${run.stderr ?? ""}` };
   } finally {
     rmSync(scratch, { recursive: true, force: true });
   }
+};
+
+/** Prints the table and returns the exit code. */
+const main = (): number => {
+  const { reading, status, output } = readOfflineHomeLoad();
+  const breaches = reading === null ? [] : findBudgetBreaches(reading.measure, HOME_LOAD_BASELINE);
+
+  if (reading === null || (status !== 0 && breaches.length === 0)) {
+    process.stdout.write(output);
+    process.stdout.write(`[home-load] ${TEST_PATH} failed without a measurement to trust.\n`);
+    return 1;
+  }
+
+  process.stdout.write("[home-load] offline render of /, the page's <main>, against the budget in scripts/home-load.budget.json\n");
+  process.stdout.write(`${formatHomeLoadTable(reading.measure, HOME_LOAD_BASELINE)}\n\n${formatHomeLoadDetail(reading.detail)}\n`);
+  if (breaches.length === 0) return 0;
+  process.stdout.write(`${describeBreaches(breaches)}\n`);
+  return 1;
 };
 
 if (import.meta.main) {

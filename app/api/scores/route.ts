@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { assembleHomePage } from "../../../lib/report/homePageAssembler";
-import { toScoringBasisPayload } from "../../../lib/report/scoringBasis";
+import { assembleHomePage } from "../../../lib/report/home/homePageAssembler";
+import { toScoringBasisPayload } from "../../../lib/report/scores/scoringBasis";
 
 export const revalidate = 300;
 

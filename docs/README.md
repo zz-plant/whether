@@ -8,7 +8,7 @@ Use this file to find the current source of truth without reading the whole `doc
 
 - `one-screen-weekly-brief-spec.md` for the primary brief contract
 - `feature-specs-current.md` for the short index by surface
-- `decisions/feature-log/` for the dated record behind it (search its headings; do not read it end to end)
+- `decisions/feature-log/` for the dated record behind it, with product surfaces split into one file per area (search its headings; do not read it end to end)
 - `architecture.md` for system boundaries, data flows, and extension points
 - `use-cases/operator-playbooks.md` for concrete operator workflows and automation recipes
 
@@ -40,7 +40,7 @@ Use these labels mentally when deciding what to read or update:
 - `Canonical`: current source of truth for shipped behavior or workflow
 - `Working`: active plan, proposal, or prioritized backlog
 - `Evidence`: generated logs, audits, or research snapshots that support decisions but do not define behavior
-- `Historical`: older context that may explain why something exists but should not override canonical docs
+- `Historical`: finished or dropped work, in `archive/`; it may explain why something exists but never overrides canonical docs
 
 If a document is not obviously canonical, confirm it against the relevant canonical file before implementing from it.
 
@@ -65,7 +65,7 @@ If a document is not obviously canonical, confirm it against the relevant canoni
 - `domain-and-deployment.md` — deployment topology and domain model
 - `cloudflare-deployment-runbook.md` — deploy expectations and evidence capture
 - `vinext-cloudflare-evaluation.md` — the Vinext build lane on Workers and the route counts it was judged on
-- `ui-iteration-workflow.md` — the `/mockups` routes and the screenshot loop for visual work
+- `ui-iteration-workflow.md` — the screenshot loop for visual work
 - `assets/README.md` — the README screens and the generated brand kit, and how to remake each
 
 ### Developer integrations
@@ -75,7 +75,9 @@ If a document is not obviously canonical, confirm it against the relevant canoni
 - `developer/api-reference.md` — endpoint catalog and contract notes
 - `developer/integrations.md` — operational integration patterns
 - `developer/cli-fallback.md` — curl-first fallback flow
+- `developer/calendar/README.md` — the week's agenda in a meeting invite
 - `developer/spreadsheets/README.md` — the state in Google Sheets and Excel cells
+- `developer/slack/README.md` — `/whether` and "Check with Whether" in Slack
 
 ### Agent workflow
 
@@ -96,8 +98,6 @@ Use these when shaping follow-on work, not as sole implementation truth:
 - `design-debt-prioritized.md` — the one UI/UX and IA design-debt tracker: shipped rows and open ones
 - `design/rebuild-covenant.md` — working brief for the visual rebuild (Covenant): direction chosen and first build landed 2026-11-10; lists what is built and what is not yet
 - `implementation-status.md` — implementation status and milestone tracker
-- `roadmap-prioritized-spec.md` — prioritized, detailed specs for open roadmap items
-- `product-marketing-review-2026-08-29.md` — PMM review and launch checks
 - `launch/show-hn.md` — Show HN launch kit: title options, post text and prepared answers; not yet posted
 - `sales-competitive-messaging.md` — ICP, competitor battlecards and objection handling for internal sales prep; only the primary ICP is validated
 - `programmatic-seo-operations.md` — SEO page-building runbook; since 2026-08-29 it covers decision-query answer pages only
@@ -105,19 +105,12 @@ Use these when shaping follow-on work, not as sole implementation truth:
 - `seo/quality-gates.md` — publish gates and QA checklist
 - `seo/measurement-model.md` — analytics and event schema
 - `seo/refresh-loop.md` — refresh trigger criteria
-- `seo/platform-shift-plan.md` — phased shift from build-time/pull SEO to event-driven/agent-pull
 
-## Historical specs and proposals
+## Archive
 
-These documents describe earlier architectures, retired routes, or proposals that have been absorbed or superseded. Plans that finished or were dropped are deleted rather than kept here; `git log --diff-filter=D -- docs/` finds them (the 2026-10-05 cleanup removed 22).
-
-- `adoption-driven-change-plan.md` — early adoption analysis (absorbed into AGENTS.md)
-- `architecture/repo-boundaries.md` — proposed decision-engine / content-system / delivery-shell split; names directories that no longer exist (current boundaries: `architecture.md`)
-- `concepts-enhancements.md` — proposed `/concepts` hub. The route was retired, then restored on 2026-09-23 as the product-writing reading list.
-- `glossary-retirement-plan.md` — plan and record for retiring `/glossary` (shipped 2026-09-22); tests cite it for the reader-vocabulary rules
-- `operations/build-speed-audit.md` — build timings from the retired `next-on-pages` pipeline
-- `research/2026-03-04-ux-change-proposal.md` — March UX proposal built on trackers since deleted; open UX work lives in `design-debt-prioritized.md`
-- `toolkits-rewrite-enhancement-audit.md` — standalone `/toolkits` index (redirected to `/`; `/toolkits/[slug]` pages remain)
+`archive/` holds finished or dropped plans, audits and proposals. Each opens with a line that says why it
+was archived and which doc is current. Nothing in it describes the site as it is, so never build from it.
+Move a plan there, with that line, in the pull request that finishes it.
 
 ## Evidence and research docs
 
@@ -127,7 +120,6 @@ Use these to explain why a decision was made or to support a new proposal:
 - `research/advice-corpus-preregistration.md` and `research/advice-corpus-results.md` — whether published investor advice moves with the two scores; the predictions counted against
 - `research/advice-predictions-preregistration.md` — whether investors' dated market predictions come true; registered 2026-10-13, no results yet
 - [Responsive page design review](evidence/responsive-page-design-2026-10-04.md) — local mobile/desktop screenshots and verification for the spacing, reading-width and control refinements.
-- `seo/missed-opportunities-audit-2026-09-10.md` — indexation, structured-data and query-matching audit; every finding closed by 2026-09-15
 - `research/2026-09-03-alternative-data-endpoints.md` — sourcing research: which of the five upstream data hosts to replace
 - `research/2026-05-15-production-key-journey-qa.md` — production QA of the main operator journeys, with the fixes it prompted
 - `research/2026-04-14-i18n-user-facing-string-audit.md` for i18n-readiness audit
@@ -138,12 +130,12 @@ Use these to explain why a decision was made or to support a new proposal:
 - `research/2026-03-02-persona-click-route-walkthrough.md` — a VP Product persona walking three click routes through the March route model
 - `research/2026-03-01-target-persona-frontend-critique.md` — a VP Product persona's critique of the March front end
 - `evidence/**`
-- audits such as `outstanding-issues-audit.md` and similar review notes
 
 ## Maintenance rules
 
 - Prefer updating an existing canonical doc over creating a near-duplicate.
 - Link every new active doc from this file and the most relevant audience entrypoint.
-- Mark historical proposal docs clearly once their decisions are absorbed elsewhere.
+- Move a plan or audit to `archive/` once it is finished or dropped.
+- Write a path to a file that no longer exists struck through: ~~`lib/oldModule.ts`~~. `bun run check:agent-docs` fails on any other path that is missing.
 - Keep evidence logs clearly separate from behavioral guidance.
 - When in doubt, optimize for shorter paths to the right document, not more documentation volume.

@@ -19,13 +19,16 @@ import { join } from "node:path";
 
 import { installNetworkGuard, type GuardOptions } from "bun-test-network-guard";
 
+import { installTestClock } from "./test-clock";
+
 /** Which variable opens the network for a run, and where this suite keeps a fixture fetcher. */
 export const suiteNetworkGuard = {
   allowEnv: "WHETHER_TEST_ALLOW_NETWORK",
-  hint: "See fixtureFetch in tests/architectureInvariants.test.ts for a fixture fetcher.",
+  hint: "See fixtureFetch in tests/repoRules/architectureInvariants.test.ts for a fixture fetcher.",
 } satisfies GuardOptions;
 
 installNetworkGuard(suiteNetworkGuard);
+installTestClock();
 
 const ingestionDir = mkdtempSync(join(tmpdir(), "whether-test-ingestion-"));
 process.env.WHETHER_INGESTION_DIR = ingestionDir;

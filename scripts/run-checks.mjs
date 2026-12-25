@@ -19,6 +19,7 @@ import { spawn } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { availableParallelism } from "node:os";
 
+import { keepFailureOutput } from "./build-failure.ts";
 import { openReuse } from "./check-reuse.ts";
 import { REUSABLE_TASKS, resolveCheckPlan } from "./check-tasks.ts";
 import { withDeployGate } from "./deploy-gate.ts";
@@ -89,6 +90,9 @@ const refuseDriftedTree = () => {
     process.exit(1);
   }
 };
+
+// On Workers Builds a failed gate's closing lines also go on the pull request.
+if (plan.deployGate) await keepFailureOutput("bun run check:vinext");
 
 // Piping the children's output strips their color detection; hand it back on a terminal.
 const baseEnv = process.stdout.isTTY
@@ -337,9 +341,10 @@ const runStage = async (selected) => {
     for (const result of failed) {
       const testFiles = [...result.output.matchAll(/\b(tests\/[A-Za-z0-9_./-]+\.(?:test|spec)\.[jt]sx?)\b/g)]
         .map((match) => match[1]);
-      if ((result.task.name === "test" || result.task.name === "test:changed") && testFiles.length > 0) {
+      if (/^test(:|$)/.test(result.task.name) && testFiles.length > 0) {
+        const runner = result.task.name === "test:ahead" ? "test:ahead" : "test";
         for (const file of [...new Set(testFiles)].slice(0, 6)) {
-          rerunCommands.add(`bun run test ${file}`);
+          rerunCommands.add(`bun run ${runner} ${file}`);
         }
       } else {
         rerunCommands.add(`bun run ${result.task.script}`);

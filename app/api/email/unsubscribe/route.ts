@@ -12,7 +12,7 @@ import { ACTION_HOME_LINK, actionForm, actionPage, actionParagraph, postedToken 
  */
 
 const UNKNOWN_LINK =
-  "This link does not match a Whether subscription. If you still get emails from Whether, use the link at the bottom of the newest one.";
+  "This link doesn't match a Whether subscription. If you still get emails from us, use the link at the bottom of the newest one.";
 
 export async function GET(request: Request) {
   const token = new URL(request.url).searchParams.get("token");
@@ -21,13 +21,13 @@ export async function GET(request: Request) {
   const subscriber = await getSubscriberStore().getSubscriberByToken(token);
   if (!subscriber) return actionPage("Link not recognised", actionParagraph(UNKNOWN_LINK) + ACTION_HOME_LINK, 404);
   if (!subscriber.active) {
-    return actionPage("Already unsubscribed", actionParagraph("Whether sends nothing to this address.") + ACTION_HOME_LINK);
+    return actionPage("Already unsubscribed", actionParagraph("We don't send anything to this address.") + ACTION_HOME_LINK);
   }
 
   const stops = describeSubscription({ ...subscriber, pendingPlanLines: subscriber.planLines });
   return actionPage(
     "Unsubscribe from Whether?",
-    actionParagraph(`This stops every email Whether sends to this address, including ${stops}.`)
+    actionParagraph(`This stops every email we send to this address, including ${stops}.`)
       + actionForm("/api/email/unsubscribe", token, "Unsubscribe"),
   );
 }
@@ -44,10 +44,10 @@ export async function POST(request: Request) {
     if (!left) return actionPage("Link not recognised", actionParagraph(UNKNOWN_LINK) + ACTION_HOME_LINK, 404);
     return actionPage(
       "Unsubscribed",
-      actionParagraph("Whether will not email this address again. To start again, subscribe from whether.work; this inbox will be asked to confirm.")
+      actionParagraph("We won't email this address again. If you change your mind, subscribe at whether.work and confirm from this inbox.")
         + ACTION_HOME_LINK,
     );
   } catch {
-    return actionPage("Something went wrong", actionParagraph("The unsubscribe did not go through. Try the link again in a minute.") + ACTION_HOME_LINK, 500);
+    return actionPage("Something went wrong", actionParagraph("The unsubscribe didn't go through. Try the link again in a minute.") + ACTION_HOME_LINK, 500);
   }
 }

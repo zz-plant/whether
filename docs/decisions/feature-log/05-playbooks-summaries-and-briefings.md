@@ -161,6 +161,22 @@ document's source footer and the permanent link instead: the picker's citation p
 call (the do-now line) as "Guidance", under the brief's own "Guidance". `buildBriefPermalinkLine`
 went with its last caller.
 
+**Three versions carry the reader's own figures (2026-12-23).** `/share` offers a board memo
+(`#board-memo`), a note to the team (`#team-note`) and terms to ask a vendor for (`#vendor-terms`).
+`lib/export/privateArtifactWeek.ts` builds the public half on the server: the call, the scores and the
+five areas' rules and lines. `lib/export/privateArtifacts.ts` adds the reader's half in the browser.
+
+- Nothing typed is sent. Cash, spend and revenue are the figures the plan page already keeps in the
+  browser. The lists, dates and vendor last for the visit.
+- They are templates. No model writes them, so each "Action now", "Pause if" and "Restart when" is the
+  rule's own text, and anything the reader hasn't said is a bracketed blank.
+- The team note leaves cash out. The vendor terms leave out what the reader pays, which the page shows
+  beside them instead with what the terms would save.
+- The terms name the month-end record as it reads on the fifth business day, because the record is
+  scored again when the formula or its sources change. They open by saying a lawyer should review them.
+
+`tests/privateArtifacts.test.tsx` holds the wording to the rules.
+
 ### 5.4 Structured summary contract (weekly/monthly)
 Weekly/monthly summaries use a structured-first contract and render raw copy from that structure.
 
@@ -288,3 +304,27 @@ $$
   marketing", "$80k and 2 people for the same project" and "while maintaining a 9-month runway"
   whole (`segmentPlanClauses`, `lib/planCommitment.ts`; `extractPlanCommitments`,
   `lib/decisionShield.ts`; `tests/multiClausePlans.test.ts`).
+- The plan stress test takes a plan as figures too (2026-12-23, #1778). An assistant or a script
+  that has read a private document sends `commitments` to `stress_test_plan`: the kind of decision,
+  the amount, the people, and whether it can be undone. There is no field for the document's
+  wording, and an unknown field is refused. The same code grades both, so a plan sent either way
+  gets the same verdict (`stressTestCommitments`, `lib/decisionShield.ts`; `planCommitmentsInput`,
+  `lib/agent/inputs.ts`; `tests/multiClausePlans.test.ts`, `tests/agentTools.test.ts`). The issue
+  asked for Clef-flash to do the reading. On Whether's server that would need the plan's text, so
+  the reading stays with the caller's own model.
+
+### 5.8 Cash, debt and growth drawn on company pages (2026-12-23)
+
+A company page printed its filed figures as equal boxes, so a reader compared cash with debt, and one company's growth with
+the rest, by hand. The owner asked for both to be drawn.
+
+`CompanyPositionCharts` (`app/companies/companyPositionCharts.tsx`) puts cash (with long-term investments beside it) over
+debt on one dollar scale, and every listed company's latest revenue growth on one line, with this company and the median
+named. The other figures stay in the sheet, and none is printed twice. A company with no debt on file says so: the page used
+to leave the box out. The charts compare and say nothing about a company's health, as the rest of the page does
+(`lib/report/companySituation.ts`). There is no trend, because the store keeps only each company's latest filing.
+
+The other companies' growth is the bundled copy the median is taken from; this company's is its latest filing on record.
+`get_company_filings` returns what it did.
+
+Guarded by `tests/companyPages.test.tsx`.

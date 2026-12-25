@@ -1,7 +1,7 @@
-import type { ActionStripItem, LineState } from "../../lib/report/operatingCalls";
-import { formatPointsToLine, resolveLineState, selectPauseCondition } from "../../lib/report/operatingCalls";
-import { operatingLeverToDecisionArea } from "../../lib/report/businessAreaMap";
-import type { DecisionArea, RuleCondition, RuleConditionMetric } from "../../lib/report/boundedDecisionRules";
+import type { ActionStripItem, LineState } from "../../lib/report/decisions/operatingCalls";
+import { formatPointsToLine, resolveLineState, selectPauseCondition } from "../../lib/report/decisions/operatingCalls";
+import { operatingLeverToDecisionArea } from "../../lib/report/decisions/businessAreaMap";
+import { describeSideFromNow, inMetricOrder, type DecisionArea, type RuleCondition } from "../../lib/report/decisions/boundedDecisionRules";
 import type { Route } from "../../lib/navigation/routeType";
 import { findLeadAnswerForArea } from "../answers/decisionPages";
 
@@ -40,16 +40,8 @@ const answerHrefForArea = (area: DecisionArea): Route | undefined => {
   return page ? `/answers/${page.slug}` : undefined;
 };
 
-/* Funding pressure first, then risk appetite, in every row (2026-10-27): the rules
-   stored them in either order, so two areas on the same line read "Funding pressure
-   > 76 or Risk appetite < 44" and "Risk appetite < 44 or Funding pressure > 76", and
-   a shared line did not look shared. */
-const METRIC_ORDER: readonly RuleConditionMetric[] = ["tightness", "riskAppetite"];
-
 const joinConditions = (conditions: readonly RuleCondition[], join: "or" | "and", qualifier?: string) => {
-  const parts = [...conditions]
-    .sort((a, b) => METRIC_ORDER.indexOf(a.metric) - METRIC_ORDER.indexOf(b.metric))
-    .map((condition) => condition.label);
+  const parts = inMetricOrder(conditions).map((condition) => condition.label);
   if (qualifier) parts.push(qualifier);
   return parts.join(` ${join} `);
 };
@@ -68,12 +60,22 @@ const stateOf = (nearest: ActionStripItem["nearestPause"], kind: "pause" | "resu
  * stores its lines, so at funding pressure 90 and risk appetite 44 Fundraising and New bets,
  * whose risk-appetite line is stored first, read "at the line" with their funding-pressure
  * line crossed, while Hiring, stored the other way round, read "in effect" (2026-11-18).
+ *
+ * `fromNow` prints each line beside the score it waits on ("Funding pressure below 66
+ * (now 90)", `describeSideFromNow`), for a page; a tag to paste keeps the rule's
+ * own line, which holds after today's score is gone. No distance then: "24 pts away" beside two
+ * scores never said which one, and the line itself now does.
  */
 export const buildAreaRows = (
   items: readonly ActionStripItem[],
   scores?: { tightness: number; riskAppetite: number },
+  { fromNow = false }: { fromNow?: boolean } = {},
 ): AreaRowText[] =>
   items.map((item) => {
+    const lineFor = (conditions: readonly RuleCondition[], side: "pause" | "resume", qualifier?: string) =>
+      fromNow && scores
+        ? describeSideFromNow({ conditions, qualifier }, scores, side)
+        : joinConditions(conditions, side === "pause" ? "or" : "and", qualifier);
     const area = operatingLeverToDecisionArea[item.lever];
     const pauseConditions = item.pauseConditions ?? [];
     const resumeConditions = item.resumeConditions ?? [];
@@ -82,13 +84,13 @@ export const buildAreaRows = (
       area,
       rule: item.areaActionNow,
       pause: {
-        line: pauseConditions.length > 0 ? joinConditions(pauseConditions, "or", item.pauseQualifier) : item.triggerThreshold,
-        distance: pauseConditions.length > 0 ? distanceTo(pauseLine, "pause") : undefined,
+        line: pauseConditions.length > 0 ? lineFor(pauseConditions, "pause", item.pauseQualifier) : item.triggerThreshold,
+        distance: pauseConditions.length > 0 && !(fromNow && scores) ? distanceTo(pauseLine, "pause") : undefined,
         state: pauseConditions.length > 0 ? stateOf(pauseLine, "pause") : undefined,
       },
       resume: {
-        line: resumeConditions.length > 0 ? joinConditions(resumeConditions, "and", item.resumeQualifier) : item.reversalCondition,
-        distance: resumeConditions.length > 0 ? distanceTo(item.bindingResume, "resume") : undefined,
+        line: resumeConditions.length > 0 ? lineFor(resumeConditions, "resume", item.resumeQualifier) : item.reversalCondition,
+        distance: resumeConditions.length > 0 && !(fromNow && scores) ? distanceTo(item.bindingResume, "resume") : undefined,
         state: resumeConditions.length > 0 ? stateOf(item.bindingResume, "resume") : undefined,
       },
       href: answerHrefForArea(area),

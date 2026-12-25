@@ -27,9 +27,13 @@ type ClipboardActionRowProps = {
    white text, so the pair rendered white on white — the published brief's
    "Copy Slack update", its primary action, read as an empty box until 2026-09-30. */
 const BUTTON_VARIANT_CLASS: Record<"button" | "primary" | "pill", string> = {
-  button: "weather-button",
-  primary: "weather-button-primary",
-  pill: "weather-pill text-slate-200",
+  button: "weather-button hover:border-sky-400/70 hover:text-slate-100 disabled:border-slate-800 disabled:text-slate-400",
+  /* No text colour of its own, resting or hovered: `.weather-button-primary` sets the
+     label to the ground colour. The hover ink the outlined variants use is the fill's
+     own colour on the light theme, so under a pointer the label vanished, and so did
+     the "Copied" that answers the click (2026-12-22). */
+  primary: "weather-button-primary disabled:opacity-70",
+  pill: "weather-pill text-slate-200 hover:border-sky-400/70 hover:text-slate-100 disabled:border-slate-800 disabled:text-slate-400",
 };
 
 /* `text-fluid-sm` at every size, as `ActionLink` sets its buttons (2026-11-06). The
@@ -37,7 +41,7 @@ const BUTTON_VARIANT_CLASS: Record<"button" | "primary" | "pill", string> = {
    beside it (the published brief's .pptx download, the plan's next step) printed at
    two sizes in one row; ActionLink's own comment assumed they matched. */
 const BUTTON_BASE_CLASS =
-  "inline-flex items-center justify-center px-4 py-2 text-fluid-sm font-semibold transition-colors hover:border-sky-400/70 hover:text-slate-100 disabled:cursor-not-allowed disabled:border-slate-800 disabled:text-slate-400";
+  "inline-flex items-center justify-center px-4 py-2 text-fluid-sm font-semibold transition-colors disabled:cursor-not-allowed";
 
 export function ClipboardActionRow({
   label,

@@ -1,4 +1,4 @@
-import { isImprovingSignalDelta } from "../reportData";
+import { isImprovingSignalDelta } from "../data/reportData";
 
 type HomeBriefFailureMode = { warning: string };
 type SignalChange = {
@@ -12,11 +12,11 @@ type SignalChange = {
  */
 const signalMoveCopy: Record<SignalChange["key"], { better: string; worse: string }> = {
   tightness: { better: "funding pressure eased", worse: "funding pressure rose" },
-  riskAppetite: { better: "risk appetite strengthened", worse: "risk appetite weakened" },
+  riskAppetite: { better: "risk appetite rose", worse: "risk appetite fell" },
   baseRate: { better: "borrowing costs eased", worse: "borrowing costs rose" },
   curveSlope: {
-    better: "the recession warning gauge steepened",
-    worse: "the recession warning gauge flattened",
+    better: "the gap between long and short rates rose",
+    worse: "the gap between long and short rates fell",
   },
 };
 
@@ -36,7 +36,7 @@ export const buildPrimaryRiskLabel = ({
   }
 
   if (!dominantSignal || dominantSignal.delta === 0) {
-    return "Neutral: nothing moved far enough this week to set the dominant risk.";
+    return "Neutral: nothing moved far this week.";
   }
 
   const move = signalMoveCopy[dominantSignal.key];

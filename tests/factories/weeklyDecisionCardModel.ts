@@ -1,4 +1,4 @@
-import type { WeeklyDecisionCardViewModel } from "../../lib/report/homeBriefModel";
+import type { WeeklyDecisionCardViewModel } from "../../lib/report/homeBrief/homeBriefModel";
 
 export type WeeklyDecisionCardModelOverrides = Partial<{
   status: Partial<WeeklyDecisionCardViewModel["status"]>;

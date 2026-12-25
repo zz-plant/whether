@@ -1,0 +1,54 @@
+/*
+ * The tool runner on /api-docs (2026-12-22, app/api-docs/ToolRunner.tsx): the question on the
+ * left, the answer on a night ground beside it. The ground is ink in both themes, so the
+ * answer reads as a terminal's, and it carries no condition's color.
+ */
+.tool-runner { display: grid; border-radius: var(--radius-2xl); overflow: hidden; border: 1px solid var(--border-subtle); }
+.tool-runner-ask { display: grid; gap: 0.6rem; align-content: start; padding: 1.25rem; min-width: 0; }
+.tool-runner-ask div:has(> label) { display: grid; gap: 0.3rem; }
+.tool-runner-ask label { font-size: var(--fs-sm); font-weight: 600; color: var(--app-text); }
+.tool-runner-ask label code { font-family: var(--font-mono); font-weight: 500; }
+.tool-runner-ask :is(select, input) {
+  width: 100%;
+  min-height: 2.75rem;
+  padding-inline: 0.75rem;
+  border: 1px solid var(--app-text-muted);
+  border-radius: var(--radius-md);
+  background: var(--bg-body);
+  color: var(--app-text);
+  font-size: var(--fs-base);
+}
+.tool-runner-ask button { margin-top: 0.5rem; justify-self: start; }
+.tool-runner-answer {
+  --app-text: #f4f6fb;
+  --app-text-muted: #aab4c8;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+  min-height: 18rem;
+  padding: 1.25rem;
+  background: #0d1220;
+  color: var(--app-text);
+}
+.tool-runner-answer > p:first-child { max-width: none; font-size: var(--fs-sm); overflow-wrap: anywhere; }
+.tool-runner-answer :is(code, textarea) { font-family: var(--font-mono); color: inherit; }
+.tool-runner-answer textarea {
+  flex: 1;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  resize: vertical;
+  max-height: 34rem;
+  font-size: var(--fs-sm);
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  animation: tool-answer 420ms var(--ease-out);
+}
+.tool-runner-empty { margin: auto; }
+@media (min-width: 900px) {
+  .tool-runner { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+}
+@keyframes tool-answer { from { opacity: 0; clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+@media (prefers-reduced-motion: reduce) { .tool-runner-answer textarea { animation: none; } }

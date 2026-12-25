@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { RotateCcw } from "lucide-react";
+import { RotateCcw } from "../../../packages/ui/src/icons";
 
 /**
  * Plays the week's move again (`app/styles/week-move.css`). The motion is CSS keyed on the

@@ -1,10 +1,10 @@
 import { z } from "zod";
 import rawFlipDates from "../../data/regime_flip_dates.json";
 import { getRegimePublicLabel } from "../regimePresentation";
-import { buildChangeAlignment } from "../report/advanceWarning";
-import { weeklyConfidenceCalibration, weeklyConfidenceCalibrationTotals } from "../report/confidenceCalibration";
-import { buildScoreCompositionHistory } from "../report/scoreCompositionHistory";
-import { buildUseConstraint } from "../report/useConstraint";
+import { buildChangeAlignment } from "../report/history/advanceWarning";
+import { weeklyConfidenceCalibration, weeklyConfidenceCalibrationTotals } from "../report/scores/confidenceCalibration";
+import { buildScoreCompositionHistory } from "../report/scores/scoreCompositionHistory";
+import { buildUseConstraint } from "../report/wording/useConstraint";
 import { buildCanonicalUrl } from "../seo";
 import { getTimeMachineRegimeSeries } from "../timeMachine/timeMachineCache";
 
@@ -46,14 +46,14 @@ export const buildRecordTables = ({ months = false }: { months?: boolean } = {})
     monthEnds: series.length,
     latestMonthEnd: latest ? { recordDate: latest.recordDate, conditions: conditions(latest.regime) } : null,
     reading:
-      "Counts of past month-ends, every one listed: what the record did, not the chance of what the next month does. A week's reading can differ from the last month-end; get_state is this week's.",
+      "These are counts of past month-ends, all listed here, and not odds for next month. This week's scores can differ from the last month-end's, so use get_state for this week.",
     changes: alignment
       ? {
           total: alignment.total,
           withAdvanceWarning: alignment.panels.reduce((sum, panel) => sum + panel.warned, 0),
-          advanceWarningMeans: `The score that crossed sat within ${alignment.nearBandPts} points of its change line, still on the side it left, for at least the month-end before the change.`,
+          advanceWarningMeans: `The score that crossed was within ${alignment.nearBandPts} points of its change line, but not past it yet, for at least the month-end before the change.`,
           distanceMeans:
-            "Points between the score that crossed and its change line: positive on the side it left, negative past the line. Offset 0 is the month-end conditions changed; a change is confirmed before it is published, so the score can be past its line before offset 0.",
+            "Points between the score that crossed and its change line: positive before it crosses, negative once it's past. Offset 0 is the month-end conditions changed. We confirm a change before publishing it, so the score can be past its line before offset 0.",
           monthEndsEachSide: alignment.monthsEachSide,
           findings: alignment.sentences,
           items: alignment.panels
@@ -116,7 +116,7 @@ export const buildRecordTables = ({ months = false }: { months?: boolean } = {})
     },
     links: {
       changes: buildCanonicalUrl("/history#track-record"),
-      composition: buildCanonicalUrl("/trust?split-record=1#formula-reference"),
+      composition: buildCanonicalUrl("/signals?split-record=1#formula-reference"),
     },
     use: buildUseConstraint(),
   };

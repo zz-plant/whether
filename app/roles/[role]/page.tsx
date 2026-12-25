@@ -8,9 +8,9 @@ import {
   formatBoundedDecisionAction,
   formatBoundedDecisionReverse,
   formatBoundedDecisionThreshold,
-} from "../../../lib/report/boundedDecisionRules";
-import { askForThisWeek, findRole, formatRoleBriefText, paybackBarLine } from "../../../lib/report/companyRoles";
-import { conditionQuestionForRole, workSituationsForRole } from "../../../lib/report/workQuestions";
+} from "../../../lib/report/decisions/boundedDecisionRules";
+import { askForThisWeek, findRole, formatRoleBriefText, paybackBarLine } from "../../../lib/report/company/companyRoles";
+import { conditionQuestionForRole, workSituationsForRole } from "../../../lib/report/company/workQuestions";
 import { buildRolePageStructuredData } from "../../../lib/seo/pageStructuredData";
 import { RoleDecisionsSection, WeekConditionsLines } from "../../companies/companyPageSections";
 import { loadWeekConditions } from "../../companies/loadCompanyPage";
@@ -22,7 +22,7 @@ import { ContentPageShell } from "../../components/ui/contentPageShell";
 import { MondayCallCta } from "../../components/mondayCallCta";
 import { LeadershipQuestionsSection } from "../leadershipQuestionsSection";
 import { ConditionQuestionsSection, WorkSituationsSection } from "../workQuestionsSections";
-import { getRoleResources } from "../../../lib/report/roleResources";
+import { getRoleResources } from "../../../lib/report/company/roleResources";
 
 type Params = { role: string };
 
@@ -51,7 +51,7 @@ export default async function RolePage({ params }: { params: Promise<Params> }) 
   const role = findRole((await params).role);
   if (!role) notFound();
 
-  const { conditions, regime, rules } = await loadWeekConditions();
+  const { conditions, regime, rules, scores } = await loadWeekConditions();
   const path = `/roles/${role.slug}` as const;
   const roleQuestion = conditionQuestionForRole(role.slug, regime);
   const { leadershipGuidance, toolkits } = getRoleResources(role.slug);
@@ -83,7 +83,7 @@ export default async function RolePage({ params }: { params: Promise<Params> }) 
           ]),
         )}
       />
-      <section className="weather-panel space-y-2 px-6 max-sm:px-0 py-6">
+      <section className="weather-page-sky space-y-3" data-regime={regime}>
         <h1 className="text-fluid-2xl font-semibold text-slate-100">What {role.label} can ask for this week</h1>
         {/* The question the page answers, then the week it answers it in. A second sentence
             listed what the page goes on to show (2026-11-11). */}
@@ -95,6 +95,7 @@ export default async function RolePage({ params }: { params: Promise<Params> }) 
         askFor={askFor}
         paybackBar={paybackBar}
         rules={roleRules}
+        scores={scores}
         copySummary={copySummary}
       />
       <ConditionQuestionsSection regime={regime} questions={roleQuestion ? [roleQuestion] : []} pagePath={path} />
@@ -128,7 +129,7 @@ export default async function RolePage({ params }: { params: Promise<Params> }) 
           ) : null}
         </div>
       </section>
-      <MondayCallCta lead="Every Monday: these conditions, the action they call for in each area, and a note the day they change." />
+      <MondayCallCta lead="Get these conditions and what they mean for each area every Monday, plus a note the day they change." />
     </ContentPageShell>
   );
 }

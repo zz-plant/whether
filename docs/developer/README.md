@@ -31,9 +31,17 @@ You will get:
 - health and cadence gates
 - alert and delivery flow patterns
 
+### I need each week's agenda in our own meeting invite
+
+Read `calendar/README.md`: a Google Calendar script, a file for Outlook and Apple Calendar, and the agenda as an API.
+
 ### I need this week's lines in a spreadsheet
 
 Read `spreadsheets/README.md`: the `=WHETHER` function for Google Sheets and a Power Query table for Excel.
+
+### I need to check plans from inside Slack
+
+Read `slack/README.md`: the `/whether` command and "Check with Whether" on a message, from an app you create with one file.
 
 ### I need a fallback path when CLI install or auth is blocked
 

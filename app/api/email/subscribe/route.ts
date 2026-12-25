@@ -5,8 +5,8 @@ import { readJsonObject } from "../../../../lib/api/jsonBody";
 import { InvalidEmailError } from "../../../../lib/email/subscriberStore";
 import { parsePlanLines } from "../../../../lib/alert/planLines";
 import { parseRolePresets } from "../../../../lib/alert/alertEvaluator";
-import { isRunwayBand } from "../../../../lib/report/operatorRunway";
-import { isOperatorStage } from "../../../../lib/report/operatorStage";
+import { isRunwayBand } from "../../../../lib/report/company/operatorRunway";
+import { isOperatorStage } from "../../../../lib/report/company/operatorStage";
 
 export async function POST(request: Request) {
   try {
@@ -29,10 +29,12 @@ export async function POST(request: Request) {
     const planLines = body.planLines === undefined ? undefined : parsePlanLines(body.planLines);
     if (planLines === null) {
       return NextResponse.json(
-        { ok: false, error: "Plan lines need, for each area, one or two pause and resume conditions between 0 and 100." },
+        { ok: false, error: "Each area needs one or two conditions to pause and one or two to resume, all between 0 and 100." },
         { status: 400 },
       );
     }
+    // An answer page asks about one area, so its line joins the ones already watched.
+    const addPlanLines = body.addPlanLines === true;
 
     // The reader's runway band. It scales the brief (the under-six-months reader
     // gets the cash-first note) and, with plan lines, says what a crossing means
@@ -44,7 +46,7 @@ export async function POST(request: Request) {
     const stage = isOperatorStage(body.stage) ? body.stage : undefined;
     const alertRoles = parseRolePresets(body.alertRoles);
 
-    await subscribeAndSendVerification({ email, alerts, alertRoles, weekly, planLines, runwayBand, runwayBandFixed, stage, request });
+    await subscribeAndSendVerification({ email, alerts, alertRoles, weekly, planLines, addPlanLines, runwayBand, runwayBandFixed, stage, request });
 
     return NextResponse.json({ ok: true, message: "Check your email to confirm." });
   } catch (error) {

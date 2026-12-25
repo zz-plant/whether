@@ -1,4 +1,4 @@
-import type { DecisionArea } from "../report/boundedDecisionRules";
+import type { DecisionArea } from "../report/decisions/boundedDecisionRules";
 
 /**
  * Which other answers belong beside this one.

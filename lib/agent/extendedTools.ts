@@ -4,18 +4,18 @@ import { COMPANIES, findCompanyBySlugOrTicker } from "../companies/companyRegist
 import { pilotPeerGrowth, readCompanyRecord } from "../companies/companyFilingStore";
 import { buildRestructuringHeatIndex } from "../companies/restructuringIndex";
 import { sha256Hex } from "../crypto";
-import { buildCounterevidenceView } from "../report/counterevidenceSummary";
-import { latestPublishedBrief } from "../report/publishedBriefs";
-import { assessDecisionStaleness } from "../report/decisionStaleness";
-import { evaluatePortfolioHealth } from "../report/portfolioMatrix";
-import { getSectorOverlay, SECTOR_KEYS } from "../report/sectorOverlays";
-import { buildUseConstraint } from "../report/useConstraint";
+import { buildCounterevidenceView } from "../report/signals/counterevidenceSummary";
+import { latestPublishedBrief } from "../report/brief/publishedBriefs";
+import { assessDecisionStaleness } from "../report/decisions/decisionStaleness";
+import { evaluatePortfolioHealth } from "../report/company/portfolioMatrix";
+import { getSectorOverlay, SECTOR_KEYS } from "../report/company/sectorOverlays";
+import { buildUseConstraint } from "../report/wording/useConstraint";
 import { buildCanonicalUrl } from "../seo";
 import { lowerCasedInput, regimeInput, textInput } from "./inputs";
 import { defineTool } from "./registry";
 
 const REGIME_ARGUMENT =
-  "A regime by key (SCARCITY, DEFENSIVE, VOLATILE, EXPANSION) or by the word the site prints (Freezing, Cloudy, Stormy, Sunny), in any case.";
+  "A regime by key (SCARCITY, DEFENSIVE, VOLATILE, EXPANSION) or by its name on the site (Freezing, Cloudy, Stormy, Sunny), in any case.";
 
 const todayContext = () => loadAgentInterfaceContext("/api/mcp");
 const todayAssessment = async () => (await todayContext()).reportData.assessment;
@@ -238,7 +238,7 @@ export const EXTENDED_AGENT_TOOLS = [
           recordDate: reportData.treasury.record_date,
           frozenPacket: latestPublishedBrief?.counterevidence,
         }),
-        permalink: buildCanonicalUrl("/trust#counterevidence"),
+        permalink: buildCanonicalUrl("/signals#counterevidence"),
         use: buildUseConstraint(),
       };
     },

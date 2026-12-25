@@ -6,6 +6,7 @@
  *   bun run ui:frames -- --base-url http://localhost:3163 --only /signals,/history
  *   bun run ui:frames -- --strict              # exit 1 on any failing route
  *   bun run ui:frames -- --theme light         # the light theme, into artifacts/ui/frames-light/
+ *   bun run ui:frames -- --browser webkit      # Safari's engine, into artifacts/ui/frames-webkit/
  *
  * Writes artifacts/ui/frames/: one PNG per frame, report.json, and index.html (one row of
  * frames per route, each captioned with what it lacks). The default run is dark, as
@@ -23,7 +24,8 @@ import {
   DEFAULT_UI_CAPTURE_BASE_URL,
   ensureBaseUrlReachable,
   hasFlag,
-  launchChromium,
+  launchCaptureBrowser,
+  parseCaptureBrowser,
   readArgValue,
   waitForCaptureReady,
   waitForLayoutSettled,
@@ -34,9 +36,10 @@ import { buildFramesGalleryHtml, frameGaps, frameOffsets, hasThumbnailFocal, rou
 const args = process.argv.slice(2);
 const baseUrl = readArgValue(args, "--base-url", DEFAULT_UI_CAPTURE_BASE_URL);
 const theme = readArgValue(args, "--theme", "dark") === "light" ? "light" : "dark";
+const engine = parseCaptureBrowser(args);
 const outDir = path.resolve(
   process.cwd(),
-  readArgValue(args, "--out", theme === "light" ? "artifacts/ui/frames-light" : "artifacts/ui/frames"),
+  readArgValue(args, "--out", `artifacts/ui/frames${theme === "light" ? "-light" : ""}${engine === "webkit" ? "-webkit" : ""}`),
 );
 const only = readArgValue(args, "--only", "");
 const onlyPaths = only ? only.split(",").map((item) => item.trim()).filter(Boolean) : null;
@@ -168,7 +171,7 @@ const scrollTo = async (page, from, to) => {
 const run = async () => {
   await ensureBaseUrlReachable(baseUrl);
   await mkdir(outDir, { recursive: true });
-  const browser = await launchChromium();
+  const browser = await launchCaptureBrowser(engine);
   const report = [];
   try {
     for (const { name, viewport, deviceScaleFactor, isMobile = false } of frameAuditViewports) {

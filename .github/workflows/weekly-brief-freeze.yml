@@ -32,7 +32,7 @@ jobs:
         run: bun run seo:weekly-runbook
 
       - name: Verify the frozen record parses and routes
-        run: bun run test tests/publishedBriefs.test.ts
+        run: bun run test tests/lib/report/brief/publishedBriefs.test.ts
 
       # Not continue-on-error: this step failed silently every week from at least
       # 2026-08-06, so the job stayed green while three frozen weeks were pushed to
@@ -61,7 +61,7 @@ jobs:
 
             ## Validation
             - `bun run brief:freeze`
-            - `bun run test tests/publishedBriefs.test.ts`
+            - `bun run test tests/lib/report/brief/publishedBriefs.test.ts`
           labels: |
             automation
             content

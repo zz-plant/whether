@@ -1,12 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Hourglass } from "lucide-react";
+import { Hourglass } from "../../../packages/ui/src/icons";
 import { StagePersonaSelector } from "../StagePersonaSelector";
 import { RunwayPersonaSelector } from "../RunwayPersonaSelector";
 import { HOME_SECTIONS } from "../../../lib/report/home/homeSectionModel";
-import type { StartupVariantMode } from "../../../lib/report/boundedDecisionRules";
-import { DEFAULT_RUNWAY_BAND, runwayBandPhrase, type RunwayBand } from "../../../lib/report/operatorRunway";
+import type { StartupVariantMode } from "../../../lib/report/decisions/boundedDecisionRules";
+import { DEFAULT_RUNWAY_BAND, runwayBandPhrase, type RunwayBand } from "../../../lib/report/company/operatorRunway";
 
 /**
  * Whose lines these are, under the verdict (2026-10-09).
@@ -31,6 +31,7 @@ export function CompanyCalibration({
   horizon,
   namedAbove = false,
   rulesFor,
+  runwayNotes,
 }: {
   /** The chosen stage's name, for the stage line. */
   stageLabel: string;
@@ -64,6 +65,12 @@ export function CompanyCalibration({
    * stays on it, so every `#company-calibration` link still opens it.
    */
   rulesFor?: { label: string; hint: string };
+  /**
+   * What the chosen runway means this week, and a check on a band set months ago
+   * (`RunwayConditionedNotes`), under the control that sets it (2026-12-23). It opened
+   * "Test a decision against your runway" lower on the page, which linked back here.
+   */
+  runwayNotes?: ReactNode;
 }) {
   const detailsRef = useRef<HTMLDetailsElement>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -140,7 +147,7 @@ export function CompanyCalibration({
         <summary className="weather-hit cursor-pointer list-none text-fluid-sm text-slate-300 [&::-webkit-details-marker]:hidden">
           {/* One span: the site's summary rule lays its children out as a flex row, which spread the sentence's words across the line. */}
           <span>
-            Same weather, your rules: a <span className="font-semibold text-slate-100">{stageLabel}</span> company with{" "}
+            Your rules: a <span className="font-semibold text-slate-100">{stageLabel}</span> company with{" "}
             <span className="font-semibold text-slate-100">{runwayBandPhrase(activeRunway ?? DEFAULT_RUNWAY_BAND)}</span> of runway
             {horizon ? (
               <>
@@ -172,8 +179,9 @@ export function CompanyCalibration({
             </div>
           ) : null}
           <p className="text-fluid-nano text-slate-400">
-            Stage and runway set when each area pauses and what it allows.
+            Pauses and limits depend on your stage and runway.
           </p>
+          {runwayNotes}
         </div>
       </details>
       {stageAction ? (

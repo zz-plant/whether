@@ -2,7 +2,7 @@ import type { ReactElement } from "react";
 import { isRegimeKey } from "../../../lib/regimePresentation";
 import { REGIME_HEX_COLORS } from "../../../lib/regimePhaseSpace";
 import { toImageSafeProps, toImageSafeText } from "../../../lib/image/ogFonts";
-import { loadHomeSharePreview } from "../../../lib/report/homeSharePreview";
+import { loadHomeSharePreview } from "../../../lib/report/home/homeSharePreview";
 import { canonicalPositioningLine, ogImageRatioSizes, type OgImageRatio } from "../../../lib/seo";
 import { renderReportOgImage } from "./reportImageTemplate";
 import { renderBriefChartOgImage, type BriefChartPoint } from "./briefChartTemplate";
@@ -137,6 +137,7 @@ export const renderOgElement = async (searchParams: URLSearchParams): Promise<Re
         call: readParam(searchParams, "call", "This week's guidance", 130),
         action: readParam(searchParams, "action", "", 120),
         kicker: readParam(searchParams, "kicker", DEFAULT_KICKER, 72),
+        regime: readRegime(searchParams) ?? undefined,
       }),
     );
   }

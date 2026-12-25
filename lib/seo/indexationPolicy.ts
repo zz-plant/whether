@@ -16,7 +16,7 @@ export const noindexRobots = {
  * structural rather than editorial (five decision areas, eight decision-cluster
  * pages, an interpretation label built only from the first mapped rule), and is
  * fixed in `buildAnswerInterpretationLabel`. All eleven now pass, so the list is
- * the full set and `tests/answerIndexationPolicy.test.ts` keeps the two in
+ * the full set and `tests/lib/seo/answerIndexationPolicy.test.ts` keeps the two in
  * agreement rather than trusting the next editor to remember.
  */
 export const indexableAnswerSlugs = [

@@ -30,7 +30,7 @@ export default defineConfig({
     ssr: { build: { sourcemap: true } },
   },
   optimizeDeps: {
-    exclude: ["@base-ui/react", "lucide-react"],
+    exclude: ["@base-ui/react"],
     include: ["use-sync-external-store/shim", "use-sync-external-store/shim/with-selector"],
   },
   plugins: [
@@ -47,6 +47,8 @@ export default defineConfig({
       },
     }),
     cloudflare({
+      /* Workers AI has no local stand-in; left on, `vite dev` stops to ask for a Cloudflare sign-in. */
+      remoteBindings: false,
       viteEnvironment: {
         name: "rsc",
         childEnvironments: ["ssr"],

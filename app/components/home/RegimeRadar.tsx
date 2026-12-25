@@ -19,7 +19,7 @@ import { UrlDetails } from "../ui/urlDetails";
 import { ConditionIcon } from "../ui/conceptIcons";
 import { RuleRegionShapes } from "../ui/ruleRegionShapes";
 import { planeQuadrants, scorePlane } from "../charts/scorePlane";
-import type { AreaRuleRegions } from "../../../lib/report/ruleRegions";
+import type { AreaRuleRegions } from "../../../lib/report/decisions/ruleRegions";
 import type { RegimeKey } from "../../../lib/types";
 import { DatedText } from "../ui/datedText";
 import {
@@ -103,7 +103,7 @@ export type RegimeRadarProps = {
   rateTicksLabel?: string;
   /**
    * At `md` up, put the key and notes beside the plot instead of under it (2026-12-02).
-   * The homepage's "What would change our mind?" sheet is a reading column wide, and a
+   * The homepage's "What would change this guidance?" sheet is a reading column wide, and a
    * centred caption under a 16rem plot left the right half of the sheet empty beside a
    * column of rules. Beside the plot, the caption uses the width and the section's height
    * falls to the plot's.
@@ -567,7 +567,7 @@ export function RegimeRadar({
           }
         }}
       >
-        <title>{`Funding pressure ${tightness} vs risk appetite ${riskAppetite} (${weatherLabel})`}</title>
+        <title>{`Conditions chart (${weatherLabel})`}</title>
         <defs>
           <clipPath id={`${regionIdPrefix}-plot`}>
             <rect x={PLOT_X} y={PLOT_Y} width={PLOT_SIZE} height={PLOT_SIZE} />
@@ -929,13 +929,13 @@ export function RegimeRadar({
               and the legend that decodes them in money terms is hidden from `md`
               up, where this chart replaces it. */}
           <span className="block text-slate-300" data-radar-orientation>
-            {compact ? <>Up: {CONDITION_SIDE_MEANINGS.pressureBelow}. Right: {CONDITION_SIDE_MEANINGS.appetiteAbove}.</> : <>Up means {CONDITION_SIDE_MEANINGS.pressureBelow}, right means {CONDITION_SIDE_MEANINGS.appetiteAbove}. Sunny, top right, is the easiest; Freezing, bottom left, the hardest.</>}
+            {compact ? <>Up: {CONDITION_SIDE_MEANINGS.pressureBelow}. Right: {CONDITION_SIDE_MEANINGS.appetiteAbove}.</> : <>Up means {CONDITION_SIDE_MEANINGS.pressureBelow}, right means {CONDITION_SIDE_MEANINGS.appetiteAbove}. Sunny (top right) is the easiest and Freezing (bottom left) is the hardest.</>}
           </span>
           {hasTrail && trailCaption ? <span className="block"><DatedText text={trailCaption} /></span> : null}
           {feelsLike && !compact ? (
             <span className="block" data-feels-like-key>
               <ConditionIcon regime={feelsLike.regime} className="mr-1 inline align-text-bottom" />
-              Where it feels like.
+              What it feels like.
             </span>
           ) : null}
           {!compact && hasTrail && caveat ? <span className="block">{caveat}</span> : null}

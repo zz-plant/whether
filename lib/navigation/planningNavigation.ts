@@ -1,5 +1,5 @@
 import type { ReportSectionLink } from "../../app/components/reportShellNavigation";
-import { isDecisionArea, type DecisionArea } from "../report/boundedDecisionRules";
+import { isDecisionArea, type DecisionArea } from "../report/decisions/boundedDecisionRules";
 
 /*
  * "Email me when they restart" (2026-11-03): a link from a group of held areas on `/` to
@@ -36,14 +36,14 @@ export const operationsSectionLinks: {
        each section one way: app/operate/planQuestions.ts holds the headings. */
     { href: "#ops-monthly-action-summary", label: "When does each area pause?" },
     { href: "#ops-playbook", label: "What do we stop and start?" },
-    { href: "#ops-decision-shield", label: "Does this plan fit?" },
+    { href: "#ops-decision-shield", label: "Check a decision" },
     { href: "#ops-plan-lines", label: "Want your own numbers?" },
     { href: "#ops-finance-strategy", label: "How much runway?" },
     { href: "#ops-failure-patterns", label: "Warnings before you approve" },
   ],
   financial: [
-    { href: "#ops-runway-inputs", label: "Financial inputs" },
-    { href: "#ops-runway-risk", label: "Runway analysis" },
+    { href: "#ops-runway-inputs", label: "Your figures" },
+    { href: "#ops-runway-risk", label: "Your runway" },
     /* The SaaS basket, a section here since 2026-11-25 (it was /comps). */
     { href: "#saas-multiples", label: "SaaS multiples" },
     /* No "Board memo" chip. That section is behind a toggle inside the results,

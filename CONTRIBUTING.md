@@ -9,7 +9,7 @@ For AI/agent operating rules, use `AGENTS.md` and `docs/agents/*`.
 
 Prerequisites, install steps and the everyday commands are in the README:
 [Run it locally](README.md#run-it-locally) and [Common commands](README.md#common-commands).
-In short: Bun 1.3.14+ and Node.js 22.18+ (`mise install` sets up both), then `bun install` and
+In short: Bun 1.4.5+ and Node.js 22.18+ (`mise install` sets up both), then `bun install` and
 `bun run dev`.
 
 Two things to know before your first push:
@@ -22,9 +22,9 @@ Two things to know before your first push:
 
 ## 2) Project status
 
-Whether is in maintenance mode (since 2026-11-10): fixes for broken behavior, security and dependency
-updates are welcome; new features, pages and redesigns are not being taken. `AGENTS.md` lists exactly
-what is in and out.
+Whether is in active development by its owner. Fixes for broken behavior and security updates are
+welcome from anyone. For a new feature, page or redesign, open an issue before you build it.
+`AGENTS.md` ("What to take on") says the same for coding agents.
 
 ## 3) Contribution workflow
 

@@ -1,9 +1,9 @@
 import { getRegimePublicLabel, isRegimeKey } from "../regimePresentation";
-import { describeChangeTheRecordMade } from "../report/scoringBasis";
-import { getRegimeProjection } from "../report/regimeContext";
+import { describeChangeTheRecordMade } from "../report/scores/scoringBasis";
+import { getRegimeProjection } from "../report/history/regimeContext";
 import { getWhetherKv } from "../runtime/kv";
 import type { OperatingSnapshot } from "../operatingState/types";
-import type { WeeklyCallContract } from "../report/weeklyCallContract";
+import type { WeeklyCallContract } from "../report/brief/weeklyCallContract";
 import { assessReadingReadiness, resolveOperatingSnapshot } from "../operatingState/resolveSnapshot";
 import { slackAlertBlocks, slackChannel } from "../delivery/slack";
 import { teamsChannel } from "../delivery/teams";
@@ -11,7 +11,7 @@ import { teamsAlertMessage } from "../teams/teamsCard";
 import { evaluateFlashMoves, FLASH_EXPEDITE_LINE, FLASH_GUIDANCE, flashInputsFrom, type FlashMove } from "./flashMoves";
 import type { RolePreset } from "./alertEvaluator";
 import { formatExportConfidenceWord } from "../export/exportTerms";
-import { resolvePublishedConfidence } from "../report/confidence";
+import { resolvePublishedConfidence } from "../report/scores/confidence";
 
 type CheckRegimeChangeResult = {
   ok: boolean;
@@ -167,7 +167,7 @@ export const checkRegimeChange = async (options?: {
       alerts.push(`WATCH — conditions could change soon: ${projection.velocityLabel}`);
       await postChatAlerts(
         "Conditions could change soon",
-        `${projection.velocityLabel}\nA score is closing in on a change in conditions. Hold anything you can't undo until it settles.`,
+        `${projection.velocityLabel}\nA score is getting close to a change in conditions. Hold off on anything you can't undo until it settles.`,
       );
     }
   }
@@ -180,7 +180,7 @@ export const checkRegimeChange = async (options?: {
   const currentConfidence = resolvePublishedConfidence({ assessment, record }).label;
   if (prevConfidence === "HIGH" && currentConfidence !== "HIGH") {
     alerts.push(
-      `The room before a change narrowed from ${formatExportConfidenceWord(prevConfidence)} to ${formatExportConfidenceWord(currentConfidence)}. Read the guidance before acting on it.`,
+      `There's less room before a change than last time. It went from ${formatExportConfidenceWord(prevConfidence)} to ${formatExportConfidenceWord(currentConfidence)}. Reread the guidance before you act on it.`,
     );
   }
 

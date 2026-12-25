@@ -1,10 +1,10 @@
 import Link from "next/link";
-import { RECORD_BAND_HEIGHT, buildRecordBand } from "../../lib/report/recordBand";
-import { isLightField } from "../../lib/report/recordBandCodec";
+import { RECORD_BAND_HEIGHT, buildRecordBand } from "../../lib/report/history/recordBand";
+import { isLightField } from "../../lib/report/history/recordBandCodec";
 import { REGIME_LABELS } from "../../lib/regimePresentation";
 import type { RegimeKey } from "../../lib/types";
 import { ConditionIcon } from "./ui/conceptIcons";
-import { getPublishedBriefs } from "../../lib/report/publishedBriefs";
+import { getPublishedBriefs } from "../../lib/report/brief/publishedBriefs";
 import { getTimeMachineRegimeSeries } from "../../lib/timeMachine/timeMachineCache";
 import { RecordBandReadout } from "./recordBandReadout";
 import { categorySentence } from "../../lib/seo";
@@ -16,25 +16,9 @@ const monthLabel = (recordDate: string) =>
   new Date(`${recordDate}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" });
 
 /**
- * The category line under the navigation, on every route but History (2026-11-25).
- *
- * It was the closed row of the record band, which opened on every route. On History the
- * band still carries it; elsewhere this prints the same sentence with nothing behind it,
- * so a first visit still reads what the site is before the week's guidance.
- */
-export function CategoryLine() {
-  return (
-    <div className="record-band category-line">
-      <p className="record-band-what" data-category-line>
-        {categorySentence}
-      </p>
-    </div>
-  );
-}
-
-/**
  * The record band, under the navigation of History (docs/design/rebuild-covenant.md);
- * every other route draws `CategoryLine` in its place (`RecordBandRouteGate`).
+ * every other route draws nothing in its place (`RecordBandRouteGate`). It drew the category
+ * line there until 2026-12-22; the footer says what the site is on every page.
  * Since 2026-11-12 it is the Forecast's weather strip (.impeccable/surfaces/app-page-tsx.md):
  * each stretch is drawn as a small sky, lighter at the top, and moving along it reads
  * the month out as a card with its condition and its two scores as large numerals,
@@ -64,10 +48,10 @@ export function RecordBand() {
   const firstLabel = monthLabel(model.firstDate);
   const lastLabel = monthLabel(model.lastDate);
   const briefCount = model.marks.length;
-  const readings = `${model.months} month-end readings since ${firstLabel}`;
+  const readings = `${model.months} months since ${firstLabel}`;
   const summary = `${readings}, scored with today’s formula`;
   const briefsCounted = briefCount > 0 ? `${briefCount} ${briefCount === 1 ? "brief" : "briefs"}` : null;
-  const published = briefsCounted ? `${briefsCounted}, published as written` : null;
+  const published = briefsCounted ? `${briefsCounted}, as we published them` : null;
   const keyed = CONDITIONS.filter((regime) => model.runs.some((run) => run.regime === regime));
   const firstYear = model.firstDate.slice(0, 4);
   return (
@@ -82,7 +66,7 @@ export function RecordBand() {
       {/* Open in the server's HTML (2026-11-26): the band is drawn on History only, where it is
           the lead figure, and opening it from script after the first paint shifted the page. */}
       <Fold
-        /* The class keeps its hand-written order, contract last (tests/recordBand.test.ts
+        /* The class keeps its hand-written order, contract last (tests/lib/report/history/recordBand.test.ts
            pins the tag), so it names `weather-auto-chevron` itself. */
         className="record-band-details weather-auto-chevron"
         chevron="none"
@@ -205,7 +189,12 @@ export function RecordBand() {
             <span
               key={run.start}
               aria-hidden="true"
-              className={`record-band-field-label ${isLightField(run.regime) ? "is-light" : "is-dense"}`}
+              className={[
+                "record-band-field-label",
+                isLightField(run.regime) ? "is-light" : "is-dense",
+                /* Above the funding-pressure lines where they run along the foot of the field. */
+                run.regime === "SCARCITY" || run.regime === "DEFENSIVE" ? "is-raised" : "",
+              ].filter(Boolean).join(" ")}
               style={{ left: `${(run.start / model.months) * 100}%` }}
             >
               {REGIME_LABELS[run.regime]}
@@ -273,7 +262,7 @@ export function RecordBand() {
               <>
                 {" "}
                 &middot; {briefsCounted}
-                <span className="record-band-caption-long">, published as written</span>
+                <span className="record-band-caption-long">, as we published them</span>
               </>
             ) : null}
           </span>

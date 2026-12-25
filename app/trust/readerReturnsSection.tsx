@@ -70,7 +70,7 @@ export function ReaderReturnsSection({ line, pathsLine, generatedAt }: ReaderRet
       <p className="text-sm text-slate-100">{line}</p>
       {pathsLine ? <p className="mt-2 text-sm text-slate-200">{pathsLine}</p> : null}
       <p className="mt-2 text-xs leading-5 text-slate-400">
-        At most one return per browser per week. This is a count, not a rate and not a headcount (multiple devices count separately). Recorded{" "}
+        We count browsers, so someone who reads on two devices counts twice. Each browser counts at most once a week. Recorded{" "}
         {recordDateFormat.format(new Date(generatedAt))}.
       </p>
     </ReportSection>

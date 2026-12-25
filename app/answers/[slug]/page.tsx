@@ -8,9 +8,10 @@ import {
   isRetiredAnswerSlug,
 } from "../decisionPages";
 import { DecisionAnswerPageContent } from "../decisionAnswerPageContent";
-import { buildSeoDecisionPayload } from "../../../lib/report/seoDecisionPayload";
-import { loadWeeklyBriefSnapshot } from "../../../lib/report/weeklyBriefSnapshot";
+import { buildSeoDecisionPayload } from "../../../lib/report/signals/seoDecisionPayload";
+import { loadWeeklyBriefSnapshot } from "../../../lib/report/brief/weeklyBriefSnapshot";
 import { isIndexableAnswerSlug, noindexRobots } from "../../../lib/seo/indexationPolicy";
+import type { RegimeKey } from "../../../lib/regimeEngine";
 
 type DecisionPageProps = {
   params: Promise<{ slug: string }>;
@@ -32,6 +33,7 @@ export const buildDecisionAnswerMetadata = ({
   payload,
   shortAnswer,
   readingDateIso,
+  regime,
 }: {
   title: string;
   slug: string;
@@ -40,6 +42,8 @@ export const buildDecisionAnswerMetadata = ({
   shortAnswer?: string;
   /** The date of the reading the page's call comes from; the title's "(updated …)" month. */
   readingDateIso?: string;
+  /** The week's condition, for the card's sky. A degraded reading names none. */
+  regime?: RegimeKey;
 }): Metadata => {
   /*
    * The page's own answer, and nothing that moves week to week.
@@ -74,6 +78,7 @@ export const buildDecisionAnswerMetadata = ({
       subtitle: shortAnswer ?? payload.currentCall,
       call: payload.currentCall,
       action: payload.immediateAction,
+      ...(regime && !payload.degraded ? { regime } : {}),
     },
   });
 
@@ -92,7 +97,7 @@ export async function generateMetadata({ params }: DecisionPageProps): Promise<M
     return {
       ...buildPageMetadata({
         title: "Operator answer moved",
-        description: "This answer was retired. The current direct answers are on Guides.",
+        description: "This answer was retired. Current answers are on Guides.",
         path: "/resources",
         imageAlt: "Whether: operator answer moved",
         imageParams: { template: "solutions", title: "Operator answer moved" },
@@ -106,7 +111,7 @@ export async function generateMetadata({ params }: DecisionPageProps): Promise<M
   if (!page) {
     return buildPageMetadata({
       title: "Operator decision answer",
-      description: "Macro-backed operator decision answer pages.",
+      description: "Answers to the hiring, spending and fundraising questions startup leaders ask.",
       path: "/answers",
       imageAlt: "Whether operator answer",
       imageParams: { template: "solutions", title: "Operator decision answer" },
@@ -142,6 +147,7 @@ export async function generateMetadata({ params }: DecisionPageProps): Promise<M
     payload,
     shortAnswer: page.shortAnswer,
     readingDateIso: reportData.treasury.record_date,
+    regime: reportData.assessment.regime,
   });
 }
 

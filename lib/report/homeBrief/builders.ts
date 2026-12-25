@@ -1,4 +1,4 @@
-import { anyPauseLineMet, buildFlipThreshold, resolveWeeklyTone } from "../reportEvidence";
+import { anyPauseLineMet, buildFlipThreshold, resolveWeeklyTone } from "../data/reportEvidence";
 import {
   buildCanonicalBoundedDecisionRules,
   decisionAreaLabel,
@@ -6,20 +6,20 @@ import {
   formatBoundedDecisionReverse,
   formatSharedFlipCorridor,
   isRuleConditionMet,
-} from "../boundedDecisionRules";
+} from "../decisions/boundedDecisionRules";
 import {
   buildActionStripItems,
   buildRoleAwareOperatingTemplates,
-} from "../operatingCalls";
-import { FRESH_FALLBACK_HOURS, resolveDistanceToFlip, resolveLineGaps, resolvePublishedConfidence } from "../confidence";
-import { buildRegimeFlipState, boundaryDirectionForRegime } from "../regimeFlipState";
-import { type ReportDynamics } from "../reportData";
-import { comparisonBasis, type ComparisonBasis } from "../comparisonBasis";
-import { areaLinesFromRules, buildDecisionMovement, describeGuidanceChange } from "../decisionMovement";
+} from "../decisions/operatingCalls";
+import { FRESH_FALLBACK_HOURS, resolveDistanceToFlip, resolveLineGaps, resolvePublishedConfidence } from "../scores/confidence";
+import { buildRegimeFlipState, boundaryDirectionForRegime } from "../scores/regimeFlipState";
+import { type ReportDynamics } from "../data/reportData";
+import { comparisonBasis, type ComparisonBasis } from "../changes/comparisonBasis";
+import { areaLinesFromRules, buildDecisionMovement, describeGuidanceChange } from "../changes/decisionMovement";
 import { previousScoresFromDynamics } from "../../export/scoreReference";
 import { formatThresholdNumber } from "../../formatters";
-import { NO_LIVE_READING_CALL } from "../reportCopy";
-import { describePolicyHold } from "../regimeDescription";
+import { NO_LIVE_READING_CALL } from "../wording/reportCopy";
+import { describePolicyHold } from "../wording/regimeDescription";
 import {
   REGIME_SEVERITY_RANK,
   getRegimeDisplayLabel,
@@ -30,21 +30,21 @@ import {
   getTransitionVelocityEstimate,
   toForecastLabel,
   type TransitionVelocityEstimate,
-} from "../forecastModel";
+} from "../scores/forecastModel";
 import {
   formatConfidencePlainLabel,
   joinSentences,
-} from "../reportFormatting";
+} from "../wording/reportFormatting";
 import {
   buildDecisionReadinessState,
   buildTrustWarnings,
   couldCallChangeNextWeek,
-} from "../trustStatus";
+} from "../data/trustStatus";
 import {
   buildScopedVariantDecisionAdjustment,
   startupVariantModes,
-} from "../boundedDecisionRules";
-import { resolveRunwayBand, type RunwayBand } from "../operatorRunway";
+} from "../decisions/boundedDecisionRules";
+import { resolveRunwayBand, type RunwayBand } from "../company/operatorRunway";
 import { buildDecisionMatrixPayload } from "./decisionMatrix";
 import { buildPrimaryRiskLabel } from "./risk";
 import { extractExecutiveOperationalStance } from "./executiveOperationalStance";
@@ -71,7 +71,7 @@ import {
   buildInputInfluenceItems,
   buildRegimeSignalIndicators,
 } from "./signalIndicators";
-import { buildWeeklyLeadershipBriefModel, getNetDeltaLabel } from "../weeklyLeadershipBrief";
+import { buildWeeklyLeadershipBriefModel, getNetDeltaLabel } from "./weeklyLeadershipBrief";
 import type {
   CanonicalFlipCondition,
   HomeBriefTrustWarning,
@@ -80,10 +80,10 @@ import type {
   PostureTrajectoryState,
   StartupVariantPolicy,
   WeeklyDecisionCardViewModel,
-} from "../homeBriefModel";
-import type { WeeklyCallContract } from "../weeklyCallContract";
-import { regimeSignalLabel } from "../signalTranslations";
-import { isSavedCopy } from "../provenanceStatus";
+} from "./homeBriefModel";
+import type { WeeklyCallContract } from "../brief/weeklyCallContract";
+import { regimeSignalLabel } from "../wording/signalTranslations";
+import { isSavedCopy } from "../data/provenanceStatus";
 
 export { buildMemoryRail };
 
@@ -94,10 +94,10 @@ type RevisitDriverSignal = {
 
 const revisitReasonByArea: Record<WeeklyDecisionCardViewModel["decision"]["revisitQueue"][number]["id"], string> = {
   hiring: "Check whether hiring is paused before opening a new role.",
-  "product-tempo": "Look at the roadmap again before assuming last week's pace still holds.",
-  "capital-raising": "If you plan to raise, re-check the timing before assuming the window is unchanged.",
+  "product-tempo": "Look at the roadmap again. Last week's pace may be wrong now.",
+  "capital-raising": "If you plan to raise, re-check the timing.",
   "burn-discipline": "Check the payback on optional spend before committing to new monthly costs.",
-  "expansion-bets": "Re-check new bets before treating them as committed.",
+  "expansion-bets": "Take another look at any new bet you haven't started.",
 };
 
 const signalAreaPriority: Record<RevisitDriverSignal["key"], WeeklyDecisionCardViewModel["decision"]["revisitQueue"][number]["id"][]> = {
@@ -129,10 +129,10 @@ const summarizeSignalDriver = (
         : `Borrowing costs eased ${absDelta} points this week.`;
     case "curveSlope":
       return signal.delta >= 0
-        ? `The recession warning gauge steepened ${absDelta} points this week.`
-        : `The recession warning gauge flattened ${absDelta} points this week.`;
+        ? `The gap between long and short rates rose ${absDelta} points this week.`
+        : `The gap between long and short rates fell ${absDelta} points this week.`;
     default:
-      return "Core inputs moved this week.";
+      return "The main inputs moved this week.";
   }
 };
 
@@ -622,11 +622,11 @@ export const buildHomeBriefModelInternal = (
       ? "Pressure is rising."
       : severityDelta < 0
         ? "Pressure eased."
-        : "Conditions held.";
+        : "Conditions didn't change.";
   const netConstraintSummary = joinSentences(
     displayRegime.label,
     pressureLine,
-    conciseActionNow || decisionRules[0]?.doNow[0] || "Last week's hiring, roadmap, and spend guidance stands",
+    conciseActionNow || decisionRules[0]?.doNow[0] || "Last week's hiring, roadmap and spending guidance still applies",
     conciseFlipThreshold,
   );
 
@@ -648,7 +648,7 @@ export const buildHomeBriefModelInternal = (
     signalConfidenceReason: policyHold
       ? joinSentences(
           signalConfidenceReason,
-          "The guidance is also being held this week",
+          "We're also holding the guidance this week",
           policyOverrideReason,
         )
       : signalConfidenceReason,
@@ -764,7 +764,7 @@ export const buildHomeBriefModelInternal = (
       reportDynamics,
       transitionWatch,
       pendingFlipDetail: regimeFlipState.pendingCandidate
-        ? `A move to ${getRegimePublicLabel(regimeFlipState.pendingCandidate)} is already pending. Conditions hold where they are while the change waits on confirmation. The line that would change where it lands: ${regimeSignalLabel[regimeFlipState.watch.dimension]} ${regimeFlipState.watch.direction === "riseAbove" ? "rising above" : "falling to or below"} ${formatThresholdNumber(regimeFlipState.watch.threshold)}.`
+        ? `A change to ${getRegimePublicLabel(regimeFlipState.pendingCandidate)} is waiting to be confirmed, and nothing changes until it is. If ${regimeSignalLabel[regimeFlipState.watch.dimension].toLowerCase()} ${regimeFlipState.watch.direction === "riseAbove" ? "rises above" : "falls to or below"} ${formatThresholdNumber(regimeFlipState.watch.threshold)}, conditions would end up somewhere else.`
         : undefined,
     }),
   };
@@ -804,7 +804,7 @@ export const buildWeeklyDecisionCardViewModelInternal = ({
     ?? homeBriefModel.actionNowShort?.trim()
     ?? (homeBriefModel.revisitDecisions
       ? "Revise hiring and roadmap plans now."
-      : "Hold last week's operating rules.");
+      : "Keep last week's rules.");
   const readThisCardItems = buildReadThisCardItems({
     decisionShiftSummary: homeBriefModel.decisionShiftHeadline,
     immediateDecision,

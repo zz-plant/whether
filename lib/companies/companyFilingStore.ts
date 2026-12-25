@@ -14,7 +14,7 @@ import {
   secCompanyFiguresSchema,
   secRestructuringFilingSchema,
 } from "../marketData/secEdgar";
-import { medianOf, type PeerGrowth } from "../report/companySituation";
+import { medianOf, type PeerGrowth } from "../report/company/companySituation";
 import { getJson, getWhetherKv, type KvNamespace } from "../runtime/kv";
 import { COMPANIES, type CompanyEntry } from "./companyRegistry";
 
@@ -43,16 +43,21 @@ export const readCompanyRecord = async (
   store: FilingStore | null = getWhetherKv(),
 ): Promise<CompanyRecord | null> => (await readStored(store, company)) ?? bundled[company.ticker] ?? null;
 
+/** Every listed company's revenue growth, by ticker, from the bundled copy the median is taken from. */
+export const pilotGrowthByTicker = (): Record<string, number> =>
+  Object.fromEntries(
+    COMPANIES.flatMap((company) => {
+      const value = bundled[company.ticker]?.revenueGrowth;
+      return typeof value === "number" ? [[company.ticker, value] as const] : [];
+    }),
+  );
+
 /**
  * The list's median revenue growth, from the bundled copy. A reading is compared with it, and a
  * snapshot that moves only when it is regenerated keeps every page comparing with the same number.
  */
 export const pilotPeerGrowth = (): PeerGrowth | null => {
-  const growth = COMPANIES.flatMap((company) => {
-    const value = bundled[company.ticker]?.revenueGrowth;
-    return typeof value === "number" ? [value] : [];
-  });
-  const median = medianOf(growth);
+  const median = medianOf(Object.values(pilotGrowthByTicker()));
   return median === null ? null : { median, companies: COMPANIES.length };
 };
 

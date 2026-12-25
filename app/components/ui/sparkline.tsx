@@ -51,7 +51,7 @@ const TONE_COLOR = {
   unchanged: "var(--color-semantic-unchanged-border)",
 } as const;
 
-export type SparklineTone = keyof typeof TONE_COLOR;
+type SparklineTone = keyof typeof TONE_COLOR;
 
 type SparklineDomain = readonly [number, number];
 
@@ -180,7 +180,7 @@ export function Sparkline({
   const accessibleLabel =
     `${label}: ${points.length} readings from ${first.label} to ${last.label}, ` +
     `ranging ${rangeLabel(resolvedDomain)}. Latest ${Math.round(last.value)} at ${last.label}.` +
-    (last.ground && last.groundLabel ? ` Shaded by regime; ${last.groundLabel} at ${last.label}.` : "");
+    (last.ground && last.groundLabel ? ` Shaded by conditions: ${last.groundLabel} at ${last.label}.` : "");
 
   // Each reading owns the column around it: half a step either side, the
   // ends clipped to the frame. Bands rather than stripes, so a run of one

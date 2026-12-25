@@ -139,3 +139,10 @@ export const getMonthlyRegimeHistory = (): MonthlyRegimeHistoryEntry[] =>
 
 export const getBundledMonthlyRegimeHistory = (): MonthlyRegimeHistoryEntry[] =>
   bundledMonthlyRegimeHistory;
+
+/** The newest month-end the deployed archive holds, without the month in progress KV overlays. */
+export const newestBundledMonthEnd = (): string | null =>
+  parseMonthlyRegimeHistory(rawMonthlyRegimeHistory)
+    .map((entry) => entry.record_date)
+    .sort()
+    .at(-1) ?? null;

@@ -1,16 +1,16 @@
 import { NextResponse } from "next/server";
-import { assembleHomePage } from "../../lib/report/homePageAssembler";
+import { assembleHomePage } from "../../lib/report/home/homePageAssembler";
 import { buildWeeklyOperatorBriefPayload, buildWeeklyOperatorBriefPlainText } from "../../lib/export/weeklyOperatorBrief";
-import { briefSourceFromReportData, buildBriefDocument } from "../../lib/report/briefDocument";
-import { DATA_CAVEAT_LABEL, DECISION_READINESS_LABEL, buildWeeklyTrustCueLine } from "../../lib/report/trustStatus";
+import { briefSourceFromReportData, buildBriefDocument } from "../../lib/report/brief/briefDocument";
+import { DATA_CAVEAT_LABEL, DECISION_READINESS_LABEL, buildWeeklyTrustCueLine } from "../../lib/report/data/trustStatus";
 import { siteUrl } from "../../lib/siteUrl";
-import { renderUseConstraintMarkdown } from "../../lib/report/useConstraint";
+import { renderUseConstraintMarkdown } from "../../lib/report/wording/useConstraint";
 import { getRegimePublicLabel } from "../../lib/regimePresentation";
-import { weeklyCallChangeLines } from "../../lib/report/weeklyCallContract";
-import { DECISION_CONTRACT_LABELS } from "../../lib/report/reportCopy";
-import { formatDecisionReversal } from "../../lib/report/reportFormatting";
+import { weeklyCallChangeLines } from "../../lib/report/brief/weeklyCallContract";
+import { DECISION_CONTRACT_LABELS } from "../../lib/report/wording/reportCopy";
+import { formatDecisionReversal } from "../../lib/report/wording/reportFormatting";
 import { describeConditions, pauseConditionOnly } from "../../lib/export/exportTerms";
-import { areaRuleLine } from "../../lib/report/operatingCalls";
+import { areaRuleLine } from "../../lib/report/decisions/operatingCalls";
 import { formatGuidance } from "../../lib/export/briefBuilders";
 
 type HomePage = Awaited<ReturnType<typeof assembleHomePage>>;
@@ -32,7 +32,7 @@ const md = (strings: TemplateStringsArray, ...values: unknown[]) =>
  * The document, separated from the transport so the published shape is testable.
  * `assembleHomePage` needs Next's incremental-cache context, which a route handler has
  * and a test does not; a test can build the homepage with injected fixtures and render
- * it here. See tests/briefMarkdownRoute.test.ts.
+ * it here. See tests/app/brief/briefMarkdownRoute.test.ts.
  */
 export function buildBriefMarkdown(homepage: HomePage): string {
   const reportData = homepage.reportResult.ok
@@ -48,7 +48,7 @@ export function buildBriefMarkdown(homepage: HomePage): string {
        It is `couldCallChangeNextWeek`, the rule the homepage trust strip reads, so the two agree. */
     transitionWatch: homepage.weeklyDecisionCardModel.status.transitionWatch,
   });
-  /* The home model's verdict, the one /trust reads (`buildDecisionReadinessState`
+  /* The home model's verdict, the one /share reads (`buildDecisionReadinessState`
      runs once, in the home brief builder). The brief printed the margin and a
      "Data caveat: None." on a week close to a line, and never the Hold that
      verdict gives; the caveat stays about the data. */

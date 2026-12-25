@@ -9,7 +9,7 @@ import { Breadcrumbs } from "../components/ui/breadcrumbs";
 export const metadata: Metadata = buildPageMetadata({
   title: "Search Whether guidance",
   description:
-    "Find the page that answers a question: the evidence, the plan, a toolkit, or the method behind the guidance.",
+    "Search this week's guidance, the planning tools and toolkits, and the method behind it.",
   path: "/search",
   imageAlt: "Whether search",
 });

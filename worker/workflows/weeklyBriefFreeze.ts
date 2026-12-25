@@ -19,6 +19,11 @@
  * throws and the platform tries again an hour later, up to five times, which no cron step
  * bounded to sixty seconds could do. The remaining steps are the same GitHub sequence the
  * regime-history Workflow uses, with the same reasons for reading the base branch at run time.
+ *
+ * Between them, and only for a week the base does not carry yet, it saves Treasury's rates file
+ * for the week to R2 (lib/report/brief/briefSourceData.ts) and names it in the record. That step may
+ * fail without costing the week: the brief is published either way, and a missing file reports
+ * itself in its own `brief-source-file` row and notice.
  */
 import { WorkflowEntrypoint, type WorkflowEvent, type WorkflowStep } from "cloudflare:workers";
 import { runWithRequestContext } from "../../lib/runtime/requestContext";
@@ -26,13 +31,15 @@ import { writeAnalytics } from "../../lib/telemetry/analyticsEngine";
 import { GitHubRepoClient } from "../../lib/github/repoClient";
 import { sendOpsFailureNotice } from "../../lib/delivery/opsNotice";
 import { recordRunOutcome } from "../../lib/delivery/runOutcomes";
-import { assembleCurrentWeekBrief } from "../../lib/report/publishedBriefRecord";
+import { assembleCurrentWeekBrief } from "../../lib/report/brief/publishedBriefRecord";
+import { getSourceDataBucket, saveBriefSourceFiles } from "../../lib/report/brief/briefSourceData";
+import type { PublishedBrief } from "../../lib/report/brief/publishedBriefs";
 import {
   buildPublishedBriefUpdateAgainstBase,
   openPublishedBriefPullRequest,
   PUBLISHED_BRIEFS_FILE_PATH,
   type OpenPublishedBriefPullRequestResult,
-} from "../../lib/report/publishedBriefPullRequest";
+} from "../../lib/report/brief/publishedBriefPullRequest";
 import { isDataPullRequestAutoMergeOn, landDataPullRequest } from "./landDataPullRequest";
 import { DEFAULT_GITHUB_REPOSITORY } from "./regimeHistoryRefresh";
 
@@ -51,6 +58,9 @@ type WeeklyBriefFreezeWorkflowParams = {
 
 /** Five hourly attempts covers a data provider that is down for a Monday afternoon. */
 const ASSEMBLE_RETRIES = { limit: 5, delay: "1 hour", backoff: "constant" as const };
+
+/** Ten minutes in all: the week's brief waits on this step, and is published without the file after it. */
+const SOURCE_FILE_RETRIES = { limit: 2, delay: "5 minutes", backoff: "constant" as const };
 
 export class WeeklyBriefFreezeWorkflow extends WorkflowEntrypoint<WeeklyBriefFreezeWorkflowEnv, WeeklyBriefFreezeWorkflowParams> {
   async run(
@@ -116,6 +126,36 @@ export class WeeklyBriefFreezeWorkflow extends WorkflowEntrypoint<WeeklyBriefFre
     return assembleCurrentWeekBrief({ route: "workflow:brief-freeze" });
   }
 
+  /**
+   * The record with the source file it was published with, or the record as it came when the
+   * file could not be kept. Reported here rather than thrown: the published week is worth more
+   * than its attachment, and nothing adds the file later.
+   */
+  private async withSourceFiles(record: PublishedBrief, step: WorkflowStep): Promise<PublishedBrief> {
+    const startedAt = Date.now();
+    const report = (outcome: { ok: true } | { ok: false; error: string }) => {
+      const durationMs = Date.now() - startedAt;
+      writeAnalytics("cron-step", { step: "brief-source-file", ...outcome, durationMs }, { doubles: [outcome.ok ? 1 : 0, durationMs] });
+    };
+    try {
+      const sourceFiles = await step.do("save Treasury's rates file for the week", { retries: SOURCE_FILE_RETRIES }, async () => {
+        const bucket = getSourceDataBucket();
+        if (!bucket) throw new Error("WHETHER_SOURCE_DATA is not bound");
+        return saveBriefSourceFiles({ record, bucket });
+      });
+      report({ ok: true });
+      return { ...record, sourceFiles };
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Unknown error";
+      report({ ok: false, error: message });
+      await sendOpsFailureNotice({
+        run: `Weekly brief freeze, ${record.slug}. The brief is still being published, without its source file.`,
+        failures: [{ step: "brief-source-file", error: message }],
+      });
+      return record;
+    }
+  }
+
   private async freeze(
     event: WorkflowEvent<WeeklyBriefFreezeWorkflowParams>,
     step: WorkflowStep,
@@ -149,13 +189,18 @@ export class WeeklyBriefFreezeWorkflow extends WorkflowEntrypoint<WeeklyBriefFre
     const base = event.payload?.base ?? "main";
     const retries = { retries: { limit: 3, delay: "30 seconds", backoff: "exponential" as const } };
 
-    const update = await step.do("merge it over the archive on the base branch", retries, () =>
-      buildPublishedBriefUpdateAgainstBase({ client, base, record: assembled.record }),
+    const alreadyPublished = { opened: false as const, reason: `${base} already carries week ${assembled.slug}` };
+    const isNew = await step.do("check the archive on the base branch", retries, async () =>
+      (await buildPublishedBriefUpdateAgainstBase({ client, base, record: assembled.record })).changed,
     );
+    /* Before the file is fetched: a week already published never gains one after the fact. */
+    if (!isNew) return alreadyPublished;
 
-    if (!update.changed) {
-      return { opened: false, reason: `${base} already carries week ${assembled.slug}` };
-    }
+    const record = await this.withSourceFiles(assembled.record, step);
+    const update = await step.do("merge it over the archive on the base branch", retries, () =>
+      buildPublishedBriefUpdateAgainstBase({ client, base, record }),
+    );
+    if (!update.changed) return alreadyPublished;
 
     const opened = await step.do("open the pull request", retries, () => openPublishedBriefPullRequest({ client, update, base }));
     if (!opened.opened || !isDataPullRequestAutoMergeOn(this.env)) return opened;

@@ -12,24 +12,38 @@
  * the tool that was left out.
  *
  * Precedence is stated once, in render, rather than resolved by whichever
- * effect runs last — the rule `thresholdsPanel` paid for: **the link wins where
- * it speaks, and the stored profile fills the rest.** A link therefore shows
- * the sender's plan without overwriting the recipient's saved figures, and
- * editing any field writes both, so the link always reflects what is on screen.
+ * effect runs last — the rule `thresholdsPanel` paid for: **a link with figures
+ * is a whole plan, and the reader's saved figures are neither read into it nor
+ * written from it.** Until 2026-12-22 the saved profile filled what a link left
+ * out, so the sender's plan was sized at the reader's stage and growth, and an
+ * edit, an example, a filing or Clear on it overwrote the reader's own figures.
+ * A link with only a stage or a sector is no one's plan, and sits over them.
+ *
+ * The plan travels after the `#`, which a browser never sends (2026-12-22). Until
+ * then every edit was written into the query with `router.replace`, so each figure
+ * typed reached the server, and its request logs, while `/privacy` said the
+ * operator profile is never sent. Now typing leaves the address alone, a link
+ * exists only when someone copies one, and an edit to an opened link rewrites
+ * its fragment in place. Links copied before that date still open: their figures
+ * are moved behind the `#` on arrival, so no later request repeats them.
  */
 import {
+  EMPTY_OPERATOR_PROFILE,
+  isCashDay,
   isPlannerSector,
   MAX_PAYBACK_PROJECTS,
   FILED_FIGURES,
   OPERATOR_PROFILE_LIMITS,
   PAYBACK_PROJECT_NUMBER_KEYS,
   parsePaybackProjects,
+  toCashDay,
   type OperatorProfile,
   type OperatorProfileNumberKey,
   type PaybackProjectEntry,
 } from "../../../lib/operatorProfile";
 
-import { DEFAULT_OPERATOR_STAGE, isOperatorStage, type OperatorStage } from "../../../lib/report/operatorStage";
+import { DEFAULT_OPERATOR_STAGE, isOperatorStage, type OperatorStage } from "../../../lib/report/company/operatorStage";
+import { isRunwayBand } from "../../../lib/report/company/operatorRunway";
 
 /** Short names, because this ends up in something a person pastes into Slack. */
 const NUMBER_PARAMS: Record<OperatorProfileNumberKey, string> = {
@@ -40,6 +54,7 @@ const NUMBER_PARAMS: Record<OperatorProfileNumberKey, string> = {
   monthlyGrowthPct: "growth",
   grossMarginPct: "margin",
   raiseAtRunwayMonths: "raiseAt",
+  raiseCloseMonths: "closeIn",
   hiringPauseAtRunwayMonths: "hirePauseAt",
   engineerWeekCostUsd: "engWeek",
 };
@@ -55,6 +70,7 @@ const NUMBER_KEYS: readonly OperatorProfileNumberKey[] = [
   "monthlyGrowthPct",
   "grossMarginPct",
   "raiseAtRunwayMonths",
+  "raiseCloseMonths",
   "hiringPauseAtRunwayMonths",
   "engineerWeekCostUsd",
 ];
@@ -66,6 +82,9 @@ const NUMBER_KEYS: readonly OperatorProfileNumberKey[] = [
 const SECTOR_PARAM = "sector";
 const STAGE_PARAM = "stage";
 
+/** The day the link's cash was true, so whoever opens it later reads the dates the sender read. */
+const CASH_DAY_PARAM = "asOf";
+
 /*
  * One `project` per row of the planner's project list, in its order:
  * `weeks_engineers_hours_hourly_other_name`, a blank between underscores for
@@ -76,6 +95,9 @@ const STAGE_PARAM = "stage";
  * link wins over the stored list where it speaks.
  */
 const PROJECT_PARAM = "project";
+
+/** Marks a fragment as a plan, so an anchor (`#saas-multiples`) is never read as one. */
+const PLAN_FRAGMENT_KEY = "plan";
 const PROJECT_SEPARATOR = "_";
 
 /*
@@ -155,6 +177,9 @@ export const readSharedRunwayPlan = (params: URLSearchParams | null): SharedRunw
   const sector = params.get(SECTOR_PARAM);
   if (sector && isPlannerSector(sector)) profile.sector = sector;
 
+  const cashAsOf = params.get(CASH_DAY_PARAM);
+  if (isCashDay(cashAsOf) && (profile.cashUsd !== undefined || profile.runwayMonths !== undefined)) profile.cashAsOf = cashAsOf;
+
   const projects = params.getAll(PROJECT_PARAM);
   if (projects.length > 0) profile.paybackProjects = parsePaybackProjects(projects.slice(0, MAX_PAYBACK_PROJECTS).map(readLinkProject));
 
@@ -179,6 +204,7 @@ export const buildSharedRunwayPlanQuery = (profile: OperatorProfile, stage: Oper
     }
   }
 
+  if (profile.cashAsOf && (profile.cashUsd !== undefined || profile.runwayMonths !== undefined)) params.set(CASH_DAY_PARAM, profile.cashAsOf);
   if (profile.sector) params.set(SECTOR_PARAM, profile.sector);
   for (const project of profile.paybackProjects ?? []) params.append(PROJECT_PARAM, writeLinkProject(project));
   if (stage && stage !== DEFAULT_OPERATOR_STAGE) params.set(STAGE_PARAM, stage);
@@ -187,19 +213,38 @@ export const buildSharedRunwayPlanQuery = (profile: OperatorProfile, stage: Oper
 };
 
 /**
- * The link's figures over the stored ones, with neither mutating the other.
- *
- * Cash and runway are one answer given two ways, so a link that speaks to
- * either replaces both: a sender's runway beside the recipient's own cash
- * would size the plan on the recipient's balance under the sender's name.
+ * The plan a copied link carries. `countedFrom` is the day the sender's page counts its dates from
+ * (`profileCashAsOf`). Figures saved before 2026-12-24 have no day of their own, and a link copied
+ * from them left it out, so it counted from whichever day it was opened.
+ */
+export const buildCopiedRunwayPlanQuery = (profile: OperatorProfile, stage: OperatorStage | null, countedFrom: Date): string =>
+  buildSharedRunwayPlanQuery({ ...profile, cashAsOf: toCashDay(countedFrom) }, stage);
+
+/** Whether two plans are the same company's, whichever day each one's cash is from. */
+export const isSamePlan = (
+  a: { profile: OperatorProfile; stage: OperatorStage | null },
+  b: { profile: OperatorProfile; stage: OperatorStage | null },
+): boolean => {
+  const [left, right] = [a, b].map(({ profile, stage }) => buildSharedRunwayPlanQuery({ ...profile, cashAsOf: undefined }, stage));
+  return left === right;
+};
+
+/** Whether a link holds a plan, not only the stage or sector to read one at. */
+export const linkHoldsFigures = (shared: Partial<OperatorProfile>): boolean =>
+  NUMBER_KEYS.some((key) => shared[key] !== undefined) || shared.paybackProjects !== undefined;
+
+/**
+ * What the planner shows for a link: its plan alone where it holds one, else its
+ * sector over the stored profile. A sender's runway beside the reader's own spend
+ * would size one company on another's figures, under the sender's name.
  */
 export const resolveSharedRunwayProfile = (
   stored: OperatorProfile,
   shared: Partial<OperatorProfile>,
 ): OperatorProfile => {
-  const linkSetsRunway = shared.cashUsd !== undefined || shared.runwayMonths !== undefined;
-  const base: OperatorProfile = linkSetsRunway ? { ...stored, cashUsd: undefined, runwayMonths: undefined } : stored;
-  const merged: OperatorProfile = { ...base, ...shared };
+  const merged: OperatorProfile = linkHoldsFigures(shared)
+    ? { ...EMPTY_OPERATOR_PROFILE, ...shared, filing: stored.filing }
+    : { ...stored, ...shared };
   /* A filing vouches for the figures it filled and no others: a link's figures would otherwise
      read as that company's, with its debt warning beside them. The reader's own link, written
      when the filing filled the plan, carries the same figures and keeps the name. */
@@ -209,15 +254,60 @@ export const resolveSharedRunwayProfile = (
   return withoutFiling;
 };
 
+/** The plan a fragment holds, or null for an anchor or no fragment. Takes it with or without its `#`. */
+export const readPlanFragment = (hash: string): URLSearchParams | null => {
+  const params = new URLSearchParams(hash.replace(/^#/, ""));
+  if (!params.has(PLAN_FRAGMENT_KEY)) return null;
+  params.delete(PLAN_FRAGMENT_KEY);
+  return params;
+};
+
+/** An opened plan with every figure cleared: still a link's, so the reader's own figures don't fill it. */
+export const EMPTIED_PLAN_FRAGMENT = `#${PLAN_FRAGMENT_KEY}`;
+
+/** The fragment that carries a plan, `#` included, or nothing for a plan with nothing in it. */
+export const planFragment = (planQuery: string): string => (planQuery ? `#${PLAN_FRAGMENT_KEY}&${planQuery}` : "");
+
+const PLAN_PARAMS: ReadonlySet<string> = new Set([...Object.values(NUMBER_PARAMS), SECTOR_PARAM, STAGE_PARAM, PROJECT_PARAM, CASH_DAY_PARAM]);
+
 /**
- * Whether an edit made in the planner still stands over the address bar.
- *
- * `queries` is every address the planner has written since the edit began,
- * starting with the one on screen when it did. The edit stands while the bar
- * shows one it wrote before the last: the round trip has not landed, and that
- * older link is not the plan. It is done once the bar shows the last, which says
- * the same thing; and an address it never wrote is someone else's link, which
- * wins as any link does.
+ * An address's query as the plan in it and everything else. `?runway=` is two
+ * things: a plan's months, or the band (`?runway=tight`) that the embed and the
+ * exports link with and the server reads, which is no one's figure and stays.
  */
-export const plannerEditStands = (queries: readonly string[], currentQuery: string): boolean =>
-  queries.includes(currentQuery) && queries.at(-1) !== currentQuery;
+export const splitPlanFromQuery = (query: string): { plan: string; rest: string } => {
+  const plan = new URLSearchParams();
+  const rest = new URLSearchParams();
+  for (const [key, value] of new URLSearchParams(query)) {
+    const isBand = key === NUMBER_PARAMS.runwayMonths && isRunwayBand(value);
+    (PLAN_PARAMS.has(key) && !isBand ? plan : rest).append(key, value);
+  }
+  return { plan: plan.toString(), rest: rest.toString() };
+};
+
+/** The plan a link opened, beside the address it was last read against. An empty plan is no link's. */
+export type OpenedPlan = {
+  hash: string;
+  query: string;
+  plan: string;
+  /** The plan as edited here: what its link can't hold (a filing's name, every figure cleared) stays on screen. */
+  edited?: { profile: OperatorProfile; stage: OperatorStage | null };
+};
+
+/**
+ * The opened plan after the address moves.
+ *
+ * The fragment is also where a section link goes, so reading the plan straight from it lost the
+ * sender's figures on `#saas-multiples` and put the reader's own in their place. And the query an
+ * older link came in can outlast the address, so reading that left the plan on screen after Clear
+ * (both 2026-12-22, found on the live page). So a plan in the address is taken up, a section link
+ * keeps the one open, and a fragment that goes away takes its plan with it.
+ */
+export const followOpenedPlan = (opened: OpenedPlan | null, address: { hash: string; query: string }): OpenedPlan => {
+  const moved = opened !== null && address.hash !== opened.hash;
+  if (moved && !address.hash) return { ...address, plan: "" };
+  const keep = opened?.plan ?? "";
+  const inAddress = moved ? readPlanFragment(address.hash)?.toString() : splitPlanFromQuery(address.query).plan || undefined;
+  const plan = inAddress ?? keep;
+  return { ...address, plan, ...(plan === keep && opened?.edited ? { edited: opened.edited } : {}) };
+};

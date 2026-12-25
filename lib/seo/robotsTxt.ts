@@ -1,4 +1,10 @@
-import { API_CATALOG_PATH, WHETHER_AGENT_MANIFEST_PATH, buildAgentEndpoints } from "../agent/discovery";
+import {
+  AGENT_SKILLS_INDEX_PATH,
+  AI_CATALOG_PATH,
+  API_CATALOG_PATH,
+  WHETHER_AGENT_MANIFEST_PATH,
+  buildAgentEndpoints,
+} from "../agent/discovery";
 import { siteUrl } from "../siteUrl";
 
 /*
@@ -7,7 +13,7 @@ import { siteUrl } from "../siteUrl";
  * `/api-docs`. Until 2026-10-27 this list was held to llms.txt alone, so the
  * manifest's own endpoints (`/api/weekly`, `/api/cadence`, `/api/treasury` and four
  * more) and most of `/api-docs` were advertised and closed at once.
- * `tests/robotsRoute.test.ts` reads all three now and checks each `/api/...` path
+ * `tests/lib/seo/robotsRoute.test.ts` reads all three now and checks each `/api/...` path
  * they name against these rules.
  */
 
@@ -26,6 +32,7 @@ const DOCUMENTED_API_PATHS = [
   "/api/decision",
   "/api/integrations/weekly-mandate",
   "/api/brief/slack",
+  "/api/brief/agenda",
   "/api/image/",
   "/api/export/board-slide",
   "/api/export/board-memo",
@@ -45,6 +52,8 @@ const ALLOWED_PATHS = [
     "/.well-known/webmcp.json",
     "/.well-known/mcp.json",
     API_CATALOG_PATH,
+    AI_CATALOG_PATH,
+    AGENT_SKILLS_INDEX_PATH,
     "/llms.txt",
     "/llms-full.txt",
     "/auth.md",

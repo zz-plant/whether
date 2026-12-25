@@ -16,8 +16,8 @@
  * cannot double the letter.
  */
 import type { OperatingSnapshot } from "../operatingState/types";
-import type { WeeklyCallContract } from "../report/weeklyCallContract";
-import { briefSourceFromSnapshot, buildBriefDocument } from "../report/briefDocument";
+import type { WeeklyCallContract } from "../report/brief/weeklyCallContract";
+import { briefSourceFromSnapshot, buildBriefDocument } from "../report/brief/briefDocument";
 import type { MonthlyRegimeHistoryEntry } from "../summary/monthlyRegimeHistory";
 import { getMonthlyRegimeHistory } from "../summary/monthlyRegimeHistory";
 import {
@@ -70,20 +70,21 @@ const describeMonthChange = (
   if (!regimeChanged && !tightnessMoved && !riskMoved) {
     return {
       changed: false,
-      headline: "Month-end reading unchanged from the prior month-end.",
+      headline: "Not much has changed since last month-end.",
     };
   }
 
   const parts: string[] = [];
   if (regimeChanged) {
-    parts.push(`conditions moved to ${getRegimePublicLabel(assessment.regime)} from ${getRegimePublicLabel(prior.regime)}`);
+    parts.push(`conditions went from ${getRegimePublicLabel(prior.regime)} to ${getRegimePublicLabel(assessment.regime)}`);
   }
   if (tightnessMoved) parts.push(`funding pressure moved ${tightness > prior.tightness! ? "up" : "down"} to ${tightness}`);
   if (riskMoved) parts.push(`risk appetite moved ${riskAppetite > prior.riskAppetite! ? "up" : "down"} to ${riskAppetite}`);
 
   /* "Call moved" only when the conditions did; a score moving inside the same conditions is a change, not a new call. */
   const lead = regimeChanged ? "Conditions changed since last month-end" : "Changed since last month-end";
-  return { changed: true, headline: `${lead}: ${parts.join("; ")}.` };
+  const moves = parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts.at(-1) ?? ""}` : parts.join("");
+  return { changed: true, headline: `${lead}: ${moves}.` };
 };
 
 /** The month-end evaluation, pure and testable. */
@@ -99,7 +100,7 @@ export const evaluateMonthEndPulse = ({
   const monthKey = monthKeyFor(recordDate);
   const prior = findPriorMonthEnd(monthlyHistory, recordDate);
   if (!prior) {
-    return { monthKey, changed: false, headline: "No prior month-end reading to compare against." };
+    return { monthKey, changed: false, headline: "There's no earlier month-end to compare with." };
   }
   const { changed, headline } = describeMonthChange(assessment, prior);
   return { monthKey, changed, headline };

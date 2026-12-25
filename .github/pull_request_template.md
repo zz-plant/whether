@@ -1,45 +1,19 @@
-## Summary
-- 
+Before: 
 
-## Decision delta (required for product-facing changes)
-- **What changed this week for operators?**
-  -
-- **What decision should tighten or loosen because of this change?**
-  -
-- **What should be revisited now?**
-  -
-- **What would flip/reverse this call?**
-  -
+After: 
 
-## Surface + owner (required)
-- **Primary surface touched** (`/`, weekly brief model, playbook, export, navigation, build/deploy, etc.):
-  -
-- **Requested reviewer/owner for this hotspot**:
-  -
+**How:** 
 
-## Review hotspot checklist (required)
-- [ ] **Type safety**: no unsafe assertions (`as SomeType`) where runtime validation is possible; null/undefined states handled.
-- [ ] **Edge cases**: empty, missing, and fallback paths are explicitly tested or documented.
-- [ ] **Separation of concerns**: data fetching/derivation/UI responsibilities are split when a component grows beyond one concern.
-- [ ] **Duplication**: constants, threshold logic, and derived helpers are centralized (avoid copy/paste logic).
-- [ ] **Readability**: variable names and copy are explicit; abbreviations/magic numbers are explained.
+<!--
+Before is what a reader or a developer meets today. After is what they meet once this merges.
+How is one or two sentences, only when it isn't obvious. Delete any part below that doesn't apply;
+a small fix needs none of them.
+-->
 
-## Compatibility evidence (required for stack/dependency upgrades)
-- Release notes or changelogs reviewed:
-  - 
-- Cloudflare compatibility evidence (Vinext/runtime/build notes):
-  - 
-- Validation command outputs (paste or link):
-  - `bun run lint`:
-  - `bun run typecheck`:
-  - `bun test`:
-  - `bun run check:vinext`:
-  - `bun run build:cloudflare`:
+**Checked:** <!-- what you ran and what it said, and what you couldn't check -->
 
-## Risk and rollback
-- Expected risk areas:
-  - 
-- Rollback trigger:
-  - 
-- Rollback steps:
-  - 
+**Decision:** <!-- only when the weekly guidance changes: what should a team do differently, and what would reverse it? -->
+
+**Upgrade:** <!-- only for a dependency: the release notes you read, and that `bun run check:vinext` and `bun run deploy:cloudflare:preview:dry-run` pass -->
+
+**Undo:** <!-- only when reverting the pull request isn't enough -->

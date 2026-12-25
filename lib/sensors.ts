@@ -12,7 +12,7 @@ import type {
   TreasuryData,
 } from "./types";
 import { computeCurveSlope, DEFAULT_THRESHOLDS, getBaseRate, TREASURY_SOURCE_LABEL } from "./regimeEngine";
-import { buildSignalInfluence } from "./report/regimeDescription";
+import { buildSignalInfluence } from "./report/wording/regimeDescription";
 import { getTimeMachineRollingYieldSeries } from "./timeMachine/timeMachineCache";
 
 const BASE_RATE_EXPLANATION =
@@ -24,22 +24,22 @@ const sensorGroups = [
   {
     id: "Rates",
     label: "Rates",
-    description: "Policy stance, curve health, and funding rates.",
+    description: "What borrowing costs, short and long term.",
   },
   {
     id: "Labor",
     label: "Labor",
-    description: "Employment resilience, wage pressure, and hiring breadth.",
+    description: "Jobs, wages and hiring.",
   },
   {
     id: "Inflation",
     label: "Inflation",
-    description: "Price stability, demand pressure, and purchasing power.",
+    description: "How fast consumer prices are rising.",
   },
   {
     id: "Credit",
     label: "Credit",
-    description: "Funding spreads, liquidity stress, and risk appetite.",
+    description: "How much extra riskier borrowers pay, and how willing lenders are.",
   },
 ] as const satisfies SensorGroupMeta[];
 
@@ -174,7 +174,7 @@ export const buildSensorReadings = (treasury: TreasuryData): SensorReading[] => 
       availableTimeWindows,
       sourceLabel: TREASURY_SOURCE_LABEL,
       sourceUrl: treasury.source,
-      formulaUrl: "/trust#base-rate",
+      formulaUrl: "/signals#base-rate",
       record_date: treasury.record_date,
       fetched_at: treasury.fetched_at,
       isLive: treasury.isLive,
@@ -194,7 +194,7 @@ export const buildSensorReadings = (treasury: TreasuryData): SensorReading[] => 
       availableTimeWindows,
       sourceLabel: TREASURY_SOURCE_LABEL,
       sourceUrl: treasury.source,
-      formulaUrl: "/trust#curve-slope",
+      formulaUrl: "/signals#curve-slope",
       record_date: treasury.record_date,
       fetched_at: treasury.fetched_at,
       isLive: treasury.isLive,

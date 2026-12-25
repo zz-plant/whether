@@ -2,7 +2,7 @@ import { SIGNAL_CADENCE } from "./cadence";
 import { SIGNAL_FAMILIES, pullSignalFamily } from "./families";
 import { getDefaultIngestionStore, type IngestionStore } from "./store";
 import { runInBackground } from "../runtime/backgroundWork";
-import { revalidateReportDataCaches } from "../report/cacheTags";
+import { revalidateReportDataCaches } from "../report/data/cacheTags";
 import type { MacroSeriesReading, SeriesHistoryPoint, TreasuryData } from "../types";
 import { macroSeries as snapshotMacroSeries } from "../macroSnapshot";
 import snapshotFallbackJson from "../../data/snapshot_fallback.json";

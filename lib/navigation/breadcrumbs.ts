@@ -11,9 +11,9 @@ type BreadcrumbItem = {
 /**
  * The trail for a path, read from its group: the group, then the page when it is
  * not the group's hub, then any crumbs the caller names (an intermediate such as
- * "More tools", and the leaf — an answer, a week, a period).
+ * "Worksheets", and the leaf — an answer, a week, a period).
  *
- * `/signals` reads "This week › Why it changed", `/operate/financial` "Plan ›
+ * `/signals` reads "This week › Why this guidance?", `/operate/financial` "Plan ›
  * Runway planner", `/history/compare` "History › Compare periods", a role
  * "Guides › Roles › <role>", an answer "Guides › <question>". A hub on its own (`/operate`) gets Home first, so the
  * trail is never one crumb long. A path outside the groups starts at Home.

@@ -7,8 +7,8 @@ import { ClipboardActionRow } from "./clipboardActionRow";
 import { isTypingTarget } from "./KeyboardShortcuts";
 import { useBriefArtifact } from "./useBriefArtifact";
 import { useClipboardCopy } from "./useClipboardCopy";
-import { briefConditionEntries, formatBriefArtifact } from "../../lib/report/briefArtifact";
-import { DECISION_CONTRACT_LABELS } from "../../lib/report/reportCopy";
+import { briefConditionEntries, formatBriefArtifact } from "../../lib/report/brief/briefArtifact";
+import { DECISION_CONTRACT_LABELS } from "../../lib/report/wording/reportCopy";
 import { SignalReading } from "./ui/plainLanguage";
 import { CLOSE_CONTROL_CLASS } from "./ui/closeControl";
 
@@ -171,7 +171,7 @@ export function PresentationFrames({ onExit }: { onExit: () => void }) {
               <div className="mt-4 space-y-5">
                 {conditions.length === 0 ? (
                   <p className="text-[clamp(1.5rem,4vw,2.5rem)] font-semibold leading-tight text-white">
-                    No pause or restart line is published for this week.
+                    There&rsquo;s no pause or restart line this week.
                   </p>
                 ) : (
                   <dl className="space-y-5">

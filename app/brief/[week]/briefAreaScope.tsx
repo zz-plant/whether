@@ -2,7 +2,7 @@
 
 import { useEffect, type ReactNode } from "react";
 import { locationSearchSource, useBrowserSource } from "../../components/browserSource";
-import type { DecisionArea } from "../../../lib/report/boundedDecisionRules";
+import type { DecisionArea } from "../../../lib/report/decisions/boundedDecisionRules";
 import { briefAreaRowId, chosenAreaFromSearch } from "./briefQuestions";
 
 /**

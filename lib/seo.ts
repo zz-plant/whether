@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { siteUrl } from "./siteUrl";
-import { decisionTransmissionSearchDescription } from "./report/decisionTransmissionCopy";
+import { decisionTransmissionSearchDescription } from "./report/wording/decisionTransmissionCopy";
 import { formatMonthLongYearUtc, formatMonthYearShortFromValue } from "./formatters";
 
 export const organizationName = "Whether";
@@ -18,10 +18,8 @@ export const organizationName = "Whether";
 export const websiteName = "Whether — Weekly Operating Guidance for Startup Leaders";
 /*
  * The category line as a sentence: "Weekly operating guidance for startup leaders." The
- * strip under the header prints it on every route (recordBand.tsx: the record band's summary
- * on History, `CategoryLine` everywhere else), so a first visit
- * reads what the site is before the week's guidance (2026-11-18). Derived from the
- * title, so the two cannot drift.
+ * record band's summary prints it on History (recordBand.tsx). Until 2026-12-22 a strip under
+ * the header printed it on every other route. Derived from the title, so the two cannot drift.
  */
 const [, categoryTitle = ""] = websiteName.split(" — ");
 export const categorySentence = `${categoryTitle.charAt(0)}${categoryTitle.slice(1).toLowerCase()}.`;
@@ -36,7 +34,7 @@ export const shortSiteName = organizationName;
 export const siteAlternateNames: readonly string[] = ["Whether Weekly Brief", new URL(siteUrl).host];
 /*
  * The line leads with the decisions, not the day. The record moves a few times a
- * year (`lineCrossingMonths` in `lib/report/trackRecord.ts`), so "each Monday"
+ * year (`lineCrossingMonths` in `lib/report/history/trackRecord.ts`), so "each Monday"
  * as the opening promised news the weekly reading rarely has; the use that fits
  * is a pause-or-resume answer checked weekly and an email the day it changes.
  * "The day a line is crossed" (until 2026-11-03) named the mechanism on every

@@ -62,7 +62,7 @@ can't flip the decision back and forth. From the brief for the week of Nov 9, 20
 | Fundraising | If you plan to raise, get materials ready now so you choose when to go out | Funding pressure above 76 or risk appetite below 44 | Funding pressure below 66 and risk appetite above 54 |
 
 The live brief adjusts these actions to a company's stage and cash runway. Every number is traced to its
-formula and data source on [whether.work/trust](https://whether.work/trust).
+formula and data source on [whether.work/signals](https://whether.work/signals).
 
 The same scoring has been run back over every month-end since 2012. Weekly briefs started in 2026, so
 earlier months are a reconstruction, not advice anyone read at the time. [whether.work/history](https://whether.work/history)
@@ -73,12 +73,12 @@ lists every change in conditions and how each held up.
 
 | | |
 | :--- | :--- |
-| <img src="docs/assets/screens/decide.png" alt="The Plan page: this week's rule for each area, with its pause and restart lines" /> | <img src="docs/assets/screens/why-it-changed.png" alt="Why it changed: each signal since the last reading, against its lines" /> |
-| **Plan** (`/operate`): this week's rule for each area, what to stop and start, and a runway planner. | **Why it changed** (`/signals`): each reading since the last brief, against the lines it controls. |
-| <img src="docs/assets/screens/trust.png" alt="How much to trust this week: the scores built step by step from public data" /> | <img src="docs/assets/screens/record.png" alt="History: conditions by month since 2012 and every published weekly brief" /> |
-| **Trust** (`/trust`): how each score is built, where each data feed comes from and when it last updated. | **History** (`/history`): conditions by month since 2012, every published brief, and how past readings held up. |
-| <img src="docs/assets/screens/share.png" alt="Share: this week's guidance as a Slack post, email, slide, ticket or investor update" /> | <picture><source media="(prefers-color-scheme: light)" srcset="docs/assets/screens/weekly-brief-mobile-light.png" /><img src="docs/assets/screens/weekly-brief-mobile-dark.png" alt="The weekly brief on a phone" width="260" /></picture> |
-| **Share** (`/share`): the week's guidance as a Slack post, email, meeting slide, ticket or investor update. | **On a phone:** the same brief at 430px wide. |
+| <img src="docs/assets/screens/decide.png" alt="The Plan page: this week's rule for each area, with its pause and restart lines" /> | <img src="docs/assets/screens/why-it-changed.png" alt="What changed: each signal since the last reading, against its lines" /> |
+| **Plan** (`/operate`): this week's rule for each area, what to stop and start, and a runway planner. | **Why this guidance?** (`/signals`): each reading since the last brief, how the scores are worked out, and where each data feed comes from. |
+| <img src="docs/assets/screens/record.png" alt="History: conditions by month since 2012 and every published weekly brief" /> | <img src="docs/assets/screens/share.png" alt="Share: this week's guidance as a Slack post, email, slide, ticket or investor update" /> |
+| **History** (`/history`): conditions by month since 2012, every published brief, and how past readings held up. | **Share** (`/share`): the week's guidance as a Slack post, email, meeting slide, ticket or investor update. |
+| <picture><source media="(prefers-color-scheme: light)" srcset="docs/assets/screens/weekly-brief-mobile-light.png" /><img src="docs/assets/screens/weekly-brief-mobile-dark.png" alt="The weekly brief on a phone" width="260" /></picture> | |
+| **On a phone:** the same brief at 430px wide. | |
 
 Captured from whether.work on Nov 17, 2026. [docs/assets/README.md](docs/assets/README.md) explains how to recapture them.
 
@@ -86,13 +86,13 @@ Captured from whether.work on Nov 17, 2026. [docs/assets/README.md](docs/assets/
 
 ## Run it locally
 
-**Prerequisites:** [Bun](https://bun.sh) 1.3.14 or later and Node.js 22.18 or later. If you use
+**Prerequisites:** [Bun](https://bun.sh) 1.4.5 or later and Node.js 22.18 or later. If you use
 [mise](https://mise.jdx.dev), `mise install` sets up both.
 
 ```bash
 git clone https://github.com/zz-plant/whether.git
 cd whether
-bun install
+bun run setup
 bun run dev
 ```
 
@@ -108,7 +108,7 @@ optional settings (API keys, Slack, deploy credentials).
 | :--- | :--- |
 | `bun run dev` | Start the dev server at http://localhost:3000 with hot reload |
 | `bun run test` | Run the full test suite |
-| `bun run test tests/homeBriefModel.test.ts` | Run one test file |
+| `bun run test tests/lib/report/homeBrief/homeBriefModel.test.ts` | Run one test file |
 | `bun run verify` | Lint, type-check and run only the tests affected by your uncommitted changes (fast) |
 | `bun run lint` | Lint with oxlint |
 | `bun run typecheck` | Type-check with TypeScript |
@@ -226,9 +226,8 @@ link.
 
 ## Contributing
 
-Whether is in maintenance mode: it is kept running and fixed when something breaks, but new features
-aren't being added. Bug fixes are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for the workflow;
-AI agents should read [AGENTS.md](AGENTS.md). Report security issues as described in
+Bug fixes are welcome. For a new feature, open an issue before you build it. See
+[CONTRIBUTING.md](CONTRIBUTING.md) for the workflow; AI agents should read [AGENTS.md](AGENTS.md). Report security issues as described in
 [SECURITY.md](SECURITY.md).
 
 ## License

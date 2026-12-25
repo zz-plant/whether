@@ -6,7 +6,7 @@ import {
   placeCompositionMonth,
   type CompositionHistoryScore,
   type ScoreCompositionHistory,
-} from "../../lib/report/scoreCompositionHistory";
+} from "../../lib/report/scores/scoreCompositionHistory";
 
 /* Ink only, as this week's bars: a part of a score is not a condition or a line state
    (ui-ux-standards §XVI). One shade per counted input, darkest first, in the engine's order. */
@@ -14,7 +14,7 @@ const SHADES = [82, 56, 36, 20].map((share) => `color-mix(in srgb, var(--app-tex
 /* What an input took away, hatched over the run it removed: the bar's own hatch. */
 const HATCH = "repeating-linear-gradient(135deg, var(--app-text-muted) 0 1.5px, transparent 1.5px 5px)";
 
-const monthWord = (count: number) => (count === 1 ? "month-end" : "month-ends");
+const monthWord = (count: number) => (count === 1 ? "month" : "months");
 
 function ScoreStrip({ history, score }: { history: ScoreCompositionHistory; score: CompositionHistoryScore }) {
   const n = history.months.length;
@@ -113,7 +113,7 @@ function ScoreStrip({ history, score }: { history: ScoreCompositionHistory; scor
             <span>
               <span className="text-slate-300">{entry.name}</span>{" "}
               <span className="tabular-nums">
-                {entry.months} {monthWord(entry.months)}, {entry.subtracts ? "took" : "gave"} at most {entry.most} ({entry.mostMonth})
+                {entry.months} {monthWord(entry.months)}, {entry.subtracts ? "took off" : "added"} up to {entry.most} ({entry.mostMonth})
               </span>
             </span>
           </li>
@@ -145,9 +145,7 @@ export function ScoreCompositionHistoryFigure({ history }: { history: ScoreCompo
         <ScoreStrip key={score.metric} history={history} score={score} />
       ))}
       <figcaption className="text-xs leading-5 text-slate-400">
-        Each column is a month-end, {history.rangeLabel}, on the score&rsquo;s 0 to 100 scale. Shades are the counted inputs,
-        stacked in the order the score adds them; hatched is what an input took away. The dashed line is where conditions
-        change, and the strip under each chart is that month&rsquo;s conditions.
+        Each column is a month, {history.rangeLabel}, on the score&rsquo;s 0 to 100 scale. Shades are the inputs that add to the score, and hatched parts took away from it. The dashed line is where conditions change, and the strip below shows each month&rsquo;s conditions.
       </figcaption>
       <ScreenshotCaption />
     </figure>

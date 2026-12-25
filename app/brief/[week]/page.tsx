@@ -2,8 +2,8 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ActionLink } from "../../components/ui/actionLink";
-import { DECISION_CONTRACT_LABELS } from "../../../lib/report/reportCopy";
-import { MARGIN_LABEL, publicDecisionLabels } from "../../../lib/report/reportFormatting";
+import { DECISION_CONTRACT_LABELS } from "../../../lib/report/wording/reportCopy";
+import { MARGIN_LABEL, publicDecisionLabels } from "../../../lib/report/wording/reportFormatting";
 import { BoundedValue } from "../../components/ui/boundedValue";
 import { Breadcrumbs } from "../../components/ui/breadcrumbs";
 import { buildGroupBreadcrumbs, toVisibleBreadcrumbs } from "../../../lib/navigation/breadcrumbs";
@@ -28,6 +28,7 @@ import {
   findAdjacentPublishedBriefs,
   findPublishedBrief,
   findUnpublishedWeeks,
+  getPublishedBriefs,
   labelForArea,
   latestPublishedBrief,
   publishedBriefDisplay,
@@ -38,24 +39,32 @@ import {
   publishedBriefStaticParams,
   type PublishedBrief,
   type PublishedRuleLine,
-} from "../../../lib/report/publishedBriefs";
+} from "../../../lib/report/brief/publishedBriefs";
 import { formatDateUTC } from "../../../lib/formatters";
+import { BriefUnchangedCheck } from "./briefUnchangedCheck";
 import { PublishedBriefCopyControls } from "./publishedBriefCopyControls";
 import { ThresholdLadder } from "../../components/illustrations/ThresholdLadder";
 import { DecisionHero } from "../../components/DecisionHero";
+import { BriefCoverArt } from "../../components/briefCoverArt";
+import { buildBriefCover, describeBriefCover } from "../../../lib/report/brief/briefCover";
 import { RuleLines } from "../../components/boundedRuleLines";
 import {
   buildBoundedConditionRails,
   parenthesizePointsToLine,
   toThresholdDistance,
   type RuleThresholdDistance,
-} from "../../../lib/report/operatingCalls";
+} from "../../../lib/report/decisions/operatingCalls";
 import { ContentPageShell } from "../../components/ui/contentPageShell";
 import { AreaLabel, LineStateIcon } from "../../components/ui/conceptIcons";
-import { isDecisionArea } from "../../../lib/report/boundedDecisionRules";
+import { isDecisionArea, ruleMetricLabel } from "../../../lib/report/decisions/boundedDecisionRules";
+import { buildScoreChecks } from "../../../lib/report/scores/scoreCheck";
+import { dateDirectionLabel } from "../../../lib/report/data/reportEvidence";
+import { DEFAULT_THRESHOLDS } from "../../../lib/regimeEngine";
+import { ScoreCheckNote } from "../../components/ui/scoreCheckNote";
 import { emphasisWhenChosen, quietUnlessMoves } from "../../components/home/chosenAreaInk";
 import { BriefWeekTime } from "../../components/history/briefWeekTime";
 import { BriefAreaScope } from "./briefAreaScope";
+import { BriefSourceNote } from "./briefSourceNote";
 import { briefAreaRowId, describeOutcomeAnswer } from "./briefQuestions";
 
 /* A frozen record stores its area as a string; a known area prints with its glyph. */
@@ -133,7 +142,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
 import { SubscribeForm } from "../../components/SubscribeForm";
 import { SharedArrivalNote } from "../../components/sharedArrival";
 import { JsonLdScript } from "../../components/jsonLdScript";
-import { compositeSignalScales, regimeSignalLabel, signalReadingMeaning } from "../../../lib/report/signalTranslations";
+import { compositeSignalScales, regimeSignalLabel, signalReadingMeaning } from "../../../lib/report/wording/signalTranslations";
 import {
   DataTable,
   DataTableBody,
@@ -192,6 +201,17 @@ export default async function PublishedBriefPage({ params }: { params: Promise<P
       ]
     : [];
   const frozenScores = brief.scores;
+  const cover = buildBriefCover(brief, getPublishedBriefs().filter((other) => other.recordDate < brief.recordDate));
+  /* The week's two scores as sums, from the rates the record stored: worked out at render,
+     so no published field is edited. Empty for a week frozen before rates were stored. */
+  const scoreChecks = brief.scores && brief.inputs
+    ? buildScoreChecks({
+        scores: brief.scores,
+        yields: brief.inputs.yields,
+        recordDate: brief.recordDate,
+        baseRateLine: DEFAULT_THRESHOLDS.baseRateTightness,
+      })
+    : [];
 
   const structuredData = buildPublishedBriefStructuredData({
     brief,
@@ -230,29 +250,35 @@ export default async function PublishedBriefPage({ params }: { params: Promise<P
             (2026-10-09). The page's <title> and its structured data keep the
             full title, where there is no stamp. The caption at the card's foot
             carries the margin only, since the heading in the same card dates it. */}
-        <DecisionHero
-          question={`Guidance for the week of ${publishedBriefWeekLabel(brief)}`}
-          /* The week's headline action, from the one source the live brief uses
-             (`weeklyHeadline`): the stored call, with the stored action's direction
-             on the stamp line. The action itself printed as a do-now line here, a
-             second headline for the same week; the per-area do-now lines below
-             are the area lines. */
-          weeklyCall={headline.action}
-          direction={headline.directionLabel}
-          /* A correction rides inside the card, under the lines it corrects: the
-             card is the block people crop, and a crop that dropped the note
-             would carry the uncorrected line on its own. */
-          callDetail={brief.correction ? `Correction: ${correctionBody(brief.correction)}` : undefined}
-          regime={brief.regime}
-          lines={[
-            ...(display.pauseIf ? [{ label: DECISION_CONTRACT_LABELS.threshold.pauseIf, value: display.pauseIf }] : []),
-            { label: DECISION_CONTRACT_LABELS.watch.postureFlips, value: display.conditionsChangeIf },
-          ]}
-          trust={null}
-          /* The margin and the basis, inside the card's border: a crop of a cited week
-             keeps which inputs set its scores (2026-10-09). */
-          captionDetail={`${MARGIN_LABEL}: ${display.confidence.toLowerCase()} · ${display.basis.sentence.replace(/\.$/, "")}`}
-        />
+        <div className="space-y-2">
+          <div className="brief-cover" data-regime={brief.regime} data-brief-cover={brief.slug}>
+            <BriefCoverArt cover={cover} />
+            <DecisionHero
+              question={`Guidance for the week of ${publishedBriefWeekLabel(brief)}`}
+              /* The week's headline action, from the one source the live brief uses
+                 (`weeklyHeadline`): the stored call, with the stored action's direction
+                 on the stamp line. The action itself printed as a do-now line here, a
+                 second headline for the same week; the per-area do-now lines below
+                 are the area lines. */
+              weeklyCall={headline.action}
+              direction={dateDirectionLabel(headline.directionLabel, brief.recordDate, brief.scores?.comparedWith)}
+              /* A correction rides inside the card, under the lines it corrects: the
+                 card is the block people crop, and a crop that dropped the note
+                 would carry the uncorrected line on its own. */
+              callDetail={brief.correction ? `Correction: ${correctionBody(brief.correction)}` : undefined}
+              regime={brief.regime}
+              lines={[
+                ...(display.pauseIf ? [{ label: DECISION_CONTRACT_LABELS.threshold.pauseIf, value: display.pauseIf }] : []),
+                { label: DECISION_CONTRACT_LABELS.watch.postureFlips, value: display.conditionsChangeIf },
+              ]}
+              trust={null}
+              /* The margin and the basis, inside the card's border: a crop of a cited week
+                 keeps which inputs set its scores (2026-10-09). */
+              captionDetail={`${MARGIN_LABEL}: ${display.confidence.toLowerCase()} · ${display.basis.sentence.replace(/\.$/, "")}`}
+            />
+          </div>
+          <p className="max-w-[72ch] px-1 text-fluid-nano text-slate-400" data-cover-key>{describeBriefCover(cover)}</p>
+        </div>
 
         <header className="space-y-3">
           <p className="text-xs text-slate-400">
@@ -478,6 +504,21 @@ export default async function PublishedBriefPage({ params }: { params: Promise<P
           slidePptxUrl={`/api/export/board-slide?week=${brief.slug}&format=pptx`}
         />
 
+        {scoreChecks.length ? (
+          <section id="check-the-scores" className="weather-panel space-y-4 px-6 max-sm:px-0 py-6">
+            <h2 className="type-section">Where do the two scores come from?</h2>
+            <div className="weather-switch gap-4 [--col-min:16rem]">
+              {scoreChecks.map((check) => (
+                <ScoreCheckNote key={check.metric} check={check} name={`${ruleMetricLabel[check.metric]} ${brief.scores?.[check.metric] ?? ""}`} />
+              ))}
+            </div>
+            <p className="text-xs text-slate-400">
+              We used the figures we had when we published this week. If one is revised later, the live page changes but this brief doesn&rsquo;t.
+            </p>
+            <BriefSourceNote brief={brief} />
+          </section>
+        ) : null}
+
         {brief.evidence.length ? (
           <section className="weather-panel space-y-3 px-6 max-sm:px-0 py-6">
             <h2 className="type-section">Evidence behind the guidance</h2>
@@ -491,13 +532,18 @@ export default async function PublishedBriefPage({ params }: { params: Promise<P
           </section>
         ) : null}
 
+        <section id="check-this-brief" className="weather-panel space-y-3 px-6 max-sm:px-0 py-6">
+          <h2 className="type-section">Check that this brief hasn&rsquo;t changed</h2>
+          <BriefUnchangedCheck slug={brief.slug} publishedAt={brief.publishedAt} />
+        </section>
+
         <footer className="weather-panel space-y-3 px-6 max-sm:px-0 py-6">
           <h2 className="type-section">Provenance</h2>
           <p className="text-sm text-slate-300">
             Data as of <time dateTime={brief.recordDate.slice(0, 10)}>{brief.recordDateLabel}</time> · {display.source} · captured{" "}
             {brief.freshnessLabel}
           </p>
-          {brief.sourceUrl ? (
+          {brief.sourceUrl && scoreChecks.length === 0 ? (
             <p className="text-sm">
               <a
                 href={brief.sourceUrl}
@@ -512,7 +558,7 @@ export default async function PublishedBriefPage({ params }: { params: Promise<P
           {/* "This record is frozen." opened this line until 2026-10-09; the header
               says it to every arrival, so the footer keeps only the corrections rule. */}
           <p className="text-xs text-slate-400">
-            Corrections are published as a note on this record rather than a silent edit.
+            If something here needs correcting, we&rsquo;ll add a note.
           </p>
         </footer>
       </article>

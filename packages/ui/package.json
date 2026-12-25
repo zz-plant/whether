@@ -24,7 +24,6 @@
     "@base-ui/react": "*",
     "class-variance-authority": "*",
     "clsx": "*",
-    "lucide-react": "*",
     "react": ">=19",
     "tailwind-merge": "*"
   },

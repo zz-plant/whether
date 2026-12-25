@@ -93,8 +93,7 @@ export function AdviceStudyTeaser({ className = "" }: { className?: string }) {
           />
         </svg>
         <p className="text-fluid-sm text-slate-300">
-          Across {monthly.eligiblePosts.toLocaleString("en-US")} posts from {monthly.firms.length} venture firms,
-          investor advice did not turn conservative when funding pressure crossed 70.
+          We looked at {monthly.eligiblePosts.toLocaleString("en-US")} posts from {monthly.firms.length} venture firms. Their advice didn&rsquo;t get more conservative when funding pressure crossed 70.
         </p>
       </div>
       <Link

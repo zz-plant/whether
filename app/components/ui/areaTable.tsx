@@ -4,10 +4,10 @@ import {
   decisionAreaLabel,
   decisionAreaOrder,
   type DecisionArea,
-} from "../../../lib/report/boundedDecisionRules";
-import { NOTHING_TO_RESUME, type LineState } from "../../../lib/report/operatingCalls";
+} from "../../../lib/report/decisions/boundedDecisionRules";
+import { AREA_STANDING_LABEL, NOTHING_TO_RESUME, type LineState } from "../../../lib/report/decisions/operatingCalls";
 import type { Route } from "../../../lib/navigation/routeType";
-import { DECISION_CONTRACT_LABELS } from "../../../lib/report/reportCopy";
+import { DECISION_CONTRACT_LABELS } from "../../../lib/report/wording/reportCopy";
 import { AreaIcon, AreaLabel, LineStateBadge } from "./conceptIcons";
 import { OrdinalMarker } from "./ordinalMarker";
 import { CellLabel } from "./cellLabel";
@@ -34,7 +34,8 @@ import {
 /**
  * One side of an area's rule as a cell prints it. `state` (`resolveLineState`)
  * draws the distance as the state badge; without one the distance is plain
- * text. `qualifier` is the rule's non-numeric condition, printed after the
+ * text. A pause with a state and no distance is a line printed beside today's score
+ * (`describeSideFromNow`): the state then stamps the area's name. `qualifier` is the rule's non-numeric condition, printed after the
  * badge rather than inside it.
  */
 type AreaLineValue = {
@@ -255,7 +256,7 @@ export function AreaTable({ rows, caption, className = "", bothSides = false }: 
             id={`area-${row.area}`}
             /* The space before each `${` is load-bearing: Tailwind reads a class
                glued to an interpolation ("max-md:py-3${") as one token it cannot
-               parse and never generates it (tests/tailwindClassBoundaries).
+               parse and never generates it (tests/repoRules/tailwindClassBoundaries).
                On a phone the moved row's tint is inset from its text. */
             className={`border-b border-[color:var(--border-faint)] align-top max-md:grid max-md:gap-x-4 max-md:gap-y-2 max-md:py-3 ${
               showMap ? "max-md:grid-cols-[minmax(0,1fr)_auto]" : "max-md:grid-cols-2"
@@ -280,6 +281,14 @@ export function AreaTable({ rows, caption, className = "", bothSides = false }: 
                   <AreaLabel area={row.area} />
                 )}
               </span>
+              {/* Where the area stands, in the brief's own stamp, on a row whose lines print the
+                  move rather than a distance (2026-12-22): one side alone would leave a held
+                  area unmarked, and "in effect" was a second name for "On hold". */}
+              {row.pause?.state && !row.pause.distance ? (
+                <LineStateBadge state={row.pause.state} stamp={row.pause.state !== "clear"} className="ml-2 align-middle text-xs font-semibold md:ml-0 md:mt-1.5 md:flex md:w-fit">
+                  {AREA_STANDING_LABEL[row.pause.state]}
+                </LineStateBadge>
+              ) : null}
               {/* No "Lines set by Funding pressure & Risk appetite" under the area
                   (2026-10-27): the pause and restart lines beside it name their
                   scores, so every row said them twice. */}

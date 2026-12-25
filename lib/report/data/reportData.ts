@@ -1,0 +1,349 @@
+/**
+ * Shared loader for Whether Weekly Brief pages.
+ * Centralizes Treasury data fetching and formatting for multi-page layouts.
+ *
+ * DO NOT remove or raise the 10s read deadline (`withDeadline`) or move ingest onto the read path.
+ * ALWAYS prime monthly regime history via `primeMonthlyRegimeHistoryForRead` so sync readers stay sync.
+ *
+ * Loop stage owner: signals.
+ *
+ * Responsibilities:
+ * - fetch and normalize signal inputs + source freshness
+ * - derive report dynamics from normalized readings
+ *
+ * Allowed dependencies:
+ * - ingestion/fetch + formatting helpers
+ * - pure decision libraries only for read-only enrichment
+ *
+ * Not allowed:
+ * - React/UI components
+ * - view-specific presentation decisions
+ */
+import { fetchTreasuryData } from "../../treasury/treasuryClient";
+import { snapshotData } from "../../snapshot";
+import { buildSensorReadings } from "../../sensors";
+import { deriveRegimeTrend, ENGINE_VERSION, evaluateRegime } from "../../regimeEngine";
+import {
+  getLatestTimeMachineSnapshot,
+  getTimeMachineCoverage,
+  getTimeMachineMonthsByYear,
+  getPreviousTimeMachineSnapshot,
+  getTimeMachineRegimeSeries,
+  getTimeMachineYieldCurveSeries,
+  findTimeMachineSnapshot,
+  findTimeMachineGovernedAssessment,
+  DEFAULT_REGIME_SERIES_MONTHS,
+  getTimeMachineSnapshots,
+} from "../../timeMachine/timeMachineCache";
+import {
+  parseTimeMachineRequest,
+  resolveTimeMachineSelection,
+} from "../../timeMachine/timeMachineSelection";
+import { loadMacroSeries } from "../../macroSnapshot";
+import { parseThresholdsFromSearchParams } from "../../thresholds";
+import {
+  formatAgeHours,
+  formatDateUTC,
+  formatTimestampUTC,
+  formatWeekEndingUTC,
+  resolveWeekEndingIsoDateUTC,
+} from "../../formatters";
+import { buildRegimeAlert } from "../wording/reportFormatting";
+import { findWeeklyComparisonReading, type RescoreStoredInputs } from "../changes/comparisonReading";
+import { getPublishedBriefs } from "../brief/publishedBriefs";
+import { buildFallbackForecastModel, buildForecastModel } from "../scores/forecastModel";
+import { getRegimePublicLabel } from "../../regimePresentation";
+import { logReportDependencyFailure } from "./reportError";
+import { buildSourceHealthRows, getLatestParseableTimestamp } from "./sourceHealth";
+import { loadCanonicalReportInputs } from "../../ingestion/materialized";
+import { cache } from "react";
+import type { TreasuryData } from "../../types";
+import {
+  buildFallbackReportDataInternal,
+  loadReportDataUncachedInternal,
+} from "./reportDataLoader";
+import {
+  buildWeeklyConfidenceSeries,
+  classifyConfidenceTrend,
+} from "./reportConfidence";
+import {
+  buildActionNowShort,
+  buildFlipThreshold,
+  buildGuidanceBundleFromAssessment,
+  buildReportDynamics,
+  buildReportEvidenceItems,
+} from "./reportEvidence";
+import {
+  buildHistoricalAnalogs,
+  buildLastYearComparison,
+} from "./reportHistory";
+import { withDeadline } from "../../withDeadline";
+import { runWithRequestDeadline } from "../../runtime/requestContext";
+import { primeMonthlyRegimeHistoryForRead } from "../../summary/monthlyRegimeHistory";
+import { getOperatingSnapshotStore } from "../../operatingState/snapshotStore";
+export type {
+  ConfidenceTrendFraming,
+  HistoricalAnalog,
+  LastYearComparison,
+  ReportDynamics,
+  ReportEvidenceItem,
+  WeeklyConfidencePoint,
+} from "./reportDataTypes";
+export {
+  buildWeeklyConfidenceSeries,
+  classifyConfidenceTrend,
+} from "./reportConfidence";
+export {
+  buildFlipThreshold,
+  buildReportDynamics,
+  buildReportEvidenceItems,
+  isImprovingSignalDelta,
+} from "./reportEvidence";
+export {
+  buildHistoricalAnalogs,
+  buildLastYearComparison,
+} from "./reportHistory";
+
+export type ReportSearchParams = {
+  month?: string;
+  year?: string;
+  [key: string]: string | undefined;
+};
+
+export type ReportDataLoadOptions = {
+  includeHistoricalLiveComparison?: boolean;
+};
+
+const loadCanonicalReportInputsIfAvailable = async (options: { fetcher?: typeof fetch }) => {
+  try {
+    /* Report rendering must never pay for ingestion: refresh due families off the
+     * request (waitUntil) and serve the existing materialized model. Only a cold
+     * store ingests inline. Cron/executeIngest keeps the inline default. */
+    return await loadCanonicalReportInputs({ ...options, refresh: "background" });
+  } catch {
+    return null;
+  }
+};
+
+const REPORT_DATA_REVALIDATE_SECONDS = 900;
+
+/**
+ * Wall-clock ceiling for assembling report data before falling back to the snapshot.
+ * Chosen to sit above normal cold-path latency (upstream fetches are individually capped
+ * at 8s but run concurrently) while staying far below the point where a visitor gives up.
+ */
+const REPORT_DATA_DEADLINE_MS = 10_000;
+const REPORT_FALLBACK_REASON = "Report dependency outage: serving cached treasury snapshot.";
+
+type ReportDependency = "treasury" | "macro" | "report";
+
+const toError = (value: unknown): Error => (value instanceof Error ? value : new Error(String(value)));
+
+export const REPORT_DATA_CACHE_BUCKET_SECONDS = REPORT_DATA_REVALIDATE_SECONDS;
+
+export const buildReportDataMemoizationKey = (
+  searchParams?: ReportSearchParams,
+  options?: ReportDataLoadOptions,
+  nowMs: number = Date.now(),
+) => {
+  const cacheBucket = Math.floor(nowMs / (REPORT_DATA_CACHE_BUCKET_SECONDS * 1000));
+  return JSON.stringify({
+    cacheBucket,
+    options: options ?? null,
+    searchParams: searchParams ?? null,
+  });
+};
+
+const withDependencyContext = (dependency: ReportDependency, error: unknown): Error => {
+  const resolvedError = toError(error);
+  return new Error(`[dependency:${dependency}] ${resolvedError.message}`);
+};
+
+export const buildSnapshotFallbackTreasury = (snapshot: TreasuryData, now = new Date()): TreasuryData => ({
+  ...snapshot,
+  fallback_at: snapshot.fallback_at ?? now.toISOString(),
+  fallback_reason: snapshot.fallback_reason ?? REPORT_FALLBACK_REASON,
+});
+
+/*
+ * What the assembly reads, on both paths: the primary load and the snapshot
+ * fallback. These were two identical 46-line literals, so a loader added to one
+ * and not the other would have built the degraded page from a different set
+ * than the live one. The second ended in a cast to the fallback's type, which
+ * hid that the fallback builder's provenance statuses had widened to `string`;
+ * the builder declares the report type it returns now. Built per call, as the
+ * literals were, so no import is read before its module has finished loading.
+ */
+const reportDataDependencies = () => ({
+  REPORT_DATA_REVALIDATE_SECONDS,
+  snapshotData,
+  fetchTreasuryData,
+  loadMacroSeries,
+  buildSensorReadings,
+  evaluateRegime,
+  deriveRegimeTrend,
+  parseThresholdsFromSearchParams,
+  resolveTimeMachineSelection,
+  parseTimeMachineRequest,
+  getLatestTimeMachineSnapshot,
+  getTimeMachineCoverage,
+  getTimeMachineMonthsByYear,
+  getTimeMachineRegimeSeries,
+  getTimeMachineYieldCurveSeries,
+  getTimeMachineSnapshots,
+  getPreviousTimeMachineSnapshot,
+  findWeeklyComparisonReading: (recordDate: string, rescore: RescoreStoredInputs) =>
+    findWeeklyComparisonReading(getPublishedBriefs(), recordDate, ENGINE_VERSION, rescore),
+  findTimeMachineSnapshot,
+  findTimeMachineGovernedAssessment,
+  DEFAULT_REGIME_SERIES_MONTHS,
+  loadCanonicalReportInputsIfAvailable,
+  loadLatestOperatingSnapshot: () => getOperatingSnapshotStore().readLatest(),
+  withDependencyContext,
+  formatDateUTC,
+  formatWeekEndingUTC,
+  resolveWeekEndingIsoDateUTC,
+  formatTimestampUTC,
+  formatAgeHours,
+  formatRegimeLabel: getRegimePublicLabel,
+  getLatestParseableTimestamp,
+  buildGuidanceBundleFromAssessment,
+  buildRegimeAlert,
+  buildReportDynamics,
+  buildForecastModel,
+  buildLastYearComparison,
+  buildWeeklyConfidenceSeries,
+  classifyConfidenceTrend,
+  buildHistoricalAnalogs,
+  buildActionNowShort,
+  buildFlipThreshold,
+  buildReportEvidenceItems,
+  buildSourceHealthRows,
+  buildSnapshotFallbackTreasury,
+  buildFallbackForecastModel,
+});
+
+const loadReportDataUncached = async (
+  searchParams?: ReportSearchParams,
+  options?: ReportDataLoadOptions,
+) =>
+  loadReportDataUncachedInternal({
+    searchParams,
+    options,
+    deps: reportDataDependencies(),
+  });
+
+export type ReportData = Awaited<ReturnType<typeof loadReportDataUncached>>;
+
+export type ReportDataFallback = ReportData & {
+  stale: true;
+  lastCachedTimestamp: string;
+};
+
+export type LoadReportDataSafeResult =
+  | { ok: true; data: ReportData }
+  | { ok: false; error: Error; fallback: ReportDataFallback };
+
+const loadReportDataMemoized = cache(async (cacheKey: string) => {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(cacheKey);
+  } catch {
+    return loadReportDataUncached();
+  }
+
+  if (!parsed || typeof parsed !== "object") {
+    return loadReportDataUncached();
+  }
+
+  const parsedWithParams = parsed as { options?: unknown; searchParams?: unknown };
+  const normalizedOptions: ReportDataLoadOptions = {};
+  if (parsedWithParams.options && typeof parsedWithParams.options === "object") {
+    const parsedOptions = parsedWithParams.options as Record<string, unknown>;
+    if (typeof parsedOptions.includeHistoricalLiveComparison === "boolean") {
+      normalizedOptions.includeHistoricalLiveComparison = parsedOptions.includeHistoricalLiveComparison;
+    }
+  }
+
+  if (parsedWithParams.searchParams === null || typeof parsedWithParams.searchParams === "undefined") {
+    return loadReportDataUncached(undefined, normalizedOptions);
+  }
+
+  const normalizedSearchParams: ReportSearchParams = {};
+  for (const [key, value] of Object.entries(parsedWithParams.searchParams as Record<string, unknown>)) {
+    if (typeof value === "string" || typeof value === "undefined") {
+      normalizedSearchParams[key] = value;
+    }
+  }
+
+  return loadReportDataUncached(normalizedSearchParams, normalizedOptions);
+});
+
+export const loadReportData = async (
+  searchParams?: ReportSearchParams,
+  options?: ReportDataLoadOptions,
+) => {
+  // Primed before assembly, not after: buildHomeBriefModelInternal reads the history
+  // synchronously through the forecast model, so priming later would leave the first
+  // request of every isolate building its brief from the bundled snapshot while later
+  // requests used KV. Started before the load so the prime's KV read overlaps the report
+  // path's own reads; the loader awaits the same in-flight promise before it builds the
+  // forecast, and a memoized hit still waits for the prime before returning.
+  const primePromise = primeMonthlyRegimeHistoryForRead();
+
+  const cacheKey = buildReportDataMemoizationKey(searchParams, options);
+  const loadPromise = loadReportDataMemoized(cacheKey);
+  await primePromise;
+  return loadPromise;
+};
+
+
+const buildFallbackReportData = (searchParams?: ReportSearchParams): ReportDataFallback =>
+  buildFallbackReportDataInternal({ searchParams, deps: reportDataDependencies() });
+
+export const loadReportDataSafe = async (
+  searchParams?: ReportSearchParams,
+  context?: { route?: string; requestId?: string },
+  options?: ReportDataLoadOptions,
+): Promise<LoadReportDataSafeResult> => {
+  try {
+    /* The deadline aborts the request's fetches when it fires, so a stalled upstream is
+     * cancelled instead of continuing to hold the isolate and its subrequest quota after
+     * the visitor has already been served the snapshot fallback. */
+    const controller = new AbortController();
+    const data = await withDeadline(
+      runWithRequestDeadline(controller.signal, () => loadReportData(searchParams, options)),
+      REPORT_DATA_DEADLINE_MS,
+      "report-data",
+      () => controller.abort(),
+    );
+    return { ok: true, data };
+  } catch (error) {
+    const resolvedError = toError(error);
+    const dependencyMatch = resolvedError.message.match(/\[dependency:(treasury|macro|report)\]/i);
+    const dependencyLabel = dependencyMatch?.[1]?.toLowerCase();
+    const dependency =
+      dependencyLabel === "treasury" || dependencyLabel === "macro" || dependencyLabel === "report"
+        ? dependencyLabel
+        : /macro/i.test(resolvedError.message)
+          ? "macro"
+          : /treasury|fred|fiscal/i.test(resolvedError.message)
+            ? "treasury"
+            : "report";
+    logReportDependencyFailure({
+      route: context?.route ?? "unknown",
+      requestId: context?.requestId ?? "n/a",
+      dependency,
+      status: "degraded",
+      message: resolvedError.message,
+      fallbackUsed: true,
+      timestamp: new Date().toISOString(),
+    });
+
+    return {
+      ok: false,
+      error: resolvedError,
+      fallback: buildFallbackReportData(searchParams),
+    };
+  }
+};

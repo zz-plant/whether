@@ -1,11 +1,12 @@
 import type { PremiseTestBacktestModel } from "../../../lib/research/premiseBacktestModel";
 import { ScreenshotCaption } from "../../components/screenshotCaption";
 import { AxisTicks } from "../charts/axisTicks";
+import { TIGHT_QUARTER_RULE } from "./calibrationQuestions";
 
 /**
  * Premise Outcome Comparison Chart (ui-ux-standards §XV, §XVI).
  * Draws forward 4-quarter VC deal growth across 51 quarters comparing
- * Tight conditions (funding pressure > 70) vs. Calm conditions (<= 70).
+ * the quarters the registered test counts as tight (`TIGHT_QUARTER_RULE`) with the rest.
  */
 export function PremiseOutcomeScatterChart({
   model,
@@ -24,7 +25,8 @@ export function PremiseOutcomeScatterChart({
   const plotW = W - pad.l - pad.r;
   const plotH = H - pad.t - pad.b;
 
-  const minVal = -0.5;
+  /* The lowest quarter fell 71%. At a floor of -50% two dots left the plot and one sat on "Tight (20Q)". */
+  const minVal = -0.8;
   const maxVal = 0.8;
   const span = maxVal - minVal;
 
@@ -70,7 +72,7 @@ export function PremiseOutcomeScatterChart({
             Tight ({tightDistribution.count}Q)
           </text>
           <text x={xColCalm} y={H - 12} textAnchor="middle" fontSize="11" fill="var(--app-text)">
-            Calm ({calmDistribution.count}Q)
+            The rest ({calmDistribution.count}Q)
           </text>
 
           {/* Median Bars */}
@@ -119,11 +121,11 @@ export function PremiseOutcomeScatterChart({
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-fluid-nano text-slate-400 border-t border-[color:var(--border-faint)] pt-2">
         <span className="flex items-center gap-1.5">
           <span className="inline-block h-1 w-3 bg-[var(--line-crossed)]" />
-          <span>Tight (funding pressure &gt; 70) median: {percent(tightDistribution.medianForwardValue)}</span>
+          <span>Tight ({TIGHT_QUARTER_RULE}) median: {percent(tightDistribution.medianForwardValue)}</span>
         </span>
         <span className="flex items-center gap-1.5">
           <span className="inline-block h-1 w-3 bg-[var(--color-condition-sunny)]" />
-          <span>Calm (funding pressure &le; 70) median: {percent(calmDistribution.medianForwardValue)}</span>
+          <span>The rest, median: {percent(calmDistribution.medianForwardValue)}</span>
         </span>
       </div>
       <ScreenshotCaption detail="NVCA venture deal value, 51 quarters, 2012–2024" />

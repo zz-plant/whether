@@ -1,7 +1,7 @@
 import { AgentInputError, type AgentToolTransport } from "../agent/registry";
 import { runAgentTool } from "../agent/tools";
 import { formatIsoWeekSlug, parseIsoWeekSlug } from "../isoWeek";
-import { findPublishedBrief, getPublishedBriefs } from "../report/publishedBriefs";
+import { findPublishedBrief, getPublishedBriefs } from "../report/brief/publishedBriefs";
 
 /**
  * MCP prompts and resources, over the same tools every transport serves.
@@ -133,7 +133,7 @@ type WhetherPrompt = {
 const ANSWER_RULES =
   "Quote the reading's date and link the page the answer came from. " +
   "If automation.ready is false, say the reading is not current and do not present the call as this week's. " +
-  "The call is the same for every company: apply it to the company's own runway and stage where they are given, and do not assume a team, a board or an approver the user has not mentioned.";
+  "The call is the same for every company: apply it to the company's own runway and stage where they are given. Do not assume a team, a board or an approver the user has not mentioned.";
 
 const block = (label: string, value: unknown) => `${label}:\n${asJson(value)}`;
 
@@ -153,7 +153,7 @@ const readRunway = (value: string | undefined): { months?: number; note?: string
   if (value === undefined || value.trim() === "") return {};
   const parsed = Number(value.replace(/months?/i, "").replace(/[,\s]/g, ""));
   if (Number.isFinite(parsed) && parsed >= 0) return { months: parsed };
-  return { note: `The runway given (${JSON.stringify(value)}) is not a number of months, so the test did not use it; say so.` };
+  return { note: `The runway given (${JSON.stringify(value)}) is not a number of months, so the test did not use it. Say so.` };
 };
 
 /* The answer-question prompt's body: `asked` is shown to the model, `query` is what get_answer
@@ -162,8 +162,8 @@ const buildAnswerPrompt = async (asked: string, query: string, transport: AgentT
   const answer = await runOrRefusal("get_answer", { question: query }, transport);
   return [
     `Answer this question from Whether's guidance: ${asked}`,
-    "Open with the answer's leadAnswer, the line its page opens on, then the rules in force that bear on it. " +
-      "If the answer was refused, say Whether has no answer for this question and pass on where the refusal points, rather than stretching another answer to fit.",
+    "Open with the answer's leadAnswer, the line its page opens on, then the rules that apply. " +
+      "If the answer was refused, say Whether has no answer for this question and pass on where the error says to go next. Do not stretch another answer to fit.",
     ANSWER_RULES,
     block("Answer (get_answer)", answer),
   ].join("\n\n");
@@ -232,7 +232,7 @@ const PROMPTS: readonly WhetherPrompt[] = [
       return [
         "Write this week's Whether call as a note of at most four lines that someone can paste as is: " +
           "the conditions and the call, what changed since the earlier reading, the line that would change the call, and the reading's date with a link.",
-        "Use the state's own words for the conditions and the guidance; do not add advice it does not give.",
+        "Use the state's own words for the conditions and the guidance. Do not add advice that isn't in it.",
         ANSWER_RULES,
         block("Standup line (get_standup_line)", standup),
         block("This week's state (get_state)", state),

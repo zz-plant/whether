@@ -9,10 +9,10 @@ import { PageShell } from "../components/pageShell";
 import { SectionTabs } from "../components/sectionTabs";
 import { ActionLink } from "../components/ui/actionLink";
 import type { Route } from "../../lib/navigation/routeType";
-import { loadWeeklyBriefSnapshot } from "../../lib/report/weeklyBriefSnapshot";
+import { loadWeeklyBriefSnapshot } from "../../lib/report/brief/weeklyBriefSnapshot";
 import { buildHomeAreaRows, describePauseLineCount } from "../../lib/report/home/homeSectionModel";
-import { describeAnswerStanding } from "../../lib/report/answerStanding";
-import { decisionAreaLabel, decisionAreaOrder } from "../../lib/report/boundedDecisionRules";
+import { describeAnswerStanding } from "../../lib/report/decisions/answerStanding";
+import { decisionAreaLabel, decisionAreaOrder } from "../../lib/report/decisions/boundedDecisionRules";
 import { getRegimePublicLabel } from "../../lib/regimePresentation";
 import { situationUseCaseDefinitions, toolkitDefinitions } from "../../lib/decisionDomainCatalog";
 import { featuredAnswerPages } from "../answers/selectors";
@@ -58,7 +58,7 @@ const ROW_CLASS = "grid min-h-[44px] grid-cols-[minmax(0,1fr)_auto] items-center
  * both were reachable only from Plan or Resolve. The answers keep this week's
  * standing beside each question, as /resolve printed it, so the page states the
  * current posture before the click. The browse-by-role, stage, situation and
- * toolkit paths sit at the foot under "More tools": they answer questions the
+ * toolkit paths sit at the foot under "Worksheets": they answer questions the
  * product's promise (hiring, roadmap, fundraising, spending, new bets) does not.
  */
 export default async function ResourcesHubPage({
@@ -80,7 +80,7 @@ export default async function ResourcesHubPage({
   const { reportData, snapshot } = await loadWeeklyBriefSnapshot(undefined, { route: "/resources" });
   const { weeklyDecisionCardModel } = snapshot;
   /* Each answer's standing this week, from the area rows the homepage's "What
-     are you deciding?" choices print, fed the way app/page.tsx feeds them. No
+     are you deciding?" choices print, fed the way app/homePageAreas.ts feeds them. No
      reader calibration: the answer page a row opens reads the published lines
      too, so the row and the page it leads to say the same thing. */
   const { currentScores } = weeklyDecisionCardModel.diagnostics;
@@ -269,7 +269,7 @@ export default async function ResourcesHubPage({
             "AI Claims") answer questions outside the five areas; their pages
             keep their addresses. Open when a link arrives with a selection. */}
         <section id="more-tools" aria-labelledby="resources-more-tools-heading" className="space-y-3">
-          <h2 id="resources-more-tools-heading" className="type-section">More tools</h2>
+          <h2 id="resources-more-tools-heading" className="type-section">Worksheets</h2>
           {/* The role and company pages are Guides' own tabs since 2026-11-06, at the
               top of this page; the two links that stood here were the one way in. */}
           {/* The worksheets by name, outside the fold (2026-10-27). They were
@@ -280,7 +280,7 @@ export default async function ResourcesHubPage({
               draws only when a search sends a query (`?toolkitQuery=`). */}
           <div id="toolkit-library" className="space-y-3">
             <p className="max-w-none text-sm text-slate-300">
-              One-decision worksheets:{" "}
+              Worksheets for a single decision:{" "}
               {toolkitDefinitions.map((toolkit, index) => (
                 <Fragment key={toolkit.slug}>
                   {index > 0 ? <span aria-hidden="true"> · </span> : null}
@@ -300,7 +300,7 @@ export default async function ResourcesHubPage({
             <div className="mt-4">
               <section className="weather-switch gap-4 [--col-min:20rem]">
                 <nav id="guided-translation" aria-labelledby="guided-translation-title" className="space-y-3">
-                  <h3 id="guided-translation-title" className="text-sm type-eyebrow text-slate-300">Leadership guidance and stage</h3>
+                  <h3 id="guided-translation-title" className="text-sm type-eyebrow text-slate-300">By role and stage</h3>
                   <ul className="divide-y divide-[color:var(--border-default)] border-y border-[color:var(--border-default)]">
                     {stakeholderGuides.map((guide) => (
                       <li key={guide.slug} className="max-w-none">

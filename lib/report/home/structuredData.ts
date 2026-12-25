@@ -12,7 +12,7 @@ import {
 } from "../../seo";
 import { siteUrl } from "../../siteUrl";
 import { buildAuthorSchema, publishedDataLicenseUrl } from "../../publisher";
-import { MARGIN_LABEL, formatMarginBand } from "../reportFormatting";
+import { MARGIN_LABEL, formatMarginBand } from "../wording/reportFormatting";
 import { wikipediaTopic } from "../../seo/pageStructuredData";
 import {
   SITE_VOCABULARY,
@@ -208,8 +208,8 @@ export const buildHomeStructuredData = (brief: HomeBriefStructuredDataInput): Js
         "@id": `${siteUrl}/#dataset`,
         name: "This week's reading: funding pressure and risk appetite",
         description: brief.scores
-          ? `The two 0–100 scores this week's guidance rests on, from public U.S. interest-rate and credit data: funding pressure ${Math.round(brief.scores.tightness)} and risk appetite ${Math.round(brief.scores.riskAppetite)}, which set the conditions at ${brief.regimeLabel}.`
-          : "The two 0–100 scores this week's guidance rests on, from public U.S. interest-rate and credit data, and the conditions they set.",
+          ? `The two 0–100 scores behind this week's guidance, from public U.S. interest-rate and credit data: funding pressure ${Math.round(brief.scores.tightness)} and risk appetite ${Math.round(brief.scores.riskAppetite)}. They set the conditions at ${brief.regimeLabel}.`
+          : "The two 0–100 scores behind this week's guidance, from public U.S. interest-rate and credit data, and the conditions they set.",
         url: `${siteUrl}/`,
         creator: {
           "@id": organizationId,

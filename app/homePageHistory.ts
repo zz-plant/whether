@@ -1,13 +1,15 @@
-import type { loadHomePageAssembly } from "../lib/report/homePageAssemblyLoader";
+import type { loadHomePageAssembly } from "../lib/report/home/homePageAssemblyLoader";
 import type { getMonthlyRegimeHistory } from "../lib/summary/monthlyRegimeHistory";
 import { formatDateUTC } from "../lib/formatters";
-import { comparisonBasis } from "../lib/report/comparisonBasis";
+import { comparisonBasis } from "../lib/report/changes/comparisonBasis";
 import { describeConditionsTrail } from "../lib/report/home/homeSectionModel";
-import { describeScoreMovementCaveat } from "../lib/report/scoreMovement";
+import { describeScoreMovementCaveat } from "../lib/report/changes/scoreMovement";
 
 type ReportData = Awaited<ReturnType<typeof loadHomePageAssembly>>["reportData"];
 
 const CONDITIONS_TRAIL_MONTHS = 6;
+/** The weather map draws the year that led here. */
+const YEAR_PATH_MONTHS = 12;
 
 /**
  * Raw inputs behind the scores: a plain name to read, and the market's own name on
@@ -39,25 +41,27 @@ export function buildHomeHistoryModels({
      oldest first. The month in progress is left out, because the cron writes it from the
      same week the current point already draws. */
   const currentMonthKey = reportData.treasury.record_date.slice(0, 7);
-  const conditionsTrailEntries = alignedRegimeHistory
+  const earlierMonthEnds = alignedRegimeHistory
     .filter((entry) => entry.record_date.slice(0, 7) < currentMonthKey)
     .flatMap((entry) =>
       typeof entry.tightness === "number" && typeof entry.riskAppetite === "number"
         ? [{ recordDate: entry.record_date, tightness: entry.tightness, riskAppetite: entry.riskAppetite }]
         : [],
-    )
-    .slice(-CONDITIONS_TRAIL_MONTHS);
+    );
+  const conditionsTrailEntries = earlierMonthEnds.slice(-CONDITIONS_TRAIL_MONTHS);
+  const toPoint = (entry: (typeof earlierMonthEnds)[number]) => ({
+    tightness: entry.tightness,
+    riskAppetite: entry.riskAppetite,
+    label: formatDateUTC(entry.recordDate),
+    /* "2026-05": the month the dot stands for, which the page's month cursor names. */
+    month: entry.recordDate.slice(0, 7),
+  });
 
   /* The path is month-ends whichever reading the week compares with, so its
      like-for-like note reads the month-end split and is dated by the month-end. */
   const conditionsTrail = {
-    points: conditionsTrailEntries.map((entry) => ({
-      tightness: entry.tightness,
-      riskAppetite: entry.riskAppetite,
-      label: formatDateUTC(entry.recordDate),
-      /* "2026-05": the month the dot stands for, which the page's month cursor names. */
-      month: entry.recordDate.slice(0, 7),
-    })),
+    points: conditionsTrailEntries.map(toPoint),
+    year: earlierMonthEnds.slice(-YEAR_PATH_MONTHS).map(toPoint),
     caption: describeConditionsTrail(conditionsTrailEntries.map((entry) => entry.recordDate)),
     caveat: describeScoreMovementCaveat(
       reportData.monthEndComparison?.movement,

@@ -77,7 +77,7 @@ export const buildOEmbed = (
     return { ok: false, status: 404, message: "Not an embeddable whether.work address." };
   }
   if (target.searchParams.has("month") || target.searchParams.has("year")) {
-    return { ok: false, status: 404, message: "An archived reading is not embedded; the frame shows the live week." };
+    return { ok: false, status: 404, message: "An archived reading can't be embedded. The frame always shows the live week." };
   }
 
   const width = Math.floor(Math.min(DEFAULT_WIDTH, limitOf(maxWidth) ?? DEFAULT_WIDTH));

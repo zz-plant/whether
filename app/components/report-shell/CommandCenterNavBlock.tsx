@@ -1,7 +1,8 @@
+import Link from "next/link";
 import { ReportCta } from "../reportCta";
 import { frameFactsAttributes } from "../../../lib/navigation/runningHead";
 import { isRegimeKey } from "../../../lib/regimePresentation";
-import { formatNearestChange } from "../../../lib/report/reportFormatting";
+import { formatNearestChange } from "../../../lib/report/wording/reportFormatting";
 import type { ExportCtaProps, ReportCtaProps } from "./types";
 import type { RegimeKey } from "../../../lib/types";
 import { TrustStrip, type TrustStripProps } from "../trustStrip";
@@ -28,6 +29,7 @@ export function CommandCenterNavBlock({
   statusPrefix,
   statusRegime,
   trustStatusLabel,
+  sourcesNote = null,
   fetchedAtLabel,
   showOfflineBadge,
   offlineBadgeLabel,
@@ -45,6 +47,8 @@ export function CommandCenterNavBlock({
   /** The condition the status word names when the page shell has no regime; scoped to the word. */
   statusRegime?: RegimeKey;
   trustStatusLabel: string;
+  /** The source that is behind, in a sentence. Drawn only where no strip links to the sources. */
+  sourcesNote?: string | null;
   fetchedAtLabel: string;
   showOfflineBadge: boolean;
   offlineBadgeLabel: string;
@@ -162,6 +166,12 @@ export function CommandCenterNavBlock({
               </p>
             ) : introMetaRest ? (
               <p className="text-fluid-sm font-medium leading-4 text-slate-400">{introMeta}</p>
+            ) : null}
+            {!trustStrip && sourcesNote ? (
+              <p className="max-w-3xl text-fluid-sm text-slate-400">
+                {sourcesNote}{" "}
+                <Link href="/signals#source-board" className="weather-hit underline underline-offset-4">Check the sources</Link>
+              </p>
             ) : null}
             {/* On a phone a route with a strip drops the summary: the bottom bar
                 already names the page, and the strip is the line a reader

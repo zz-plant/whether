@@ -1,4 +1,4 @@
-import { decisionAreaLabel, decisionAreaOrder, type DecisionArea } from "../boundedDecisionRules";
+import { decisionAreaLabel, decisionAreaOrder, type DecisionArea } from "../decisions/boundedDecisionRules";
 
 /**
  * How far to trust this week's call, in one line under it (2026-12-08).
@@ -31,7 +31,7 @@ export const describeAddedConsequence = (consequence: string | null | undefined,
   const named = decisionAreaOrder.filter((area) => consequence.includes(decisionAreaLabel(area)));
   const added = named.filter((area) => !heldAreas.includes(area));
   if (named.length === 0) return consequence.replace(/^With them counted, /, "Counting them, ");
-  if (added.length === 0) return "Counting them would not pause any area that isn't already on hold.";
+  if (added.length === 0) return "Counting them wouldn't pause anything new.";
   return `Counting them would also pause ${joinAnd(added.map(decisionAreaLabel))}.`;
 };
 
@@ -62,7 +62,7 @@ export const describeHeroConfidence = ({
     if (added) parts.push(added);
   }
   if (comparisonCaveat) {
-    parts.push(comparisonCaveat.replace(/\.$/, ", so part of the change since then is the added inputs, not the market."));
+    parts.push(comparisonCaveat.replace(/\.$/, ". Part of the change since then comes from the added inputs."));
   }
   if (parts.length === 0) return null;
   return { text: parts.join(" ") };

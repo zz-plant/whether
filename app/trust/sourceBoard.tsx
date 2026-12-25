@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ReportSection } from "../components/reportSection";
 import { CopyTextButton } from "../components/copyTextButton";
-import type { SourceBoardRow } from "../../lib/report/sourceHealth";
+import type { SourceBoardRow } from "../../lib/report/data/sourceHealth";
 
 const stateTone = (row: SourceBoardRow) =>
   !row.asIntended
@@ -28,7 +28,7 @@ const sourceLinkClass =
  * updates, and when it last answered. Compact on purpose — the strip under the
  * h1 states the verdict ("All sources live"), and this is what it was judged
  * from, not a second verdict. The id stays: `dataCurrencyNotice` sends readers
- * to `/trust#source-board` to check the source dates.
+ * to `/signals#source-board` to check the source dates.
  */
 /*
  * How far a source is through its update window, drawn beside the date it last answered
@@ -41,8 +41,8 @@ const sourceLinkClass =
 function WindowBar({ used }: { used: number }) {
   const overdue = used >= 1;
   const label = overdue
-    ? "Past the window it is expected to update in"
-    : `${Math.round(used * 100)}% of the way through the window it is expected to update in`;
+    ? "Overdue for an update"
+    : `${Math.round(used * 100)}% of the way to its next expected update`;
   return (
     <svg
       viewBox="0 0 40 6"

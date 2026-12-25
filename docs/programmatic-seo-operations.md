@@ -1,6 +1,6 @@
 # Programmatic SEO operations runbook
 
-> **Scope decision (2026-08-29, from `docs/product-marketing-review-2026-08-29.md`).** SEO is no
+> **Scope decision (2026-08-29, from `docs/archive/product-marketing-review-2026-08-29.md`).** SEO is no
 > longer resourced as a growth channel in its own right. The corpus stood at 11 answer pages and 2
 > resource articles; that will not compound, and the fix is not to relax the thin-page guardrail,
 > which is correct and protects the brand more than the pages would earn. The answer corpus has
@@ -211,6 +211,7 @@ bun run seo:answers:launch-readiness
 bun run seo:corpus-audit
 bun run seo:weekly-runbook
 bun run brief:freeze
+bun run brief:redo 2026-w52
 bun run archive:index
 ```
 
@@ -220,5 +221,6 @@ bun run archive:index
 - `seo:corpus-audit` is the traffic-independent structural check: duplicate enduring answers and thin onward-link depth fail; missing watchouts, page questions or `updatedAt` warn. Run it quarterly and before a corpus expansion.
 - `seo:weekly-runbook` generates payload artifacts, refreshes page metrics from telemetry, then generates the refresh queue/status artifacts, and freezes the current week's brief. The metrics step runs before the queue because the queue ranks pages against whatever metrics file is on disk. It is skipped without Cloudflare credentials (the queue still runs, reading a missing file as "no metrics yet"); if it fails with credentials present, the runbook stops rather than ranking pages against metrics it could not refresh. See `docs/seo/refresh-loop.md`.
 - `brief:freeze` appends the current ISO week to `data/published_briefs.json`. It refuses to run on a degraded snapshot and never rewrites an existing week without `--force`, because a published brief that silently changes is not citable.
+- `brief:redo <week>` downloads the Treasury file saved with a published week, checks its hash and scores the week again. For a week with no saved file, pass one: `--file <Treasury CSV>`. It refuses a week that an earlier engine scored.
 - `archive:index` regenerates the `/history/[period]` period index from the summary archive. Run it after the summary archive changes.
 - Refresh queue records include `merge-or-prune-candidate` when high-intent pages underperform conversion targets for multiple evaluations.

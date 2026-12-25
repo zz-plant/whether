@@ -3,11 +3,11 @@
  *
  * Deterministic and copy-free. It returns the regime, the machine's step, the
  * scores, the diagnostics and the policy composites with every reason left as a
- * code; `describeRegimeAssessment` (`lib/report/regimeDescription.ts`) writes
+ * code; `describeRegimeAssessment` (`lib/report/wording/regimeDescription.ts`) writes
  * those codes into the sentences a `RegimeAssessment` stores, and
  * `evaluateRegime` (`lib/regimeEngine.ts`) composes the two. Keeping the words
  * out of this file is what lets a wording change ship without touching scoring,
- * and what `tests/architectureInvariants.test.ts` holds the engine modules to.
+ * and what `tests/repoRules/architectureInvariants.test.ts` holds the engine modules to.
  */
 import type { MacroSeriesReading, TreasuryData } from "./types";
 import {

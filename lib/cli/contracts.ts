@@ -1,12 +1,12 @@
 import { buildAgentGuidance } from "../agentState";
 import { deriveRegimeStage } from "../regimePresentation";
-import type { RuleCondition } from "../report/boundedDecisionRules";
-import { comparisonBasis } from "../report/comparisonBasis";
-import { buildDecisionMovementForReport } from "../report/decisionMovement";
-import type { PostureStateContract } from "../report/postureStateContract";
-import type { ReportData, ReportDynamics } from "../report/reportData";
-import { buildCompactFreshnessMeta } from "../report/reportFormatting";
-import { listScoreMovementParts } from "../report/scoreMovement";
+import type { RuleCondition } from "../report/decisions/boundedDecisionRules";
+import { comparisonBasis } from "../report/changes/comparisonBasis";
+import { buildDecisionMovementForReport } from "../report/changes/decisionMovement";
+import type { PostureStateContract } from "../report/brief/postureStateContract";
+import type { ReportData, ReportDynamics } from "../report/data/reportData";
+import { buildCompactFreshnessMeta } from "../report/wording/reportFormatting";
+import { listScoreMovementParts } from "../report/changes/scoreMovement";
 
 type CliFreshnessContract = {
   updatedAt: string;
@@ -294,6 +294,6 @@ export const buildScenarioContract = ({ postureBefore, postureAfter, inputs }: {
   },
   implication:
     postureBefore !== postureAfter
-      ? "Increase willingness to commit only after two readings in a row confirm this shift."
-      : "No posture shift. Keep current pacing and monitor the flip thresholds.",
+      ? "Wait for two readings in a row to confirm this shift before committing to more."
+      : "No change in conditions. Keep your current pace and watch the change lines.",
 });

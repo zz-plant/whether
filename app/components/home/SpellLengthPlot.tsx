@@ -2,7 +2,7 @@ import { Fragment } from "react";
 import { ConditionLabel } from "../ui/conceptIcons";
 import { MarkReadout } from "../ui/markReadout";
 import { DatedText } from "../ui/datedText";
-import type { SpellLengthPlot as SpellLengthPlotModel } from "../../../lib/report/lastTimeCallChanged";
+import type { SpellLengthPlot as SpellLengthPlotModel } from "../../../lib/report/history/lastTimeCallChanged";
 import { buildTimeMachineHref } from "../../../lib/timeMachine/timeMachineSelection";
 import { shiftMonthKey, toMonthKey } from "../../../lib/monthCursor";
 import { Fold } from "../ui/fold";
@@ -176,7 +176,7 @@ export function SpellLengthPlot({ plot }: { plot: SpellLengthPlotModel }) {
       </MarkReadout>
       <figcaption className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-400">
         <span>Months each stretch lasted, <DatedText text={plot.range} /></span>
-        <span data-spell-plot-hint>Each year opens the month that stretch began.</span>
+        <span data-spell-plot-hint>Each year links to that stretch&rsquo;s first month.</span>
         <span className="inline-flex items-center gap-1.5">
           <span aria-hidden="true" className="inline-block size-2.5 rounded-full bg-current" />ended
         </span>

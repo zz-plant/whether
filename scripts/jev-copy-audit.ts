@@ -9,7 +9,7 @@
  * - `copy` (default) fetches rendered routes from a running server, splits the
  *   visible text into sentences, and asks the four questions the 2026-09-22
  *   copy audit asked by hand: is it cryptic, figurative, abstract, presumptuous.
- *   `tests/readerVocabulary.test.tsx` can ban a word; it cannot see a sentence
+ *   `tests/repoRules/readerVocabulary.test.tsx` can ban a word; it cannot see a sentence
  *   that assumes the reader has a board without saying "board". This can.
  * - `brief` compares generated text with its paired canonical document, refusing
  *   mismatched reading identities before inference.
@@ -31,17 +31,18 @@
  * Usage:
  *   bun run dev   # in another shell
  *   bun run audit:jev-copy
- *   bun run audit:jev-copy -- --routes /,/trust --threshold 0.7
+ *   bun run audit:jev-copy -- --routes /,/signals --threshold 0.7
  *   bun run audit:jev-copy -- --model jev,clef-flash
  *   bun run brief:weekly:artifact && bun run audit:jev-copy -- --mode brief
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { extractSentences } from "../lib/copy/sentences";
 import { isDecisionModel, runJev, type DecisionModel, type JevQuestion, type JevResult } from "../lib/jev/jevClient";
 import { getRegimePublicLabel } from "../lib/regimePresentation";
 import { runArtifactAudit } from "./jev-artifact-audit";
 
-export const DEFAULT_ROUTES = ["/", "/trust", "/history", "/signals", "/share", "/operate", "/resources"];
+export const DEFAULT_ROUTES = ["/", "/history", "/signals", "/share", "/operate", "/resources"];
 const DEFAULT_THRESHOLD = 0.8;
 const CONCURRENCY = 4;
 const REPORT_DIR = "artifacts/jev";
@@ -78,30 +79,6 @@ export const COPY_QUESTIONS: Record<string, JevQuestion> = {
       "Does the sentence assume facts about the reader's company or role (a board, a CEO, a finance lead, a set meeting, a stage) that the reader has not told the site?",
     criteria: { true: "Assumes the reader's org structure or circumstances", false: "Makes no such assumption" },
   },
-};
-
-const ENTITIES: Record<string, string> = { "&amp;": "&", "&lt;": "<", "&gt;": ">", "&quot;": '"', "&#39;": "'", "&#x27;": "'", "&nbsp;": " " };
-
-/**
- * Visible sentences in a served page, without the head and the nav chrome every
- * route repeats. Scripts carry the RSC flight payload,
- * which repeats the page as JSON; counting it would judge every sentence twice
- * and a lot of props that are never shown.
- */
-export const extractSentences = (html: string): string[] => {
-  const text = html
-    .replace(/<(head|nav|script|style|svg|noscript|template)\b[\s\S]*?<\/\1>/gi, " ")
-    .replace(/<(br|\/p|\/li|\/h[1-6]|\/div|\/td|\/th|\/dt|\/dd)\b[^>]*>/gi, ". ")
-    .replace(/<[^>]+>/g, " ")
-    .replace(/&[a-z#0-9]+;/gi, (entity) => ENTITIES[entity.toLowerCase()] ?? " ")
-    .replace(/\s+/g, " ")
-    // A sentence that already ended before its block closed gains a second stop.
-    .replace(/([.!?])(?:\s*\.)+/g, "$1");
-  const sentences = text
-    .split(/(?<=[.!?])\s+/)
-    .map((sentence) => sentence.replace(/^[.\s]+/, "").trim())
-    .filter((sentence) => sentence.length >= 30 && sentence.length <= 400 && /[a-z]/i.test(sentence) && sentence.split(" ").length >= 5);
-  return [...new Set(sentences)];
 };
 
 export type CopyFinding = { route: string; sentence: string; flags: Record<string, number> };

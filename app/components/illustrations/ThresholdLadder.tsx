@@ -1,5 +1,5 @@
 import { scaleLinear } from "d3-scale";
-import { DECISION_CONTRACT_LABELS } from "../../../lib/report/reportCopy";
+import { DECISION_CONTRACT_LABELS } from "../../../lib/report/wording/reportCopy";
 import { ChartFrame } from "../charts/chartFrame";
 type ThresholdLadderProps = {
   idPrefix: string;
@@ -175,7 +175,7 @@ export function ThresholdLadder({
               : pastTrigger
                 ? "moving back toward"
                 : "moving away from"
-          } the trigger.`;
+          } the pause line.`;
 
   const directionDesc = scaleDirection ? ` Scale direction: ${scaleDirection}` : "";
   const desc = `${thresholdDesc}${directionDesc}${movementDesc}`;

@@ -50,7 +50,7 @@ const flashTarget = (target: HTMLElement) => {
  * Puts the hash target at the top of the viewport once it has a box to scroll to.
  *
  * The browser scrolls to a fragment at load, but this app streams and hydrates: on
- * 2026-09-15 `/trust#confidence-limits` at desktop width had its target in the DOM with
+ * 2026-09-15 `/signals#confidence-limits` at desktop width had its target in the DOM with
  * no layout at 250ms and a 5,500px box by 600ms, and the page sat at the top for good.
  * Opening a disclosure has the same effect after the fact — the document grows under a
  * scroll position that was computed before it did. So the landing is retried on a short

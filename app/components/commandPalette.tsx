@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Dialog } from "@base-ui/react/dialog";
-import { Search, CornerRightUp, Maximize2, Download, Archive, Copy, Calendar, FileText, Terminal, History } from "lucide-react";
+import { Search, CornerRightUp, Maximize2, Download, Archive, Copy, Calendar, FileText, Terminal, History } from "../../packages/ui/src/icons";
 import { navigationGroups, navigationPages, utilityLinks } from "../../lib/navigation/informationArchitecture";
 import { buildMondayCalendarUrl } from "./calendarButton";
 import { openShareRail } from "./globalShareRail";
@@ -68,7 +68,7 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
       {
         id: "copy-slack",
         label: "Copy Slack brief",
-        description: "Copy 60-second weekly guidance formatted for Slack",
+        description: "This week's guidance, formatted for Slack",
         icon: Copy,
         action: () => {
           const btn = document.querySelector<HTMLButtonElement>('[data-testid="copy-slack-brief-button"]');
@@ -105,7 +105,7 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
       {
         id: "time-machine",
         label: "Browse a past month",
-        description: "Re-read the brief as it stood in any covered month",
+        description: "See the guidance for any past month",
         icon: History,
         action: () => {
           onClose();
@@ -122,7 +122,7 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
       {
         id: "agent-mcp",
         label: "Agent & MCP setup",
-        description: "Inspect MCP server config and developer API endpoints",
+        description: "MCP server setup and API endpoints",
         icon: Terminal,
         action: () => navigateTo("/api-docs"),
       },

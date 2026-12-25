@@ -1,18 +1,18 @@
 import { clsx } from "clsx";
-import type { RegimeSignalKey } from "../../../lib/report/reportFormatting";
+import type { RegimeSignalKey } from "../../../lib/report/wording/reportFormatting";
 import {
   compositeSignalScales,
   formatSignalReading,
   plainEnglishScoreDescription,
   signalPlainEnglish,
   type CompositeSignalKey,
-} from "../../../lib/report/signalTranslations";
+} from "../../../lib/report/wording/signalTranslations";
 import { Fold } from "./fold";
 
 /**
  * The plain-English layer, rendered on screen.
  *
- * `lib/report/signalTranslations.ts` has carried operator-readable copy for every
+ * `lib/report/wording/signalTranslations.ts` has carried operator-readable copy for every
  * signal since it was written, but the only consumer was the exported
  * "Plain-English brief" — so a reader who never clicked export never saw any of
  * it. These are the primitives that put the same strings in front of someone

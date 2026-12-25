@@ -20,16 +20,16 @@ itself still runs.
 
 `withDeadline(work, timeoutMs, label, onTimeout?)` rejects with `DeadlineExceededError` when work
 has not settled, and calls `onTimeout` just before rejecting so the caller can cancel resources it
-owns. The report read path (`lib/report/reportData.ts`) creates an `AbortController`, runs assembly
+owns. The report read path (`lib/report/data/reportData.ts`) creates an `AbortController`, runs assembly
 under `runWithRequestDeadline` (an AsyncLocalStorage signal in the request context), and passes
-`() => controller.abort()` to `withDeadline`. `liveFetcher` in `lib/report/reportDataLoader.ts`
+`() => controller.abort()` to `withDeadline`. `liveFetcher` in `lib/report/data/reportDataLoader.ts`
 combines that deadline signal with any per-attempt signal, so a 10s timeout cancels FRED and Treasury
 fetches instead of abandoning them while they keep holding the isolate and subrequest quota.
 Callers with no cancellable resource (cron steps, the regime-history prime, webhook posts) omit
 `onTimeout` and keep the old reject-only behavior.
 
 A deadline-exceeded homepage read is held as a fallback for 30s per isolate
-(`lib/report/homePageData.ts`), because retrying a 10s hang on every request multiplies the outage.
+(`lib/report/home/homePageData.ts`), because retrying a 10s hang on every request multiplies the outage.
 Fast upstream failures are still retried on the next request; the cooldown only applies to
 `DeadlineExceededError`.
 
@@ -96,7 +96,7 @@ pipeline is the point: a pipeline that lies about shipping cannot also be the th
 what shipped. Off Cloudflare the binding is absent and callers report the absence rather than
 inventing a version.
 
-The home page's data cache is the second reader (`lib/report/homePageData.ts`). The cache is
+The home page's data cache is the second reader (`lib/report/home/homePageData.ts`). The cache is
 KV-backed (`VINEXT_KV_CACHE`), so its entries outlive the deploy that wrote them. After #1563 added
 a required `ReportData.scoringBasis`, an entry saved before the merge crashed the trust strip for
 up to the revalidate window. The version id is now an argument to the cached function, which puts
@@ -118,10 +118,10 @@ assembly even when Next hands each a distinct params object.
 `/trust`, `/signals`, `/operate` and `/answers`. `PageLoadingShell` (`app/components/pageLoadingShell.tsx`)
 draws the content, hub and report frames for `/history`, `/share`, `/search`, `/resources`,
 `/companies` and `/roles`. Loading fallbacks never own `<main id="main-content">` or a loading
-sentence, and mark themselves `aria-busy="true"`; `tests/siteReviewCopy.test.tsx` and
-`tests/mainContentLandmarks.test.tsx` hold both contracts. Slow artifact routes are warmed on intent
+sentence, and mark themselves `aria-busy="true"`; `tests/app/siteReviewCopy.test.tsx` and
+`tests/scripts/mainContentLandmarks.test.tsx` hold both contracts. Slow artifact routes are warmed on intent
 through `app/components/assetWarmup.ts` (never `<link rel="prefetch">`: Cloudflare refuses
-`Sec-Purpose: prefetch` for Worker routes and `tests/documentPrefetch.test.ts` bans it). The shared
+`Sec-Purpose: prefetch` for Worker routes and `tests/repoRules/documentPrefetch.test.ts` bans it). The shared
 segmented control prefetches on `pointerdown`/`touchstart` as well as hover/focus; Next's `Link`
 already prefetches on touchstart.
 
@@ -129,5 +129,5 @@ already prefetches on touchstart.
 
 The worker entry installs the active request's `ctx.waitUntil` on `globalThis` so library code can
 keep work alive past the response without importing worker types; outside Workers the work runs
-detached in-process. The read path's background refresh (AGENTS.md, "Ingest stays off the read path")
+detached in-process. The read path's background refresh (`docs/agents/invariants.md`, "Ingest stays off the read path")
 goes through it.

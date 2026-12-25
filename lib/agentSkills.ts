@@ -51,7 +51,7 @@ const BRIEFING_STEPS: readonly BriefingStep[] = [
     skill: {
       id: "constraint-translation",
       label: "Constraint translation",
-      purpose: "Turn constraints into clear guardrails for roadmap, hiring, and pricing.",
+      purpose: "Turn constraints into limits for roadmap, hiring, and pricing.",
       inputs: ["constraints", "decision_rules", "signals"],
       outputs: ["constraint_brief"],
     },
@@ -66,14 +66,14 @@ const BRIEFING_STEPS: readonly BriefingStep[] = [
       inputs: ["flip_watch", "decision_rules", "signals"],
       outputs: ["flip_watchlist"],
     },
-    briefingAction: "Track the change lines before making irreversible commitments.",
-    promptAsk: "A watchlist of the change lines and the pause and restart lines, with how far each score sits from them.",
+    briefingAction: "Check the change lines before committing to anything that can't be undone.",
+    promptAsk: "A watchlist of the change lines and the pause and restart lines, with how far each score is from them.",
   },
   {
     skill: {
       id: "pm-questions",
       label: "PM question log",
-      purpose: "Surface open questions the PM must answer before acting.",
+      purpose: "List the questions the PM must answer before acting.",
       inputs: ["constraints", "decision_delta", "flip_watch", "macro_signals"],
       outputs: ["pm_questions"],
     },

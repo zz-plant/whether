@@ -103,7 +103,7 @@ const resolveAutoStartBaseUrl = async ({
  * `signalCode` instead — and a `bun run` wrapper answers the SIGTERM below that way — so
  * reading `exitCode` alone made every teardown wait out its full five seconds and then
  * SIGKILL a group that was already gone, and let a server killed during startup (OOM, a
- * stray signal) burn the whole readiness timeout. tests/devServerLib.test.ts pins both.
+ * stray signal) burn the whole readiness timeout. tests/scripts/devServerLib.test.ts pins both.
  */
 const hasExited = (child: ChildProcess): boolean => child.exitCode != null || child.signalCode != null;
 

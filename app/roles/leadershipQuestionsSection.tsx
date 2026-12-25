@@ -1,6 +1,6 @@
 import { ReportCta } from "../components/reportCta";
-import { buildLeadershipQuestionsCopy, leadershipQuestions, runwayAnswers } from "../../lib/report/leadershipQuestions";
-import type { CompanyRole } from "../../lib/report/companyRoles";
+import { buildLeadershipQuestionsCopy, leadershipQuestions, runwayAnswers } from "../../lib/report/company/leadershipQuestions";
+import type { CompanyRole } from "../../lib/report/company/companyRoles";
 
 /** The way to learn a private company's position: ask, then read the answer against the rules. */
 export function LeadershipQuestionsSection({
@@ -13,7 +13,7 @@ export function LeadershipQuestionsSection({
   return (
     <section className="weather-panel space-y-3 px-6 max-sm:px-0 py-6" data-testid="leadership-questions">
       <h2 className="text-lg font-semibold text-slate-100">Questions to ask at your next all-hands</h2>
-      <p className="text-sm text-slate-300">A private company files nothing public, so asking is the way to find out where it stands.</p>
+      <p className="text-sm text-slate-300">Private companies don&apos;t publish filings. To find out where yours stands, ask.</p>
       <ul className="list-disc space-y-1 pl-5 text-sm text-slate-200">
         {leadershipQuestions(role).map((question) => (
           <li key={question}>{question}</li>
@@ -26,7 +26,7 @@ export function LeadershipQuestionsSection({
             <li key={answer}>{answer}</li>
           ))}
         </ul>
-        <p className="text-xs text-slate-400">These are what the published rules would have a company do. Your company may decide differently.</p>
+        <p className="text-xs text-slate-400">This is what our published rules say to do. Your company may decide differently.</p>
       </div>
       <ReportCta
         href={pagePath}

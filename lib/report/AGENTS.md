@@ -9,6 +9,24 @@ Use this guide when editing:
 - weekly brief model shape
 - export payload semantics that downstream UI renders
 
+## The folders
+
+Each file sits in the folder of its subject, and nothing sits loose here but this guide. Put a new file in the folder whose line describes it. File names are unique across the folders, so a bare `trustStatus.ts` below is easy to find.
+
+| Folder | What belongs there | Start with |
+| --- | --- | --- |
+| `brief/` | The week's brief as a document: what every export renders, the snapshot and posture state other surfaces read, and the published record with its source files and checks | `briefDocument.ts`, `publishedBriefs.ts` |
+| `changes/` | What moved since the earlier reading, which reading that is, and what the move did to the decisions | `comparisonBasis.ts`, `decisionMovement.ts` |
+| `company/` | The reader's own company: stage, runway, role, sector and filed figures, and the runway planner built on them | `operatorRunway.ts`, `runwayPlanner.ts` |
+| `data/` | Loading the week's report, its types and evidence, and how fresh, live and trustworthy each source is | `reportData.ts`, `trustStatus.ts` |
+| `decisions/` | The five areas (hiring, roadmap, fundraising, spending, new bets) and the lines that pause or restart each one | `boundedDecisionRules.ts`, `operatingCalls.ts` |
+| `history/` | The month-end record: past conditions, how often they changed, and the charts and downloads made from it | `trackRecord.ts` |
+| `home/` | The homepage alone: its sections, sky, share preview, metadata and cached data | `homeSectionModel.ts`, `homePageAssembler.ts` |
+| `homeBrief/` | The weekly brief's model, which the homepage, the brief document and the API share, and the builders that fill it | `homeBriefModel.ts` |
+| `scores/` | The two scores and the conditions: how they add up, how sure they are, and what would change them | `scoreComposition.ts`, `confidence.ts` |
+| `signals/` | What the evidence pages (`/signals`) and the answer pages found through search say, and whether a page may be indexed | `evidenceReaderModel.ts`, `seoDecisionPayload.ts` |
+| `wording/` | Labels, formatters and sentences shared across surfaces. A name for a concept is defined here | `reportCopy.ts`, `reportFormatting.ts` |
+
 ## What this directory owns
 
 - Canonical report semantics and typed contracts
@@ -27,18 +45,18 @@ Use this guide when editing:
 ## Canonical upstream and downstream files
 
 Prefer editing these sources before changing consumers:
-- `lib/report/homeBriefModel.ts`
+- `lib/report/homeBrief/homeBriefModel.ts`
 - `lib/report/homeBrief/builders.ts`
-- `lib/report/reportData.ts`
-- `lib/report/reportFormatting.ts`
-- `lib/report/trustStatus.ts`
-- `lib/report/decisionTransmissionCopy.ts`
-- `lib/report/canonicalDecisionCopy.ts`
-- `lib/report/operatingCalls.ts`
-- `lib/report/decisionKnobs.ts`
+- `lib/report/data/reportData.ts`
+- `lib/report/wording/reportFormatting.ts`
+- `lib/report/data/trustStatus.ts`
+- `lib/report/wording/decisionTransmissionCopy.ts`
+- `lib/report/wording/canonicalDecisionCopy.ts`
+- `lib/report/decisions/operatingCalls.ts`
+- `lib/report/decisions/decisionKnobs.ts`
 
 Typical downstream renderers:
-- `app/page.tsx` (top fold: `DecisionHero`, the h1 at every horizon; a non-weekly cadence adds `CadenceCallCard` below it)
+- `app/page.tsx` (top fold: `DecisionHero`, mounted in `app/components/home/HomeWeeklyCall.tsx`, the h1 at every horizon; a non-weekly cadence adds `CadenceCallCard` below it)
 - `app/components/home/*`
 - `app/operate/components/*`
 
@@ -47,7 +65,7 @@ Typical downstream renderers:
 - If a label should mean the same thing across more than one surface, define or update it here.
 - One name per concept, and these are the names (set 2026-09-22 after a site-wide copy audit found
   three vocabularies for the four market states and "posture" doing a plain sentence's work on
-  every surface). `tests/readerVocabulary.test.tsx` bans the old ones outright or ratchets them:
+  every surface). `tests/repoRules/readerVocabulary.test.tsx` bans the old ones outright or ratchets them:
 
   | Concept | The name | Defined in | Never |
   | --- | --- | --- | --- |
@@ -58,11 +76,11 @@ Typical downstream renderers:
   | The five decision areas | Hiring, Roadmap, Fundraising, Spending, New bets, on every surface: the picker, the tables, the levers on `/operate/scenarios`, every paste | `boundedDecisionRules.ts` `decisionAreaLabel` (the levers in `decisionKnobs.ts` read it through `operatingLeverToDecisionArea`) | Hire someone, Change the roadmap, Product tempo, Raise money, Capital raising, Approve new spend, Burn discipline, Investment pace, Start something new, Expansion bets |
   | The 0–100 room-to-act score | "Room to move", with `OPERATING_LATITUDE_GLOSS` beside the number | `reportCopy.ts` `OPERATING_LATITUDE_LABEL` | Boldness, latitude signal |
   | A 0–100 score in prose | name, number and meaning together: `formatSignalReading` / `SignalReading` | `signalTranslations.ts` | a bare "74/100" |
-  | How far the scores sit from a change line (the API's `confidence`) | The label "Room before a change" (2026-10-28; "Margin" until then, which a reader took for a profit margin), answered "Plenty" / "Some" / "Little" ("Room before a change: little"; "Clear of / Within reach of / Close to the line" until 2026-11-03), with the nearer score's distance where the surface holds the scores, as a move the record makes ("A common risk-appetite move from Freezing", 2026-11-03; "Risk appetite 1 pt from Freezing" until then); at its shortest "3 pts from a change". The method pages (/calibration, /trust) call it "the room before a change" in prose too; "margin" stays in the API docs, field names and code | wording: `reportFormatting.ts` `MARGIN_LABEL`, `formatMarginBand`, `formatMargin`; band: `confidence.ts` `resolvePublishedConfidence`; points: `resolveNearestLineMargin` | "Confidence" or "High / Medium / Low confidence" in reader text (2026-10-09), HIGH/MED/LOW codes, "confidence" for data freshness, the engine's `diagnostics.confidence` |
+  | How far the scores sit from a change line (the API's `confidence`) | The label "Next change" where the value names the change ("Next change: Cloudy if risk appetite rises 3 pts", 2026-12-23), and "Room before a change" where a line holds only the band, since "Next change: plenty" says nothing, and on published weeks, which stay as written (2026-10-28; "Margin" until then, which a reader took for a profit margin), answered "Plenty" / "Some" / "Little" ("Room before a change: little"; "Clear of / Within reach of / Close to the line" until 2026-11-03), with the nearer score's distance where the surface holds the scores, as the move that uses it up ("Freezing if risk appetite falls 2 pts", 2026-12-22, in the strip and the running head; "A common risk-appetite move from Freezing" until then); where the direction isn't known, "Risk appetite 2 pts from Freezing". The method pages (/calibration, /trust) call it "the room before a change" in prose too; "margin" stays in the API docs, field names and code | wording: `reportFormatting.ts` `MARGIN_LABEL`, `formatMarginBand`, `formatMargin`; band: `confidence.ts` `resolvePublishedConfidence`; points: `resolveNearestLineMargin` | "Confidence" or "High / Medium / Low confidence" in reader text (2026-10-09), HIGH/MED/LOW codes, "confidence" for data freshness, the engine's `diagnostics.confidence` |
   | How big a score's distance is (2026-11-03) | How often the month-end record since 2012 moved that score that far in one month: "a common move" (at least 1 month in 3), "an unusual move" (at least 1 in 12), "a rare move" (less often), "a record move" (never), in place of the points on the picker's badges and the trust strip; the points stay beside a scale (the ladder, the area table). In the area groups the points come first and the band names what it measures (2026-11-18): "It is 4 points away, a common one-month move, and 5 points closer since Nov 9"; "A common move away" said neither, and the trend counted points it never gave | `marketMoveScale.ts` `describeScoreMoveBand` | "likely", "chance", "probability", odds of any kind: it is a count of past months, not a forecast |
   | How big a market move is | The Fed step first ("Less than one quarter-point Fed cut turns conditions Stormy"), then the instrument and the record's count on the line under it ("That is the 1-month Treasury bill rate falling 0.17 percentage points. The 1-month rate moved that far in about 1 month in 6 since 2012.") | `marketMoveScale.ts` `describeRateMoveInFedSteps`, `describeMarketMoveScale`; `flipProximity.ts` | the instrument as the lead; "k of the n months on record" |
   | The pressure score | "Funding pressure", in full on charts too | `boundedDecisionRules.ts` `ruleMetricLabel`, `signalTranslations.ts` | tightness, Capital tightness, credit conditions, "Pressure" alone |
-  | The curve number | "Recession warning gauge (10-year minus 2-year rate)" on first use; as a label, "Recession warning gauge", with the instrument named once beside it or in a key (the /signals legends, 2026-11-03) | `signalTranslations.ts` `regimeSignalLabel` | 10Y−2Y alone or as a label, curve slope, curve signal; "2Y" / "10Y" / "1M" in a label or a sentence ("2-year", "10-year", "1-month") |
+  | The curve number | "Long vs. short rates (10-year minus 2-year rate)" on first use; as a label, "Long vs. short rates"; in a sentence, "the gap between long and short rates" (2026-12-23; "Recession warning gauge" until then, which promised more than two rates can say), with the instrument named once beside it or in a key (the /signals legends, 2026-11-03) | `signalTranslations.ts` `regimeSignalLabel` | Recession warning gauge, 10Y−2Y alone or as a label, curve slope, curve signal; "2Y" / "10Y" / "1M" in a label or a sentence ("2-year", "10-year", "1-month") |
   | Conditions changing | "what would change this guidance", "conditions change if" | `DECISION_CONTRACT_LABELS.watch` | flip, flip watch, "the call changes" |
   | The line where conditions change | Its number in sentences ("risk appetite is 55, above 50"; "5 pts above 50"); "Change line" only as a label beside the number (ladder tick, chart, table header); "where conditions change" when a sentence must say what the number does (2026-11-03: "the line where conditions change" and "its change line" were in most sentences on the brief) | `app/components/ui/scoreLadder.tsx` | call-change line, "the line that changes the call", boundary, threshold |
   | How conditions change | `trackRecordCopy.ts` `CALL_CHANGE_RULE`, once per page | `trackRecordCopy.ts` | hysteresis, confirmation gate, dwelt crossing |
@@ -83,7 +101,7 @@ Typical downstream renderers:
 ## Required follow-through
 
 When semantics change, update:
-- relevant tests in `tests/*` covering weekly brief composition, layout contracts, or decision transmission
+- relevant tests in `tests/lib/report/` and `tests/app/` covering weekly brief composition, layout contracts, or decision transmission
 - `docs/feature-specs-current.md`
 - `docs/one-screen-weekly-brief-spec.md` when top-fold or weekly brief contract changes
 

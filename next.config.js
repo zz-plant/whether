@@ -27,17 +27,17 @@ export const solutionRedirectPairs = [
 
 export const canonicalSurfaceRedirectPairs = [
   // Legacy posture → root
-  ["/startup-macro-posture/index", "/trust#formula-reference"],
+  ["/startup-macro-posture/index", "/signals#formula-reference"],
   ["/startup-macro-posture/:regime", "/"],
   ["/startup-macro-posture", "/"],
   // Posture stub pages (deleted) → root
   ["/posture", "/"],
   ["/posture/:slug", "/"],
   // Legacy methodology → Trust hub
-  ["/methodology", "/trust#formula-reference"],
+  ["/methodology", "/signals#formula-reference"],
   // Consolidated under Trust hub
-  ["/sources", "/trust#source-board"],
-  ["/confidence", "/trust#confidence-limits"],
+  ["/sources", "/signals#source-board"],
+  ["/confidence", "/signals#confidence-limits"],
   // Decision answer root → the answers on Guides, grouped by decision area
   ["/answers", "/resources#answers"],
   /*
@@ -63,21 +63,21 @@ export const canonicalSurfaceRedirectPairs = [
   ["/answer", "/operate#ops-decision-shield"],
   ["/planning", "/operate"],
   // Learn root + failure modes → Trust hub
-  ["/learn", "/trust"],
-  ["/learn/failure-modes", "/trust#revisit-call"],
-  ["/learn/failure-modes/:slug", "/trust#revisit-call"],
+  ["/learn", "/signals"],
+  ["/learn/failure-modes", "/signals#revisit-call"],
+  ["/learn/failure-modes/:slug", "/signals#revisit-call"],
   // Learn's concepts index and the hub's other names: /library and /reference are
   // what the same pages were called between February and March 2026. The table
   // that forwarded them went in d0ddedd6 (2026-03-16) with nothing in its place,
   // so their deep links 404'd. Concept essays land on the one list, failure modes
   // on the revisit triggers, the hubs where /learn does.
   ["/learn/concepts/:path*", "/research/advice-vs-market"],
-  ["/library", "/trust"],
+  ["/library", "/signals"],
   ["/library/canon/:path*", "/research/advice-vs-market"],
-  ["/library/failure-modes/:path*", "/trust#revisit-call"],
-  ["/reference", "/trust"],
+  ["/library/failure-modes/:path*", "/signals#revisit-call"],
+  ["/reference", "/signals"],
   ["/reference/concepts/:path*", "/research/advice-vs-market"],
-  ["/reference/failure-modes/:path*", "/trust#revisit-call"],
+  ["/reference/failure-modes/:path*", "/signals#revisit-call"],
   // /concepts was a page again from 2026-09-23 to 2026-11-25. The first version's
   // detail, focus, audience and conflicts pages are not: one page carries the
   // list, with an anchor per essay. The old `/concepts` -> `/trust` rule was a
@@ -154,6 +154,10 @@ export const canonicalSurfaceRedirectPairs = [
 ];
 
 export const iaConsolidationRedirectPairs = [
+  // "Can I trust this?" merged into "Why this guidance?" (2026-12-23). The old address names no
+  // section, so a browser keeps whichever one the link carried (`/trust#source-board`), and every
+  // section kept its id. /trust/inputs is a page of its own and stays where it is.
+  ["/trust", "/signals"],
   // History surfaces consolidated into /history
   ["/archive", "/history"],
   ["/regime-changes", "/history"],
@@ -164,7 +168,7 @@ export const iaConsolidationRedirectPairs = [
   // talk. It answered 404 (2026-12-01); the form is the homepage's Monday email,
   // whose anchor is HOME_MONDAY_EMAIL_HASH in lib/report/home/homeSectionModel.ts.
   ["/subscribe", "/#email-monday"],
-  // The bounded-decision framework and its blank form are a section of /trust,
+  // The bounded-decision framework and its blank form were a section of /trust,
   // beside the formula the thresholds come from. Both old doors keep an anchor.
   ["/template", "/about#template"],
   ["/threshold", "/about#method"],
@@ -187,7 +191,7 @@ export const iaConsolidationRedirectPairs = [
   // The glossary defined 26 terms the pages used without explaining. Each one
   // now carries its meaning where it appears, and the method terms that only a
   // formula needs are defined on the formula cards, which is where this lands.
-  ["/glossary", "/trust#formula-reference"],
+  ["/glossary", "/signals#formula-reference"],
   // Whether is free. The paid plans /pricing offered were never on sale and were
   // removed on 2026-10-14; /about is the page that says what Whether is.
   ["/pricing", "/about"],
@@ -195,7 +199,7 @@ export const iaConsolidationRedirectPairs = [
   // section of /history now, under the tiles that summarised it and linked away.
   ["/calibration", "/history#confidence-record"],
   // The public SaaS basket was its own page under Plan until 2026-11-25. It is a
-  // section of the runway planner now, beside the raise window it informs.
+  // section of the runway planner now, beside the raise date it informs.
   ["/comps", "/operate/financial#saas-multiples"],
   /*
    * The programmatic long tail, retired on 2026-12-13 with no click behind it. Search
@@ -273,10 +277,10 @@ const securityHeaders = [
  * dynamic, and vinext stamps `no-store, must-revalidate` on a dynamic response
  * over whatever this config says (node_modules/vinext/dist/server/cache-control.js).
  * The homepage one would have been a bug the day it did ship: `/` renders from the
- * stage and runway cookies (lib/report/operatorContext.ts), so a shared edge cache
+ * stage and runway cookies (lib/report/company/operatorContext.ts), so a shared edge cache
  * would serve one reader's tailored page to the next. Measured 2026-09-23, warm
  * responses are 80-180ms on every route; the slow tail is cold starts, which a
- * header cannot fix. `tests/pageCacheHeaders.test.ts` keeps them out.
+ * header cannot fix. `tests/app/pageCacheHeaders.test.ts` keeps them out.
  */
 
 /*
@@ -292,7 +296,7 @@ const securityHeaders = [
  * and the retrieval crawlers `app/robots.ts` names as the readers this site
  * exists for do not run JavaScript at all. So: the default list, then Google's
  * own crawler, then every agent `robots.ts` names.
- * `tests/htmlLimitedBots.test.ts` fails if robots.ts names one this does not.
+ * `tests/lib/seo/htmlLimitedBots.test.ts` fails if robots.ts names one this does not.
  *
  * The list decides per request, so it cannot reach a page served from the ISR cache,
  * whose key does not vary by user agent: whoever rendered it first decided where the
@@ -330,7 +334,7 @@ const nextConfig = {
        * `frame-ancestors` is what browsers obey when both are present, and the
        * X-Frame-Options value is one they ignore. The embed only reads and links
        * out, so there is nothing in it to click-jack.
-       * `tests/callStripEmbed.test.ts` holds every other route to DENY.
+       * `tests/lib/export/callStripEmbed.test.ts` holds every other route to DENY.
        */
       {
         source: "/embed/:path*",

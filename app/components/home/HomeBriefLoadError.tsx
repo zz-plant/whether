@@ -13,7 +13,7 @@ export function HomeBriefLoadError() {
         <button type="button" onClick={() => window.location.reload()} className="weather-button inline-flex min-h-11 items-center gap-2 px-4 py-2 text-emerald-300 text-sm font-medium">
           Reload page
         </button>
-        <ActionLink href="/trust" variant="inline">Check data status →</ActionLink>
+        <ActionLink href="/signals#source-board" variant="inline">Check data status →</ActionLink>
       </div>
     </div>
   );

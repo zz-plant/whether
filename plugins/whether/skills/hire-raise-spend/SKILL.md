@@ -6,20 +6,21 @@ description: This week's call on whether a startup should hire or freeze hiring,
 # Hire, raise, spend: this week's call
 
 Whether scores two things from public U.S. market data, funding pressure and risk appetite, and
-publishes each Monday which operating areas are paused and the lines that would resume them. Every
-company reads the same conditions. What they mean for one company depends on its runway and stage.
+publishes each Monday which operating areas are paused and the lines that would resume them.
+Conditions are the same for every company. What they mean for one depends on its runway and stage.
 
 Use this for market context in startup operating decisions. Do not use it for stock picks, personal
 investing, candidate evaluation or employment rules. For a recession question, give the preparation
-rules; Whether does not predict when a recession will happen.
+rules. Whether does not predict when a recession will happen.
 
 ## Get the reading
 
 1. With the Whether connector, call `get_state`. For one named decision ("should we freeze
    hiring", "how much runway before we raise"), call `get_answer` with the question as the user
-   asked it: it returns the answer, this week's standing, the rules in force and a line to cite.
-   If it refuses, the refusal says where to go next, usually `stress_test_plan`: follow it. If it
-   names no tool, say Whether has no answer for that question and give the general reading.
+   asked it. It returns the answer, where things stand this week, the rules that apply and a line
+   to cite. If no answer matches, the error says what to call next, usually `stress_test_plan`: do
+   that. If it names no tool, say Whether has no answer for that question and give the general
+   reading.
 2. Without the connector, fetch `https://whether.work/api/agent?view=state` (JSON, about 3KB, no
    key). For one decision, fetch
    `https://whether.work/api/mcp?tool=get_answer&question=<the question, URL-encoded>`.
@@ -30,17 +31,17 @@ rules; Whether does not predict when a recession will happen.
 ## Answer
 
 - Lead with the call for the area asked about: the action now, the line that pauses it and the
-  line that resumes it, with today's score against each (`scores.tightness`, `scores.riskAppetite`,
-  each with `pause`, `resume` and `change`).
+  line that resumes it, and where today's score is against each (`scores.tightness`,
+  `scores.riskAppetite`, each with `pause`, `resume` and `change`).
 - Apply it to the company. When the answer turns on runway or stage and the user has not said,
-  ask. The published call is a starting point; do not infer the company's cash or stage from it.
+  ask. The published call is a starting point. Do not infer the company's cash or stage from it.
 - Say what would change the call (`guidance.flipConditions`) and when the next one is published
   (`freshness.nextCallDue`).
 - Quote the reading's date (`recordDate`) and link the page: https://whether.work for this week,
   the answer's `permalink`, or https://whether.work/brief/<week> for a published week.
-- Whether reads public market data and knows nothing about the company's own numbers. Keep its
-  runway, revenue and investor conversations in the decision. It is not investment, legal, tax or
-  employment advice.
+- Whether only uses public market data. It has none of the company's own numbers. Keep the
+  company's runway, revenue and investor conversations in the decision. It is not investment,
+  legal, tax or employment advice.
 
 ## Check one plan
 
@@ -48,7 +49,7 @@ For a specific plan ("hire three engineers next quarter", "sign a three-year lea
 `stress_test_plan` with the plan in plain words, or fetch
 `https://whether.work/api/mcp?tool=stress_test_plan&planText=<the plan, URL-encoded>`. It returns
 a verdict, the assumptions that would break first, and the pause and resume lines that apply. A null
-verdict means it has no rules for that kind of decision: say so, and use the `answer` it points to
-rather than guessing a grade. Pass `cashUsd` and `monthlySpendUsd` when the user has given them, so
-the plan is sized against their cash. A plan naming several commitments can go in one call:
+verdict means it has no rules for that kind of decision. Say so, use the `answer` it points to, and
+do not guess a grade. Pass `cashUsd` and `monthlySpendUsd` when the user has given them, to
+size the plan against their cash. A plan naming several commitments can go in one call:
 `commitments` lists each with its own verdict and figure, and the verdict covers them together.

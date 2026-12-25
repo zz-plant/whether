@@ -1,8 +1,9 @@
-import { DECISION_CONTRACT_LABELS } from "../reportCopy";
-import { formatDecisionReversal, formatDecisionThreshold, formatRegimeSignalValue, type RegimeSignalKey } from "../reportFormatting";
-import { classifyScoreBand, scoreBandScaleLabel } from "../signalTranslations";
-import { describeInputMovement } from "../inputMovement";
+import { DECISION_CONTRACT_LABELS } from "../wording/reportCopy";
+import { formatDecisionReversal, formatDecisionThreshold, formatRegimeSignalValue, type RegimeSignalKey } from "../wording/reportFormatting";
+import { classifyScoreBand, scoreBandScaleLabel } from "../wording/signalTranslations";
+import { describeInputMovement } from "../changes/inputMovement";
 import {
+  AREA_STANDING_LABEL,
   NOTHING_TO_RESUME,
   formatPointsToLine,
   resolveLineState,
@@ -11,18 +12,18 @@ import {
   type ActionStripItem,
   type LineState,
   type RuleThresholdDistance,
-} from "../operatingCalls";
-import { operatingLeverToDecisionArea } from "../businessAreaMap";
-import { decisionAreaLabel, decisionAreaOrder, formatStandingRuleTriplet, isDecisionArea, isRuleConditionMet, ruleMetricLabel, type BoundedDecisionRule, type DecisionArea, type RuleCondition, type RuleConditionMetric } from "../boundedDecisionRules";
-import type { RegimeSignalIndicator } from "../homeBriefModel";
-import { findSignalDelta, type SignalDynamicsSource } from "../evidenceReaderModel";
-import { comparisonBasis, type ComparisonBasis } from "../comparisonBasis";
-import { readCookieValue } from "../cookieValue";
-import { describeScoreMovement } from "../scoreMovement";
-import { describeScoreMoveBand, describeScoreMoveHistogram, type ScoreMoveHistogram } from "../marketMoveScale";
-import { describePastHolds } from "../lastTimeCallChanged";
+} from "../decisions/operatingCalls";
+import { operatingLeverToDecisionArea } from "../decisions/businessAreaMap";
+import { decisionAreaLabel, decisionAreaOrder, describeSideFromNow, formatStandingRuleTriplet, isDecisionArea, isRuleConditionMet, ruleMetricLabel, type BoundedDecisionRule, type DecisionArea, type RuleCondition, type RuleConditionMetric } from "../decisions/boundedDecisionRules";
+import type { RegimeSignalIndicator } from "../homeBrief/homeBriefModel";
+import { findSignalDelta, type SignalDynamicsSource } from "../signals/evidenceReaderModel";
+import { comparisonBasis, type ComparisonBasis } from "../changes/comparisonBasis";
+import { readCookieValue } from "../company/cookieValue";
+import { describeScoreMovement } from "../changes/scoreMovement";
+import { describeScoreMoveBand, describeScoreMoveHistogram, type ScoreMoveHistogram } from "../scores/marketMoveScale";
+import { describePastHolds } from "../history/lastTimeCallChanged";
 import type { TimeMachineRegimeEntry } from "../../timeMachine/timeMachineCache";
-import { describeMovementCause, type AreaMovementKind, type DecisionMovement } from "../decisionMovement";
+import { describeMovementCause, type AreaMovementKind, type DecisionMovement } from "../changes/decisionMovement";
 import { isRegimeKey, REGIME_WEATHER_LINES } from "../../regimePresentation";
 
 /**
@@ -132,6 +133,8 @@ export const HOME_SECTIONS = {
   call: { id: "weekly-call" },
   areas: { id: "what-it-changes", heading: "What’s on hold?", fallback: "Your decisions this week" },
   calibration: { id: "company-calibration" },
+  ask: { id: "ask-decision", heading: "Check a decision", lead: "Type it the way you’d say it. Your browser checks it against this week’s rules, and nothing is sent." },
+  map: { id: "weather-map", heading: "This week on the map", lead: "Drag the point, or pull either score, to see what would pause and what would restart." },
   diagnosis: { id: "why-conditions" },
   changed: { id: "what-changed", heading: "What’s changed since last week?" },
   watch: {
@@ -140,7 +143,7 @@ export const HOME_SECTIONS = {
     fallback: DECISION_CONTRACT_LABELS.watch.flipWatch,
   },
   record: { id: "has-this-happened-before", heading: "Has this happened before?" },
-  alert: { id: "subscribe", heading: "Can I get an email when conditions turn?" },
+  distances: { id: "how-close", heading: "How close each area is to changing" },
 } as const;
 
 /**
@@ -176,7 +179,7 @@ export const describeHeldAreas = (
     .map((row) => decisionAreaLabel(row.area));
   const list = held.length <= 1 ? (held[0] ?? "") : `${held.slice(0, -1).join(", ")} and ${held.at(-1) ?? ""}`;
   if (savedReadingDate) {
-    const on = `on the ${savedReadingDate} reading`;
+    const on = `as of ${savedReadingDate}`;
     if (held.length === 0) return `Nothing was on hold ${on}.`;
     return `${list} ${held.length === 1 ? "was" : "were"} on hold ${on}.`;
   }
@@ -233,16 +236,13 @@ export const describeWhyConditions = ({
 }): string => {
   const side = (score: number, line: number) => `${score > line ? "above" : "at or below"} ${line}`;
   const numbers = `Funding pressure is ${Math.round(tightness)}, ${side(tightness, changeLines.tightness)}, and risk appetite is ${Math.round(riskAppetite)}, ${side(riskAppetite, changeLines.riskAppetite)}.`;
-  if (pendingLabel) return `In ${pendingLabel}. ${numbers} The published conditions remain ${regimeLabel}.`;
+  if (pendingLabel) return `In ${pendingLabel}. ${numbers} The published conditions are still ${regimeLabel}.`;
   return isRegimeKey(regime) ? `${REGIME_WEATHER_LINES[regime]} ${numbers}` : numbers;
 };
 
-/** "Can I get an email when conditions turn?", answered with what the alert sends. The form under it does not repeat it. */
-export const ALERT_ANSWER = "Yes. We’ll email you the day the guidance changes, an area pauses or restarts, or a market input jumps.";
-
 /**
  * The page's questions that have an answer this week, in page order, for the sections and
- * the JSON-LD. "What would change our mind?" is answered with the week's "Conditions change
+ * the JSON-LD. "What would change this guidance?" is answered with the week's "Conditions change
  * if" sentence, the one every paste prints under that label (on a held week, the hold's own
  * condition), so the section prints it once, as its lead.
  */
@@ -253,27 +253,25 @@ export const buildHomeQuestions = (answers: {
   /** The week's "Conditions change if" sentence (`reversalTriggerLabel`); none on a read that published no line. */
   watch: string | null | undefined;
   record: string | null | undefined;
-  alert: string;
-}): Record<"areas" | "changed" | "diagnosis" | "watch" | "record" | "alert", HomeQuestion | null> => ({
+}): Record<"areas" | "changed" | "diagnosis" | "watch" | "record", HomeQuestion | null> => ({
   areas: answers.areas ? { id: HOME_SECTIONS.areas.id, question: HOME_SECTIONS.areas.heading, answer: answers.areas } : null,
   changed: answers.changed.answer ? { id: HOME_SECTIONS.changed.id, question: answers.changed.question, answer: answers.changed.answer } : null,
   diagnosis: { id: HOME_SECTIONS.diagnosis.id, question: answers.diagnosis.question, answer: answers.diagnosis.answer },
   watch: answers.watch ? { id: HOME_SECTIONS.watch.id, question: HOME_SECTIONS.watch.heading, answer: answers.watch } : null,
   record: answers.record ? { id: HOME_SECTIONS.record.id, question: HOME_SECTIONS.record.heading, answer: answers.record } : null,
-  alert: { id: HOME_SECTIONS.alert.id, question: HOME_SECTIONS.alert.heading, answer: answers.alert },
 });
 
-/** `/share` opens on the format its hash names; the slide is in the files section under it. */
+/** `/share` opens on the version its hash names. */
 export const ROLE_FORMAT_LINKS = [
   { href: "/share#investor-update", label: "Investor update" },
-  { href: "/share#image-artifacts", label: "Board slide" },
+  { href: "/share#board-slide", label: "Board slide" },
   { href: "/share#portfolio-note", label: "Portfolio note" },
 ] as const;
 
 /**
  * One move to test per area, for the link under its rule: a reader who has not worded a
  * plan still gets a verdict in one click. Each must be one the stress test grades;
- * `tests/homeDiscoverability.test.tsx` runs them through it. Fundraising has none: the
+ * `tests/app/components/home/homeDiscoverability.test.tsx` runs them through it. Fundraising has none: the
  * test has no rules for raising money and says "Not graded", so a link would open on a
  * refusal (#1740). Its area links to the answer that covers it.
  */
@@ -379,7 +377,7 @@ export const buildSignalChangeRows = ({
  * The sentence over the table: how the two scores moved, from the same deltas
  * the rows print. A degraded read hands the page zero deltas, and saying
  * "neither score moved" on one would be the manufactured-stable claim
- * tests/noComparisonHonesty.test.ts exists to keep off the page.
+ * tests/lib/report/changes/noComparisonHonesty.test.ts exists to keep off the page.
  *
  * The move is measured against the earlier reading the week's dynamics name
  * (`comparisonBasis`), so it says "since Sep 29" where it used to say "this
@@ -387,12 +385,12 @@ export const buildSignalChangeRows = ({
  * the last month-end where there is none. A caller with no date keeps "this
  * week".
  */
-const NO_COMPARISON_SENTENCE = "No previous week to compare the scores against.";
+const NO_COMPARISON_SENTENCE = "There's no earlier week to compare with.";
 
 /* A saved copy has no previous week because it is not a new reading, and
    that is the fact to state (2026-11-02). */
 const describeSavedCopyComparison = (savedReadingDate: string) =>
-  `Nothing new to compare: this is the saved ${savedReadingDate} reading.`;
+  `There's nothing new to compare. This is the saved copy from ${savedReadingDate}.`;
 
 const INPUT_MOVEMENT_SENTENCE: Record<ReturnType<typeof describeInputMovement>, (window: string) => string> = {
   "steady inputs": (window) => `Neither score moved much ${window}.`,
@@ -438,6 +436,12 @@ export type HomeAreaRow = {
   rule: string;
   /** Every required restart condition; the distance slot below selects one line for measurement. */
   resumeText?: string;
+  /**
+   * The line that can change this area, beside the score it waits on
+   * (`describeSideFromNow`): the whole restart for an area on hold, the nearest pause line
+   * for any other. Absent where the rule states no numbered line.
+   */
+  changesWhen?: string;
   /** Every pause condition, the rule's own sentence, for a paste: the pause slot measures only the nearest line. */
   pauseText?: string;
   pause?: HomeAreaLineSlot;
@@ -479,16 +483,6 @@ const lineSlot =(distance: RuleThresholdDistance | undefined, kind: "pause" | "r
 export const formatPoints = (points: number) =>
   `${points.toFixed(points % 1 === 0 ? 0 : 1)} ${points === 1 ? "pt" : "pts"}`;
 
-/**
- * How far a slot's score is from its line, in words a reader can judge (2026-11-03):
- * "a rare move", from how often the month-end record moved that score that far in one
- * month (`describeScoreMoveBand`). "11 pts from pausing" was a distance in a unit no
- * reader has a feel for; the ladder under the picker keeps the points beside the band.
- * The points, where the record cannot say.
- */
-const describeSlotDistance = (slot: Pick<HomeAreaLineSlot, "metric" | "points">): string =>
-  describeScoreMoveBand(slot.metric, slot.points) ?? formatPoints(slot.points);
-
 /** Points as a sentence says them: "1 point", "4 points", "10.5 points". */
 const formatPointsInWords = (points: number) =>
   `${points.toFixed(points % 1 === 0 ? 0 : 1)} ${points === 1 ? "point" : "points"}`;
@@ -529,24 +523,19 @@ const describeNearPause = (row: Pick<HomeAreaRow, "area" | "pauseAction">, pause
   return `${action} It is ${Math.round(score)} now.`;
 };
 
-const capitalize = (text: string) => `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
-
 /**
- * Where an area stands against its pause line, short enough to sit under the
- * decision's name in the picker: the answer before the click. "On hold", or how
- * big a move would pause it ("An unusual move from pausing"). Undefined for an
- * area whose rule states no pause line.
+ * Where an area stands against its pause line, in the words every page stamps it with
+ * (`AREA_STANDING_LABEL`): "On hold", "Close to pausing" or "Clear". Guides said "A common move
+ * from pausing" beside a week whose home page said "Close to pausing" until 2026-12-23. The size
+ * of the move is in the area's group (`describeSlotGap`). Undefined for an area whose rule states
+ * no pause line.
  */
 export const describeAreaPauseStatus = (
   row: Pick<HomeAreaRow, "pause">,
 ): { text: string; crossed: boolean; state: LineState } | undefined => {
   if (!row.pause) return undefined;
-  /* The badge's state, from the same distance the words below describe. */
   const state = resolveLineState(row.pause.points, "pause", row.pause.met) ?? "clear";
-  if (row.pause.met) return { text: "On hold", crossed: true, state };
-  /* The verb, not the line (2026-11-03): "At its pause line" explained the mechanism. */
-  if (row.pause.points === 0) return { text: "On the edge of pausing", crossed: false, state };
-  return { text: `${capitalize(describeSlotDistance(row.pause))} from pausing`, crossed: false, state };
+  return { text: AREA_STANDING_LABEL[state], crossed: row.pause.met, state };
 };
 
 /**
@@ -566,7 +555,7 @@ export const describePauseLineCount = (
   if (ruled.length === 0) return null;
   const crossed = ruled.filter((row) => row.pause?.met).length;
   if (savedReadingDate) {
-    const on = `on the ${savedReadingDate} reading`;
+    const on = `as of ${savedReadingDate}`;
     if (crossed === 0) return `No area was on hold ${on}.`;
     return crossed === 1
       ? `1 of ${ruled.length} areas was on hold ${on}.`
@@ -696,8 +685,8 @@ export const describeScoreFigureStanding = ({
     const rest = !restart
       ? ""
       : isRuleConditionMet(restart, scores[metric])
-        ? `Restart needs ${side(restart)}, as now.`
-        : `Restart also needs ${side(restart)}.`;
+        ? `Has to stay ${side(restart)} to restart.`
+        : `Also has to be ${side(restart)} to restart.`;
     return { crossed: false, lead: `Clear of ${name.toLowerCase()}’s pause at ${own.value}`, rest };
   }
   return { crossed: false, lead: `${name} clear`, rest: `Pauses ${side(own)}.` };
@@ -709,6 +698,15 @@ export const describeScoreFigureStanding = ({
  * every other area on its pause line. The label is the contract's own ("Pause if" /
  * "Restart when"), so the row reads as the same rule the sections below print.
  */
+/** The sky's last line: how many areas are on hold, on the way to them. Null where the page draws no rows. */
+export const describeSkyNext = (strip: { cells: readonly { state: LineState }[] } | null): { label: string; href: string } | null => {
+  if (!strip || strip.cells.length === 0) return null;
+  const held = strip.cells.filter((cell) => cell.state === "crossed").length;
+  const total = strip.cells.length;
+  const label = held === 0 ? "No area is on hold" : held === total ? `All ${total} areas are on hold` : `${held} of ${total} areas ${held === 1 ? "is" : "are"} on hold`;
+  return { label, href: `#${HOME_SECTIONS.areas.id}` };
+};
+
 export type AreaStripModel = {
   cells: {
     area: DecisionArea;
@@ -751,12 +749,6 @@ export const formatAreaLineForPaste = (slot: Pick<HomeAreaLineSlot, "line" | "di
     ? `${complete}${slot.distance ? ` (${slot.line}: ${slot.distance})` : ""}`
     : `${slot.line}${slot.distance ? ` (${slot.distance})` : ""}`;
 
-const AREA_STRIP_STATE_LABEL: Record<LineState, string> = {
-  crossed: "On hold",
-  near: "Close to pausing",
-  clear: "Clear",
-};
-
 /**
  * The card's five-area list: where each area stands against its pause line, the action
  * that goes with it, and the one canonical line that can change that standing (2026-11-21).
@@ -764,7 +756,7 @@ const AREA_STRIP_STATE_LABEL: Record<LineState, string> = {
  * by one score would print one distance in every column.
  */
 export const buildAreaStrip = (
-  rows: readonly (Pick<HomeAreaRow, "area" | "pause" | "resume" | "pauseQualifier" | "resumeQualifier" | "resumeText"> & {
+  rows: readonly (Pick<HomeAreaRow, "area" | "pause" | "resume" | "pauseQualifier" | "resumeQualifier" | "resumeText" | "changesWhen"> & {
     rule?: string;
   })[],
 ): AreaStripModel | null => {
@@ -791,15 +783,19 @@ export const buildAreaStrip = (
             held && row.resume
               ? DECISION_CONTRACT_LABELS.reversal.resumeWhen
               : DECISION_CONTRACT_LABELS.threshold.pauseIf,
-          text: completeText ?? (qualifier ? `${slot.line} and ${qualifier}` : slot.line),
+          /* Beside today's score, so the row answers "how far off is that?" where it is asked:
+             the scores sit three screens below the rows on a phone (2026-12-22). */
+          text: row.changesWhen ?? completeText ?? (qualifier ? `${slot.line} and ${qualifier}` : slot.line),
         }
       : undefined;
     return [
       {
         area: row.area,
         state: status.state,
-        label: AREA_STRIP_STATE_LABEL[status.state],
-        href: `#area-${row.area}`,
+        label: AREA_STANDING_LABEL[status.state],
+        /* The brief with this area open, for a reader without script or a new tab; with
+           script the row opens in place (AreaStrip). */
+        href: `/?${HOME_DECISION_PARAM}=${row.area}#area-${row.area}`,
         ...(row.rule ? { action: row.rule } : {}),
         ...(line ? { line } : {}),
       },
@@ -883,6 +879,23 @@ const withIdleRestart = (row: HomeAreaRow): HomeAreaRow =>
     ? { ...row, resume: { ...row.resume, distance: NOTHING_TO_RESUME } }
     : row;
 
+/* The one side of a rule that can change its area today, beside today's scores. A pause fires on
+   any one of its lines, so the nearest stands for it; a restart needs every one. */
+const describeChangesWhen = (
+  rule: { pause: readonly RuleCondition[]; resume: readonly RuleCondition[]; resumeQualifier?: string },
+  scores: { tightness: number; riskAppetite: number },
+): string | undefined => {
+  if (rule.pause.length === 0) return undefined;
+  const held = rule.pause.some((condition) => isRuleConditionMet(condition, scores[condition.metric]));
+  if (held) {
+    return rule.resume.length > 0
+      ? describeSideFromNow({ conditions: rule.resume, qualifier: rule.resumeQualifier }, scores, "resume")
+      : undefined;
+  }
+  const nearest = selectPauseCondition(rule.pause, scores);
+  return nearest ? describeSideFromNow({ conditions: [nearest] }, scores, "pause") : undefined;
+};
+
 /**
  * One row per area, whichever source the week carries. The action strip is
  * the stage-scoped rule set the brief prints; the canonical rules are what it
@@ -928,6 +941,10 @@ export const buildHomeAreaRows = ({
           item.resumeConditions?.length ? resumeLineToShow(distancesFor(item.resumeConditions, scores)) : item.bindingResume,
           "resume",
         ),
+        changesWhen: describeChangesWhen(
+          { pause: item.pauseConditions ?? [], resume: item.resumeConditions ?? [], resumeQualifier: item.resumeQualifier },
+          scores,
+        ),
         ...changedFor(area),
         pauseQualifier: item.pauseQualifier,
         resumeQualifier: item.resumeQualifier,
@@ -944,6 +961,10 @@ export const buildHomeAreaRows = ({
     pauseText: formatStandingRuleTriplet(rule).threshold,
     pause: lineSlot(selectPauseCondition(rule.pause.conditions, scores), "pause"),
     resume: lineSlot(resumeLineToShow(distancesFor(rule.resume.conditions, scores)), "resume"),
+    changesWhen: describeChangesWhen(
+      { pause: rule.pause.conditions, resume: rule.resume.conditions, resumeQualifier: rule.resume.qualifier },
+      scores,
+    ),
     ...changedFor(rule.area),
     pauseQualifier: rule.pause.qualifier,
     resumeQualifier: rule.resume.qualifier,
@@ -1012,12 +1033,6 @@ const showsChange = (row: HomeAreaRow) =>
 
 const STATE_ORDER: readonly LineState[] = ["crossed", "near", "clear"];
 
-const GROUP_STATUS: Record<LineState, string> = {
-  crossed: "On hold",
-  near: "Close to pausing",
-  clear: "Clear",
-};
-
 export const buildAreaGroups = (
   rows: readonly HomeAreaRow[],
   scores: { tightness: number; riskAppetite: number },
@@ -1067,7 +1082,7 @@ export const buildAreaGroups = (
     /* A held group's history reads its pause line too, so areas held by different pause
        lines are different groups even when one restart lifts them. */
     const key = `${state}|${condition ?? ""}|${history ?? ""}`;
-    const group = groups.get(key) ?? { state, status: GROUP_STATUS[state], condition, distance, history, move, areas: [] };
+    const group = groups.get(key) ?? { state, status: AREA_STANDING_LABEL[state], condition, distance, history, move, areas: [] };
     group.areas.push({
       area: row.area,
       label: decisionAreaLabel(row.area),

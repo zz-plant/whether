@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { latestPublishedBrief, buildPublishedBriefPath } from "../../lib/report/publishedBriefs";
+import { latestPublishedBrief, buildPublishedBriefPath } from "../../lib/report/brief/publishedBriefs";
 
 export default function BriefIndexPage() {
   const brief = latestPublishedBrief;

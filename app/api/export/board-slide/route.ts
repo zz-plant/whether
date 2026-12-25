@@ -15,8 +15,8 @@ import {
 import {
   isStartupVariantMode,
   type StartupVariantMode,
-} from "../../../../lib/report/boundedDecisionRules";
-import { findPublishedBrief } from "../../../../lib/report/publishedBriefs";
+} from "../../../../lib/report/decisions/boundedDecisionRules";
+import { findPublishedBrief } from "../../../../lib/report/brief/publishedBriefs";
 import type { MeetingSlidePayload } from "../../../../lib/export/meetingSlideExport";
 
 export const revalidate = 3600;
@@ -47,7 +47,7 @@ export async function GET(request: NextRequest) {
     // in the title over uncalibrated lines).
     if (stage) {
       return new NextResponse(
-        "A stage cannot calibrate a frozen week's brief; stage applies to the live week only.",
+        "A stage cannot calibrate a frozen week's brief. It applies to the live week only.",
         { status: 400 },
       );
     }

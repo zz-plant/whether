@@ -3,7 +3,7 @@
  * Mirrors monthly summary structure with quarter-specific framing.
  */
 import type { RegimeAssessment } from "../regimeEngine";
-import type { ConfidenceRecord } from "../report/confidence";
+import type { ConfidenceRecord } from "../report/scores/confidence";
 import {
   buildCadenceSummary,
   type CadenceSummaryProvenance,

@@ -48,7 +48,7 @@ export interface RegimeScores {
    * The scores above leave them out, and so do the conditions, the machine and
    * every line an area is judged against: an input the archive cannot score
    * cannot be tested by the record that vouches for the call. Reported so a
-   * reader can still see what those inputs say (`lib/report/scoringBasis.ts`).
+   * reader can still see what those inputs say (`lib/report/scores/scoringBasis.ts`).
    *
    * Absent when no input outside the record adjusted a score, and on every
    * assessment scored before 2026-10-09, whose published scores counted them.
@@ -103,7 +103,7 @@ export type RegimeDiagnostics = {
    * The state machine's confirmation-gate band, not a published confidence.
    * It ranks the raw gap (cutoffs 13 and 6), and it decides how many confirming
    * reads a flip needs. What a reader is told is `resolvePublishedConfidence`
-   * in `lib/report/confidence.ts`. Named `confidence` because it is stored.
+   * in `lib/report/scores/confidence.ts`. Named `confidence` because it is stored.
    */
   confidence: "LOW" | "MEDIUM" | "HIGH";
   transitionWatch: boolean;
@@ -165,8 +165,8 @@ interface PolicyConfidenceIndex {
 
 /**
  * Why the posture refused to move, as a code. The reader's sentence for each is
- * written in `lib/report/regimeDescription.ts`, and the held guidance for each
- * in `lib/report/reportCopy.ts`.
+ * written in `lib/report/wording/regimeDescription.ts`, and the held guidance for each
+ * in `lib/report/wording/reportCopy.ts`.
  */
 export type PolicyRefusalCode = "signals-disagree" | "signals-dispersed" | "inputs-missing";
 
@@ -273,7 +273,7 @@ export const RISK_APPETITE_MAX_SLOPE = 1.5;
 export const MISSING_SLOPE_FALLBACK = RISK_APPETITE_MIN_SLOPE;
 /** Regime quadrant boundaries: tightness above 70 counts as tight, risk appetite
  *  above 50 as willing. Not the same as the 30/70 display bands in
- *  `report/signalTranslations.ts`, which answer "is this reading unusual" rather
+ *  `report/wording/signalTranslations.ts`, which answer "is this reading unusual" rather
  *  than "which quadrant are we in". */
 export const TIGHTNESS_REGIME_THRESHOLD = 70;
 export const RISK_APPETITE_REGIME_THRESHOLD = 50;
@@ -314,7 +314,7 @@ export const REGIME_REVERSAL_DAYS = 30;
  * URL that was never wired into the request the client builds, and no bundled snapshot carries a
  * `fedFunds` value, so `getBaseRate`'s FED rung has never fired and the base rate is always the
  * one-month bill. This label is what the site cites as its source, so it names the four series
- * actually read. tests/treasurySourceLabel.test.ts holds the two in step.
+ * actually read. tests/lib/treasurySourceLabel.test.ts holds the two in step.
  */
 export const TREASURY_SOURCE_LABEL = "FRED CSV (DGS1MO, DGS3MO, DGS2, DGS10)";
 
@@ -385,12 +385,12 @@ export const CONFIDENCE_PERCENT_IMPUTED_CEILING = 30;
  * Bump it with any change that moves a score, a regime, a diagnostic or a
  * policy composite for the same inputs: a constant above, a macro adjustment,
  * the machine's gate, the policy spec. A wording change does not bump it — the
- * words are written in `lib/report/regimeDescription.ts`, after scoring.
- * `tests/engineVersion.test.ts` fingerprints the scorer's output on a fixed grid
+ * words are written in `lib/report/wording/regimeDescription.ts`, after scoring.
+ * `tests/lib/engineVersion.test.ts` fingerprints the scorer's output on a fixed grid
  * of synthetic inputs and fails when that output moves under an unchanged
  * version.
  *
- * The live record is locked to this version (`tests/engineLock.test.ts`, since
+ * The live record is locked to this version (`tests/lib/engineLock.test.ts`, since
  * 2026-10-26): a bump ends that test window, so it waits on the owner's word.
  *
  * The archive generators stamp it on every entry they write (`engineVersion`),
@@ -421,7 +421,7 @@ export const DEFAULT_THRESHOLDS: RegimeThresholds = {
  * explanations, the input labels and the base-rate source names used to live
  * here, and every wording edit to them was a commit to a scoring file that also
  * rewrote archived history on the next regeneration. They are in
- * `lib/report/regimeDescription.ts`, which turns what the engine scored into the
+ * `lib/report/wording/regimeDescription.ts`, which turns what the engine scored into the
  * stored assessment.
  */
 
