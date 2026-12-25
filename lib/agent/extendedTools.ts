@@ -2,7 +2,10 @@ import { z } from "zod";
 import { loadAgentInterfaceContext } from "../agentInterface";
 import { COMPANIES, findCompanyBySlugOrTicker } from "../companies/companyRegistry";
 import { pilotPeerGrowth, readCompanyRecord } from "../companies/companyFilingStore";
+import { buildRestructuringHeatIndex } from "../companies/restructuringIndex";
 import { sha256Hex } from "../crypto";
+import { buildCounterevidenceView } from "../report/signals/counterevidenceSummary";
+import { latestPublishedBrief } from "../report/brief/publishedBriefs";
 import { assessDecisionStaleness } from "../report/decisions/decisionStaleness";
 import { evaluatePortfolioHealth } from "../report/company/portfolioMatrix";
 import { getSectorOverlay, SECTOR_KEYS } from "../report/company/sectorOverlays";
@@ -203,6 +206,39 @@ export const EXTENDED_AGENT_TOOLS = [
       const { reportData } = await todayContext();
       return {
         ...evaluatePortfolioHealth(reportData.assessment, reportData.treasury.record_date, companies),
+        use: buildUseConstraint(),
+      };
+    },
+  }),
+  defineTool({
+    name: "get_restructuring_index",
+    title: "Get the SEC 8-K Tech Restructuring Heat Index",
+    description:
+      "Returns the live Tech Restructuring Heat Index (ELEVATED / MODERATE / CALM) computed from SEC EDGAR Item 2.05 restructuring 8-K filings across the 50 tracked public tech companies, with peer median revenue growth and latest filings.",
+    input: {},
+    example: {},
+    run: async () => ({
+      ...(await buildRestructuringHeatIndex()),
+      permalink: buildCanonicalUrl("/companies"),
+      use: buildUseConstraint(),
+    }),
+  }),
+  defineTool({
+    name: "get_counterevidence",
+    title: "Get source-backed counterevidence to this week's call",
+    description:
+      "Returns live, verifiable structural counter-signals from public Treasury/FRED inputs that lean against today's standing call, merged with any Clef-reviewed counterevidence packet from the latest frozen brief, plus the canonical reconsideration line.",
+    input: {},
+    example: {},
+    run: async () => {
+      const { reportData } = await todayContext();
+      return {
+        ...buildCounterevidenceView({
+          assessment: reportData.assessment,
+          recordDate: reportData.treasury.record_date,
+          frozenPacket: latestPublishedBrief?.counterevidence,
+        }),
+        permalink: buildCanonicalUrl("/signals#counterevidence"),
         use: buildUseConstraint(),
       };
     },

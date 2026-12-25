@@ -15,6 +15,7 @@ import { describeBaseRateMonth } from "../../../lib/report/signals/evidenceReade
 import { buildScoreCompositionHistory } from "../../../lib/report/scores/scoreCompositionHistory";
 import { RATE_PARAM, parseRateParam } from "../../../lib/report/scores/fedSteps";
 import { latestPublishedBrief } from "../../../lib/report/brief/publishedBriefs";
+import { buildCounterevidenceView } from "../../../lib/report/signals/counterevidenceSummary";
 import type { SignalsPageModel, SignalsPageSearchParams } from "../evidencePageModel";
 
 /**
@@ -50,7 +51,11 @@ export const guidanceCheckSections = ({
   if (historicalSelection) return [scores];
 
   const distance = model.trustStrip.savedCopy ? undefined : model.trustStrip.margin?.points;
-  const packet = latestPublishedBrief?.counterevidence;
+  const counterevidence = buildCounterevidenceView({
+    assessment: model.assessment,
+    recordDate: model.treasury.record_date,
+    frozenPacket: latestPublishedBrief?.counterevidence,
+  });
   return [
     scores,
     <SourceBoard
@@ -73,31 +78,33 @@ export const guidanceCheckSections = ({
           ))}
         </ul>
       )}
-      {latestPublishedBrief && packet?.ran ? (
-        <div id="counterevidence" className="space-y-3" data-counterevidence>
-          <h3 className="text-sm font-semibold text-slate-100">Evidence against it</h3>
-          {packet.challenges.length === 0 ? (
-            <p className="text-sm text-slate-300">
-              We looked for evidence against the {latestPublishedBrief.slug} brief and didn&rsquo;t find anything with a source that overturns its guidance.
-            </p>
-          ) : (
-            <ul className="space-y-3 text-sm text-slate-200">
-              {packet.challenges.map((challenge) => (
-                <li key={challenge.id}>
-                  <p className="font-medium text-slate-100">{challenge.claim}</p>
-                  <p className="mt-1 text-xs text-slate-400">
-                    Source ({challenge.observedAt}):{" "}
-                    <a href={challenge.sourceUrl} target="_blank" rel="noopener noreferrer" className="break-all underline hover:text-slate-100">
-                      {challenge.sourceUrl}
+      <div id="counterevidence" className="space-y-3" data-counterevidence>
+        <h3 className="text-sm font-semibold text-slate-100">Evidence against it</h3>
+        {counterevidence.signals.length === 0 ? (
+          <p className="text-sm text-slate-300">
+            Every live input still lines up with this week&rsquo;s guidance, and no source-backed challenge overturns it.
+          </p>
+        ) : (
+          <ul className="space-y-3 text-sm text-slate-200">
+            {counterevidence.signals.map((signal) => (
+              <li key={signal.id}>
+                <p className="font-medium text-slate-100">{signal.claim}</p>
+                <p className="mt-1 text-xs text-slate-400">
+                  Source ({signal.observedAt}):{" "}
+                  {signal.sourceUrl ? (
+                    <a href={signal.sourceUrl} target="_blank" rel="noopener noreferrer" className="break-all underline hover:text-slate-100">
+                      {signal.sourceLabel}
                     </a>
-                  </p>
-                </li>
-              ))}
-            </ul>
-          )}
-          {packet.reconsideration ? <p className="text-xs text-slate-400">Reconsideration line: {packet.reconsideration}</p> : null}
-        </div>
-      ) : null}
+                  ) : (
+                    signal.sourceLabel
+                  )}
+                </p>
+              </li>
+            ))}
+          </ul>
+        )}
+        <p className="text-xs text-slate-400">Reconsideration line: {counterevidence.reconsiderationLine}</p>
+      </div>
       <div id="confidence-limits" className="space-y-3">
         <DistanceHeldChoice
           groups={buildCalibrationChoice({ distance, requested: searchParams?.[CALIBRATION_DISTANCE_PARAM] })}

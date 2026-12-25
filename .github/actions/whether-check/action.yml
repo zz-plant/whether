@@ -1,5 +1,9 @@
 name: "Whether Operating Policy Check"
-description: "Lints a PR, RFC, or fixed capital commitment against Whether's live operating regime and bounded rules."
+author: "Whether"
+description: "Lints a PR, RFC, or fixed capital commitment against Whether's live operating regime and bounded pause/reversal rules."
+branding:
+  icon: "shield"
+  color: "orange"
 inputs:
   proposal:
     description: "Plain-English description of the commitment, hiring plan, or architecture spend to check."
@@ -12,6 +16,14 @@ inputs:
     description: "Fail the workflow step if the verdict is DANGEROUS."
     required: false
     default: "false"
+  comment_on_pr:
+    description: "Post or update a pull request comment with the verdict and guardrails (requires pull-requests: write)."
+    required: false
+    default: "false"
+  github_token:
+    description: "GitHub token for posting PR comments (defaults to github.token)."
+    required: false
+    default: ${{ github.token }}
 outputs:
   verdict:
     description: "The returned verdict (SAFE, RISKY, DANGEROUS, or not_graded)."
@@ -28,11 +40,14 @@ runs:
         WHETHER_API_URL: ${{ inputs.api_url }}
         WHETHER_PROPOSAL: ${{ inputs.proposal }}
         WHETHER_FAIL_ON_DANGEROUS: ${{ inputs.fail_on_dangerous }}
+        WHETHER_COMMENT_ON_PR: ${{ inputs.comment_on_pr }}
+        GITHUB_TOKEN: ${{ inputs.github_token }}
       run: |
         set -euo pipefail
         ENCODED=$(node -e 'process.stdout.write(encodeURIComponent(process.env.WHETHER_PROPOSAL || ""))')
         URL="${WHETHER_API_URL%/}/api/mcp?tool=lint_commitment&specText=${ENCODED}"
         RESPONSE=$(curl -fsSL -H "Accept: application/json" "$URL")
+
         VERDICT=$(node -e 'const d = JSON.parse(process.argv[1]); console.log(d.verdict ?? "not_graded");' "$RESPONSE")
         HEADLINE=$(node -e 'const d = JSON.parse(process.argv[1]); console.log(d.headline ?? d.summary ?? "");' "$RESPONSE")
         GUARDRAIL=$(node -e 'const d = JSON.parse(process.argv[1]); console.log(d.boundedGuardrail ?? "");' "$RESPONSE")
@@ -41,13 +56,29 @@ runs:
         echo "verdict=${VERDICT}" >> "$GITHUB_OUTPUT"
         echo "headline=${HEADLINE}" >> "$GITHUB_OUTPUT"
 
-        {
-          echo "### Whether Policy Check"
-          echo "- **Verdict:** \`${VERDICT}\`"
-          if [ -n "$HEADLINE" ]; then echo "- **Guidance:** ${HEADLINE}"; fi
-          if [ -n "$GUARDRAIL" ]; then echo "- **Pause if:** ${GUARDRAIL}"; fi
-          if [ -n "$REVERSAL" ]; then echo "- **Resume when:** ${REVERSAL}"; fi
-        } >> "$GITHUB_STEP_SUMMARY"
+        BODY=$(cat <<EOF
+        <!-- whether-policy-check -->
+        ### Whether Policy Check — \`${VERDICT}\`
+        ${HEADLINE:+> **Guidance:** ${HEADLINE}}
+        ${GUARDRAIL:+- **Pause if:** ${GUARDRAIL}}
+        ${REVERSAL:+- **Resume when:** ${REVERSAL}}
+
+        *Checked against live macro conditions at [${WHETHER_API_URL}](${WHETHER_API_URL}).*
+        EOF
+        )
+
+        printf '%s\n' "$BODY" >> "$GITHUB_STEP_SUMMARY"
+
+        if [ "$WHETHER_COMMENT_ON_PR" = "true" ] && [ -n "${GITHUB_EVENT_PATH:-}" ] && [ -n "${GITHUB_TOKEN:-}" ]; then
+          PR_NUMBER=$(node -e 'const fs = require("fs"); const ev = JSON.parse(fs.readFileSync(process.env.GITHUB_EVENT_PATH, "utf8")); console.log(ev.pull_request?.number ?? "");')
+          if [ -n "$PR_NUMBER" ]; then
+            curl -fsSL -X POST \
+              -H "Authorization: Bearer ${GITHUB_TOKEN}" \
+              -H "Accept: application/vnd.github+json" \
+              "https://api.github.com/repos/${GITHUB_REPOSITORY}/issues/${PR_NUMBER}/comments" \
+              -d "$(node -e 'console.log(JSON.stringify({ body: process.argv[1] }))' "$BODY")" >/dev/null
+          fi
+        fi
 
         if [ "$WHETHER_FAIL_ON_DANGEROUS" = "true" ] && [ "$VERDICT" = "DANGEROUS" ]; then
           echo "::error::Whether policy check returned DANGEROUS for this proposal."
