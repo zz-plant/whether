@@ -92,7 +92,12 @@ export const guidanceCheckSections = ({
                 <p className="mt-1 text-xs text-slate-400">
                   Source ({signal.observedAt}):{" "}
                   {signal.sourceUrl ? (
-                    <a href={signal.sourceUrl} target="_blank" rel="noopener noreferrer" className="break-all underline hover:text-slate-100">
+                    <a
+                      href={signal.sourceUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="weather-hit weather-focus-ring break-all underline hover:text-slate-100"
+                    >
                       {signal.sourceLabel}
                     </a>
                   ) : (

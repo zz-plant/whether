@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { PlainActionLink } from "../components/ui/actionLink";
 import {
   DataTable,
   DataTableBody,
@@ -141,20 +142,18 @@ export function PortfolioWhiteLabelStudio() {
   return (
     <section id="portfolio-studio" aria-labelledby="portfolio-studio-heading" className="weather-section-stack">
       <div className="space-y-1">
-        <p className="text-xs font-mono uppercase tracking-wider text-slate-400">
-          For VC platform teams, accelerators &amp; fractional CFOs · Zero data custody
-        </p>
         <h2 id="portfolio-studio-heading" className="type-section">
           White-label board packs &amp; portfolio triage
         </h2>
         <p className="text-sm text-slate-300">
-          Download unbranded board slides and 2-page pre-read memos under your own firm name, or run a stateless
-          runway and burn-multiple triage across a portfolio. Nothing entered here is stored on our servers.
+          For VC platform teams, accelerators and fractional CFOs: download unbranded board slides and 2-page
+          pre-read memos under your own firm name, or run a stateless runway and burn-multiple triage across a
+          portfolio. Nothing entered here is stored on our servers.
         </p>
       </div>
 
       {/* White-label board exports */}
-      <div className="rounded-lg border border-[color:var(--border-subtle)] bg-[var(--bg-nested)] p-4 space-y-3">
+      <div className="weather-inset space-y-3">
         <div className="weather-switch items-end gap-3 [--col-min:16rem]">
           <label className="grow-[2] min-w-0 space-y-1 text-xs">
             <span className="font-mono uppercase tracking-wider text-slate-400">
@@ -166,28 +165,28 @@ export function PortfolioWhiteLabelStudio() {
               onChange={(event) => setBrand(event.target.value)}
               placeholder="e.g. Northstar Ventures"
               maxLength={60}
-              className="w-full rounded border border-[color:var(--border-subtle)] bg-transparent px-3 py-2 text-sm text-slate-100"
+              className="weather-input w-full px-3 py-2"
             />
           </label>
-          <div className="flex flex-wrap gap-2 text-xs font-mono">
-            <a href={slidePptxUrl} className="rounded border border-[color:var(--border-subtle)] px-3 py-2 text-slate-100 underline underline-offset-4">
+          <div className="flex flex-wrap gap-2">
+            <PlainActionLink href={slidePptxUrl} variant="ghost" className="font-mono" download="">
               Slide PPTX
-            </a>
-            <a href={slidePdfUrl} className="rounded border border-[color:var(--border-subtle)] px-3 py-2 text-slate-100 underline underline-offset-4">
+            </PlainActionLink>
+            <PlainActionLink href={slidePdfUrl} variant="ghost" className="font-mono" download="">
               Slide PDF
-            </a>
-            <a href={memoPdfUrl} className="rounded border border-[color:var(--border-subtle)] px-3 py-2 text-slate-100 underline underline-offset-4">
+            </PlainActionLink>
+            <PlainActionLink href={memoPdfUrl} variant="ghost" className="font-mono" download="">
               2-Page Memo PDF
-            </a>
-            <a href={memoMdUrl} className="rounded border border-[color:var(--border-subtle)] px-3 py-2 text-slate-100 underline underline-offset-4">
+            </PlainActionLink>
+            <PlainActionLink href={memoMdUrl} variant="ghost" className="font-mono" download="">
               Memo MD
-            </a>
+            </PlainActionLink>
           </div>
         </div>
       </div>
 
       {/* Stateless Portfolio Matrix */}
-      <div className="rounded-lg border border-[color:var(--border-subtle)] bg-[var(--bg-nested)] p-4 space-y-3">
+      <div className="weather-inset space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <label htmlFor="portfolio-csv-input" className="text-xs font-mono uppercase tracking-wider text-slate-400">
             Portfolio CSV (name, stage, sector, cashUsd, monthlySpendUsd, monthlyRevenueUsd, headcount)
@@ -196,7 +195,7 @@ export function PortfolioWhiteLabelStudio() {
             type="button"
             onClick={() => void runTriage()}
             disabled={loading}
-            className="rounded border border-[color:var(--border-subtle)] px-3 py-1.5 text-xs font-mono font-semibold text-slate-100 cursor-pointer disabled:opacity-50"
+            className="weather-button-primary weather-focus-ring weather-press-scale inline-flex min-h-[44px] cursor-pointer items-center justify-center px-4 py-2 text-fluid-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50"
           >
             {loading ? "Evaluating..." : "Run portfolio triage"}
           </button>
@@ -206,61 +205,63 @@ export function PortfolioWhiteLabelStudio() {
           rows={4}
           value={csvText}
           onChange={(event) => setCsvText(event.target.value)}
-          className="w-full rounded border border-[color:var(--border-subtle)] bg-transparent p-2.5 font-mono text-xs text-slate-200"
+          className="weather-control font-mono"
         />
-        {error ? <p className="text-xs text-rose-400">{error}</p> : null}
+        {error ? <p className="text-xs text-line-crossed-fg">{error}</p> : null}
 
         {report ? (
           <div className="space-y-3 border-t border-[color:var(--border-subtle)] pt-3">
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
               <span className="text-slate-300">
                 {report.summary.total} companies ({report.conditionsLabel}, {report.recordDate}):{" "}
-                <strong>{report.summary.critical} critical</strong> · {report.summary.watch} watch ·{" "}
-                {report.summary.resilient} resilient
+                <strong className="text-slate-100">{report.summary.critical} critical</strong> ·{" "}
+                {report.summary.watch} watch · {report.summary.resilient} resilient
               </span>
               <div className="flex gap-3">
                 <button
                   type="button"
                   onClick={() => triggerDownload(report.markdown, `portfolio-matrix-${report.recordDate}.md`, "text/markdown;charset=utf-8")}
-                  className="underline underline-offset-4 text-[var(--accent-action)] cursor-pointer"
+                  className="weather-hit weather-focus-ring cursor-pointer text-fluid-sm font-semibold text-[var(--accent-action)] underline underline-offset-4"
                 >
                   Download MD
                 </button>
                 <button
                   type="button"
                   onClick={() => triggerDownload(report.csv, `portfolio-matrix-${report.recordDate}.csv`, "text/csv;charset=utf-8")}
-                  className="underline underline-offset-4 text-[var(--accent-action)] cursor-pointer"
+                  className="weather-hit weather-focus-ring cursor-pointer text-fluid-sm font-semibold text-[var(--accent-action)] underline underline-offset-4"
                 >
                   Download CSV
                 </button>
               </div>
             </div>
-            <DataTable>
-              <DataTableHead>
-                <DataTableRow>
-                  <DataTableColumnHeader>Company</DataTableColumnHeader>
-                  <DataTableColumnHeader>Sector</DataTableColumnHeader>
-                  <DataTableColumnHeader className="text-right">Runway</DataTableColumnHeader>
-                  <DataTableColumnHeader className="text-right">Burn mult</DataTableColumnHeader>
-                  <DataTableColumnHeader className="text-right">ARR/emp</DataTableColumnHeader>
-                  <DataTableColumnHeader>Risk</DataTableColumnHeader>
-                </DataTableRow>
+            <DataTable variant="ledger" scroll="x" className="w-full text-left text-sm">
+              <DataTableHead rowClassName="border-b border-[color:var(--border-subtle)] text-xs text-slate-400">
+                <DataTableColumnHeader className="py-2 pr-3 font-medium">Company</DataTableColumnHeader>
+                <DataTableColumnHeader className="py-2 pr-3 font-medium">Sector</DataTableColumnHeader>
+                <DataTableColumnHeader className="py-2 pr-3 text-right font-medium">Runway</DataTableColumnHeader>
+                <DataTableColumnHeader className="py-2 pr-3 text-right font-medium">Burn mult</DataTableColumnHeader>
+                <DataTableColumnHeader className="py-2 pr-3 text-right font-medium">ARR/emp</DataTableColumnHeader>
+                <DataTableColumnHeader className="py-2 font-medium">Risk</DataTableColumnHeader>
               </DataTableHead>
               <DataTableBody>
                 {report.companies.map((company) => (
-                  <DataTableRow key={company.name}>
-                    <DataTableRowHeader>{company.name}</DataTableRowHeader>
-                    <DataTableCell className="font-mono text-slate-400">{company.sector ?? "—"}</DataTableCell>
-                    <DataTableCell className="text-right font-mono tabular-nums">
+                  <DataTableRow key={company.name} className="border-b border-[color:var(--border-subtle)] last:border-0">
+                    <DataTableRowHeader className="py-2 pr-3 font-semibold text-slate-100">{company.name}</DataTableRowHeader>
+                    <DataTableCell className="py-2 pr-3 font-mono text-slate-400">{company.sector ?? "—"}</DataTableCell>
+                    <DataTableCell className="py-2 pr-3 text-right font-mono tabular-nums">
                       {company.runwayMonths !== null ? `${company.runwayMonths}m` : "—"}
                     </DataTableCell>
-                    <DataTableCell className="text-right font-mono tabular-nums">
+                    <DataTableCell className="py-2 pr-3 text-right font-mono tabular-nums">
                       {company.burnMultipleCapped !== null ? `${company.burnMultipleCapped}x` : "—"}
                     </DataTableCell>
-                    <DataTableCell className="text-right font-mono tabular-nums">
+                    <DataTableCell className="py-2 pr-3 text-right font-mono tabular-nums">
                       {company.arrPerEmployeeUsd !== null ? `$${company.arrPerEmployeeUsd.toLocaleString("en-US")}` : "—"}
                     </DataTableCell>
-                    <DataTableCell className="font-mono font-semibold">{company.riskBand}</DataTableCell>
+                    <DataTableCell
+                      className={`py-2 font-mono font-semibold ${company.riskBand === "CRITICAL" ? "text-line-crossed-fg" : company.riskBand === "WATCH" ? "text-slate-300" : "text-slate-100"}`}
+                    >
+                      {company.riskBand}
+                    </DataTableCell>
                   </DataTableRow>
                 ))}
               </DataTableBody>
