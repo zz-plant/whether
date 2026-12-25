@@ -5,6 +5,7 @@ import { buildPageMetadata } from "../../lib/seo";
 import { UrlDetails } from "../components/ui/urlDetails";
 import { isDisclosureOpenInParams } from "../components/ui/disclosureUrlState";
 import { latestPublishedBrief } from "../../lib/report/publishedBriefs";
+import { buildCounterevidenceView } from "../../lib/report/counterevidenceSummary";
 import { ReportShell } from "../components/reportShell";
 import { PRIMARY_AUDIENCE_SUMMARY } from "../../lib/report/reportCopy";
 import { ReportSection } from "../components/reportSection";
@@ -181,8 +182,11 @@ export default async function MethodPage({
       />
 
       {(() => {
-        const packet = latestPublishedBrief?.counterevidence;
-        if (!latestPublishedBrief || !packet?.ran) return null;
+        const counterevidence = buildCounterevidenceView({
+          assessment: reportData.assessment,
+          recordDate: reportData.treasury.record_date,
+          frozenPacket: latestPublishedBrief?.counterevidence,
+        });
         return (
           <section
             id="counterevidence"
@@ -190,38 +194,46 @@ export default async function MethodPage({
             aria-labelledby="trust-counterevidence-heading"
             className="border-t border-[var(--border-subtle)] py-6"
           >
-            <h2 id="trust-counterevidence-heading" className="text-base font-semibold text-slate-100">
-              What could weaken this call
-            </h2>
-            {packet.challenges.length === 0 ? (
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <h2 id="trust-counterevidence-heading" className="text-base font-semibold text-slate-100">
+                What could weaken this call
+              </h2>
+              <span className="text-xs font-mono text-slate-400">
+                {counterevidence.signals.length} live counter-signal{counterevidence.signals.length === 1 ? "" : "s"}
+                {counterevidence.hasClefReview ? " · Clef reviewed" : " · Engine structural check"}
+              </span>
+            </div>
+            {counterevidence.signals.length === 0 ? (
               <p className="mt-2 text-sm text-slate-300">
-                Counterevidence review ran for {latestPublishedBrief.slug} and found no source-supported challenges that overturn the standing call.
+                Every live input currently aligns with the {counterevidence.conditionsLabel} reading ({counterevidence.recordDate}); no active counter-signals contradict the standing call.
               </p>
             ) : (
               <ul className="mt-3 space-y-3 text-sm text-slate-200">
-                {packet.challenges.map((challenge) => (
-                  <li key={challenge.id} className="rounded-md border border-[var(--border-subtle)] p-3">
-                    <p className="font-medium text-slate-100">{challenge.claim}</p>
+                {counterevidence.signals.map((signal) => (
+                  <li key={signal.id} className="rounded-md border border-[var(--border-subtle)] p-3">
+                    <p className="font-medium text-slate-100">{signal.claim}</p>
                     <p className="mt-1 text-xs text-slate-400">
-                      Source ({challenge.observedAt}):{" "}
-                      <a
-                        href={challenge.sourceUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="underline hover:text-slate-100"
-                      >
-                        {challenge.sourceUrl}
-                      </a>
+                      Source ({signal.observedAt}):{" "}
+                      {signal.sourceUrl ? (
+                        <a
+                          href={signal.sourceUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="underline hover:text-slate-100"
+                        >
+                          {signal.sourceLabel}
+                        </a>
+                      ) : (
+                        signal.sourceLabel
+                      )}
                     </p>
                   </li>
                 ))}
               </ul>
             )}
-            {packet.reconsideration ? (
-              <p className="mt-3 text-xs text-slate-400">
-                Reconsideration line: {packet.reconsideration}
-              </p>
-            ) : null}
+            <p className="mt-3 text-xs text-slate-400">
+              Reconsideration line: {counterevidence.reconsiderationLine}
+            </p>
           </section>
         );
       })()}

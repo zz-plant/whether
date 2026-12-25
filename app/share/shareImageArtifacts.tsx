@@ -131,6 +131,12 @@ export const buildShareImageArtifacts = (
           use: "Vector, so it stays sharp at projector size and every label is still editable text in Figma or Keynote.",
           download: false,
         },
+        {
+          href: "#portfolio-studio",
+          label: "White-label & 2-page memo",
+          use: "Strip Whether branding, add your firm name, or download the 2-page board pre-read memo and run portfolio triage.",
+          download: false,
+        },
       ],
     },
     {

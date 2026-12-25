@@ -13,6 +13,8 @@ import { evaluatePortfolioHealth } from "../lib/report/portfolioMatrix";
 import { evaluateRegime } from "../lib/regimeEngine";
 import { buildMonthlySummary } from "../lib/summary/monthlySummary";
 import { runAgentTool } from "../lib/agent/tools";
+import { buildRestructuringHeatIndex } from "../lib/companies/restructuringIndex";
+import { buildCounterevidenceView } from "../lib/report/counterevidenceSummary";
 import { createWhetherClient } from "@whether/sdk";
 
 const sampleSlidePayload: MeetingSlidePayload = {
@@ -213,5 +215,27 @@ describe("New MCP tools and @whether/sdk", () => {
       "https://example.test/api/mcp?tool=get_sector_overlay&sector=b2b-saas",
       "https://example.test/api/mcp?tool=get_company_filings&company=SNOW",
     ]);
+  });
+
+  it("computes the SEC 8-K Restructuring Heat Index and structural counterevidence", async () => {
+    const heat = await buildRestructuringHeatIndex();
+    assert.equal(heat.trackedCompanies, 50);
+    assert.ok(["ELEVATED", "MODERATE", "CALM"].includes(heat.heatBand));
+    assert.ok(heat.markdown.includes("Tech Restructuring Heat Index"));
+
+    const heatTool = await runAgentTool("get_restructuring_index", {}, "http");
+    assert.ok(typeof heatTool === "object" && heatTool !== null);
+    assert.equal(Reflect.get(heatTool, "trackedCompanies"), 50);
+
+    const counter = buildCounterevidenceView({
+      assessment: sampleAssessment,
+      recordDate: "2026-12-14",
+    });
+    assert.equal(counter.recordDate, "2026-12-14");
+    assert.ok(counter.reconsiderationLine.length > 10);
+
+    const counterTool = await runAgentTool("get_counterevidence", {}, "http");
+    assert.ok(typeof counterTool === "object" && counterTool !== null);
+    assert.ok(Array.isArray(Reflect.get(counterTool, "signals")));
   });
 });

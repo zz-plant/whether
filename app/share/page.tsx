@@ -8,6 +8,7 @@ import { ActionLink } from "../components/ui/actionLink";
 import { ReusableVisuals } from "./reusableVisuals";
 import { SharePageFormats, type ShareFormatOption } from "./sharePageFormats";
 import { ShareImageArtifacts } from "./shareImageArtifacts";
+import { PortfolioWhiteLabelStudio } from "./portfolioWhiteLabelStudio";
 import { BriefArtifactScript } from "../components/briefArtifactScript";
 import { briefArtifactOf, briefSourceFromReportData, buildBriefDocument } from "../../lib/report/briefDocument";
 import { formatBriefArtifact } from "../../lib/report/briefArtifact";
@@ -367,6 +368,7 @@ export default async function SharePage() {
         { href: "#formats", label: "Copy a format" },
         { href: "#image-artifacts", label: "Files and images" },
         { href: "#reusable-visuals", label: "Reusable visuals" },
+        { href: "#portfolio-studio", label: "Portfolio & white-label" },
         { href: "#share-elsewhere", label: "For agents and feeds" },
       ],
     },
@@ -400,6 +402,7 @@ export default async function SharePage() {
       {/* Text formats first, then the same call as a picture or a file. */}
       <ShareImageArtifacts />
       <ReusableVisuals />
+      <PortfolioWhiteLabelStudio />
       <div className="weather-grid gap-6 [--col-min:24rem] [--grid-max:2]">
       {/* The embed (2026-12-04). /embed redirects here and the API page's widget
           note pointed here, but no section answered either, so both landed at the

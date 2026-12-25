@@ -60,6 +60,8 @@ export const MCP_SERVER_INSTRUCTIONS =
   "check_decision_staleness checks whether a recorded decision's macro and company assumptions still hold, " +
   "audit_decision_trail audits a list of recorded decisions and follow-ups with a SHA-256 digest, " +
   "get_company_filings reads tracked public-company SEC filings and Item 2.05 restructurings, " +
+  "get_restructuring_index computes the live 50-company SEC 8-K Tech Restructuring Heat Index, " +
+  "get_counterevidence lists source-backed counter-signals that could weaken today's call, " +
   "get_sector_overlay returns sector efficiency benchmarks (B2B SaaS, Consumer, DeepTech/AI), " +
   "evaluate_portfolio grades a multi-company portfolio health matrix, and " +
   "stress_test_plan, lint_commitment, lint_sprint_goal and audit_sprint_retro check a plan or sprint against today's conditions.";

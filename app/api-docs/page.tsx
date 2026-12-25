@@ -371,15 +371,44 @@ export default function ApiDocsPage() {
               series-a, series-b, or growth.
             </Endpoint>
             <Endpoint
-              signature="GET /api/export/board-slide?format=pptx|pdf&stage=seed&week=2026-w41"
+              signature="GET /api/export/board-slide?format=pptx|pdf&stage=seed&whiteLabel=1&brand=Northstar"
               tryHref="/api/export/board-slide?format=pptx&stage=seed"
               tryLabel="Download PPTX"
               tryAriaLabel="Download PPTX: the board slide as a PowerPoint file"
             >
               The same slide as a file: a one-slide native PPTX with every box editable, or a
               one-page widescreen PDF for a pre-read. Served as an attachment. Takes the same stage
-              values as the SVG. With <code className="font-mono">week</code>, the slide is the frozen brief as
-              published. It takes no stage, and a brief from before scores were stored prints no scores.
+              values as the SVG. Pass <code className="font-mono">whiteLabel=1</code> (and optional{" "}
+              <code className="font-mono">brand=</code>) for unbranded advisory or fund decks. With{" "}
+              <code className="font-mono">week</code>, the slide is the frozen brief as published.
+            </Endpoint>
+            <Endpoint
+              signature="GET /api/export/board-memo?format=md|pdf&stage=seed&runway=balanced&whiteLabel=1"
+              tryHref="/api/export/board-memo?format=md"
+              tryLabel="Download Memo MD"
+              tryAriaLabel="Download Memo MD: the 2-page board pre-read memo"
+            >
+              A structured 2-page board pre-read memo (Markdown or PDF) pairing the executive call and
+              reversal lines on page 1 with operating rules by area on page 2. Supports{" "}
+              <code className="font-mono">stage</code>, <code className="font-mono">runway</code>, and{" "}
+              <code className="font-mono">whiteLabel=1</code>.
+            </Endpoint>
+            <Endpoint signature="POST /api/export/portfolio-matrix?format=json|md|csv">
+              Stateless multi-company portfolio health triage. Accepts a JSON{" "}
+              <code className="font-mono">companies</code> array (stage, sector, cash, spend, revenue, headcount)
+              and returns per-company runway, capped burn multiple, ARR/employee, and{" "}
+              <code className="font-mono">CRITICAL</code> / <code className="font-mono">WATCH</code> /{" "}
+              <code className="font-mono">RESILIENT</code> classifications in JSON, Markdown, or CSV. Stores nothing server-side.
+            </Endpoint>
+            <Endpoint
+              signature="GET /api/companies/restructuring-index?format=json|md"
+              tryHref="/api/companies/restructuring-index"
+              tryLabel="View index JSON"
+              tryAriaLabel="View index JSON: the 50-company SEC 8-K Tech Restructuring Heat Index"
+            >
+              The live Tech Restructuring Heat Index (<code className="font-mono">ELEVATED</code> /{" "}
+              <code className="font-mono">MODERATE</code> / <code className="font-mono">CALM</code>) derived from
+              SEC EDGAR Item 2.05 restructuring 8-K filings across 50 tracked public tech companies, with peer median revenue growth.
             </Endpoint>
             <Endpoint
               signature="GET /embed/call-strip?theme=light|dark"
@@ -533,6 +562,22 @@ export default function ApiDocsPage() {
             <span className="font-mono text-slate-100">share</span>,{" "}
             <span className="font-mono text-slate-100">doctor</span>, and shell completions.
           </p>
+        </section>
+
+        <section id="github-action-sdk" className="space-y-4">
+          <h2 className="type-section">CI/CD policy gate (GitHub Action) &amp; TypeScript SDK</h2>
+          <p className="text-fluid-sm text-slate-300">
+            Lint pull requests, Terraform reservations, or hiring RFCs against live pause lines in CI with{" "}
+            <code className="font-mono">zz-plant/whether/.github/actions/whether-check@main</code>, or call the
+            API from Node/Workers with <code className="font-mono">@whether/sdk</code>.
+          </p>
+          <pre className="overflow-x-auto rounded-lg border border-[color:var(--border-subtle)] bg-[var(--bg-nested)] p-3 text-fluid-sm leading-relaxed text-slate-300">
+{`- uses: zz-plant/whether/.github/actions/whether-check@main
+  with:
+    proposal: \${{ github.event.pull_request.title }}
+    comment_on_pr: "true"
+    fail_on_dangerous: "false"`}
+          </pre>
         </section>
 
         <p className="text-fluid-nano text-slate-400">Data is provided for informational purposes.</p>

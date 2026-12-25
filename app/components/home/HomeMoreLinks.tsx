@@ -10,8 +10,11 @@ import { ActionLink } from "../ui/actionLink";
 export function HomeMoreLinks() {
   return (
     <span data-home-more-links className="flex flex-wrap items-center gap-x-4 gap-y-1 text-fluid-sm">
-      <ActionLink href="/operate/financial" variant="inline">Runway planner</ActionLink>
-      <ActionLink href="/resources#answers" variant="inline">Answers by area</ActionLink>
+      <ActionLink href="/operate/financial" variant="inline">Runway</ActionLink>
+      <ActionLink href="/resources#answers" variant="inline">Answers</ActionLink>
+      <ActionLink href="/trust#counterevidence" variant="inline">Counterevidence</ActionLink>
+      <ActionLink href="/companies#restructuring-heat-heading" variant="inline">Restructuring heat</ActionLink>
+      <ActionLink href="/share#portfolio-studio" variant="inline">Portfolio studio</ActionLink>
     </span>
   );
 }
