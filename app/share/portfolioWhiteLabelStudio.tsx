@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { PlainActionLink } from "../components/ui/actionLink";
+import { DropZone } from "../components/agent/DropZone";
 import {
   DataTable,
   DataTableBody,
@@ -188,9 +189,9 @@ export function PortfolioWhiteLabelStudio() {
       {/* Stateless Portfolio Matrix */}
       <div className="weather-inset space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <label htmlFor="portfolio-csv-input" className="text-xs font-mono uppercase tracking-wider text-slate-400">
-            Portfolio CSV (name, stage, sector, cashUsd, monthlySpendUsd, monthlyRevenueUsd, headcount)
-          </label>
+          <p className="text-xs font-mono uppercase tracking-wider text-slate-400">
+            Portfolio triage
+          </p>
           <button
             type="button"
             onClick={() => void runTriage()}
@@ -200,12 +201,12 @@ export function PortfolioWhiteLabelStudio() {
             {loading ? "Evaluating..." : "Run portfolio triage"}
           </button>
         </div>
-        <textarea
+        <DropZone
           id="portfolio-csv-input"
-          rows={4}
+          label="Portfolio CSV (name, stage, sector, cashUsd, monthlySpendUsd, monthlyRevenueUsd, headcount)"
           value={csvText}
-          onChange={(event) => setCsvText(event.target.value)}
-          className="weather-control font-mono"
+          onChange={setCsvText}
+          privacyNote="Parsed in your browser. Nothing is uploaded or stored."
         />
         {error ? <p className="text-xs text-line-crossed-fg">{error}</p> : null}
 
