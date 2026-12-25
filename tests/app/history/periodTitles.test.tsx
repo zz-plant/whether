@@ -17,7 +17,7 @@ describe("history period titles", () => {
     const titles: string[] = [];
     for (const period of getPostureArchivePeriods()) {
       const { title, description } = await metadataFor(period.slug);
-      assert.ok(typeof title === "string" && title.startsWith(`${historySubject(period.year)}, ${period.title}: `), `${period.slug}: ${String(title)}`);
+      assert.ok(typeof title === "string" && title.startsWith(`${historySubject(period.year)}, ${period.title}: `), `${period.slug}: ${JSON.stringify(title)}`);
       assert.ok(typeof description === "string" && description.startsWith(`${historySubject(period.year)} were `), `${period.slug}: ${description}`);
       assert.ok(description.length <= MAX_DESCRIPTION && !description.endsWith("…"), `${period.slug}: ${description}`);
       titles.push(title);
