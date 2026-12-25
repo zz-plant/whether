@@ -70,6 +70,7 @@ export function ThemeToggleButton({ className = "", showLabel = false, ...props 
       onClick={toggleTheme}
       className={className}
       aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
+      title={isDark ? "Switch to light mode" : "Switch to dark mode"}
       aria-pressed={!isDark}
       suppressHydrationWarning
     >

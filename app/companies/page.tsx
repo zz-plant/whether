@@ -38,56 +38,54 @@ export default async function CompaniesPage() {
       <SectionTabs currentPath="/companies" />
       <section
         aria-labelledby="restructuring-heat-heading"
-        className="weather-panel space-y-4 px-6 max-sm:px-0 py-6"
+        className="weather-panel weather-section-stack px-6 max-sm:px-0 py-6"
       >
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <div>
-            <p className="text-xs font-mono uppercase tracking-wider text-slate-400">
-              SEC EDGAR Item 2.05 (8-K) · Empirical Talent Signal
-            </p>
+          <div className="space-y-1">
             <h2 id="restructuring-heat-heading" className="text-fluid-xl font-semibold text-slate-100">
               Tech Restructuring Heat Index: {heatIndex.heatBand}
             </h2>
+            <p className="text-sm text-slate-300">
+              SEC EDGAR Item 2.05 (8-K) restructuring filings across {heatIndex.trackedCompanies} tracked public tech companies.
+            </p>
           </div>
           <div className="flex items-center gap-3 text-xs font-mono">
             <Link
               href="/api/companies/restructuring-index"
               prefetch={false}
-              className="underline underline-offset-4 text-[var(--accent-action)]"
+              className="weather-hit weather-focus-ring underline underline-offset-4 text-[var(--accent-action)]"
             >
               JSON
             </Link>
             <Link
               href="/api/companies/restructuring-index?format=md"
               prefetch={false}
-              className="underline underline-offset-4 text-[var(--accent-action)]"
+              className="weather-hit weather-focus-ring underline underline-offset-4 text-[var(--accent-action)]"
             >
               Markdown
             </Link>
           </div>
         </div>
-        <div className="weather-grid gap-3 text-sm [--col-min:13rem] [--grid-max:3]">
-          <div className="rounded-md border border-[var(--border-subtle)] p-3">
-            <div className="text-xs text-slate-400">Filers with 8-K restructurings</div>
-            <div className="mt-1 font-mono text-lg font-semibold text-slate-100 tabular-nums">
+        <dl className="weather-figure-sheet">
+          <div>
+            <dt className="text-xs text-slate-400">Filers with 8-K restructurings</dt>
+            <dd className="type-figure text-slate-100">
               {heatIndex.companiesWithRestructurings} / {heatIndex.trackedCompanies} ({heatIndex.restructuringSharePct}%)
-            </div>
+            </dd>
           </div>
-          <div className="rounded-md border border-[var(--border-subtle)] p-3">
-            <div className="text-xs text-slate-400">Peer median revenue growth</div>
-            <div className="mt-1 font-mono text-lg font-semibold text-slate-100 tabular-nums">
+          <div>
+            <dt className="text-xs text-slate-400">Peer median revenue growth</dt>
+            <dd className="type-figure text-slate-100">
               {heatIndex.peerMedianRevenueGrowthPct !== null
                 ? `${heatIndex.peerMedianRevenueGrowthPct > 0 ? "+" : ""}${heatIndex.peerMedianRevenueGrowthPct}% YoY`
                 : "Unavailable"}
-            </div>
+            </dd>
           </div>
-          <div className="rounded-md border border-[var(--border-subtle)] p-3">
-            <div className="text-xs text-slate-400">Heat reading</div>
-            <div className="mt-1 font-mono text-lg font-semibold text-slate-100">
-              {heatIndex.heatBand}
-            </div>
+          <div>
+            <dt className="text-xs text-slate-400">Heat reading</dt>
+            <dd className="type-figure text-slate-100">{heatIndex.heatBand}</dd>
           </div>
-        </div>
+        </dl>
         <p className="text-sm text-slate-300">{heatIndex.hiringSignalLine}</p>
         {latestFilings.length > 0 ? (
           <div className="space-y-2 border-t border-[var(--border-subtle)] pt-3">
@@ -97,14 +95,17 @@ export default async function CompaniesPage() {
             <ul className="weather-grid gap-x-6 gap-y-1.5 text-sm [--col-min:14rem] [--grid-max:2]">
               {latestFilings.map((item) => (
                 <li key={`${item.slug}-${item.filedOn}-${item.secUrl}`} className="flex items-baseline justify-between gap-2">
-                  <Link href={item.companyPath} className="underline underline-offset-4 text-[var(--accent-action)]">
+                  <Link
+                    href={item.companyPath}
+                    className="weather-hit weather-focus-ring underline underline-offset-4 text-[var(--accent-action)]"
+                  >
                     {item.name} ({item.ticker})
                   </Link>
                   <a
                     href={item.secUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="font-mono text-xs text-slate-400 underline underline-offset-4 hover:text-slate-100"
+                    className="weather-hit weather-focus-ring font-mono text-xs text-slate-400 underline underline-offset-4 hover:text-slate-100"
                   >
                     {item.filedOn}
                   </a>
