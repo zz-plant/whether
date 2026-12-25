@@ -621,3 +621,19 @@ The owner asked which charts needed work and took all five suggestions. Two are 
   counts ("12 of 14"), and a sentence says how far one month moves the thinnest band.
 
 Guarded by `tests/monthAxisYears.test.tsx` and `tests/heldByDistance.test.tsx`.
+
+### 1.1.127 History pages are titled for what people look up (2026-12-25)
+
+The owner asked for changes that help AI agents find and cite the site. Agents search a subject with a date and tend to
+cite pages whose titles match, and "Q4 2018 conditions" named no subject.
+
+- **The title, heading, description and `Article` markup** open on the subject and the date: "Startup funding conditions,
+  Q4 2018: Mostly Sunny". `historySubject` (`lib/summary/postureArchiveYears.ts`) holds the words.
+- **Before 2012 the subject is "Interest rate and credit conditions".** The scores were tested against fundraising from
+  2012 to 2024. In 1999 and 2000 they read Freezing because rates were high, while startups raised more than ever, so
+  the funding title would have been wrong there.
+- **Before 2012 the page reads month-ends.** It read the weekly record, which never shows 2008–2011 as Stormy
+  (`WEEKLY_LABEL_FROM`), so `/history/2009` said Sunny for 53 weeks of 53 where `/history` draws eleven Stormy months.
+- **The notice names what was scored:** that period's interest rates and credit markets.
+
+Guarded by `tests/app/history/periodTitles.test.tsx` and `tests/lib/summary/postureArchive.test.ts`.

@@ -60,7 +60,7 @@ export const describeSlideRecord = (
  * of the oldest published brief.
  */
 export const describeReconstructedPeriod = (periodTitle: string, firstPublishedWeek: string): string =>
-  `This is a reconstruction. We scored ${periodTitle} with today's formula, and nobody was sent this guidance at the time. ` +
+  `This is a reconstruction. We scored ${periodTitle}'s interest rates and credit markets with today's formula, and nobody was sent this guidance at the time. ` +
   `We started publishing weekly briefs in the week of ${firstPublishedWeek}.`;
 
 /*

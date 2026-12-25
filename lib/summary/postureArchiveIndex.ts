@@ -9,6 +9,7 @@
  */
 import type { SummaryArchiveEntry } from "./summaryArchive";
 import { getRegimePublicLabel } from "../regimePresentation";
+import { WEEKLY_LABEL_FROM } from "./regimeArchiveReplay";
 import type { RegimeKey } from "../regimeEngine";
 import type { PostureArchivePeriod, PostureArchiveRegimeShare } from "./postureArchiveTypes";
 import { getRegimeProfile } from "../report/wording/regimeDescription";
@@ -239,11 +240,16 @@ export const buildPostureArchivePeriods = (unsorted: SummaryArchiveEntry[]): Pos
     if (!archivedText.has(key)) archivedText.set(key, textOf(entry));
   }
 
-  /** Weekly coverage starts in 2018; monthly in 2012. Use the finest series available per period. */
+  /*
+   * Weekly readings from `WEEKLY_LABEL_FROM`, month-ends before it: the split /history's grid draws.
+   * Every period took the weekly readings until 2026-12-25, and before 2012 those never read Stormy,
+   * so /history/2008-q4 and /history/2009 said Sunny for the financial crisis while /history showed
+   * those same months Stormy.
+   */
   const resolveSamples = (
     matches: (entry: SummaryArchiveEntry) => boolean,
   ): { samples: Sample[]; cadence: "weekly" | "monthly" | null } => {
-    const weekly = collectSamples(archive, "weekly", matches);
+    const weekly = collectSamples(archive, "weekly", (entry) => entry.asOf >= WEEKLY_LABEL_FROM && matches(entry));
     if (weekly.length >= 2) return { samples: weekly, cadence: "weekly" };
 
     const monthly = collectSamples(archive, "monthly", matches);

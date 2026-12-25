@@ -182,7 +182,7 @@ export const buildWeeklyArchive = ({ datasets, vixDataset, chicagoFciDataset, no
  * 2008-2011 as Stormy, so starting those month-ends from them would erase the crisis spells the
  * month-end walk has always shown. Those month-ends sit outside the scored record and keep it.
  */
-const WEEKLY_LABEL_FROM = "2012-01-01";
+export const WEEKLY_LABEL_FROM = "2012-01-01";
 
 /**
  * The machine state the weekly record had reached before a date: the full weekly

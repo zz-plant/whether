@@ -3,6 +3,7 @@ import { siteUrl } from "../siteUrl";
 import { buildAuthorSchema, buildPublisherSchema, publishedDataLicenseUrl, weeklyPublicationName } from "../publisher";
 import { buildGroupBreadcrumbs, createBreadcrumbTrail } from "../navigation/breadcrumbs";
 import type { PostureArchivePeriod } from "../summary/postureArchiveTypes";
+import { historySubject } from "../summary/postureArchiveYears";
 import type { PublishedBrief } from "../report/brief/publishedBriefs";
 import { MARKET_DATA_PROVIDER_LABELS, type SaaSValuationSnapshot } from "../saasMultiples";
 import type { SeoDecisionPayload } from "../report/signals/seoDecisionPayload";
@@ -320,7 +321,7 @@ export const buildHistoryStructuredData = ({
   const periodItems = periods.map((period) => ({
     "@type": "WebPage",
     url: buildCanonicalUrl(`/history/${period.slug}`),
-    name: `${period.title} market conditions`,
+    name: `${historySubject(Number.parseInt(period.slug, 10))}, ${period.title}`,
   }));
   const briefItems = publishedBriefs.map((brief) => ({
     "@type": "Article",
