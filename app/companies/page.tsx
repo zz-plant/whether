@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { COMPANIES } from "../../lib/companies/companyRegistry";
 import { buildRestructuringHeatIndex } from "../../lib/companies/restructuringIndex";
+import { CitationChip } from "../components/agent/CitationChip";
+import { CopyMenu } from "../components/agent/CopyMenu";
+import { TraceDrawer } from "../components/agent/TraceDrawer";
 import { buildPageMetadata } from "../../lib/seo";
 import { buildHubStructuredData } from "../../lib/seo/pageStructuredData";
 import { JsonLdScript } from "../components/jsonLdScript";
@@ -45,11 +48,20 @@ export default async function CompaniesPage() {
             <h2 id="restructuring-heat-heading" className="text-fluid-xl font-semibold text-slate-100">
               Tech Restructuring Heat Index: {heatIndex.heatBand}
             </h2>
-            <p className="text-sm text-slate-300">
-              SEC EDGAR Item 2.05 (8-K) restructuring filings across {heatIndex.trackedCompanies} tracked public tech companies.
-            </p>
+            <div className="flex flex-wrap items-center gap-2 text-sm text-slate-300">
+              <p className="max-w-none">
+                SEC EDGAR Item 2.05 (8-K) restructuring filings across {heatIndex.trackedCompanies} tracked public tech companies.
+              </p>
+              <CitationChip
+                source={{
+                  label: "SEC EDGAR Item 2.05 (8-K) filings",
+                  detail: "Restructuring notices across the tracked public tech companies, read from the stored company filings.",
+                  quote: heatIndex.hiringSignalLine,
+                }}
+              />
+            </div>
           </div>
-          <div className="flex items-center gap-3 text-xs font-mono">
+          <div className="flex flex-wrap items-center gap-3 text-xs font-mono">
             <Link
               href="/api/companies/restructuring-index"
               prefetch={false}
@@ -64,6 +76,13 @@ export default async function CompaniesPage() {
             >
               Markdown
             </Link>
+            <CopyMenu
+              compact
+              items={[
+                { label: "JSON", value: JSON.stringify(heatIndex, null, 2), hint: "The heat-index payload" },
+                { label: "Markdown", value: heatIndex.markdown, hint: "The index summary" },
+              ]}
+            />
           </div>
         </div>
         <dl className="weather-figure-sheet">
@@ -87,6 +106,16 @@ export default async function CompaniesPage() {
           </div>
         </dl>
         <p className="text-sm text-slate-300">{heatIndex.hiringSignalLine}</p>
+        <TraceDrawer
+          steps={[
+            { label: "Read stored SEC EDGAR company filings", detail: `${heatIndex.trackedCompanies} tracked public tech companies` },
+            { label: "Counted Item 2.05 restructuring 8-Ks", detail: `${heatIndex.companiesWithRestructurings} filers (${heatIndex.restructuringSharePct}%)` },
+            {
+              label: "Computed peer median revenue growth",
+              detail: heatIndex.peerMedianRevenueGrowthPct !== null ? `${heatIndex.peerMedianRevenueGrowthPct}% YoY` : "Unavailable",
+            },
+          ]}
+        />
         {latestFilings.length > 0 ? (
           <div className="space-y-2 border-t border-[var(--border-subtle)] pt-3">
             <h3 className="text-xs font-mono uppercase tracking-wider text-slate-400">

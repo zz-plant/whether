@@ -2,6 +2,9 @@
 
 import { useId, useState, type FormEvent } from "react";
 import { Fold } from "../components/ui/fold";
+import { AgentTrustBar } from "../components/agent/AgentTrustBar";
+import { AsyncStatus } from "../components/agent/AsyncStatus";
+import { ResultViewer } from "../components/agent/ResultViewer";
 
 type RunnableTool = {
   name: string;
@@ -11,7 +14,7 @@ type RunnableTool = {
   example: Record<string, string | number>;
 };
 
-type Run = { request: string; status: number; ms: number; bytes: number; body: string };
+type Run = { request: string; status: number; ms: number; bytes: number; body: string; raw: string };
 
 const firstSentence = (text: string) => /^.*?[.](?= [A-Z]|$)/.exec(text)?.[0] ?? text;
 const startingValues = (tool: RunnableTool) => Object.fromEntries(Object.entries(tool.example).map(([name, value]) => [name, String(value)]));
@@ -49,7 +52,15 @@ export function ToolRunner({ tools }: { tools: readonly RunnableTool[] }) {
     try {
       const response = await fetch(request, { headers: { accept: "application/json" } });
       const text = await response.text();
-      setRun({ request, status: response.status, ms: Math.round(performance.now() - started), bytes: text.length, body: JSON.stringify(JSON.parse(text), null, 2) });
+      const parsed: unknown = JSON.parse(text);
+      setRun({
+        request,
+        status: response.status,
+        ms: Math.round(performance.now() - started),
+        bytes: text.length,
+        body: JSON.stringify(parsed, null, 2),
+        raw: JSON.stringify(parsed),
+      });
       setState("idle");
     } catch {
       setRun(null);
@@ -107,12 +118,16 @@ export function ToolRunner({ tools }: { tools: readonly RunnableTool[] }) {
       </div>
       <div className="tool-runner-answer">
         <p><code>GET {request}</code></p>
-        <output className="block text-fluid-sm text-[var(--app-text-muted)]">
-          {state === "failed" ? "The request didn’t go through. Check your connection and run it again." : null}
-          {run ? `${run.status === 200 ? "Answered" : `Refused (${run.status})`} in ${run.ms} ms, ${Math.max(1, Math.round(run.bytes / 1024))} KB` : null}
-        </output>
+        <AsyncStatus
+          state={state === "running" ? "running" : state === "failed" ? "failed" : run ? "complete" : "idle"}
+          label={state === "running" ? "Running the tool" : state === "failed" ? "The request didn’t go through" : run ? "Answered" : ""}
+          detail={run ? `${run.status === 200 ? "Answered" : `Refused (${run.status})`} in ${run.ms} ms, ${Math.max(1, Math.round(run.bytes / 1024))} KB` : state === "failed" ? "Check your connection and run it again." : undefined}
+        />
         {run ? (
-          <textarea key={run.request + run.ms} readOnly rows={16} spellCheck={false} aria-label={`Answer from ${tool.name}`} value={run.body} />
+          <>
+            <AgentTrustBar tools={[tool.name]} mode="Read-only tool response" />
+            <ResultViewer value={run.body} rawValue={run.raw} filename={`${tool.name}.json`} />
+          </>
         ) : (
           <p className="tool-runner-empty text-fluid-sm text-[var(--app-text-muted)]">You’ll see the answer an agent would get here.</p>
         )}
