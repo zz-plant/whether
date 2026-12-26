@@ -8,6 +8,7 @@ import { navigationGroups, navigationPages, utilityLinks } from "../../lib/navig
 import { buildMondayCalendarUrl } from "./calendarButton";
 import { openShareRail } from "./globalShareRail";
 import { openTimeMachine } from "./globalTimeMachine";
+import { openAsk } from "./agent/globalAsk";
 import { CloseIcon } from "./uiIcons";
 import { CLOSE_CONTROL_CLASS } from "./ui/closeControl";
 
@@ -118,6 +119,17 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
         description: "What the monthly record shows, as a short memo",
         icon: FileText,
         action: () => navigateTo("/history"),
+      },
+      {
+        id: "ask-brief",
+        label: "Ask the brief",
+        description: "Ask a question about this week's guidance",
+        icon: Search,
+        action: () => {
+          onClose();
+          openAsk();
+        },
+        shortcut: "A",
       },
       {
         id: "agent-mcp",

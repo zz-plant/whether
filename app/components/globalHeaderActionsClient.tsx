@@ -1,9 +1,10 @@
 "use client";
 
-import { Search, Share2 } from "../../packages/ui/src/icons";
+import { History, Search, Share2 } from "../../packages/ui/src/icons";
 import { openShareRail } from "./globalShareRail";
 import { ThemeToggleButton } from "./themeToggleButton";
 import { PresentModeButton } from "./PresentModeButton";
+import { openActivity } from "./agent/globalActivity";
 
 type GlobalHeaderActionsClientProps = {
   /**
@@ -50,6 +51,15 @@ export function GlobalHeaderActionsClient({ showPresentMode = false }: GlobalHea
           <PresentModeButton />
         </span>
       ) : null}
+      <button
+        type="button"
+        onClick={openActivity}
+        className={ICON_ACTION}
+        aria-label="What changed"
+        title="What changed since you were last here"
+      >
+        <History aria-hidden="true" size={16} strokeWidth={1.8} />
+      </button>
       <button
         type="button"
         onClick={openShareRail}

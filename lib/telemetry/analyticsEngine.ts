@@ -102,6 +102,11 @@ export const TELEMETRY_STREAMS = [
    * (`lib/telemetry/retrievalTelemetry.ts`). Never the prompt, raw IP or raw User-Agent.
    */
   "retrieval",
+  /**
+   * Browser-authored answer feedback: useful / not useful, an optional reason and the surface.
+   * Never the question text (`lib/telemetry/feedbackTelemetry.ts`).
+   */
+  "feedback",
 ] as const;
 
 export type TelemetryStream = (typeof TELEMETRY_STREAMS)[number];

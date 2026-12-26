@@ -9,6 +9,8 @@ import { SkyCarry } from "./components/skyCarry";
 import { STORAGE_KEYS } from "../lib/storage/keys";
 import { navigationGroups, pagesInGroup, utilityLinks } from "../lib/navigation/informationArchitecture";
 import { GlobalCommandPalette } from "./components/globalCommandPalette";
+import { GlobalAsk } from "./components/agent/globalAsk";
+import { GlobalActivity } from "./components/agent/globalActivity";
 import { GlobalTimeMachine } from "./components/globalTimeMachine";
 import { GlobalShareRail } from "./components/globalShareRail";
 import { MobileTabBar } from "./components/MobileTabBar";
@@ -261,6 +263,8 @@ export default function RootLayout({
           {/* The sky stays while the page under it changes. */}
           <SkyCarry />
           <GlobalCommandPalette />
+          <GlobalAsk />
+          <GlobalActivity />
           <ServiceWorkerRegistrar />
           <GlobalTimeMachine />
           <GlobalShareRail />

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { STORAGE_KEYS } from "../../../lib/storage/keys";
 
 const REASONS = ["Wrong number", "Missing source", "Unclear", "Too slow"] as const;
 
@@ -17,7 +18,7 @@ export function FeedbackControl({ subject, className = "" }: { subject: string; 
     setChoice(nextChoice);
     setReason(nextReason);
     try {
-      const key = "whether:agent-feedback";
+      const key = STORAGE_KEYS.agentFeedback;
       const existing: unknown = JSON.parse(window.localStorage.getItem(key) ?? "[]");
       const entries: unknown[] = Array.isArray(existing) ? existing : [];
       entries.push({ subject, choice: nextChoice, reason: nextReason, at: new Date().toISOString() });
@@ -25,6 +26,12 @@ export function FeedbackControl({ subject, className = "" }: { subject: string; 
     } catch {
       // Feedback is optional; a private-mode storage refusal should not block the page.
     }
+    void fetch("/api/telemetry/feedback", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ surface: "ask", choice: nextChoice, reason: nextReason }),
+      keepalive: true,
+    }).catch(() => {});
   };
 
   return (
