@@ -7,6 +7,7 @@ import { isContentMeasurementEvent } from "../../../../lib/contentMeasurement";
 import { isSearchTelemetryEvent } from "../../../../lib/searchTelemetry";
 import { isDeadClickEvent } from "../../../../lib/deadClickTelemetry";
 import { isLandingEvent } from "../../../../lib/landingTelemetry";
+import { isFeedbackEvent } from "../../../../lib/telemetry/feedbackTelemetry";
 import { checkRateLimit, clientKeyFor, rateLimitedResponse } from "../../../../lib/runtime/rateLimit";
 
 /**
@@ -35,6 +36,7 @@ const STREAM_VALIDATORS = {
   search: isSearchTelemetryEvent,
   "dead-click": isDeadClickEvent,
   landing: isLandingEvent,
+  feedback: isFeedbackEvent,
 } satisfies Partial<Record<TelemetryStream, (input: unknown) => boolean>>;
 
 type BrowserWritableStream = keyof typeof STREAM_VALIDATORS;

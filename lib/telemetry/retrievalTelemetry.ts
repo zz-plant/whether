@@ -101,27 +101,36 @@ const MONITOR_AGENTS = [
   "Healthchecks.io",
 ] as const;
 
-const matchAgent = (userAgent: string, agents: readonly string[]): string | null => {
-  const lower = userAgent.toLowerCase();
-  return agents.find((agent) => lower.includes(agent.toLowerCase())) ?? null;
+const lowerAgents = (agents: readonly string[]) => agents.map((agent) => agent.toLowerCase());
+const LIVE_FETCHER_AGENTS_LOWER = lowerAgents(LIVE_FETCHER_AGENTS);
+const SEARCH_INDEX_AGENTS_LOWER = lowerAgents(SEARCH_INDEX_AGENTS);
+const TRAINING_AGENTS_LOWER = lowerAgents(TRAINING_AGENTS);
+const MONITOR_AGENTS_LOWER = lowerAgents(MONITOR_AGENTS);
+
+const matchAgent = (lowerUserAgent: string, agents: readonly string[]): string | null => {
+  for (let index = 0; index < agents.length; index += 1) {
+    if (lowerUserAgent.includes(agents[index] ?? "")) return agents[index] ?? null;
+  }
+  return null;
 };
 
 /** Classify a User-Agent into the closed actor set; the provider token is only a claim until IP-verified. */
 export const classifyRetrievalActor = (userAgent: string | null): RetrievalActorClaim => {
   const ua = userAgent?.trim() ?? "";
   if (ua.length === 0) return { actor: "unknown", provider: null };
+  const lower = ua.toLowerCase();
 
-  const liveFetcher = matchAgent(ua, LIVE_FETCHER_AGENTS);
-  if (liveFetcher) return { actor: "live-fetcher", provider: liveFetcher };
+  const liveFetcher = matchAgent(lower, LIVE_FETCHER_AGENTS_LOWER);
+  if (liveFetcher) return { actor: "live-fetcher", provider: LIVE_FETCHER_AGENTS[LIVE_FETCHER_AGENTS_LOWER.indexOf(liveFetcher)] ?? liveFetcher };
 
-  const searchIndex = matchAgent(ua, SEARCH_INDEX_AGENTS);
-  if (searchIndex) return { actor: "search-index", provider: searchIndex };
+  const searchIndex = matchAgent(lower, SEARCH_INDEX_AGENTS_LOWER);
+  if (searchIndex) return { actor: "search-index", provider: SEARCH_INDEX_AGENTS[SEARCH_INDEX_AGENTS_LOWER.indexOf(searchIndex)] ?? searchIndex };
 
-  const training = matchAgent(ua, TRAINING_AGENTS);
-  if (training) return { actor: "training", provider: training };
+  const training = matchAgent(lower, TRAINING_AGENTS_LOWER);
+  if (training) return { actor: "training", provider: TRAINING_AGENTS[TRAINING_AGENTS_LOWER.indexOf(training)] ?? training };
 
-  const monitor = matchAgent(ua, MONITOR_AGENTS);
-  if (monitor) return { actor: "monitor", provider: monitor };
+  const monitor = matchAgent(lower, MONITOR_AGENTS_LOWER);
+  if (monitor) return { actor: "monitor", provider: MONITOR_AGENTS[MONITOR_AGENTS_LOWER.indexOf(monitor)] ?? monitor };
 
   if (/mozilla\/5\.0/i.test(ua) && !/\b(?:bot|crawler|spider|headless|scraper)\b/i.test(ua)) {
     return { actor: "human", provider: null };
@@ -190,32 +199,58 @@ export const ipMatchesCidr = (ip: string, cidr: string): boolean => {
 
 const providerCidrSchema = z.record(z.string(), z.array(z.string()));
 
+type CompiledProviderRanges = Record<string, ParsedCidr[]>;
+
+let cachedCidrRaw: string | null | undefined;
+let cachedCompiledRanges: CompiledProviderRanges = {};
+
+const compileProviderRanges = (map: Record<string, readonly string[]>): CompiledProviderRanges => {
+  const compiled: CompiledProviderRanges = {};
+  for (const [provider, ranges] of Object.entries(map)) {
+    compiled[provider] = ranges.map(parseCidr).filter((range): range is ParsedCidr => range !== null);
+  }
+  return compiled;
+};
+
 /**
  * Optional operator config: `WHETHER_RETRIEVAL_PROVIDER_CIDRS` as a JSON object mapping
  * a provider token to its CIDR list, e.g. {"ChatGPT-User":["203.0.113.0/24"]}.
  * Unset or malformed means no provider claim is verified, which is the safe default.
+ * Parsed ranges are cached by the raw setting so the hot taxonomy path does not re-parse
+ * JSON and CIDRs on every request.
  */
-const loadProviderCidrMap = (): Record<string, readonly string[]> => {
+const loadCompiledProviderRanges = (): CompiledProviderRanges => {
   const raw = readSetting("WHETHER_RETRIEVAL_PROVIDER_CIDRS");
-  if (!raw) return {};
+  if (raw === cachedCidrRaw) return cachedCompiledRanges;
+  cachedCidrRaw = raw;
+  if (!raw) {
+    cachedCompiledRanges = {};
+    return cachedCompiledRanges;
+  }
   try {
     const parsed: unknown = JSON.parse(raw);
     const result = providerCidrSchema.safeParse(parsed);
-    return result.success ? result.data : {};
+    cachedCompiledRanges = result.success ? compileProviderRanges(result.data) : {};
   } catch {
-    return {};
+    cachedCompiledRanges = {};
   }
+  return cachedCompiledRanges;
+};
+
+const verifyCompiledIp = (ip: string, provider: string, ranges: CompiledProviderRanges): boolean => {
+  const parsedIp = parseIp(ip.trim());
+  if (!parsedIp) return false;
+  const entries = Object.entries(ranges).filter(([name]) => name.toLowerCase() === provider.toLowerCase());
+  return entries.some(([, cidrs]) =>
+    cidrs.some((cidr) => parsedIp.version === cidr.version && (parsedIp.value & cidr.mask) === cidr.network),
+  );
 };
 
 export const verifyProviderIp = (
   ip: string,
   provider: string,
   ranges: Record<string, readonly string[]>,
-): boolean => {
-  const entries = Object.entries(ranges).filter(([name]) => name.toLowerCase() === provider.toLowerCase());
-  if (entries.length === 0) return false;
-  return entries.some(([, cidrs]) => cidrs.some((cidr) => ipMatchesCidr(ip, cidr)));
-};
+): boolean => verifyCompiledIp(ip, provider, compileProviderRanges(ranges));
 
 const retrievalEventSchema = z
   .object({
@@ -241,15 +276,15 @@ export const isRetrievalEvent = (value: unknown): value is RetrievalEvent =>
  * Write one taxonomy request to the `retrieval` stream. Never throws into the request path.
  * Call after the response is produced; only public taxonomy GET/HEAD requests are recorded.
  */
-export const recordRetrievalRequest = (request: Request, response: Response): void => {
+export const recordRetrievalRequest = (request: Request, response: Response, pathname?: string): void => {
   try {
-    const node = classifyRetrievalPath(new URL(request.url).pathname);
+    const node = classifyRetrievalPath(pathname ?? new URL(request.url).pathname);
     if (!node) return;
     const method = request.method.toUpperCase();
     if (method !== "GET" && method !== "HEAD") return;
     const claim = classifyRetrievalActor(request.headers.get("user-agent"));
     const ip = clientKeyFor(request);
-    const ipVerified = claim.provider !== null && verifyProviderIp(ip, claim.provider, loadProviderCidrMap());
+    const ipVerified = claim.provider !== null && verifyCompiledIp(ip, claim.provider, loadCompiledProviderRanges());
     const event: RetrievalEvent = {
       path: node.path,
       family: node.family,

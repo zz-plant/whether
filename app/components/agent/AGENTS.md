@@ -5,8 +5,10 @@ cites, copies, hands off, streams, approves or evaluates an answer.
 
 ## Primitives
 
-- `AskWhether` — grounded question box with `?ask=` URL state, suggestions, `get_answer` →
-  `stress_test_plan` fallback, and the full answer/approval presentation.
+- `AskWhether` — grounded question box with `?ask=` URL state, progressive streaming steps,
+  recent-question history, `get_answer` → `stress_test_plan` fallback, and the full answer/approval
+  presentation. Mounted globally in a dialog by `GlobalAsk` and from the command palette.
+- `GlobalActivity` — the in-app “What changed” view: current reading beside this browser’s last seen call.
 - `CitationChip` — inline source marker that opens a native popover with observation date,
   detail, source link and copy-quote.
 - `CopyMenu` — “Copy as” menu for Markdown, JSON, citation and share links.
@@ -29,7 +31,10 @@ cites, copies, hands off, streams, approves or evaluates an answer.
 - **Valid HTML nesting.** A popover/dialog contains block content, so never render a
   `CitationChip` or `CopyTextButton` inside a `<p>`; wrap the line in a `<div>`.
 - **Answers are addressable.** Keep the question or selected answer in the URL (`?ask=`) and
-  offer a copy-link action beside the answer.
+  offer a copy-link action beside the answer. Streaming progress uses `/api/agent/ask` NDJSON; keep
+  the final result event the same shape as the plain GET tool.
+- **Browser data is portable.** `LocalDataControls` on `/privacy` exports/imports/clears the
+  `STORAGE_KEYS` registry; add new local keys there and to the privacy inventory test.
 - **Copy is honest.** A tool answer names the tool and the reading date; feedback that stays
   on the device says so. Copy actions that are not the guidance pass `activationCommitment={null}`.
 - **Tests.** A new primitive or client island needs a render test under

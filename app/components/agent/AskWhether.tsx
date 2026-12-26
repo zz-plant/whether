@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { createBrowserSource, useBrowserSource } from "../browserSource";
 import { z } from "zod";
 import { ArrowRight } from "../../../packages/ui/src/icons";
 import { siteUrl } from "../../../lib/siteUrl";
+import { STORAGE_KEYS } from "../../../lib/storage/keys";
 import { decisionAreaLabel, isDecisionArea } from "../../../lib/report/decisions/boundedDecisionRules";
 import { DECISION_CONTRACT_LABELS } from "../../../lib/report/wording/reportCopy";
 import { ActionLink } from "../ui/actionLink";
@@ -15,13 +17,6 @@ import { CitationChip } from "./CitationChip";
 import { CopyMenu } from "./CopyMenu";
 import { FeedbackControl } from "./FeedbackControl";
 import { TraceDrawer, type TraceStep } from "./TraceDrawer";
-
-const envelopeSchema = z.object({
-  ok: z.boolean(),
-  result: z.unknown().optional(),
-  message: z.string().optional(),
-  problems: z.array(z.object({ next: z.string().optional(), message: z.string().optional() })).optional(),
-});
 
 const decisionAnswerSchema = z.object({
   slug: z.string(),
@@ -62,6 +57,17 @@ const planResultSchema = z.object({
   answerTopic: z.string().nullable().optional(),
 });
 
+const streamEventSchema = z.object({
+  type: z.enum(["step", "result", "needs-approval", "error"]),
+  label: z.string().optional(),
+  detail: z.string().optional(),
+  tool: z.string().optional(),
+  result: z.unknown().optional(),
+  question: z.string().optional(),
+  message: z.string().optional(),
+});
+
+type StreamEvent = z.infer<typeof streamEventSchema>;
 type DecisionAnswer = z.infer<typeof decisionAnswerSchema>;
 type PlanResult = z.infer<typeof planResultSchema>;
 
@@ -71,15 +77,55 @@ const SUGGESTIONS = [
   "Sign a three-year office lease",
 ] as const;
 
-const toolUrl = (tool: string, args: Record<string, string>) =>
-  `/api/mcp?${new URLSearchParams({ tool, ...args })}`;
-
-const fetchTool = async (tool: string, args: Record<string, string>, signal: AbortSignal) => {
-  const response = await fetch(toolUrl(tool, args), { headers: { accept: "application/json" }, signal });
-  const json: unknown = await response.json();
-  const parsed = envelopeSchema.safeParse(json);
-  if (!parsed.success) return { ok: false, message: "The answer was not readable.", problems: [] };
-  return parsed.data;
+const streamAsk = async (
+  params: Record<string, string>,
+  onEvent: (event: StreamEvent) => void,
+  signal: AbortSignal,
+) => {
+  const response = await fetch(`/api/agent/ask?${new URLSearchParams(params)}`, {
+    headers: { accept: "application/x-ndjson" },
+    signal,
+  });
+  if (!response.ok || !response.body) {
+    const text = await response.text().catch(() => "");
+    let message = "The brief could not answer that. Try again.";
+    try {
+      const parsed: unknown = JSON.parse(text);
+      const body = streamEventSchema.safeParse(parsed);
+      if (body.success && body.data.message) message = body.data.message;
+    } catch {
+      // Keep the fallback sentence.
+    }
+    onEvent({ type: "error", message });
+    return;
+  }
+  const handleLine = (raw: string) => {
+    const trimmed = raw.trim();
+    if (!trimmed) return;
+    try {
+      const parsed: unknown = JSON.parse(trimmed);
+      const event = streamEventSchema.safeParse(parsed);
+      if (event.success) onEvent(event.data);
+    } catch {
+      // Ignore a malformed progress line; the result event still decides.
+    }
+  };
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+    let newline = buffer.indexOf("\n");
+    while (newline >= 0) {
+      handleLine(buffer.slice(0, newline));
+      buffer = buffer.slice(newline + 1);
+      newline = buffer.indexOf("\n");
+    }
+  }
+  buffer += decoder.decode();
+  if (buffer.trim()) handleLine(buffer);
 };
 
 const updateUrl = (question: string) => {
@@ -89,13 +135,49 @@ const updateUrl = (question: string) => {
   window.history.replaceState(window.history.state, "", url);
 };
 
+const readRecent = (): string[] => {
+  try {
+    const parsed: unknown = JSON.parse(window.localStorage.getItem(STORAGE_KEYS.askRecent) ?? "[]");
+    return Array.isArray(parsed) ? parsed.filter((item): item is string => typeof item === "string").slice(0, 6) : [];
+  } catch {
+    return [];
+  }
+};
+
+const recentQuestionsSource = createBrowserSource<string[]>({
+  read: readRecent,
+  serverValue: [],
+  refreshOnSubscribe: true,
+  isEqual: (left, right) => left.length === right.length && left.every((value, index) => value === right[index]),
+});
+
+const writeRecent = (question: string) => {
+  try {
+    const next = [question, ...readRecent().filter((item) => item !== question)].slice(0, 6);
+    window.localStorage.setItem(STORAGE_KEYS.askRecent, JSON.stringify(next));
+    recentQuestionsSource.refresh();
+    return next;
+  } catch {
+    return [question];
+  }
+};
+
 /**
- * Grounded question box: asks the same read-only tools an agent calls, then renders
- * the answer with citations, a trace, copy/handoff actions and device-local feedback.
- * The answer is URL-addressable (`?ask=`) and never invents a model response.
+ * Grounded question box: asks the same read-only tools an agent calls through a
+ * streaming endpoint, renders the answer with citations, trace, copy/handoff and
+ * feedback, and keeps recent questions in this browser.
  */
-export function AskWhether({ initialQuestion, className = "" }: { initialQuestion?: string; className?: string }) {
+export function AskWhether({
+  initialQuestion,
+  id = "ask",
+  className = "",
+}: {
+  initialQuestion?: string;
+  id?: string;
+  className?: string;
+}) {
   const fieldId = `ask-whether-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
+  const headingId = `${id}-heading`;
   const [text, setText] = useState(initialQuestion ?? "");
   const [asked, setAsked] = useState<string | null>(null);
   const [phase, setPhase] = useState<AsyncState>("idle");
@@ -105,6 +187,7 @@ export function AskWhether({ initialQuestion, className = "" }: { initialQuestio
   const [error, setError] = useState<string | null>(null);
   const [toolsUsed, setToolsUsed] = useState<string[]>([]);
   const [trace, setTrace] = useState<TraceStep[]>([]);
+  const recent = useBrowserSource(recentQuestionsSource);
   const abortRef = useRef<AbortController | null>(null);
   const autoRan = useRef(false);
 
@@ -124,26 +207,42 @@ export function AskWhether({ initialQuestion, className = "" }: { initialQuestio
     setAnswer(null);
     setApprovalQuestion(null);
     setToolsUsed(["stress_test_plan"]);
-    setTrace([{ label: "Read the plan", detail: question }]);
+    setTrace([]);
+    let settled = false;
     try {
-      const envelope = await fetchTool("stress_test_plan", { planText: question }, controller.signal);
-      if (!envelope.ok) {
-        setError(envelope.message ?? "The plan could not be graded.");
+      await streamAsk(
+        { planText: question },
+        (event) => {
+          if (event.type === "step" && event.label) {
+            setTrace((previous) => [...previous, { label: event.label ?? "", detail: event.detail }]);
+            return;
+          }
+          if (event.type === "result") {
+            const parsed = planResultSchema.safeParse(event.result);
+            if (!parsed.success) {
+              setError("The stress-test answer was not readable.");
+              setPhase("failed");
+              settled = true;
+              return;
+            }
+            setPlan(parsed.data);
+            setPhase("complete");
+            writeRecent(question);
+            settled = true;
+            return;
+          }
+          if (event.type === "error") {
+            setError(event.message ?? "The plan could not be graded.");
+            setPhase("failed");
+            settled = true;
+          }
+        },
+        controller.signal,
+      );
+      if (!settled && !controller.signal.aborted) {
+        setError("The plan could not be graded.");
         setPhase("failed");
-        return;
       }
-      const parsed = planResultSchema.safeParse(envelope.result);
-      if (!parsed.success) {
-        setError("The stress-test answer was not readable.");
-        setPhase("failed");
-        return;
-      }
-      setPlan(parsed.data);
-      setTrace([
-        { label: "Read the plan", detail: question },
-        { label: "Checked against this week's conditions", detail: parsed.data.headline },
-      ]);
-      setPhase("complete");
     } catch (err) {
       if (err instanceof DOMException && err.name === "AbortError") return;
       setError("The brief could not be reached. Try again.");
@@ -165,34 +264,50 @@ export function AskWhether({ initialQuestion, className = "" }: { initialQuestio
     setApprovalQuestion(null);
     setError(null);
     setToolsUsed([]);
-    setTrace([{ label: "Question", detail: question }]);
+    setTrace([]);
     updateUrl(question);
+    let settled = false;
     try {
-      const envelope = await fetchTool("get_answer", { question }, controller.signal);
-      if (envelope.ok) {
-        const parsed = decisionAnswerSchema.safeParse(envelope.result);
-        if (parsed.success) {
-          setAnswer(parsed.data);
-          setToolsUsed(["get_answer"]);
-          setTrace([
-            { label: "Matched an answer page", detail: parsed.data.title, href: parsed.data.permalink },
-            {
-              label: "Read this week's conditions",
-              detail: `${parsed.data.currentStanding.conditions} · ${parsed.data.currentStanding.recordDate}`,
-            },
-          ]);
-          setPhase("complete");
-          return;
-        }
+      await streamAsk(
+        { question },
+        (event) => {
+          if (event.type === "step" && event.label) {
+            setTrace((previous) => [...previous, { label: event.label ?? "", detail: event.detail }]);
+            return;
+          }
+          if (event.type === "result") {
+            const parsed = decisionAnswerSchema.safeParse(event.result);
+            if (parsed.success) {
+              setAnswer(parsed.data);
+              setToolsUsed([event.tool ?? "get_answer"]);
+              setPhase("complete");
+              writeRecent(question);
+              settled = true;
+              return;
+            }
+            setError("The answer was not readable.");
+            setPhase("failed");
+            settled = true;
+            return;
+          }
+          if (event.type === "needs-approval") {
+            setApprovalQuestion(event.question ?? question);
+            setPhase("idle");
+            settled = true;
+            return;
+          }
+          if (event.type === "error") {
+            setError(event.message ?? "No answer matched that question yet.");
+            setPhase("failed");
+            settled = true;
+          }
+        },
+        controller.signal,
+      );
+      if (!settled && !controller.signal.aborted) {
+        setError("No answer matched that question yet.");
+        setPhase("failed");
       }
-      if (envelope.problems?.[0]?.next === "stress_test_plan") {
-        setApprovalQuestion(question);
-        setTrace([{ label: "Matched no answer page", detail: "This reads like a decision to test against this week's conditions." }]);
-        setPhase("idle");
-        return;
-      }
-      setError(envelope.message ?? "No answer matched that question yet.");
-      setPhase("failed");
     } catch (err) {
       if (err instanceof DOMException && err.name === "AbortError") return;
       setError("The brief could not be reached. Try again.");
@@ -204,7 +319,6 @@ export function AskWhether({ initialQuestion, className = "" }: { initialQuestio
     if (!initialQuestion || autoRan.current) return;
     autoRan.current = true;
     void ask(initialQuestion);
-    // The first question in the address runs once on arrival; later changes are the form's.
   }, [initialQuestion]);
 
   const onSubmit = (event: FormEvent) => {
@@ -219,12 +333,12 @@ export function AskWhether({ initialQuestion, className = "" }: { initialQuestio
   const shareUrl = asked ? `${siteUrl}/resources?ask=${encodeURIComponent(asked)}` : "";
 
   return (
-    <section id="ask" aria-labelledby="ask-whether-heading" className={`weather-section-stack ${className}`.trim()}>
+    <section id={id} aria-labelledby={headingId} className={`weather-section-stack ${className}`.trim()}>
       <div className="space-y-1">
-        <h2 id="ask-whether-heading" className="type-section">Ask the brief</h2>
+        <h2 id={headingId} className="type-section">Ask the brief</h2>
         <p className="text-sm text-slate-300">
           Ask a decision question. Whether checks this week&rsquo;s guidance with the same read-only tools an agent calls, and
-          shows its sources.
+          shows its sources as it goes.
         </p>
       </div>
       <form onSubmit={onSubmit} className="space-y-2" data-ask-whether-form>
@@ -264,9 +378,26 @@ export function AskWhether({ initialQuestion, className = "" }: { initialQuestio
         </div>
       </form>
 
+      {recent.length > 0 ? (
+        <div className="flex flex-wrap items-center gap-2 text-fluid-nano text-slate-400">
+          <span>Recent:</span>
+          {recent.map((question) => (
+            <button
+              key={question}
+              type="button"
+              onClick={() => void ask(question)}
+              className="weather-hit weather-focus-ring rounded-md border border-[color:var(--border-subtle)] px-2 py-1 text-slate-300 hover:text-slate-100"
+            >
+              {question}
+            </button>
+          ))}
+        </div>
+      ) : null}
+
       <AsyncStatus
         state={phase === "complete" ? "idle" : phase}
         label={phase === "running" ? "Checking this week's guidance" : phase === "failed" ? "That question did not go through" : ""}
+        detail={phase === "running" && trace.length > 0 ? trace[trace.length - 1]?.label : undefined}
         onCancel={phase === "running" ? cancel : undefined}
         onRetry={phase === "failed" && asked ? () => void ask(asked) : undefined}
       />
