@@ -210,6 +210,12 @@ comparing, on production only, and is the site's only use of the `AI` binding: *
 is written by a model**. `bun run audit:near-duplicates -- --copy` asks the same question sentence by
 sentence, on a local model, before a page ships.
 
+## Retrieval telemetry (2026-12-25)
+
+Public taxonomy pages under `/answers/*`, `/signals/*` and `/companies/*` write a closed `retrieval` event from `worker/index.ts` (`lib/telemetry/retrievalTelemetry.ts`): normalized path, family, hub/leaf, actor class (human, live-fetcher, search-index, training, monitor, unknown), the provider token claimed by the User-Agent, whether the caller's address matched that provider's configured CIDR range, response status, Markdown negotiation, method and UTC hour. No query string, prompt, raw IP or raw User-Agent is stored.
+
+`WHETHER_RETRIEVAL_PROVIDER_CIDRS` is an optional JSON object mapping provider tokens to CIDR lists (for example `{"ChatGPT-User":["203.0.113.0/24"]}`). Unset or malformed means every provider claim is `ipVerified: false`, which is the safe default. `bun run telemetry:retrieval` reads the stream over the last 7 days (override with `WHETHER_TELEMETRY_WINDOW_DAYS`; `--json` for machine output), keeps live user-fetchers separate from search-index and training crawlers, and flags frontier nodes: live fetchers >= 3 and at least 2x the sibling median. `tests/lib/telemetry/retrievalTelemetry.test.ts` holds the taxonomy, actor and report rules. `/privacy` section 2.5 accounts for the stream.
+
 ## Reading telemetry back
 
 The Analytics Engine binding is write-only from a Worker. `lib/telemetry/runHistory.ts` reads the

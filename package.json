@@ -100,6 +100,7 @@
     "telemetry:dead-clicks": "bun run scripts/dead-click-report.ts",
     "telemetry:landings": "bun run scripts/landing-report.ts",
     "telemetry:agent-tools": "bun run scripts/agent-tool-report.ts",
+    "telemetry:retrieval": "bun run scripts/retrieval-report.ts",
     "telemetry:first-acts": "bun run scripts/first-act-report.ts",
     "telemetry:traffic": "bun run scripts/traffic-grid.ts",
     "audit:jev-copy": "bun run scripts/jev-copy-audit.ts",

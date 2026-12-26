@@ -27,6 +27,7 @@ canonical modules are, and the gotchas that cost someone a day. The hard rules l
 | `bun run secrets:check` | ~5s | Production's secrets against `lib/runtime/deploymentSecrets.ts`: exits 1 when a required one is missing, lists the optional ones unset with what each costs. Needs `npx wrangler login`. `/api/health`'s `missingSecrets` asks the running Worker the same. |
 | `bun run check:production-edge` | ~3s | Production `/` and `/api/health`: names a Cloudflare challenge, a 403 or a DNS failure. `check:production-assets` probes every static asset and OG route. |
 | `bun run skills:sync` | <1s | After editing `.claude/skills/` or `.codex/skills-overlay/`: regenerates the `.codex/skills/` mirror. |
+| `bun run telemetry:retrieval` | varies | Reads the `retrieval` stream (taxonomy fetches by actor class) and prints the frontier report. Needs `CLOUDFLARE_ACCOUNT_ID` and an analytics read token. |
 
 Package manager is `bun`. Dev server: `bun run dev`. Prefer `bun run verify` or a targeted
 test while iterating; save `bun run check` for pre-merge. Read these commands' output whole.

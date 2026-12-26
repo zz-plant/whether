@@ -13,6 +13,7 @@ import { handleImageOptimization } from "vinext/server/image-optimization";
 import handler from "vinext/server/app-router-entry";
 import { refreshOperatingState } from "../lib/operatingState/refreshOperatingState";
 import { writeAnalytics } from "../lib/telemetry/analyticsEngine";
+import { recordRetrievalRequest } from "../lib/telemetry/retrievalTelemetry";
 import { runWithRequestContext } from "../lib/runtime/requestContext";
 import { withDeadline } from "../lib/withDeadline";
 import { sendWeeklyBrief } from "../lib/email/sendWeeklyBrief";
@@ -406,6 +407,7 @@ const worker = {
            Browsers never send that Accept header, so no reader sees a difference. */
         const markdownRequest = negotiateMarkdown(request);
         const response = withAgentDiscoveryLinks(await handler.fetch(markdownRequest ?? request, env, ctx));
+        recordRetrievalRequest(request, response);
 
         const cookieHeader = request.headers.get("cookie");
         if (cookieHeader && /whether-(company-stage|company-runway|rate-sensitivity|ticker)=/.test(cookieHeader)) {

@@ -58,6 +58,7 @@ const TELEMETRY_STREAM_SECTIONS: Record<(typeof TELEMETRY_STREAMS)[number], stri
      that happens to be browser-facing. */
   "ingest-pipeline": "not reader data — the scheduled pipeline's own success and duration",
   "cron-step": "not reader data — scheduled run history, published on /trust",
+  retrieval: "2.5 — a public taxonomy page fetch, by actor class and verified-provider flag, never the prompt or raw IP",
 };
 
 const renderPrivacyPage = () => renderToStaticMarkup(<PrivacyPage />);
