@@ -211,7 +211,7 @@ export default function PrivacyPage() {
             <p className={paragraph}>
               Public pages in the answers, signals and companies sections record that they were fetched, which
               section they belong to, whether the request asked for Markdown, and a coarse class for the caller
-              (a person, a retrieval assistant, a training crawler, a monitor, or unknown). For a retrieval
+              (a person, a live retrieval assistant, a search-index crawler, a training crawler, a monitor, or unknown). For a retrieval
               assistant, the site checks the network address Cloudflare reports against provider ranges
               configured on the server and stores only whether it matched. It does not store the address, the
               user-agent string, the question or any other text. The server writes this record and a browser

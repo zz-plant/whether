@@ -4,9 +4,10 @@ type RetrievalNodeReport = {
   path: string;
   family: RetrievalFamily;
   kind: "hub" | "leaf";
-  retrieval: number;
-  verifiedRetrieval: number;
-  unverifiedRetrieval: number;
+  liveFetchers: number;
+  verifiedLiveFetchers: number;
+  unverifiedLiveFetchers: number;
+  searchIndex: number;
   human: number;
   training: number;
   monitor: number;
@@ -22,8 +23,9 @@ type RetrievalReport = {
   nodes: RetrievalNodeReport[];
   totals: {
     events: number;
-    retrieval: number;
-    verifiedRetrieval: number;
+    liveFetchers: number;
+    verifiedLiveFetchers: number;
+    searchIndex: number;
     human: number;
     training: number;
     monitor: number;
@@ -51,16 +53,17 @@ export const summarizeRetrievalEvents = (
   const minRetrieval = options.minRetrieval ?? 3;
   const liftThreshold = options.liftThreshold ?? 2;
   const byPath = new Map<string, RetrievalNodeReport>();
-  const totals = { events: events.length, retrieval: 0, verifiedRetrieval: 0, human: 0, training: 0, monitor: 0, unknown: 0 };
+  const totals = { events: events.length, liveFetchers: 0, verifiedLiveFetchers: 0, searchIndex: 0, human: 0, training: 0, monitor: 0, unknown: 0 };
 
   for (const event of events) {
     const existing = byPath.get(event.path) ?? {
       path: event.path,
       family: event.family,
       kind: event.kind,
-      retrieval: 0,
-      verifiedRetrieval: 0,
-      unverifiedRetrieval: 0,
+      liveFetchers: 0,
+      verifiedLiveFetchers: 0,
+      unverifiedLiveFetchers: 0,
+      searchIndex: 0,
       human: 0,
       training: 0,
       monitor: 0,
@@ -71,15 +74,18 @@ export const summarizeRetrievalEvents = (
       frontier: false,
     };
     if (event.markdown) existing.markdown += 1;
-    if (event.actor === "retrieval") {
-      existing.retrieval += 1;
-      totals.retrieval += 1;
+    if (event.actor === "live-fetcher") {
+      existing.liveFetchers += 1;
+      totals.liveFetchers += 1;
       if (event.ipVerified) {
-        existing.verifiedRetrieval += 1;
-        totals.verifiedRetrieval += 1;
+        existing.verifiedLiveFetchers += 1;
+        totals.verifiedLiveFetchers += 1;
       } else {
-        existing.unverifiedRetrieval += 1;
+        existing.unverifiedLiveFetchers += 1;
       }
+    } else if (event.actor === "search-index") {
+      existing.searchIndex += 1;
+      totals.searchIndex += 1;
     } else if (event.actor === "human") {
       existing.human += 1;
       totals.human += 1;
@@ -99,17 +105,17 @@ export const summarizeRetrievalEvents = (
   const nodes = [...byPath.values()];
   for (const node of nodes) {
     const siblings = nodes.filter((candidate) => candidate.family === node.family && candidate.path !== node.path);
-    node.siblingsMedian = median(siblings.map((sibling) => sibling.retrieval));
-    node.lift = node.siblingsMedian > 0 ? node.retrieval / node.siblingsMedian : node.retrieval > 0 ? null : 0;
+    node.siblingsMedian = median(siblings.map((sibling) => sibling.liveFetchers));
+    node.lift = node.siblingsMedian > 0 ? node.liveFetchers / node.siblingsMedian : node.liveFetchers > 0 ? null : 0;
     node.frontier =
-      node.retrieval >= minRetrieval &&
+      node.liveFetchers >= minRetrieval &&
       (node.siblingsMedian === 0 || (node.lift !== null && node.lift >= liftThreshold));
   }
 
   nodes.sort((left, right) => {
     if (left.frontier !== right.frontier) return left.frontier ? -1 : 1;
-    if (left.verifiedRetrieval !== right.verifiedRetrieval) return right.verifiedRetrieval - left.verifiedRetrieval;
-    if (left.retrieval !== right.retrieval) return right.retrieval - left.retrieval;
+    if (left.verifiedLiveFetchers !== right.verifiedLiveFetchers) return right.verifiedLiveFetchers - left.verifiedLiveFetchers;
+    if (left.liveFetchers !== right.liveFetchers) return right.liveFetchers - left.liveFetchers;
     return left.path.localeCompare(right.path);
   });
 
@@ -118,15 +124,15 @@ export const summarizeRetrievalEvents = (
 
 export const formatRetrievalReport = (report: RetrievalReport): string => {
   const lines = [
-    `Retrieval taxonomy report — ${report.totals.events} events · ${report.totals.retrieval} claimed retrieval (${report.totals.verifiedRetrieval} verified) · ${report.totals.human} human · ${report.totals.training} training · ${report.totals.monitor} monitor · ${report.totals.unknown} unknown`,
+    `Retrieval taxonomy report — ${report.totals.events} events · ${report.totals.liveFetchers} live fetchers (${report.totals.verifiedLiveFetchers} verified) · ${report.totals.searchIndex} search index · ${report.totals.human} human · ${report.totals.training} training · ${report.totals.monitor} monitor · ${report.totals.unknown} unknown`,
     "",
-    "| Node | Family | Retrieval | Verified | Human | Training | Markdown | Sibling median | Lift | Frontier |",
-    "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |",
+    "| Node | Family | Live fetchers | Verified | Search index | Human | Training | Markdown | Sibling median | Lift | Frontier |",
+    "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |",
   ];
   for (const node of report.nodes) {
     const lift = node.lift === null ? "new" : node.lift.toFixed(1);
     lines.push(
-      `| ${node.path} | ${node.family} | ${node.retrieval} | ${node.verifiedRetrieval} | ${node.human} | ${node.training} | ${node.markdown} | ${node.siblingsMedian.toFixed(1)} | ${lift} | ${node.frontier ? "yes" : ""} |`,
+      `| ${node.path} | ${node.family} | ${node.liveFetchers} | ${node.verifiedLiveFetchers} | ${node.searchIndex} | ${node.human} | ${node.training} | ${node.markdown} | ${node.siblingsMedian.toFixed(1)} | ${lift} | ${node.frontier ? "yes" : ""} |`,
     );
   }
   lines.push(

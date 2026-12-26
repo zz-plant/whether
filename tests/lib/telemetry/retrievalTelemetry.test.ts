@@ -50,8 +50,12 @@ describe("retrieval taxonomy paths", () => {
 describe("retrieval actor classification and IP verification", () => {
   it("separates retrieval claims, training crawlers, monitors, humans and unknown callers", () => {
     assert.deepEqual(classifyRetrievalActor("Mozilla/5.0 (compatible; ChatGPT-User/1.0; +https://openai.com/bot)"), {
-      actor: "retrieval",
+      actor: "live-fetcher",
       provider: "ChatGPT-User",
+    });
+    assert.deepEqual(classifyRetrievalActor("Mozilla/5.0 (compatible; OAI-SearchBot/1.0; +https://openai.com/bot)"), {
+      actor: "search-index",
+      provider: "OAI-SearchBot",
     });
     assert.deepEqual(classifyRetrievalActor("Mozilla/5.0 AppleWebKit GPTBot/1.0"), {
       actor: "training",
@@ -81,12 +85,13 @@ describe("retrieval actor classification and IP verification", () => {
       path: "/answers/should-we-freeze-or-selectively-hire",
       family: "answers",
       kind: "leaf",
-      actor: "retrieval",
+      actor: "live-fetcher",
       provider: "ChatGPT-User",
       ipVerified: true,
       status: 200,
       markdown: false,
       method: "GET",
+      hourUtc: 12,
     };
     assert.equal(isRetrievalEvent(event), true);
     assert.equal(isRetrievalEvent({ ...event, prompt: "should we freeze hiring" }), false);
@@ -146,12 +151,13 @@ describe("retrieval report", () => {
     path: "/answers/should-we-freeze-or-selectively-hire",
     family: "answers",
     kind: "leaf",
-    actor: "retrieval",
+    actor: "live-fetcher",
     provider: "ChatGPT-User",
     ipVerified: true,
     status: 200,
     markdown: false,
     method: "GET",
+    hourUtc: 12,
     ...overrides,
   });
 
@@ -160,15 +166,17 @@ describe("retrieval report", () => {
       ...Array.from({ length: 5 }, () => event({})),
       event({ path: "/answers/is-it-a-good-time-to-raise" }),
       ...Array.from({ length: 2 }, () => event({ path: "/answers/is-it-a-good-time-to-raise", actor: "training", provider: "GPTBot" })),
+      ...Array.from({ length: 4 }, () => event({ path: "/answers/is-it-a-good-time-to-raise", actor: "search-index", provider: "OAI-SearchBot" })),
       ...Array.from({ length: 4 }, () => event({ path: "/signals/capital-tightness-watch", family: "signals", kind: "leaf", actor: "human", provider: null })),
     ];
     const report = summarizeRetrievalEvents(events);
     const hot = report.nodes.find((node) => node.path === "/answers/should-we-freeze-or-selectively-hire");
     assert.ok(hot);
-    assert.equal(hot.retrieval, 5);
-    assert.equal(hot.verifiedRetrieval, 5);
+    assert.equal(hot.liveFetchers, 5);
+    assert.equal(hot.verifiedLiveFetchers, 5);
     assert.equal(hot.frontier, true);
     assert.equal(report.totals.training, 2);
+    assert.equal(report.totals.searchIndex, 4);
     assert.equal(report.totals.human, 4);
     assert.match(formatRetrievalReport(report), /Frontier: retrieval >= 3/);
   });

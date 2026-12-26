@@ -14,7 +14,9 @@ import { writeAnalytics } from "./analyticsEngine";
  * are only trusted when the caller's address matches the configured CIDR ranges.
  *
  * The stream holds a closed, small event shape:
- *   path / family / kind / actor / provider / ipVerified / status / markdown / method
+ *   path / family / kind / actor / provider / ipVerified / status / markdown / method / hourUtc
+ * Live user-fetchers are kept separate from search-index crawlers and training crawlers:
+ * an indexing crawler walking the tree is not the same demand as a user-triggered fetch.
  * No query string, no raw IP, no raw User-Agent and no prompt text.
  */
 
@@ -27,7 +29,7 @@ type RetrievalTaxonomyNode = {
   kind: "hub" | "leaf";
 };
 
-type RetrievalActor = "human" | "retrieval" | "training" | "monitor" | "unknown";
+type RetrievalActor = "human" | "live-fetcher" | "search-index" | "training" | "monitor" | "unknown";
 
 type RetrievalActorClaim = {
   actor: RetrievalActor;
@@ -61,15 +63,21 @@ export const classifyRetrievalPath = (pathname: string): RetrievalTaxonomyNode |
   };
 };
 
-const RETRIEVAL_AGENTS = [
+const LIVE_FETCHER_AGENTS = [
   "ChatGPT-User",
-  "OAI-SearchBot",
   "Claude-User",
+  "Perplexity-User",
+] as const;
+
+const SEARCH_INDEX_AGENTS = [
+  "OAI-SearchBot",
   "Claude-SearchBot",
   "ClaudeBot",
-  "Perplexity-User",
   "PerplexityBot",
   "Amazonbot",
+  "Googlebot",
+  "Bingbot",
+  "DuckDuckBot",
 ] as const;
 
 const TRAINING_AGENTS = [
@@ -103,8 +111,11 @@ export const classifyRetrievalActor = (userAgent: string | null): RetrievalActor
   const ua = userAgent?.trim() ?? "";
   if (ua.length === 0) return { actor: "unknown", provider: null };
 
-  const retrieval = matchAgent(ua, RETRIEVAL_AGENTS);
-  if (retrieval) return { actor: "retrieval", provider: retrieval };
+  const liveFetcher = matchAgent(ua, LIVE_FETCHER_AGENTS);
+  if (liveFetcher) return { actor: "live-fetcher", provider: liveFetcher };
+
+  const searchIndex = matchAgent(ua, SEARCH_INDEX_AGENTS);
+  if (searchIndex) return { actor: "search-index", provider: searchIndex };
 
   const training = matchAgent(ua, TRAINING_AGENTS);
   if (training) return { actor: "training", provider: training };
@@ -211,12 +222,13 @@ const retrievalEventSchema = z
     path: z.string().regex(/^\/[a-z0-9][a-z0-9/-]*$/).max(160),
     family: z.enum(RETRIEVAL_TAXONOMY_FAMILIES),
     kind: z.enum(["hub", "leaf"]),
-    actor: z.enum(["human", "retrieval", "training", "monitor", "unknown"]),
+    actor: z.enum(["human", "live-fetcher", "search-index", "training", "monitor", "unknown"]),
     provider: z.string().min(1).max(40).nullable(),
     ipVerified: z.boolean(),
     status: z.number().int().min(100).max(599),
     markdown: z.boolean(),
     method: z.enum(["GET", "HEAD"]),
+    hourUtc: z.number().int().min(0).max(23),
   })
   .strict();
 
@@ -248,6 +260,7 @@ export const recordRetrievalRequest = (request: Request, response: Response): vo
       status: response.status,
       markdown: /text\/markdown/i.test(request.headers.get("accept") ?? ""),
       method: method === "HEAD" ? "HEAD" : "GET",
+      hourUtc: new Date().getUTCHours(),
     };
     writeAnalytics("retrieval", event, { doubles: [ipVerified ? 1 : 0, response.status] });
   } catch {
