@@ -11,7 +11,7 @@ import { publisherAuthor, publisherContactPath } from "../../lib/publisher";
  * It did not exist. The footer carried Terms and an Acceptable Use Policy, and
  * every use of the word "data" in both means *market* data — while the product
  * stores subscriber addresses, a per-browser identifier the server reads back,
- * and five telemetry streams.
+ * and the telemetry streams.
  *
  * The gap mattered more here than it would elsewhere, because the product
  * promises no signup, no key and no trackers (section 1 states each), and the
@@ -207,6 +207,15 @@ export default function PrivacyPage() {
               /whether, or the message someone picks for &ldquo;Check with Whether&rdquo;, along with the ids and
               names Slack attaches to every request. The words are used to work out the answer. None of it is
               stored or recorded, and only the person who asked sees the reply.
+            </p>
+            <p className={paragraph}>
+              Public pages in the answers, signals and companies sections record that they were fetched, which
+              section they belong to, whether the request asked for Markdown, and a coarse class for the caller
+              (a person, a retrieval assistant, a training crawler, a monitor, or unknown). For a retrieval
+              assistant, the site checks the network address Cloudflare reports against provider ranges
+              configured on the server and stores only whether it matched. It does not store the address, the
+              user-agent string, the question or any other text. The server writes this record and a browser
+              cannot turn it off.
             </p>
             <p className={paragraph}>
               For all of these, only the event is written: no IP address, no user-agent string, and none of the
