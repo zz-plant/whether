@@ -32,6 +32,9 @@ const lastSeenSource = createBrowserSource<SeenCall | null>({
 
 type CurrentPosture = { week: string; summary: string; regime: string };
 
+const POSTURE_CACHE_MS = 5 * 60 * 1000;
+let cachedPosture: { at: number; value: CurrentPosture } | null = null;
+
 const readPosture = (value: unknown): CurrentPosture | null => {
   if (typeof value !== "object" || value === null) return null;
   const week = Reflect.get(value, "week");
@@ -49,8 +52,9 @@ export function GlobalActivity() {
 
   useEffect(() => {
     const handle = () => {
-      setPosture(null);
-      setStatus("loading");
+      const fresh = cachedPosture && Date.now() - cachedPosture.at < POSTURE_CACHE_MS ? cachedPosture.value : null;
+      setPosture(fresh);
+      setStatus(fresh ? "ready" : "loading");
       setOpen(true);
     };
     document.addEventListener(OPEN_ACTIVITY_EVENT, handle);
@@ -58,13 +62,14 @@ export function GlobalActivity() {
   }, []);
 
   useEffect(() => {
-    if (!open) return;
+    if (!open || posture) return;
     let cancelled = false;
     fetch("/api/posture/current", { headers: { accept: "application/json" } })
       .then(async (response) => {
         if (!response.ok) throw new Error("bad response");
         const parsed = readPosture(await response.json());
         if (!parsed) throw new Error("bad payload");
+        cachedPosture = { at: Date.now(), value: parsed };
         if (!cancelled) {
           setPosture(parsed);
           setStatus("ready");
@@ -76,7 +81,7 @@ export function GlobalActivity() {
     return () => {
       cancelled = true;
     };
-  }, [open]);
+  }, [open, posture]);
 
   if (!open) return null;
 

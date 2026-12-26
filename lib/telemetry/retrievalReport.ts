@@ -41,6 +41,23 @@ const median = (values: readonly number[]): number => {
   return sorted.length % 2 === 1 ? (sorted[middle] ?? 0) : ((sorted[middle - 1] ?? 0) + (sorted[middle] ?? 0)) / 2;
 };
 
+/** Median of a sorted array after removing one occurrence of `removed`, in O(1). */
+const medianExcluding = (sorted: readonly number[], removed: number): number => {
+  const remaining = sorted.length - 1;
+  if (remaining <= 0) return 0;
+  const index = sorted.indexOf(removed);
+  if (index < 0) return median(sorted);
+  if (remaining % 2 === 1) {
+    const middle = Math.floor(remaining / 2);
+    return sorted[middle < index ? middle : middle + 1] ?? 0;
+  }
+  const lower = remaining / 2 - 1;
+  const upper = remaining / 2;
+  const lowerValue = sorted[lower < index ? lower : lower + 1] ?? 0;
+  const upperValue = sorted[upper < index ? upper : upper + 1] ?? 0;
+  return (lowerValue + upperValue) / 2;
+};
+
 /**
  * Group retrieval events by taxonomy node, keep actor classes separate, and flag nodes
  * that break out above their sibling median. Verified retrieval is shown beside all
@@ -103,9 +120,16 @@ export const summarizeRetrievalEvents = (
   }
 
   const nodes = [...byPath.values()];
+  const sortedByFamily = new Map<string, number[]>();
   for (const node of nodes) {
-    const siblings = nodes.filter((candidate) => candidate.family === node.family && candidate.path !== node.path);
-    node.siblingsMedian = median(siblings.map((sibling) => sibling.liveFetchers));
+    const counts = sortedByFamily.get(node.family) ?? [];
+    counts.push(node.liveFetchers);
+    sortedByFamily.set(node.family, counts);
+  }
+  for (const counts of sortedByFamily.values()) counts.sort((left, right) => left - right);
+  for (const node of nodes) {
+    const familyCounts = sortedByFamily.get(node.family) ?? [];
+    node.siblingsMedian = familyCounts.length <= 1 ? 0 : medianExcluding(familyCounts, node.liveFetchers);
     node.lift = node.siblingsMedian > 0 ? node.liveFetchers / node.siblingsMedian : node.liveFetchers > 0 ? null : 0;
     node.frontier =
       node.liveFetchers >= minRetrieval &&

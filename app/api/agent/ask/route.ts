@@ -39,7 +39,7 @@ export async function GET(request: Request) {
           send({ type: "step", label: "Matching the question" });
           try {
             const result = await runAgentTool("get_answer", { question }, "http");
-            const title = typeof Reflect.get(result, "title") === "string" ? Reflect.get(result, "title") : undefined;
+            const title = Reflect.get(result, "title");
             send({ type: "step", label: "Matched an answer page", ...(typeof title === "string" ? { detail: title } : {}) });
             send({ type: "step", label: "Read this week's conditions" });
             send({ type: "result", tool: "get_answer", result });

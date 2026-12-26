@@ -99,6 +99,17 @@ const streamAsk = async (
     onEvent({ type: "error", message });
     return;
   }
+  const handleLine = (raw: string) => {
+    const trimmed = raw.trim();
+    if (!trimmed) return;
+    try {
+      const parsed: unknown = JSON.parse(trimmed);
+      const event = streamEventSchema.safeParse(parsed);
+      if (event.success) onEvent(event.data);
+    } catch {
+      // Ignore a malformed progress line; the result event still decides.
+    }
+  };
   const reader = response.body.getReader();
   const decoder = new TextDecoder();
   let buffer = "";
@@ -108,20 +119,13 @@ const streamAsk = async (
     buffer += decoder.decode(value, { stream: true });
     let newline = buffer.indexOf("\n");
     while (newline >= 0) {
-      const raw = buffer.slice(0, newline).trim();
+      handleLine(buffer.slice(0, newline));
       buffer = buffer.slice(newline + 1);
-      if (raw) {
-        try {
-          const parsed: unknown = JSON.parse(raw);
-          const event = streamEventSchema.safeParse(parsed);
-          if (event.success) onEvent(event.data);
-        } catch {
-          // Ignore a malformed progress line; the result event still decides.
-        }
-      }
       newline = buffer.indexOf("\n");
     }
   }
+  buffer += decoder.decode();
+  if (buffer.trim()) handleLine(buffer);
 };
 
 const updateUrl = (question: string) => {

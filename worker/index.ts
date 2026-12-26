@@ -407,7 +407,7 @@ const worker = {
            Browsers never send that Accept header, so no reader sees a difference. */
         const markdownRequest = negotiateMarkdown(request);
         const response = withAgentDiscoveryLinks(await handler.fetch(markdownRequest ?? request, env, ctx));
-        recordRetrievalRequest(request, response);
+        recordRetrievalRequest(request, response, url.pathname);
 
         const cookieHeader = request.headers.get("cookie");
         if (cookieHeader && /whether-(company-stage|company-runway|rate-sensitivity|ticker)=/.test(cookieHeader)) {
