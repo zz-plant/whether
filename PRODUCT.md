@@ -70,8 +70,8 @@ reading exists it says so rather than mailing a stand-in.
   unpublished, or a bundled fallback.
 - Copy is bound by `docs/editorial-guardrails.md`: one name per thing, sentence case, no
   marketing superlatives, retired synonyms are defects.
-- The site states that it collects no behavioural data; there is no tracking pixel and no
-  open/click tracking in email.
+- No third-party analytics, tracking pixels, or open/click tracking in email; first-party aggregate
+  usage measurement sent to Cloudflare Analytics Engine is itemized in `/privacy` and opt-outable.
 
 ## Brand Commitments
 

@@ -144,20 +144,9 @@ call it qualifies. And Freezing, the most severe condition, is a calm blue.
 
 ## Screenshots
 
-The images are in `docs/assets/palette-directions/`. Each direction has:
-
-- the page at 1280 and 390, in dark and light;
-- the call card at 390, cropped as it would be pasted;
-- the card and the `/history` band in greyscale.
-
-`current-card-*` is the live card for comparison.
-
-| | Dark | Light |
-| --- | --- | --- |
-| Live card | ![](../assets/palette-directions/current-card-390-dark.jpg) | ![](../assets/palette-directions/current-card-390-light.jpg) |
-| Instrument | ![](../assets/palette-directions/instrument-card-390-dark.jpg) | ![](../assets/palette-directions/instrument-card-390-light.jpg) |
-| Synoptic | ![](../assets/palette-directions/synoptic-card-390-dark.jpg) | ![](../assets/palette-directions/synoptic-card-390-light.jpg) |
-| Warning card | ![](../assets/palette-directions/warning-card-card-390-dark.jpg) | ![](../assets/palette-directions/warning-card-card-390-light.jpg) |
+The exploration captures in ~~`docs/assets/palette-directions/`~~ were removed from the repository
+after the Synoptic direction shipped; the contrast and colour-vision measurements from that round
+remain in the table below.
 
 **Greyscale.** In every direction the condition glyph on each run of the band and on the chart's
 corners carries the meaning when colour is gone. The four greys are also distinct in each set.
