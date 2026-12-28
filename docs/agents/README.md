@@ -123,7 +123,6 @@ Read:
 Usually also inspect:
 - `../../.claude/skills/README.md` — the canonical skill index; `.codex/skills/` is generated from
   `.claude/skills/` for the Codex runtime by `bun run skills:sync` (edit only the canonical side)
-- `../../.roomodes` if you are using Roo workspace modes
 
 ### If you plan to delegate
 
@@ -161,8 +160,6 @@ Do this before spawning or briefing a subagent:
 - `working-rules.md` — how to plan, delegate, verify and report a change
 - `worked-examples.md` — one merged pull request to copy for each common kind of change
 - `lessons/README.md` — the dated post-mortems, indexed by the topic they explain
-
-If you are using Roo, repo-scoped workspace modes live in `../../.roomodes` and route common Whether jobs to the matching repo-local skills.
 
 ## Decision checklist for every task
 

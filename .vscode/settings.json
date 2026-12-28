@@ -39,7 +39,6 @@
     "**/coverage": true,
     "**/output": true,
     "**/artifacts/ui": true,
-    "**/docs/evidence": true,
     "**/data/seo-payloads": true
   },
   "files.watcherExclude": {

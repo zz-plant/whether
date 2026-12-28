@@ -640,7 +640,7 @@ Escape puts it away. /history's month grid and advance-warning marks do the same
 ### One-page brief (2026-11-21)
 
 The homepage's first screen is one brief: a reading column and an evidence rail, from the
-approved comp in `.impeccable/mocks/declutter-20261121/brief.png`.
+approved comp in ~~`.impeccable/mocks/declutter-20261121/brief.png`~~ (removed from the repository).
 
 - **The call is the sky's block.** The week line, condition, guidance and the week's changed
   line sit on the condition in a contained rounded block, not across the page's full width.
