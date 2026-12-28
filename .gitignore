@@ -24,8 +24,7 @@ artifacts/
 .playwright-mcp/
 .playwright-cli/
 
-# Impeccable local build and finish-review artifacts. The approved comp and the
-# decision record live in .impeccable/mocks/, which is tracked.
+# Impeccable local build and finish-review artifacts.
 .impeccable/build/
 .impeccable/review/
 

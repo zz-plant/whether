@@ -197,7 +197,7 @@ a failing test or a dead export, and the suite was green through all of them.
   decision card's `diagnostics`, and rendered by nothing. A *field* rather than an export, so
   `check:dead-exports` could not see it — and `tests/lib/report/homeBrief/homeBriefModel.test.ts` asserted on its score
   and its four breakdown rows without ever asking whether a reader could reach it, which is the
-  mechanism that kept the four features above alive. `docs/archive/adoption-driven-change-plan.md` had
+  mechanism that kept the four features above alive. ~~`docs/archive/adoption-driven-change-plan.md`~~ had
   already put the choice as "surface it or remove the computation entirely"; surfacing it would have
   meant inventing the surface.
 - **`review:hotspot-preflight` could not read a merge commit.** Its default range was `HEAD~1` — the

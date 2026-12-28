@@ -3,7 +3,7 @@
 This roadmap focuses on shipping a defensible, operator-facing “product strategy weather report.”
 Each milestone is tied to the core loop: ingest Treasury data → compute regime → translate into
 plain‑English operational constraints with traceable sources.
-Prioritized specs for the open items below live in `docs/archive/roadmap-prioritized-spec.md`.
+Prioritized specs for the open items below previously lived in ~~`docs/archive/roadmap-prioritized-spec.md`~~.
 
 ## Active focus (2026-10-23): the decision-intelligence loop
 
@@ -11,7 +11,7 @@ The brief's own guidance is now measured, not just published: recorded decisions
 up week to week, and each week's call can be stress-tested against evidence for and against
 it. This is the loop that feeds the brief back into itself — prioritized by the product rule
 (one-screen brief → bounded decisions → transmission → trust), each item with its measure.
-Specs for the open items will go into `docs/archive/roadmap-prioritized-spec.md` as they start.
+Specs for the open items will be added alongside their PRs as they start.
 
 ### Shipped (2026-10-23)
 - [x] **Decision follow-up records** — ~~`lib/decisionFollowUp.ts`~~, `/api/decision-memory`,
