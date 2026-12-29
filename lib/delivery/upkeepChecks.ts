@@ -19,24 +19,17 @@ type CheckResult = { ok: boolean; error?: string };
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-/**
- * How old the newest published reading may be on a Tuesday. Monday's brief is dated the last
- * business day FRED had posted, four to six days earlier; the week before's is at least eleven.
- */
-const PUBLISHED_READING_MAX_AGE_DAYS = 9;
-
-/** That last week's brief is in the archive this deployment serves: published, merged and live. */
+/** That this week's brief is in the archive this deployment serves: published, merged and live. */
 export const checkWeekPublished = ({
   briefs = getPublishedBriefs(),
   now = new Date(),
 }: { briefs?: readonly Pick<PublishedBrief, "slug" | "recordDate">[]; now?: Date } = {}): CheckResult => {
+  const missing = formatIsoWeekSlug(getIsoWeekInfo(now));
+  if (briefs.some((brief) => brief.slug === missing)) return { ok: true };
   const newest = [...briefs].sort((left, right) => right.recordDate.localeCompare(left.recordDate))[0];
-  const ageDays = newest ? Math.floor((now.getTime() - Date.parse(newest.recordDate)) / DAY_MS) : Number.POSITIVE_INFINITY;
-  if (newest && ageDays <= PUBLISHED_READING_MAX_AGE_DAYS) return { ok: true };
-  const missing = formatIsoWeekSlug(getIsoWeekInfo(new Date(now.getTime() - 7 * DAY_MS)));
   return {
     ok: false,
-    error: `${missing} isn't in the archive. The newest week there is ${newest ? `${newest.slug} (${formatDateUTC(newest.recordDate)})` : "none"}. If GitHub has an open pull request named "chore: freeze the ${missing} brief", merge it to publish the week. If it doesn't, the week stays missing, because we never fill weeks in later.`,
+    error: `${missing} isn't in the archive. The newest week there is ${newest ? `${newest.slug} (${formatDateUTC(newest.recordDate)})` : "none"}. If GitHub has an open pull request named "chore: freeze the ${missing} brief", merge it to publish the week. If it doesn't, run this in the repository: bun run brief:freeze. Do it by Sunday, and merge the file it changes. After Sunday the week stays missing, because we never fill weeks in later.`,
   };
 };
 

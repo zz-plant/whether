@@ -3,7 +3,7 @@ import { describe, it } from "bun:test";
 import { formatIsoWeekSlug, getIsoWeekInfo } from "../../../../lib/isoWeek";
 import { macroSeries } from "../../../../lib/macroSnapshot";
 import { ENGINE_VERSION, evaluateRegime } from "../../../../lib/regimeEngine";
-import { PublishedBriefIndexSchema, PublishedBriefSchema, getPublishedBriefs, type PublishedBrief } from "../../../../lib/report/brief/publishedBriefs";
+import { PublishedBriefIndexSchema, PublishedBriefSchema, getPublishedBriefs, publishedBriefMonday, publishedBriefWeekLabel, type PublishedBrief } from "../../../../lib/report/brief/publishedBriefs";
 import {
   PUBLISHED_BRIEFS_FILE_PATH,
   buildPublishedBriefFileUpdate,
@@ -24,16 +24,17 @@ if (!newest) throw new Error("expected at least one published brief");
 
 /** A week the bundle cannot have yet: the ISO week after its newest entry. */
 const nextWeekRecord = (): PublishedBrief => {
-  const recordDate = new Date(`${newest.recordDate}T00:00:00.000Z`);
-  recordDate.setUTCDate(recordDate.getUTCDate() + 7);
-  const isoWeek = getIsoWeekInfo(recordDate);
-  const dateOnly = recordDate.toISOString().slice(0, 10);
+  const DAY = 86_400_000;
+  /* From its week, not its reading: a Monday brief's reading is from the week before. */
+  const isoWeek = getIsoWeekInfo(new Date(Date.parse(publishedBriefMonday(newest)) + 7 * DAY));
+  const published = new Date(Date.parse(newest.publishedAt) + 7 * DAY);
+  const dateOnly = new Date(Date.parse(newest.recordDate) + 7 * DAY).toISOString().slice(0, 10);
   return {
     ...newest,
     slug: formatIsoWeekSlug(isoWeek),
     year: isoWeek.year,
     week: isoWeek.week,
-    publishedAt: recordDate.toISOString(),
+    publishedAt: published.toISOString(),
     recordDate: dateOnly,
     correction: null,
   };
@@ -175,7 +176,7 @@ describe("assembleCurrentWeekBrief", () => {
   /* The fixture's record date is fixed; the clock is set beside it so the week is publishable. */
   const now = new Date(`${liveReportData.treasury.record_date}T15:00:00.000Z`);
 
-  it("builds a record that validates against the archive schema and names the record date's ISO week", async () => {
+  it("builds a record that validates against the archive schema and names the ISO week it is published in", async () => {
     const result = await assembleCurrentWeekBrief({
       now,
       load: async () => ({ reportData: liveReportData, degraded: false, snapshot: liveSnapshot }),
@@ -183,7 +184,7 @@ describe("assembleCurrentWeekBrief", () => {
 
     assert.equal(result.ok, true);
     if (!result.ok) return;
-    assert.equal(result.slug, formatIsoWeekSlug(getIsoWeekInfo(new Date(liveReportData.treasury.record_date))));
+    assert.equal(result.slug, formatIsoWeekSlug(getIsoWeekInfo(now)));
     assert.equal(result.record.slug, result.slug);
     assert.equal(result.record.recordDate, liveReportData.treasury.record_date);
     assert.ok(PublishedBriefSchema.safeParse(result.record).success, "the record is what data/published_briefs.json carries");
@@ -200,6 +201,34 @@ describe("assembleCurrentWeekBrief", () => {
       result.record.whatChanged,
       /no area paused or restarted|(?:every area|Hiring|Roadmap|Fundraising|Spending|New bets) paused|pause no longer applies|restart condition is now met|restart condition is no longer met/,
     );
+  });
+
+  /* Monday's reading is from the week before. Filed under it, Dec 28's brief was week 52, which the
+     Thursday before had already published, so nothing was published and the run reported success. */
+  it("files a Monday brief under the week that Monday starts, through week 53 and the new year", async () => {
+    const cases = [
+      { published: "2026-12-28T14:00:00Z", reading: "2026-12-22", slug: "2026-w53", week: "Dec 28, 2026" },
+      { published: "2026-12-31T14:06:00Z", reading: "2026-12-29", slug: "2026-w53", week: "Dec 28, 2026" },
+      { published: "2027-01-01T14:00:00Z", reading: "2026-12-30", slug: "2026-w53", week: "Dec 28, 2026" },
+      { published: "2027-01-03T23:59:00Z", reading: "2026-12-31", slug: "2026-w53", week: "Dec 28, 2026" },
+      { published: "2027-01-04T14:00:00Z", reading: "2026-12-31", slug: "2027-w01", week: "Jan 4, 2027" },
+      { published: "2027-01-11T14:00:00Z", reading: "2027-01-07", slug: "2027-w02", week: "Jan 11, 2027" },
+    ];
+    for (const { published, reading, slug, week } of cases) {
+      const reportData = buildReportDataFixture({
+        treasury: { isLive: true, fallback_at: undefined, fallback_reason: undefined, record_date: reading },
+      });
+      const result = await assembleCurrentWeekBrief({
+        now: new Date(published),
+        load: async () => ({ reportData, degraded: false, snapshot: buildWeeklyBriefSnapshot({ reportData, degraded: false }) }),
+      });
+      assert.ok(result.ok, published);
+      assert.equal(result.slug, slug, published);
+      assert.equal(`${result.record.year}-w${String(result.record.week).padStart(2, "0")}`, slug);
+      assert.equal(result.record.recordDate, reading, "the reading keeps its own date");
+      assert.ok(result.record.headline.endsWith(`week of ${week}`), result.record.headline);
+      assert.equal(publishedBriefWeekLabel(result.record), week);
+    }
   });
 
   it("keeps an existing week's publication stamp and correction on a re-freeze", async () => {

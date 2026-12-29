@@ -10,6 +10,7 @@ import {
   getPublishedBriefs,
   publishedBriefDisplay,
   publishedBriefHeadline,
+  publishedBriefMonday,
   type PublishedBrief,
 } from "../../../lib/report/brief/publishedBriefs";
 
@@ -50,6 +51,17 @@ describe("calendar feed", () => {
     assert.ok(event.includes("TRANSP:TRANSPARENT"), "the feed never blocks time");
   });
 
+  it("puts a brief on the Monday it was published, not the one its reading is from", () => {
+    const [latest] = briefs;
+    assert.ok(latest);
+    const monday = { ...latest, slug: "2027-w01", year: 2027, week: 1, recordDate: "2026-12-31", publishedAt: "2027-01-04T14:01:00.000Z" };
+    const body = unfold(buildBriefCalendarFeed([monday, ...briefs], new Date("2027-01-04T15:00:00Z")));
+    const event = body.split("BEGIN:VEVENT").find((chunk) => chunk.includes("UID:2027-w01@whether.work"));
+    assert.match(event ?? "", /DTSTART;VALUE=DATE:20270104/);
+    assert.doesNotMatch(body, /UID:upcoming-20270104/, "its own record replaces the marker");
+    assert.match(body, /UID:upcoming-20270111/);
+  });
+
   it("escapes commas, semicolons, and newlines in text", () => {
     assert.doesNotMatch(unfold(ics), /^(SUMMARY|DESCRIPTION):.*[^\\][,;]/m);
   });
@@ -59,9 +71,7 @@ describe("calendar feed", () => {
   it("marks the coming Monday until its own record exists", () => {
     const latest = [...briefs].sort((a, b) => b.recordDate.localeCompare(a.recordDate))[0];
     assert.ok(latest, "the archive has at least one week");
-    const recorded = new Date(`${latest.recordDate}T12:00:00Z`);
-    const monday = new Date(recorded);
-    monday.setUTCDate(recorded.getUTCDate() - ((recorded.getUTCDay() + 6) % 7));
+    const monday = new Date(`${publishedBriefMonday(latest)}T12:00:00Z`);
     const wednesday = new Date(monday);
     wednesday.setUTCDate(monday.getUTCDate() + 2);
     const coming = new Date(monday);
@@ -80,9 +90,8 @@ describe("calendar feed", () => {
   it("keeps marking this Monday until its own record exists", () => {
     const latest = [...briefs].sort((a, b) => b.recordDate.localeCompare(a.recordDate))[0];
     assert.ok(latest, "the archive has at least one week");
-    const recorded = new Date(`${latest.recordDate}T12:00:00Z`);
-    const thisMonday = new Date(recorded);
-    thisMonday.setUTCDate(recorded.getUTCDate() - ((recorded.getUTCDay() + 6) % 7) + 7);
+    const thisMonday = new Date(`${publishedBriefMonday(latest)}T12:00:00Z`);
+    thisMonday.setUTCDate(thisMonday.getUTCDate() + 7);
     const wednesday = new Date(thisMonday);
     wednesday.setUTCDate(thisMonday.getUTCDate() + 2);
     const nextMonday = new Date(thisMonday);

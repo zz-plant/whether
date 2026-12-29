@@ -1,15 +1,8 @@
 import Link from "next/link";
-import { buildPublishedBriefPath, publishedBriefWeekLabel, type PublishedBrief } from "../../../lib/report/brief/publishedBriefs";
+import { buildPublishedBriefPath, publishedBriefMonday, publishedBriefWeekLabel, type PublishedBrief } from "../../../lib/report/brief/publishedBriefs";
 import { getRegimePublicLabel } from "../../../lib/regimePresentation";
 
 const DAY = 86_400_000;
-
-/** The Monday of a date's week, in UTC. */
-const mondayOf = (date: string) => {
-  const day = new Date(`${date.slice(0, 10)}T00:00:00Z`);
-  const offset = (day.getUTCDay() + 6) % 7;
-  return day.getTime() - offset * DAY;
-};
 
 const shortDate = (time: number) =>
   new Date(time).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
@@ -24,7 +17,7 @@ const shortDate = (time: number) =>
  */
 export function PublishedWeeks({ briefs }: { briefs: readonly PublishedBrief[] }) {
   if (briefs.length === 0) return null;
-  const byWeek = new Map(briefs.map((brief) => [mondayOf(brief.recordDate), brief]));
+  const byWeek = new Map(briefs.map((brief) => [Date.parse(publishedBriefMonday(brief)), brief]));
   const weeks = [...byWeek.keys()].sort((a, b) => a - b);
   const first = weeks.at(0);
   const last = weeks.at(-1);

@@ -10,7 +10,8 @@
  * archive is append-only and citable, so a week frozen from fallback data is a permanent
  * wrong record (lib/report/brief/briefPublishGuard.ts has the 2026-08-29 history).
  */
-import { formatIsoWeekSlug, getIsoWeekInfo, type IsoWeek } from "../../isoWeek";
+import { formatDateUTC } from "../../formatters";
+import { formatIsoWeekSlug, getIsoWeekInfo, isoWeekMonday, type IsoWeek } from "../../isoWeek";
 import { previousScoresFromDynamics } from "../../export/scoreReference";
 import { ENGINE_VERSION, evaluateRegime } from "../../regimeEngine";
 import { assessPublishReadiness } from "./briefPublishGuard";
@@ -130,7 +131,7 @@ export const buildPublishedBriefRecord = ({
     publishedAt: existing?.publishedAt ?? now.toISOString(),
     recordDate,
     recordDateLabel: reportData.recordDateLabel,
-    headline: `${homeBriefModel.postureWithStageLabel} — week of ${reportData.recordDateLabel}`,
+    headline: `${homeBriefModel.postureWithStageLabel} — week of ${formatDateUTC(isoWeekMonday(isoWeek).toISOString().slice(0, 10))}`,
     /* The week's call as the contract states it, the sentence every paste and
        the Monday sends printed that week. It was the home model's own stance
        line, which on a week the conditions changed came from another branch of
@@ -207,6 +208,13 @@ type AssembleCurrentWeekBriefOptions = {
 /**
  * Loads the live brief, refuses it unless it is publishable, and builds this week's record.
  * The refusal carries the guard's reason so both writers can print it and stop.
+ *
+ * The week is the one it is published in, not the one its reading is from. Monday's reading is
+ * four to six days old, so until 2026-12-29 Monday's run always filed its brief under the week
+ * that had just ended. On Dec 28 that week already had Thursday's brief, so the run published
+ * nothing and reported success, and agents were told the week's brief was overdue. The routine
+ * published on Thursdays, when the reading and the day fall in one week, so every record before
+ * then carries the same slug under either rule except w51, frozen on a Sunday evening in Chicago.
  */
 export const assembleCurrentWeekBrief = async ({
   now = new Date(),
@@ -231,7 +239,7 @@ export const assembleCurrentWeekBrief = async ({
     return { ok: false, reason: readiness.reason, recordDate: recordDate ?? null };
   }
 
-  const isoWeek = getIsoWeekInfo(new Date(recordDate));
+  const isoWeek = getIsoWeekInfo(now);
   const slug = formatIsoWeekSlug(isoWeek);
   const record = buildPublishedBriefRecord({
     reportData,

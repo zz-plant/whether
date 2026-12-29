@@ -97,6 +97,17 @@ describe("published changes", () => {
     assert.match(wednesday.summary, /This week's brief \(2026-w13\) is due but hasn't been published yet/);
   });
 
+  it("is not overdue all week once Monday's brief is out, though its reading is from the week before", () => {
+    const w53 = week("2026-w53", { recordDate: "2026-12-29" });
+    const w01 = week("2027-w01", { recordDate: "2026-12-31", publishedAt: "2027-01-04T14:01:00.000Z" });
+    for (const now of ["2027-01-04T14:05:00Z", "2027-01-06T09:00:00Z", "2027-01-10T23:00:00Z", "2027-01-11T09:00:00Z"]) {
+      const result = buildPublishedChanges({ since: "2026-w53", briefs: [w53, w01], now: new Date(now) });
+      assert.equal(result.overdue, false, now);
+      assert.deepEqual(result.unpublishedWeeks, [], "week 53 to week 1 is no gap");
+    }
+    assert.equal(buildPublishedChanges({ since: "2026-w53", briefs: [w53], now: new Date("2027-01-04T14:05:00Z") }).overdue, true);
+  });
+
   it("compares from the last week published at or before since", () => {
     const result = buildPublishedChanges({ since: "2026-w11", briefs: [week("2026-w10"), week("2026-w12")], now: NOW });
     assert.equal(result.baseline?.slug, "2026-w10");

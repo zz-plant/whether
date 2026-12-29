@@ -4,7 +4,10 @@ import { z } from "zod";
 import { readFileSync } from "node:fs";
 import { PUBLISHED_BRIEFS_FILE_PATH } from "../../lib/report/brief/publishedBriefPullRequest";
 import { PublishedBriefIndexSchema, PublishedBriefSchema, findPublishedBrief, getPublishedBriefs, type PublishedBrief } from "../../lib/report/brief/publishedBriefs";
+import { assembleCurrentWeekBrief } from "../../lib/report/brief/publishedBriefRecord";
+import { buildWeeklyBriefSnapshot } from "../../lib/report/brief/weeklyBriefSnapshot";
 import { FakeGitHub } from "../fixtures/fakeGitHub";
+import { buildReportDataFixture } from "../fixtures/reportFixtures";
 import { MemoryBucket } from "../fixtures/memoryBucket";
 
 /* bun's typings omit `mock.module`; the hero suites take the same escape hatch. */
@@ -280,6 +283,32 @@ describe("the week's source file at the freeze", () => {
       assert.equal(mail.length, 1);
       assert.match(mail[0] ?? "", reason);
     }
+  });
+
+  /* Dec 28, 2026, replayed: Thursday had published w52 from the Dec 22 reading, Monday read the same
+     one, and the run ended with nothing published and a green row. */
+  it("publishes on Monday after the week before was published on Thursday from the same reading", async () => {
+    const reportData = buildReportDataFixture({
+      treasury: { isLive: true, fallback_at: undefined, fallback_reason: undefined, record_date: "2026-12-22" },
+    });
+    const main = getPublishedBriefs().filter(({ slug }) => slug <= "2026-w52").reverse();
+    assert.equal(main.some(({ slug, recordDate }) => slug === "2026-w52" && recordDate === "2026-12-22"), true);
+    const github = new FakeGitHub(`${JSON.stringify(main, null, 2)}\n`);
+    globalThis.fetch = async (input: RequestInfo | URL, init?: RequestInit) =>
+      new URL(input instanceof Request ? input.url : input).hostname === "api.github.com" ? github.fetcher(input, init) : new Response("", { status: 503 });
+    installAnalyticsCapture();
+    const workflow = await freezeWorkflow({ GITHUB_TOKEN: "t" }, () =>
+      assembleCurrentWeekBrief({
+        now: new Date("2026-12-28T14:00:00Z"),
+        load: async () => ({ reportData, degraded: false, snapshot: buildWeeklyBriefSnapshot({ reportData, degraded: false }) }),
+      }),
+    );
+
+    assert.equal((await runFreeze(workflow)).opened, true);
+    const written = github.files.get(`automation/weekly-brief-freeze-2026-w53:${PUBLISHED_BRIEFS_FILE_PATH}`);
+    const after = PublishedBriefIndexSchema.parse(JSON.parse(written?.content ?? "[]"));
+    assert.deepEqual(after.slice(0, -1), main, "every earlier week is as it was");
+    assert.equal(after.at(-1)?.slug, "2026-w53");
   });
 
   it("fetches and saves nothing for a week already published", async () => {

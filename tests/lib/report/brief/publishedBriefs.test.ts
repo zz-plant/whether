@@ -15,10 +15,12 @@ import {
   parsePublishedBriefs,
   publishedBriefAgeInDays,
   publishedBriefStaticParams,
+  liveWeekLabel,
   publishedBriefWeekLabel,
   PUBLISHED_BRIEF_STALE_AFTER_DAYS,
   selectCitablePermalinkBrief,
 } from "../../../../lib/report/brief/publishedBriefs";
+import { formatWeekMondayUTC } from "../../../../lib/formatters";
 import { formatIsoWeekSlug, getIsoWeekInfo, parseIsoWeekSlug } from "../../../../lib/isoWeek";
 
 describe("iso week slugs", () => {
@@ -116,6 +118,27 @@ describe("published briefs", () => {
 
   it("returns no neighbours for an unknown week rather than the ends of the list", () => {
     assert.deepEqual(findAdjacentPublishedBriefs("1999-w01"), { previous: undefined, next: undefined });
+  });
+});
+
+describe("the week a brief is named by", () => {
+  /* Until 2026-12-29 both came from the reading's date; the slug names the week now. */
+  it("is the same for every week published before the rule changed", () => {
+    for (const brief of getPublishedBriefs().filter(({ slug }) => slug <= "2026-w52")) {
+      assert.equal(publishedBriefWeekLabel(brief), formatWeekMondayUTC(brief.recordDate), brief.slug);
+    }
+  });
+
+  it("is the week a page gives the live reading that brief was made from", () => {
+    const published = [
+      { slug: "2027-w01", recordDate: "2026-12-31" },
+      { slug: "2026-w53", recordDate: "2026-12-29" },
+    ];
+    assert.equal(liveWeekLabel("2026-12-31", published), "Jan 4, 2027", "Monday's brief and the page that links to it");
+    assert.equal(liveWeekLabel("2027-01-06", published), "Jan 4, 2027");
+    assert.equal(liveWeekLabel("2026-12-31", published.slice(1)), "Dec 28, 2026", "before Monday's brief is out");
+    assert.equal(liveWeekLabel("2027-01-12", published), "Jan 11, 2027", "a reading newer than the brief names its own week");
+    assert.equal(liveWeekLabel("2026-12-22", published), "Dec 21, 2026", "a later brief does not rename an earlier reading");
   });
 });
 

@@ -1,4 +1,5 @@
 import { formatDateUTC, formatWeekMondayUTC } from "../../formatters";
+import { liveWeekLabel } from "../brief/publishedBriefs";
 import { getLatestTimeMachineSnapshot } from "../../timeMachine/timeMachineCache";
 import { resolveHistoricalDate } from "../../timeMachine/timeMachine";
 import {
@@ -54,7 +55,7 @@ export function resolveHomeTimeMachineContext({
     ? (nextHistoricalRequest ? buildTimeMachineHref("/", nextHistoricalRequest) : "/")
     : null;
 
-  const weekOfLabel = `Week of ${formatWeekMondayUTC(recordDate)}`;
+  const weekOfLabel = `Week of ${(historicalSelection ? formatWeekMondayUTC : liveWeekLabel)(recordDate)}`;
   const periodLabel = historicalSelection
     ? `Month-end ${formatDateUTC(historicalSelection.asOf)}`
     : weekOfLabel;

@@ -2,9 +2,9 @@
  * Freeze the current week's brief to a permanent dated URL.
  *
  * Run once per publishing cycle (`bun run brief:freeze`). Appends the current ISO
- * week to `data/published_briefs.json`; existing weeks are left untouched unless
- * `--force` is passed, because a published brief that silently changes is not a
- * citable record.
+ * week, by today's date and not the reading's, to `data/published_briefs.json`.
+ * Existing weeks are left untouched unless `--force` is passed, because a published
+ * brief that silently changes is not a citable record.
  *
  * The record itself is built by `lib/report/brief/publishedBriefRecord.ts`, which the
  * brief-freeze Workflow (worker/workflows/weeklyBriefFreeze.ts) shares, so the two

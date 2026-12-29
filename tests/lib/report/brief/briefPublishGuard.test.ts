@@ -47,10 +47,10 @@ describe("publish readiness", () => {
 
   it("refuses a stale record date even when nothing is flagged as fallback", () => {
     // Belt and braces: if a provider ever returns stale data without setting a
-    // fallback flag, the derived week would still be the wrong week.
+    // fallback flag, an old reading would still go out as this week's.
     const result = ready({ recordDate: "2026-06-17", isFallback: false, isLive: true });
     assert.equal(result.ok, false);
-    assert.match(result.ok === false ? result.reason : "", /not the week being published/);
+    assert.match(result.ok === false ? result.reason : "", /too old to be this week's reading/);
   });
 
   it("allows a record date right at the staleness limit", () => {
