@@ -1,37 +1,33 @@
-# Operator Playbooks & Exemplary Use Cases
+# Operator playbooks
 
-This guide documents practical, role-by-role workflows demonstrating how startup leaders, engineering teams, finance partners, and AI agents translate macroeconomic signals into bounded weekly actions.
-
----
-
-## Overview: The 60-Second Operating Loop
-
-Whether turns capital-market physics into a weekly operating posture:
-
-$$\text{signals} \longrightarrow \text{posture} \longrightarrow \text{decisions} \longrightarrow \text{artifact}$$
-
-Rather than debating abstract economic opinions, operators use bounded decisions (**Action**, **Threshold**, **Reversal Condition**) to pace hiring, spend, and risk.
+How founders, engineering and finance leads, and AI agents can use the weekly guidance, one role at a time.
 
 ---
 
-## 1. Monday Leadership Sync (Founder, CEO & Chief of Staff)
+## How it works
 
-### The Problem
-Leadership teams frequently spend 20–30 minutes of their Monday morning meeting debating contradictory market vibes or arguing about macroeconomic news before aligning on weekly priorities.
+Whether reads public market data, turns it into guidance for the week, and gives you something to share. Each decision has three parts, an **Action**, a **Threshold** and a **Reversal Condition**, which you use to pace hiring, spend, and risk.
 
-### The Workflow
+---
+
+## 1. Monday leadership sync (founder, CEO, chief of staff)
+
+### The problem
+Leadership teams often spend 20–30 minutes of their Monday meeting arguing about the market before they agree on the week's priorities.
+
+### What to do
 1. **At 8:45 AM Monday**, the Chief of Staff pulls the weekly brief:
    ```bash
    bun run cli:whether -- brief slack
    ```
    *(Or clicks **Copy Brief** from the top fold of [whether.work](https://whether.work))*
 2. Pastes the snippet into `#leadership` on Slack.
-3. The team uses the **Room to move** as their baseline agenda constraint:
+3. The team starts the agenda from **Room to move**:
    - **Score > 75 (Sunny / Expansion):** Fast-track hiring and expansion decisions.
    - **Score 50–74 (Guarded Expansion / Transitional):** Stage capital commitments; enforce 6-month payback limits.
    - **Score < 50 (Defensive / Scarcity):** Freeze fixed-cost commitments; review all pipeline assumptions.
 
-### Concrete Exemplary Artifact
+### Example brief
 ```markdown
 🌤️ WHETHER WEEKLY BRIEF · Week 34 (2026-w34)
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -51,34 +47,34 @@ Permanent Citable Record: https://whether.work/brief/2026-w34
 
 ---
 
-## 2. Engineering & Tech Debt Prioritization (VP Eng / CTO)
+## 2. Engineering and tech debt (VP Eng, CTO)
 
-### The Problem
-An engineering lead requests 3 months of team capacity for an infrastructure database refactor. In a zero-interest-rate environment, speculative platform investments are easily approved. In a tight capital regime, multi-quarter un-shipped rewrites can jeopardize company runway.
+### The problem
+An engineering lead asks for 3 months of team time to refactor the database. When interest rates are near zero, work like that is easily approved. When money is tight, a rewrite that takes several quarters to ship can put the company's runway at risk.
 
-### The Workflow
-1. VP of Engineering consults the **Decision Shield** rules for *Infrastructure / Architecture*:
+### What to do
+1. The VP of Engineering checks the **Decision Shield** rules for *Infrastructure / Architecture*:
    ```bash
    bun run cli:whether -- scenario --action rewrite --horizon 6m
    ```
-2. Evaluates the cost of capital against the payback constraint.
+2. They compare the cost of capital with the payback limit.
 
-### Exemplary Decision Contract
+### Example decision
 - **Current Posture:** *Guarded Expansion (Base Rate 5.25%, Curve Flat/Inverted)*
 - **Decision Rule:**
-  - **Action:** Split the database rewrite into 2-week independently releasable slices that deliver immediate compute cost reduction ($\ge 15\%$).
-  - **Threshold / Guardrail:** If the rewrite cannot demonstrate measurable cost savings within 90 days, halt phase 2.
-  - **Reversal Condition:** Greenlight long-term architectural migrations only when the Yield Curve steepens $\ge 50\text{ bps}$ and Fed rate cuts reduce capital scarcity.
+  - **Action:** Split the database rewrite into 2-week slices that can each ship alone and cut compute cost right away ($\ge 15\%$).
+  - **Threshold / Guardrail:** If the rewrite shows no measurable cost savings within 90 days, stop before phase 2.
+  - **Reversal Condition:** Approve long architectural migrations only when the Yield Curve steepens $\ge 50\text{ bps}$ and Fed rate cuts make capital less scarce.
 
 ---
 
-## 3. Runway & Headcount Budgeting (CFO / VP Finance)
+## 3. Runway and headcount budgeting (CFO, VP Finance)
 
-### The Problem
-Finance needs objective, non-emotional criteria to determine when runway buffers must expand from 12 months to 18–24 months, and when open headcount requisitions must be held.
+### The problem
+Finance needs set criteria for when to raise the runway buffer from 12 months to 18–24 months, and when to hold open headcount.
 
-### The Workflow
-1. Finance integrates Whether's expanded status into their monthly FP&A review:
+### What to do
+1. Finance adds Whether's expanded status to its monthly FP&A review:
    ```bash
    curl -s "https://whether.work/api/cli/status?view=expanded" | jq '.boundedDecision'
    ```
@@ -117,22 +113,22 @@ month, and what comes in.
 6. Under **Set your own rules** on `/operate`, leave "Say what a pause or restart means at my runway"
    ticked: the email the day a market line is crossed then says what it means at your runway band.
 
-### Exemplary FP&A Rule
-- **Baseline Rule:** If **BBB Spreads $\ge 2.20\%$** or **Cash Availability Index $\le 45$**, capital markets are pricing significant credit distress.
-- **Immediate Budget Adjustment:**
+### Example FP&A rule
+- **Rule:** If **BBB Spreads $\ge 2.20\%$** or **Cash Availability Index $\le 45$**, capital markets are pricing significant credit distress.
+- **Budget change:**
   1. Increase minimum forward cash buffer from 12 months to 18 months.
-  2. Shift uncommitted variable marketing spend to high-intent conversion channels.
+  2. Move uncommitted variable marketing spend to high-intent conversion channels.
   3. Require CFO sign-off for any non-revenue headcount additions.
 
 ---
 
-## 4. Autonomous Agent Sprint Refinement (AI / DevOps Lead)
+## 4. AI agents that sort tickets (AI or DevOps lead)
 
-### The Problem
-Autonomous AI agents (such as Cursor, Claude Desktop, or Antigravity) running sprint ticket triage or PR reviews lack external macroeconomic context and may prioritize high-risk, speculative exploratory tickets over revenue-protective fixes.
+### The problem
+AI agents (such as Cursor, Claude Desktop, or Antigravity) that sort sprint tickets or review PRs don't know what the economy is doing. They may put risky exploratory tickets ahead of fixes that protect revenue.
 
-### The Workflow
-1. Configure Whether's native **Model Context Protocol (MCP)** server:
+### What to do
+1. Add Whether's **Model Context Protocol (MCP)** server:
    ```json
    {
      "mcpServers": {
@@ -142,7 +138,7 @@ Autonomous AI agents (such as Cursor, Claude Desktop, or Antigravity) running sp
      }
    }
    ```
-2. The agent executes a pre-sprint triage tool call:
+2. Before the sprint, the agent calls it:
    ```typescript
    // Agent queries whether status
    const brief = await mcp.callTool("whether", "get_weekly_brief", { cadence: "weekly" });
@@ -153,7 +149,7 @@ Autonomous AI agents (such as Cursor, Claude Desktop, or Antigravity) running sp
    }
    ```
 
-### Exemplary Agent Prompt Handoff
+### Example handoff to an agent
 ```json
 {
   "cadence": "weekly",
@@ -173,30 +169,30 @@ Autonomous AI agents (such as Cursor, Claude Desktop, or Antigravity) running sp
 
 ---
 
-## 5. Board Pack Preparation & Quarterly Governance (Founder / Board Member)
+## 5. Board packs and quarterly reviews (founder, board member)
 
-### The Problem
-During quarterly Board meetings, investors and directors may question past hiring or spending decisions with hindsight bias ("Why did we slow down hiring in Q2?").
+### The problem
+In quarterly board meetings, investors and directors may question past hiring or spending decisions with hindsight ("Why did we slow down hiring in Q2?").
 
-### The Workflow
-1. Export the immutable historical decision record:
+### What to do
+1. Export the record of past decisions:
    ```bash
    curl -s "https://whether.work/api/decision-memory?clientId=acme-corp&format=csv" > board-macro-audit.csv
    ```
-2. Attach the permanent citable permalinks (`https://whether.work/brief/YYYY-wWW`) to the Board deck annex.
+2. Add the permanent links (`https://whether.work/brief/YYYY-wWW`) to the board deck's annex.
 
-### Exemplary Board Slide Citation
+### Example citation on a board slide
 > *"In Q2 2026, management paced hiring and preserved 21 months of runway in alignment with Whether's published Scarcity posture (Record Date: 2026-05-14, BBB spread 2.45%). This discipline protected cash without requiring dilutive bridge financing."*
 
 ---
 
-## Summary Matrix
+## Summary
 
-| Persona | Primary Ritual | Preferred Tool / Endpoint | Core Output |
+| Who | When | Command, page or endpoint | What you get |
 | :--- | :--- | :--- | :--- |
-| **Founder / CEO** | Monday Standup | `whether brief slack` | 60-second Slack Posture Call |
-| **VP Engineering** | Sprint Planning & Debt Review | `whether scenario` / Decision Shield | Payback-Bounded Tech Debt Rules |
+| **Founder / CEO** | Monday Standup | `whether brief slack` | The week's guidance, to paste into Slack |
+| **VP Engineering** | Sprint Planning & Debt Review | `whether scenario` / Decision Shield | Tech debt rules with a payback limit |
 | **Founder without a finance lead** | Before a hire, a cut or a raise | `/operate/financial` runway planner; "Test it against your runway" on `/` | Runway, cash-out month and raise dates from cash, spend and revenue; budget memo |
-| **CFO / VP Finance** | Monthly FP&A Review | `GET /api/cli/status?view=expanded`, `/share` (investor update, board slide) | Runway-calibrated call; letter and board-pack artifacts |
-| **AI Agents** | Automated Ticket Triage | MCP (`/api/mcp`) / `GET /api/agent` | Policy-Constrained Ticket Tagging |
-| **Board / Directors** | Quarterly Governance | `GET /api/decision-memory` / `/history` | Auditable Capital Discipline Log |
+| **CFO / VP Finance** | Monthly FP&A Review | `GET /api/cli/status?view=expanded`, `/share` (investor update, board slide) | Guidance for your runway; the investor letter and board slide |
+| **AI Agents** | Automated Ticket Triage | MCP (`/api/mcp`) / `GET /api/agent` | Tickets tagged by the week's rules |
+| **Board / Directors** | Quarterly Governance | `GET /api/decision-memory` / `/history` | A record of past decisions |

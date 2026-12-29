@@ -4,45 +4,29 @@
 
 ---
 
-## What this system does in plain English
+## What it does
 
-Whether is not a generic macro dashboard.
+Whether reads a small set of public market and macro signals, works out what kind of environment they point to, and turns that into guidance. The result is a brief that a founder or product leader can read quickly and share with a team.
 
-It pulls in a small set of public market and macro signals, decides what kind of operating environment those signals imply, translates that into practical guidance, and packages the result into a brief that a founder or product leader can read quickly and share with a team.
-
-In simple terms, the product answers four questions:
+The brief answers four questions:
 
 - What changed this week?
 - What kind of environment are we in?
 - What should we tighten, loosen, or revisit?
 - What can we share in a meeting or Slack without rewriting it from scratch?
 
-The architecture is built around that flow:
-
-**signals → posture → decisions → shareable artifact**
-
----
-
-## System overview
-
-Whether turns public macro signals into a weekly operating read for startup and product leaders.
-
-The system is not mainly trying to teach macroeconomics. It is trying to help an operator make a faster call about what to do next.
-
-At a high level, the product works like this:
+The code follows the same order: **signals → posture → decisions → shareable artifact**.
 
 1. Collect market and macro signals.
-2. Turn those signals into a simple read on the current environment.
+2. Turn them into a simple read on the current environment.
 3. Map that environment to operating guidance.
 4. Render the result as a brief, decision card, answer page, or export.
 
-The architecture is optimized for **decision transmission**: turning noisy inputs into a recommendation that can be scanned quickly, acted on, and shared with other people.
+These docs call the goal **decision transmission**: a reader can scan the recommendation, act on it, and share it.
 
 ---
 
 ## High-level architecture diagram
-
-This diagram shows the core path through the system. Data comes in, the core logic interprets the environment, report builders shape that interpretation into something presentable, and the app turns it into pages and exports.
 
 ```mermaid
 graph TB
@@ -96,8 +80,6 @@ graph TB
 
 ## Data flow: Signals → Posture → Decision → Artifact
 
-This is the product's main loop in plain English: gather signals, classify the moment, map that to action, and hand the user something usable.
-
 ```mermaid
 sequenceDiagram
     participant D as Data Layer
@@ -126,7 +108,7 @@ sequenceDiagram
 
 ## Regime classification logic
 
-This is the central compression step in the system. Instead of asking the user to interpret raw macro data directly, Whether converts that data into a smaller set of operating environments.
+Whether sorts the macro data into one of four operating environments, so readers don't have to interpret the raw data.
 
 ```mermaid
 graph TD
@@ -164,11 +146,11 @@ graph TD
 
 ## Core module breakdown
 
-These modules form the core reasoning path of the product. They matter more than the UI because this is where raw signals become posture, guidance, and final output.
+These modules turn raw signals into posture and guidance.
 
 ### `lib/regimeEngine.ts`
 
-The core classification engine. It takes normalized market inputs and decides what kind of environment the operator is in.
+Takes normalized market inputs and decides which environment they describe.
 
 `evaluateRegime()` is a composition of two steps. `scoreRegime()` (`lib/regimeEngineScoring.ts`) is the
 deterministic scorer and writes no copy: profile, contributors, warnings, the machine's transition cause and
@@ -205,7 +187,7 @@ still rewrites archived text on the next regeneration.
 
 ### `lib/playbook.ts`
 
-Maps each regime to practical operating guidance. This is the layer that turns environmental assessment into advice about how to behave.
+Maps each regime to operating guidance.
 
 **Key Functions:**
 - `buildPlaybookGuidance()` — Get stop/start/fence guidance for a regime
@@ -223,7 +205,7 @@ type OperatingLeverKey =
 
 ### `lib/report/homeBrief/homeBriefModel.ts`
 
-Builds the main homepage brief model. It combines the regime call, operating guidance, and recent context into a structure the UI can render cleanly.
+Builds the homepage brief model from the regime call, operating guidance, and recent context.
 
 **Key Functions:**
 - `buildHomeBriefModel()` — Core assembly function
@@ -231,7 +213,7 @@ Builds the main homepage brief model. It combines the regime call, operating gui
 
 ### `lib/report/home/homePageAssembler.ts`
 
-Composes the full homepage. It coordinates data loading, model assembly, and section-level output so the weekly brief arrives as one coherent page.
+Composes the full homepage: loads the data, builds the models, and puts the sections together.
 
 **Key Functions:**
 - `assembleHomePage()` — Full page assembly
@@ -240,7 +222,7 @@ Composes the full homepage. It coordinates data loading, model assembly, and sec
 
 ## App layer structure
 
-The app layer delivers the outputs of the reasoning system across the primary workflow routes:
+The app layer renders those results on these routes:
 
 ```
 app/
@@ -283,7 +265,7 @@ app/
 
 ## API layer
 
-The API layer exposes the same core reasoning in machine-readable form.
+The API layer serves the same results as data.
 
 ### Summary APIs (`/api/*`)
 
@@ -360,7 +342,7 @@ flowchart TD
 
 ## Loop stage module boundaries
 
-Hard lines between data prep, decision logic, and presentation:
+Data prep, decision logic, and presentation stay separate:
 
 ### 1) Signals (normalize and readiness)
 - **Owner modules:** `lib/report/data/reportData.ts`, `lib/fred.ts`, `lib/sensors.ts`

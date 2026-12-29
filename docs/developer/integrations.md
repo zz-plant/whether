@@ -1,20 +1,20 @@
 # Integrations and operations
 
-Practical integration patterns for agent workflows, delivery systems, and reliability gates.
+How to connect agents and delivery tools, and what to check before you send.
 
-## 1) Agent integration baseline
+## 1) Agents
 
-Recommended pull sequence:
+Recommended order:
 1. Discover capabilities via `/.well-known/whether-agent.json`.
-2. Pull `/api/agent?cadence=weekly` for the default operating horizon.
-3. Pull monthly/quarterly/yearly only when planning horizon expands.
-4. Preserve `provenance`, `recordDateLabel`, and `generatedAt` in downstream artifacts.
+2. Pull `/api/agent?cadence=weekly` by default.
+3. Pull monthly/quarterly/yearly only when you're planning further ahead.
+4. Keep `provenance`, `recordDateLabel`, and `generatedAt` in whatever you pass on.
 
 ### Browser clients and CORS
 
-`/api/agent` supports read-only browser tool clients with permissive CORS and `OPTIONS` preflight.
+Browser clients can read `/api/agent`: it has permissive CORS and answers `OPTIONS` preflight.
 
-## 2) Alert-driven signal operations
+## 2) Alerts
 
 ### Alert generation flow
 
@@ -28,7 +28,7 @@ Recommended pull sequence:
 - Trigger delivery runs: `POST /api/alert-deliveries`.
 - Inspect run history: `GET /api/alert-deliveries` (cron secret). Each alert email that sent is one row; `?clientId=<SHA-256 hex of the address>` narrows it to one subscriber.
 
-## 3) Reliability and publish gates
+## 3) Checks before you publish
 
 ### Health gate
 
@@ -47,7 +47,7 @@ Before posting to Slack/email/webhooks:
 2. Require `alignmentStatus === "aligned"` (no mismatched constraints).
 3. Include `recordDateLabel`, `generatedAt`, and provenance in the outgoing payload.
 
-## 4) Exemplary TypeScript Integration Client
+## 4) Example TypeScript client
 
 ```typescript
 import { z } from "zod";
@@ -91,9 +91,9 @@ export async function fetchWeeklyOperatingCall(baseUrl = "https://whether.work")
 
 ---
 
-## 5) Model Context Protocol (MCP) Integration Pattern
+## 5) Model Context Protocol (MCP)
 
-When integrating Whether with Cursor, Claude Desktop, or custom agent runtimes:
+For Cursor, Claude Desktop, or your own agent:
 
 ```json
 {
