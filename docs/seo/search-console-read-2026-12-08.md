@@ -69,7 +69,9 @@ search an AI assistant calls. Google was not checked.
   Googlebot's 326.
 - **Bing mostly holds what every page links to.** Its first ten results for the site are the home
   page, seven other pages, mostly ones the footer or header links, and two JSON endpoints.
-- **DuckDuckGo finds no page on another site that names whether.work.**
+- **Almost nothing links in.** DuckDuckGo finds no page on another site that names whether.work. The
+  assistant's search finds one, the MCP server's listing on Glama, which Glama built from the
+  official MCP registry.
 - **The words differ.** The first four results for "should I raise now or wait startup" all have
   "raise now" and "wait" in the title. Ours said "raise capital now". "Startup funding climate this
   week" returns climate-technology pages.

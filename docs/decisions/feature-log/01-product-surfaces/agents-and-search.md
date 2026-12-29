@@ -236,7 +236,7 @@ a different line from the page a reader would open.
 The owner asked for the gaps in a competitor comparison to be closed. One was that ten searches a
 founder would type never returned whether.work. The read behind this entry is in
 `docs/seo/search-console-read-2026-12-08.md`: the raise answer was missing from both search
-indexes that could be checked, no page on another site was found naming whether.work, and the
+indexes that could be checked, one page on another site was found naming whether.work, and the
 answer's title used none of the words the ranking pages share.
 
 - **Two titles.** "Should startups raise capital now?" became "Should startups raise now or
