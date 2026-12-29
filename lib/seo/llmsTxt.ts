@@ -2,6 +2,7 @@ import { AGENT_SKILLS_INDEX_PATH, AGENT_START_TOOL, AI_CATALOG_PATH, API_CATALOG
 import { MONTH_END_RECORD_CSV_PATH, MONTH_END_RECORD_JSON_PATH } from "../report/history/monthEndRecordPaths";
 import { describeToolParams } from "../agent/registry";
 import { describeAgentTools } from "../agent/tools";
+import { PLAN_CHECK_PROMPT } from "../agent/planCheck";
 import { WEEKLY_CHECK_PROMPT, WEEKLY_CHECK_SKILL_PATH } from "../agent/weeklyCheck";
 import { MCP_PROTOCOL_VERSIONS } from "../mcp/serverIdentity";
 import { PUBLISH_MAX_RECORD_AGE_DAYS } from "../report/brief/briefPublishGuard";
@@ -173,6 +174,12 @@ export const buildLlmsTxt = (baseUrl: string) => {
     ...WEEKLY_CHECK_PROMPT.split("\n").map((line) => `> ${line}`.trimEnd()),
     "",
     `The same check as a skill, with what to do for a plan and for a board update: ${baseUrl}${WEEKLY_CHECK_SKILL_PATH}`,
+    "",
+    "## Check a plan against the company's own cash",
+    "",
+    "For an assistant that has these tools and can read the company's bank or accounting tool. It sends the cash, the runway in months and the plan as figures, and nothing else. The user fills in the plan and pastes:",
+    "",
+    ...PLAN_CHECK_PROMPT.split("\n").map((line) => `> ${line}`.trimEnd()),
     "",
     "## Guidance for agents",
     "- Core operator loop: start with `get_state` (or `/api/agent?view=state`), test a specific hire or spend with `stress_test_plan`, and audit saved decisions against today's scores and company runway/burn with `check_decision_staleness`",

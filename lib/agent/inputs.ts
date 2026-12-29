@@ -110,7 +110,7 @@ export const planCommitmentsInput = z.preprocess(
   z
     .array(
       z.strictObject({
-        category: decisionCategoryInput.describe("The kind of decision. PRICING covers vendor deals and annual contracts as well as discounts."),
+        category: decisionCategoryInput.describe("The kind of decision. PRICING covers vendor deals and annual contracts as well as discounts. INFRASTRUCTURE covers office leases."),
         direction: z.preprocess(upperCased, z.enum(COMMITMENT_DIRECTIONS)).default("COMMIT").describe("COMMIT adds it; REDUCE pauses, defers or cuts it. Defaults to COMMIT."),
         amountUsd: numberInput.pipe(z.number().positive()).optional().describe("The amount in dollars, at the cadence given. Leave it out when the plan names none."),
         cadence: z.preprocess(upperCased, z.enum(COMMITMENT_CADENCES)).default("ONE_OFF").describe("How often the amount is paid. Defaults to ONE_OFF."),

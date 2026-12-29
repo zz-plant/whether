@@ -5,6 +5,7 @@ import { ContentPageShell } from "../components/ui/contentPageShell";
 import { JsonLdScript } from "../components/jsonLdScript";
 import { WHETHER_AGENT_MANIFEST_PATH } from "../../lib/agent/discovery";
 import { describeAgentTools } from "../../lib/agent/tools";
+import { PLAN_CHECK_PROMPT } from "../../lib/agent/planCheck";
 import { WEEKLY_CHECK_PROMPT, WEEKLY_CHECK_SKILL_PATH } from "../../lib/agent/weeklyCheck";
 import { CopyTextButton } from "../components/copyTextButton";
 import { ToolRunner } from "./ToolRunner";
@@ -192,6 +193,30 @@ export default function ApiDocsPage() {
               Read the skill
             </a>
             .
+          </p>
+        </section>
+
+        <section id="plan-check" className="space-y-4">
+          <h2 className="type-section">Check a plan against your own cash</h2>
+          <p className="text-fluid-base text-slate-300">
+            Fill in your plan at the end of the first line, and paste this into an assistant that has Whether connected. It finds your cash and spend in your
+            bank or accounting tool, or asks you for them, then checks the plan against this week&apos;s guidance.
+          </p>
+          <pre className="overflow-x-auto whitespace-pre-wrap rounded-lg border border-[color:var(--border-subtle)] bg-[var(--bg-nested)] p-3 text-fluid-sm leading-relaxed text-slate-300 [overflow-wrap:anywhere]">
+            {PLAN_CHECK_PROMPT}
+          </pre>
+          <CopyTextButton label="Copy the plan check" text={PLAN_CHECK_PROMPT} targetId="plan-check" activationCommitment={null} />
+          <p className="text-xs text-slate-300">
+            We receive three things: your cash, your runway in months, and the plan as a kind of decision, a cost and a headcount. We use them to
+            work out the answer and don&apos;t store them. Your spend, revenue and transactions stay with your assistant, whose
+            provider handles them under its own terms.
+          </p>
+          <p className="text-xs text-slate-300">
+            Mercury is one example, and it isn&apos;t affiliated with Whether.{" "}
+            <a href="https://docs.mercury.com/docs/what-is-mercury-mcp" className="text-sky-300 underline-offset-2 hover:underline">
+              Mercury&apos;s connection
+            </a>{" "}
+            reads balances and transactions. It can also make changes if you grant that, and this check only needs to read.
           </p>
         </section>
 
