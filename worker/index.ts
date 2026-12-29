@@ -35,7 +35,7 @@ import { API_CATALOG_PATH, WHETHER_AGENT_MANIFEST_PATH } from "../lib/agent/disc
 import { agentCatalogResponse } from "../lib/agent/aiCatalog";
 import { RELEASE_WATCH_CRON, watchReleases } from "../lib/delivery/releaseWatch";
 import { apiCatalogResponse } from "../lib/agent/apiCatalog";
-import { negotiateMarkdown, withAgentDiscoveryLinks } from "../lib/runtime/agentResponse";
+import { inRequestedType, negotiateMarkdown, withAgentDiscoveryLinks } from "../lib/runtime/agentResponse";
 import {
   agentManifestResponse,
   WEBMCP_MANIFEST_PATH,
@@ -402,11 +402,14 @@ const worker = {
         const agentCatalog = agentCatalogResponse(request);
         if (agentCatalog) return agentCatalog;
 
-        /* Markdown negotiation: an agent that asks for text/markdown at the homepage is
-           served the Markdown brief instead of HTML (lib/runtime/agentResponse.ts).
-           Browsers never send that Accept header, so no reader sees a difference. */
+        /* Markdown negotiation: an agent that asks for text/markdown is served the Markdown
+           brief at the homepage, and any other page's main content as Markdown
+           (lib/runtime/agentResponse.ts). Browsers never send that Accept header, so no
+           reader sees a difference. */
         const markdownRequest = negotiateMarkdown(request);
-        const response = withAgentDiscoveryLinks(await handler.fetch(markdownRequest ?? request, env, ctx));
+        const response = withAgentDiscoveryLinks(
+          await inRequestedType(request, await handler.fetch(markdownRequest ?? request, env, ctx)),
+        );
         recordRetrievalRequest(request, response, url.pathname);
 
         const cookieHeader = request.headers.get("cookie");

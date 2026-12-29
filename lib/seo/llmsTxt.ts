@@ -168,6 +168,7 @@ export const buildLlmsTxt = (baseUrl: string) => {
     "## Guidance for agents",
     "- Core operator loop: start with `get_state` (or `/api/agent?view=state`), test a specific hire or spend with `stress_test_plan`, and audit saved decisions against today's scores and company runway/burn with `check_decision_staleness`",
     "- Prefer /brief.md for reading and summarizing: it is structured Markdown",
+    "- To read any other page as Markdown, request it with the header `Accept: text/markdown`",
     "- Use /api/agent for structured JSON, or for a monthly, quarterly or yearly window",
     "- Scores are compared with last week's published brief, or with the previous month-end reading where there is none from the previous one to two weeks. Either is named by date (`comparedWith`)",
     "- The homepage (/) has JSON-LD for the brief (schema.org/Report), this week's reading (Dataset) and its questions (Question), each matching what the page prints",
