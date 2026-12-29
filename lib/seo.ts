@@ -40,9 +40,11 @@ export const siteAlternateNames: readonly string[] = ["Whether Weekly Brief", ne
  * "The day a line is crossed" (until 2026-11-03) named the mechanism on every
  * page; the reader's question is the answer, not the line. "Restart", not "resume"
  * (2026-11-10): the restart line's verb, as every row and email says it since 2026-10-30.
+ * "Compare … with set limits", not "tell you when to" (2026-12-29): it says what the site does
+ * and leaves the decision with the reader.
  */
 export const canonicalPositioningLine =
-  "We read interest rates and credit markets and tell you when to pause or restart hiring, spending and fundraising. Updated every Monday, with an email the day the guidance changes.";
+  "We compare interest rates and credit markets with set limits for pausing or restarting hiring, spending and fundraising. Updated every Monday, with an email the day the guidance changes.";
 /*
  * The category line as the homepage's first-visit orientation: whom it is for,
  * then the line itself. The page opens on the week's guidance, which says what
