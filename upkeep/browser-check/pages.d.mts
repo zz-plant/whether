@@ -23,9 +23,13 @@ export type Report = {
 export const SITE: string;
 export const PAGES: string[];
 export const PRESS_ON: string;
-export const DEAD_BUTTONS: string;
 export const SIZES: { name: string; width: number; height: number }[];
 export function probePage(): Probe;
 export function pressTheme(): "missing" | "pressed";
+export function tryThemeButton(page: {
+  press: () => Promise<string>;
+  readTheme: () => Promise<string>;
+  pause: (ms: number) => Promise<unknown>;
+}): Promise<string | null>;
 export function judgePage(probe: Probe | null, scriptErrors?: string[]): string[];
 export function buildReport(run: { browser: string; startedAt: Date; checked: number; problems: Problem[]; error?: string }): Report;

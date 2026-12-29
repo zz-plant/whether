@@ -13,7 +13,8 @@ once by email.
 Each leaves a report in the private bucket `whether-backups`. The site reads both every night and
 emails what is new (`lib/delivery/browserChecks.ts`). What counts as broken is in `pages.mjs`: a page
 that does not load, has no heading, lost its styling, scrolls sideways, is missing pictures, has a
-script error (WebKit only), or whose buttons do nothing.
+script error (WebKit only), or whose light/dark button still does nothing after 15 seconds of trying.
+That button is on the home page and stands for the rest: it works only once the page's scripts have started.
 
 Create the bucket first: `docs/cloudflare-deployment-runbook.md`, "Backups".
 
