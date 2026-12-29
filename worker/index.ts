@@ -28,7 +28,7 @@ import { recordActivationFunnel } from "../lib/telemetry/recordActivationFunnel"
 import { sendOpsFailureNotice, type FailedStep } from "../lib/delivery/opsNotice";
 import { recordRunOutcome } from "../lib/delivery/runOutcomes";
 import { readBrowserChecks } from "../lib/delivery/browserChecks";
-import { checkGitHubToken, checkMonthEndArchive, checkWeekPublished } from "../lib/delivery/upkeepChecks";
+import { checkGitHubToken, checkMonthEndArchive, checkWeekPublished, isBriefFreezeDue } from "../lib/delivery/upkeepChecks";
 import { checkWeeklyClaims } from "../lib/delivery/weeklyClaimsCheck";
 import { siteUrl } from "../lib/siteUrl";
 import { API_CATALOG_PATH, WHETHER_AGENT_MANIFEST_PATH } from "../lib/agent/discovery";
@@ -175,7 +175,8 @@ const worker = {
     /* Tuesday's daily run also checks the site's upkeep. Pages are read from the app's own
        handler, in this isolate, so a check sees what a visitor is served and nothing crosses the
        public edge. */
-    const isUpkeepDay = isDailyIngestion && new Date(event.scheduledTime).getUTCDay() === 2;
+    const scheduledDay = new Date(event.scheduledTime).getUTCDay();
+    const isUpkeepDay = isDailyIngestion && scheduledDay === 2;
     const serveInProcess = (path: string) =>
       runWithRequestContext({ assetFetcher: (assetRequest) => env.ASSETS.fetch(assetRequest) }, () =>
         handler.fetch(new Request(new URL(path, siteUrl)), env, ctx),
@@ -292,10 +293,11 @@ const worker = {
       });
     }
 
-    /* Monday only, where the trial is on: freeze this week's brief into the citable archive
-       behind a pull request. The Workflow retries the live read hourly when the data is not
-       publishable yet. */
-    if (!isDailyIngestion && env.WHETHER_BRIEF_FREEZE_WORKFLOW === "1" && env.BRIEF_FREEZE_WORKFLOW) {
+    /* Where the lane is on: freeze this week's brief into the citable archive behind a pull
+       request, on Monday and again on any later night the week is still missing. The Workflow
+       retries the live read hourly when the data is not publishable yet. */
+    const freezesThisWeek = isBriefFreezeDue({ isWeeklyRun: !isDailyIngestion, now: new Date(event.scheduledTime) });
+    if (freezesThisWeek && env.WHETHER_BRIEF_FREEZE_WORKFLOW === "1" && env.BRIEF_FREEZE_WORKFLOW) {
       const workflow = env.BRIEF_FREEZE_WORKFLOW;
       /* Named for what it measures: handing the workflow to Cloudflare. Whether the
          week was actually frozen is a separate `brief-freeze` row the workflow
@@ -326,10 +328,14 @@ const worker = {
       });
     }
 
-    /* Tuesday's daily run, twelve hours after Monday's brief: what can stop without any step
+    /* Wednesday, once Monday's try and Tuesday's have both had time to land. */
+    if (isDailyIngestion && scheduledDay === 3) {
+      await step("upkeep/week-published", async () => checkWeekPublished());
+    }
+
+    /* Tuesday's daily run, twelve hours after Monday's brief: what else can stop without any step
        above failing. */
     if (isUpkeepDay) {
-      await step("upkeep/week-published", async () => checkWeekPublished());
       await step("upkeep/month-end-archive", async () => checkMonthEndArchive());
       await step("upkeep/github-token", () => checkGitHubToken());
       /* Production only, like the binding: Workers AI compares what the pages say. */

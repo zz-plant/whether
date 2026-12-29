@@ -40,8 +40,8 @@ differently. Details: `docs/cloudflare-deployment-runbook.md` ("Trial infrastruc
 **What stops without failing (2026-12-22).** Every step reports its own failure, so what was left
 unwatched is work that stops with nothing failing. The Worker watches it now, with no routine and no
 GitHub Actions minutes. On Tuesdays the daily run adds four steps: the week's claims agree on every
-surface (`lib/delivery/weeklyClaimsCheck.ts`), this week's brief is in the deployed archive, the
-month-end archive is current, and the GitHub token is accepted and has more than three weeks left
+surface (`lib/delivery/weeklyClaimsCheck.ts`), this week's brief is in the deployed archive (checked
+on Wednesdays since 2026-12-29, after two tries at it), the month-end archive is current, and the GitHub token is accepted and has more than three weeks left
 (`lib/delivery/upkeepChecks.ts`). A failure goes out in the ordinary failure email. The ingest
 coordinator's hourly alarm, which does not depend on the cron triggers, sends one email when a
 scheduled run stops running (`lib/delivery/overdueRuns.ts`). These do the claims read-through
@@ -49,6 +49,13 @@ routine's whole job.
 The claims step runs first, before the day's refresh. Its first run (2026-12-29) came a minute after
 one, compared the new reading on `/api/agent` with a `/api/decision` cached for five minutes, and
 emailed a disagreement that cleared by itself.
+
+**One bad Monday lost the week (2026-12-29).** The Monday cron was the freeze's only try. An outage
+longer than its five hourly retries, or one failed branch build, meant no brief unless a person acted
+by Sunday, and a second run would have met the same failed commit. The daily run now starts the
+Workflow again on every later night the week is missing, and a pull request without a passing build
+gets a new commit. `tests/worker/weeklyBriefFreezeReporting.test.ts` runs the first week of 2027 both
+ways, from a failed Monday to a merge that night.
 
 **A brief is filed under the week it is published in (2026-12-29).** The record took its week from the
 reading's date, and Monday's reading is four to six days old, so Monday's run always filed its brief

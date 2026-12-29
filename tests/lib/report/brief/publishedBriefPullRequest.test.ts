@@ -128,6 +128,7 @@ describe("openPublishedBriefPullRequest", () => {
     const methods = github.calls.map((call) => `${call.method} ${call.path.split("?")[0]}`);
     assert.deepEqual(methods, [
       "GET /pulls",
+      "GET /pulls",
       "GET /git/ref/heads/main",
       `GET /git/ref/heads/${encodeURIComponent(result.branch)}`,
       "POST /git/refs",
@@ -158,6 +159,39 @@ describe("openPublishedBriefPullRequest", () => {
     assert.equal(second.alreadyOpen, true);
     assert.equal(second.pullRequest.number, first.pullRequest.number);
     assert.equal(github.openPulls.length, 1);
+  });
+
+  /* Nothing rebuilds a commit whose build failed, or never started because the account was out of
+     build minutes. Until 2026-12-29 a second run met the same commit and gave up on it again. */
+  it("gives a pull request without a passing build a new commit on today's main", async () => {
+    for (const conclusion of ["failure", null]) {
+      const github = new FakeGitHub(fileBody(bundled));
+      const record = nextWeekRecord();
+      const first = await openPublishedBriefPullRequest({ client: github.client(), update: buildPublishedBriefFileUpdate(record, bundled), now });
+      assert.ok(first.opened);
+      const failedCommit = github.branches.get(first.branch);
+      github.buildOf = () => conclusion;
+
+      const update = buildPublishedBriefFileUpdate({ ...record, summary: "The next night's reading." }, bundled);
+      const second = await openPublishedBriefPullRequest({ client: github.client(), update, now });
+
+      assert.ok(second.opened);
+      assert.equal(second.pullRequest.number, first.pullRequest.number);
+      assert.notEqual(github.branches.get(first.branch), failedCommit);
+      assert.equal(github.files.get(`${first.branch}:${PUBLISHED_BRIEFS_FILE_PATH}`)?.content, update.content);
+    }
+  });
+
+  it("leaves a week alone once a person has closed its pull request", async () => {
+    const github = new FakeGitHub(fileBody(bundled));
+    const update = buildPublishedBriefFileUpdate(nextWeekRecord(), bundled);
+    await openPublishedBriefPullRequest({ client: github.client(), update, now });
+    github.closedPulls = github.openPulls.splice(0).map((pull) => ({ ...pull, merged: false }));
+
+    const result = await openPublishedBriefPullRequest({ client: github.client(), update, now });
+
+    assert.equal(result.opened, false);
+    assert.equal(github.openPulls.length, 0);
   });
 
   it("does nothing when the update carries no change", async () => {

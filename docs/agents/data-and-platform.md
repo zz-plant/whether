@@ -151,7 +151,10 @@ behind a pull request, from inside Cloudflare. The routine it stands in for ran 
 egress proxy denies FRED, so every run failed before it had a week to write. The record comes from
 `lib/report/brief/publishedBriefRecord.ts`, which `scripts/freezeWeeklyBrief.ts` also uses, and passes
 `assessPublishReadiness` before anything is built; a week that is not publishable makes the first
-step throw, and the platform retries it hourly up to five times. The archive is append-only at the
+step throw, and the platform retries it hourly up to five times. A week still missing after Monday is
+tried again by every later night's daily run (`isBriefFreezeDue`), and an open pull request without a
+passing branch build gets a new commit on today's main, because nothing rebuilds the old one. A pull
+request a person closed is left closed. The archive is append-only at the
 merge: a slug the base branch already carries is left exactly as it is. The week is the one the run
 happens in; Monday's reading is from the week before and keeps its own date. Promoted to production
 (`WHETHER_BRIEF_FREEZE_WORKFLOW=1`); needs `GITHUB_TOKEN`, which it checks before the live

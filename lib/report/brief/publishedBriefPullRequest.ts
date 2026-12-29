@@ -17,6 +17,7 @@
  * archive bundled into the running deployment — for the reason the regime-history Workflow
  * gives: a preview deployment may be older than main.
  */
+import { readBranchBuild } from "../../github/dataPullRequestMerge";
 import { GitHubRepoClient, type GitHubPullRequest } from "../../github/repoClient";
 import { PublishedBriefIndexSchema, type PublishedBrief } from "./publishedBriefs";
 
@@ -113,9 +114,17 @@ export type OpenPublishedBriefPullRequestResult =
   | { opened: false; reason: string }
   | { opened: true; pullRequest: GitHubPullRequest; branch: string; alreadyOpen: boolean };
 
+/** True when the archive is the only file the pull request changes, so there is no one's own work on it to lose. */
+const holdsOnlyTheArchive = async (client: GitHubRepoClient, number: number) =>
+  (await client.listPullRequestFiles(number)).every((file) => file === PUBLISHED_BRIEFS_FILE_PATH);
+
 /**
  * Idempotent per week: a re-run after a partial failure reuses the branch and, if a PR is
  * already open for it, reports that PR instead of opening a duplicate.
+ *
+ * One left without a passing branch build is the exception. Nothing would build that commit again,
+ * so its branch is made again from today's base with this run's record, which starts a new build.
+ * One a person closed without merging stays closed: that is a decision about the week.
  */
 export const openPublishedBriefPullRequest = async ({
   client,
@@ -128,15 +137,24 @@ export const openPublishedBriefPullRequest = async ({
   }
 
   const branch = publishedBriefBranchName(update.slug);
+  const message = `chore: freeze the ${update.slug} brief to its permanent dated URL`;
 
   const existing = await client.findOpenPullRequest(branch);
-  if (existing) {
-    return { opened: true, pullRequest: existing, branch, alreadyOpen: true };
+  if (!existing && (await client.hasClosedPullRequest(branch))) {
+    return { opened: false, reason: `the pull request for week ${update.slug} was closed, so the week was left alone` };
   }
 
   const baseSha = await client.getBranchHeadSha(base);
   if (!baseSha) {
     throw new Error(`base branch ${base} not found in ${client.repository}`);
+  }
+
+  if (existing) {
+    const build = await readBranchBuild(client, existing.number);
+    if (build.state !== "passed" && (await holdsOnlyTheArchive(client, existing.number))) {
+      await client.commitFiles({ branch, parentSha: baseSha, message, files: [{ path: PUBLISHED_BRIEFS_FILE_PATH, content: update.content }] });
+    }
+    return { opened: true, pullRequest: existing, branch, alreadyOpen: true };
   }
 
   if ((await client.getBranchHeadSha(branch)) === null) {
@@ -148,7 +166,7 @@ export const openPublishedBriefPullRequest = async ({
     await client.putFile({
       path: PUBLISHED_BRIEFS_FILE_PATH,
       branch,
-      message: `chore: freeze the ${update.slug} brief to its permanent dated URL`,
+      message,
       content: update.content,
       sha: current?.sha,
     });

@@ -110,13 +110,13 @@ const freezeWorkflow = async (env: Record<string, unknown>, assemble: () => Prom
   return new StubbedFreeze(ctx, env);
 };
 
-const runFreeze = (workflow: WeeklyBriefFreeze) => {
+const runFreeze = (workflow: WeeklyBriefFreeze, steps: Parameters<WeeklyBriefFreeze["run"]>[1] = inlineSteps) => {
   const event: Parameters<WeeklyBriefFreeze["run"]>[0] = {
     payload: { base: "main" },
     timestamp: new Date(),
     instanceId: "test",
   };
-  return workflow.run(event, inlineSteps);
+  return workflow.run(event, steps);
 };
 
 /* Parsed by the real schema, so a shape drift fails here rather than passing a
@@ -309,6 +309,51 @@ describe("the week's source file at the freeze", () => {
     const after = PublishedBriefIndexSchema.parse(JSON.parse(written?.content ?? "[]"));
     assert.deepEqual(after.slice(0, -1), main, "every earlier week is as it was");
     assert.equal(after.at(-1)?.slug, "2026-w53");
+  });
+
+  /* The first week of 2027 from start to finish, as production runs it: Monday's branch build fails,
+     and that night's run publishes the week without anyone's help. */
+  it("publishes the first week of 2027 the night after Monday's branch build failed", async () => {
+    const main = getPublishedBriefs().filter(({ slug }) => slug <= "2026-w53").reverse();
+    const github = new FakeGitHub(`${JSON.stringify(main, null, 2)}\n`);
+    globalThis.fetch = async (input: RequestInfo | URL, init?: RequestInit) =>
+      new URL(input instanceof Request ? input.url : input).hostname === "api.github.com" ? github.fetcher(input, init) : new Response(treasuryFile);
+    installAnalyticsCapture();
+    const mail: string[] = [];
+    const env = {
+      GITHUB_TOKEN: "t",
+      WHETHER_AUTOMERGE_DATA_PRS: "1",
+      WHETHER_SOURCE_DATA: new MemoryBucket(),
+      WHETHER_OPS_EMAIL: "owner@example.com",
+      EMAIL: { send: async (message: { text: string }) => mail.push(message.text) },
+    };
+    const reportData = buildReportDataFixture({
+      treasury: { isLive: true, fallback_at: undefined, fallback_reason: undefined, record_date: "2026-12-31" },
+    });
+    const runAt = async (now: string) =>
+      runFreeze(
+        await freezeWorkflow(env, () =>
+          assembleCurrentWeekBrief({
+            now: new Date(now),
+            load: async () => ({ reportData, degraded: false, snapshot: buildWeeklyBriefSnapshot({ reportData, degraded: false }) }),
+          }),
+        ),
+        { ...inlineSteps, sleep: async () => {} },
+      );
+    const published = () => PublishedBriefIndexSchema.parse(JSON.parse(github.files.get(`main:${PUBLISHED_BRIEFS_FILE_PATH}`)?.content ?? "[]"));
+
+    github.buildOf = () => "failure";
+    await assert.rejects(runAt("2027-01-04T14:00:00Z"), /branch build .* ended failure/);
+    assert.deepEqual(published(), main);
+
+    github.buildOf = (sha) => (sha.startsWith("sha-commit-") ? "success" : "failure");
+    const night = await runAt("2027-01-05T02:00:00Z");
+    assert.equal(night.merged, true);
+    assert.deepEqual(published().slice(0, -1), main, "every earlier week is as it was");
+    assert.equal(published().at(-1)?.slug, "2027-w01");
+
+    assert.equal((await runAt("2027-01-06T02:00:00Z")).opened, false, "a published week is not published twice");
+    assert.equal(mail.filter((text) => text.includes("ended failure")).length, 1, "one failure email, for the one failure");
   });
 
   it("fetches and saves nothing for a week already published", async () => {

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "bun:test";
 import { noticeOverdueRuns } from "../../../lib/delivery/overdueRuns";
 import { recordRunOutcome } from "../../../lib/delivery/runOutcomes";
-import { checkGitHubToken, checkMonthEndArchive, checkWeekPublished } from "../../../lib/delivery/upkeepChecks";
+import { checkGitHubToken, checkMonthEndArchive, checkWeekPublished, isBriefFreezeDue } from "../../../lib/delivery/upkeepChecks";
 import { monthEndsMissing } from "../../../lib/summary/monthEndLag";
 import { FakeKv } from "../../fixtures/fakeKv";
 
@@ -39,6 +39,25 @@ describe("checkWeekPublished", () => {
     /* ISO 2026 has 53 weeks: Jan 5, 2027 is in week 1 of 2027, which began Jan 4. */
     const result = checkWeekPublished({ briefs: [], now: new Date("2027-01-05T02:00:00.000Z") });
     assert.match(result.error ?? "", /^2027-w01 isn't in the archive\. The newest week there is none/);
+  });
+});
+
+describe("isBriefFreezeDue", () => {
+  const w53 = { slug: "2026-w53", recordDate: "2026-12-29" };
+  const nightly = (day: string, briefs = [w53]) => isBriefFreezeDue({ isWeeklyRun: false, briefs, now: new Date(`${day}T02:00:00Z`) });
+
+  it("tries on Monday afternoon, and on every later night until the week is published", () => {
+    const monday = new Date("2027-01-04T14:00:00Z");
+    assert.equal(isBriefFreezeDue({ isWeeklyRun: true, briefs: [w53], now: monday }), true);
+    /* Tuesday Jan 5 to Sunday Jan 10, the first week of 2027. */
+    for (const day of ["05", "06", "07", "08", "09", "10"]) {
+      assert.equal(nightly(`2027-01-${day}`), true, day);
+      assert.equal(nightly(`2027-01-${day}`, [w53, { slug: "2027-w01", recordDate: "2026-12-31" }]), false, day);
+    }
+  });
+
+  it("leaves the week's first two hours to Monday's own run", () => {
+    assert.equal(nightly("2027-01-04"), false);
   });
 });
 
