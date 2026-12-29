@@ -83,6 +83,23 @@ describe("/api/health", () => {
     assert.deepEqual(body.failingRuns, []);
   });
 
+  it("says whether search engines are told about changed pages, without calling the site degraded", async () => {
+    const previous = process.env.INDEXNOW_KEY;
+    try {
+      delete process.env.INDEXNOW_KEY;
+      const off: Record<string, unknown> = await (await getHealthRoute()).json();
+      assert.equal(off.searchEngineNotice, "off");
+      assert.deepEqual(off.missingSecrets, []);
+      process.env.INDEXNOW_KEY = "abc123";
+      const on: Record<string, unknown> = await (await getHealthRoute()).json();
+      assert.equal(on.searchEngineNotice, "on");
+      assert.doesNotMatch(JSON.stringify(on), /abc123/);
+    } finally {
+      if (previous === undefined) delete process.env.INDEXNOW_KEY;
+      else process.env.INDEXNOW_KEY = previous;
+    }
+  });
+
   it("names a required secret the running lane is missing, and says degraded", async () => {
     Reflect.set(globalThis, "EMAIL", { send: async () => ({}) });
     try {

@@ -193,6 +193,9 @@ export async function GET() {
       staleSources,
       ingestModelAsOf,
       missingSecrets,
+      /* Without the key the daily "Search engine notice" step sends nothing and still passes, so
+         nothing said whether Bing was ever told a page changed (2026-12-29). */
+      searchEngineNotice: readSetting("INDEXNOW_KEY") ? "on" : "off",
       failingRuns,
       runOutcomes,
       ingestionStore,

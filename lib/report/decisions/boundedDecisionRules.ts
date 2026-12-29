@@ -494,7 +494,7 @@ export const decisionAreaCorporateTransmission: Record<DecisionArea, DecisionAre
     whyLineMatters:
       "If you start early, you have more say over timing and terms.",
     ruleOfThumb:
-      "When it's Sunny, raise if you see a good opening. In Freezing or Stormy weeks, start early and put terms ahead of speed.",
+      "Start raising when runway is down to the months a round takes plus the months of cash you want left, even in Freezing weeks. When it's Sunny, you can go sooner.",
     startupMath:
       "Diligence stretches from 4 weeks in Sunny weather to 12+ weeks in Cloudy or Freezing. Start 6 months before you hit your runway floor.",
   },

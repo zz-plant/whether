@@ -1,9 +1,11 @@
 [
   {
     "slug": "startup-funding-climate-this-week",
-    "keyword": "startup funding climate this week",
-    "title": "Startup funding climate this week",
+    "keyword": "startup funding market this week",
+    "title": "How is the startup funding market this week?",
+    "searchDescription": "How easy or hard it is for startups to raise money, read every week from U.S. interest rates and credit markets, and what to check in your fundraising plan.",
     "askedAs": [
+      "startup funding climate",
       "how is the VC funding market right now",
       "is venture funding drying up",
       "how are macro conditions for startups",
@@ -168,9 +170,11 @@
   },
   {
     "slug": "should-startups-raise-capital-now",
-    "keyword": "should startups raise capital now",
-    "title": "Should startups raise capital now?",
+    "keyword": "raise now or wait",
+    "title": "Should startups raise now or wait?",
+    "searchDescription": "Raise now if a late close would leave you short of cash. Wait if you can reach a milestone first. We check how hard money is to raise every week.",
     "askedAs": [
+      "should startups raise capital now",
       "is now a good time to raise money",
       "should we raise a seed round",
       "when should we fundraise",
@@ -205,6 +209,25 @@
       {
         "label": "Carta: preparing a startup fundraise",
         "href": "https://carta.com/learn/startups/fundraising/"
+      }
+    ],
+    "watchouts": [
+      "Waiting for a better market while your own cash date goes by.",
+      "Counting friendly investor meetings as progress toward a close.",
+      "Raising because a competitor just did."
+    ],
+    "faq": [
+      {
+        "question": "When does it make sense to raise now?",
+        "answer": "When a round that closes late would leave you short of cash, or when you've just reached a milestone investors care about and need money to get to the next one. If cash is the reason, start even when conditions are poor."
+      },
+      {
+        "question": "When does it make sense to wait?",
+        "answer": "When you can reach a milestone that would get you better terms and still have time for a full raise after it. Pick the date you'll stop waiting before you decide, and leave room in it for a slow close."
+      },
+      {
+        "question": "Is now a good time to raise a seed round?",
+        "answer": "Check your cash date first, then the reading at the top of this page. It comes from interest rates and credit markets, so it tells you how hard money is to raise in general. For your own round, ask a few seed investors what they'd need to see."
       }
     ]
   },
@@ -473,7 +496,7 @@
       "how much runway should a seed startup have"
     ],
     "category": "decision",
-    "shortAnswer": "It depends on conditions: 9 to 18 months of runway when they're Sunny, 12 to 20 in Stormy, 15 to 24 in Cloudy and 18 to 30 in Freezing. Start raising early enough to close the round with months of cash left.",
+    "shortAnswer": "Start while there's time to close the round and still have months of cash left. If you're below the safe band for current conditions, cut spending too. It's 9 to 18 months when they're Sunny, 12 to 20 in Stormy, 15 to 24 in Cloudy and 18 to 30 in Freezing.",
     "directAnswer": "Put your cash, monthly spend and revenue into the runway planner and see where you land in the band for current conditions. You'll also get one date to start raising by. It leaves 6 months to close the round and 6 months of cash after, and you can change either one.",
     "audience": "Founders, CFOs and board members",
     "applyHeading": "Compare your runway to the band",
@@ -1212,7 +1235,7 @@
         "href": "/operate/financial"
       },
       {
-        "label": "Should startups raise capital now?",
+        "label": "Should startups raise now or wait?",
         "href": "/answers/should-startups-raise-capital-now"
       }
     ],

@@ -39,7 +39,7 @@ type CallStripEmbedModel = {
   regime: RegimeKey;
   regimeLabel: string;
   guidance: string;
-  areas: ReadonlyArray<{ label: string; action: string; line: Line & { held: boolean } }>;
+  areas: ReadonlyArray<{ label: string; action: string; line: Line & { held: boolean }; holdLimit?: string }>;
   /** "Conditions change if", and a stage's "Restart when" when one is set (`weeklyCallChangeLines`). */
   changeLines: readonly Line[];
   /** The change line in the market's units (`buildFlipProximity`); none on a held week. */
@@ -65,6 +65,7 @@ export const buildCallStripEmbedModel = (homepage: HomePageAssembly): CallStripE
       label: item.label,
       action: item.areaActionNow,
       line: areaRuleLine(item, scores),
+      holdLimit: item.holdLimit,
     })),
     changeLines: weeklyCallChangeLines(homepage.weeklyCall),
     marketMoves: buildFlipProximity(reportData.assessment).map((move) => move.sentence),
@@ -134,7 +135,7 @@ const renderAreas = (areas: CallStripEmbedModel["areas"]) =>
     : `<ul class="areas">${areas
       .map(
         (area) =>
-          `<li${area.line.held ? ' class="held"' : ""}><span class="area">${escapeHtml(area.label)}</span><span>${escapeHtml(area.action)}</span><span class="line"><span class="line-label">${escapeHtml(area.line.label)}:</span> ${escapeHtml(area.line.value)}</span></li>`,
+          `<li${area.line.held ? ' class="held"' : ""}><span class="area">${escapeHtml(area.label)}</span><span>${escapeHtml(area.action)}</span><span class="line"><span class="line-label">${escapeHtml(area.line.label)}:</span> ${escapeHtml(area.line.value)}</span>${area.holdLimit ? `<span class="line">${escapeHtml(area.holdLimit)}</span>` : ""}</li>`,
       )
       .join("")}</ul>`;
 

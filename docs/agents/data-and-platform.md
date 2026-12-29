@@ -112,7 +112,9 @@ Friday fetch read "fresh" on Monday with three runs missed.
 active `ingestionStore` (backend, `sqlite`/`kv` storage mode, model and snapshot state, next alarm,
 and whether a legacy KV model was migrated), `decisionEventLog` (backend and latest index),
 `runOutcomes` for every scheduled lane (`ok` / `failing` / `overdue` / `never`, with duration and
-age), and the last `homePageCache` observation (strategy, outcome, cache key). `/signals`' scheduled
+age), and the last `homePageCache` observation (strategy, outcome, cache key). `searchEngineNotice`
+(2026-12-29) is `off` where `INDEXNOW_KEY` is unset: the daily step that tells Bing which pages
+changed then sends nothing and still passes. `/signals`' scheduled
 runs section falls back to the KV-backed latest outcomes when the Analytics Engine read is not
 configured or unavailable, so automation stays observable without a telemetry token.
 

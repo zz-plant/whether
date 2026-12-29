@@ -147,7 +147,7 @@ type Props = {
    */
   feelsLike?: { regime: RegimeKey; href: string };
   /** The lines this answer is bounded by, under the call: pause, resume, where the call changes. */
-  lines?: ReadonlyArray<{ label: string; value: string }>;
+  lines?: ReadonlyArray<{ label: string; value: ReactNode }>;
   /**
    * The week's move, on a week the conditions changed or an area changed standing
    * (`buildWeekMove`): the card replays it once on arrival, and the stamp line carries

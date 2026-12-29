@@ -14,6 +14,7 @@ import {
   type RuleThresholdDistance,
 } from "../decisions/operatingCalls";
 import { operatingLeverToDecisionArea } from "../decisions/businessAreaMap";
+import { describeHoldLimit } from "../company/raiseDate";
 import { decisionAreaLabel, decisionAreaOrder, describeSideFromNow, formatStandingRuleTriplet, isDecisionArea, isRuleConditionMet, ruleMetricLabel, type BoundedDecisionRule, type DecisionArea, type RuleCondition, type RuleConditionMetric } from "../decisions/boundedDecisionRules";
 import type { RegimeSignalIndicator } from "../homeBrief/homeBriefModel";
 import { findSignalDelta, type SignalDynamicsSource } from "../signals/evidenceReaderModel";
@@ -460,6 +461,8 @@ export type HomeAreaRow = {
   resumeQualifier?: string;
   /** What the pause stops, as the rule's own verb: "Pause long-payback bets". */
   pauseAction?: string;
+  /** What a hold on this area leaves to the reader's own cash (`describeHoldLimit`). */
+  holdLimit?: string;
 };
 
 const lineSlot =(distance: RuleThresholdDistance | undefined, kind: "pause" | "resume"): HomeAreaLineSlot | undefined =>
@@ -721,6 +724,8 @@ export type AreaStripModel = {
       label: string;
       text: string;
     };
+    /** What the hold leaves to the reader's own cash, under the line. */
+    holdLimit?: string;
   }[];
   /** What the holds wait on, where every held area names the same restart line. */
   restart: string | null;
@@ -756,7 +761,7 @@ export const formatAreaLineForPaste = (slot: Pick<HomeAreaLineSlot, "line" | "di
  * by one score would print one distance in every column.
  */
 export const buildAreaStrip = (
-  rows: readonly (Pick<HomeAreaRow, "area" | "pause" | "resume" | "pauseQualifier" | "resumeQualifier" | "resumeText" | "changesWhen"> & {
+  rows: readonly (Pick<HomeAreaRow, "area" | "pause" | "resume" | "pauseQualifier" | "resumeQualifier" | "resumeText" | "changesWhen" | "holdLimit"> & {
     rule?: string;
   })[],
 ): AreaStripModel | null => {
@@ -798,6 +803,7 @@ export const buildAreaStrip = (
         href: `/?${HOME_DECISION_PARAM}=${row.area}#area-${row.area}`,
         ...(row.rule ? { action: row.rule } : {}),
         ...(line ? { line } : {}),
+        ...(row.holdLimit ? { holdLimit: row.holdLimit } : {}),
       },
     ];
   });
@@ -879,6 +885,11 @@ const withIdleRestart = (row: HomeAreaRow): HomeAreaRow =>
     ? { ...row, resume: { ...row.resume, distance: NOTHING_TO_RESUME } }
     : row;
 
+const withHoldLimit = (row: HomeAreaRow): HomeAreaRow => {
+  const holdLimit = describeHoldLimit(row.area, row.pause?.met === true);
+  return holdLimit ? { ...row, holdLimit } : row;
+};
+
 /* The one side of a rule that can change its area today, beside today's scores. A pause fires on
    any one of its lines, so the nearest stands for it; a restart needs every one. */
 const describeChangesWhen = (
@@ -951,7 +962,7 @@ export const buildHomeAreaRows = ({
         /* The strip carries the sentence, not the verb; the rule it was built from has it. */
         pauseAction: decisionRules.find((rule) => rule.area === area)?.pause.verb,
       };
-    }).map(withIdleRestart);
+    }).map(withIdleRestart).map(withHoldLimit);
   }
 
   return decisionRules.map((rule) => ({
@@ -969,7 +980,7 @@ export const buildHomeAreaRows = ({
     pauseQualifier: rule.pause.qualifier,
     resumeQualifier: rule.resume.qualifier,
     pauseAction: rule.pause.verb,
-  })).map(withIdleRestart);
+  })).map(withIdleRestart).map(withHoldLimit);
 };
 
 /* A line as the condition it names: "funding pressure falls below 66". Null for a line that states no number. */

@@ -142,6 +142,9 @@ export const navigationGroupByKey: Record<NavigationGroupKey, NavigationGroup> =
     memberPrefixes: ["/answers", "/resources", "/resolve", "/toolkits"],
     crossLinks: [],
     footerLinks: [
+      /* The one answer with a link on every page (2026-12-29). Bing held the pages this footer
+         names and had never held this one, nine months after it was published. */
+      { href: "/answers/should-startups-raise-capital-now", label: "Raise now or wait?" },
       { href: "/resources#answers", label: "Answers by decision area" },
       { href: "/resources#more-tools", label: "Worksheets" },
     ],

@@ -49,6 +49,7 @@ const buildSignalDecisionBrief = ({
     `${DECISION_CONTRACT_LABELS.action.actionNow}: ${payload.immediateAction}`,
     `${DECISION_CONTRACT_LABELS.threshold.pauseIf}: ${pauseConditionOnly(payload.triggerThreshold)}`,
     `${DECISION_CONTRACT_LABELS.reversal.resumeWhen}: ${payload.reversalCondition}`,
+    ...(payload.holdLimit ? [payload.holdLimit] : []),
     `Freshness: ${payload.freshness}`,
     `Trust: ${payload.trustSummary}`,
     `Citation: ${payload.citationMeta}`,
@@ -209,6 +210,7 @@ export default async function SignalDecisionScenarioPage({ params }: { params: P
           <li>• <span className="font-semibold text-slate-100">{publicDecisionLabels.action}:</span> {payload.immediateAction}</li>
           <li>• <span className="font-semibold text-slate-100">{publicDecisionLabels.threshold}:</span> {pauseConditionOnly(payload.triggerThreshold)}</li>
           <li>• <span className="font-semibold text-slate-100">{publicDecisionLabels.reversal}:</span> {payload.reversalCondition}</li>
+          {payload.holdLimit ? <li>• {payload.holdLimit}</li> : null}
         </ul>
         {/* These lines are stated in score points, on a page most readers reach cold
             from a search result. The scale is printed here rather than behind a link,

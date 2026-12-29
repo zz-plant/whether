@@ -64,6 +64,7 @@ export function buildBriefMarkdown(homepage: HomePage): string {
       return [
         `- ${item.areaActionNow}`,
         ` — ${line.label}: ${line.value}`,
+        ...(item.holdLimit ? [` · ${item.holdLimit}`] : []),
         ...(item.latencyLine ? [` · ${DECISION_CONTRACT_LABELS.timing.latency}: ${item.latencyLine}`] : []),
       ].join("");
     })

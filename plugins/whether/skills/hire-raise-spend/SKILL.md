@@ -33,6 +33,11 @@ rules. Whether does not predict when a recession will happen.
 - Lead with the call for the area asked about: the action now, the line that pauses it and the
   line that resumes it, and where today's score is against each (`scores.tightness`,
   `scores.riskAppetite`, each with `pause`, `resume` and `change`).
+- For "should we raise now", start with the company's cash: begin raising when its runway is down to
+  the months a round takes to close plus the months of cash it wants left. Whether starts both at 6,
+  so 12 months in all, and those are guesses the company should change. Give this week's call after
+  that. A hold on fundraising is a reason to wait only while the company has more runway than that
+  (`holdLimit` on the fundraising area says so).
 - Apply it to the company. When the answer turns on runway or stage and the user has not said,
   ask. The published call is a starting point. Do not infer the company's cash or stage from it.
 - Say what would change the call (`guidance.flipConditions`) and when the next one is published

@@ -14,7 +14,7 @@ import type { LineState } from "./operatingCalls";
  * from the same area rows and the same words the homepage's "What are you
  * deciding?" choices print: the two cannot disagree.
  *
- * A climate answer ("Startup funding climate this week") asks what the weather
+ * A climate answer ("How is the startup funding market this week?") asks what the weather
  * is, so it carries the week's conditions word. An explanation ("How to brief
  * executives…") asks nothing a pause line answers, and carries nothing: every
  * page maps spending among its areas, and stamping "Pause line crossed" on a

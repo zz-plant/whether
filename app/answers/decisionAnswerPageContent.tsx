@@ -29,6 +29,7 @@ import { buildDegradedSourceRows } from "../../lib/report/data/sourceHealth";
 import { formatDecisionReversal, formatDecisionThreshold, formatMarginStamp, publicDecisionLabels } from "../../lib/report/wording/reportFormatting";
 import { DECISION_CONTRACT_LABELS } from "../../lib/report/wording/reportCopy";
 import { buildFlipThreshold, buildWeekCallChangesIf } from "../../lib/report/data/reportEvidence";
+import { describeHoldLimit } from "../../lib/report/company/raiseDate";
 import { formatThresholdNumber } from "../../lib/formatters";
 import { buildDecisionAnswerContextSummary } from "./decisionAnswerCopy";
 import {
@@ -109,8 +110,10 @@ export async function DecisionAnswerPageContent({
      bring in cash" in the largest type and "Not this week" six lines down. */
   const headline = weeklyHeadline(snapshot.weeklyCall);
   const { leadArea, leadAnswer } = answer;
-  /* A held week, or a read that failed, has no standing to answer from: its card keeps the hold's own call. */
-  const leadsWithAnswer = Boolean(answer.verdict) && !degraded && !snapshot.weeklyCall.policyOverrideActive;
+  /* A held week, or a read that failed, has no standing to answer from: its card keeps the hold's own call.
+     The reader's cash still answers when to raise (2026-12-29), so those pages lead with it every week. */
+  const standingKnown = !degraded && !snapshot.weeklyCall.policyOverrideActive;
+  const leadsWithAnswer = Boolean(answer.verdict) && (standingKnown || Boolean(answer.cash));
   const leadRoles = leadArea ? ROLES.filter((role) => role.areas.includes(leadArea)) : [];
   /* This week's answer first, then the page's rule for any week (2026-11-25): the card under
      the question, the copied brief and the FAQ markup all lead with it. The object builds it
@@ -124,7 +127,7 @@ export async function DecisionAnswerPageContent({
      left the reader to find which of four numbers still mattered. The rules table and the
      copied brief keep the whole rule. */
   const verdictRule = mappedRules.find((rule) => rule.area === (answer.verdictArea ?? leadArea));
-  const verdictChange = leadsWithAnswer && verdictRule ? describeRuleChange(verdictRule, assessment.scores) : null;
+  const verdictChange = leadsWithAnswer && standingKnown && verdictRule ? describeRuleChange(verdictRule, assessment.scores) : null;
   /* What the sign-up under the answer watches (2026-12-23): the area the answer is about, on its
      published lines. A held week or a failed read has no standing, so it offers Monday's email. */
   const watchLine = verdictChange && verdictRule ? planLinesFromRules([verdictRule])[0] : undefined;
@@ -138,6 +141,23 @@ export async function DecisionAnswerPageContent({
         { label: DECISION_CONTRACT_LABELS.threshold.pauseIf, value: formatDecisionThreshold(payload.triggerThreshold) },
         { label: DECISION_CONTRACT_LABELS.reversal.resumeWhen, value: formatDecisionReversal(payload.reversalCondition) },
       ];
+  /* When to raise: the reader's date and what the week adds to it, above the week's own lines. On any
+     other page that finds fundraising on hold, the one sentence that keeps "on hold" from meaning "wait". */
+  const cashLines = answer.cash
+    ? [
+        {
+          label: answer.cash.whenLabel,
+          value: <>{answer.cash.when} <ActionLink href="/operate/financial" variant="inline">Change either one in the runway planner</ActionLink></>,
+        },
+        ...(verdictChange ? [{ label: "If you have more", value: answer.cash.ifYouHaveMore }] : []),
+      ]
+    : [];
+  const holdLimit = !answer.cash && verdictRule && verdictChange ? describeHoldLimit(verdictRule.area, verdictChange.side === "resume") : undefined;
+  const weekLines = [
+    { label: areaDoNowLabel, value: payload.immediateAction },
+    ...changeLines,
+    ...(holdLimit ? [{ label: "When to raise", value: holdLimit }] : []),
+  ];
   const contextSummary = buildDecisionAnswerContextSummary({
     displayLabel: displayRegime.label,
     canonicalRegime: displayRegime.canonicalRegime,
@@ -271,8 +291,8 @@ export async function DecisionAnswerPageContent({
           callDetail={leadsWithAnswer ? page.shortAnswer : leadAnswer}
           regime={assessment.regime}
           lines={[
-            { label: areaDoNowLabel, value: payload.immediateAction },
-            ...changeLines,
+            ...cashLines,
+            ...weekLines,
             ...(leadsWithAnswer ? [{ label: "This week’s guidance", value: headline.action }] : []),
           ]}
           trust={{ ...buildTrustStripProps({
@@ -347,7 +367,12 @@ export async function DecisionAnswerPageContent({
             ))}
           </ul>
           <div className="weather-inset mt-3 text-xs text-slate-300">
-            <span className="font-medium text-slate-100">Your company:</span> To fit this rule and its pause line to your cash, enter your stage and runway in the <ActionLink href="/" variant="inline">Weekly Brief →</ActionLink>
+            <span className="font-medium text-slate-100">Your company:</span>{" "}
+            {answer.cash ? (
+              <>To get your own date, put your cash and monthly spend in the <ActionLink href="/operate/financial" variant="inline">runway planner →</ActionLink> For the other decisions this week, read the <ActionLink href="/" variant="inline">Weekly Brief →</ActionLink></>
+            ) : (
+              <>To fit this rule and its pause line to your cash, enter your stage and runway in the <ActionLink href="/" variant="inline">Weekly Brief →</ActionLink></>
+            )}
           </div>
         </SecondaryPageSection>
 

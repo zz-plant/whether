@@ -33,7 +33,7 @@ const SKILLS = [
     path: "/skills/hire-raise-spend/SKILL.md",
     description:
       "This week's call on whether a startup should hire or freeze hiring, raise now or wait, cut burn or keep spending, from U.S. interest-rate and credit-market data.",
-    digest: "sha256:14b8a40e89b7b4c9c0e1f7aa51fa8718d88a319a68bb1d4dd3e4ef42a07ab0e8",
+    digest: "sha256:165c9c141b7aaedcaaa9b987cee7a123bae0f2a7e548da75ffc7199569aa0b28",
   },
   {
     name: "weekly-check",

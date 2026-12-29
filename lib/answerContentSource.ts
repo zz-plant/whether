@@ -13,6 +13,11 @@ export const answerPageSchema = z.object({
   slug: z.string().min(1),
   keyword: z.string().min(1),
   title: z.string().min(1),
+  /**
+   * The search result's line, where `shortAnswer` doesn't say what the page is about to someone who
+   * hasn't read the question. True in any week: a search engine keeps it for months.
+   */
+  searchDescription: z.string().min(1).max(160).optional(),
   /** How people ask this question in their own words. Read by `matchDecisionPage`, so an agent passing a user's question finds the page; never printed. */
   askedAs: z.array(z.string().min(1)).min(3),
   category: z.enum(["climate", "decision", "explanation"]),

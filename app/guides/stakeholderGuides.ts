@@ -171,7 +171,7 @@ export const stakeholderGuides: readonly StakeholderGuide[] = [
       {
         from: "Investors",
         question: "Public markets bounced this month, so we should go out and raise now.",
-        answer: "One good month isn't enough. We'll go out when both scores meet the restart condition for fundraising.",
+        answer: "One good month isn't enough to go early. We'll go out when we're down to the runway we agreed on, or sooner if both scores meet the restart condition for fundraising.",
         area: "capital-raising",
       },
       {
