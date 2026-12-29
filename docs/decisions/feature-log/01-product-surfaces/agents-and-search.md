@@ -249,7 +249,7 @@ answer's title used none of the words the ranking pages share.
 - **Three questions and three watchouts on the raise answer**: when raising now makes sense, when
   waiting does, and whether it is a good time for a seed round. They hold in any week and predict
   nothing. The page's opening lines did not change here.
-- **A footer link.** "Raise now or wait?" leads the footer's Guides column on every page, because
+- **A footer link.** "Raise now or wait?" joins the footer's Guides column on every page, because
   Bing's copy of the site is mostly pages that every page links to.
 - **`searchEngineNotice` on `/api/health`.** The daily notice to Bing passes without sending when
   `INDEXNOW_KEY` is unset, and nothing said so. The field reads `on` or `off`, never the key.
