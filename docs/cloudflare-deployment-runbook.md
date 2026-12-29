@@ -196,7 +196,8 @@ Two platform pieces are declared on both lanes and switched on by text variables
 - **`WeeklyBriefFreezeWorkflow`** (`worker/workflows/weeklyBriefFreeze.ts`), bound as
   `BRIEF_FREEZE_WORKFLOW`, freezes this week's brief into `data/published_briefs.json` behind a
   pull request, from inside Cloudflare where FRED is reachable. `WHETHER_BRIEF_FREEZE_WORKFLOW =
-  "1"` makes the Monday cron start one instance after the email and Slack steps. Its first step
+  "1"` makes the Monday cron start one instance after the email and Slack steps, and the daily cron
+  start another on each later night the week is still missing. Its first step
   runs the same readiness guard as `bun run brief:freeze` (`lib/report/brief/publishedBriefRecord.ts`
   builds the record for both) and retries hourly, up to five times, when the live read is not
   publishable yet. The archive stays append-only: a week the base branch already carries is left

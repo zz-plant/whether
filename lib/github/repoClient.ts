@@ -284,6 +284,18 @@ export class GitHubRepoClient {
     return { number: first.number, html_url: first.html_url };
   }
 
+  /** Whether a pull request from this branch was ever closed or merged. */
+  async hasClosedPullRequest(headBranch: string): Promise<boolean> {
+    const owner = this.options.repository.split("/")[0];
+    const response = await this.request(
+      "list pull requests",
+      `/pulls?state=closed&head=${encodeURIComponent(`${owner}:${headBranch}`)}&per_page=1`,
+    );
+    const parsed = numberedSchema.safeParse(await response.json());
+    if (!parsed.success) throw new GitHubApiError("list pull requests", response.status, "unexpected payload");
+    return parsed.data.length > 0;
+  }
+
   async getPullRequest(number: number): Promise<GitHubPullRequestDetail> {
     const response = await this.request("read pull request", `/pulls/${number}`);
     const parsed = pullRequestDetailSchema.safeParse(await response.json());

@@ -5,8 +5,8 @@
  * without any step failing: a week whose pull request was never merged or never deployed, a
  * month-end that never arrived, and an access token about to expire. Each error is written for
  * the owner's inbox (`lib/delivery/opsNotice.ts`), so it says what to do. Run by the daily cron
- * on Tuesdays (`worker/index.ts`), half a day after Monday's brief, which gives its Workflow
- * time to finish its retries and its merge.
+ * on Tuesdays, and on Wednesdays for the brief, once two tries at it have had time to finish
+ * (`worker/index.ts`).
  */
 import { formatDateUTC } from "../formatters";
 import { formatIsoWeekSlug, getIsoWeekInfo } from "../isoWeek";
@@ -19,6 +19,20 @@ type CheckResult = { ok: boolean; error?: string };
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
+/**
+ * Whether this scheduled run should start the brief freeze. Monday's 14:00 run always does. Until
+ * 2026-12-29 it was the only try, so an outage longer than its five hourly retries, or one failed
+ * branch build, lost the week for good. Now every later night of the week starts it again while the
+ * week is missing. Monday's own 02:00 run doesn't: that week is two hours old, and its brief is due
+ * at 14:00.
+ */
+export const isBriefFreezeDue = ({
+  isWeeklyRun,
+  briefs,
+  now,
+}: { isWeeklyRun: boolean; briefs?: readonly Pick<PublishedBrief, "slug" | "recordDate">[]; now: Date }): boolean =>
+  isWeeklyRun || (now.getUTCDay() !== 1 && !checkWeekPublished({ briefs, now }).ok);
+
 /** That this week's brief is in the archive this deployment serves: published, merged and live. */
 export const checkWeekPublished = ({
   briefs = getPublishedBriefs(),
@@ -29,7 +43,7 @@ export const checkWeekPublished = ({
   const newest = [...briefs].sort((left, right) => right.recordDate.localeCompare(left.recordDate))[0];
   return {
     ok: false,
-    error: `${missing} isn't in the archive. The newest week there is ${newest ? `${newest.slug} (${formatDateUTC(newest.recordDate)})` : "none"}. If GitHub has an open pull request named "chore: freeze the ${missing} brief", merge it to publish the week. If it doesn't, run this in the repository: bun run brief:freeze. Do it by Sunday, and merge the file it changes. After Sunday the week stays missing, because we never fill weeks in later.`,
+    error: `${missing} isn't in the archive. The newest week there is ${newest ? `${newest.slug} (${formatDateUTC(newest.recordDate)})` : "none"}. Neither Monday's try nor Tuesday's published it. The site tries again every night until the week ends on Sunday, and leaves the week alone if you closed its pull request. If GitHub has an open pull request named "chore: freeze the ${missing} brief", its build didn't pass: Cloudflare has the log under Workers, whether, Builds. After Sunday the week stays missing, because we never fill weeks in later.`,
   };
 };
 
