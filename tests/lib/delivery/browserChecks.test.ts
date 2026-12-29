@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "bun:test";
 import { readBrowserChecks } from "../../../lib/delivery/browserChecks";
-import { buildReport, judgePage, type Probe, type Problem } from "../../../upkeep/browser-check/pages.mjs";
+import { buildReport, judgePage, tryThemeButton, type Probe, type Problem } from "../../../upkeep/browser-check/pages.mjs";
 import { FakeKv } from "../../fixtures/fakeKv";
 
 const NOW = new Date("2026-12-28T02:00:00Z");
@@ -92,5 +92,33 @@ describe("judging a page", () => {
     assert.deepEqual(judgePage({ ...fine, sideways: 40 }), ["scrolls sideways by 40px"]);
     assert.deepEqual(judgePage({ ...fine, brokenImages: 2 }), ["2 images did not load"]);
     assert.deepEqual(judgePage(fine, ["x is undefined"]), ["script error: x is undefined"]);
+  });
+});
+
+describe("pressing the light/dark button", () => {
+  /** A page that ignores presses until `startsAt` seconds in, as one does before its scripts start. */
+  const pageThatStarts = (startsAt: number, press = "pressed") => {
+    let seconds = 0;
+    let theme = "light";
+    return {
+      press: async () => {
+        if (seconds >= startsAt) theme = theme === "light" ? "dark" : "light";
+        return press;
+      },
+      readTheme: async () => theme,
+      pause: async (ms: number) => {
+        seconds += ms / 1000;
+      },
+    };
+  };
+
+  it("keeps pressing on a slow machine, and passes a button that works in the end", async () => {
+    assert.equal(await tryThemeButton(pageThatStarts(0)), null);
+    assert.equal(await tryThemeButton(pageThatStarts(7)), null, "a press before the scripts started was read as a dead button");
+  });
+
+  it("names the button when it never answers, or is not there", async () => {
+    assert.equal(await tryThemeButton(pageThatStarts(Infinity)), "has a light/dark button that does nothing when pressed");
+    assert.equal(await tryThemeButton(pageThatStarts(Infinity, "missing")), "has no light/dark button");
   });
 });

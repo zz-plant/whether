@@ -1,9 +1,5 @@
 [
   {
-    "record_date": "2026-11-27",
-    "regime": "SCARCITY"
-  },
-  {
     "record_date": "2026-12-04",
     "regime": "SCARCITY"
   },
@@ -13,6 +9,10 @@
   },
   {
     "record_date": "2026-12-18",
+    "regime": "SCARCITY"
+  },
+  {
+    "record_date": "2026-12-24",
     "regime": "SCARCITY"
   }
 ]
