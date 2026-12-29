@@ -107,6 +107,9 @@
   }
   [data-area-cards] [data-area-rule] { font-size: 1.5rem; font-weight: 500; line-height: 1.25; letter-spacing: -0.01em; }
   [data-area-cards] [data-area-line] { display: grid; gap: 0.125rem; font-size: 1.0625rem; line-height: 1.35; }
+  /* Under the restart line it limits, not in a space of its own between the line and the card's foot. */
+  [data-area-cards] [data-area-rule]:has(~ [data-area-hold-limit]) { margin-bottom: auto; }
+  [data-area-cards] [data-area-hold-limit] { margin-top: -0.75rem; font-size: 1.0625rem; line-height: 1.35; }
   [data-area-cards] [data-area-more] {
     grid-area: more;
     justify-content: space-between;

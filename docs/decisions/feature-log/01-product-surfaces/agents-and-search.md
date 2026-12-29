@@ -231,7 +231,7 @@ a different line from the page a reader would open.
   hold). It asserts the card, the FAQ answer, `leadAnswer` and the snippet all open on the one
   sentence.
 
-### 1.1.128 The raise answer asks "raise now or wait" (2026-12-29)
+### 1.1.129 The raise answer asks "raise now or wait" (2026-12-29)
 
 The owner asked for the gaps in a competitor comparison to be closed. One was that ten searches a
 founder would type never returned whether.work. The read behind this entry is in
@@ -248,7 +248,7 @@ answer's title used none of the words the ranking pages share.
   number.
 - **Three questions and three watchouts on the raise answer**: when raising now makes sense, when
   waiting does, and whether it is a good time for a seed round. They hold in any week and predict
-  nothing. The page's opening lines did not change here.
+  nothing. The page's opening is §1.1.128's.
 - **A footer link.** "Raise now or wait?" joins the footer's Guides column on every page, because
   Bing's copy of the site is mostly pages that every page links to.
 - **`searchEngineNotice` on `/api/health`.** The daily notice to Bing passes without sending when

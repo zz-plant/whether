@@ -26,6 +26,8 @@ type AreaRowText = {
   pause?: { line: string; distance?: string; state?: LineState };
   resume?: { line: string; distance?: string; state?: LineState };
   href?: Route;
+  /** What a hold leaves to the reader's own cash (`describeHoldLimit`). */
+  holdLimit?: string;
 };
 
 /* The page a searcher lands on for this area's question. There is no per-area
@@ -94,5 +96,6 @@ export const buildAreaRows = (
         state: resumeConditions.length > 0 ? stateOf(item.bindingResume, "resume") : undefined,
       },
       href: answerHrefForArea(area),
+      holdLimit: item.holdLimit,
     };
   });

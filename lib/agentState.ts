@@ -112,6 +112,10 @@ const areaStandingSchema = z.object({
     })
     .nullable()
     .describe("The closest line that would change this area's state (the blocking restart line when paused, otherwise the nearest pause line)."),
+  holdLimit: z
+    .string()
+    .nullable()
+    .describe("What a pause on this area leaves to the company's own cash. Fundraising has one: a company down to its raise date should start even while the area is paused. Say it with the pause. Null for every other area, and while the area isn't paused."),
 });
 
 export const agentStateSchema = z.object({
@@ -310,6 +314,7 @@ const buildAreaStandings = (
       state,
       action: item.areaActionNow,
       nextLine,
+      holdLimit: item.holdLimit ?? null,
     };
   });
 

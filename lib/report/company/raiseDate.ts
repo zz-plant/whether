@@ -1,7 +1,7 @@
 import type { OperatorProfile } from "../../operatorProfile";
 import { dateAfterMonths, formatMonthLongLabel } from "../../timeMachine/monthFormatting";
 import type { TimeMachineRegimeEntry } from "../../timeMachine/timeMachineCache";
-import { anyPauseConditionMet, isRuleConditionMet, type BoundedDecisionRule } from "../decisions/boundedDecisionRules";
+import { anyPauseConditionMet, isRuleConditionMet, type BoundedDecisionRule, type DecisionArea } from "../decisions/boundedDecisionRules";
 
 /*
  * One date to start raising by (2026-12-24).
@@ -36,6 +36,26 @@ export const resolveRaiseLine = (profile: Pick<OperatorProfile, "raiseAtRunwayMo
   const closeMonths = Math.min(close, atMonths);
   return { closeMonths, cushionMonths: roundTenth(atMonths - closeMonths), atMonths };
 };
+
+/** The date's arithmetic for a reader who hasn't typed any cash: the planner's starting guesses. */
+export const STARTING_RAISE_LINE = resolveRaiseLine({});
+
+/** What those months are, after a sentence that gives the total. Say beside it that the reader can change them. */
+export const RAISE_LINE_PARTS =
+  `That's ${months(STARTING_RAISE_LINE.closeMonths)} to close the round and ${months(STARTING_RAISE_LINE.cushionMonths)} of cash left when the money arrives.`;
+
+const RAISE_ON_HOLD_NOTE =
+  `Cash sets the date: start raising when runway is down to about ${months(STARTING_RAISE_LINE.atMonths)}, even if fundraising is still on hold.`;
+
+/**
+ * What a hold on fundraising leaves to the reader's cash (2026-12-29). "Fundraising: on hold"
+ * beside a restart line read as "wait", and at today's rates a founder could wait for years. The
+ * planner has always said to start on its date anyway, so every row, paste and tool that puts
+ * the area on hold says it too, in words that fit a paste in a founder's own name. The rule and its lines are untouched. Undefined for any other
+ * area, and for a week fundraising is open.
+ */
+export const describeHoldLimit = (area: DecisionArea, held: boolean): string | undefined =>
+  held && area === "capital-raising" ? RAISE_ON_HOLD_NOTE : undefined;
 
 export type RaiseDate = {
   /** The date is here or behind: raise now. */

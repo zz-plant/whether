@@ -236,10 +236,18 @@ function Answer({
           </>
         ) : (
           <>
-            <p className="ask-decision-call" data-line-state={area?.state}>
-              {area ? <LineStateIcon state={area.state} /> : null}
-              {area ? `${decisionAreaLabel(area.area)}: ${area.label.toLowerCase()}` : answer.title}
-            </p>
+            {/* A raise goes by the reader's cash, so a hold on fundraising isn't its answer (2026-12-29). */}
+            {area?.holdLimit ? (
+              <>
+                <p className="ask-decision-call">Go by your cash first</p>
+                <p className="text-fluid-base">{area.holdLimit}</p>
+              </>
+            ) : (
+              <p className="ask-decision-call" data-line-state={area?.state}>
+                {area ? <LineStateIcon state={area.state} /> : null}
+                {area ? `${decisionAreaLabel(area.area)}: ${area.label.toLowerCase()}` : answer.title}
+              </p>
+            )}
             <p className="text-fluid-base">{answer.nearest ? "There's a full answer to this one." : "This is the closest answer on the site."}</p>
           </>
         )}
