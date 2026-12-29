@@ -4,8 +4,7 @@ import { GET as getAgent } from "../../app/api/agent/route";
 import { loadAgentInterfaceContext, type AgentInterfaceContext } from "../../lib/agentInterface";
 import { agentStateSchema, buildAgentState, nextWeeklyCallDue } from "../../lib/agentState";
 import { buildCliStatusContract } from "../../lib/cli/contracts";
-import { buildCanonicalBoundedDecisionRules } from "../../lib/report/decisions/boundedDecisionRules";
-import { buildActionStripItems } from "../../lib/report/decisions/operatingCalls";
+import { buildGuidanceBundleFromAssessment } from "../../lib/report/data/reportEvidence";
 import { resolvePublishedConfidence } from "../../lib/report/scores/confidence";
 import { asLiveMacroSeries } from "../fixtures/reportFixtures";
 import { serveUnreachableUpstreams } from "../fixtures/unreachableUpstreams";
@@ -322,8 +321,10 @@ describe("/api/agent?view=state", () => {
     const context = await loadAgentInterfaceContext("test");
     assert.ok(buildAgentState(context).areas.every((area) => area.holdLimit === null), "nothing to say while no area is paused");
     const scores = { tightness: 90, riskAppetite: 47 };
-    const rules = buildCanonicalBoundedDecisionRules({ ...context.reportData.assessment, scores });
-    const held = buildAgentState({ ...context, reportData: { ...context.reportData, actionStripItems: buildActionStripItems(rules, scores) } });
+    const { reportData } = withScores(context, scores);
+    // The items the report loader builds, which carry the rules and no scores: the live endpoint's own path.
+    const { actionStripItems } = buildGuidanceBundleFromAssessment(reportData.assessment);
+    const held = buildAgentState({ ...context, reportData: { ...reportData, actionStripItems } });
     assert.deepEqual(held.areas.filter((area) => area.holdLimit).map((area) => area.area), ["capital-raising"]);
     assert.ok(agentStateSchema.safeParse(held).success);
   });
