@@ -3,8 +3,9 @@ import { describe, it } from "bun:test";
 import { GET as getAgent } from "../../../app/api/agent/route";
 import { PLAN_CHECK_PROMPT } from "../../../lib/agent/planCheck";
 import { describeAgentTools, runAgentTool } from "../../../lib/agent/tools";
-import { stressTestCommitments, type PlanCommitmentInput } from "../../../lib/decisionShield";
+import { companyFinancialProfileFor, stressTestCommitments, type PlanCommitmentInput } from "../../../lib/decisionShield";
 import { handleMcpRequest } from "../../../lib/mcp/httpMcpServer";
+import { EMPTY_OPERATOR_PROFILE } from "../../../lib/operatorProfile";
 import { buildAssessmentFixture } from "../../fixtures/reportFixtures";
 import { serveUnreachableUpstreams } from "../../fixtures/unreachableUpstreams";
 
@@ -68,7 +69,7 @@ describe("the plan check against the company's own cash", () => {
     assert.match(PLAN_CHECK_PROMPT, /If cash is zero or less, stop/);
   });
 
-  it("keeps the runway rule's answer when the months are rounded down", () => {
+  it("keeps the runway rule's answer when the runway is rounded, under a month included", () => {
     const freezing = buildAssessmentFixture({
       regime: "SCARCITY",
       regimeTransition: null,
@@ -77,17 +78,25 @@ describe("the plan check against the company's own cash", () => {
     const hire: PlanCommitmentInput = {
       category: "HIRING",
       direction: "COMMIT",
-      figures: { headcount: 1, unitAmountUsd: 100_000, perPerson: true, cadence: "ANNUAL", months: 12 },
+      figures: { headcount: 1, unitAmountUsd: 1_000, perPerson: true, cadence: "ANNUAL", months: 12 },
       department: null,
       reversible: false,
       replacement: true,
     };
-    const verdictAt = (runwayMonths: number) => {
-      const plan = stressTestCommitments(freezing, { commitments: [hire], companyProfile: { runwayMonths, cashBalanceUsd: 3_000_000 } });
-      return plan.verdict;
-    };
-    for (const months of [11.1, 11.9, 12, 12.9]) assert.equal(verdictAt(Math.floor(months)), verdictAt(months), String(months));
-    assert.notEqual(verdictAt(11), verdictAt(12), "the line is at twelve");
+    /* Through the conversion the tool uses, which drops a runway of zero. */
+    const verdictAt = (runwayMonths: number) =>
+      stressTestCommitments(freezing, {
+        commitments: [hire],
+        companyProfile: companyFinancialProfileFor({ ...EMPTY_OPERATOR_PROFILE, cashUsd: 100_000, runwayMonths }, undefined),
+      }).verdict;
+    const asTheRecipeRounds = (months: number) => Math.max(0.1, Math.floor(months * 10) / 10);
+    for (const months of [0.04, 0.9, 11.1, 11.97, 12, 12.9]) {
+      assert.equal(verdictAt(asTheRecipeRounds(months)), verdictAt(months), String(months));
+    }
+    assert.equal(verdictAt(0.1), "DANGEROUS");
+    assert.equal(verdictAt(12), "SAFE", "the line is at twelve");
+    assert.equal(verdictAt(0), "SAFE", "zero reads as no runway given, so the recipe never sends it");
+    assert.match(PLAN_CHECK_PROMPT, /rounded down to one decimal place and never below 0\.1/);
   });
 
   it("does not offer a forecast or decide for the reader", () => {
