@@ -39,7 +39,7 @@ This replaced maintenance mode (2026-11-10 to 2026-12-24), which told agents to 
 4. **Trust stays compact:** source, date and fallback in a line or one click away. Never show a saved copy as live.
 5. **Reuse before adding.** A new route, model or export needs a reason an existing one can't carry it.
 6. **A page reads what is stored.** It doesn't fetch a live source while a reader waits, and a scheduled job calls functions, not the site's own URLs. The [invariants](docs/agents/invariants.md) say how.
-7. **No `as` casts, lint suppressions or skipped tests** to get green, and no export without a caller.
+7. **No unexplained `as` casts in production paths, lint suppressions or skipped tests** to get green, and no export without a caller. Narrow unknown values or validate at boundaries; tests may use typed fixtures and helpers.
 8. **Say only what you checked.** Name what you couldn't run.
 
 When instructions conflict: system, developer, user, the nearest `AGENTS.md`, this file, then other docs. Say so in your reply.

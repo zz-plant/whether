@@ -14,7 +14,7 @@ canonical modules are, and the gotchas that cost someone a day. The hard rules l
 | `bun run test:changed` | ~1–8s | Runs the tests that import your changed files. `-- --path <file>` names them explicitly; `-- --deep` adds one hop; `-- --list` prints them; `-- --full` runs the suite. |
 | `bun run test -t "<name>"` | ~3s | Filter by test name. Stays one process: under sharding, a file with no matching test exits non-zero and the whole run reads as red. |
 | `bun run test` | ~25–35s | 4,600+ tests / 550+ files across 3 shards. Before commit, not per-edit. Prints failures and totals only (about 40 lines when one test fails); `WHETHER_TEST_LOGS=1` adds the app's console output. `BUN_TEST_RANDOMIZE=1` shuffles like the gate; `BUN_TEST_SEED=<n>` replays a gate failure. |
-| `bun run test:ahead` | ~40s | The suite with the clock six months on, for a test that would expire. In `check` and pre-push since 2026-12-24; not in the deploy gate. Takes a path like `test`. When it fails, pin the clock in that test with `setSystemTime`. |
+| `bun run test:ahead` | ~40s | The suite with the clock six months on, for a test that would expire. In `check` and CI; not in pre-push or the deploy gate. Takes a path like `test`. When it fails, pin the clock in that test with `setSystemTime`. |
 | `bun run typecheck` | ~2s | TypeScript 7 (native), with `noUncheckedIndexedAccess` on. Run after any type-surface change. |
 | `bun run lint` | ~2s | oxlint, syntactic. The gate. Config in `.oxlintrc.json`. |
 | `bun run lint:types` | ~3s | oxlint type-aware (tsgolint). In `check` and pre-push since 2026-09-16; not in the deploy gate. |
@@ -27,6 +27,7 @@ canonical modules are, and the gotchas that cost someone a day. The hard rules l
 | `bun run secrets:check` | ~5s | Production's secrets against `lib/runtime/deploymentSecrets.ts`: exits 1 when a required one is missing, lists the optional ones unset with what each costs. Needs `npx wrangler login`. `/api/health`'s `missingSecrets` asks the running Worker the same. |
 | `bun run check:production-edge` | ~3s | Production `/` and `/api/health`: names a Cloudflare challenge, a 403 or a DNS failure. `check:production-assets` probes every static asset and OG route. |
 | `bun run skills:sync` | <1s | After editing `.claude/skills/` or `.codex/skills-overlay/`: regenerates the `.codex/skills/` mirror. |
+| `bun run telemetry:retrieval` | varies | Reads the `retrieval` stream (taxonomy fetches by actor class) and prints the frontier report. Needs `CLOUDFLARE_ACCOUNT_ID` and an analytics read token. |
 
 Package manager is `bun`. Dev server: `bun run dev`. Prefer `bun run verify` or a targeted
 test while iterating; save `bun run check` for pre-merge. Read these commands' output whole.
@@ -60,8 +61,10 @@ standalone and fail only under the hook, so the symptom reads as flakiness. Repr
 `GIT_DIR=$PWD/.git bun run test tests/scripts/deployGateWorktree.test.ts`. Note that this worktree is
 often shared with other sessions, so a pre-push failure may be someone else's in-flight edit
 rather than yours — check `git status` first. The hook runs `run-checks.mjs --preset pre-push`
-(lint, lint:types, typecheck, test, test:ahead, assets, suppressions, dead-exports, hotspot-preflight,
-landmarks); every gate's task list is declared once, in `scripts/check-tasks.ts`. It
+(lint, lint:types, typecheck, test, assets, suppressions, dead-exports, hotspot-preflight);
+every gate's task list is declared once, in `scripts/check-tasks.ts`. The pre-push hook
+leaves `test:ahead` to `check` / CI and `landmarks` to `check` / the deploy gate so a small
+push does not pay for two full suites and a dev-server boot. It
 deliberately omits `audit`, which needs the network — run `bun run check` before a merge to
 pick that one up. Cloudflare Workers Builds still builds and deploys every push, which is the
 only remote gate left. When it fails, the end of its log is posted on the pull request within
@@ -100,7 +103,7 @@ the task instead of reading them all.
 - A PreToolUse hook refuses a bare `git stash` and `WORKERS_CI=1`: both have discarded other sessions' uncommitted work in a shared checkout ([lesson](lessons/toolchain-and-gates.md#shared-checkout-guard-2026-11-12)).
 - `bun run agent:route -- "<task>"` before broad searching; it names docs, sections, first files, owning tests, skills and the minimum checks.
 - Stale worktrees under `.claude/worktrees` slow every filesystem walk; `bun run agent:worktrees` shows which are clean and old enough to prune.
-- Finish or drop a plan, and it moves to `docs/archive/` in the same pull request. Never build from a doc in there.
+- Finish or drop a plan, and delete it in the same pull request (git history preserves it).
 - When a fix changes documented behaviour, update the matching doc in the same commit
   (`docs/feature-specs-current.md` drifts fastest).
 

@@ -35,6 +35,9 @@ const DOCUMENTED_API_PATHS = [
   "/api/brief/agenda",
   "/api/image/",
   "/api/export/board-slide",
+  "/api/export/board-memo",
+  "/api/export/portfolio-matrix",
+  "/api/companies/restructuring-index",
   /* Read by the editors that unfurl a pasted link (Iframely, for Notion and others). */
   "/api/oembed",
   "/api/cli/",

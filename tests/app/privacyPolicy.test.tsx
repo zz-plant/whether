@@ -41,6 +41,8 @@ const STORAGE_KEY_SECTIONS: Record<keyof typeof STORAGE_KEYS, string> = {
   lastSeenCall: "2.3 — stays in the browser, never sent",
   measurementOff: "5 — the reader's choice to send no 2.5 measurement from this browser",
   landing: "2.5 — the page template this tab landed on, so the landing is counted once",
+  askRecent: "2.3 — stays in the browser, never sent",
+  agentFeedback: "2.3 — stays in the browser, never sent",
 };
 
 /** Every `TELEMETRY_STREAMS` entry, against the section of /privacy that covers it. */
@@ -58,6 +60,8 @@ const TELEMETRY_STREAM_SECTIONS: Record<(typeof TELEMETRY_STREAMS)[number], stri
      that happens to be browser-facing. */
   "ingest-pipeline": "not reader data — the scheduled pipeline's own success and duration",
   "cron-step": "not reader data — scheduled run history, published on /trust",
+  retrieval: "2.5 — a public taxonomy page fetch, by actor class and verified-provider flag, never the prompt or raw IP",
+  feedback: "2.5 — useful / not useful and a reason, never the question text",
 };
 
 const renderPrivacyPage = () => renderToStaticMarkup(<PrivacyPage />);

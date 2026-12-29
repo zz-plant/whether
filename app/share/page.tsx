@@ -7,6 +7,7 @@ import { ReportShell, type ReportShellModel } from "../components/reportShell";
 import { ActionLink, PlainActionLink } from "../components/ui/actionLink";
 import { CopyTextButton } from "../components/copyTextButton";
 import { SharePageFormats, type ShareFormatOption } from "./sharePageFormats";
+import { PortfolioWhiteLabelStudio } from "./portfolioWhiteLabelStudio";
 import { BriefArtifactScript } from "../components/briefArtifactScript";
 import { briefArtifactOf, briefSourceFromReportData, buildBriefDocument } from "../../lib/report/brief/briefDocument";
 import { formatBriefArtifact } from "../../lib/report/brief/briefArtifact";
@@ -407,6 +408,7 @@ export default async function SharePage() {
         `The week of ${weekLabel}. Pick who it's for and you get a version that's ready to send. They all use the same pause and restart lines and name the source.`,
       sectionLinks: [
         { href: "#formats", label: "Who it's for" },
+        { href: "#portfolio-studio", label: "Portfolio & white-label" },
         { href: "#embed", label: "On your site" },
         { href: "#share-elsewhere", label: "Assistants and feeds" },
         { href: "#share-subscribe", label: "Every Monday" },
@@ -501,6 +503,8 @@ export default async function SharePage() {
           </section>
         </div>
       </section>
+
+      <PortfolioWhiteLabelStudio />
 
       <div id="share-subscribe">
         <SubscribeForm />

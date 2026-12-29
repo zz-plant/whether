@@ -128,8 +128,10 @@ describe("fetch-based main-content guard", () => {
     // The hook runs the pre-push preset and `check:vinext` (what Workers Builds runs on
     // every push, main included) runs the deploy preset; the Actions check job runs the
     // `ci` preset. tests/scripts/deployGateTestScope.test.ts holds each consumer to its preset.
-    // All three carry the audit.
-    assert.ok(presetTasks("pre-push").includes("landmarks"), "the pre-push gate no longer runs landmarks");
+    // `check` and the remote gates carry the audit; the push hook leaves the server boot to
+    // the deploy gate so a small push stays fast.
+    assert.ok(resolveCheckPlan([], {}).stages.flat().some((task) => task.name === "landmarks"), "bun run check no longer runs landmarks");
+    assert.ok(!presetTasks("pre-push").includes("landmarks"), "the pre-push hook should not boot a dev server for landmarks");
     assert.ok(presetTasks("deploy").includes("landmarks"), "the deploy gate no longer runs landmarks");
     assert.ok(presetTasks("ci").includes("landmarks"), "the Actions gate no longer runs landmarks");
     assert.match(workflow, /run-checks\.mjs --preset ci/);

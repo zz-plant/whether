@@ -97,6 +97,16 @@ export const TELEMETRY_STREAMS = [
    * label from a closed set (`describeAgentToolCall`). Never the arguments.
    */
   "agent-tool",
+  /**
+   * Worker-authored: a public taxonomy fetch, as path, actor class and verified-provider flag
+   * (`lib/telemetry/retrievalTelemetry.ts`). Never the prompt, raw IP or raw User-Agent.
+   */
+  "retrieval",
+  /**
+   * Browser-authored answer feedback: useful / not useful, an optional reason and the surface.
+   * Never the question text (`lib/telemetry/feedbackTelemetry.ts`).
+   */
+  "feedback",
 ] as const;
 
 export type TelemetryStream = (typeof TELEMETRY_STREAMS)[number];

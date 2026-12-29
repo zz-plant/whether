@@ -88,7 +88,7 @@ describe("telemetry stream reachability", () => {
       return `${response.status} ${body.error}`;
     };
     /* A payload no validator would pass: a stream answers for its shape, or is not postable. */
-    const workerAuthored = new Set(["agent-tool", "cron-step", "ingest-pipeline"]);
+    const workerAuthored = new Set(["agent-tool", "cron-step", "ingest-pipeline", "retrieval"]);
     for (const stream of streams) {
       assert.equal(await refusal(stream), workerAuthored.has(stream) ? "400 invalid_stream" : "400 invalid_payload", stream);
     }

@@ -108,11 +108,12 @@ describe("Cloudflare deploy contracts", () => {
     assert.ok(workflowTasks.length > 0, "the workflow names its check tasks");
     assert.ok(hookTasks.length > 0, "the pre-push hook names its check tasks");
 
-    // `audit` is the one deliberate omission: it needs the network, and a hook that fails
-    // offline would just teach people to pass --no-verify. It runs in `bun run check`
-    // before a merge instead. Any other gap is a task nobody runs.
-    const missing = workflowTasks.filter((task) => task !== "audit" && !hookTasks.includes(task));
-    assert.deepEqual(missing, [], "every workflow check task except audit also runs before a push");
+    // `audit` needs the network, and a hook that fails offline would just teach people to
+    // pass --no-verify. `test:ahead` and `landmarks` are deferred to `bun run check`, CI and
+    // the deploy gate so a small push does not pay for a second suite and a server boot.
+    const deferred = new Set(["audit", "test:ahead", "landmarks"]);
+    const missing = workflowTasks.filter((task) => !deferred.has(task) && !hookTasks.includes(task));
+    assert.deepEqual(missing, [], "every workflow check task except audit, test:ahead and landmarks also runs before a push");
     assert.ok(
       hookTasks.includes("hotspot-preflight"),
       "the preflight lost its own workflow, so the hook has to carry it",

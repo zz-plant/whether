@@ -3,6 +3,7 @@ import Link from "next/link";
 import { buildPageMetadata } from "../../lib/seo";
 import { LegalPageShell } from "../components/legalPageShell";
 import { MeasurementChoice } from "./MeasurementChoice";
+import { LocalDataControls } from "../components/localDataControls";
 import { publisherAuthor, publisherContactPath } from "../../lib/publisher";
 
 /**
@@ -11,7 +12,7 @@ import { publisherAuthor, publisherContactPath } from "../../lib/publisher";
  * It did not exist. The footer carried Terms and an Acceptable Use Policy, and
  * every use of the word "data" in both means *market* data — while the product
  * stores subscriber addresses, a per-browser identifier the server reads back,
- * and five telemetry streams.
+ * and the telemetry streams.
  *
  * The gap mattered more here than it would elsewhere, because the product
  * promises no signup, no key and no trackers (section 1 states each), and the
@@ -137,7 +138,8 @@ export default function PrivacyPage() {
             <p className={paragraph}>
               Everything you set stays in your browser and is never sent: your operator profile, the decisions
               you watch, drafts of your own pause and restart lines, the last guidance this browser saw, the
-              theme, and the one-time explainers you have dismissed. A decision you type into &ldquo;Check a
+              theme, the one-time explainers you have dismissed, your recent questions and device-local answer
+              feedback. A decision you type into &ldquo;Check a
               decision&rdquo; is answered in your browser too. A link you copy to that answer is the exception. The
               decision you typed is written into the link, so whoever opens it sends that text to this site.
               There it can appear in the request logs described in 2.6.
@@ -207,6 +209,19 @@ export default function PrivacyPage() {
               /whether, or the message someone picks for &ldquo;Check with Whether&rdquo;, along with the ids and
               names Slack attaches to every request. The words are used to work out the answer. None of it is
               stored or recorded, and only the person who asked sees the reply.
+            </p>
+            <p className={paragraph}>
+              Answer feedback reports whether an answer was useful, an optional reason from a fixed list and the
+              surface it came from. It does not report the question text.
+            </p>
+            <p className={paragraph}>
+              Public pages in the answers, signals and companies sections record that they were fetched, which
+              section they belong to, whether the request asked for Markdown, and a coarse class for the caller
+              (a person, a live retrieval assistant, a search-index crawler, a training crawler, a monitor, or unknown). For a retrieval
+              assistant, the site checks the network address Cloudflare reports against provider ranges
+              configured on the server and stores only whether it matched. It does not store the address, the
+              user-agent string, the question or any other text. The server writes this record and a browser
+              cannot turn it off.
             </p>
             <p className={paragraph}>
               For all of these, only the event is written: no IP address, no user-agent string, and none of the
@@ -294,6 +309,9 @@ export default function PrivacyPage() {
           <li>Stop the emails with the unsubscribe link in any of them. No reply or account needed.</li>
           <li>
             <MeasurementChoice />
+          </li>
+          <li>
+            <LocalDataControls />
           </li>
           <li>
             Clear site data for this site to remove everything held in your browser: your figures,

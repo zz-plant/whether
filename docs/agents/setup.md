@@ -50,11 +50,6 @@ Commands no gate runs and no other guide covers. None of them deploys or sends a
 - `tasks.json` exposes the common repo commands (`dev`, `lint`, `typecheck`, `test`, `check`, `build:cloudflare`, `ui:shots`, `mcp:whether`) in the task runner.
 - `extensions.json` recommends the baseline extension set for this repo: oxc (oxlint), Bun, Tailwind CSS, Playwright, and GitLens. The repo moved from ESLint to oxlint on 2026-09-02.
 - `whether-skills.code-snippets` adds repo-local snippets for drafting first-party skills and trigger-test blocks directly in the editor.
-- `.roomodes` adds repo-scoped Roo modes that route common Whether work to the right repo-local skills:
-  - `whether-briefing`
-  - `whether-audit`
-  - `whether-research`
-  - `whether-skills`
 
 ## Default execution profile for agents
 

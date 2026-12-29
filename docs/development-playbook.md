@@ -24,7 +24,7 @@ For baseline project orientation, start with `CONTRIBUTING.md`.
    - Broad/high-risk: `bun run check`
 5. **Know what the gates run**
    - `git push` runs `.husky/pre-push`: the `pre-push` preset in `scripts/check-tasks.ts` (lint,
-     lint:types, typecheck, test, assets, suppressions, dead-exports, hotspot-preflight, landmarks).
+     lint:types, typecheck, test, assets, suppressions, dead-exports, hotspot-preflight).
      `SKIP_PREPUSH=1` skips it, and the push is then unverified.
    - Cloudflare Workers Builds runs `bun run check:vinext`, the `deploy` preset, on every push,
      `main` included. A failure there blocks the deploy, not the merge.

@@ -27,6 +27,7 @@ import {
 } from "./components/guidedTranslationPanels";
 import { ToolkitLibraryPanels } from "./components/toolkitLibraryPanels";
 import { OperatorWorkflowRouteTracker } from "../components/operatorWorkflowRouteTracker";
+import { AskWhether } from "../components/agent/AskWhether";
 import { Fold } from "../components/ui/fold";
 import { UrlDetails } from "../components/ui/urlDetails";
 import { isDisclosureOpenInParams } from "../components/ui/disclosureUrlState";
@@ -64,7 +65,7 @@ const ROW_CLASS = "grid min-h-[44px] grid-cols-[minmax(0,1fr)_auto] items-center
 export default async function ResourcesHubPage({
   searchParams,
 }: {
-  searchParams?: Promise<GuidedTranslationSearchParams & { toolkitQuery?: string }>;
+  searchParams?: Promise<GuidedTranslationSearchParams & { toolkitQuery?: string; ask?: string }>;
 }) {
   const resolvedSearchParams = searchParams ? await searchParams : undefined;
   const entries = buildResourceHubEntries();
@@ -240,6 +241,8 @@ export default async function ResourcesHubPage({
             <ActionLink href="/operate/financial#saas-multiples" variant="inline">SaaS valuation multiples</ActionLink>
           </nav>
         </section>
+
+        <AskWhether initialQuestion={resolvedSearchParams?.ask} />
 
         <section aria-labelledby="resources-pillars-heading" className="space-y-3">
           <h2 id="resources-pillars-heading" className="type-section">Planning and decision frameworks</h2>

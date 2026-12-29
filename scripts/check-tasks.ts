@@ -67,8 +67,9 @@ export const REUSABLE_TASKS: string[] = [
  * after every task in the one before it passed, the way `a && b` would.
  */
 const CHECK_PRESETS: Record<string, CheckPreset> = {
-  // Everything but `audit` (network; a hook that fails offline teaches --no-verify) and
-  // `curated-freshness` (warn-only).
+  // Everything but `audit` (network; a hook that fails offline teaches --no-verify),
+  // `curated-freshness` (warn-only), `test:ahead` (the pre-merge `check` and CI run it),
+  // and `landmarks` (the deploy gate and `check` run it; the hook stays quick).
   "pre-push": {
     deployGate: false,
     stages: [
@@ -77,12 +78,10 @@ const CHECK_PRESETS: Record<string, CheckPreset> = {
         "lint:types",
         "typecheck",
         "test",
-        "test:ahead",
         "assets",
         "suppressions",
         "dead-exports",
         "hotspot-preflight",
-        "landmarks",
       ],
     ],
   },
@@ -107,7 +106,7 @@ const CHECK_PRESETS: Record<string, CheckPreset> = {
    */
   ci: {
     deployGate: false,
-    stages: [["lint", "lint:types", "typecheck", "test", "assets", "audit", "landmarks"]],
+    stages: [["lint", "lint:types", "typecheck", "test", "test:ahead", "assets", "audit", "landmarks"]],
   },
   /*
    * `bun run verify`, the edit loop in one command: lint, typecheck and the tests that

@@ -22,4 +22,8 @@ export const STORAGE_KEYS = {
   measurementOff: "whether.measurement.off",
   /** Session storage: the page template this tab landed on and whether it has gone on since (`lib/landingTelemetry.ts`). */
   landing: "whether.landing",
+  /** Recent grounded questions, kept in this browser only. */
+  askRecent: "whether.ask.recent",
+  /** Device-local answer feedback, kept in this browser only. */
+  agentFeedback: "whether:agent-feedback",
 } as const;

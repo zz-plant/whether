@@ -15,7 +15,7 @@ export function CopyTextButton({
   label: string;
   text: string;
   targetId?: string;
-  activationCommitment?: ActivationCommitment;
+  activationCommitment?: ActivationCommitment | null;
   buttonVariant?: "button" | "primary" | "pill";
   compact?: boolean;
 }) {

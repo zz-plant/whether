@@ -123,7 +123,6 @@ Read:
 Usually also inspect:
 - `../../.claude/skills/README.md` — the canonical skill index; `.codex/skills/` is generated from
   `.claude/skills/` for the Codex runtime by `bun run skills:sync` (edit only the canonical side)
-- `../../.roomodes` if you are using Roo workspace modes
 
 ### If you plan to delegate
 
@@ -154,14 +153,13 @@ Do this before spawning or briefing a subagent:
 - `ui/` — the UI standards by topic: `interaction-accessibility-motion.md`, `page-structure.md`, `controls.md`, `layout-and-shape.md`, `figures-and-charts.md`, `colour.md`, `glyphs-and-decoration.md`, `type.md`, `frames.md`
 - `mcp-and-skills-playbook.md` — practical MCP + repo-skill workflows, including the canonical subagent handoff packet
 - `agent-interface.md` — HTTP and MCP entrypoints for agentic integrations
+- `../../app/components/agent/AGENTS.md` — shared agent-era UI primitives (citations, copy/handoff, trace, status, drop zone, feedback)
 - `ide-policy-integration.md` — recipes for other repositories: an agent-instructions snippet, a git hook and a GitHub Actions step that run `whether check` on a proposal
 - `product-stance.md` — what the site is for, the hard product rules, and how to choose when a request leaves room
 - `invariants.md` — how the site stays fast and up, and what a change must not undo
 - `working-rules.md` — how to plan, delegate, verify and report a change
 - `worked-examples.md` — one merged pull request to copy for each common kind of change
 - `lessons/README.md` — the dated post-mortems, indexed by the topic they explain
-
-If you are using Roo, repo-scoped workspace modes live in `../../.roomodes` and route common Whether jobs to the matching repo-local skills.
 
 ## Decision checklist for every task
 
