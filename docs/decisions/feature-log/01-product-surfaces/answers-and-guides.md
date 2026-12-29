@@ -185,7 +185,7 @@ whether advice to founders moves with funding pressure and risk appetite.
 "wait", and only the last line of the card said not to. The hold also has no end anyone can name. The owner asked for the
 date the founder's own cash sets to come first.
 
-- **Three pages open on cash, in any week.** The raise page: "Yes, if you're down to 12 months of runway." The Series A
+- **Three pages open on cash, in any week.** The raise page: "Raise now if you're down to 12 months of runway." The Series A
   page: "Yes, if you have growth you can repeat.", then when to start. The runway page: "About 12 months when you start
   raising." The card then gives the two months behind the 12, a link to change them in the runway planner, what the week
   adds for a reader with more runway, and the week's own lines. `CASH_FIRST` in `lib/answers/thisWeeksAnswer.ts` holds

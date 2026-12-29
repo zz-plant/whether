@@ -31,7 +31,7 @@ const ASKS: Record<string, { area: DecisionArea; askedFor: "open" | "on hold" }>
 const RAISE_AT = `${STARTING_RAISE_LINE.atMonths} months`;
 const CASH_FIRST: Record<string, { verdict: string; whenLabel: string; when: string }> = {
   "should-startups-raise-capital-now": {
-    verdict: `Yes, if you're down to ${RAISE_AT} of runway.`,
+    verdict: `Raise now if you're down to ${RAISE_AT} of runway.`,
     whenLabel: `Why ${RAISE_AT}`,
     when: RAISE_LINE_PARTS,
   },

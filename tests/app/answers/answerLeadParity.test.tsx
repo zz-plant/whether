@@ -134,7 +134,7 @@ describe("an answer page and get_answer open on the same sentence", () => {
  */
 describe("the pages about when to raise open on the reader's cash", () => {
   const pages = [
-    { slug: "should-startups-raise-capital-now", verdict: "Yes, if you're down to 12 months of runway." },
+    { slug: "should-startups-raise-capital-now", verdict: "Raise now if you're down to 12 months of runway." },
     { slug: "should-we-raise-a-series-a-now", verdict: "Yes, if you have growth you can repeat." },
     { slug: "how-much-runway-should-we-have-before-we-raise", verdict: "About 12 months when you start raising." },
   ] as const;
