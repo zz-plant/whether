@@ -8,7 +8,8 @@
  * well under a hundredth of its free daily allowance.
  *
  * Pages filled from one template are left out, because they repeat by design: company pages, weekly
- * briefs, history periods and signal scenarios. Each pair is mailed about once, since a person has
+ * briefs, history periods and signal scenarios. So are sentences many pages carry, for the same
+ * reason: every answer page prints this week's reading. Each pair is mailed about once, since a person has
  * then decided whether it matters. The caller supplies `serve`, as for `checkWeeklyClaims`.
  */
 import { z } from "zod";
@@ -29,6 +30,12 @@ const MIN_SENTENCES = 10;
  * shares half with one other page is a copy of it, or was split from it and never finished.
  */
 const REPEATED_SHARE = 0.5;
+/**
+ * A sentence on more pages than this is the site's, not the page's own. The first live run
+ * (2026-12-29) counted the week's block on all 26 answers and named 138 pairs. Without such
+ * sentences the closest two answers share 41% word for word.
+ */
+const MOST_PAGES_FOR_OWN_COPY = 3;
 /** Where `scripts/near-duplicates.ts --copy` draws the same line, for the same family of model. */
 const SAME_MEANING = 0.95;
 
@@ -36,7 +43,8 @@ const MODEL = "@cf/google/embeddinggemma-2";
 const EMBED_BATCH = 100;
 const CONCURRENCY = 4;
 
-const KNOWN_KEY = "ops:repeated-pages";
+/** Not `ops:repeated-pages`: that list holds the first run's 138 pairs, and would hide a real one among them. */
+const KNOWN_KEY = "ops:repeated-pages:own-copy";
 const KnownSchema = z.array(z.string());
 /** The notice is cut at 600 characters. */
 const PAIRS_SHOWN = 3;
@@ -110,13 +118,11 @@ type Repeat = { page: string; of: string; share: number };
 const findRepeats = (pages: readonly Page[], said: Map<string, Set<string>>): Repeat[] => {
   const repeats: Repeat[] = [];
   for (const { path, sentences } of pages) {
+    const own = sentences.map((sentence) => said.get(sentenceTemplate(sentence)) ?? new Set<string>()).filter((on) => on.size <= MOST_PAGES_FOR_OWN_COPY);
+    if (own.length < MIN_SENTENCES) continue;
     const shared = new Map<string, number>();
-    for (const sentence of sentences) {
-      for (const other of said.get(sentenceTemplate(sentence)) ?? []) {
-        if (other !== path) shared.set(other, (shared.get(other) ?? 0) + 1);
-      }
-    }
-    for (const [of, count] of shared) if (count / sentences.length >= REPEATED_SHARE) repeats.push({ page: path, of, share: count / sentences.length });
+    for (const on of own) for (const other of on) if (other !== path) shared.set(other, (shared.get(other) ?? 0) + 1);
+    for (const [of, count] of shared) if (count / own.length >= REPEATED_SHARE) repeats.push({ page: path, of, share: count / own.length });
   }
   return repeats.sort((left, right) => right.share - left.share);
 };
