@@ -7,6 +7,7 @@ import {
   OPENAPI_PATH,
   buildAgentEndpoints,
 } from "./discovery";
+import { WEEKLY_CHECK_SKILL_PATH } from "./weeklyCheck";
 
 /**
  * Three small documents an agent reads before it connects to anything:
@@ -14,8 +15,8 @@ import {
  * - `/.well-known/ai-catalog.json` (AI Catalog 1.0) lists what this origin offers agents.
  * - `/api/mcp/server-card` (MCP Server Card, SEP-2127) says where the MCP server is and which
  *   protocol versions it takes. It names no tools: the specification leaves those to `tools/list`.
- * - `/.well-known/agent-skills/index.json` (Agent Skills Discovery 0.2.0) names the one skill,
- *   the plugin's own, with a digest of the file it links.
+ * - `/.well-known/agent-skills/index.json` (Agent Skills Discovery 0.2.0) names the plugin's
+ *   skills, each with a digest of the file it links.
  *
  * Every entry is something the site already serves. There is no A2A agent and no sign-in here,
  * so neither is listed. Served by the Worker ahead of the app, like the manifest, because a
@@ -24,15 +25,24 @@ import {
 
 const SERVER_CARD_TYPE = "application/mcp-server-card+json";
 
-/* Served from `public/`, a copy of the plugin's file. The digest is of those bytes;
-   `tests/lib/agent/aiCatalog.test.ts` fails when the copy or the digest falls behind the plugin. */
-const SKILL = {
-  name: "hire-raise-spend",
-  path: "/skills/hire-raise-spend/SKILL.md",
-  description:
-    "This week's call on whether a startup should hire or freeze hiring, raise now or wait, cut burn or keep spending, from U.S. interest-rate and credit-market data.",
-  digest: "sha256:14b8a40e89b7b4c9c0e1f7aa51fa8718d88a319a68bb1d4dd3e4ef42a07ab0e8",
-} as const;
+/* Served from `public/`, a copy of the plugin's files. Each digest is of those bytes;
+   `tests/lib/agent/aiCatalog.test.ts` fails when a copy or a digest falls behind the plugin. */
+const SKILLS = [
+  {
+    name: "hire-raise-spend",
+    path: "/skills/hire-raise-spend/SKILL.md",
+    description:
+      "This week's call on whether a startup should hire or freeze hiring, raise now or wait, cut burn or keep spending, from U.S. interest-rate and credit-market data.",
+    digest: "sha256:14b8a40e89b7b4c9c0e1f7aa51fa8718d88a319a68bb1d4dd3e4ef42a07ab0e8",
+  },
+  {
+    name: "weekly-check",
+    path: WEEKLY_CHECK_SKILL_PATH,
+    description:
+      "A scheduled weekly check for a hiring plan, budget, board update or investor update: whether startup hiring, spending and fundraising guidance changed since last time, and what the change touches.",
+    digest: "sha256:0bed9057c8361ab2a9aa5e742dae4ef1397d37681de5dcdc5bfe86f87187c542",
+  },
+] as const;
 
 const buildServerCard = (baseUrl: string) => ({
   $schema: "https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json",
@@ -87,15 +97,13 @@ const buildAiCatalog = (baseUrl: string) => {
 
 const buildAgentSkillsIndex = (baseUrl: string) => ({
   $schema: "https://schemas.agentskills.io/discovery/0.2.0/schema.json",
-  skills: [
-    {
-      name: SKILL.name,
-      type: "skill-md",
-      description: SKILL.description,
-      url: `${baseUrl}${SKILL.path}`,
-      digest: SKILL.digest,
-    },
-  ],
+  skills: SKILLS.map(({ name, path, description, digest }) => ({
+    name,
+    type: "skill-md",
+    description,
+    url: `${baseUrl}${path}`,
+    digest,
+  })),
 });
 
 const DOCUMENTS = new Map<string, { contentType: string; build: (baseUrl: string) => object }>([

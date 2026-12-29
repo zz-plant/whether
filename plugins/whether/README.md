@@ -14,6 +14,10 @@ context goes in this board update?".
   is read-only. No account or key.
 - **The `hire-raise-spend` skill**, which tells Claude when the call applies, which tool to call,
   and how to apply the published call to your company's runway and stage.
+- **The `weekly-check` skill**, for an agent that runs on a schedule. It asks whether the guidance
+  changed since last time, says "no change" in one line when it didn't, and otherwise names the
+  items in your hiring plan, budget or board update that the change touches. Try "check Whether
+  every Monday against our hiring plan".
 
 ## Install
 

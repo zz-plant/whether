@@ -46,6 +46,7 @@ const assets = [
   { path: "/.well-known/agent-skills/index.json", expectedType: /application\/json/ },
   { path: "/api/mcp/server-card", expectedType: /application\/mcp-server-card\+json/ },
   { path: "/skills/hire-raise-spend/SKILL.md", expectedType: /text\/(markdown|plain)/ },
+  { path: "/skills/weekly-check/SKILL.md", expectedType: /text\/(markdown|plain)/ },
   { path: "/brief.md", expectedType: /text\/(markdown|plain)/ },
   { path: "/llms.txt", expectedType: /text\/plain/ },
   { path: "/auth.md", expectedType: /text\/(markdown|plain)/ },
