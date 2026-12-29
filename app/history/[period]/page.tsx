@@ -25,13 +25,12 @@ import {
   postureArchiveStaticParams,
   type PostureArchivePeriod,
 } from "../../../lib/summary/postureArchive";
-import { historySubject } from "../../../lib/summary/postureArchiveYears";
 import { ContentPageShell } from "../../components/ui/contentPageShell";
 import { essaysPublishedIn, formatCanonAuthors, formatCanonPublished } from "../../../lib/productCanon";
 import { Breadcrumbs } from "../../components/ui/breadcrumbs";
 import { buildGroupBreadcrumbs, toVisibleBreadcrumbs } from "../../../lib/navigation/breadcrumbs";
 import { JsonLdScript } from "../../components/jsonLdScript";
-import { describeReconstructedPeriod } from "../../../lib/report/history/trackRecordCopy";
+import { describeReconstructedPeriod, historySubject } from "../../../lib/report/history/trackRecordCopy";
 import { getPublishedBriefs, publishedBriefWeekLabel } from "../../../lib/report/brief/publishedBriefs";
 
 type Params = { period: string };

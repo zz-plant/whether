@@ -3,7 +3,7 @@ import { describe, it } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
 import PeriodPage, { generateMetadata } from "../../../app/history/[period]/page";
 import { getPostureArchivePeriods } from "../../../lib/summary/postureArchive";
-import { historySubject } from "../../../lib/summary/postureArchiveYears";
+import { historySubject } from "../../../lib/report/history/trackRecordCopy";
 
 /*
  * A closed quarter or year is found by its subject and its date, so both open the title. It was

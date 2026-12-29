@@ -3,7 +3,7 @@ import { siteUrl } from "../siteUrl";
 import { buildAuthorSchema, buildPublisherSchema, publishedDataLicenseUrl, weeklyPublicationName } from "../publisher";
 import { buildGroupBreadcrumbs, createBreadcrumbTrail } from "../navigation/breadcrumbs";
 import type { PostureArchivePeriod } from "../summary/postureArchiveTypes";
-import { historySubject } from "../summary/postureArchiveYears";
+import { historySubject } from "../report/history/trackRecordCopy";
 import type { PublishedBrief } from "../report/brief/publishedBriefs";
 import { MARKET_DATA_PROVIDER_LABELS, type SaaSValuationSnapshot } from "../saasMultiples";
 import type { SeoDecisionPayload } from "../report/signals/seoDecisionPayload";

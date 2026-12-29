@@ -628,7 +628,7 @@ The owner asked for changes that help AI agents find and cite the site. Agents s
 cite pages whose titles match, and "Q4 2018 conditions" named no subject.
 
 - **The title, heading, description and `Article` markup** open on the subject and the date: "Startup funding conditions,
-  Q4 2018: Mostly Sunny". `historySubject` (`lib/summary/postureArchiveYears.ts`) holds the words.
+  Q4 2018: Mostly Sunny". `historySubject` (`lib/report/history/trackRecordCopy.ts`) holds the words.
 - **Before 2012 the subject is "Interest rate and credit conditions".** The scores were tested against fundraising from
   2012 to 2024. In 1999 and 2000 they read Freezing because rates were high, while startups raised more than ever, so
   the funding title would have been wrong there.
