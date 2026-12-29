@@ -41,4 +41,14 @@ describe("cloudflare.config.ts cron triggers", () => {
     assert.match(worker, /const WEEKLY_CRON = "0 14 \* \* MON";/);
     assert.match(worker, /event\.cron !== DAILY_CRON && event\.cron !== WEEKLY_CRON/);
   });
+
+  /* On Dec 29, 2026 the check ran a minute after the refresh, met an endpoint still cached on the
+     old reading, and emailed a disagreement that was gone five minutes later. */
+  it("compares the live pages before the refresh gives them something new to catch up with", () => {
+    const worker = readFileSync(new URL("../../worker/index.ts", import.meta.url), "utf8");
+    const check = worker.indexOf('step("upkeep/claims-agree"');
+    const refresh = worker.indexOf("await refreshOperatingState(");
+    assert.ok(check > 0 && refresh > 0);
+    assert.ok(check < refresh);
+  });
 });

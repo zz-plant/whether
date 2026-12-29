@@ -44,6 +44,6 @@ remove, not to fix.
   (when an improving week counts as holding, which reading a week is compared with) is a decision
   recorded in `docs/feature-specs-current.md`, not a copy edit.
 - **The weekly read-through checks the live week.** The Worker's own daily run reads each surface through the
-  app every Tuesday, after the Monday send, and compares conditions, guidance, scores, record date, confidence,
+  app every Tuesday, before that day's refresh, and compares conditions, guidance, scores, record date, confidence,
   what would change the guidance, and the reading they are compared with (`lib/delivery/weeklyClaimsCheck.ts`).
   A disagreement is emailed to the owner, not fixed, because one the suite did not catch is a missing test first.
