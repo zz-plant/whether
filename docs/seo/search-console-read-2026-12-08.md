@@ -54,3 +54,29 @@ eight quarters now have weekly readings after the archive expanded back to 1990.
 their own records again. Retired company-role URLs still lead to their company hubs and
 stay out of the sitemap. `tests/app/redirectResolution.test.ts` checks the generated sitemap
 against the redirect rules.
+
+## Follow-up, 2026-12-29: why "raise now or wait" doesn't find the raise answer
+
+Read without Search Console. Two search tools: DuckDuckGo, which draws on Bing's index, and the web
+search an AI assistant calls. Google was not checked.
+
+- **The raise answer is in neither index.** `site:whether.work/answers` on DuckDuckGo lists five
+  answers and not `/answers/should-startups-raise-capital-now`, which was published in March. The
+  assistant's search, limited to whether.work, returns nine pages and not that one.
+- **What Bing holds is old.** Its copies of those five answers still carry "(Live operator answer)" or
+  "tightness", wording removed by 2026-10-08. The crawl fixes of 2026-11-25 and 2026-12-08 are newer
+  than those copies, and Bing asked for five pages in the day read on 2026-12-08, against
+  Googlebot's 326.
+- **Bing mostly holds what every page links to.** Its first ten results for the site are the home
+  page, seven other pages, mostly ones the footer or header links, and two JSON endpoints.
+- **DuckDuckGo finds no page on another site that names whether.work.**
+- **The words differ.** The first four results for "should I raise now or wait startup" all have
+  "raise now" and "wait" in the title. Ours said "raise capital now". "Startup funding climate this
+  week" returns climate-technology pages.
+
+Changed: both titles, a search description of their own, three questions and three watchouts on the
+raise answer, a footer link to it on every page, and `searchEngineNotice` on `/api/health`, which
+says whether the daily notice to Bing has a key to send with. Addresses are unchanged.
+
+A title can't rank a page an index doesn't hold, so the first thing to recheck, two and four weeks
+after the deploy, is whether `site:whether.work/answers` lists the raise answer.

@@ -230,3 +230,28 @@ a different line from the page a reader would open.
   hiring questions in the bundled week (hiring open) and in a Freezing fixture week (hiring on
   hold). It asserts the card, the FAQ answer, `leadAnswer` and the snippet all open on the one
   sentence.
+
+### 1.1.128 The raise answer asks "raise now or wait" (2026-12-29)
+
+The owner asked for the gaps in a competitor comparison to be closed. One was that ten searches a
+founder would type never returned whether.work. The read behind this entry is in
+`docs/seo/search-console-read-2026-12-08.md`: the raise answer was missing from both search
+indexes that could be checked, no page on another site was found naming whether.work, and the
+answer's title used none of the words the ranking pages share.
+
+- **Two titles.** "Should startups raise capital now?" became "Should startups raise now or
+  wait?", and "Startup funding climate this week" became "How is the startup funding market this
+  week?", because "climate" returned climate-technology pages. Slugs are unchanged. Each old
+  wording is kept in `askedAs`, so `get_answer` still finds the page by it.
+- **A description for search results.** Answer pages take an optional `searchDescription`, used
+  only in metadata. Without one the description is still the short answer. It carries no weekly
+  number.
+- **Three questions and three watchouts on the raise answer**: when raising now makes sense, when
+  waiting does, and whether it is a good time for a seed round. They hold in any week and predict
+  nothing. The page's opening lines did not change here.
+- **A footer link.** "Raise now or wait?" leads the footer's Guides column on every page, because
+  Bing's copy of the site is mostly pages that every page links to.
+- **`searchEngineNotice` on `/api/health`.** The daily notice to Bing passes without sending when
+  `INDEXNOW_KEY` is unset, and nothing said so. The field reads `on` or `off`, never the key.
+- **Out of reach from here.** Links from other sites, and asking a search engine to read a page
+  again, are the owner's to do.

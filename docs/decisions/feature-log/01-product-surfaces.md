@@ -208,3 +208,4 @@ In log order. Two entries numbered in this section are in
 | 1.1.125 | [Two charts on /history](01-product-surfaces/history-and-scoring.md#11125-two-charts-on-history-2026-12-23) | 2026-12-23 |
 | 1.1.126 | [One clear ask on each page](01-product-surfaces/alerts-and-email.md#11126-one-clear-ask-on-each-page-2026-12-23) | 2026-12-23 |
 | 1.1.127 | [History pages are titled for what people look up](01-product-surfaces/history-and-scoring.md#11127-history-pages-are-titled-for-what-people-look-up-2026-12-25) | 2026-12-25 |
+| 1.1.128 | [The raise answer asks "raise now or wait"](01-product-surfaces/agents-and-search.md#11128-the-raise-answer-asks-raise-now-or-wait-2026-12-29) | 2026-12-29 |

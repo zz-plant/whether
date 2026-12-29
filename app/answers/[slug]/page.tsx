@@ -32,6 +32,7 @@ export const buildDecisionAnswerMetadata = ({
   slug,
   payload,
   shortAnswer,
+  searchDescription,
   readingDateIso,
   regime,
 }: {
@@ -40,6 +41,8 @@ export const buildDecisionAnswerMetadata = ({
   payload: ReturnType<typeof buildSeoDecisionPayload>;
   /** The page's own one-line answer. See the description note below. */
   shortAnswer?: string;
+  /** The page's own line for a search result, where it has one; `shortAnswer` otherwise. */
+  searchDescription?: string;
   /** The date of the reading the page's call comes from; the title's "(updated …)" month. */
   readingDateIso?: string;
   /** The week's condition, for the card's sky. A degraded reading names none. */
@@ -60,7 +63,7 @@ export const buildDecisionAnswerMetadata = ({
    */
   const metadata = buildPageMetadata({
     title: withUpdatedMarker(title, readingDateIso),
-    description: shortAnswer ?? `${payload.currentCall} Action: ${payload.immediateAction}`,
+    description: searchDescription ?? shortAnswer ?? `${payload.currentCall} Action: ${payload.immediateAction}`,
     path: `/answers/${slug}`,
     imageAlt: title,
     /*
@@ -146,6 +149,7 @@ export async function generateMetadata({ params }: DecisionPageProps): Promise<M
     slug: page.slug,
     payload,
     shortAnswer: page.shortAnswer,
+    searchDescription: page.searchDescription,
     readingDateIso: reportData.treasury.record_date,
     regime: reportData.assessment.regime,
   });

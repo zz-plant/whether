@@ -108,7 +108,7 @@ describe("the agent tool registry", () => {
 
     // A topic the answers don't cover is refused with the list of what does exist, by title.
     const unknown = await refusal(runAgentTool("get_answer", { question: "cryptocurrency" }, "http"));
-    assert.match(unknown.message, /Available decision topics: Startup funding climate this week \(startup-funding-climate-this-week\)/);
+    assert.match(unknown.message, /Available decision topics: How is the startup funding market this week\? \(startup-funding-climate-this-week\)/);
     assert.match(unknown.message, /use get_state/);
     assert.ok(unknown.problems.some((problem) => problem.allowed?.includes("should-startups-raise-capital-now")));
   });
@@ -137,7 +137,7 @@ describe("the agent tool registry", () => {
 
   it("names the nearest answer as the nearest when the stress test already points to one", async () => {
     const nearest: Record<string, RegExp> = {
-      "should we take an angel check?": /The nearest is Should startups raise capital now\? \(should-startups-raise-capital-now\)/,
+      "should we take an angel check?": /The nearest is Should startups raise now or wait\? \(should-startups-raise-capital-now\)/,
       "should we offer a secondary sale to employees?": /The nearest is Should startups change compensation now\? \(should-startups-change-compensation-now\)/,
     };
     for (const [question, named] of Object.entries(nearest)) {
