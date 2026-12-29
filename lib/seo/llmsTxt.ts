@@ -2,6 +2,7 @@ import { AGENT_SKILLS_INDEX_PATH, AGENT_START_TOOL, AI_CATALOG_PATH, API_CATALOG
 import { MONTH_END_RECORD_CSV_PATH, MONTH_END_RECORD_JSON_PATH } from "../report/history/monthEndRecordPaths";
 import { describeToolParams } from "../agent/registry";
 import { describeAgentTools } from "../agent/tools";
+import { WEEKLY_CHECK_PROMPT, WEEKLY_CHECK_SKILL_PATH } from "../agent/weeklyCheck";
 import { MCP_PROTOCOL_VERSIONS } from "../mcp/serverIdentity";
 import { PUBLISH_MAX_RECORD_AGE_DAYS } from "../report/brief/briefPublishGuard";
 import { canonicalPositioningLine } from "../seo";
@@ -164,6 +165,14 @@ export const buildLlmsTxt = (baseUrl: string) => {
     "- Fill `request.state.plan` and send `request` to your selected model yourself. Whether never receives the plan",
     "- `&model=clef-omni&input=audio|video` supplies an empty media array for your own clip. Send it directly to Cloudflare, never back to Whether",
     "- Check `automationReady` first: false means the reading is not live or not current",
+    "",
+    "## Weekly check",
+    "",
+    "For an agent that runs on a schedule, such as one that keeps a hiring plan, a budget or a board update. Paste this as its instructions:",
+    "",
+    ...WEEKLY_CHECK_PROMPT.split("\n").map((line) => `> ${line}`.trimEnd()),
+    "",
+    `The same check as a skill, with what to do for a plan and for a board update: ${baseUrl}${WEEKLY_CHECK_SKILL_PATH}`,
     "",
     "## Guidance for agents",
     "- Core operator loop: start with `get_state` (or `/api/agent?view=state`), test a specific hire or spend with `stress_test_plan`, and audit saved decisions against today's scores and company runway/burn with `check_decision_staleness`",

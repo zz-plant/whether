@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, it } from "bun:test";
@@ -77,7 +77,7 @@ describe("every place an agent learns what to call", () => {
     assert.ok(MCP_SERVER_INSTRUCTIONS.includes(`Call ${AGENT_START_TOOL} first`));
   });
 
-  it("sends Claude's plugin and the MCP registry entry to the server the manifest names, and the skill only to tools it serves", async () => {
+  it("sends Claude's plugin and the MCP registry entry to the server the manifest names, and each skill only to tools it serves", async () => {
     /* Three files outside the app tell a client where the server is: the plugin's `.mcp.json`
        (Claude Code, claude.ai and Cowork install it from `.claude-plugin/marketplace.json`), the
        official MCP registry's `server.json`, and the README. None is read by a route, so nothing
@@ -104,13 +104,17 @@ describe("every place an agent learns what to call", () => {
       "the plugin's icon is the site's",
     );
 
-    const skill = repoFile(pluginRoot, "skills", "hire-raise-spend", "SKILL.md");
     const names = httpTools.map((tool) => tool.name);
-    const skillTools = [...new Set(skill.match(/\b[a-z]+(?:_[a-z]+)+\b/g) ?? [])].filter((word) => /^(get|stress|lint|audit|list)_/.test(word));
-    assert.deepEqual(skillTools.filter((name) => !names.includes(name)), [], "every tool the skill names is served");
-    assert.ok(skill.includes(manifest.endpoints.state), "the skill's fallback is the state endpoint");
-    for (const tool of skill.matchAll(/\?tool=([a-z_]+)/g)) {
-      assert.ok(names.includes(tool[1] ?? ""), `the skill's plain GET for ${tool[1]} is a served tool`);
+    const readme = repoFile(pluginRoot, "README.md");
+    for (const name of readdirSync(join(process.cwd(), pluginRoot, "skills"))) {
+      const skill = repoFile(pluginRoot, "skills", name, "SKILL.md");
+      const skillTools = [...new Set(skill.match(/\b[a-z]+(?:_[a-z]+)+\b/g) ?? [])].filter((word) => /^(get|stress|lint|audit|list)_/.test(word));
+      assert.deepEqual(skillTools.filter((tool) => !names.includes(tool)), [], `every tool ${name} names is served`);
+      assert.ok(skill.includes(manifest.endpoints.state), `${name}'s fallback is the state endpoint`);
+      for (const tool of skill.matchAll(/\?tool=([a-z_]+)/g)) {
+        assert.ok(names.includes(tool[1] ?? ""), `${name}'s plain GET for ${tool[1]} is a served tool`);
+      }
+      assert.ok(readme.includes(`\`${name}\``), `the plugin's README names ${name}`);
     }
   });
 

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { describe, it } from "bun:test";
 import { GET as getAuthMd } from "../../../app/auth.md/route";
 import { agentCatalogResponse } from "../../../lib/agent/aiCatalog";
@@ -68,14 +68,15 @@ describe("the AI Catalog, the MCP server card and the skills index", () => {
     assert.equal(card.tools, undefined, "tools are read from tools/list");
   });
 
-  it("links a copy of the plugin's skill that matches its digest", async () => {
+  it("links a copy of each of the plugin's skills that matches its digest", async () => {
     const { skills } = await respond(AGENT_SKILLS_INDEX_PATH).json();
-    assert.equal(skills.length, 1);
-    const [skill] = skills;
-    const served = readFileSync(`public${new URL(skill.url).pathname}`);
-    const source = readFileSync(`plugins/whether/skills/${skill.name}/SKILL.md`);
-    assert.ok(served.equals(source), "copy plugins/whether/skills/ to public/skills/ after an edit");
-    assert.equal(skill.digest, `sha256:${createHash("sha256").update(served).digest("hex")}`);
+    assert.deepEqual(skills.map(({ name }: { name: string }) => name).sort(), readdirSync("plugins/whether/skills").sort());
+    for (const skill of skills) {
+      const served = readFileSync(`public${new URL(skill.url).pathname}`);
+      const source = readFileSync(`plugins/whether/skills/${skill.name}/SKILL.md`);
+      assert.ok(served.equals(source), `${skill.name}: copy plugins/whether/skills/ to public/skills/ after an edit`);
+      assert.equal(skill.digest, `sha256:${createHash("sha256").update(served).digest("hex")}`, skill.name);
+    }
   });
 
   it("is routed by the Worker, since app/.well-known is never registered", () => {

@@ -13,7 +13,9 @@ them into another repository's agent instructions, git hooks and GitHub Actions 
 [ide-policy-integration.md](ide-policy-integration.md).
 
 For Claude Code, [the Whether plugin](../../plugins/whether/README.md) bundles the remote server
-with a skill for hiring, fundraising, burn and board-update questions. The marketplace lives in
+with a skill for hiring, fundraising, burn and board-update questions, and one for a scheduled weekly
+check. The same check is one paste for any other assistant (`lib/agent/weeklyCheck.ts`), on `/api-docs`
+and in `/llms.txt`. It reads `get_changes_since`, so nothing on Whether's side runs per user. The marketplace lives in
 `.claude-plugin/marketplace.json`; the MCP Registry declaration is `server.json`. Committing either file
 publishes nothing. The server has been listed in the official MCP Registry as `io.github.zz-plant/whether`
 since 2026-11-26 (version 1.1.0). A change to `server.json` reaches the registry only when someone runs
@@ -122,9 +124,9 @@ Machine-discovery routes:
   header. `GET /api/mcp/server-card` is that card (SEP-2127): the registry name and description from
   `server.json`, the endpoint and the protocol versions, and no tools, which the specification leaves to
   `tools/list`. `GET /.well-known/agent-skills/index.json` (Agent Skills Discovery 0.2.0) names the
-  plugin's skill, linked at `/skills/hire-raise-spend/SKILL.md` with its SHA-256. All three are served by
-  the Worker from `lib/agent/aiCatalog.ts`. After editing the plugin's skill, copy it to
-  `public/skills/` and update the digest; `tests/lib/agent/aiCatalog.test.ts` fails until both match.
+  plugin's skills, `hire-raise-spend` and `weekly-check`, each linked under `/skills/` with its SHA-256. All three are served by
+  the Worker from `lib/agent/aiCatalog.ts`. After editing a skill, copy it to
+  `public/skills/` and update its digest; `tests/lib/agent/aiCatalog.test.ts` fails until both match.
   Not published, because they would describe something the site does not have: OAuth metadata (there is
   no sign-in), an A2A agent card (no A2A endpoint) and a Web Bot Auth key directory (no request is signed).
 - `GET /auth.md` answers "what does it take to sign in here" in one page: nothing, for every

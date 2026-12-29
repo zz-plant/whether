@@ -5,6 +5,8 @@ import { ContentPageShell } from "../components/ui/contentPageShell";
 import { JsonLdScript } from "../components/jsonLdScript";
 import { WHETHER_AGENT_MANIFEST_PATH } from "../../lib/agent/discovery";
 import { describeAgentTools } from "../../lib/agent/tools";
+import { WEEKLY_CHECK_PROMPT, WEEKLY_CHECK_SKILL_PATH } from "../../lib/agent/weeklyCheck";
+import { CopyTextButton } from "../components/copyTextButton";
 import { ToolRunner } from "./ToolRunner";
 import { siteUrl } from "../../lib/siteUrl";
 import { embedSnippet } from "../../lib/export/embedSnippet";
@@ -170,6 +172,25 @@ export default function ApiDocsPage() {
             <Link href={publisherContactPath} className="text-sky-300 underline-offset-2 hover:underline">
               contact page
             </Link>
+            .
+          </p>
+        </section>
+
+        <section id="weekly-check" className="space-y-4">
+          <h2 className="type-section">Have your assistant check every Monday</h2>
+          <p className="text-fluid-base text-slate-300">
+            Paste this into any assistant that can run on a schedule and open a web page. Most weeks it says nothing changed. When
+            something did, it tells you which items in your plan or board update to look at.
+          </p>
+          <pre className="overflow-x-auto whitespace-pre-wrap rounded-lg border border-[color:var(--border-subtle)] bg-[var(--bg-nested)] p-3 text-fluid-sm leading-relaxed text-slate-300 [overflow-wrap:anywhere]">
+            {WEEKLY_CHECK_PROMPT}
+          </pre>
+          <CopyTextButton label="Copy the weekly check" text={WEEKLY_CHECK_PROMPT} targetId="weekly-check" activationCommitment={null} />
+          <p className="text-xs text-slate-300">
+            In Claude, the Whether plugin includes this as a skill, with more on hiring plans and board updates.{" "}
+            <a href={WEEKLY_CHECK_SKILL_PATH} className="text-sky-300 underline-offset-2 hover:underline">
+              Read the skill
+            </a>
             .
           </p>
         </section>
