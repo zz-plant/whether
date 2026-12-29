@@ -68,7 +68,12 @@
     {
       "slug": "should-startups-raise-capital-now",
       "changedAt": "2026-12-29",
-      "summary": "Opens on the runway to start raising at (12 months, both parts the reader's to change), with market conditions after it."
+      "summary": "Opens on the runway to start raising at (12 months, both parts the reader's to change), with market conditions after it. Asks “raise now or wait”, the words founders search; when to raise, when to wait, seed rounds and watchouts added."
+    },
+    {
+      "slug": "startup-funding-climate-this-week",
+      "changedAt": "2026-12-29",
+      "summary": "Asks about the startup funding market: a search for “funding climate” returned climate-technology pages."
     }
   ]
 }

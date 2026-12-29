@@ -7,6 +7,7 @@ import { answerPages } from "../../app/answers/decisionPages";
 import * as resourceRoute from "../../app/resources/[slug]/page";
 import { generateMetadata as workstreamMetadata } from "../../app/operate/[workstream]/page";
 import { workstreamSlugs } from "../../app/operate/workstreams";
+import { navigationGroupByKey } from "../../lib/navigation/informationArchitecture";
 import { resourceArticles } from "../../lib/resourceArticles";
 import { formatMonthYearShortFromValue } from "../../lib/formatters";
 import { loadWeeklyBriefSnapshot } from "../../lib/report/brief/weeklyBriefSnapshot";
@@ -60,6 +61,32 @@ describe("answer titles", () => {
       const metadata = await answerMetadata(params({ slug: page.slug }));
       assert.equal(metadata.title, `${page.title} (updated ${month})`, page.slug);
     }
+  });
+});
+
+/* 2026-12-29: the raise answer had never been in Bing's index, and the pages a search for its
+   question returned all carry "raise now" and "wait" in their titles. "Funding climate" returned
+   climate-technology pages. */
+describe("the fundraising answers in a search result", () => {
+  const RAISE = "should-startups-raise-capital-now";
+
+  it("ask the question in the words people search", () => {
+    const titles = new Map(answerPages.map((page) => [page.slug, page.title]));
+    assert.match(titles.get(RAISE) ?? "", /raise now or wait/i);
+    assert.doesNotMatch(titles.get("startup-funding-climate-this-week") ?? "", /climate/i);
+  });
+
+  it("describe themselves by their own line, and other answers by the short answer", async () => {
+    for (const page of answerPages) {
+      const metadata = await answerMetadata(params({ slug: page.slug }));
+      assert.equal(metadata.description, page.searchDescription ?? page.shortAnswer, page.slug);
+    }
+    const raise = answerPages.find((page) => page.slug === RAISE);
+    assert.match(raise?.searchDescription ?? "", /raise now/i);
+  });
+
+  it("link the raise answer from the footer of every page", () => {
+    assert.ok(navigationGroupByKey.guides.footerLinks.some((link) => link.href === `/answers/${RAISE}`));
   });
 });
 

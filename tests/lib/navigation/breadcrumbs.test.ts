@@ -53,9 +53,9 @@ describe("breadcrumbs follow the groups", () => {
     );
     assert.deepEqual(
       names(buildGroupBreadcrumbs("/answers/should-startups-raise-capital-now", [
-        { name: "Should startups raise capital now?", path: "/answers/should-startups-raise-capital-now" },
+        { name: "Should startups raise now or wait?", path: "/answers/should-startups-raise-capital-now" },
       ])),
-      ["Guides", "Should startups raise capital now?"],
+      ["Guides", "Should startups raise now or wait?"],
     );
     assert.deepEqual(
       names(buildGroupBreadcrumbs("/brief/2026-w31", [{ name: "Week of Jul 27, 2026", path: "/brief/2026-w31" }])),
