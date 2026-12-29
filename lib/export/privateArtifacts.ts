@@ -21,7 +21,7 @@ export type PrivateArtifactWeek = {
   conditions: string;
   call: string;
   scores: { fundingPressure: string; riskAppetite: string };
-  areas: { label: string; onHold: boolean; action: string; pauseIf: string; restartWhen: string }[];
+  areas: { label: string; onHold: boolean; action: string; pauseIf: string; restartWhen: string; holdLimit?: string }[];
   /** The spending area's own lines on funding pressure, which the vendor terms turn on. */
   spendingLines: { pause: number; restart: number; reading: number };
   source: string;
@@ -116,12 +116,13 @@ const formatBoardMemo = (week: PrivateArtifactWeek, input: PrivateArtifactInput,
   ...listLines(input.goingAhead, "what's going ahead, and why it's still worth doing"),
   "",
   "## The rules we're following",
-  ...week.areas.flatMap(({ label, onHold, action: rule, pauseIf, restartWhen }) => [
+  ...week.areas.flatMap(({ label, onHold, action: rule, pauseIf, restartWhen, holdLimit }) => [
     "",
     `### ${label}${onHold ? " (on hold)" : ""}`,
     `- ${action.actionNow}: ${rule}`,
     `- ${threshold.pauseIf}: ${pauseIf}`,
     `- ${reversal.resumeWhen}: ${restartWhen}`,
+    ...(holdLimit ? [`- ${holdLimit}`] : []),
   ]),
   "",
   "## What we need from the board",

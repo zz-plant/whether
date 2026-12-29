@@ -32,6 +32,7 @@ type PortfolioArea = {
   /** "Funding pressure > 76", as the area tables print it; a `"crossed"` state is an area on hold. */
   pause?: { line: string; state?: LineState };
   resume?: { line: string };
+  holdLimit?: string;
 };
 
 const capitalize = (text: string) => `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
@@ -42,13 +43,13 @@ const asSentence = (text: string) => (/[.!?]$/.test(text.trim()) ? text.trim() :
    area on hold, else when it pauses. Every company reads the same scores, so
    which side applies is the same for all of them; the note printed both until
    2026-11-03. */
-const formatArea = ({ area, rule, pause, resume }: PortfolioArea) => {
+const formatArea = ({ area, rule, pause, resume, holdLimit }: PortfolioArea) => {
   const clause = pause?.state === "crossed" && resume
     ? `${DECISION_CONTRACT_LABELS.reversal.resumeWhen} ${resume.line}`
     : pause
       ? `${DECISION_CONTRACT_LABELS.threshold.pauseIf} ${pause.line}`
       : null;
-  return `- ${decisionAreaLabel(area)}: ${asSentence(rule)}${clause ? ` ${clause}.` : ""}`;
+  return `- ${decisionAreaLabel(area)}: ${asSentence(rule)}${clause ? ` ${clause}.` : ""}${holdLimit ? ` ${holdLimit}` : ""}`;
 };
 
 /**

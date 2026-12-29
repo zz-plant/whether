@@ -4,7 +4,7 @@ import { getRegimePublicLabel } from "../regimePresentation";
 import { buildCanonicalUrl } from "../seo";
 import { resolveAnswerUpdatedAt } from "./contentLedger";
 import type { AnswerReading } from "./answerReading";
-import { buildAnswerLead } from "./thisWeeksAnswer";
+import { buildAnswerLead, type CashFirstAnswer } from "./thisWeeksAnswer";
 
 /**
  * One canonical answer object, rendered to the page and served to agents.
@@ -30,10 +30,12 @@ type AnswerObject = {
    */
   leadAnswer: string;
   /**
-   * The first words of `leadAnswer`, up to the area's standing ("Not this week: fundraising is on
+   * The first words of `leadAnswer`, up to the area's standing ("Not this week: hiring is on
    * hold."): what the page sets largest under the question. Absent where the area has no numbered line.
    */
   verdict?: string;
+  /** On a page about when to raise, whose `verdict` is the reader's cash: the date, and what the week adds to it. */
+  cash?: CashFirstAnswer;
   /** The area `verdict` is about: the one the question names, else `leadArea`. */
   verdictArea?: DecisionArea;
   /** The first of the page's areas the week has a rule for; the lead sentence is about it unless the question names another. */
@@ -80,7 +82,7 @@ export const buildAnswerObject = ({
   reading?: AnswerReading | null;
 }): AnswerObject => {
   const permalink = buildCanonicalUrl(`/answers/${page.slug}`);
-  const { leadArea, leadAnswer, verdict, verdictArea } = buildAnswerLead({ page, mappedRules, scores });
+  const { leadArea, leadAnswer, verdict, verdictArea, cash } = buildAnswerLead({ page, mappedRules, scores });
 
   return {
     slug: page.slug,
@@ -90,6 +92,7 @@ export const buildAnswerObject = ({
     shortAnswer: page.shortAnswer,
     leadAnswer,
     ...(verdict && verdictArea ? { verdict, verdictArea } : {}),
+    ...(cash ? { cash } : {}),
     ...(leadArea ? { leadArea } : {}),
     directAnswer: page.directAnswer,
     audience: page.audience,

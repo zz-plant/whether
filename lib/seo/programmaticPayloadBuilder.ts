@@ -25,6 +25,7 @@ const seoPayloadSchema = z.object({
   immediateAction: z.string().min(1),
   triggerThreshold: z.string().min(1),
   reversalCondition: z.string().min(1),
+  holdLimit: z.string().min(1).optional(),
   evidence: z.array(
     z.object({ title: z.string().min(1), summary: z.string().min(1), confidenceLabel: z.string().min(1) }),
   ).min(1),

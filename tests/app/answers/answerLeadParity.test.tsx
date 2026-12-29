@@ -126,3 +126,58 @@ describe("an answer page and get_answer open on the same sentence", () => {
     assert.notEqual(bundled.reportData, heldReportData);
   });
 });
+
+/*
+ * "Should startups raise capital now?" opened on "Not this week: fundraising is on hold." until
+ * 2026-12-29, which read as "wait" to a founder whose cash had already set the date. The three
+ * pages about when to raise open on the runway to start at, in any week, and the week follows.
+ */
+describe("the pages about when to raise open on the reader's cash", () => {
+  const pages = [
+    { slug: "should-startups-raise-capital-now", verdict: "Yes, if you're down to 12 months of runway." },
+    { slug: "should-we-raise-a-series-a-now", verdict: "Yes, if you have growth you can repeat." },
+    { slug: "how-much-runway-should-we-have-before-we-raise", verdict: "About 12 months when you start raising." },
+  ] as const;
+
+  for (const week of ["bundled", "held"] as const) {
+    for (const { slug, verdict } of pages) {
+      it(`${slug}, fundraising ${week === "held" ? "on hold" : "open"}`, async () => {
+        reading = week;
+        const { page, shared, agent, html } = await answerFor(slug);
+        const text = visibleTextOf(html);
+
+        assert.equal(shared.verdict, verdict);
+        assert.ok(shared.leadAnswer.startsWith(verdict), "the lead opens on the cash");
+        assert.equal(agent.leadAnswer, shared.leadAnswer, "and get_answer opens on the same words");
+        assert.ok(faqLead(html, page.title)?.startsWith(shared.leadAnswer), "as the FAQPage answer does");
+
+        assert.ok(text.includes(verdict), "the card prints it");
+        assert.match(text, /6 months to close the round and 6 months of cash left/, "with the months it is made of");
+        assert.match(html, /href="\/operate\/financial"/, "and the way to change them");
+        assert.doesNotMatch(text, /Not this week|This week: fundraising/);
+
+        const cashAt = text.indexOf("6 months to close the round");
+        const weekAt = text.indexOf(week === "held" ? "Restart when" : "Pause if");
+        assert.ok(cashAt > 0 && weekAt > cashAt, "this week's conditions come after the cash");
+        if (week === "held") {
+          assert.match(shared.leadAnswer, /If it's still on hold when you're down to 12 months, start anyway\./);
+          assert.ok(text.includes("If it's still on hold when you're down to 12 months, start anyway."));
+        } else {
+          assert.match(shared.leadAnswer, /you can start early\. Fundraising is open until /);
+          assert.doesNotMatch(text, /start anyway/);
+        }
+      });
+    }
+  }
+
+  it("says on every other page that finds fundraising on hold that cash sets the date", async () => {
+    reading = "held";
+    const { shared, html } = await answerFor("should-startups-raise-a-bridge-round-now");
+    const note = /start raising when runway is down to about 12 months, even if fundraising is still on hold/;
+    assert.match(shared.leadAnswer, /^This week: fundraising is on hold until /);
+    assert.match(shared.leadAnswer, note);
+    assert.match(visibleTextOf(html), note);
+    reading = "bundled";
+    assert.doesNotMatch((await answerFor("should-startups-raise-a-bridge-round-now")).shared.leadAnswer, note);
+  });
+});

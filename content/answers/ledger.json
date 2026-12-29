@@ -64,6 +64,21 @@
       "slug": "how-much-runway-should-we-have-before-we-raise",
       "changedAt": "2026-12-15",
       "summary": "Stormy band added to the short answer; asked-as phrasings for startups in general."
+    },
+    {
+      "slug": "should-startups-raise-capital-now",
+      "changedAt": "2026-12-29",
+      "summary": "Opens on the runway to start raising at (12 months, both parts the reader's to change), then this week's conditions."
+    },
+    {
+      "slug": "should-we-raise-a-series-a-now",
+      "changedAt": "2026-12-29",
+      "summary": "Opens on repeatable growth and the runway to start raising at, then this week's conditions."
+    },
+    {
+      "slug": "how-much-runway-should-we-have-before-we-raise",
+      "changedAt": "2026-12-29",
+      "summary": "Opens on 12 months of runway when the raise starts; the short answer says what the safe band is for."
     }
   ]
 }

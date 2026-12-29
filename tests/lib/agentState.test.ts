@@ -4,6 +4,8 @@ import { GET as getAgent } from "../../app/api/agent/route";
 import { loadAgentInterfaceContext, type AgentInterfaceContext } from "../../lib/agentInterface";
 import { agentStateSchema, buildAgentState, nextWeeklyCallDue } from "../../lib/agentState";
 import { buildCliStatusContract } from "../../lib/cli/contracts";
+import { buildCanonicalBoundedDecisionRules } from "../../lib/report/decisions/boundedDecisionRules";
+import { buildActionStripItems } from "../../lib/report/decisions/operatingCalls";
 import { resolvePublishedConfidence } from "../../lib/report/scores/confidence";
 import { asLiveMacroSeries } from "../fixtures/reportFixtures";
 import { serveUnreachableUpstreams } from "../fixtures/unreachableUpstreams";
@@ -314,6 +316,16 @@ describe("/api/agent?view=state", () => {
         assert.equal(area.nextLine.kind, "pause");
       }
     }
+  });
+
+  it("says a fundraising hold gives way to the company's own raise date", async () => {
+    const context = await loadAgentInterfaceContext("test");
+    assert.ok(buildAgentState(context).areas.every((area) => area.holdLimit === null), "nothing to say while no area is paused");
+    const scores = { tightness: 90, riskAppetite: 47 };
+    const rules = buildCanonicalBoundedDecisionRules({ ...context.reportData.assessment, scores });
+    const held = buildAgentState({ ...context, reportData: { ...context.reportData, actionStripItems: buildActionStripItems(rules, scores) } });
+    assert.deepEqual(held.areas.filter((area) => area.holdLimit).map((area) => area.area), ["capital-raising"]);
+    assert.ok(agentStateSchema.safeParse(held).success);
   });
 
   it("returns ETag and 304 Not Modified for conditional polling on state and changes views", async () => {

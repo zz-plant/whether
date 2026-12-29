@@ -159,6 +159,11 @@ export function AreaStrip({
                     <span className="tabular-nums">{cell.line.text}</span>
                   </span>
                 ) : null}
+                {cell.holdLimit ? (
+                  <span className="block text-fluid-sm leading-[1.32] text-[var(--app-text)]" data-area-hold-limit>
+                    {cell.holdLimit}
+                  </span>
+                ) : null}
               </span>
               {decision ? (
                 <span data-area-more className="col-start-3 row-start-2 inline-flex items-center gap-1 justify-self-end text-fluid-sm font-semibold text-[var(--app-text-secondary)] transition-colors duration-150 group-hover:text-[var(--app-text)] motion-reduce:transition-none @[44rem]:col-start-5 @[44rem]:row-start-1">
