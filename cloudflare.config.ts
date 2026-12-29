@@ -94,6 +94,10 @@ const buildWorker = (shape: Shape): WorkerConfig => {
             // it is green and it changes only their data files (lib/github/dataPullRequestMerge.ts).
             // "0" hands the merge back to a person without a code change.
             WHETHER_AUTOMERGE_DATA_PRS: bindings.text("1"),
+            // Tells Bing, and the engines it shares with, which pages changed (lib/seo/indexNow.ts).
+            // Not a secret: IndexNow checks it against public/<key>.txt, which anyone can open. To
+            // change it, change both. Previews get none, so a branch never announces its pages.
+            INDEXNOW_KEY: bindings.text("296eef2a075e843e8383a26477249496"),
             EMAIL: bindings.sendEmail({}),
             // Compares what the pages say, once a week (lib/copy/repeatedPages.ts), and does
             // nothing else: no page, brief or call is written by a model. Workers AI has no local

@@ -18,10 +18,17 @@ import { submitIndexNow } from "./indexNow";
  */
 export const INDEXNOW_SUBMITTED_KEY = "seo:indexnow:submitted-lastmod";
 
+/** When a batch was last accepted and how many pages it named; `/api/health` prints it. */
+const INDEXNOW_LAST_SENT_KEY = "seo:indexnow:last-sent";
+
 /** The protocol's ceiling for one request. */
 const INDEXNOW_MAX_URLS = 10_000;
 
 const submittedSchema = z.record(z.string(), z.string());
+const lastSentSchema = z.object({ at: z.string(), pages: z.number() });
+
+export const readLastIndexNowSend = (kv: Pick<KvNamespace, "get">): Promise<z.infer<typeof lastSentSchema> | null> =>
+  getJson(kv, INDEXNOW_LAST_SENT_KEY, lastSentSchema);
 
 type SitemapEntry = { url: string; lastModified?: string | Date | null };
 
@@ -37,10 +44,12 @@ export const syncSitemapToIndexNow = async ({
   entries,
   kv,
   submit = submitIndexNow,
+  now = new Date(),
 }: {
   entries: readonly SitemapEntry[];
   kv: Pick<KvNamespace, "get" | "put">;
   submit?: typeof submitIndexNow;
+  now?: Date;
 }): Promise<SyncResult> => {
   const current: Record<string, string> = {};
   for (const entry of entries) current[entry.url] = lastModifiedKey(entry.lastModified);
@@ -60,7 +69,7 @@ export const syncSitemapToIndexNow = async ({
   const result = await submit(batch);
   if (result.skipped) return { ok: true, submitted: 0, changed: changed.length, skipped: result.skipped };
   if (result.status !== 200 && result.status !== 202) {
-    return { ok: false, submitted: 0, changed: changed.length, error: `IndexNow answered ${result.status ?? "nothing"}` };
+    return { ok: false, submitted: 0, changed: changed.length, error: result.error ?? `IndexNow answered ${result.status ?? "nothing"}` };
   }
 
   /* Record only what was sent; anything past the ceiling goes in the next run. URLs that left
@@ -72,5 +81,6 @@ export const syncSitemapToIndexNow = async ({
     else if (previous[url] === lastModified) record[url] = lastModified;
   }
   await kv.put(INDEXNOW_SUBMITTED_KEY, JSON.stringify(record));
+  await kv.put(INDEXNOW_LAST_SENT_KEY, JSON.stringify({ at: now.toISOString(), pages: batch.length }));
   return { ok: true, submitted: batch.length, changed: changed.length };
 };

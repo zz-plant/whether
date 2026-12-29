@@ -114,7 +114,10 @@ and whether a legacy KV model was migrated), `decisionEventLog` (backend and lat
 `runOutcomes` for every scheduled lane (`ok` / `failing` / `overdue` / `never`, with duration and
 age), and the last `homePageCache` observation (strategy, outcome, cache key). `searchEngineNotice`
 (2026-12-29) is `off` where `INDEXNOW_KEY` is unset: the daily step that tells Bing which pages
-changed then sends nothing and still passes. `/signals`' scheduled
+changed then sends nothing and still passes. Production sets the key in `cloudflare.config.ts`; it
+is public, and its file is `public/<key>.txt`, at the root because IndexNow lets a key cover only the
+folder its file sits in. `searchEngineNoticeSent` is when a batch was last accepted and how many
+pages it named. `/signals`' scheduled
 runs section falls back to the KV-backed latest outcomes when the Analytics Engine read is not
 configured or unavailable, so automation stays observable without a telemetry token.
 
