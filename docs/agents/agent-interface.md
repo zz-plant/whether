@@ -144,6 +144,13 @@ Machine-discovery routes:
   (`/brief.md`) instead of HTML, and every HTML response carries `Link` headers naming the
   manifest, `/llms.txt` and `/brief.md` — the HTTP form of the alternates the root layout
   emits (`lib/runtime/agentResponse.ts`, applied in `worker/index.ts`).
+- Every other page answers the same header with its own main content as Markdown, under its
+  title, canonical address and description, and closing on the use constraint. It is converted
+  from the HTML the page already sends (`lib/runtime/pageMarkdown.ts`), so a new page has it
+  without being told and it can't say something the page doesn't. Navigation, forms and buttons
+  are left out, and a drawing is its label. React streams the slower parts of a page after
+  `</main>`; the converter puts them back, and `tests/lib/runtime/pageMarkdown.test.tsx` streams
+  a page with the installed React so an upgrade that changes that format fails there.
 - The manifest's path, the `start` pointers, the `endpoints` and the `views` are written once, in
   `lib/agent/discovery.ts`, and read by the manifest, `/llms.txt`, `/llms-full.txt`,
   `lib/seo/robotsTxt.ts`, the root layout's `<link rel="mcp-manifest">`, `/api-docs` and

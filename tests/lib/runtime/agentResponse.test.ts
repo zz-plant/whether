@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "bun:test";
-import { negotiateMarkdown, withAgentDiscoveryLinks } from "../../../lib/runtime/agentResponse";
+import { inRequestedType, negotiateMarkdown, withAgentDiscoveryLinks } from "../../../lib/runtime/agentResponse";
 import { siteUrl } from "../../../lib/siteUrl";
 
 /*
@@ -43,7 +43,7 @@ describe("markdown negotiation", () => {
     }
   });
 
-  it("negotiates only the homepage: other paths answer HTML", () => {
+  it("rewrites only the homepage: other pages are converted after they render", () => {
     assert.equal(negotiateMarkdown(get("text/markdown", "GET", "/history")), null);
     assert.equal(negotiateMarkdown(get("text/markdown", "GET", "/answers/should-we-freeze-hiring")), null);
   });
@@ -59,6 +59,55 @@ describe("markdown negotiation", () => {
     assert.equal(rewritten?.method, "HEAD");
     assert.equal(rewritten?.headers.get("user-agent"), "probe");
     assert.equal(rewritten?.headers.get("accept"), "text/markdown");
+  });
+});
+
+describe("a page in the type the client asked for", () => {
+  const url = "https://whether.work/history/2018-q4";
+  const page = () =>
+    new Response("<html><head><title>Q4 2018</title></head><body><nav>Menu</nav><main><h1>Q4 2018</h1><p>Mostly Sunny.</p></main></body></html>", {
+      headers: { "content-type": "text/html; charset=utf-8", "content-length": "9", Link: "</font.woff2>; rel=preload", Vary: "RSC" },
+    });
+  const ask = (accept: string, method = "GET") => new Request(url, { method, headers: { accept } });
+
+  it("answers Markdown with the page's words, its address and the use constraint", async () => {
+    const response = await inRequestedType(ask("text/markdown, text/html, */*"), page());
+    const text = await response.text();
+    assert.equal(response.headers.get("content-type"), "text/markdown; charset=utf-8");
+    assert.equal(response.headers.get("content-length"), null);
+    assert.equal(response.headers.get("link"), null);
+    assert.equal(response.headers.get("vary"), "RSC, Accept");
+    assert.ok(text.includes(`url: "${url}"`), text);
+    assert.ok(text.includes("# Q4 2018\n\nMostly Sunny."), text);
+    assert.ok(text.includes("Not investment, legal, tax or employment advice"), text);
+    assert.ok(!text.includes("Menu"), text);
+  });
+
+  it("leaves a browser its HTML, and says the address varies", async () => {
+    const response = await inRequestedType(ask("text/html,application/xhtml+xml,*/*;q=0.8"), page());
+    assert.equal(response.headers.get("content-type"), "text/html; charset=utf-8");
+    assert.equal(response.headers.get("vary"), "RSC, Accept");
+    assert.ok((await response.text()).startsWith("<html>"));
+  });
+
+  it("keeps the status of a page that isn't there", async () => {
+    const response = await inRequestedType(ask("text/markdown"), new Response("<main><h1>Page not found</h1></main>", { status: 404, headers: { "content-type": "text/html" } }));
+    assert.equal(response.status, 404);
+    assert.ok((await response.text()).includes("# Page not found"));
+  });
+
+  it("answers HEAD with the headers alone", async () => {
+    const response = await inRequestedType(ask("text/markdown", "HEAD"), new Response(null, { headers: { "content-type": "text/html" } }));
+    assert.equal(response.headers.get("content-type"), "text/markdown; charset=utf-8");
+    assert.equal(await response.text(), "");
+  });
+
+  it("falls back to HTML for a page with no main content, and leaves data alone", async () => {
+    const bare = await inRequestedType(ask("text/markdown"), htmlResponse());
+    assert.equal(bare.headers.get("content-type"), "text/html; charset=utf-8");
+    assert.ok((await bare.text()).startsWith("<!doctype html>"));
+    const json = new Response("{}", { headers: { "content-type": "application/json" } });
+    assert.equal(await inRequestedType(ask("text/markdown"), json), json);
   });
 });
 
