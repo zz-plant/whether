@@ -172,6 +172,19 @@ const worker = {
       if (!outcome.ok) failures.push({ step: label, error: outcome.error });
     };
 
+    /* Tuesday's daily run also checks the site's upkeep. Pages are read from the app's own
+       handler, in this isolate, so a check sees what a visitor is served and nothing crosses the
+       public edge. */
+    const isUpkeepDay = isDailyIngestion && new Date(event.scheduledTime).getUTCDay() === 2;
+    const serveInProcess = (path: string) =>
+      runWithRequestContext({ assetFetcher: (assetRequest) => env.ASSETS.fetch(assetRequest) }, () =>
+        handler.fetch(new Request(new URL(path, siteUrl)), env, ctx),
+      );
+
+    /* Before the refresh below, not after it. A new reading takes up to five minutes to reach the
+       cached endpoints, so a check run straight after one reports old pages as a disagreement. */
+    if (isUpkeepDay) await step("upkeep/claims-agree", () => checkWeeklyClaims(serveInProcess));
+
     /* Always refresh operating state to KV with fresh signals. Recorded through the same
        writer as every other step so the trust page's run history shows the ingest itself,
        not only what ran after it. It is not a runCronStep: its result feeds the steps below,
@@ -314,14 +327,8 @@ const worker = {
     }
 
     /* Tuesday's daily run, twelve hours after Monday's brief: what can stop without any step
-       above failing. The claims are read from the app's own handler, in this isolate, so the
-       check sees what a visitor is served and nothing crosses the public edge. */
-    if (isDailyIngestion && new Date(event.scheduledTime).getUTCDay() === 2) {
-      const serveInProcess = (path: string) =>
-        runWithRequestContext({ assetFetcher: (assetRequest) => env.ASSETS.fetch(assetRequest) }, () =>
-          handler.fetch(new Request(new URL(path, siteUrl)), env, ctx),
-        );
-      await step("upkeep/claims-agree", () => checkWeeklyClaims(serveInProcess));
+       above failing. */
+    if (isUpkeepDay) {
       await step("upkeep/week-published", async () => checkWeekPublished());
       await step("upkeep/month-end-archive", async () => checkMonthEndArchive());
       await step("upkeep/github-token", () => checkGitHubToken());

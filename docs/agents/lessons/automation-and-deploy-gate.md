@@ -46,6 +46,9 @@ month-end archive is current, and the GitHub token is accepted and has more than
 coordinator's hourly alarm, which does not depend on the cron triggers, sends one email when a
 scheduled run stops running (`lib/delivery/overdueRuns.ts`). These do the claims read-through
 routine's whole job.
+The claims step runs first, before the day's refresh. Its first run (2026-12-29) came a minute after
+one, compared the new reading on `/api/agent` with a `/api/decision` cached for five minutes, and
+emailed a disagreement that cleared by itself.
 
 **A brief is filed under the week it is published in (2026-12-29).** The record took its week from the
 reading's date, and Monday's reading is four to six days old, so Monday's run always filed its brief
