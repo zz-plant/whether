@@ -15,7 +15,10 @@ them into another repository's agent instructions, git hooks and GitHub Actions 
 For Claude Code, [the Whether plugin](../../plugins/whether/README.md) bundles the remote server
 with a skill for hiring, fundraising, burn and board-update questions, and one for a scheduled weekly
 check. The same check is one paste for any other assistant (`lib/agent/weeklyCheck.ts`), on `/api-docs`
-and in `/llms.txt`. It reads `get_changes_since`, so nothing on Whether's side runs per user. The marketplace lives in
+and in `/llms.txt`. It reads `get_changes_since`, so nothing on Whether's side runs per user. Beside it on both,
+`lib/agent/planCheck.ts` is a paste that checks a plan against the company's own cash, for an assistant that can
+also read a bank or accounting tool. It sends `stress_test_plan` the cash, the runway in months and the plan as
+`commitments`, and without the connector it sends no figures, because a plain GET puts them in the request logs. The marketplace lives in
 `.claude-plugin/marketplace.json`; the MCP Registry declaration is `server.json`. Committing either file
 publishes nothing. The server has been listed in the official MCP Registry as `io.github.zz-plant/whether`
 since 2026-11-26 (version 1.1.0). A change to `server.json` reaches the registry only when someone runs
