@@ -52,6 +52,16 @@ export const describeSlideRecord = (
     : count;
 };
 
+/*
+ * What a period's page is about, in the words someone looking for that quarter types.
+ * The scores read interest rates and credit markets, and the only test against startup fundraising
+ * covers 2012 to 2024 (docs/research/premise-test-results.md). Before that the name would be wrong:
+ * 1999 and 2000 score Freezing because rates were high, and startups raised more than ever.
+ */
+const FUNDING_TESTED_FROM = 2012;
+export const historySubject = (year: number) =>
+  year >= FUNDING_TESTED_FROM ? "Startup funding conditions" : "Interest rate and credit conditions";
+
 /**
  * What a past period's page is, said at its top (2026-10-09). The year and quarter
  * pages led with "Standing guidance" and "By Kanav Jain" over a 2012 date, which read
@@ -60,7 +70,7 @@ export const describeSlideRecord = (
  * of the oldest published brief.
  */
 export const describeReconstructedPeriod = (periodTitle: string, firstPublishedWeek: string): string =>
-  `This is a reconstruction. We scored ${periodTitle} with today's formula, and nobody was sent this guidance at the time. ` +
+  `This is a reconstruction. We scored ${periodTitle}'s interest rates and credit markets with today's formula, and nobody was sent this guidance at the time. ` +
   `We started publishing weekly briefs in the week of ${firstPublishedWeek}.`;
 
 /*

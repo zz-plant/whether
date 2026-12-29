@@ -30,7 +30,7 @@ import { essaysPublishedIn, formatCanonAuthors, formatCanonPublished } from "../
 import { Breadcrumbs } from "../../components/ui/breadcrumbs";
 import { buildGroupBreadcrumbs, toVisibleBreadcrumbs } from "../../../lib/navigation/breadcrumbs";
 import { JsonLdScript } from "../../components/jsonLdScript";
-import { describeReconstructedPeriod } from "../../../lib/report/history/trackRecordCopy";
+import { describeReconstructedPeriod, historySubject } from "../../../lib/report/history/trackRecordCopy";
 import { getPublishedBriefs, publishedBriefWeekLabel } from "../../../lib/report/brief/publishedBriefs";
 
 type Params = { period: string };
@@ -97,9 +97,16 @@ const describeHeadline = (period: PostureArchivePeriod): string | null => {
   return `${label} for ${headline.periods} of ${period.sampleCount} ${cadenceNoun(period)}${tie}${close}.`;
 };
 
+/*
+ * "Startup funding conditions, Q4 2018: Mostly Sunny": the subject and the date first, because a
+ * search result shows a title from its start. It was "Q4 2018 conditions — Mostly Sunny" until
+ * 2026-12-25, which named neither startups nor funding.
+ */
+const pageTitle = (period: PostureArchivePeriod) => `${historySubject(period.year)}, ${period.title}: ${headlineConditions(period)}`;
+
 const describePeriod = (period: PostureArchivePeriod) => {
   const label = toWeatherLabel(period.operatorLabel);
-  const lead = `Conditions were ${closingConditions(period)} at the end of ${period.title}.`;
+  const lead = `${historySubject(period.year)} were ${closingConditions(period)} at the end of ${period.title}.`;
   const unit = period.sampleCadence === "weekly" ? "weekly" : "monthly";
   const mix = [...period.regimeMix].sort((left, right) => right.periods - left.periods);
   const facts = period.sampleCount > 0 && mix.length > 0
@@ -163,10 +170,10 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   if (!period) return {};
 
   return buildPageMetadata({
-    title: `${period.title} conditions — ${headlineConditions(period)}`,
+    title: pageTitle(period),
     description: describePeriod(period),
     path: buildPostureArchivePath(period.slug),
-    imageAlt: `Conditions in ${period.title}, scored by Whether`,
+    imageAlt: `${historySubject(period.year)} in ${period.title}, scored by Whether`,
     /* The period's own card, in its conditions' hue. These 82 pages used to share
        the live weekly card, so a link to 2014 previewed this week's reading. */
     /* The subtitle is the site's current sentence for those conditions, not the
@@ -209,7 +216,7 @@ export default async function PostureArchivePeriodPage({ params }: { params: Pro
   const articleStructuredData = graph([
     {
       "@type": "Article",
-      headline: `${period.title} conditions — ${headlineConditions(period)}`,
+      headline: pageTitle(period),
       description: describePeriod(period),
       /* No datePublished: the period's own date claimed the page was published
          then, which is the impression the visible notice above corrects. */
@@ -248,7 +255,7 @@ export default async function PostureArchivePeriodPage({ params }: { params: Pro
           <Tag regime={period.regime}>{headlineConditions(period)}</Tag>
         </div>
         <h1 className="text-fluid-2xl font-semibold text-slate-100">
-          Conditions in {period.title}
+          {historySubject(period.year)} in {period.title}
         </h1>
         <p className="weather-caveat-mark text-sm text-caveat-fg" data-reconstructed-notice>
           {describeReconstructedPeriod(period.title, firstPublishedWeek)}

@@ -135,6 +135,20 @@ describe("posture archive index", () => {
   });
 });
 
+/* Before 2012 the weekly readings never read Stormy, so these pages said Sunny for the financial
+   crisis while /history's grid, drawn from month-ends, showed the same months Stormy (2026-12-25). */
+describe("a period before 2012 reads the month-ends /history draws", () => {
+  it("calls the financial crisis Stormy on both", async () => {
+    const { getTimeMachineRegimeSeries } = await import("../../../lib/timeMachine/timeMachineCache");
+    const crisis = findPostureArchivePeriod("2008-q4");
+    const months = getTimeMachineRegimeSeries(Number.MAX_SAFE_INTEGER).filter(({ year, month }) => year === 2008 && month >= 10);
+    assert.deepEqual(months.map(({ regime }) => regime), ["VOLATILE", "VOLATILE", "VOLATILE"]);
+    assert.equal(crisis?.sampleCadence, "monthly");
+    assert.deepEqual(crisis?.regimeMix.map(({ regime, periods }) => [regime, periods]), [["VOLATILE", 3]]);
+    assert.equal(findPostureArchivePeriod("2012")?.sampleCadence, "weekly");
+  });
+});
+
 describe("/history/[period] says what its own split says", () => {
   const render = async (period: string) => {
     const page = await import("../../../app/history/[period]/page");

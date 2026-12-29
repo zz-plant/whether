@@ -207,3 +207,4 @@ In log order. Two entries numbered in this section are in
 | 1.1.124 | [Three plainer names](01-product-surfaces/wording.md#11124-three-plainer-names-2026-12-23) | 2026-12-23 |
 | 1.1.125 | [Two charts on /history](01-product-surfaces/history-and-scoring.md#11125-two-charts-on-history-2026-12-23) | 2026-12-23 |
 | 1.1.126 | [One clear ask on each page](01-product-surfaces/alerts-and-email.md#11126-one-clear-ask-on-each-page-2026-12-23) | 2026-12-23 |
+| 1.1.127 | [History pages are titled for what people look up](01-product-surfaces/history-and-scoring.md#11127-history-pages-are-titled-for-what-people-look-up-2026-12-25) | 2026-12-25 |
