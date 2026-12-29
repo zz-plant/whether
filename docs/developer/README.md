@@ -1,35 +1,35 @@
 # Developer docs
 
-Public integration docs for Whether without requiring Mintlify.
+Public docs for connecting Whether to your own tools.
 
-## Pick the shortest path to your outcome
+## Start here
 
 ### I need my first machine-readable weekly brief
 
 Read `quickstart.md`.
 
-You will:
-- pull the weekly artifact
-- verify freshness and cadence alignment
-- leave with a minimal publish-safe integration flow
+It covers:
+- pulling the weekly brief
+- checking that it's fresh and that the weekly and monthly readings agree
+- a minimal integration that is safe to publish from
 
 ### I need endpoint contracts and payload expectations
 
 Read `api-reference.md`.
 
-You will get:
-- the outcome-based endpoint map
+It covers:
+- which endpoint to use for what
 - request and response conventions
-- contract fields that downstream systems should preserve
+- the fields to keep when you pass the data on
 
 ### I need production delivery or alert workflows
 
 Read `integrations.md`.
 
-You will get:
-- recommended pull order
-- health and cadence gates
-- alert and delivery flow patterns
+It covers:
+- the order to pull data in
+- health and cadence checks
+- how to send alerts and deliveries
 
 ### I need each week's agenda in our own meeting invite
 
@@ -50,19 +50,19 @@ Read `cli-fallback.md`.
 ## Intended audience
 
 - platform engineers integrating Whether into internal systems
-- AI and agent developers consuming machine-readable brief payloads
-- operations teams wiring decision artifacts into Slack, email, or webhook loops
+- developers whose AI tools or agents read the brief as data
+- operations teams sending the brief to Slack, email, or webhooks
 
 ## What a good integration preserves
 
-- **Decision transmission**: keep posture plus what changed, not just raw macro data
-- **Traceability**: preserve `generatedAt`, `recordDateLabel`, `version`, `summaryHash`, and provenance fields
+- **Decision transmission**: keep the posture and what changed along with the macro data
+- **Traceability**: keep `generatedAt`, `recordDateLabel`, `version`, `summaryHash`, and provenance fields
 - **Operational safety**: block sends when `/api/health` is degraded or cadence alignment is broken
-- **Artifact quality**: keep the output shareable and citeable downstream
+- **Artifact quality**: keep the output easy to share and cite
 
-## Fast contract sanity check
+## Quick check
 
-Use this one-liner before wiring any new downstream consumer:
+Run this before you connect anything new:
 
 ```bash
 curl -fsS "http://localhost:3000/api/agent?cadence=weekly" \

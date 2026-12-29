@@ -1,6 +1,6 @@
 # API reference
 
-Whether exposes read-first JSON endpoints for weekly posture transmission, cadence consistency checks, treasury provenance, and integration workflows.
+Whether's JSON endpoints give you the weekly guidance, weekly/monthly consistency checks, Treasury data with its source, and what integrations need. Most of them are read-only.
 
 ## API conventions
 
@@ -15,7 +15,7 @@ Whether exposes read-first JSON endpoints for weekly posture transmission, caden
 - **Rate limiting:** platform-default protections apply; explicit per-endpoint quotas are not yet published.
 - **Versioning:** most payloads include `version: "v1"`.
 
-## Outcome-first endpoint map
+## Endpoints by what you're doing
 
 ### A) Build weekly decision artifacts
 

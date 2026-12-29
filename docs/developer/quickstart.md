@@ -1,6 +1,6 @@
 # Developer quickstart
 
-Get your first Whether integration from zero to a shareable weekly artifact.
+Pull the weekly brief, check that it's safe to publish, and post it to Slack.
 
 ## Prerequisites
 
@@ -19,10 +19,10 @@ BASE_URL="http://localhost:3000"
 curl -s "$BASE_URL/api/agent?cadence=weekly" | jq '{cadence, generatedAt, version, summaryHash, recordDateLabel}'
 ```
 
-Why this matters:
-- `cadence=weekly` is the default operator rhythm.
-- `summaryHash` helps detect content drift in downstream automations.
-- `generatedAt` and `recordDateLabel` support auditability in Slack/meeting artifacts.
+What the fields are for:
+- `cadence=weekly` is the default.
+- `summaryHash` shows your automation whether the content changed.
+- `generatedAt` and `recordDateLabel` let anyone reading the Slack message or meeting notes trace it back.
 - for weekly payloads, `recordDateLabel` is the week-ending label for the briefing period; provenance keeps the underlying source date.
 
 ## 2) Pull the human-readable weekly summary
@@ -31,7 +31,7 @@ Why this matters:
 curl -s "$BASE_URL/api/weekly" | jq '{recordDateLabel, generatedAt, version, hasStructured: (.structured != null)}'
 ```
 
-Use this output to render the briefing text users actually read.
+Use this output for the text people read.
 
 ## 3) Verify cadence alignment before publishing
 
@@ -43,7 +43,7 @@ Ship/publish rule:
 - publish only when `alignmentStatus` is `aligned`, which also means `mismatchedConstraints` is empty.
 - hold on `watch` (same regime, but the weekly and monthly constraint themes differ; `mismatchedConstraints` names them) and on `mismatch` (the weekly and monthly regimes differ).
 
-## 4) Enforce operational health gate
+## 4) Check health
 
 ```bash
 curl -i -s "$BASE_URL/api/health"
@@ -64,9 +64,9 @@ curl -s "$BASE_URL/llms.txt"
 curl -s "$BASE_URL/.well-known/whether-agent.json" | jq
 ```
 
-Use these endpoints for tool bootstrap and machine-readable capability discovery.
+Agents and tools read these two files to find out what Whether offers.
 
-## 6) Minimal production-ready pull loop
+## 6) A minimal loop for production
 
 ```bash
 curl -s "$BASE_URL/api/health" | jq '{status}'
@@ -81,9 +81,9 @@ Recommended policy:
 
 ---
 
-## 7) Exemplary Recipe: Monday Morning Slack Webhook Bot
+## 7) Example: post to Slack every Monday
 
-Automate sending the weekly operating call into your team's Slack channel every Monday morning.
+Sends the weekly guidance to your team's Slack channel. Run it on a Monday-morning schedule.
 
 ```bash
 #!/usr/bin/env bash
@@ -112,7 +112,7 @@ echo "✅ Weekly brief successfully dispatched to Slack."
 
 ---
 
-## 8) Exemplary Recipe: GitHub Actions Automated Brief Dispatch
+## 8) Example: the same thing in GitHub Actions
 
 ```yaml
 name: Monday Weekly Brief Dispatch
