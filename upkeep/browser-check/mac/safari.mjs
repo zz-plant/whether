@@ -6,7 +6,7 @@
 import { execFile, spawn } from "node:child_process";
 import { createServer } from "node:net";
 import { promisify } from "node:util";
-import { DEAD_BUTTONS, PAGES, PRESS_ON, SITE, SIZES, judgePage, pressTheme, probePage } from "../pages.mjs";
+import { PAGES, PRESS_ON, SITE, SIZES, judgePage, pressTheme, probePage, tryThemeButton } from "../pages.mjs";
 
 const run = promisify(execFile);
 const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -57,9 +57,12 @@ const visitAll = async ({ base, site, capabilities, size }) => {
         const arrived = probe?.path === page;
         judgePage(arrived ? probe : null).forEach(add);
         if (arrived && page === PRESS_ON && size === "computer") {
-          const pressed = await evaluate(pressTheme);
-          await pause(300);
-          if (pressed !== "pressed" || (await evaluate(probePage)).theme === probe.theme) add(DEAD_BUTTONS);
+          const problem = await tryThemeButton({
+            press: () => evaluate(pressTheme),
+            readTheme: async () => (await evaluate(probePage)).theme,
+            pause,
+          });
+          if (problem) add(problem);
         }
       } catch (error) {
         add(`did not load: ${error instanceof Error ? error.message.slice(0, 160) : "unknown error"}`);

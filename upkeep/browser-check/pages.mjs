@@ -67,7 +67,26 @@ export function judgePage(probe, scriptErrors = []) {
   return problems;
 }
 
-export const DEAD_BUTTONS = "has buttons that do nothing when pressed";
+/** Half a CPU took three to seven seconds to start the home page's scripts (2026-12-29). Past this, a reader has given up. */
+const ANSWER_WITHIN_MS = 15_000;
+const BETWEEN_PRESSES_MS = 1_000;
+
+/**
+ * Presses the light/dark button until the page changes. A press before the page's scripts have
+ * started is lost, and a slow machine gets there late, so one unanswered press proves nothing.
+ * @param {{ press: () => Promise<string>, readTheme: () => Promise<string>, pause: (ms: number) => Promise<unknown> }} page
+ * @returns {Promise<string | null>} what a reader would notice, or null when the button works
+ */
+export async function tryThemeButton({ press, readTheme, pause }) {
+  const before = await readTheme();
+  let pressed = "missing";
+  for (let waited = 0; waited < ANSWER_WITHIN_MS; waited += BETWEEN_PRESSES_MS) {
+    pressed = await press();
+    await pause(BETWEEN_PRESSES_MS);
+    if ((await readTheme()) !== before) return null;
+  }
+  return pressed === "pressed" ? "has a light/dark button that does nothing when pressed" : "has no light/dark button";
+}
 
 /**
  * The report either check leaves for the site to read (lib/delivery/browserChecks.ts).

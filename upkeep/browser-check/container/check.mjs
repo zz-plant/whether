@@ -1,6 +1,6 @@
 /** Opens the site's main pages in WebKit, the engine Safari is built on. */
 import { webkit } from "playwright-core";
-import { DEAD_BUTTONS, PAGES, PRESS_ON, SITE, SIZES, buildReport, judgePage, pressTheme, probePage } from "../pages.mjs";
+import { PAGES, PRESS_ON, SITE, SIZES, buildReport, judgePage, pressTheme, probePage, tryThemeButton } from "../pages.mjs";
 
 const PAGE_TIMEOUT_MS = 30_000;
 
@@ -45,10 +45,12 @@ export async function checkSite({ site = SITE, ignoreHTTPSErrors = false } = {})
           const probe = await page.evaluate(probePage);
           judgePage(probe, scriptErrors).forEach(add);
           if (path === PRESS_ON && size.name === "computer") {
-            const pressed = await page.evaluate(pressTheme);
-            await page.waitForTimeout(300);
-            const after = await page.evaluate(probePage);
-            if (pressed !== "pressed" || after.theme === probe.theme) add(DEAD_BUTTONS);
+            const problem = await tryThemeButton({
+              press: () => page.evaluate(pressTheme),
+              readTheme: async () => (await page.evaluate(probePage)).theme,
+              pause: (ms) => page.waitForTimeout(ms),
+            });
+            if (problem) add(problem);
           }
           await page.close();
         } catch (error) {
