@@ -77,7 +77,7 @@ export const decisionAnswerOutputSchema = z.looseObject({
   category: z.enum(["climate", "decision", "explanation"]),
   leadAnswer: z
     .string()
-    .describe("What the answer page prints under its question: this week's standing for the page's area, then shortAnswer. Open with it."),
+    .describe("What the answer page prints under its question: this week's standing for the page's area, then shortAnswer. On a page about when to raise, the runway to start at comes first and the week after it. Open with it."),
   shortAnswer: z.string(),
   directAnswer: z.string(),
   audience: z.string(),

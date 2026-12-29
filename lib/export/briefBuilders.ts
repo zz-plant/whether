@@ -129,6 +129,7 @@ export const buildAreaRowLines = (document: BriefDocument) =>
       isOnHold(item, document.readings.scores)
         ? `  ${publicDecisionLabels.reversal}: ${formatItemLines(item, "resume")}`
         : `  ${publicDecisionLabels.threshold}: ${formatItemLines(item, "pause")}`,
+      ...(item.holdLimit ? [`  ${item.holdLimit}`] : []),
       ...(item.latencyLine ? [`  ${DECISION_CONTRACT_LABELS.timing.latency}: ${item.latencyLine}`] : []),
     ]);
 

@@ -106,7 +106,7 @@ export const buildHomeChecks = ({ reportData, scores, areaRows, rules, published
     areaDecisions: areaRows.flatMap((row) => {
       const rule = rules.find((candidate) => candidate.area === row.area);
       return rule
-        ? [buildAreaDecision({ rule, action: row.rule, held: Boolean(row.pause?.met && row.resume), scores, yields, baseRateLine, answer: row.answer })]
+        ? [buildAreaDecision({ rule, action: row.rule, held: Boolean(row.pause?.met && row.resume), scores, yields, baseRateLine, answer: row.answer, holdLimit: row.holdLimit })]
         : [];
     }),
   };

@@ -178,3 +178,28 @@ whether advice to founders moves with funding pressure and risk appetite.
   below the registered 0.6, so every verdict is stated as resting on them. The section prints the
   era shares from `monthly.json` and those limits; the curated list's "A small, chosen sample" limit
   now points at it.
+
+### 1.1.128 When to raise is answered by the reader's cash (2026-12-29)
+
+"Should startups raise capital now?" opened on "Not this week: fundraising is on hold." A founder short on cash read
+"wait", and only the last line of the card said not to. The hold also has no end anyone can name. The owner asked for the
+date the founder's own cash sets to come first.
+
+- **Three pages open on cash, in any week.** The raise page: "Raise now if you're down to 12 months of runway." The Series A
+  page: "Yes, if you have growth you can repeat.", then when to start. The runway page: "About 12 months when you start
+  raising." The card then gives the two months behind the 12, a link to change them in the runway planner, what the week
+  adds for a reader with more runway, and the week's own lines. `CASH_FIRST` in `lib/answers/thisWeeksAnswer.ts` holds
+  the words; `get_answer`, the FAQ markup and the copied brief read the same object.
+- **The months are the planner's.** `STARTING_RAISE_LINE` is what the planner starts from: 6 to close and 6 left over.
+  They are starting guesses, so the reader is told they can change them.
+- **A hold says where it ends.** Wherever the page or a paste states the fundraising hold for one reader's company, it
+  adds: "Cash sets the date: start raising when runway is down to about 12 months, even if fundraising is still on hold."
+  `describeHoldLimit` writes it, for fundraising only and only while it is on hold. It is on the brief's rows, the
+  decision check, the other answer pages that find fundraising on hold, the fundraising signal pages, the Monday email,
+  Slack, the slide, the embed, `/brief.md`, the portfolio note, the board memo and `areas[].holdLimit` in the agent state.
+  The team note leaves it out, because it goes to a whole company.
+- **Not changed.** The scores, the rules, their lines and the actions. Published briefs keep their words. The Fed's rate
+  projections were considered beside the restart line and left out: they need a new source, and a path for rates beside a
+  restart line reads as a forecast of when funding returns.
+
+Guarded by `tests/app/answers/answerLeadParity.test.tsx` and `tests/lib/report/company/holdLimit.test.tsx`.

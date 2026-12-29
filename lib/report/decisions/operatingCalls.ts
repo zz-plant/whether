@@ -1,4 +1,5 @@
 import {
+  anyPauseConditionMet,
   distanceToRuleCondition,
   isRuleConditionMet,
   formatActionStripReversalText,
@@ -15,6 +16,7 @@ import { formatDecisionLatencyLine } from "./decisionLatency";
 import { businessAreaLabel, businessAreaOrder, businessAreaOwner, type BusinessAreaKey } from "./decisionKnobs";
 import { formatDecisionReversal, formatDecisionThreshold, joinSentences } from "../wording/reportFormatting";
 import { DECISION_CONTRACT_LABELS } from "../wording/reportCopy";
+import { describeHoldLimit } from "../company/raiseDate";
 import { REGIME_CONFIDENCE_NEAR_THRESHOLD } from "../../regimeEngineCore";
 
 /**
@@ -58,6 +60,8 @@ export type ActionStripItem = {
   pauseQualifier?: string;
   /** A non-numeric resume condition stated alongside the lines. */
   resumeQualifier?: string;
+  /** What a hold leaves to the reader's own cash (`describeHoldLimit`): fundraising's, while it is on hold. */
+  holdLimit?: string;
   currentStateLabel?: "Closed" | "Guarded" | "Staged" | "Open";
   currentStateStep?: 0 | 1 | 2 | 3;
   corridorProgressPercent?: number;
@@ -454,6 +458,7 @@ export const buildActionStripItems = (rules: BoundedDecisionRule[], scores?: Cur
       latencyLine: rule?.latency ? formatDecisionLatencyLine(rule.latency) : undefined,
       pauseQualifier: rule?.pause.qualifier,
       resumeQualifier: rule?.resume.qualifier,
+      holdLimit: rule && scores ? describeHoldLimit(area, anyPauseConditionMet(rule, scores)) : undefined,
       nearestPause: laneState?.nearestPause,
       bindingResume: laneState?.bindingResume,
       currentStateLabel: laneState?.currentStateLabel,

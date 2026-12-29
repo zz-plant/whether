@@ -2,7 +2,8 @@ import type { RegimeAssessment } from "../../regimeEngine";
 import { formatThresholdNumber } from "../../formatters";
 import { getRegimeProfile } from "../wording/regimeDescription";
 import { getRegimePublicLabel } from "../../regimePresentation";
-import type { BoundedDecisionRule, DecisionArea } from "../decisions/boundedDecisionRules";
+import { anyPauseConditionMet, type BoundedDecisionRule, type DecisionArea } from "../decisions/boundedDecisionRules";
+import { describeHoldLimit } from "../company/raiseDate";
 import type { ReportEvidenceItem } from "../data/reportData";
 import { buildCompactTrustSummary, buildTrustWarnings, buildWeeklyCitationMetaLine } from "../data/trustStatus";
 import { evaluateSeoQualityGates, type SeoQualitySiblingInput } from "./seoQualityGates";
@@ -24,6 +25,8 @@ export type SeoDecisionPayload = {
   immediateAction: string;
   triggerThreshold: string;
   reversalCondition: string;
+  /** What a hold on the page's area leaves to the reader's own cash (`describeHoldLimit`). */
+  holdLimit?: string;
   evidence: SeoDecisionEvidence[];
   freshness: string;
   degraded: boolean;
@@ -122,6 +125,8 @@ export const buildSeoDecisionPayload = ({
     primaryRule?.resumeTrigger ??
     "Both scores move back past their lines and stay there for two weekly readings.";
 
+  const holdLimit = primaryRule && describeHoldLimit(primaryRule.area, anyPauseConditionMet(primaryRule, assessment.scores));
+
   const trustSummary = buildCompactTrustSummary({
     confidenceLabel,
     freshnessLabel,
@@ -194,6 +199,7 @@ export const buildSeoDecisionPayload = ({
     immediateAction,
     triggerThreshold,
     reversalCondition,
+    ...(holdLimit ? { holdLimit } : {}),
     evidence,
     freshness: freshnessLabel,
     degraded: degraded || qualityGates.noindex,

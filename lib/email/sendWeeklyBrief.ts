@@ -3,6 +3,7 @@ import { createCloudflareEmailAdapter, emailDeliveryOutcome, getActiveSubscripti
 import { emailTextFooter, escapeHtml, renderEmailShell, unsubscribeHeaders } from "./emailShell";
 import { resolveEmailBaseUrl } from "./publicBaseUrl";
 import type { OperatingSnapshot } from "../operatingState/types";
+import { joinSentences } from "../report/wording/reportFormatting";
 import { weeklyCallChangeLines, type WeeklyCallContract } from "../report/brief/weeklyCallContract";
 import { assessSnapshotReadiness, resolveOperatingSnapshot } from "../operatingState/resolveSnapshot";
 import { DECISION_CONTRACT_LABELS } from "../report/wording/reportCopy";
@@ -267,6 +268,9 @@ export const sendWeeklyBrief = async (options?: {
          decisionAreaOrder.indexOf(operatingLeverToDecisionArea[left.lever]) -
          decisionAreaOrder.indexOf(operatingLeverToDecisionArea[right.lever]),
        );
+      /* The action, and what a hold on fundraising leaves to the reader's cash. */
+      const areaSentence = (row: (typeof areaRows)[number]) =>
+        row.holdLimit ? joinSentences(row.areaActionNow, row.holdLimit) : row.areaActionNow;
       const recordDate = document.recordDateLabel;
       /* Which inputs set the scores, beside them, and what the inputs left out would
          do where they would move a line (`ScoringBasis`). */
@@ -304,7 +308,7 @@ export const sendWeeklyBrief = async (options?: {
         `${DECISION_CONTRACT_LABELS.threshold.pauseIf}: ${pauseIf}`,
         ...changeLines.map(({ label, value }) => `${label}: ${value}`),
         ...(areaRows.length ? [`${EXPORT_SECTION_HEADINGS.areas}:`] : []),
-        ...areaRows.map((row) => `• ${row.label}: ${row.areaActionNow}`),
+        ...areaRows.map((row) => `• ${row.label}: ${areaSentence(row)}`),
         `Full brief: ${briefUrl}`,
         `Set these rules for your own plan and we'll email you the day an area pauses or restarts: ${planLinesUrl}`,
         `Share or cite this week's brief: ${baseUrl}/share`,
@@ -349,7 +353,7 @@ export const sendWeeklyBrief = async (options?: {
           `<p style="font-size:0.75rem;text-transform:uppercase;letter-spacing:0.1em;color:${OG_TEXT_MUTED};margin:0 0 8px;">${EXPORT_SECTION_HEADINGS.areas}</p>`,
           ...areaRows.map(
             (row) =>
-              `<p style="font-size:0.9rem;margin:0 0 8px;color:${OG_TEXT_SECONDARY};"><strong style="color:${OG_TEXT};">${escapeHtml(row.label)}.</strong> ${escapeHtml(row.areaActionNow)}</p>`,
+              `<p style="font-size:0.9rem;margin:0 0 8px;color:${OG_TEXT_SECONDARY};"><strong style="color:${OG_TEXT};">${escapeHtml(row.label)}.</strong> ${escapeHtml(areaSentence(row))}</p>`,
           ),
           `</td></tr></table>`,
         );

@@ -55,6 +55,7 @@ export const buildAreaDecision = ({
   yields,
   baseRateLine,
   answer,
+  holdLimit,
 }: {
   rule: Pick<BoundedDecisionRule, "area" | "avoidNow" | "pause" | "resume">;
   /** The action the row prints. */
@@ -64,6 +65,8 @@ export const buildAreaDecision = ({
   yields: TreasuryYields;
   baseRateLine: number;
   answer?: { href: string; title: string };
+  /** What the hold leaves to the reader's own cash, for the note; the row prints it on the page. */
+  holdLimit?: string;
 }): AreaDecision => {
   const side = held ? rule.resume : rule.pause;
   const lines = side.conditions.map((condition) => ({
@@ -80,6 +83,7 @@ export const buildAreaDecision = ({
     ...(notNow ? [`• ${notNow}`] : []),
     ...lines.map((line) => `• *${held ? DECISION_CONTRACT_LABELS.reversal.resumeWhen : DECISION_CONTRACT_LABELS.threshold.pauseIf}:* ${[line.text, line.rate].filter(Boolean).join(" ")}`),
     ...(also ? [`• ${also}`] : []),
+    ...(holdLimit ? [`• ${holdLimit}`] : []),
   ];
   return {
     area: rule.area,
