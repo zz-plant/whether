@@ -206,7 +206,8 @@ files cannot change; the hash in the repository is what a reader can hold the fi
 On Tuesdays the daily run reads the site's own pages in process and compares what they say
 (`lib/copy/repeatedPages.ts`). A page that shares half its sentences with one other page, word for
 word or reworded, is emailed to the owner once. Pages filled from a template (companies, briefs,
-history, signal scenarios) are left out. Workers AI's `@cf/google/embeddinggemma-2` does the
+history, signal scenarios) are left out, and so is a sentence that more than three pages carry, like
+the week's reading on every answer page. A copy pasted onto four pages would pass for such a block. Workers AI's `@cf/google/embeddinggemma-2` does the
 comparing, on production only, and is the site's only use of the `AI` binding: **no page, brief or call
 is written by a model**. `bun run audit:near-duplicates -- --copy` asks the same question sentence by
 sentence, on a local model, before a page ships.

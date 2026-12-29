@@ -42,6 +42,15 @@ describe("pages that repeat each other", () => {
     assert.deepEqual(await check(), { ok: true }, "the same pair was mailed twice");
   });
 
+  it("leaves out a block that many pages carry, and still finds a copy underneath it", async () => {
+    const weekly = Array.from({ length: 30 }, (_, index) => `This week's reading has a ${NUMBER_WORDS[index % 12]} line of kind ${"x".repeat(index + 1)} on it.`);
+    const answers = { "/hire": [...weekly, ...hiring], "/runway": [...weekly, ...runway], "/raise": [...weekly, ...article("raising")], "/spend": [...weekly, ...article("spending")] };
+    const check = (pages: Record<string, string[]>) => checkRepeatedPages({ paths: Object.keys(pages), serve: serve(pages), embed, kv: new FakeKv() });
+    assert.deepEqual(await check(answers), { ok: true }, "the shared block was read as each page's own copy");
+    const { error = "" } = await check({ ...answers, "/hire-again": [...weekly, ...hiring] });
+    assert.match(error, /^Two pages say mostly the same thing: 100% of \/hire is also on \/hire-again\./);
+  });
+
   it("leaves out templated pages, redirects and pages with next to nothing on them", async () => {
     const pages = { "/a": hiring, "/b": runway, "/companies/x": hiring, "/brief/2026-w50": hiring, "/moved": 308, "/form": hiring.slice(0, 2) };
     assert.deepEqual(await checkRepeatedPages({ paths: Object.keys(pages), serve: serve(pages), embed, kv: new FakeKv() }), { ok: true });
