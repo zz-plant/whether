@@ -5,6 +5,7 @@ import { REGIME_KEYS } from "./agent/inputs";
 import { loadAgentInterfaceContext, type AgentInterfaceContext } from "./agentInterface";
 import { REGIME_WEATHER_RATIONALES } from "./regimePresentation";
 import { decisionAreaLabel, ruleMetricLabel, type DecisionArea, type RuleCondition } from "./report/decisions/boundedDecisionRules";
+import { describeHoldLimit } from "./report/company/raiseDate";
 import { operatingLeverToDecisionArea } from "./report/decisions/businessAreaMap";
 import { assessPublishReadiness } from "./report/brief/briefPublishGuard";
 import { comparisonBasis } from "./report/changes/comparisonBasis";
@@ -314,7 +315,8 @@ const buildAreaStandings = (
       state,
       action: item.areaActionNow,
       nextLine,
-      holdLimit: item.holdLimit ?? null,
+      // From the standing above: the report's own items are built without scores, so they carry none.
+      holdLimit: describeHoldLimit(area, state === "pause") ?? null,
     };
   });
 
