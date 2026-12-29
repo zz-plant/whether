@@ -40,7 +40,7 @@ const SKILLS = [
     path: WEEKLY_CHECK_SKILL_PATH,
     description:
       "A scheduled weekly check for a hiring plan, budget, board update or investor update: whether startup hiring, spending and fundraising guidance changed since last time, and what the change touches.",
-    digest: "sha256:acce4f2ecf129d4a74e7a5cdfda9a54060a954537107f967b76449df7c81c174",
+    digest: "sha256:0bed9057c8361ab2a9aa5e742dae4ef1397d37681de5dcdc5bfe86f87187c542",
   },
 ] as const;
 

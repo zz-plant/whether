@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "bun:test";
 import { readFileSync } from "node:fs";
 import { GET as getAgent } from "../../../app/api/agent/route";
+import { runAgentTool } from "../../../lib/agent/tools";
 import { WEEKLY_CHECK_PROMPT } from "../../../lib/agent/weeklyCheck";
 
 /*
@@ -24,11 +25,18 @@ describe("the weekly check", () => {
     for (const [form, text] of Object.entries(forms)) {
       assert.ok(text.includes("https://whether.work/api/agent?view=changes&since=<"), form);
       assert.ok(text.includes("https://whether.work/api/agent?view=state"), form);
-      for (const field of ["changed", "nextSince"]) assert.ok(text.includes(field) && field in changes, `${form}: ${field}`);
+      for (const field of ["changed", "nextSince", "correctedSince", "overdue"]) assert.ok(text.includes(field) && field in changes, `${form}: ${field}`);
       assert.ok(text.includes("automation.ready") && typeof state.automation.ready === "boolean", form);
     }
-    for (const field of ["correctedSince", "overdue"]) assert.ok(skill.includes(field) && field in changes, field);
-    assert.ok("refusal" in state.automation);
+    for (const field of ["baseline", "latest"]) assert.ok(skill.includes(`\`${field}\``) && field in changes, field);
+    assert.ok("refusal" in state.automation && "recordDate" in state);
+    for (const area of state.areas) assert.ok(area.label && ["pause", "hold", "resume"].includes(area.state), JSON.stringify(area));
+    const plan = await runAgentTool("stress_test_plan", { planText: "hire two engineers" }, "http");
+    for (const field of ["headline", "verdict", "whatWouldChange", "reversalTrigger", "reversibleAlternative"]) {
+      assert.ok(skill.includes(`\`${field}\``) && field in plan, field);
+    }
+    const unread = await runAgentTool("stress_test_plan", { planText: "sales development rep, start March, not yet open" }, "http");
+    assert.ok(skill.includes("`nextStep`") && unread.verdict === null && "nextStep" in unread, "an item it could not read says what to try");
   });
 
   it("goes round: a run that passes the last nextSince starts where that run stopped", async () => {
