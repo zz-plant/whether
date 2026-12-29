@@ -52,7 +52,7 @@ describe("IndexNow", () => {
     assert.equal(result.status, 200);
     assert.equal(captured.url, INDEXNOW_ENDPOINT);
     assert.equal(captured.body?.key, "abc123");
-    assert.ok(captured.body?.keyLocation.endsWith("/indexnow/abc123.txt"));
+    assert.ok(captured.body?.keyLocation.endsWith("whether.work/abc123.txt"));
     assert.deepEqual(captured.body?.urlList, [`${siteUrl}/answers/a`, `${siteUrl}/answers/b`]);
   });
 
@@ -62,6 +62,7 @@ describe("IndexNow", () => {
     };
     const result = await submitIndexNow([`${siteUrl}/answers/a`], { key: "abc123", fetchImpl });
     assert.equal(result.submitted, 0);
-    assert.equal(result.skipped, "request failed");
+    assert.equal(result.skipped, undefined);
+    assert.equal(result.error, "IndexNow did not answer");
   });
 });

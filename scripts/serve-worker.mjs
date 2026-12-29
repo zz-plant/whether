@@ -10,7 +10,7 @@
  *   --remote-email                the EMAIL binding sends real mail (`bun run email:test`)
  *
  * The bundle is the production Build Output (`.cloudflare/output/v0/`, written by
- * `bun run build`), plus `WHETHER_ENABLE_MOCKUPS=1` so the gated design routes stay renderable
+ * `bun run build`), without its `INDEXNOW_KEY` and plus `WHETHER_ENABLE_MOCKUPS=1` so the gated design routes stay renderable
  * and their coverage does not silently drop out of the audit. A Vite preview serves Build
  * Output exactly as recorded, with no way to add a variable (`.dev.vars` and the process
  * environment are both ignored), and the recorded output is what `deploy:cloudflare` uploads,
@@ -27,7 +27,8 @@ const PREVIEW_ROOT = ".cloudflare/audit-preview";
 const DEFAULT_PORT = "8787";
 
 const parseOptions = (args) => {
-  const vars = { WHETHER_ENABLE_MOCKUPS: "1" };
+  /* Blank, so a daily run triggered here never announces the live site's pages to Bing. */
+  const vars = { WHETHER_ENABLE_MOCKUPS: "1", INDEXNOW_KEY: "" };
   let persistTo = ".wrangler/state";
   let remoteEmail = false;
   const passthrough = [];

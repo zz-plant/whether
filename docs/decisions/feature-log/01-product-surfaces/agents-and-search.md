@@ -255,3 +255,20 @@ answer's title used none of the words the ranking pages share.
   `INDEXNOW_KEY` is unset, and nothing said so. The field reads `on` or `off`, never the key.
 - **Out of reach from here.** Links from other sites, and asking a search engine to read a page
   again, are the owner's to do.
+
+### 1.1.130 The daily notice to Bing is on (2026-12-29)
+
+§1.1.129's `searchEngineNotice` read `off` on the live site: the notice had been built on 2026-11-26
+and its key was never set. The owner asked for it to be switched on.
+
+- **The key is in `cloudflare.config.ts`, for production only.** IndexNow's key is public: it proves
+  the sender controls the site because `public/<key>.txt` holds the same text. Previews, tests and
+  `serve:worker` have none, so only production announces pages.
+- **The key file moved to the root.** It was served from `/indexnow/`, and IndexNow lets a key file
+  cover only the addresses under its own folder, so a key alone would not have been enough.
+- **What goes out.** The 02:00 UTC daily run sends the whole sitemap once, then only pages that are
+  new or whose date moved. Bing shares what it receives with the other engines that use IndexNow.
+  Google doesn't use it.
+- **It says when it ran.** `searchEngineNoticeSent` on `/api/health` gives when a batch was last
+  accepted and how many pages it named. A refusal or no answer fails the "Search engine notice"
+  step, which emails the owner, and the next run tries again.

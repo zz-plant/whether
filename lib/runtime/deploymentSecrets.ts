@@ -88,11 +88,6 @@ export const DEPLOYMENT_SECRETS: readonly DeploymentSecret[] = [
     requiredOn: never,
     withoutIt: "The Monday Slack brief goes out as text, without the rendered call.",
   },
-  {
-    name: "INDEXNOW_KEY",
-    requiredOn: never,
-    withoutIt: "New pages are not pushed to IndexNow search engines.",
-  },
 ];
 
 /** The required secrets this lane does not hold, in list order. Names only: never a value. */

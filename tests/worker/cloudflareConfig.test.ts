@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { describe, it } from "bun:test";
 import { z } from "zod";
 
@@ -78,6 +79,15 @@ describe("cloudflare.config.ts", () => {
     assert.deepEqual(production.env.WHETHER_AUTOMERGE_DATA_PRS, { type: "text", value: "1" });
     assert.equal(production.env.WHETHER_ENABLE_MOCKUPS, undefined);
     assert.equal(production.env.WHETHER_TELEMETRY_DATASET, undefined);
+  });
+
+  /* IndexNow accepts a key only for addresses under the folder its file sits in, so the file has to
+     be at the site's root, hold the key byte for byte, and be named for the key production sends. */
+  it("sends production's IndexNow key, whose file is at the site's root, and gives a preview none", () => {
+    const { value: key } = z.object({ value: z.string() }).parse(shape(false).env.INDEXNOW_KEY);
+    assert.match(key, /^[a-zA-Z0-9-]{8,128}$/);
+    assert.equal(readFileSync(`public/${key}.txt`, "utf8"), key);
+    assert.equal(shape(true).env.INDEXNOW_KEY, undefined);
   });
 
   it("is production in every mode unless the build is a preview, as `cf dev` and `cf build` pass development and production", () => {

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "bun:test";
-import { INDEXNOW_SUBMITTED_KEY, syncSitemapToIndexNow } from "../../../lib/seo/indexNowSitemapSync";
+import { INDEXNOW_SUBMITTED_KEY, readLastIndexNowSend, syncSitemapToIndexNow } from "../../../lib/seo/indexNowSitemapSync";
 
 /*
  * The daily IndexNow sync (2026-11-26). Only the answer publish route pinged IndexNow, so a
@@ -69,6 +69,25 @@ describe("syncing the sitemap to IndexNow", () => {
     const result = await syncSitemapToIndexNow({ entries, kv, submit: refused });
     assert.deepEqual(result, { ok: false, submitted: 0, changed: 3, error: "IndexNow answered 403" });
     assert.equal(kv.store.has(INDEXNOW_SUBMITTED_KEY), false);
+  });
+
+  it("fails the step when IndexNow does not answer, so the owner hears of it", async () => {
+    const kv = memoryKv();
+    const silent = async () => ({ submitted: 0, error: "IndexNow did not answer" });
+    const result = await syncSitemapToIndexNow({ entries, kv, submit: silent });
+    assert.deepEqual(result, { ok: false, submitted: 0, changed: 3, error: "IndexNow did not answer" });
+    assert.equal(await readLastIndexNowSend(kv), null);
+  });
+
+  it("keeps when the last accepted batch went out and how many pages it named", async () => {
+    const kv = memoryKv();
+    const { submit } = accepting();
+    await syncSitemapToIndexNow({ entries, kv, submit, now: new Date("2026-12-30T02:01:00.000Z") });
+    const sent = { at: "2026-12-30T02:01:00.000Z", pages: 3 };
+    assert.deepEqual(await readLastIndexNowSend(kv), sent);
+
+    await syncSitemapToIndexNow({ entries, kv, submit, now: new Date("2026-12-31T02:01:00.000Z") });
+    assert.deepEqual(await readLastIndexNowSend(kv), sent, "a day with nothing to send leaves the date alone");
   });
 
   it("records nothing without a key, and reports the skip rather than a failure", async () => {

@@ -210,3 +210,4 @@ In log order. Two entries numbered in this section are in
 | 1.1.127 | [History pages are titled for what people look up](01-product-surfaces/history-and-scoring.md#11127-history-pages-are-titled-for-what-people-look-up-2026-12-25) | 2026-12-25 |
 | 1.1.128 | [When to raise is answered by the reader's cash](01-product-surfaces/answers-and-guides.md#11128-when-to-raise-is-answered-by-the-readers-cash-2026-12-29) | 2026-12-29 |
 | 1.1.129 | [The raise answer asks "raise now or wait"](01-product-surfaces/agents-and-search.md#11129-the-raise-answer-asks-raise-now-or-wait-2026-12-29) | 2026-12-29 |
+| 1.1.130 | [The daily notice to Bing is on](01-product-surfaces/agents-and-search.md#11130-the-daily-notice-to-bing-is-on-2026-12-29) | 2026-12-29 |

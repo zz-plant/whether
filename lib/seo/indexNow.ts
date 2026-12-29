@@ -7,18 +7,25 @@ import { siteUrl } from "../siteUrl";
  * IndexNow: tell Bing and Yandex a URL changed instead of waiting for a crawl.
  *
  * Google does not use IndexNow, so this is a supplement to the sitemap, not a
- * replacement. It is a no-op without `INDEXNOW_KEY`, which keeps every existing
- * environment working and makes the feature opt-in by setting one secret.
+ * replacement. It is a no-op without `INDEXNOW_KEY`, which only production sets
+ * (cloudflare.config.ts), so a branch, a test or a dev server announces nothing.
  */
 export const INDEXNOW_ENDPOINT = "https://api.indexnow.org/indexnow";
 
-/** Where the key file is served, matching `app/indexnow/[key]/route.ts`. */
-const indexNowKeyLocation = (key: string): string => `${siteUrl}/indexnow/${key}.txt`;
+/**
+ * Where the key file is served: `public/<key>.txt`, at the root. IndexNow lets a key file cover
+ * only the addresses under its own folder. Until 2026-12-29 it was served from `/indexnow/`, so
+ * it would have covered none of the site's pages.
+ */
+const indexNowKeyLocation = (key: string): string => `${siteUrl}/${key}.txt`;
 
 type IndexNowResult = {
   submitted: number;
   status?: number;
+  /** Nothing was asked of IndexNow: no key, or nothing to send. */
   skipped?: string;
+  /** The request got no answer. */
+  error?: string;
 };
 
 export const submitIndexNow = async (
@@ -53,6 +60,6 @@ export const submitIndexNow = async (
     return { submitted: urlList.length, status: response.status };
   } catch {
     /* A failed ping must not fail the publish that triggered it. */
-    return { submitted: 0, skipped: "request failed" };
+    return { submitted: 0, error: "IndexNow did not answer" };
   }
 };

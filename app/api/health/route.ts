@@ -11,6 +11,8 @@ import { getRequestBinding } from "../../../lib/runtime/requestContext";
 import { readRunOutcomes } from "../../../lib/delivery/runOutcomes";
 import { readHomePageCacheObservation } from "../../../lib/report/home/homePageCacheDiagnostics";
 import { getDecisionEventStore } from "../../../lib/events/decisionEventStore";
+import { getWhetherKv } from "../../../lib/runtime/kv";
+import { readLastIndexNowSend } from "../../../lib/seo/indexNowSitemapSync";
 
 export const revalidate = 0;
 export const dynamic = "force-dynamic";
@@ -94,6 +96,17 @@ const probeDecisionEventLog = async (): Promise<EventLogProbe> => {
   }
 };
 
+/** When IndexNow last accepted a batch, or null: never, or the record could not be read. */
+const probeSearchEngineNotice = async () => {
+  try {
+    const kv = getWhetherKv();
+    if (!kv) return null;
+    return await withDeadline(readLastIndexNowSend(kv), DEPENDENCY_PROBE_TIMEOUT_MS, "health-search-engine-notice");
+  } catch {
+    return null;
+  }
+};
+
 /** The active ingestion backend and its coordinator state, bounded like the other probes. */
 const probeIngestionStore = async (): Promise<IngestionProbe> => {
   try {
@@ -151,12 +164,14 @@ export async function GET() {
     { automation, missingSecrets, failingRuns, runOutcomes },
     { ingestionStore },
     { decisionEventLog },
+    searchEngineNoticeSent,
   ] = await Promise.all([
     probeReportData(),
     probeIngestModel(now),
     probeAutomation(),
     probeIngestionStore(),
     probeDecisionEventLog(),
+    probeSearchEngineNotice(),
   ]);
   /* The past-their-window subset, under the name monitors have read it by since it shipped. */
   const staleSources = degradedSources.filter((source) => source.state === "stale");
@@ -196,6 +211,7 @@ export async function GET() {
       /* Without the key the daily "Search engine notice" step sends nothing and still passes, so
          nothing said whether Bing was ever told a page changed (2026-12-29). */
       searchEngineNotice: readSetting("INDEXNOW_KEY") ? "on" : "off",
+      searchEngineNoticeSent,
       failingRuns,
       runOutcomes,
       ingestionStore,
