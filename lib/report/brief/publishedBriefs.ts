@@ -9,7 +9,7 @@
  *
  * Append the current week with `bun run brief:freeze`.
  */
-import { formatDateUTC, formatWeekMondayUTC } from "../../formatters";
+import { formatDateUTC, formatWeekMondayUTC, resolveWeekMondayIsoDateUTC } from "../../formatters";
 import { weeklyHeadline } from "../data/reportEvidence";
 import { z } from "zod";
 import rawPublishedBriefs from "../../../data/published_briefs.json";
@@ -220,9 +220,8 @@ const MS_PER_WEEK = 7 * 24 * 60 * 60 * 1000;
 
 /** The frozen record of the ISO week before this one, when the archive has it. */
 const findPriorWeekBrief = (brief: PublishedBrief) => {
-  const recorded = Date.parse(brief.recordDate);
-  if (!Number.isFinite(recorded)) return undefined;
-  return briefBySlug.get(formatIsoWeekSlug(getIsoWeekInfo(new Date(recorded - MS_PER_WEEK))));
+  const monday = weekMonday(brief.slug);
+  return monday ? briefBySlug.get(formatIsoWeekSlug(getIsoWeekInfo(new Date(monday.getTime() - MS_PER_WEEK)))) : undefined;
 };
 
 /**
@@ -696,7 +695,6 @@ export const publishedBriefHeadline = (brief: Pick<PublishedBrief, "actionNow" |
     policyOverrideActive: isHeldPublishedBrief(brief),
   });
 
-/** The week's name: its Monday (`formatWeekMondayUTC`), never the record's own weekday. */
 /**
  * A stored correction opens with its own verb ("Corrected Sep 30, 2026. …"), and every
  * surface prints it after a "Correction" label, so until 2026-10-21 the page and both
@@ -705,7 +703,26 @@ export const publishedBriefHeadline = (brief: Pick<PublishedBrief, "actionNow" |
  */
 export const correctionBody = (correction: string) => correction.replace(/^Corrected\s+/i, "");
 
-export const publishedBriefWeekLabel = (brief: Pick<PublishedBrief, "recordDate">) => formatWeekMondayUTC(brief.recordDate);
+/** The Monday that starts the week a brief was published for, as a date. The slug names the week; the reading can be from the one before. */
+export const publishedBriefMonday = (brief: Pick<PublishedBrief, "slug" | "recordDate">): string =>
+  weekMonday(brief.slug)?.toISOString().slice(0, 10) ?? resolveWeekMondayIsoDateUTC(brief.recordDate);
+
+/** The week's name: its Monday, never the record's own weekday. */
+export const publishedBriefWeekLabel = (brief: Pick<PublishedBrief, "slug" | "recordDate">) => formatDateUTC(publishedBriefMonday(brief));
+
+/**
+ * What a page calls the week of the live reading: the newest brief's week when that brief came
+ * from this reading or an earlier one, else the reading's own. Monday's brief is made from the
+ * week before's reading, so without this the brief said "week of Jan 4" and the page linking to
+ * it "week of Dec 28". For a live reading only; a past month-end is named by its own date.
+ */
+export const liveWeekLabel = (recordDate: string, published: readonly Pick<PublishedBrief, "slug" | "recordDate">[] = briefs): string => {
+  const day = recordDate.slice(0, 10);
+  const mondays = published.filter((brief) => brief.recordDate.slice(0, 10) <= day).map(publishedBriefMonday).sort();
+  const own = resolveWeekMondayIsoDateUTC(day);
+  const newest = mondays.at(-1);
+  return newest && newest > own ? formatDateUTC(newest) : formatWeekMondayUTC(day);
+};
 
 /**
  * When a record last changed: the date its correction opens with ("Corrected Sep 30, 2026. …"),

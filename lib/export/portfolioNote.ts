@@ -2,7 +2,8 @@ import type { BriefDocument } from "../report/brief/briefArtifact";
 import { decisionAreaLabel, type DecisionArea } from "../report/decisions/boundedDecisionRules";
 import type { LineState } from "../report/decisions/operatingCalls";
 import { DECISION_CONTRACT_LABELS } from "../report/wording/reportCopy";
-import { formatThresholdNumber, formatWeekMondayUTC } from "../formatters";
+import { formatThresholdNumber } from "../formatters";
+import { liveWeekLabel } from "../report/brief/publishedBriefs";
 import { signalReadingMeaning } from "../report/wording/signalTranslations";
 import { formatDocumentMargin, formatSourceFooter } from "./exportTerms";
 import { buildCanonicalUrl } from "../seo";
@@ -70,7 +71,7 @@ export const buildPortfolioNote = (document: BriefDocument, areas: readonly Port
   });
 
   return [
-    `For the companies we back: this week's funding climate, from Whether (week of ${formatWeekMondayUTC(document.provenance.recordDate)}).`,
+    `For the companies we back: this week's funding climate, from Whether (week of ${liveWeekLabel(document.provenance.recordDate)}).`,
     "",
     `Conditions: ${document.conditions.line}. ${confidence}.`,
     `Funding pressure is ${formatThresholdNumber(tightness)} of 100 (${signalReadingMeaning("tightness", tightness)}), and risk appetite is ${formatThresholdNumber(riskAppetite)} of 100 (${signalReadingMeaning("riskAppetite", riskAppetite)}).`,

@@ -35,6 +35,7 @@ import {
   isHeldPublishedBrief,
   publishedBriefDisplay,
   publishedBriefHeadline,
+  publishedBriefMonday,
   type PublishedBrief,
 } from "../report/brief/publishedBriefs";
 import { buildCanonicalUrl } from "../seo";
@@ -256,7 +257,7 @@ const briefEvent = (brief: PublishedBrief) => {
   return allDayEvent({
     uid: `${brief.slug}@whether.work`,
     stamp,
-    day: mondayOf(brief.recordDate),
+    day: mondayOf(publishedBriefMonday(brief)),
     summary: `Whether: ${display.conditions}. ${guidance}`,
     description: buildMeetingDescription(brief, url),
     url,
@@ -270,8 +271,9 @@ const briefEvent = (brief: PublishedBrief) => {
  * until its freeze lands.
  *
  * Only the coming Monday was marked, so the marker left a Monday at midnight
- * on that Monday, and the week's record arrives with Thursday's freeze: every
- * subscriber's calendar was empty on the day it promised that week's guidance.
+ * on that Monday, and the week's record arrives later that day or later in the
+ * week: every subscriber's calendar was empty on the day it promised that week's
+ * guidance.
  * A week whose freeze never lands keeps the marker only while it is this week,
  * since `/` no longer carries it after that.
  */
@@ -279,7 +281,7 @@ export const buildBriefCalendarFeed = (briefs: readonly PublishedBrief[], now: D
   const recent = [...briefs].sort((a, b) => b.recordDate.localeCompare(a.recordDate)).slice(0, FEED_WEEKS);
   const thisMonday = mondayOf(now);
   const nextMonday = new Date(thisMonday.valueOf() + 7 * DAY_MS);
-  const covered = new Set(recent.map((brief) => compactDate(mondayOf(brief.recordDate))));
+  const covered = new Set(recent.map((brief) => compactDate(mondayOf(publishedBriefMonday(brief)))));
   const upcoming = [nextMonday, thisMonday]
     .filter((monday) => !covered.has(compactDate(monday)))
     .flatMap((monday) =>

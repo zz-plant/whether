@@ -20,8 +20,8 @@
  * does not move when the thing it protects against happens.
  *
  * So readiness is judged on the flags that do move: whether the data is
- * fallback, and whether the record date is recent enough that the week derived
- * from it is actually the week being published.
+ * fallback, and whether the record date is recent enough to speak for the week
+ * being published.
  *
  * Fallback covers the macro inputs too. Until 2026-10-14 only the Treasury was
  * asked, so a run where Treasury loaded live and a FRED macro fetch failed
@@ -32,7 +32,8 @@ import type { MacroSeriesReading } from "../../types";
 import { listCachedLiveMacroSeries } from "../data/sourceHealth";
 
 /**
- * How stale a record date may be and still name the right week to freeze.
+ * How stale a record date may be and still be published as this week's reading.
+ * Monday's is four to six days old, and the week before's is at least eleven.
  *
  * Matches PUBLISHED_BRIEF_STALE_AFTER_DAYS: the same threshold that decides
  * whether the archive is current enough for the homepage to advertise it should
@@ -64,7 +65,7 @@ type PublishReadinessInput = {
   fallbackReason?: string | null;
   /** The macro series the reading was scored with; every fetch-backed one must be live. */
   macroSeries: readonly Pick<MacroSeriesReading, "id" | "label" | "isLive">[];
-  /** The record date the published week would be dated by. */
+  /** The date of the reading the week would be published from. */
   recordDate: string;
   now: Date;
 };
@@ -107,7 +108,7 @@ export const assessPublishReadiness = ({
   const recordTime = Date.parse(recordDate);
 
   if (!Number.isFinite(recordTime)) {
-    return { ok: false, reason: `Record date "${recordDate}" is unreadable; the week cannot be derived from it.` };
+    return { ok: false, reason: `Record date "${recordDate}" is unreadable; its age cannot be checked.` };
   }
 
   const ageDays = (startOfUtcDay(now) - startOfUtcDay(new Date(recordTime))) / MS_PER_DAY;
@@ -115,14 +116,14 @@ export const assessPublishReadiness = ({
   if (ageDays > PUBLISH_MAX_RECORD_AGE_DAYS) {
     return {
       ok: false,
-      reason: `Record date ${recordDate} is ${Math.floor(ageDays)} days old (limit ${PUBLISH_MAX_RECORD_AGE_DAYS}). The week derived from it is not the week being published.`,
+      reason: `Record date ${recordDate} is ${Math.floor(ageDays)} days old (limit ${PUBLISH_MAX_RECORD_AGE_DAYS}). It is too old to be this week's reading.`,
     };
   }
 
   // A record date meaningfully ahead of now means a clock or parsing problem,
-  // not fresh data, and would file the week under the wrong slug.
+  // not fresh data.
   if (ageDays < -1) {
-    return { ok: false, reason: `Record date ${recordDate} is in the future; refusing to guess which week it belongs to.` };
+    return { ok: false, reason: `Record date ${recordDate} is in the future, which means a clock or parsing problem.` };
   }
 
   return { ok: true };

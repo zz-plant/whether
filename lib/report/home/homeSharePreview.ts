@@ -1,6 +1,7 @@
 import type { RegimeKey } from "../../regimeEngine";
 import { weeklyHeadline } from "../data/reportEvidence";
 import { formatWeekMondayUTC } from "../../formatters";
+import { liveWeekLabel } from "../brief/publishedBriefs";
 import { getRegimeWeatherRationale } from "../../regimePresentation";
 import { buildCanonicalUrl, buildOgImageUrl } from "../../seo";
 import { fitMovementHeadline } from "../changes/decisionMovement";
@@ -162,7 +163,7 @@ export const loadHomeSharePreview = async (
   const imageUrl = buildOgImageUrl(buildImageParams(searchParams));
   /* The week by its Monday, the name every surface gives it; the card said
      "Week ending" the Friday after the reading. */
-  const weekLabel = formatWeekMondayUTC(reportData.treasury.record_date);
+  const weekLabel = (reportData.historicalSelection ? formatWeekMondayUTC : liveWeekLabel)(reportData.treasury.record_date);
   const statusLabel = weeklyDecisionCardModel.status.statusLabel;
   const contextLabel = notLiveReadingLabel({
     historicalBanner: reportData.historicalSelection?.banner ?? null,

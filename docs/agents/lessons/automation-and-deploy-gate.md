@@ -40,12 +40,24 @@ differently. Details: `docs/cloudflare-deployment-runbook.md` ("Trial infrastruc
 **What stops without failing (2026-12-22).** Every step reports its own failure, so what was left
 unwatched is work that stops with nothing failing. The Worker watches it now, with no routine and no
 GitHub Actions minutes. On Tuesdays the daily run adds four steps: the week's claims agree on every
-surface (`lib/delivery/weeklyClaimsCheck.ts`), last week's brief is in the deployed archive, the
+surface (`lib/delivery/weeklyClaimsCheck.ts`), this week's brief is in the deployed archive, the
 month-end archive is current, and the GitHub token is accepted and has more than three weeks left
 (`lib/delivery/upkeepChecks.ts`). A failure goes out in the ordinary failure email. The ingest
 coordinator's hourly alarm, which does not depend on the cron triggers, sends one email when a
 scheduled run stops running (`lib/delivery/overdueRuns.ts`). These do the claims read-through
 routine's whole job.
+
+**A brief is filed under the week it is published in (2026-12-29).** The record took its week from the
+reading's date, and Monday's reading is four to six days old, so Monday's run always filed its brief
+under the week that had just ended. The Thursday routine hid it: on a Thursday the reading and the day
+are in the same week. On Dec 28 the two met. Thursday had published w52 from the Dec 22 reading, Monday
+read the same one, found w52 there, published nothing, saved no source file and reported success. The
+Tuesday check would have passed too, because it measured how old the newest reading was. With the
+routine off, `get_changes_since` would have called every week's brief overdue from Monday to Sunday.
+`assembleCurrentWeekBrief` takes the week from the clock now, the check looks for this week's slug, and
+a brief's week is named from its slug (`publishedBriefWeekLabel`), never from its reading. The routine
+and the Workflow cannot collide: whichever runs second finds the week published. No earlier record
+moved.
 
 **A test that expires stops every deploy and every brief (2026-12-22).** Workers Builds runs the
 suite on every push, and the site publishes by pushing. Three test files passed only until a date,

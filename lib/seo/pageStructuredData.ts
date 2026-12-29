@@ -4,7 +4,7 @@ import { buildAuthorSchema, buildPublisherSchema, publishedDataLicenseUrl, weekl
 import { buildGroupBreadcrumbs, createBreadcrumbTrail } from "../navigation/breadcrumbs";
 import type { PostureArchivePeriod } from "../summary/postureArchiveTypes";
 import { historySubject } from "../report/history/trackRecordCopy";
-import type { PublishedBrief } from "../report/brief/publishedBriefs";
+import { publishedBriefWeekLabel, type PublishedBrief } from "../report/brief/publishedBriefs";
 import { MARKET_DATA_PROVIDER_LABELS, type SaaSValuationSnapshot } from "../saasMultiples";
 import type { SeoDecisionPayload } from "../report/signals/seoDecisionPayload";
 import { MONTH_END_RECORD_CSV_PATH, MONTH_END_RECORD_JSON_PATH } from "../report/history/monthEndRecordPaths";
@@ -790,7 +790,7 @@ export const buildPublishedBriefStructuredData = ({
         "venture capital macro",
         "startup hiring guidance",
         "burn rate discipline",
-        `week of ${brief.recordDateLabel}`,
+        `week of ${publishedBriefWeekLabel(brief)}`,
         /* The condition by the name readers see ("Freezing"), not the engine's key ("SCARCITY"). */
         getRegimePublicLabel(brief.regime),
       ],

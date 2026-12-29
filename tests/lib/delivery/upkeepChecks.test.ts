@@ -17,22 +17,28 @@ describe("checkWeekPublished", () => {
   const w51 = { slug: "2026-w51", recordDate: "2026-12-18" };
 
   it("passes the Tuesday after a Monday that published", () => {
-    assert.deepEqual(checkWeekPublished({ briefs: [w51, { slug: "2026-w52", recordDate: "2026-12-24" }], now: TUESDAY }), { ok: true });
-    /* A holiday week, where Monday's newest print was the Wednesday before. */
-    assert.deepEqual(checkWeekPublished({ briefs: [{ slug: "2026-w52", recordDate: "2026-12-23" }], now: TUESDAY }), { ok: true });
+    assert.deepEqual(checkWeekPublished({ briefs: [w51, { slug: "2026-w53", recordDate: "2026-12-24" }], now: TUESDAY }), { ok: true });
+    /* A holiday week, where Monday's newest print was the Tuesday before. */
+    assert.deepEqual(checkWeekPublished({ briefs: [{ slug: "2026-w53", recordDate: "2026-12-22" }], now: TUESDAY }), { ok: true });
+  });
+
+  /* Dec 28, 2026: Thursday's w52 brief was recent enough to pass, and Monday had published nothing. */
+  it("fails when Monday published nothing, however recent the last brief is", () => {
+    const result = checkWeekPublished({ briefs: [{ slug: "2026-w52", recordDate: "2026-12-22" }], now: TUESDAY });
+    assert.match(result.error ?? "", /^2026-w53 isn't in the archive\. The newest week there is 2026-w52/);
   });
 
   it("names the missing week, and the pull request that would still publish it", () => {
     const result = checkWeekPublished({ briefs: [w51], now: TUESDAY });
     assert.equal(result.ok, false);
-    assert.match(result.error ?? "", /^2026-w52 isn't in the archive\. The newest week there is 2026-w51 \(Dec 18, 2026\)/);
-    assert.match(result.error ?? "", /"chore: freeze the 2026-w52 brief"/);
+    assert.match(result.error ?? "", /^2026-w53 isn't in the archive\. The newest week there is 2026-w51 \(Dec 18, 2026\)/);
+    assert.match(result.error ?? "", /"chore: freeze the 2026-w53 brief"/);
   });
 
   it("names the week across a new year, and an empty archive", () => {
-    /* ISO 2026 has 53 weeks: Jan 5, 2027 looks for the one that began Dec 28. */
+    /* ISO 2026 has 53 weeks: Jan 5, 2027 is in week 1 of 2027, which began Jan 4. */
     const result = checkWeekPublished({ briefs: [], now: new Date("2027-01-05T02:00:00.000Z") });
-    assert.match(result.error ?? "", /^2026-w53 isn't in the archive\. The newest week there is none/);
+    assert.match(result.error ?? "", /^2027-w01 isn't in the archive\. The newest week there is none/);
   });
 });
 

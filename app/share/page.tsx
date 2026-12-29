@@ -1,7 +1,7 @@
 import { Fragment } from "react";
 import { getRegimePublicLabel } from "../../lib/regimePresentation";
 import type { Metadata } from "next";
-import { formatWeekMondayUTC } from "../../lib/formatters";
+import { liveWeekLabel } from "../../lib/report/brief/publishedBriefs";
 import { buildPageMetadata } from "../../lib/seo";
 import { ReportShell, type ReportShellModel } from "../components/reportShell";
 import { ActionLink, PlainActionLink } from "../components/ui/actionLink";
@@ -123,7 +123,7 @@ const buildCurrentShareArtifact = async () => {
        week the reader is looking at even after next Monday's brief is out. */
     assistantLinks: buildAssistantLinks(
       document.provenance.permalink,
-      treasury.record_date ? formatWeekMondayUTC(treasury.record_date) : reportData.recordDateLabel,
+      treasury.record_date ? liveWeekLabel(treasury.record_date) : reportData.recordDateLabel,
     ),
     recordDate: treasury.record_date,
     recordDateLabel: reportData.recordDateLabel,
@@ -394,7 +394,7 @@ export default async function SharePage() {
      and the trust strip over paper sheets. The page had its own bare intro and
      a single column of unboxed sections, so the week a reader was sharing was
      less visible here than on the brief it came from. */
-  const weekLabel = artifact.recordDate ? formatWeekMondayUTC(artifact.recordDate) : artifact.recordDateLabel;
+  const weekLabel = artifact.recordDate ? liveWeekLabel(artifact.recordDate) : artifact.recordDateLabel;
   const shellModel: ReportShellModel = {
     status: {
       statusLabel: getRegimePublicLabel(artifact.assessment.regime),
