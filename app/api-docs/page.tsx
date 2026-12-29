@@ -199,7 +199,11 @@ export default function ApiDocsPage() {
         <section id="plan-check" className="space-y-4">
           <h2 className="type-section">Check a plan against your own cash</h2>
           <p className="text-fluid-base text-slate-300">
-            Fill in your plan at the end of the first line, and paste this into an assistant that has Whether connected. It finds your cash and spend in your
+            Fill in your plan at the end of the first line, and paste this into an assistant that has{" "}
+            <a href="#mcp" className="text-sky-300 underline-offset-2 hover:underline">
+              Whether connected
+            </a>
+            . It finds your cash and spend in your
             bank or accounting tool, or asks you for them, then checks the plan against this week&apos;s guidance.
           </p>
           <pre className="overflow-x-auto whitespace-pre-wrap rounded-lg border border-[color:var(--border-subtle)] bg-[var(--bg-nested)] p-3 text-fluid-sm leading-relaxed text-slate-300 [overflow-wrap:anywhere]">
@@ -207,7 +211,7 @@ export default function ApiDocsPage() {
           </pre>
           <CopyTextButton label="Copy the plan check" text={PLAN_CHECK_PROMPT} targetId="plan-check" activationCommitment={null} />
           <p className="text-xs text-slate-300">
-            We receive three things: your cash, your runway in months, and the plan as a kind of decision, a cost and a headcount. We use them to
+            We receive three things: your cash, your runway in months, and the plan in figures, such as its cost and headcount, without your wording. We use them to
             work out the answer and don&apos;t store them. Your spend, revenue and transactions stay with your assistant, whose
             provider handles them under its own terms.
           </p>
