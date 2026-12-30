@@ -50,6 +50,16 @@ The claims step runs first, before the day's refresh. Its first run (2026-12-29)
 one, compared the new reading on `/api/agent` with a `/api/decision` cached for five minutes, and
 emailed a disagreement that cleared by itself.
 
+**A Workflow step had no bindings (2026-12-30).** Bindings moved from globals into async request
+context on 2026-12-20, and Cloudflare calls a step's body from outside that context. So inside every
+step the storage bucket, KV and `readSetting` all read as unset. The first brief due a source file,
+2026-w53, went out without one ("WHETHER_SOURCE_DATA is not bound"), and
+was scored from a fresh fetch rather than the saved reading. It matches the live page only because no
+change of conditions was waiting to be confirmed. The suite missed it because its step double kept the
+context; the double drops it now. `stepsWithBindings` puts the bindings back for each step. The notice
+also went out twice, because code outside a step runs again each time the Workflow wakes: send mail
+from inside a step.
+
 **One bad Monday lost the week (2026-12-29).** The Monday cron was the freeze's only try. An outage
 longer than its five hourly retries, or one failed branch build, meant no brief unless a person acted
 by Sunday, and a second run would have met the same failed commit. The daily run now starts the

@@ -27,6 +27,7 @@ import {
   type RegimeArchiveCommitResult,
 } from "../../lib/summary/regimeArchivePullRequest";
 import { isDataPullRequestAutoMergeOn, landDataPullRequest } from "./landDataPullRequest";
+import { stepsWithBindings } from "./stepsWithBindings";
 
 type RegimeHistoryWorkflowEnv = {
   GITHUB_TOKEN?: string;
@@ -52,7 +53,7 @@ export class RegimeHistoryRefreshWorkflow extends WorkflowEntrypoint<RegimeHisto
     return runWithRequestContext({ env: this.env }, async () => {
     const startedAt = Date.now();
     try {
-      const result = await this.refresh(event, step);
+      const result = await this.refresh(event, stepsWithBindings(step, this.env));
       const durationMs = Date.now() - startedAt;
       writeAnalytics(
         "cron-step",

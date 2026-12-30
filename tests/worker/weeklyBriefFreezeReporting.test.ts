@@ -1,13 +1,19 @@
 import assert from "node:assert/strict";
-import { afterEach, describe, it, mock } from "bun:test";
-import { z } from "zod";
+import { afterEach, describe, it, mock, setSystemTime } from "bun:test";
+import { AsyncLocalStorage } from "node:async_hooks";
 import { readFileSync } from "node:fs";
+import { z } from "zod";
 import { PUBLISHED_BRIEFS_FILE_PATH } from "../../lib/report/brief/publishedBriefPullRequest";
 import { PublishedBriefIndexSchema, PublishedBriefSchema, findPublishedBrief, getPublishedBriefs, type PublishedBrief } from "../../lib/report/brief/publishedBriefs";
 import { assembleCurrentWeekBrief } from "../../lib/report/brief/publishedBriefRecord";
 import { buildWeeklyBriefSnapshot } from "../../lib/report/brief/weeklyBriefSnapshot";
+import { macroSeries } from "../../lib/macroSnapshot";
+import { buildOperatingSnapshot } from "../../lib/operatingState/snapshot";
+import { getOperatingSnapshotStore } from "../../lib/operatingState/snapshotStore";
+import { runWithRequestContext } from "../../lib/runtime/requestContext";
 import { FakeGitHub } from "../fixtures/fakeGitHub";
-import { buildReportDataFixture } from "../fixtures/reportFixtures";
+import { FakeKv } from "../fixtures/fakeKv";
+import { buildReportDataFixture, buildTreasuryFixture } from "../fixtures/reportFixtures";
 import { MemoryBucket } from "../fixtures/memoryBucket";
 
 /* bun's typings omit `mock.module`; the hero suites take the same escape hatch. */
@@ -72,12 +78,17 @@ const cronSteps = (rows: AnalyticsRow[]) =>
       return parsed.success ? [parsed.data] : [];
     });
 
-/** Runs each step inline. The real runner adds retries and durability, neither of which this measures. */
+/* Taken here, where no request context is active. Cloudflare calls a step's body from outside the
+   call that created it, so nothing `run` put in async context reaches it. Until 2026-12-30 this
+   double kept the context, and passed a freeze that had no storage in production. */
+const outsideTheRun = AsyncLocalStorage.snapshot();
+
+/** Runs each step inline, in the context Cloudflare gives it. The real runner adds retries and durability, neither of which this measures. */
 const inlineSteps = {
   do: <T,>(_name: string, optionsOrRun: (() => Promise<T>) | object, run?: () => Promise<T>): Promise<T> => {
-    if (typeof optionsOrRun === "function") return optionsOrRun();
+    if (typeof optionsOrRun === "function") return outsideTheRun(() => optionsOrRun());
     if (!run) throw new Error("step.do was called with options but no body");
-    return run();
+    return outsideTheRun(run);
   },
   /* Part of the interface; the freeze never sleeps, and a call would be a change worth noticing. */
   sleep: () => {
@@ -90,6 +101,8 @@ type WeeklyBriefFreeze = InstanceType<
   Awaited<typeof import("../../worker/workflows/weeklyBriefFreeze")>["WeeklyBriefFreezeWorkflow"]
 >;
 
+const workflowContext = { waitUntil: () => {}, passThroughOnException: () => {}, props: {}, exports: {} };
+
 /* The live read is overridden by subclassing the workflow's own seam. `mock.module`
    on `publishedBriefRecord` would patch the registry process-wide and broke
    publishedBriefPullRequest.test.ts the moment both files ran, which is the hazard
@@ -101,13 +114,7 @@ const freezeWorkflow = async (env: Record<string, unknown>, assemble: () => Prom
       return assemble();
     }
   }
-  const ctx: ConstructorParameters<typeof WeeklyBriefFreezeWorkflow>[0] = {
-    waitUntil: () => {},
-    passThroughOnException: () => {},
-    props: {},
-    exports: {},
-  };
-  return new StubbedFreeze(ctx, env);
+  return new StubbedFreeze(workflowContext, env);
 };
 
 const runFreeze = (workflow: WeeklyBriefFreeze, steps: Parameters<WeeklyBriefFreeze["run"]>[1] = inlineSteps) => {
@@ -151,6 +158,7 @@ afterEach(() => {
   Reflect.deleteProperty(globalThis, "EMAIL");
   Reflect.deleteProperty(globalThis, "WHETHER_OPS_EMAIL");
   globalThis.fetch = originalFetch;
+  setSystemTime();
 });
 
 describe("weekly brief freeze reporting", () => {
@@ -264,6 +272,86 @@ describe("the week's source file at the freeze", () => {
     assert.deepEqual(bucket.puts, [`weeks/${week.slug}/${file.sha256}.csv`]);
     assert.equal(steps.find(({ step }) => step === "brief-source-file")?.ok, true);
     assert.deepEqual(mail, []);
+  });
+
+  /* The live read left alone, so every binding a step needs has to reach it: the saved reading and
+     the committed conditions from KV, then the bucket. */
+  it("publishes the reading the site has saved, with its file, from inside the steps", async () => {
+    setSystemTime(new Date("2026-12-21T14:00:00Z"));
+    installAnalyticsCapture();
+    const kv = new FakeKv();
+    const bucket = new MemoryBucket();
+    const env = { GITHUB_TOKEN: "t", WHETHER_DURABLE_KV: kv, WHETHER_SOURCE_DATA: bucket };
+    const reading = buildOperatingSnapshot({
+      treasury: buildTreasuryFixture({
+        record_date: "2026-12-18",
+        fetched_at: "2026-12-21T02:00:00Z",
+        yields: { oneMonth: 4.31, threeMonth: 4.42, twoYear: 4.81, tenYear: 4.98 },
+        oneMonthHistory: [{ date: "2026-09-18", value: 3.97 }, { date: "2026-12-18", value: 4.31 }],
+      }),
+      macroSeries: macroSeries.map((series) => ({ ...series, isLive: true })),
+      /* Held at Sunny, where the scores alone say Freezing: only the saved state knows. */
+      previousMachineState: { committedState: "EXPANSION", pendingState: null, pendingCount: 0 },
+      now: new Date("2026-12-21T02:00:00Z"),
+    });
+    await runWithRequestContext({ env }, () => getOperatingSnapshotStore().write(reading));
+    const main = getPublishedBriefs().filter(({ slug }) => slug <= "2026-w50");
+    const github = new FakeGitHub(`${JSON.stringify(main, null, 2)}\n`);
+    globalThis.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
+      const { hostname } = new URL(input instanceof Request ? input.url : input);
+      if (hostname === "api.github.com") return github.fetcher(input, init);
+      assert.equal(hostname, "home.treasury.gov", "the saved reading is read, not fetched again");
+      return new Response(treasuryFile);
+    };
+
+    const { WeeklyBriefFreezeWorkflow } = await import("../../worker/workflows/weeklyBriefFreeze");
+    const result = await runFreeze(new WeeklyBriefFreezeWorkflow(workflowContext, env));
+
+    assert.equal(result.opened, true);
+    assert.equal(reading.assessment.regime, "EXPANSION");
+    const written = github.files.get(`automation/weekly-brief-freeze-2026-w52:${PUBLISHED_BRIEFS_FILE_PATH}`);
+    const record = PublishedBriefIndexSchema.parse(JSON.parse(written?.content ?? "[]")).find(({ slug }) => slug === "2026-w52");
+    assert.equal(record?.regime, reading.assessment.regime);
+    assert.equal(record?.recordDate, "2026-12-18");
+    assert.deepEqual(record?.sourceFiles?.map(({ name }) => name), ["treasury-daily-rates-2026.csv"]);
+    assert.equal(bucket.puts.length, 1);
+  });
+
+  /* Cloudflare runs `run` again from the top when the Workflow wakes from a wait, and answers each
+     finished step from its record. On Dec 30, 2026 that sent this email twice. */
+  it("says once that the file is missing, however often the Workflow wakes", async () => {
+    installAnalyticsCapture();
+    const main = getPublishedBriefs().filter(({ slug }) => slug !== week.slug);
+    const github = new FakeGitHub(`${JSON.stringify(main, null, 2)}\n`);
+    globalThis.fetch = async (input: RequestInfo | URL, init?: RequestInit) =>
+      new URL(input instanceof Request ? input.url : input).hostname === "api.github.com" ? github.fetcher(input, init) : new Response("", { status: 503 });
+    const mail: string[] = [];
+    const env = {
+      GITHUB_TOKEN: "t",
+      WHETHER_AUTOMERGE_DATA_PRS: "1",
+      WHETHER_SOURCE_DATA: new MemoryBucket(),
+      WHETHER_OPS_EMAIL: "owner@example.com",
+      EMAIL: { send: async (message: { text: string }) => mail.push(message.text) },
+    };
+    const finished = new Map<string, Promise<any>>();
+    const steps = (sleep: () => Promise<void>): Parameters<WeeklyBriefFreeze["run"]>[1] => ({
+      do: <T,>(name: string, optionsOrRun: (() => Promise<T>) | object, run?: () => Promise<T>): Promise<T> => {
+        const result = finished.get(name) ?? inlineSteps.do(name, optionsOrRun, run);
+        finished.set(name, result);
+        return result;
+      },
+      sleep,
+    });
+    const start = () => freezeWorkflow(env, async () => ({ ok: true, slug: week.slug, recordDate: week.recordDate, record: week }));
+
+    await new Promise<void>((asleep) => {
+      /* The first life ends in the wait: nothing after it ever runs. */
+      void start().then((workflow) => runFreeze(workflow, steps(() => new Promise(() => asleep()))));
+    });
+    assert.equal(mail.length, 1);
+    const result = await runFreeze(await start(), steps(async () => {}));
+    assert.equal(result.merged, true);
+    assert.equal(mail.length, 1);
   });
 
   it("publishes the week without its file, and says so, when the file cannot be kept", async () => {
