@@ -359,3 +359,11 @@ Guarded by `tests/lib/decisionShield.test.ts` and `tests/lib/agent/planCheck.tes
 
 1.1.138 holds a new cost when there's no cash, but the box refused a typed 0 and kept the answer worked out from the last
 figure. It takes 0 now. The runway planner still asks for an amount. Guarded by `tests/app/components/decisionBoxZeroCash.test.tsx`.
+
+### 1.1.140 A page reloads itself when a release takes its script away (2026-12-30)
+
+A page asks for some scripts by a name that changes when they do, and only the current release's files are served. For about
+a minute while a release spread, a page could ask for one the server didn't have, and the whole page became "This page did
+not load". "Try again" couldn't fix that, since a failed script stays failed until the page is loaded again. The page reloads
+itself now, up to five times in 65 seconds, and says why. After that, or offline, the old message shows, with a button that
+reloads. Guarded by `tests/lib/runtime/missingScript.test.ts`.
