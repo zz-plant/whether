@@ -84,9 +84,7 @@ export const publishedBriefToSlidePayload = (
 ): MeetingSlidePayload => {
   const display = publishedBriefDisplay(brief);
   const headline = publishedBriefHeadline(brief);
-  /* No record line here: a brief's video is matched to this payload by its hash
-     (`findBriefVideo`), and a re-scored record would retire every video whose call
-     never changed. The board-slide route adds the line (`withSlideRecord`). */
+  /* No record line here: the board-slide route adds it (`withSlideRecord`). */
   return {
     recordDate: brief.recordDateLabel,
     recordDateIso: brief.recordDate,

@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import { describe, it, beforeEach } from "bun:test";
 import { loadReportData } from "../../lib/report/data/reportData";
 import { assessDecisionStaleness, stalenessVerdictLabel } from "../../lib/report/decisions/decisionStaleness";
-import { evaluateDecisionAssumptionHealth, buildDecisionMemoryEntry } from "../../lib/decisionMemory";
 import { buildOperatingSnapshot, hashOperatingInputs } from "../../lib/operatingState/snapshot";
 import { resetOperatingSnapshotStore } from "../../lib/operatingState/snapshotStore";
 import { getWhetherKv } from "../../lib/runtime/kv";
@@ -193,47 +192,19 @@ describe("Architecture Invariants", () => {
     );
   });
 
-  it("Invariant 2: The same decision has the exact same staleness status everywhere", () => {
-    const entry = buildDecisionMemoryEntry({
-      clientId: "client-test",
-      recordDate: "2026-08-01",
-      decision: { lifecycle: "GROWTH", category: "HIRING", action: "HIRE" },
-      outcome: {
-        verdict: "SAFE",
-        summary: "Hiring approved.",
-        guardrail: "Pause if tightness > 70.",
-        reversalTrigger: "tightness drops below 70",
-      },
-      assessment: {
-        regime: "DEFENSIVE",
-        scores: { tightness: 60, riskAppetite: 55, baseRate: 4.8, curveSlope: 0.2, baseRateUsed: "1M" },
-        thresholds: DEFAULT_THRESHOLDS,
-        inputs: [],
-      },
-    });
+  it("Invariant 2: A recorded decision goes stale by the conditions it was recorded under", () => {
+    const assumptions = {
+      tightness: 60,
+      riskAppetite: 55,
+      tightnessThreshold: DEFAULT_THRESHOLDS.tightnessRegime,
+      riskAppetiteThreshold: DEFAULT_THRESHOLDS.riskAppetiteRegime,
+    };
+    const verdictAt = (tightness: number, riskAppetite: number) =>
+      stalenessVerdictLabel(assessDecisionStaleness(assumptions, { tightness, riskAppetite }).verdict);
 
-    assert.ok(entry.assumptions);
-
-    // 1. Stand case
-    const stalenessStand = assessDecisionStaleness(entry.assumptions, { tightness: 62, riskAppetite: 54 });
-    const healthStand = evaluateDecisionAssumptionHealth({ entry, currentTightness: 62, currentRiskAppetite: 54 });
-    assert.equal(stalenessStand.verdict, "STAND");
-    assert.equal(healthStand.verdict, "STAND");
-    assert.equal(stalenessVerdictLabel(stalenessStand.verdict), "STAND");
-
-    // 2. Watch case
-    const stalenessWatch = assessDecisionStaleness(entry.assumptions, { tightness: 74, riskAppetite: 55 });
-    const healthWatch = evaluateDecisionAssumptionHealth({ entry, currentTightness: 74, currentRiskAppetite: 55 });
-    assert.equal(stalenessWatch.verdict, "WATCH");
-    assert.equal(healthWatch.verdict, "WATCH");
-    assert.equal(stalenessVerdictLabel(stalenessWatch.verdict), "WATCH");
-
-    // 3. Reconsider case
-    const stalenessReconsider = assessDecisionStaleness(entry.assumptions, { tightness: 75, riskAppetite: 42 });
-    const healthReconsider = evaluateDecisionAssumptionHealth({ entry, currentTightness: 75, currentRiskAppetite: 42 });
-    assert.equal(stalenessReconsider.verdict, "RECONSIDER");
-    assert.equal(healthReconsider.verdict, "RECONSIDER");
-    assert.equal(stalenessVerdictLabel(stalenessReconsider.verdict), "RECONSIDER");
+    assert.equal(verdictAt(62, 54), "STAND");
+    assert.equal(verdictAt(74, 55), "WATCH");
+    assert.equal(verdictAt(75, 42), "RECONSIDER");
   });
 
   it("Invariant 3: All delivery channels publish the same call and record date from an OperatingSnapshot", () => {

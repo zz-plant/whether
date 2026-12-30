@@ -30,11 +30,10 @@ export interface MainContentRouteResult extends MainContentInspection {
 }
 
 const dynamicRouteSamples: Record<string, string[]> = {
-  "/resolve/[slug]": ["/resolve/ceo"],
   "/answers/[slug]": ["/answers/should-startups-hire-engineers-right-now"],
   "/brief/[week]": ["/brief/2026-w31"],
   "/history/[period]": ["/history/2025"],
-  "/operate/[workstream]": ["/operate/financial", "/operate/scenarios"],
+  "/operate/[workstream]": ["/operate/financial"],
   // One of each renderer this page branches between.
   "/resources/[slug]": [
     "/resources/capital-discipline-venture-backed-companies",
@@ -47,7 +46,6 @@ const dynamicRouteSamples: Record<string, string[]> = {
   "/signals/[cluster]/[decision-scenario]": [
     "/signals/capital-tightness-watch/hiring",
   ],
-  "/toolkits/[slug]": ["/toolkits/pmf"],
 };
 
 const countMatches = (value: string, pattern: RegExp): number => [...value.matchAll(pattern)].length;
