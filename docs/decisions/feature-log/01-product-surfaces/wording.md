@@ -354,3 +354,8 @@ cash figure reads the same way.
 Cuts, sales and a discount for a year paid up front are graded as before, and so is a company whose revenue covers its
 spending. The rule is in `gradeDecision`, so "Check a decision" and the three agent tools that take figures share it.
 Guarded by `tests/lib/decisionShield.test.ts` and `tests/lib/agent/planCheck.test.ts`.
+
+### 1.1.139 The decision box takes $0 in cash (2026-12-30)
+
+1.1.138 holds a new cost when there's no cash, but the box refused a typed 0 and kept the answer worked out from the last
+figure. It takes 0 now. The runway planner still asks for an amount. Guarded by `tests/app/components/decisionBoxZeroCash.test.tsx`.

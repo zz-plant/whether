@@ -46,6 +46,7 @@ export function RunwaySizing({
         <div className="weather-grid mt-3 max-w-[48rem] gap-3 [--col-min:12rem] [--grid-max:3]">
           <OperatorProfileNumberField
             field="cashUsd"
+            allowZero
             label="Cash in the bank"
             placeholder="$2.1M"
             value={profile.cashUsd}
