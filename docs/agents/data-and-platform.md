@@ -126,7 +126,9 @@ handlers, and may run in an isolate neither has primed. Its constructor ignored 
 2026-10-13, so the hourly alarm's ingest read no `FRED_API_KEY` through `readSetting`; in
 production every feed sat at the 02:00 cron's fetch all day ("Treasury · Stale · 14h old" on
 `/trust`). It calls `installBindings(env)` now, and `tests/worker/ingestCoordinator.test.ts` holds it.
-Any new Durable Object or Workflow that calls into `lib/` does the same.
+Any new Durable Object or Workflow that calls into `lib/` does the same. A Workflow also takes its
+steps from `stepsWithBindings` (`worker/workflows/stepsWithBindings.ts`): Cloudflare calls a step's
+body outside the request context, so with the plain `step` nothing is bound inside it.
 
 `worker/ingestCoordinator.ts` is a SQLite-backed Durable Object that owns the materialized
 model, the refresh lock, and an hourly alarm that ingests due families. It replaces KV's
