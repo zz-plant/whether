@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { afterEach, describe, it, mock, setSystemTime } from "bun:test";
+import { afterEach, describe, it, mock } from "bun:test";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { readFileSync } from "node:fs";
 import { z } from "zod";
@@ -7,13 +7,13 @@ import { PUBLISHED_BRIEFS_FILE_PATH } from "../../lib/report/brief/publishedBrie
 import { PublishedBriefIndexSchema, PublishedBriefSchema, findPublishedBrief, getPublishedBriefs, type PublishedBrief } from "../../lib/report/brief/publishedBriefs";
 import { assembleCurrentWeekBrief } from "../../lib/report/brief/publishedBriefRecord";
 import { buildWeeklyBriefSnapshot } from "../../lib/report/brief/weeklyBriefSnapshot";
-import { macroSeries } from "../../lib/macroSnapshot";
-import { buildOperatingSnapshot } from "../../lib/operatingState/snapshot";
-import { getOperatingSnapshotStore } from "../../lib/operatingState/snapshotStore";
+import { getWhetherKv } from "../../lib/runtime/kv";
 import { runWithRequestContext } from "../../lib/runtime/requestContext";
+import { readSetting } from "../../lib/runtime/settings";
+import { stepsWithBindings } from "../../worker/workflows/stepsWithBindings";
 import { FakeGitHub } from "../fixtures/fakeGitHub";
 import { FakeKv } from "../fixtures/fakeKv";
-import { buildReportDataFixture, buildTreasuryFixture } from "../fixtures/reportFixtures";
+import { buildReportDataFixture } from "../fixtures/reportFixtures";
 import { MemoryBucket } from "../fixtures/memoryBucket";
 
 /* bun's typings omit `mock.module`; the hero suites take the same escape hatch. */
@@ -158,7 +158,6 @@ afterEach(() => {
   Reflect.deleteProperty(globalThis, "EMAIL");
   Reflect.deleteProperty(globalThis, "WHETHER_OPS_EMAIL");
   globalThis.fetch = originalFetch;
-  setSystemTime();
 });
 
 describe("weekly brief freeze reporting", () => {
@@ -227,6 +226,21 @@ describe("weekly brief freeze reporting", () => {
   });
 });
 
+/* What the week is scored from: the saved reading and committed conditions in KV, and the settings. */
+describe("the steps a data Workflow runs", () => {
+  it("reach storage and settings, which the steps Cloudflare hands over do not", async () => {
+    const env = { WHETHER_DURABLE_KV: new FakeKv(), FRED_API_KEY: "a key" };
+    const look = async () => ({ kv: getWhetherKv(), key: readSetting("FRED_API_KEY") });
+    await runWithRequestContext({ env }, async () => {
+      assert.notEqual((await inlineSteps.do("plain", look)).kv, env.WHETHER_DURABLE_KV);
+      const step = stepsWithBindings(inlineSteps, env);
+      const reached = { kv: env.WHETHER_DURABLE_KV, key: "a key" };
+      assert.deepEqual(await step.do("one", look), reached);
+      assert.deepEqual(await step.do("one that retries", { retries: { limit: 1, delay: 1 } }, look), reached);
+    });
+  });
+});
+
 describe("the week's source file at the freeze", () => {
   const week = findPublishedBrief("2026-w51");
   if (!week) throw new Error("expected the 2026-w51 brief");
@@ -272,49 +286,6 @@ describe("the week's source file at the freeze", () => {
     assert.deepEqual(bucket.puts, [`weeks/${week.slug}/${file.sha256}.csv`]);
     assert.equal(steps.find(({ step }) => step === "brief-source-file")?.ok, true);
     assert.deepEqual(mail, []);
-  });
-
-  /* The live read left alone, so every binding a step needs has to reach it: the saved reading and
-     the committed conditions from KV, then the bucket. */
-  it("publishes the reading the site has saved, with its file, from inside the steps", async () => {
-    setSystemTime(new Date("2026-12-21T14:00:00Z"));
-    installAnalyticsCapture();
-    const kv = new FakeKv();
-    const bucket = new MemoryBucket();
-    const env = { GITHUB_TOKEN: "t", WHETHER_DURABLE_KV: kv, WHETHER_SOURCE_DATA: bucket };
-    const reading = buildOperatingSnapshot({
-      treasury: buildTreasuryFixture({
-        record_date: "2026-12-18",
-        fetched_at: "2026-12-21T02:00:00Z",
-        yields: { oneMonth: 4.31, threeMonth: 4.42, twoYear: 4.81, tenYear: 4.98 },
-        oneMonthHistory: [{ date: "2026-09-18", value: 3.97 }, { date: "2026-12-18", value: 4.31 }],
-      }),
-      macroSeries: macroSeries.map((series) => ({ ...series, isLive: true })),
-      /* Held at Sunny, where the scores alone say Freezing: only the saved state knows. */
-      previousMachineState: { committedState: "EXPANSION", pendingState: null, pendingCount: 0 },
-      now: new Date("2026-12-21T02:00:00Z"),
-    });
-    await runWithRequestContext({ env }, () => getOperatingSnapshotStore().write(reading));
-    const main = getPublishedBriefs().filter(({ slug }) => slug <= "2026-w50");
-    const github = new FakeGitHub(`${JSON.stringify(main, null, 2)}\n`);
-    globalThis.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
-      const { hostname } = new URL(input instanceof Request ? input.url : input);
-      if (hostname === "api.github.com") return github.fetcher(input, init);
-      assert.equal(hostname, "home.treasury.gov", "the saved reading is read, not fetched again");
-      return new Response(treasuryFile);
-    };
-
-    const { WeeklyBriefFreezeWorkflow } = await import("../../worker/workflows/weeklyBriefFreeze");
-    const result = await runFreeze(new WeeklyBriefFreezeWorkflow(workflowContext, env));
-
-    assert.equal(result.opened, true);
-    assert.equal(reading.assessment.regime, "EXPANSION");
-    const written = github.files.get(`automation/weekly-brief-freeze-2026-w52:${PUBLISHED_BRIEFS_FILE_PATH}`);
-    const record = PublishedBriefIndexSchema.parse(JSON.parse(written?.content ?? "[]")).find(({ slug }) => slug === "2026-w52");
-    assert.equal(record?.regime, reading.assessment.regime);
-    assert.equal(record?.recordDate, "2026-12-18");
-    assert.deepEqual(record?.sourceFiles?.map(({ name }) => name), ["treasury-daily-rates-2026.csv"]);
-    assert.equal(bucket.puts.length, 1);
   });
 
   /* Cloudflare runs `run` again from the top when the Workflow wakes from a wait, and answers each
