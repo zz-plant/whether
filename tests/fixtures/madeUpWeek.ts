@@ -46,8 +46,9 @@ const inputsFor = ({ oneMonth, slope }: Rates, recordDate: string) => {
     macroSeries: liveMacroSeries.map((series) => ({
       ...series,
       ...live,
-      /* Calm markets, so the two rates alone decide the scores. */
+      /* Calm markets, so the two rates alone decide the scores whatever the bundled data says that month. */
       ...(series.id === "VIX_INDEX" ? { value: 15, history: [] } : {}),
+      ...(series.id === "CHICAGO_FCI" ? { value: -0.5, history: [] } : {}),
     })),
     now: readAt(recordDate),
   };
