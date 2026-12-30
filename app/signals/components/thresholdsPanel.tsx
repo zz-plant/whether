@@ -12,6 +12,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { toRoute, type Route } from "../../../lib/navigation/routeType";
 import type { RegimeThresholds } from "../../../lib/regimeEngine";
 import { DEFAULT_THRESHOLDS } from "../../../lib/regimeEngine";
+import { STORAGE_KEYS } from "../../../lib/storage/keys";
 import { buildThresholdSearchParams, THRESHOLD_PARAM_KEYS } from "../../../lib/thresholds";
 import { formatChangeLines } from "../../../lib/report/signals/evidenceInstrumentSummaries";
 import {
@@ -74,8 +75,8 @@ const validateDraft = (draft: ThresholdDraft): ThresholdErrorMap => {
   return errors;
 };
 
-const STORAGE_KEY = "whether.thresholdDraft";
-const AUDIT_KEY = "whether.thresholdAudit";
+const STORAGE_KEY = STORAGE_KEYS.thresholdDraft;
+const AUDIT_KEY = STORAGE_KEYS.thresholdAudit;
 
 const isThresholdDraft = (value: unknown): value is ThresholdDraft => {
   if (typeof value !== "object" || value === null) return false;

@@ -1,8 +1,9 @@
 import type { DecisionAssumptionSnapshot } from "../../decisionMemory";
+import { STORAGE_KEYS } from "../../storage/keys";
 import type { DecisionArea } from "./boundedDecisionRules";
 import { assessDecisionStaleness, type CurrentStalenessConditions, type StalenessVerdict } from "./decisionStaleness";
 
-export const LOCAL_TRACKED_DECISIONS_KEY = "whether.trackedDecisions.v1";
+export const LOCAL_TRACKED_DECISIONS_KEY = STORAGE_KEYS.trackedDecisions;
 export const LOCAL_TRACKED_DECISIONS_EVENT = "whether:tracked-decisions-changed";
 
 export type TrackedLocalDecision = {

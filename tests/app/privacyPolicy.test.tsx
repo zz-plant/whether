@@ -42,6 +42,9 @@ const STORAGE_KEY_SECTIONS: Record<keyof typeof STORAGE_KEYS, string> = {
   measurementOff: "5 — the reader's choice to send no 2.5 measurement from this browser",
   landing: "2.5 — the page template this tab landed on, so the landing is counted once",
   scriptReloads: "2.3 — stays in the browser, never sent",
+  trackedDecisions: "2.3 — stays in the browser, never sent",
+  thresholdDraft: "2.3 — stays in the browser, never sent",
+  thresholdAudit: "2.3 — stays in the browser, never sent",
   askRecent: "2.3 — stays in the browser, never sent",
   agentFeedback: "2.3 — stays in the browser, never sent",
 };
