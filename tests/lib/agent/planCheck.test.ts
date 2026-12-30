@@ -63,9 +63,10 @@ describe("the plan check against the company's own cash", () => {
     assert.match(String(cashOnly.sizingNote), /^\$108k in the first year is 12% of \$900k/);
   });
 
-  it("stops at no cash itself, because the tool reads zero as cash not given", async () => {
+  it("stops at no cash itself, and the tool holds the plan if it is asked anyway", async () => {
     const none = await check({ cashUsd: 0, commitments: [twoEngineers] });
-    assert.match(String(none.sizingNote), /based on conditions alone/);
+    assert.equal(none.verdict, "DANGEROUS");
+    assert.match(String(none.sizingNote), /in the first year, and there's no cash in the bank to pay for it\.$/);
     assert.match(PLAN_CHECK_PROMPT, /If cash is zero or less, stop/);
   });
 
@@ -95,7 +96,7 @@ describe("the plan check against the company's own cash", () => {
     }
     assert.equal(verdictAt(0.1), "DANGEROUS");
     assert.equal(verdictAt(12), "SAFE", "the line is at twelve");
-    assert.equal(verdictAt(0), "SAFE", "zero reads as no runway given, so the recipe never sends it");
+    assert.equal(verdictAt(0), "SAFE", "beside cash, zero reads as no runway given, so the recipe never sends it");
     assert.match(PLAN_CHECK_PROMPT, /rounded down to one decimal place and never below 0\.1/);
   });
 
