@@ -728,7 +728,7 @@ const gradeDecision = (
 
   if (tightness > 60 && profile?.businessModel !== "BOOTSTRAPPED") {
     fragileAssumptions.push(
-      `Assumes capital and debt refinancing remain cheap while funding pressure is elevated (${tightness}/100).`
+      `Assumes you can still raise or refinance on good terms with funding pressure at ${tightness}/100.`
     );
   }
   if (curveSlope !== null && curveSlope < 0) {

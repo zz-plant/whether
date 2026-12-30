@@ -56,7 +56,7 @@ const REGIME_PROFILES: Record<RegimeKey, { description: string; constraints: str
     ],
   },
   DEFENSIVE: {
-    description: "Money is expensive and investors are picky. Run lean.",
+    description: "Money is expensive, but investors are still willing to fund you. Run lean.",
     constraints: [
       "Work on margins and keeping customers.",
       "Cut experiments that won't move much.",

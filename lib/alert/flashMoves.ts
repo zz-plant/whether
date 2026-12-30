@@ -32,7 +32,7 @@ const FLASH_MAX_GAP_DAYS = 7;
  * Slack) so the mail and the channel post cannot drift apart.
  */
 export const FLASH_GUIDANCE =
-  "That's an unusually big move between two readings. This week's guidance hasn't changed, but hold off on anything you can't undo until we see where the scores are at the next reading.";
+  "That's an unusually big move between two readings. Hold off on anything you can't undo until we see where the scores are at the next reading.";
 
 /**
  * The same alert framed for a team that pulls work continuously: a flash is

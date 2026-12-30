@@ -42,6 +42,7 @@ import {
   type OpenPublishedBriefPullRequestResult,
 } from "../../lib/report/brief/publishedBriefPullRequest";
 import { isDataPullRequestAutoMergeOn, landDataPullRequest } from "./landDataPullRequest";
+import { stepsWithBindings } from "./stepsWithBindings";
 import { DEFAULT_GITHUB_REPOSITORY } from "./regimeHistoryRefresh";
 
 type WeeklyBriefFreezeWorkflowEnv = Record<string, unknown> & {
@@ -72,7 +73,7 @@ export class WeeklyBriefFreezeWorkflow extends WorkflowEntrypoint<WeeklyBriefFre
 
     const startedAt = Date.now();
     try {
-      const result = await this.freeze(event, step);
+      const result = await this.freeze(event, stepsWithBindings(step, this.env));
       /*
        * The trial could not conclude without this. The cron records that it
        * *started* a workflow and nothing recorded what the workflow did, so the
@@ -133,25 +134,25 @@ export class WeeklyBriefFreezeWorkflow extends WorkflowEntrypoint<WeeklyBriefFre
    * than its attachment, and nothing adds the file later.
    */
   private async withSourceFiles(record: PublishedBrief, step: WorkflowStep): Promise<PublishedBrief> {
-    const startedAt = Date.now();
-    const report = (outcome: { ok: true } | { ok: false; error: string }) => {
-      const durationMs = Date.now() - startedAt;
-      writeAnalytics("cron-step", { step: "brief-source-file", ...outcome, durationMs }, { doubles: [outcome.ok ? 1 : 0, durationMs] });
-    };
     try {
       const sourceFiles = await step.do("save Treasury's rates file for the week", { retries: SOURCE_FILE_RETRIES }, async () => {
         const bucket = getSourceDataBucket();
         if (!bucket) throw new Error("WHETHER_SOURCE_DATA is not bound");
-        return saveBriefSourceFiles({ record, bucket });
+        const saved = await saveBriefSourceFiles({ record, bucket });
+        writeAnalytics("cron-step", { step: "brief-source-file", ok: true }, { doubles: [1] });
+        return saved;
       });
-      report({ ok: true });
       return { ...record, sourceFiles };
     } catch (error) {
       const message = error instanceof Error ? error.message : "Unknown error";
-      report({ ok: false, error: message });
-      await sendOpsFailureNotice({
-        run: `Weekly brief freeze, ${record.slug}. The brief is still being published, without its source file.`,
-        failures: [{ step: "brief-source-file", error: message }],
+      /* A step, because Cloudflare runs everything outside one again whenever the Workflow wakes
+         from a wait: on Dec 30, 2026 this email went out twice, five minutes apart. */
+      await step.do("report the missing rates file", async () => {
+        writeAnalytics("cron-step", { step: "brief-source-file", ok: false, error: message }, { doubles: [0] });
+        await sendOpsFailureNotice({
+          run: `Weekly brief freeze, ${record.slug}. The brief is still being published, without its source file.`,
+          failures: [{ step: "brief-source-file", error: message }],
+        });
       });
       return record;
     }
