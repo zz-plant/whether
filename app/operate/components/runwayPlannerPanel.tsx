@@ -193,12 +193,16 @@ export function RunwayPlannerPanel({
   /* Every edit goes through here. Your own figures are saved in this browser and go nowhere else.
      A plan from a link changes in its link alone: your saved figures, stage and runway band are
      what the rest of the site reads, and none of them is about someone else's company. */
+  const keepInLink = useCallback((next: NonNullable<OpenedPlan["edited"]>) => {
+    const plan = buildSharedRunwayPlanQuery(next.profile, next.stage);
+    setOpened((previous) => ({ ...previous, plan, edited: next }));
+    showPlanInFragment(planFragment(plan) || EMPTIED_PLAN_FRAGMENT);
+  }, []);
+  const openedExample = edited?.example;
   const commit = useCallback(
     (next: { profile: typeof profile; stage: typeof stage }, saveAsOwn: () => void) => {
       if (fromLink) {
-        const plan = buildSharedRunwayPlanQuery(next.profile, next.stage);
-        setOpened((previous) => ({ ...previous, plan, edited: next }));
-        showPlanInFragment(planFragment(plan) || EMPTIED_PLAN_FRAGMENT);
+        keepInLink(openedExample ? { ...next, example: true } : next);
         return;
       }
       saveAsOwn();
@@ -206,7 +210,7 @@ export function RunwayPlannerPanel({
       const settingChanged = next.stage !== stage || next.profile.sector !== profile.sector;
       if (linkedPlan && (holdsFigures || settingChanged)) closePlan();
     },
-    [fromLink, linkedPlan, holdsFigures, stage, profile.sector, closePlan],
+    [fromLink, keepInLink, openedExample, linkedPlan, holdsFigures, stage, profile.sector, closePlan],
   );
 
   const commitProfileField = useCallback(
@@ -217,19 +221,16 @@ export function RunwayPlannerPanel({
     [profile, setProfileField, stage, commit],
   );
 
+  /* An example opens the way a link does (2026-12-30). Saved as the reader's own, its stage changed
+     the guidance on every other page, and clearing the figures left it there. */
   const applyPreset = useCallback(
     (preset: (typeof STAGE_PRESETS)[number]) => {
       let next = setOperatorProfileField(profile, "cashUsd", preset.cashUsd);
       next = setOperatorProfileField(next, "monthlyBurnUsd", preset.monthlyBurnUsd);
       next = setOperatorProfileField(next, "monthlyRevenueUsd", preset.monthlyRevenueUsd);
-      commit({ profile: next, stage: preset.stage }, () => {
-        setProfileField("cashUsd", preset.cashUsd);
-        setProfileField("monthlyBurnUsd", preset.monthlyBurnUsd);
-        setProfileField("monthlyRevenueUsd", preset.monthlyRevenueUsd);
-        setStage(preset.stage);
-      });
+      keepInLink({ profile: next, stage: preset.stage, example: true });
     },
-    [profile, setProfileField, setStage, commit],
+    [profile, keepInLink],
   );
 
   const clearFigures = useCallback(() => {
@@ -421,6 +422,7 @@ export function RunwayPlannerPanel({
       && preset.monthlyBurnUsd === profile.monthlyBurnUsd
       && preset.monthlyRevenueUsd === profile.monthlyRevenueUsd,
   );
+  const inExample = fromLink && (openedExample || example !== undefined);
   const growthLabel = profile.monthlyGrowthPct ? `${profile.monthlyGrowthPct}% monthly growth` : "no growth";
   return (
     <section className="space-y-6" aria-label="Runway planner">
@@ -497,14 +499,16 @@ export function RunwayPlannerPanel({
               {fromLink ? (
                 <>
                   <span className="basis-full font-semibold text-slate-200" data-plan-from-link>
-                    This plan came from a link. Your changes stay in the link and don&apos;t touch your own figures.
+                    {inExample
+                      ? `${example ? `Example ${example.label} figures, not yours.` : "This plan started from an example."} Clear the example to enter your own.`
+                      : "This plan came from a link. Your changes stay in the link and don't touch your own figures."}
                   </span>
                   <button type="button" onClick={closePlan} className={quietButtonClassName}>
-                    {ownFigures ? "Back to your own figures" : "Close this plan"}
+                    {inExample ? "Clear the example" : ownFigures ? "Back to your own figures" : "Close this plan"}
                   </button>
                 </>
               ) : null}
-              {hasFigures ? (
+              {inExample ? null : hasFigures ? (
                 <>
                   {example ? <span className="font-semibold text-slate-200">Example {example.label} figures, not yours.</span> : null}
                   <button type="button" onClick={clearFigures} className={quietButtonClassName}>

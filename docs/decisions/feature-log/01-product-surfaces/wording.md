@@ -367,3 +367,14 @@ a minute while a release spread, a page could ask for one the server didn't have
 not load". "Try again" couldn't fix that, since a failed script stays failed until the page is loaded again. The page reloads
 itself now, up to five times in 65 seconds, and says why. After that, or offline, the old message shows, with a button that
 reloads. Guarded by `tests/lib/runtime/missingScript.test.ts`.
+
+### 1.1.141 "Clear saved data" clears it all, and an example stays in the planner (2026-12-30)
+
+"Clear saved data" left the stage, runway range and picked decision, which are cookies, and the watched decisions and draft
+lines, which weren't in the storage list. It clears all of them now, names what goes before the second press, and has a
+"Keep it" beside it. A choice to turn measurement off stays, and `/privacy` says so. Exports carry the watched decisions and
+draft lines too. Guarded by `tests/app/components/localDataControls.test.ts`.
+
+"Try an example" in the runway planner saved the example's stage as the reader's own, which changed the guidance on every
+page, and "Clear these figures" left it there. An example opens the way a plan from a link does: nothing is saved, and
+"Clear the example" puts the reader's own figures and stage back. Guarded by `tests/app/operate/runwayPlannerPanel.test.tsx`.

@@ -221,3 +221,4 @@ In log order. Two entries numbered in this section are in
 | 1.1.138 | [The plan check holds a new cost when there's no cash](01-product-surfaces/wording.md#11138-the-plan-check-holds-a-new-cost-when-theres-no-cash-2026-12-30) | 2026-12-30 |
 | 1.1.139 | [The decision box takes $0 in cash](01-product-surfaces/wording.md#11139-the-decision-box-takes-0-in-cash-2026-12-30) | 2026-12-30 |
 | 1.1.140 | [A page reloads itself when a release takes its script away](01-product-surfaces/wording.md#11140-a-page-reloads-itself-when-a-release-takes-its-script-away-2026-12-30) | 2026-12-30 |
+| 1.1.141 | ["Clear saved data" clears it all, and an example stays in the planner](01-product-surfaces/wording.md#11141-clear-saved-data-clears-it-all-and-an-example-stays-in-the-planner-2026-12-30) | 2026-12-30 |
