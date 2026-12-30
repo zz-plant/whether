@@ -7,6 +7,7 @@ import type { DayMove, InputMove, ScoreReading } from "../../../lib/report/chang
 import { ReportShell } from "../../components/reportShell";
 import { ReportSection } from "../../components/reportSection";
 import { INPUTS_PAGE_PATH, INPUTS_PAGE_TITLE, buildInputsPageModel } from "./inputsPageModel";
+import { CALL_CHANGE_RULE } from "../../../lib/report/history/trackRecordCopy";
 
 /* The same window as /trust: the materialized model is rewritten hourly, so fifteen
    minutes keeps the page within a quarter-hour of what the site holds. */
@@ -187,7 +188,7 @@ export default async function InputsPage() {
             <p>
               These are the scores day by day, from {moves.baselineLabel ?? "the first reading"} to{" "}
               {moves.latestLabel ?? "the newest reading"}, worked out the same way as the brief. Each figure is the effect of that one input, if nothing
-              else had changed. The published conditions are {getRegimePublicLabel(publishedRegime)}. They change once a score has stayed past its line.
+              else had changed. The published conditions are {getRegimePublicLabel(publishedRegime)}. {CALL_CHANGE_RULE}
               {moves.fundingPressureAtCeiling
                 ? " Funding pressure is already as high as it goes, so higher rates won't move it."
                 : null}

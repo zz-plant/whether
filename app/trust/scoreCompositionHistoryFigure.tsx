@@ -145,7 +145,7 @@ export function ScoreCompositionHistoryFigure({ history }: { history: ScoreCompo
         <ScoreStrip key={score.metric} history={history} score={score} />
       ))}
       <figcaption className="text-xs leading-5 text-slate-400">
-        Each column is a month, {history.rangeLabel}, on the score&rsquo;s 0 to 100 scale. Shades are the inputs that add to the score, and hatched parts took away from it. The dashed line is where conditions change, and the strip below shows each month&rsquo;s conditions.
+        Each column is a month, {history.rangeLabel}, on the score&rsquo;s 0 to 100 scale. Shades are the inputs that add to the score, and hatched parts took away from it. The dashed line is where conditions can change, and the strip below shows each month&rsquo;s conditions.
       </figcaption>
       <ScreenshotCaption />
     </figure>

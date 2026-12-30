@@ -40,8 +40,8 @@ describe("weekly email readings", () => {
 
     const [funding, risk] = readings;
     assert.ok(funding && risk);
-    assert.equal(funding.distance?.label, "1 point above where conditions change");
-    assert.equal(risk.distance?.label, "2 points below where conditions change");
+    assert.equal(funding.distance?.label, "1 point above where conditions can change");
+    assert.equal(risk.distance?.label, "2 points below where conditions can change");
   });
 
   it("sends nothing numeric without a snapshot rather than inventing a reading", () => {

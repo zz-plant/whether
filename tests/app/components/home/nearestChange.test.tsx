@@ -31,23 +31,23 @@ describe("the nearest change, by what it changes to", () => {
      way and by how much. It was "Freezing if risk appetite falls 2 pts" in the strip and
      "2 pts from Freezing" in the running head, neither of which said what to watch. */
   it("names the score, its direction and its points", () => {
-    assert.equal(formatMarginReading({ signal: "riskAppetite", points: 2, belowLine: false }, "DEFENSIVE"), "Freezing if risk appetite falls 2 pts");
-    assert.equal(formatMarginReading({ signal: "riskAppetite", points: 1, belowLine: true }, "SCARCITY"), "Cloudy if risk appetite rises 1 pt");
-    assert.equal(formatMarginReading({ signal: "tightness", points: 20, belowLine: false }, "DEFENSIVE"), "Sunny if funding pressure falls 20 pts");
-    assert.equal(formatMarginReading({ signal: "tightness", points: 5, belowLine: true }, "EXPANSION"), "Cloudy if funding pressure rises 5 pts");
-    assert.equal(formatMarginReading({ signal: "riskAppetite", points: 0, belowLine: false }, "DEFENSIVE"), "Risk appetite on the edge of Freezing");
+    assert.equal(formatMarginReading({ signal: "riskAppetite", points: 2, belowLine: false }, "DEFENSIVE"), "Freezing if risk appetite falls 8 pts");
+    assert.equal(formatMarginReading({ signal: "riskAppetite", points: 1, belowLine: true }, "SCARCITY"), "Cloudy if risk appetite rises 7 pts");
+    assert.equal(formatMarginReading({ signal: "tightness", points: 20, belowLine: false }, "DEFENSIVE"), "Sunny if funding pressure falls 26 pts");
+    assert.equal(formatMarginReading({ signal: "tightness", points: 5, belowLine: true }, "EXPANSION"), "Cloudy if funding pressure rises 11 pts");
+    assert.equal(formatMarginReading({ signal: "riskAppetite", points: 0, belowLine: false }, "DEFENSIVE"), "Freezing if risk appetite falls 6 pts");
   });
 
-  it("claims no direction it can't know: no side given, no conditions, or a score already over its line", () => {
-    assert.equal(formatMarginReading({ signal: "riskAppetite", points: 2 }, "DEFENSIVE"), "Risk appetite 2 pts from Freezing");
-    assert.equal(formatMarginReading({ signal: "riskAppetite", points: 1 }), "Risk appetite 1 pt from a change");
+  it("claims no direction it can't know: no side given, or no conditions", () => {
+    assert.equal(formatMarginReading({ signal: "riskAppetite", points: 2 }, "DEFENSIVE"), "Risk appetite 2 pts from its line");
+    assert.equal(formatMarginReading({ signal: "riskAppetite", points: 1 }), "Risk appetite 1 pt from its line");
     // Freezing held for a second reading while risk appetite is already above the line.
-    assert.equal(formatMarginReading({ signal: "riskAppetite", points: 4, belowLine: false }, "SCARCITY"), "Risk appetite 4 pts from Cloudy");
+    assert.equal(formatMarginReading({ signal: "riskAppetite", points: 4, belowLine: false }, "SCARCITY"), "Cloudy if risk appetite rises 2 pts");
   });
 
   it("says the same in the running head, and nothing without a margin or a regime", () => {
-    assert.equal(formatNearestChange({ signal: "riskAppetite", points: 1, belowLine: true }, "SCARCITY"), "Cloudy if risk appetite rises 1 pt");
-    assert.equal(formatNearestChange({ signal: "tightness", points: 0 }, "VOLATILE"), "Funding pressure on the edge of Freezing");
+    assert.equal(formatNearestChange({ signal: "riskAppetite", points: 1, belowLine: true }, "SCARCITY"), "Cloudy if risk appetite rises 7 pts");
+    assert.equal(formatNearestChange({ signal: "tightness", points: 0 }, "VOLATILE"), "Funding pressure on its line");
     assert.equal(formatNearestChange(null, "DEFENSIVE"), null);
     assert.equal(formatNearestChange({ signal: "tightness", points: 3 }, "NEUTRAL"), null);
   });

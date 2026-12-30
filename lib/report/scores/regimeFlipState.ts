@@ -9,6 +9,7 @@
  * the readings classify as, what holds the call, and which line matters next.
  */
 import type { RegimeAssessment } from "../../regimeEngine";
+import { CLEAR_OF_LINE_POINTS, clearOfLine } from "../../regimeEngineCore";
 import { classifyRegimeQuadrant } from "../../regimeStateMachine";
 import { getRegimePublicLabel } from "../../regimePresentation";
 import { formatThresholdNumber } from "../../formatters";
@@ -80,9 +81,9 @@ const buildBoundaryTriggerText = ({
 }) => {
   const dimensionLabel = dimension === "tightness" ? TIGHTNESS_BOUNDARY_LABEL : RISK_BOUNDARY_LABEL;
   const move = direction === "riseAbove"
-    ? `rises from ${formatThresholdNumber(current)} to above ${formatThresholdNumber(threshold)}`
-    : `falls from ${formatThresholdNumber(current)} to ${formatThresholdNumber(threshold)} or below`;
-  return `${dimensionLabel} ${move}. Conditions then turn ${targetRegimeLabel}.`;
+    ? `rises from ${formatThresholdNumber(current)} to ${formatThresholdNumber(clearOfLine(threshold, direction))}`
+    : `falls from ${formatThresholdNumber(current)} to ${formatThresholdNumber(clearOfLine(threshold, direction))}`;
+  return `${dimensionLabel} ${move} for two readings in a row. Conditions then turn ${targetRegimeLabel}.`;
 };
 
 /**
@@ -194,7 +195,7 @@ export const buildRegimeFlipState = ({
   if (tightnessCause) causes.push("tightness");
   if (riskCause) causes.push("riskAppetite");
 
-  let text = `${causes.map(beyondSentence).join(" ")} Conditions haven't changed yet. They stay ${getRegimePublicLabel(regime)} until the change is confirmed, then turn ${candidateLabel}.`;
+  let text = `${causes.map(beyondSentence).join(" ")} Conditions haven't changed yet. They turn ${candidateLabel} once both scores are at least ${CLEAR_OF_LINE_POINTS} points from their lines.`;
 
   let watch: RegimeFlipState["watch"];
   if (causes.length === 1) {
@@ -229,7 +230,7 @@ export const buildRegimeFlipState = ({
     text +=
       altCandidate === regime
         ? ` If ${otherPhrase}, conditions would stay ${getRegimePublicLabel(regime)}.`
-        : ` If ${otherPhrase}, conditions would turn ${getRegimePublicLabel(altCandidate)}.`;
+        : ` If ${otherPhrase}, conditions could turn ${getRegimePublicLabel(altCandidate)}.`;
 
     watch = { dimension: other, direction: otherDirection, threshold: otherThreshold, current: otherCurrent };
   } else {

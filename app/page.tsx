@@ -14,7 +14,7 @@ import { Shell } from "./components/Shell";
 import { ActivationTracker } from "./components/activationTracker";
 import { OperatorWorkflowRouteTracker } from "./components/operatorWorkflowRouteTracker";
 import { CadenceCallCard } from "./components/CadenceCallCard";
-import { formatStripMargin } from "../lib/report/wording/reportFormatting";
+import { formatMarginBand, formatMarginReading } from "../lib/report/wording/reportFormatting";
 import { getMonthlyRegimeHistory, primeMonthlyRegimeHistoryForRead } from "../lib/summary/monthlyRegimeHistory";
 import { withHomeQuestions } from "../lib/report/home/structuredData";
 import { buildHomePageModel } from "./homePageModel";
@@ -194,7 +194,7 @@ async function PageContent({
         call={primaryCall}
         direction={signalDirection}
         weatherWord={publicRegimeLabel}
-        marginLabel={formatStripMargin(confidenceLabel ?? "HIGH", trustStripProps.margin?.points)}
+        marginLabel={trustStripProps.margin ? formatMarginReading(trustStripProps.margin, regime) : formatMarginBand(confidenceLabel ?? "HIGH")}
         shareLines={briefShareLines}
       />
     </Shell>

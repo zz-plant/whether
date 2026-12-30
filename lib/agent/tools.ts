@@ -42,6 +42,7 @@ import { answerPages, matchDecisionPage } from "../../app/answers/decisionPages"
 import { buildAnswerObject } from "../answers/answerObject";
 import { buildAnswerReading } from "../answers/answerReading";
 import { buildCanonicalUrl } from "../seo";
+import { CALL_CHANGE_RULE } from "../report/history/trackRecordCopy";
 import { REGIME_KEYS, SIGNAL_KEYS, businessModelInput, decisionCategoryInput, lifecycleInput, lowerCasedInput, numberInput, planCommitmentsInput, regimeInput, signalKeyInput, textInput } from "./inputs";
 import { writeAnalytics } from "../telemetry/analyticsEngine";
 import { AgentInputError, createAgentToolRegistry, defineTool, type AgentToolCall } from "./registry";
@@ -465,7 +466,7 @@ const AGENT_TOOLS = [
     name: "get_projection",
     title: "Project weeks to a change in conditions",
     description:
-      "How soon today's conditions could change, for questions like 'how long will this funding climate last?': weeks until the scores cross a line where conditions change at a given pace, and the regime they would then be in. A score moving away from its line will not cross it. With no arguments it uses today's scores and their pace. Give scores to ask what-if, and any pace you leave out is taken as 0. `inputs` says which values were yours, which were today's, and which were assumed.",
+      `How soon today's conditions could change, for questions like 'how long will this funding climate last?': weeks until the scores cross a line where conditions can change at a given pace, and the regime they would then be in. Crossing a line isn't a change yet. ${CALL_CHANGE_RULE} A score moving away from its line will not cross it. With no arguments it uses today's scores and their pace. Give scores to ask what-if, and any pace you leave out is taken as 0. \`inputs\` says which values were yours, which were today's, and which were assumed.`,
     input: {
       regime: regimeInput.optional().describe(`${REGIME_ARGUMENT} Defaults to today's conditions. The projection uses the scores, and the result has a note when they belong to another regime.`),
       tightness: numberInput.optional().describe("Funding pressure, 0 to 100. Defaults to today's."),

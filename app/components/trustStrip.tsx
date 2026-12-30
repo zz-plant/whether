@@ -105,7 +105,7 @@ const describeMarginCell = (
    reading, which is an expectation, not a promise. */
 const describeNextWeek = (couldChangeNextWeek: boolean, changeReason: string | undefined) =>
   couldChangeNextWeek
-    ? (changeReason ? `Could change next week: ${changeReason}` : "Could change next week")
+    ? (changeReason ? `Could change next week: ${changeReason}` : "Could start to change next week")
     : "Not expected to change next week";
 
 export function TrustStrip({

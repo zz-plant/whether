@@ -1,4 +1,5 @@
 import type { RegimeKey } from "../../regimeEngine";
+import { clearOfLine } from "../../regimeEngineCore";
 import { formatMarginStamp } from "../wording/reportFormatting";
 import { buildRuleCondition, decisionAreaLabel, type RuleCondition } from "./boundedDecisionRules";
 import { operatingLeverToDecisionArea } from "./businessAreaMap";
@@ -263,8 +264,8 @@ export const deriveDecisionKnobs = (context: DecisionKnobContext): DecisionKnob[
 };
 
 /**
- * Where the published conditions change, one line per score: the edges of the
- * quadrant the reading sits in, which is what the state machine classifies on
+ * Where the published conditions change, one line per score: far enough past the edges
+ * of the quadrant the reading sits in (`clearOfLine`), which is what the state machine classifies on
  * (`classifyRegime`: funding pressure above the line, risk appetite at or below
  * it, picks the quadrant). The same lines `buildFlipThreshold` writes as the
  * brief's "Conditions change if".
@@ -290,21 +291,22 @@ export const buildWeeklyLockCommitment = ({
     freshnessDegraded ? "Freshness: Stale" : "",
   ].filter((marker) => marker.length > 0);
 
-  /* Freezing and Cloudy sit above the funding-pressure line, so they leave it
+  /* Six points past the line, where the change happens, not on it (2026-12-30).
+     Freezing and Cloudy sit above the funding-pressure line, so they leave it
      by falling to it; Freezing and Stormy sit at or below the risk-appetite
      line, so they leave it by rising above it. */
   const tightnessExit: RuleCondition =
     regime === "SCARCITY" || regime === "DEFENSIVE"
-      ? buildRuleCondition("tightness", "<=", tightnessRegime)
-      : buildRuleCondition("tightness", ">", tightnessRegime);
+      ? buildRuleCondition("tightness", "<=", clearOfLine(tightnessRegime, "fallToOrBelow"))
+      : buildRuleCondition("tightness", ">=", clearOfLine(tightnessRegime, "riseAbove"));
   const riskExit: RuleCondition =
     regime === "SCARCITY" || regime === "VOLATILE"
-      ? buildRuleCondition("riskAppetite", ">", riskAppetiteRegime)
-      : buildRuleCondition("riskAppetite", "<=", riskAppetiteRegime);
+      ? buildRuleCondition("riskAppetite", ">=", clearOfLine(riskAppetiteRegime, "riseAbove"))
+      : buildRuleCondition("riskAppetite", "<=", clearOfLine(riskAppetiteRegime, "fallToOrBelow"));
   const describeExit = (condition: RuleCondition) =>
-    `${condition.metric === "tightness" ? "Funding pressure" : "Risk appetite"} ${
-      condition.operator === "<=" ? "at or below" : "above"
-    } ${condition.value}`;
+    `${condition.metric === "tightness" ? "Funding pressure" : "Risk appetite"} at ${condition.value} or ${
+      condition.operator === "<=" ? "below" : "above"
+    } for two readings in a row`;
 
   return {
     flipConditions: [describeExit(tightnessExit), describeExit(riskExit)],

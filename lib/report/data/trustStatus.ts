@@ -174,7 +174,7 @@ export const buildWeeklyTrustCueLine = ({
   /* "Not expected", as the trust strip says it: a score 6 points from its line
      is not "not close", only outside the band where the next reading could
      change conditions. */
-  const changeWatch = transitionWatch === "ON" ? "Conditions could change next week" : "Conditions not expected to change next week";
+  const changeWatch = transitionWatch === "ON" ? "Conditions could start to change next week" : "Conditions not expected to change next week";
   return `${MARGIN_LABEL}: ${formatMarginBand(confidenceLabel).toLowerCase()} · Freshness ${normalizeFreshnessLabel(freshnessLabel)} · ${changeWatch}`;
 };
 export const buildCompactTrustSummary = ({

@@ -304,7 +304,7 @@ export const TERM_DEFINITIONS: readonly TermDefinition[] = [
   {
     value: "posture-flip",
     term: DECISION_CONTRACT_LABELS.watch.postureFlips,
-    summary: "The number at which conditions change, and the weekly guidance with them.",
+    summary: "The scores at which conditions change, and the weekly guidance with them. A score has to be well past its line at a second reading, so one odd week doesn't change your plan.",
   },
   {
     value: "confidence",

@@ -221,7 +221,7 @@ export async function DecisionAnswerPageContent({
        "Threshold context: risk appetite 42 vs 50, tightness 79 vs 70" — two bare
        comparisons, one of them under the engine's name for a score the rest of
        the site calls funding pressure. */
-    answer: `${leadAnswer} Market guidance as of ${recordDateLabel}: ${payload.currentCall} Risk appetite is ${assessment.scores.riskAppetite.toFixed(0)} of 100, and conditions change at ${formatThresholdNumber(assessment.thresholds.riskAppetiteRegime)}. Funding pressure is ${assessment.scores.tightness.toFixed(0)} of 100, and conditions change at ${formatThresholdNumber(assessment.thresholds.tightnessRegime)}.`,
+    answer: `${leadAnswer} Market guidance as of ${recordDateLabel}: ${payload.currentCall} Risk appetite is ${assessment.scores.riskAppetite.toFixed(0)} of 100, and its line is at ${formatThresholdNumber(assessment.thresholds.riskAppetiteRegime)}. Funding pressure is ${assessment.scores.tightness.toFixed(0)} of 100, and its line is at ${formatThresholdNumber(assessment.thresholds.tightnessRegime)}.`,
     payload,
     datePublishedIso: reportData.treasury.record_date,
     dateModifiedIso: reportData.treasury.fetched_at,

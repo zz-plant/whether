@@ -18,7 +18,7 @@ type Props = {
   direction?: SignalDirection;
   /** The weather word, for the copied text, which states the call the way the hero does. */
   weatherWord: string;
-  /** The margin as the strip prints it at its shortest: "3 pts from a change" (`formatStripMargin`). */
+  /** The nearest change, as the trust strip says it: "Cloudy if risk appetite rises 8 pts" (`formatMarginReading`). */
   marginLabel: string;
   shareLines?: string[];
 };

@@ -22,7 +22,7 @@ const HOME_QUESTION_LINES = [
   "- What do we do this week? The page's heading answers it: the week's action, with funding pressure and risk appetite beside it.",
   `- ${HOME_SECTIONS.areas.heading} The five areas, each with where it stands, its action and the line that would change it.`,
   `- ${changedHeading({ since: "since the last reading" })} (The page names its date.) Each score as it stands now, after its move since then.`,
-  `- ${diagnosisHeading({ regimeLabel: "these conditions", pending: false })} (The page names them: "Why Freezing?".) What the two scores mean together, then each score against the line where conditions change.`,
+  `- ${diagnosisHeading({ regimeLabel: "these conditions", pending: false })} (The page names them: "Why Freezing?".) What the two scores mean together, then each score against the line where conditions can change.`,
   `- ${HOME_SECTIONS.watch.heading} The week's "Conditions change if" sentence: how far each score has to move.`,
   `- ${HOME_SECTIONS.record.heading} The earlier stretches of these conditions since 1990, with how long each lasted.`,
   "- Can I get an email when conditions turn? Yes. Besides the Monday email, there's one the day an area pauses or restarts.",

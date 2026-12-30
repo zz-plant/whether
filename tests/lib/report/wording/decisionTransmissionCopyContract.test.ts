@@ -7,7 +7,8 @@ import { buildSlackBrief } from "../../../../lib/export/briefBuilders";
 import { buildAssessmentFixture } from "../../../fixtures/reportFixtures";
 import { fixtureBriefDocument } from "../../../factories/exportFixtures";
 
-const assessment = buildAssessmentFixture();
+/* On Cloudy's side of both lines, as a published Cloudy week is. */
+const assessment = buildAssessmentFixture({ scores: { riskAppetite: 58 }, diagnostics: { riskAppetiteVsThreshold: 8 } });
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);

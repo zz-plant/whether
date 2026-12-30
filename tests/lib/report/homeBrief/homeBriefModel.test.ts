@@ -121,7 +121,7 @@ describe("buildHomeBriefModel", () => {
     assert.equal(model.regimeSignalIndicators.length, 4);
     assert.equal(model.inputInfluence.length, 4);
     assert.equal(model.inputInfluence[0]?.key, "tightness");
-    assert.match(model.inputInfluence[0]?.effectDetail ?? "", /where conditions change|approvals/i);
+    assert.match(model.inputInfluence[0]?.effectDetail ?? "", /where conditions can change|approvals/i);
     assert.match(model.inputInfluence[0]?.watchDistanceLabel ?? "", /^\d+\.\d pts (above|below)$/);
     assert.equal(model.inputInfluence[0]?.pressureDirection, "higher-is-worse");
     assert.deepEqual(model.inputInfluence[0]?.chartDomain, { min: 0, max: 100 });
@@ -290,7 +290,7 @@ describe("buildHomeBriefModel", () => {
        sentence the brief prints, not the nearest line alone. */
     assert.equal(
       model.reversalTrigger,
-      "Funding pressure rises 30 pts from 10 to clear 40, or risk appetite falls 6 pts from 56 to 50 or below.",
+      "Funding pressure rises 36 pts from 10 to 46, or risk appetite falls 12 pts from 56 to 44. Either takes two readings in a row.",
     );
     assert.equal(model.flipThreshold, model.reversalTrigger);
     assert.equal(model.regimeDistance.dimensionKey, "riskAppetite");
@@ -483,13 +483,13 @@ describe("buildHomeBriefModel", () => {
     assert.equal(matrix.rows.length, 4);
     assert.equal(matrix.rows[0]?.cells.approve.text, "Approve in stages, as short tests pay off");
     assert.equal(matrix.rows[0]?.cells.delay.text, "Delay anything you can't undo");
-    /* Cloudy leaves its quadrant by falling to either line. */
-    assert.equal(matrix.rows[0]?.cells.flip.text, "Funding pressure at or below 50");
-    assert.equal(matrix.rows[1]?.cells.flip.text, "Risk appetite at or below 50");
+    /* Cloudy leaves its quadrant by falling far enough past either line. */
+    assert.equal(matrix.rows[0]?.cells.flip.text, "Funding pressure at 44 or below for two readings in a row");
+    assert.equal(matrix.rows[1]?.cells.flip.text, "Risk appetite at 44 or below for two readings in a row");
     assert.doesNotMatch(matrix.rows[3]?.cells.flip.text ?? "", /tighten again/i);
     assert.equal(matrix.rows[0]?.cells.approve.action, "Approve in stages, as short tests pay off");
     assert.match(matrix.rows[0]?.cells.approve.threshold ?? "", /Pause if the scores get worse/);
-    assert.equal(matrix.rows[0]?.cells.flip.reversal, "Funding pressure at or below 50");
+    assert.equal(matrix.rows[0]?.cells.flip.reversal, "Funding pressure at 44 or below for two readings in a row");
   });
 
 

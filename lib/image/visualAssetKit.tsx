@@ -178,7 +178,7 @@ export function createVisualAssets(): VisualAsset[] {
       + text(100, 874, "Cheap money", 22, p.secondary) + text(1300, 874, "Pricey money", 22, p.secondary, 400, "end")
       + text(700, 913, "Funding pressure →", 26, p.ink, 600, "middle")
       + `<text x="45" y="520" transform="rotate(-90 45 520)" text-anchor="middle" font-size="24" fill="${p.ink}">Risk appetite →</text>`
-      + footer(planeWidth, 1040, p, "We wait for a second reading before we publish a change.");
+      + footer(planeWidth, 1040, p, "Conditions change when a score is well past its line at a second reading.");
     add("conditions-plane", "charts", "Four condition plane", "Condition reference template. Funding pressure increases to the right and risk appetite increases upward. Sunny is cheap money with willing investors; Cloudy is pricey money with willing investors; Stormy is cheap money with wary investors; Freezing is pricey money with wary investors. No current reading is plotted.", planeWidth, 1040, plane, true, true);
 
     let key = header("Conditions at a glance", 1400, p, "Reference template · what each condition means");

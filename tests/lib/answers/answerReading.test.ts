@@ -76,7 +76,7 @@ describe("the reading an answer page prints under its answer", () => {
     assert.ok(reading);
     assert.match(reading.lines[0] ?? "", /^The 1-month Treasury bill yields 4\.31% as of Dec 14, 2026\..*above 3\.50%\.$/);
     assert.match(reading.lines[1] ?? "", /the 10-year is 0\.30 percentage points above the 2-year/);
-    assert.match(reading.lines[2] ?? "", /^Funding pressure is 88 of 100 \(conditions change at 70\) and risk appetite is 41 \(conditions change at 50\), which makes conditions Freezing\.$/);
+    assert.match(reading.lines[2] ?? "", /^Funding pressure is 88 of 100 \(its line is at 70\) and risk appetite is 41 \(its line is at 50\), which makes conditions Freezing\.$/);
     const inverted = build("rates", { twoYear: 4.6, tenYear: 4.2 });
     assert.match(inverted?.lines[1] ?? "", /0\.40 percentage points below the 2-year \(an inverted curve\)/);
   });

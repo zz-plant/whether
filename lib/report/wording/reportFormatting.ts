@@ -4,6 +4,7 @@ import type { SourceFreshnessStatus } from "../data/sourceHealth";
 import { formatScoreValue, formatThresholdNumber } from "../../formatters";
 import { REGIME_LABELS, getRegimePublicLabel, isRegimeKey } from "../../regimePresentation";
 import { regimeAcrossLine } from "../../regimePhaseSpace";
+import { CLEAR_OF_LINE_POINTS } from "../../regimeEngineCore";
 import { DECISION_CONTRACT_LABELS } from "./reportCopy";
 /* Value import against a type-only back-edge: `signalTranslations` imports
    `RegimeSignalKey` from this module with `import type`, which erases, so this
@@ -137,12 +138,6 @@ const marginPlainLabels: Record<"LOW" | "MED" | "HIGH", string> = {
 export const formatMarginStamp = (confidence: string): string =>
   `${MARGIN_LABEL}: ${formatMarginBand(confidence).toLowerCase()}`;
 
-/** The margin at its shortest, for the sticky strip and a share line: "1 pt from a change", or the band. */
-export const formatStripMargin = (confidence: string, points?: number | null): string =>
-  points === undefined || points === null
-    ? formatMarginBand(confidence)
-    : `${points} ${points === 1 ? "pt" : "pts"} from a change`;
-
 const pointsWord = (points: number) => `${points} ${points === 1 ? "pt" : "pts"}`;
 
 /** The room before a change as a page prints it: the nearer score, its points, and which way it has to move. */
@@ -151,11 +146,26 @@ export type MarginReading = {
   points: number;
   /** Whether that score sits under its line. Absent where the caller does not know; the move is then left unsaid. */
   belowLine?: boolean;
+  /** The other score is past its own line too (`isOtherScoreAcross`), so this one's move alone names the wrong conditions. */
+  otherAcross?: boolean;
 };
 
 /* Which way the score has to go for conditions to leave this regime by that line. */
 const leavesByRising = (regime: RegimeKey, signal: MarginReading["signal"]): boolean =>
   signal === "tightness" ? regime === "EXPANSION" || regime === "VOLATILE" : regime === "SCARCITY" || regime === "VOLATILE";
+
+/** Whether the score the margin is not measured on already sits past its line, for the conditions published. */
+export const isOtherScoreAcross = (
+  regime: string | undefined,
+  signal: MarginReading["signal"],
+  scores: { tightness: number; riskAppetite: number },
+  thresholds: { tightnessRegime: number; riskAppetiteRegime: number },
+): boolean => {
+  if (!regime || !isRegimeKey(regime)) return false;
+  const other = signal === "tightness" ? "riskAppetite" : "tightness";
+  const above = other === "tightness" ? scores.tightness > thresholds.tightnessRegime : scores.riskAppetite > thresholds.riskAppetiteRegime;
+  return above === leavesByRising(regime, other);
+};
 
 /**
  * The room before a change as the move that uses it up: "Cloudy if risk appetite rises 3 pts"
@@ -165,8 +175,9 @@ const leavesByRising = (regime: RegimeKey, signal: MarginReading["signal"]): boo
  * the running head: the first gave no number and no direction, the second no score, and with two
  * scores that improve in opposite directions a reader could not tell what to watch.
  *
- * Null where the move can't be said: conditions unknown, or a score already over the line while a
- * change waits for its second reading, which the strip's next-week clause says.
+ * Null where the move can't be said: conditions unknown, which side of its line the score is on, or
+ * the other score past its line too, where the change takes both and "Conditions change if" says so.
+ * A score already over the line has the rest of the way to go, or, once it is far enough past, to hold.
  */
 export const describeMoveToChange = (
   margin: MarginReading,
@@ -174,13 +185,15 @@ export const describeMoveToChange = (
   /** A paste lands where no page explains "pts", so it spells the word out. */
   distance: (points: number) => string = pointsWord,
 ): string | null => {
-  if (!regime || !isRegimeKey(regime)) return null;
+  if (!regime || !isRegimeKey(regime) || margin.belowLine === undefined || margin.otherAcross) return null;
   const across = getRegimePublicLabel(regimeAcrossLine(regime, margin.signal));
-  const label = regimeSignalLabel[margin.signal];
-  if (margin.points === 0) return `${label} on the edge of ${across}`;
+  const label = regimeSignalLabel[margin.signal].toLowerCase();
   const rises = leavesByRising(regime, margin.signal);
-  if (margin.belowLine === undefined || margin.belowLine !== rises) return null;
-  return `${across} if ${label.toLowerCase()} ${rises ? "rises" : "falls"} ${distance(margin.points)}`;
+  /* To the score that changes conditions, not to the line (2026-12-30): "Cloudy if risk
+     appetite rises 2 pts" was read at 48, and Cloudy starts at 56. */
+  const crossed = margin.belowLine !== rises;
+  const points = CLEAR_OF_LINE_POINTS + (crossed ? -margin.points : margin.points);
+  return points > 0 ? `${across} if ${label} ${rises ? "rises" : "falls"} ${distance(points)}` : `${across} if ${label} holds`;
 };
 
 /** The margin with the score it is measured on, for the trust strip. Without the move, the score and its distance. */
@@ -188,8 +201,7 @@ export const formatMarginReading = (margin: MarginReading, regime?: string): str
   const move = describeMoveToChange(margin, regime);
   if (move) return move;
   const label = regimeSignalLabel[margin.signal];
-  const across = regime && isRegimeKey(regime) ? getRegimePublicLabel(regimeAcrossLine(regime, margin.signal)) : "a change";
-  return margin.points === 0 ? `${label} on the edge of ${across}` : `${label} ${pointsWord(margin.points)} from ${across}`;
+  return margin.points === 0 ? `${label} on its line` : `${label} ${pointsWord(margin.points)} from its line`;
 };
 
 /** The nearest change for the running head, in the trust strip's own words, so the two match on one page. */
@@ -239,7 +251,7 @@ export const formatMarginBand = (confidence: string): string =>
 
 /**
  * The band with the score it is measured on, when the caller holds it: "Little
- * (risk appetite is 1 point away)", printed after its label. The points are that
+ * (risk appetite is 1 point from its line)", printed after its label. The points are that
  * score's own, so a reader can check them against the score printed beside it,
  * and spelled out, because a paste lands where no page explains "pts".
  */
@@ -252,8 +264,8 @@ export const formatMargin = (
   const signal = regimeSignalLabel[margin.signal].toLowerCase();
   const distance =
     margin.points === 0
-      ? `${signal} is on the edge`
-      : `${signal} is ${margin.points} ${margin.points === 1 ? "point" : "points"} away`;
+      ? `${signal} is on its line`
+      : `${signal} is ${margin.points} ${margin.points === 1 ? "point" : "points"} from its line`;
   return `${band} (${distance})`;
 };
 

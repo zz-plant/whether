@@ -56,7 +56,7 @@ These take a score as the second argument: `tightness` (funding pressure) or `ri
 | `pause_met` | `scores.{score}.pause.met` | TRUE when the score is past its pause line. |
 | `resume_line` | `scores.{score}.resume.line` | The restart line. |
 | `resume_met` | `scores.{score}.resume.met` | TRUE when the score is past its restart line. |
-| `change_line` | `scores.{score}.change.line` | The line where conditions change. |
+| `change_line` | `scores.{score}.change.line` | The line where conditions can change. |
 | `delta` | `scores.{score}.delta` | The move since the earlier reading, in points. |
 | `per_week` | `scores.{score}.perWeek` | That move in points per week. |
 

@@ -171,8 +171,8 @@ describe("a saved copy's lines are the reading's", () => {
     };
     const live = renderToStaticMarkup(<TrustStrip {...buildTrustStripProps({ ...base, isFallback: false })} />);
     const saved = renderToStaticMarkup(<TrustStrip {...buildTrustStripProps({ ...base, isFallback: true })} />);
-    assert.match(live, /Could change next week/);
+    assert.match(live, /Could start to change next week/);
     assert.doesNotMatch(saved, /next week|At this distance, conditions/);
-    assert.ok(/if risk appetite falls 2 pts|Risk appetite 2 pts from/.test(saved), "a saved copy still states its distance");
+    assert.ok(/if risk appetite falls 8 pts|Risk appetite 2 pts from/.test(saved), "a saved copy still states its distance");
   });
 });

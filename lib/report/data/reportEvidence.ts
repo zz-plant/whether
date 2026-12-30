@@ -19,6 +19,7 @@ import type {
 import { observedBaseRate, type ComparisonReading } from "../changes/comparisonReading";
 import { comparisonBasis } from "../changes/comparisonBasis";
 import type { RegimeKey } from "../../regimeEngine";
+import { CLEAR_OF_LINE_POINTS, clearOfLine } from "../../regimeEngineCore";
 
 export type WeeklyTone = "tightening" | "easing" | "holding";
 
@@ -278,39 +279,39 @@ type CallChangeInputs = {
 };
 
 /**
- * One of the two lines that would change the conditions, as `buildFlipThreshold`
- * states it: which score, which way, the line, today's reading and the distance.
- * The surfaces with room for one clause, and the homepage's interest-rate
- * translation, reshape these rather than re-deriving a line of their own.
+ * One of the two moves that would change the conditions, as `buildFlipThreshold`
+ * states it: which score, which way, the line, how far past it, today's reading and
+ * the distance. The surfaces with room for one clause, and the homepage's
+ * interest-rate translation, reshape these rather than re-deriving a line of their own.
  */
 type CallChangeLine = {
   metric: "tightness" | "riskAppetite";
-  /** Which side of the line changes the conditions: `riseAbove` is `now > threshold`, `fallToOrBelow` is `now <= threshold`. */
+  /** Which side of the line the conditions are different on: `riseAbove` is `now > threshold`, `fallToOrBelow` is `now <= threshold`. */
   direction: "riseAbove" | "fallToOrBelow";
+  /** The line itself, 70 or 50. */
   threshold: number;
-  /** "Funding pressure above 70": the line alone, with no reading. */
-  boundary: string;
-  /** Whole points to the line; 0 when it is already crossed, null without a reading. */
+  /** The score that is far enough past the line for conditions to change (`clearOfLine`): 64 or 76, 44 or 56. */
+  target: number;
+  /** Whole points to `target`; 0 when the score is already there, null without a reading. */
   distance: number | null;
+  /** Past the line, so a change is waiting; it may still be too close to the line to happen. */
   tripped: boolean;
+  /** At `target` or beyond it. */
+  clear: boolean;
+  /** Within `CLEAR_OF_LINE_POINTS` of its line, which holds a change by either score. */
+  near: boolean;
   /**
-   * The clause as the sentence prints it, capitalized: "Risk appetite rises 9 pts
-   * from 41 to clear 50". A crossed line states where the score is instead:
-   * "Funding pressure is above 70".
+   * The clause as the sentence prints it, capitalized: "Risk appetite rises 15 pts
+   * from 41 to 56". A score that is already there says what it has to do instead:
+   * "Funding pressure is still 76 or above at the next reading".
    */
   clause: string;
-  /** A crossed line's reading, which the sentence prints after its clauses. */
+  /** The reading behind that second form, which the sentence prints after its clauses. */
   reading?: { label: string; value: string };
-  /**
-   * The line on its own, for a surface with room for one, without a final stop:
-   * the clause, then a crossed line's reading as its own sentence
-   * ("Funding pressure is above 70. Funding pressure is 75 now").
-   */
-  text: string;
 };
 
 /**
- * The two lines that would change the conditions, a crossed one first, then
+ * The two moves that would change the conditions, a crossed one first, then
  * funding pressure before risk appetite: the clauses of `buildFlipThreshold`,
  * as values.
  */
@@ -331,42 +332,37 @@ export const buildCallChangeLines = (
     direction: CallChangeLine["direction"];
   }): CallChangeLine => {
     const label = regimeSignalLabel[metric];
-    const boundary = `${label} ${direction === "riseAbove" ? "above" : "at or below"} ${formatThresholdNumber(threshold)}`;
+    const target = clearOfLine(threshold, direction);
+    const atTarget = `${formatThresholdNumber(target)} or ${direction === "riseAbove" ? "above" : "below"}`;
 
     if (typeof now !== "number" || !Number.isFinite(now)) {
-      return { metric, direction, threshold, boundary, distance: null, tripped: false, clause: boundary, text: boundary };
+      return { metric, direction, threshold, target, distance: null, tripped: false, clear: false, near: false, clause: `${label} is ${atTarget}` };
     }
 
     const tripped = direction === "riseAbove" ? now > threshold : now <= threshold;
-    if (tripped) {
-      const clause = `${label} is ${direction === "riseAbove" ? "above" : "at or below"} ${formatThresholdNumber(threshold)}`;
-      const reading = { label, value: formatScoreValue(now) };
+    const near = Math.abs(Math.round(now - threshold)) < CLEAR_OF_LINE_POINTS;
+    if (tripped && !near) {
       return {
         metric,
         direction,
         threshold,
-        boundary,
+        target,
         distance: 0,
         tripped,
-        clause,
-        reading,
-        text: `${clause}. ${formatReadingsNow([reading]).replace(/\.$/, "")}`,
+        clear: true,
+        near,
+        clause: `${label} is still ${atTarget} at the next reading`,
+        reading: { label, value: formatScoreValue(now) },
       };
     }
 
-    // Distance to the line, whole points: the scores are published as integers
-    // and a fraction here would be precision the reader cannot act on. The two
-    // directions keep their inequality — reaching 70 flips an "at or below"
-    // boundary, reaching 50 does not flip an "above" one, so that side says
-    // "clear". Today's reading rides in the move ("from 41"), where it was a
-    // parenthesis after it ("(41 today)") until 2026-10-09.
-    const distance = Math.max(1, Math.round(Math.abs(threshold - now)));
-    const unit = distance === 1 ? "pt" : "pts";
-    const move = direction === "riseAbove"
-      ? `rises ${distance} ${unit} from ${formatScoreValue(now)} to clear ${formatThresholdNumber(threshold)}`
-      : `falls ${distance} ${unit} from ${formatScoreValue(now)} to ${formatThresholdNumber(threshold)} or below`;
-    const clause = `${label} ${move}`;
-    return { metric, direction, threshold, boundary, distance, tripped, clause, text: clause };
+    // Whole points: the scores are published as integers, and a fraction here
+    // would be precision the reader cannot act on. The move goes to the score
+    // that changes conditions, not to the line: until 2026-12-30 this read
+    // "rises 2 pts from 48 to clear 50", and a score at 52 changes nothing.
+    const distance = Math.max(1, Math.round(Math.abs(target - now)));
+    const clause = `${label} ${direction === "riseAbove" ? "rises" : "falls"} ${distance} ${distance === 1 ? "pt" : "pts"} from ${formatScoreValue(now)} to ${formatThresholdNumber(target)}`;
+    return { metric, direction, threshold, target, distance, tripped, clear: false, near, clause };
   };
 
   const tightnessDirection: CallChangeLine["direction"] =
@@ -401,31 +397,58 @@ export const buildCallChangeLines = (
   return [...lines].sort((a, b) => Number(b.tripped) - Number(a.tripped));
 };
 
+/** Said where the other score is too close to its own line for this one's move to be enough. */
+const BOTH_CLEAR = `Both scores also have to be at least ${CLEAR_OF_LINE_POINTS} pts from their lines.`;
+
 /**
- * The conditions that would flip the current call, as one bounded condition.
+ * What changes the conditions, for the lines given, in the order given.
  *
- * This used to return three sentences: a status ("No flip condition is tripped
- * yet.") followed by two that each repeated "flips this call". Every slot that
- * renders it already carries that verb in its label — "Reversal:", "This
- * recommendation breaks if:" — so the sentence spent its first clause saying
- * what the label said and its next two repeating each other. Worse, the
- * compaction helpers cut a phrase at its first period, so the Slack export of a
- * frozen brief read "Re-open when: No flip condition is tripped yet." and
- * carried no threshold at all.
+ * - No score past its line: each score's move to the point where conditions change,
+ *   and that one reading there isn't enough. "Funding pressure falls 26 pts from 90 to 64,
+ *   or risk appetite rises 8 pts from 48 to 56. Either takes two readings in a row."
+ * - A score already past its line: its first reading is counted, so only what is left.
+ *   "Risk appetite rises 4 pts from 52 to 56.", or, once it is there, "Risk appetite is
+ *   still 56 or above at the next reading. Risk appetite is 57 now." The other score's
+ *   line is left out: this change comes first.
  *
- * One sentence now, both boundaries, each with its live reading. A boundary
- * already crossed says so in place of the status preamble, and sorts first,
- * because that is the half an operator has to act on: its clause says where the
- * score is, and its reading follows the sentence ("Funding pressure is 75 now.").
+ * `lib/regimeStateMachine.ts` decides; `tests/lib/callChangeWording.test.ts` holds the
+ * sentence to it at every pair of scores.
+ */
+const describeCallChange = (lines: readonly CallChangeLine[], blocked: boolean): string => {
+  const waiting = lines.filter((line) => line.tripped);
+  const said = waiting.length > 0 ? waiting : lines;
+  // Signal names are capitalized as labels but sit mid-sentence after the first.
+  const clauses = said
+    .map((line, index) => (index === 0 ? line.clause : line.clause.charAt(0).toLowerCase() + line.clause.slice(1)))
+    .join(waiting.length > 0 ? ", and " : ", or ");
+  const readings = said.flatMap((line) => (line.reading ? [line.reading] : []));
+  return [
+    `${clauses}.`,
+    ...(waiting.length > 0 ? [] : [`${said.length > 1 ? "Either" : "It"} takes two readings in a row.`]),
+    ...(readings.length > 0 ? [formatReadingsNow(readings)] : []),
+    ...(blocked ? [BOTH_CLEAR] : []),
+  ].join(" ");
+};
+
+/** Whether the score that isn't moving is close enough to its own line to hold the change. */
+const isBlockedByOther = (assessment: CallChangeInputs, line: CallChangeLine | undefined): boolean => {
+  if (!line) return false;
+  const other = buildCallChangeLines(assessment).find((candidate) => candidate.metric !== line.metric);
+  return Boolean(other?.near && !(line.tripped && other.tripped));
+};
+
+/** Points to the change, a move with no reading last: the order "nearest" means. */
+const byDistance = (left: CallChangeLine, right: CallChangeLine) =>
+  (left.distance ?? Number.POSITIVE_INFINITY) - (right.distance ?? Number.POSITIVE_INFINITY);
+
+/**
+ * The conditions that would change the guidance, as one bounded condition.
  *
  * The distance leads. "Funding pressure at or below 70 (83 today)" handed the
- * reader a subtraction; the number that changes a plan is how far away the
- * line is, in the units the rail beside it draws, so the sentence opens with
- * it — "Funding pressure falls 13 pts from 83 to 70 or below" — the way a rain
- * alert opens with the minutes, not the radar. The boundary and the live
- * reading stay, because the archive and the embed cite them. The reading moved
- * into the clause on 2026-10-09: "(83 today)" after each score put two
- * parentheses of the same kind in one sentence.
+ * reader a subtraction; the number that changes a plan is how far the score has
+ * to go, in the units the rail beside it draws, the way a rain alert opens with
+ * the minutes, not the radar. The compaction helpers cut a phrase at its first
+ * period, so the whole condition is the first sentence.
  *
  * The clauses are `buildCallChangeLines`, joined, so a surface that prints one
  * of the two lines reads it from there rather than cutting this sentence.
@@ -436,14 +459,8 @@ export const buildFlipThreshold = (
   only?: "tightness" | "riskAppetite",
 ): string => {
   const lines = buildCallChangeLines(assessment, only);
-  // Signal names are capitalized as labels but sit mid-sentence after "or" here,
-  // matching how the bounded rules already write them in prose. The comma keeps
-  // "to 70 or below" from running into the "or" that joins the second line.
-  const sentence = `${lines
-    .map((line, index) => (index === 0 ? line.clause : line.clause.charAt(0).toLowerCase() + line.clause.slice(1)))
-    .join(", or ")}.`;
-  const readings = lines.flatMap((line) => (line.reading ? [line.reading] : []));
-  return readings.length === 0 ? sentence : `${sentence} ${formatReadingsNow(readings)}`;
+  const [first] = lines.some((line) => line.tripped) ? lines : [...lines].sort(byDistance);
+  return describeCallChange(lines, isBlockedByOther(assessment, first));
 };
 
 /**
@@ -487,10 +504,12 @@ export const buildCallChangeLine = ({
   weeklyCall: { policyOverrideActive: boolean; callChangesIf: string };
   assessment: CallChangeInputs;
 }): string => {
-  const [nearest] = [...buildCallChangeLines(assessment)].sort(
-    (left, right) => (left.distance ?? Number.POSITIVE_INFINITY) - (right.distance ?? Number.POSITIVE_INFINITY),
-  );
-  const clause = weeklyCall.policyOverrideActive || !nearest ? weeklyCall.callChangesIf : `${nearest.text}.`;
+  const lines = buildCallChangeLines(assessment);
+  const waiting = lines.some((line) => line.tripped);
+  const [nearest] = [...lines].sort(byDistance);
+  const clause = weeklyCall.policyOverrideActive || waiting || !nearest
+    ? weeklyCall.callChangesIf
+    : describeCallChange([nearest], isBlockedByOther(assessment, nearest));
   return `${DECISION_CONTRACT_LABELS.watch.postureFlips}: ${clause}`;
 };
 
@@ -644,7 +663,7 @@ export const buildReportEvidenceItems = ({
       lastUpdated,
       supportingBullets,
       /* The label's words are about distance from the line ("High (well clear
-         of the line where conditions change)"), and it used to be chosen by
+         of the line where conditions can change)"), and it used to be chosen by
          the size of the week's move instead: risk appetite falling 8 points
          printed "well clear" on a page that said it sat 2 points from its
          line. It reads the distance now, in the published confidence's bands. */

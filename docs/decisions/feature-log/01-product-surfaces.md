@@ -213,4 +213,5 @@ In log order. Two entries numbered in this section are in
 | 1.1.130 | [The daily notice to Bing is on](01-product-surfaces/agents-and-search.md#11130-the-daily-notice-to-bing-is-on-2026-12-29) | 2026-12-29 |
 | 1.1.131 | [Lines written for a Freezing week](01-product-surfaces/alerts-and-email.md#11131-lines-written-for-a-freezing-week-2026-12-30) | 2026-12-30 |
 | 1.1.132 | [A week that changes says so, with areas still on hold](01-product-surfaces/guidance-and-lines.md#11132-a-week-that-changes-says-so-with-areas-still-on-hold-2026-12-30) | 2026-12-30 |
-| 1.1.133 | [What startups are raising, beside the guidance](01-product-surfaces/signals-and-trust.md#11133-what-startups-are-raising-beside-the-guidance-2026-12-30) | 2026-12-30 |
+| 1.1.133 | [What changes conditions names the score that does it](01-product-surfaces/guidance-and-lines.md#11133-what-changes-conditions-names-the-score-that-does-it-2026-12-30) | 2026-12-30 |
+| 1.1.134 | [What startups are raising, beside the guidance](01-product-surfaces/signals-and-trust.md#11134-what-startups-are-raising-beside-the-guidance-2026-12-30) | 2026-12-30 |
