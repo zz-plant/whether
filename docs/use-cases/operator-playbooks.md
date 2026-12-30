@@ -175,9 +175,9 @@ AI agents (such as Cursor, Claude Desktop, or Antigravity) that sort sprint tick
 In quarterly board meetings, investors and directors may question past hiring or spending decisions with hindsight ("Why did we slow down hiring in Q2?").
 
 ### What to do
-1. Export the record of past decisions:
+1. Download the reading at every month-end:
    ```bash
-   curl -s "https://whether.work/api/decision-memory?clientId=acme-corp&format=csv" > board-macro-audit.csv
+   curl -s "https://whether.work/history/record.csv" > board-macro-audit.csv
    ```
 2. Add the permanent links (`https://whether.work/brief/YYYY-wWW`) to the board deck's annex.
 
@@ -195,4 +195,4 @@ In quarterly board meetings, investors and directors may question past hiring or
 | **Founder without a finance lead** | Before a hire, a cut or a raise | `/operate/financial` runway planner; "Test it against your runway" on `/` | Runway, cash-out month and raise dates from cash, spend and revenue; budget memo |
 | **CFO / VP Finance** | Monthly FP&A Review | `GET /api/cli/status?view=expanded`, `/share` (investor update, board slide) | Guidance for your runway; the investor letter and board slide |
 | **AI Agents** | Automated Ticket Triage | MCP (`/api/mcp`) / `GET /api/agent` | Tickets tagged by the week's rules |
-| **Board / Directors** | Quarterly Governance | `GET /api/decision-memory` / `/history` | A record of past decisions |
+| **Board / Directors** | Quarterly Governance | `/history/record.csv` / `/history` | Every month-end reading and each published week |

@@ -270,8 +270,7 @@ export default function ApiDocsPage() {
               tryLabel="Try it"
             >
               Start here if you&apos;re wiring up an agent. The manifest lists the agent endpoints, the MCP tools
-              and the supported cadences. It also has the revisable-delegation conformance level and
-              the third-party verifier that can check it.
+              and the supported cadences.
             </Endpoint>
             <Endpoint
               signature="GET /api/posture/current"
@@ -473,7 +472,8 @@ export default function ApiDocsPage() {
               and returns per-company runway, capped burn multiple, ARR/employee, and{" "}
               <code className="font-mono">CRITICAL</code> / <code className="font-mono">WATCH</code> /{" "}
               <code className="font-mono">RESILIENT</code> classifications in JSON, Markdown, or CSV. A company with no cash,
-              spend, revenue or runway comes back as <code className="font-mono">NO_FIGURES</code> and is counted
+              spend, revenue or runway comes back as <code className="font-mono">NO_FIGURES</code>, and one missing the cash
+              or spend a runway needs as <code className="font-mono">NOT_ENOUGH_FIGURES</code>. Both are counted
               apart. Stores nothing server-side.
             </Endpoint>
             <Endpoint
@@ -641,11 +641,10 @@ export default function ApiDocsPage() {
         </section>
 
         <section id="github-action-sdk" className="space-y-4">
-          <h2 className="type-section">CI/CD policy gate (GitHub Action) &amp; TypeScript SDK</h2>
+          <h2 className="type-section">CI/CD policy gate (GitHub Action)</h2>
           <p className="text-fluid-sm text-slate-300">
             Lint pull requests, Terraform reservations, or hiring RFCs against live pause lines in CI with{" "}
-            <code className="font-mono">zz-plant/whether/.github/actions/whether-check@main</code>, or call the
-            API from Node/Workers with <code className="font-mono">@whether/sdk</code>.
+            <code className="font-mono">zz-plant/whether/.github/actions/whether-check@main</code>.
           </p>
           <pre className="overflow-x-auto rounded-lg border border-[color:var(--border-subtle)] bg-[var(--bg-nested)] p-3 text-fluid-sm leading-relaxed text-slate-300">
 {`- uses: zz-plant/whether/.github/actions/whether-check@main

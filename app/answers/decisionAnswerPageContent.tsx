@@ -4,9 +4,9 @@ import { dateDirectionLabel, weeklyHeadline } from "../../lib/report/data/report
 import { decisionAreaCorporateTransmission, decisionAreaLabel, describeRuleChange } from "../../lib/report/decisions/boundedDecisionRules";
 import {
   answerPages,
+  findDecisionPage,
   getDecisionPageContentMeasurement,
 } from "./decisionPages";
-import { findPublishedDecisionPage } from "../../lib/answers/answerContentStore";
 import { buildSeoDecisionPayload } from "../../lib/report/signals/seoDecisionPayload";
 import { selectRelatedAnswers } from "../../lib/seo/relatedAnswers";
 import { indexableSignalsClusters, signalScenarioTitle } from "../signals/clusterRoutes";
@@ -63,7 +63,7 @@ export async function DecisionAnswerPageContent({
   slug: string;
   route: string;
 }) {
-  const page = await findPublishedDecisionPage(slug);
+  const page = findDecisionPage(slug);
   if (!page) notFound();
 
   const [{ reportData, degraded, snapshot }, storedRaises] = await Promise.all([

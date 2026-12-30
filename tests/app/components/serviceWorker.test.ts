@@ -98,9 +98,8 @@ describe("service worker", () => {
      next page it controlled in headless Chromium (2026-12-02), so the page clears it. */
   it("clears the app badge from the page, not from the worker's fetch handler", async () => {
     const worker = await readFile("public/sw.js", "utf8");
-    const fetchHandler = worker.slice(worker.indexOf('addEventListener("fetch"'), worker.indexOf('addEventListener("push"'));
-    assert.ok(fetchHandler.length > 0, "the fetch handler comes before the push handler");
-    assert.doesNotMatch(fetchHandler, /navigator\.clearAppBadge\(/);
+    assert.match(worker, /addEventListener\("fetch"/);
+    assert.doesNotMatch(worker, /navigator\.clearAppBadge\(/);
 
     const registrar = await readFile("app/components/serviceWorkerRegistrar.tsx", "utf8");
     assert.match(registrar, /navigator\.clearAppBadge\(\)/);
@@ -123,19 +122,5 @@ describe("service worker", () => {
     assert.match(source, /This is the guidance from \{recordDateLabel\}/);
     assert.match(source, /addEventListener\("offline"/);
     assert.match(source, /removeEventListener\("offline"/);
-  });
-
-  /*
-   * The ledger's replay. The Background Sync spec schedules its retries from a
-   * rejected waitUntil promise: a replay that swallows a failure resolves, the
-   * one-off registration is removed, and whatever is still stashed in IndexedDB
-   * strands until some later event happens to re-register the tag.
-   */
-  it("rejects the sync when entries remain queued, so the browser schedules the retry", async () => {
-    const source = await readWorker();
-    assert.match(source, /if \(retryable\) throw new Error\("decision-ledger-retry/);
-    // A retryable failure (network error or 5xx) leaves the entry; a 4xx refusal drops it.
-    assert.match(source, /response\.status >= 500/);
-    assert.match(source, /await deleteStashedPost\(post\.key\)/, "deletion is per entry, by the key stored in its value");
   });
 });

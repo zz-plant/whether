@@ -170,13 +170,55 @@ describe("Sector overlays and portfolio health matrix", () => {
       { name: "SolidCo", cashUsd: 20_000_000, monthlySpendUsd: 500_000, monthlyRevenueUsd: 450_000 },
     ]);
     assert.deepEqual(report.companies.map((c) => c.riskBand), ["NO_FIGURES", "NO_FIGURES", "RESILIENT"]);
-    assert.deepEqual(report.summary, { total: 3, critical: 0, watch: 0, resilient: 1, noFigures: 2 });
+    assert.deepEqual(report.summary, { total: 3, critical: 0, watch: 0, resilient: 1, noFigures: 2, notEnoughFigures: 0 });
     for (const company of report.companies.slice(0, 2)) {
       assert.equal(company.action, "Add cash and monthly spend to see where this company stands.");
     }
     assert.match(report.markdown, /1 resilient, 2 with no figures/);
     assert.match(report.markdown, /\| NameOnly \|.*\*\*No figures\*\*/);
     assert.match(report.csv, /NameOnly,unspecified,,,,,,NO_FIGURES/);
+  });
+
+  it("calls a company that has run out of cash critical, unless revenue covers its spend", () => {
+    for (const regime of ["SCARCITY", "EXPANSION"] as const) {
+      const { companies } = evaluatePortfolioHealth({ ...sampleAssessment, regime }, "2026-12-14", [
+        { name: "Broke", cashUsd: 0, monthlySpendUsd: 90_000, monthlyRevenueUsd: 20_000 },
+        { name: "BrokeNoRevenue", cashUsd: 0, monthlySpendUsd: 90_000 },
+        { name: "NoMonthsLeft", runwayMonths: 0 },
+        { name: "Covered", cashUsd: 0, monthlySpendUsd: 90_000, monthlyRevenueUsd: 90_000 },
+        { name: "ZeroCashOnly", cashUsd: 0 },
+      ]);
+      assert.deepEqual(companies.map((c) => [c.riskBand, c.runwayMonths]), [
+        ["CRITICAL", 0], ["CRITICAL", 0], ["CRITICAL", 0], ["RESILIENT", null], ["NOT_ENOUGH_FIGURES", null],
+      ]);
+    }
+  });
+
+  it("says which figure is missing when there is no runway to count", () => {
+    const report = evaluatePortfolioHealth(sampleAssessment, "2026-12-14", [
+      { name: "CashOnly", cashUsd: 250_000 },
+      { name: "SpendOnly", monthlySpendUsd: 90_000 },
+      { name: "RevenueOnly", monthlyRevenueUsd: 40_000 },
+      { name: "CashAndRevenue", cashUsd: 250_000, monthlyRevenueUsd: 40_000 },
+      { name: "LossNoCash", sector: "b2b-saas", monthlySpendUsd: 90_000, monthlyRevenueUsd: 80_000 },
+    ]);
+    assert.deepEqual(report.companies.map((c) => c.riskBand), Array(5).fill("NOT_ENOUGH_FIGURES"));
+    assert.deepEqual(report.companies.map((c) => c.action.replace(" to see where this company stands.", "")), [
+      "Add monthly spend", "Add cash", "Add cash and monthly spend", "Add monthly spend", "Add cash",
+    ]);
+    assert.deepEqual(report.summary, { total: 5, critical: 0, watch: 0, resilient: 0, noFigures: 0, notEnoughFigures: 5 });
+    assert.match(report.markdown, /0 resilient, 5 without enough figures/);
+    assert.match(report.markdown, /\| CashOnly \|.*\*\*Not enough figures\*\*/);
+    assert.match(report.csv, /CashOnly,unspecified,,,,,,NOT_ENOUGH_FIGURES/);
+  });
+
+  it("keeps the score of a company that has a flag, a runway or a profit, whatever else is missing", () => {
+    const report = evaluatePortfolioHealth(sampleAssessment, "2026-12-14", [
+      { name: "FlagOnly", sector: "b2b-saas", monthlyRevenueUsd: 10_000, headcount: 20 },
+      { name: "RunwayOnly", runwayMonths: 30 },
+      { name: "ProfitNoCash", monthlySpendUsd: 90_000, monthlyRevenueUsd: 120_000 },
+    ]);
+    assert.deepEqual(report.companies.map((c) => c.riskBand), ["WATCH", "RESILIENT", "RESILIENT"]);
   });
 });
 

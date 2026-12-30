@@ -318,5 +318,18 @@ Guarded by `tests/app/share/portfolioTriageDisclosure.test.tsx`, `tests/lib/repo
 
 Portfolio triage marked a company listed with no cash, spend, revenue or runway RESILIENT, with "Healthy buffer" beside it.
 Nothing about it had been checked. It reads "No figures" now, sits outside the resilient count, and is told what to add. The
-API, the SDK and the MCP tool return `NO_FIGURES` and a `noFigures` count. Companies with any figure score as before. Guarded
-by `tests/lib/shippedCapabilities.test.ts`.
+API, the SDK and the MCP tool return `NO_FIGURES` and a `noFigures` count.
+
+The same day, a company with no cash or no spend figure, and so no runway, stopped reading RESILIENT too. It reads "Not
+enough figures" (`NOT_ENOUGH_FIGURES`) and is told which figure to add. One that has a flag, a runway, or revenue covering
+its spend keeps its score. Guarded by `tests/lib/shippedCapabilities.test.ts`.
+
+### 1.1.136 Portfolio triage reads spreadsheet numbers, and no cash is critical (2026-12-30)
+
+"18,000,000" was split at its commas and scored on the pieces, and "$18M" was skipped. The triage reads quoted and tabbed
+rows, dollar signs, and k, M and B now. A row it can't read for certain is left out of the scores and named on the page and
+in both downloads, with the reason. It never scores a guess.
+
+A company with $0 in cash that spends more than it earns came out RESILIENT, because the shared runway code reads a zero as
+an empty box. It is CRITICAL with a runway of 0 on the page, in the downloads, the API and the MCP tool. The shared code is
+unchanged. Guarded by `tests/lib/report/company/portfolioTriage.test.ts` and `tests/lib/shippedCapabilities.test.ts`.

@@ -4,8 +4,6 @@ import {
   assessDecisionStaleness,
   stalenessVerdictLabel,
 } from "../../../../lib/report/decisions/decisionStaleness";
-import { buildDecisionMemoryEntry } from "../../../../lib/decisionMemory";
-import { DEFAULT_THRESHOLDS } from "../../../../lib/regimeEngine";
 
 const baseSnapshot = {
   tightness: 60,
@@ -55,33 +53,6 @@ describe("decision staleness", () => {
     assert.equal(result.moved.length, 0);
   });
 
-  it("builds a decision-memory entry with an assumption snapshot at write time", () => {
-    const entry = buildDecisionMemoryEntry({
-      clientId: "client-1",
-      recordDate: "2026-08-14",
-      decision: { lifecycle: "GROWTH", category: "HIRING", action: "HIRE" },
-      outcome: {
-        verdict: "SAFE",
-        summary: "Hiring remains open.",
-        guardrail: "Pause if tightness crosses 70.",
-        reversalTrigger: "tightness falls below 70",
-      },
-      assessment: {
-        regime: "DEFENSIVE",
-        scores: { tightness: 60, riskAppetite: 55, baseRate: 4.9, curveSlope: 0.4, baseRateUsed: "1M" },
-        thresholds: DEFAULT_THRESHOLDS,
-        inputs: [],
-      },
-    });
-
-    assert.deepEqual(entry.assumptions, {
-      tightness: 60,
-      riskAppetite: 55,
-      tightnessThreshold: DEFAULT_THRESHOLDS.tightnessRegime,
-      riskAppetiteThreshold: DEFAULT_THRESHOLDS.riskAppetiteRegime,
-    });
-  });
-
   it("evaluates company runway floor, burn drift (>10%), and payback cap alongside macro scores", () => {
     const companySnapshot = {
       ...baseSnapshot,
@@ -122,35 +93,5 @@ describe("decision staleness", () => {
       combinedBreach.moved.map((item) => item.dimension),
       ["capital", "runway", "burn", "payback"],
     );
-  });
-
-  it("preserves optional companyAssumptions on decision-memory entries", () => {
-    const entry = buildDecisionMemoryEntry({
-      clientId: "client-2",
-      recordDate: "2026-12-01",
-      decision: { lifecycle: "GROWTH", category: "HIRING", action: "HIRE" },
-      outcome: {
-        verdict: "SAFE",
-        summary: "Hiring remains open.",
-        guardrail: "Pause if tightness crosses 70.",
-        reversalTrigger: "tightness falls below 70",
-      },
-      companyAssumptions: {
-        runwayFloorMonths: 18,
-        monthlyBurnUsd: 150_000,
-        decisionCostMonthlyUsd: 20_000,
-      },
-      assessment: {
-        regime: "DEFENSIVE",
-        scores: { tightness: 60, riskAppetite: 55, baseRate: 4.9, curveSlope: 0.4, baseRateUsed: "1M" },
-        thresholds: DEFAULT_THRESHOLDS,
-        inputs: [],
-      },
-    });
-
-    assert.ok(entry.assumptions);
-    assert.equal(entry.assumptions.runwayFloorMonths, 18);
-    assert.equal(entry.assumptions.monthlyBurnUsd, 150_000);
-    assert.equal(entry.assumptions.decisionCostMonthlyUsd, 20_000);
   });
 });

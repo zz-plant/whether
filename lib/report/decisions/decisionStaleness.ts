@@ -4,7 +4,7 @@ export type StalenessVerdict = "STAND" | "WATCH" | "RECONSIDER";
 
 type StalenessDimension = "capital" | "risk" | "runway" | "burn" | "payback";
 
-export type MovedAssumption = {
+type MovedAssumption = {
   dimension: StalenessDimension;
   label: string;
   detail: string;
