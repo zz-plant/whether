@@ -126,16 +126,18 @@ describe("privacy policy", () => {
   });
 
   /*
-   * A push subscription is a record held about a reader on the server, and like
-   * the offline cache it holds no storage key and writes no telemetry stream,
-   * so neither census can see it. Claimed here, with the two properties that
-   * make it a routing slip rather than a profile.
+   * Browser notifications and the server-side decision record were removed on
+   * 2026-11-15 (#1833), and the page went on describing both as live until
+   * 2026-12-30. Their KV records were written without an expiry and nothing
+   * deletes them, so the page says what happens to any that remain. Drop that
+   * line once the `push:subscription:`, `dm:` and `df:` keys are known to be gone.
    */
-  it("accounts for a push subscription, if one is stored", () => {
+  it("describes notifications and recorded decisions only as things that ended", () => {
     const html = renderPrivacyPage();
-    assert.match(html, /notif/i, "the app can store a push subscription and the page must say so");
-    assert.match(html, /no email address/i);
-    assert.match(html, /carries no content/i, "the push carries no reading, which is why it cannot go stale");
+    assert.doesNotMatch(html, /2\.5b|Browser notifications, if you turn them on/i);
+    assert.doesNotMatch(html, /Saved decisions are kept/i);
+    assert.match(html, /Until November 15, 2026, this site could also store\s+decisions you recorded and a browser notification subscription/);
+    assert.match(html, /any that remain are kept until we delete them/);
   });
 
   it("tells a reader how to leave and how to ask", () => {
@@ -147,7 +149,7 @@ describe("privacy policy", () => {
 
   it("carries its own effective date, not the one the first two legal pages shipped with", () => {
     const html = renderPrivacyPage();
-    assert.match(html, /Effective Date: 12\/24\/2026/);
+    assert.match(html, /Effective Date: 12\/30\/2026/);
     assert.doesNotMatch(html, /Effective Date: 2\/23\/2026/);
   });
 
