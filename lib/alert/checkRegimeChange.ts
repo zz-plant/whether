@@ -15,12 +15,6 @@ import { resolvePublishedConfidence } from "../report/scores/confidence";
 
 type CheckRegimeChangeResult = {
   ok: boolean;
-  /**
-   * What the browser notifications did, when the regime moved. Absent on a run
-   * where it did not — reporting "0 sent" for a week nothing happened is the
-   * cron step that claims success for work it never observed.
-   */
-  push?: { sent: number; pruned: number; failed: number; reason?: string };
   error?: string;
   previousRegime?: string | null;
   currentRegime?: string;

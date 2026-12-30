@@ -399,8 +399,7 @@ words).
 
 Whether holds the **act** step in the [STD-07 Revisable Delegation Record](https://ethotechnics.org/standards/std-07-revisable-delegation-record) loop. It turns changed conditions into weekly operating guidance, and the operator acts. It authorizes nothing and takes no action itself.
 
-- **Export:** none since 2026-11-15, when `/api/decision-memory` was removed with the server-side decision ledger. `/auth.md` and the manifest's `revisableDelegation.records` still name that address, which answers 404.
-- **Conformance:** Level 2 (append-only, hashed, chained), declared in [`/.well-known/whether-agent.json`](https://whether.work/.well-known/whether-agent.json).
+- **Export:** none since 2026-11-15, when `/api/decision-memory` was removed with the server-side decision ledger. [`/.well-known/whether-agent.json`](https://whether.work/.well-known/whether-agent.json) says so with `records: null` and declares no conformance level.
 - **Siblings:** [Ambit](https://github.com/zz-plant/ambit) (capability and authorization), [Refract](https://github.com/refract-org/refract) (discrepancy), [NextConsensus](https://nextconsensus.com) (belief), [Ethotechnics](https://ethotechnics.org) (record shape and vocabulary).
 
 ## Production monitoring endpoints

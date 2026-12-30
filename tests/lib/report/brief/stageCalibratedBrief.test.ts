@@ -3,11 +3,6 @@ import { describe, it } from "bun:test";
 import { buildWeeklyCallContract } from "../../../../lib/report/brief/weeklyCallContract";
 import { buildHomeBriefModel } from "../../../../lib/report/homeBrief/homeBriefModel";
 import { evaluateRegime } from "../../../../lib/regimeEngine";
-import {
-  auditCohortDecisions,
-  buildDecisionMemoryEntry,
-} from "../../../../lib/decisionMemory";
-
 import type { TreasuryData } from "../../../../lib/types";
 
 const mockTreasury: TreasuryData = {
@@ -70,58 +65,5 @@ describe("Stage-Calibrated Decision Engine & WeeklyCallContract", () => {
     const bootstrapped = weeklyCall.stageScopedAdjustments.bootstrapped;
     assert.equal(bootstrapped.mode, "bootstrapped");
     assert.ok(bootstrapped.thresholdEmphasis.toLowerCase().includes("cash"));
-  });
-
-  it("audits cohort decision memory entries against live signals", () => {
-    const assessment = evaluateRegime(mockTreasury);
-
-    // Entry recorded when tightness was 60 and threshold was 70
-    const entry1 = buildDecisionMemoryEntry({
-      clientId: "test_client",
-      department: "Engineering",
-      owner: "David",
-      recordDate: "2026-06-01",
-      decision: {
-        lifecycle: "DISCOVERY",
-        category: "HIRING",
-        action: "HIRE",
-      },
-      outcome: {
-        summary: "Hire 2 engineers if tightness stays below 70",
-        guardrail: "Pause if tightness > 70",
-        reversalTrigger: "Tightness < 65",
-        verdict: "SAFE",
-      },
-      assessment: {
-        ...assessment,
-        scores: { ...assessment.scores, tightness: 60, riskAppetite: 50 },
-        thresholds: { ...assessment.thresholds, tightnessRegime: 70, riskAppetiteRegime: 45 },
-      },
-    });
-
-    // Live signal tightness is now 75 (tightness moved beyond 70 threshold => WATCH)
-    const auditResultsWatch = auditCohortDecisions([entry1], {
-      tightness: 75,
-      riskAppetite: 45,
-    });
-
-    assert.equal(auditResultsWatch.totalAudited, 1);
-    assert.equal(auditResultsWatch.watch.length, 1);
-    const [watchResult] = auditResultsWatch.watch;
-    assert.ok(watchResult);
-    assert.equal(watchResult.health.verdict, "WATCH");
-    assert.ok(watchResult.health.reason.length > 0);
-
-    // Live signal tightness is 75 AND risk appetite fell to 30 (both moved => RECONSIDER)
-    const auditResultsReconsider = auditCohortDecisions([entry1], {
-      tightness: 75,
-      riskAppetite: 30,
-    });
-
-    assert.equal(auditResultsReconsider.totalAudited, 1);
-    assert.equal(auditResultsReconsider.reconsider.length, 1);
-    const [reconsiderResult] = auditResultsReconsider.reconsider;
-    assert.ok(reconsiderResult);
-    assert.equal(reconsiderResult.health.verdict, "RECONSIDER");
   });
 });

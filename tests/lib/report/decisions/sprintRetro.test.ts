@@ -6,8 +6,7 @@ import {
   type SprintDecisionCandidate,
   type SprintRetroReport,
 } from "../../../../lib/report/decisions/sprintRetro";
-import { buildDecisionMemoryEntry } from "../../../../lib/decisionMemory";
-import { DEFAULT_THRESHOLDS } from "../../../../lib/regimeEngineCore";
+import type { DecisionMemoryEntry } from "../../../../lib/decisionMemory";
 
 describe("sprint retro violation report (T3.2)", () => {
   it("maps decision categories to canonical operating areas", () => {
@@ -96,11 +95,13 @@ describe("sprint retro violation report (T3.2)", () => {
   });
 
   it("normalizes and audits DecisionMemoryEntry records from decision memory repository", () => {
-    const memoryEntry = buildDecisionMemoryEntry({
-      clientId: "client-acme",
-      recordDate: "2026-10-12",
+    const memoryEntry: DecisionMemoryEntry = {
+      id: "entry-1",
+      createdAt: "2026-10-12T00:00:00.000Z",
+      kind: "decision",
       department: "Product",
       owner: "@vp-product",
+      context: { clientId: "client-acme", recordDate: "2026-10-12" },
       decision: {
         lifecycle: "GROWTH",
         category: "GEOGRAPHIC_EXPANSION",
@@ -113,13 +114,9 @@ describe("sprint retro violation report (T3.2)", () => {
         guardrail: "Hold until cash runway exceeds 24 months.",
         reversalTrigger: "tightness drops below 66",
       },
-      assessment: {
-        regime: "DEFENSIVE",
-        scores: { tightness: 72, riskAppetite: 40, baseRate: 4.8, curveSlope: 0.1, baseRateUsed: "1M" },
-        thresholds: DEFAULT_THRESHOLDS,
-        inputs: [],
-      },
-    });
+      regime: { label: "DEFENSIVE", scores: { tightness: 72, riskAppetite: 40 } },
+      sources: [],
+    };
 
     const report = auditSprintDecisions({
       decisions: [memoryEntry],

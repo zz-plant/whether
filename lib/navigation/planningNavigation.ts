@@ -23,7 +23,6 @@ export const parsePlanLinesWatch = (params: Record<string, string | undefined> |
 export const operationsSectionLinks: {
   plan: ReportSectionLink[];
   financial: ReportSectionLink[];
-  scenarios: ReportSectionLink[];
 } = {
   // One index for the page, in page order, under the names the sections use.
   // /operate used to carry three: this list (six labels in a different order,
@@ -50,11 +49,5 @@ export const operationsSectionLinks: {
        so the anchor exists only after two separate user actions — a nav target
        that does nothing on most visits is worse than one fewer chip, and the
        memo is reachable from the control that opens it. */
-  ],
-  scenarios: [
-    { href: "#scenario-presets-heading", label: "Presets" },
-    { href: "#sliders-controls-heading", label: "Set the rates" },
-    { href: "#deltas-heading", label: "Compared with this week" },
-    { href: "#playbook-deltas-heading", label: "What you'd stop and start" },
   ],
 };

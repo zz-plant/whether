@@ -130,7 +130,7 @@ const buildWorker = (shape: Shape): WorkerConfig => {
             // The dataset this shape writes, so the trust page's run history reads its own runs
             // back (lib/telemetry/runHistory.ts). Production reads the default.
             WHETHER_TELEMETRY_DATASET: bindings.text(resources.telemetryDataset),
-            // Design-scratch routes under /mockups; production leaves this unset, so they 404 there.
+            // A Preview that breaks answers with the reason (worker/index.ts); production leaves this unset.
             WHETHER_ENABLE_MOCKUPS: bindings.text("1"),
           }),
       // Telemetry streams (lib/telemetry/analyticsEngine.ts is the single write path). Datasets

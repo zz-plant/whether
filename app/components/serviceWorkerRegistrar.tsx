@@ -19,10 +19,9 @@ export const ServiceWorkerRegistrar = () => {
     if (process.env.NODE_ENV !== "production") return;
     if (typeof navigator === "undefined") return;
 
-    /* The badge the worker sets on a regime-change push means "a reading you
-       haven't seen", and a page opening is that reading being seen. The worker
-       cleared it from its fetch handler until 2026-12-02, which crashed the next
-       page's renderer in headless Chromium. */
+    /* Browser notifications set this badge until they were removed on 2026-11-15, so an
+       installed app can still carry an old one. The worker cleared it from its fetch handler
+       until 2026-12-02, which crashed the next page's renderer in headless Chromium. */
     if ("clearAppBadge" in navigator) void navigator.clearAppBadge().catch(() => undefined);
 
     if (!("serviceWorker" in navigator)) return;

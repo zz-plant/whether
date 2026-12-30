@@ -5,13 +5,6 @@ import { describeAgentTools } from "./agent/tools";
 import { supportedAgentCadences } from "./agentInterface";
 import { MCP_PROTOCOL_VERSIONS, MCP_SERVER_INFO, MCP_SERVER_INSTRUCTIONS } from "./mcp/serverIdentity";
 import { PUBLISH_MAX_RECORD_AGE_DAYS } from "./report/brief/briefPublishGuard";
-import {
-  REVISABLE_DELEGATION_RECORD_SCHEMA_VERSION,
-  REVISABLE_DELEGATION_SCHEMA_URL,
-  REVISABLE_DELEGATION_VERIFIER_URL,
-  REVISABLE_DELEGATION_STANDARD_URL,
-  WHETHER_REVISABLE_DELEGATION_CONFORMANCE_LEVEL,
-} from "./export/revisableDelegationRecord";
 import { buildUseConstraint } from "./report/wording/useConstraint";
 
 /**
@@ -91,20 +84,13 @@ const buildAgentManifest = (baseUrl = resolveSiteUrl()) => {
        has a chance of being read. */
     use: buildUseConstraint(),
     // Where Whether sits in the loop an institution runs when it delegates
-    // work to machines, and what it emits in the shared record shape. Whether
-    // authorizes nothing and acts on nothing, so it emits belief records only.
+    // work to machines. It exports no records: the decision ledger behind them was
+    // removed on 2026-11-15, so there is no conformance level to declare either.
     revisableDelegation: {
       loopPosition: "act",
       loopRole: "turns changed conditions into weekly operating guidance; the operator acts",
-      standard: REVISABLE_DELEGATION_STANDARD_URL,
-      schema: REVISABLE_DELEGATION_SCHEMA_URL,
-      schemaVersion: REVISABLE_DELEGATION_RECORD_SCHEMA_VERSION,
-      conformanceLevel: WHETHER_REVISABLE_DELEGATION_CONFORMANCE_LEVEL,
-      // A declared level is worth what a reader can check. This names the one
-      // that can contradict it, against the stream at `records` below.
-      verifier: REVISABLE_DELEGATION_VERIFIER_URL,
-      kinds: ["belief"],
-      records: `${baseUrl}/api/decision-memory?format=records`,
+      standard: "https://ethotechnics.org/standards/std-07-revisable-delegation-record",
+      records: null,
       upstream: [],
       downstream: [],
     },
