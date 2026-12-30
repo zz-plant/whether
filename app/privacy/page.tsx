@@ -39,7 +39,7 @@ const subheading = "text-lg font-semibold text-slate-100";
 
 export default function PrivacyPage() {
   return (
-    <LegalPageShell title="Privacy" effectiveDate="12/24/2026">
+    <LegalPageShell title="Privacy" effectiveDate="12/30/2026">
       <section className="space-y-4">
         <p className={paragraph}>
           The guidance is built on public macroeconomic data, and you can read it without an account. The API,
@@ -240,21 +240,6 @@ export default function PrivacyPage() {
           </div>
 
           <div className="space-y-2">
-            <h3 className={subheading}>2.5b Browser notifications, if you turn them on</h3>
-            <p className={paragraph}>
-              If you ask this browser to notify you when conditions change, your browser generates a
-              subscription: an address its own push service assigned, and two keys it made. We store those
-              three things against the random identifier above. That is the whole record: no email
-              address, no reading, and no history of what was sent. It is used to wake this browser when conditions change (a handful of times a year), and for nothing else.
-            </p>
-            <p className={paragraph}>
-              The notification itself carries no content. Your browser fetches what it says when it is
-              shown, which keeps the reading current. Turning notifications off in the page removes the stored
-              subscription. Blocking them in your browser also stops them arriving.
-            </p>
-          </div>
-
-          <div className="space-y-2">
             <h3 className={subheading}>2.6 Abuse limits and server logs</h3>
             <p className={paragraph}>
               Endpoints that send email or accept public writes are rate-limited against the network
@@ -286,9 +271,10 @@ export default function PrivacyPage() {
       <section className="space-y-4">
         <h2 className={heading}>4. How long things are kept</h2>
         <p className={paragraph}>
-          A subscription is kept until you unsubscribe. Saved decisions are kept until you ask for
-          them to be deleted or the browser that owns them is cleared. Cloudflare keeps the request logs
-          and traces in 2.6 for up to seven days. Measurement is retained by Cloudflare Analytics Engine on its own schedule and is read back
+          A subscription is kept until you unsubscribe. Until November 15, 2026, this site could also store
+          decisions you recorded and a browser notification subscription. Nothing on the site uses those records
+          now, but they had no end date, so any that remain are kept until we delete them. Cloudflare keeps the
+          request logs and traces in 2.6 for up to seven days. Measurement is retained by Cloudflare Analytics Engine on its own schedule and is read back
           only in aggregate, over a trailing window, for the operational history published on{" "}
           <Link href="/signals#source-board" className="text-sky-300 underline-offset-2 hover:underline">
             the trust page
