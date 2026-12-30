@@ -146,11 +146,26 @@ export type MarginReading = {
   points: number;
   /** Whether that score sits under its line. Absent where the caller does not know; the move is then left unsaid. */
   belowLine?: boolean;
+  /** The other score is past its own line too (`isOtherScoreAcross`), so this one's move alone names the wrong conditions. */
+  otherAcross?: boolean;
 };
 
 /* Which way the score has to go for conditions to leave this regime by that line. */
 const leavesByRising = (regime: RegimeKey, signal: MarginReading["signal"]): boolean =>
   signal === "tightness" ? regime === "EXPANSION" || regime === "VOLATILE" : regime === "SCARCITY" || regime === "VOLATILE";
+
+/** Whether the score the margin is not measured on already sits past its line, for the conditions published. */
+export const isOtherScoreAcross = (
+  regime: string | undefined,
+  signal: MarginReading["signal"],
+  scores: { tightness: number; riskAppetite: number },
+  thresholds: { tightnessRegime: number; riskAppetiteRegime: number },
+): boolean => {
+  if (!regime || !isRegimeKey(regime)) return false;
+  const other = signal === "tightness" ? "riskAppetite" : "tightness";
+  const above = other === "tightness" ? scores.tightness > thresholds.tightnessRegime : scores.riskAppetite > thresholds.riskAppetiteRegime;
+  return above === leavesByRising(regime, other);
+};
 
 /**
  * The room before a change as the move that uses it up: "Cloudy if risk appetite rises 3 pts"
@@ -160,7 +175,8 @@ const leavesByRising = (regime: RegimeKey, signal: MarginReading["signal"]): boo
  * the running head: the first gave no number and no direction, the second no score, and with two
  * scores that improve in opposite directions a reader could not tell what to watch.
  *
- * Null where the move can't be said: conditions unknown, or which side of its line the score is on.
+ * Null where the move can't be said: conditions unknown, which side of its line the score is on, or
+ * the other score past its line too, where the change takes both and "Conditions change if" says so.
  * A score already over the line has the rest of the way to go, or, once it is far enough past, to hold.
  */
 export const describeMoveToChange = (
@@ -169,7 +185,7 @@ export const describeMoveToChange = (
   /** A paste lands where no page explains "pts", so it spells the word out. */
   distance: (points: number) => string = pointsWord,
 ): string | null => {
-  if (!regime || !isRegimeKey(regime) || margin.belowLine === undefined) return null;
+  if (!regime || !isRegimeKey(regime) || margin.belowLine === undefined || margin.otherAcross) return null;
   const across = getRegimePublicLabel(regimeAcrossLine(regime, margin.signal));
   const label = regimeSignalLabel[margin.signal].toLowerCase();
   const rises = leavesByRising(regime, margin.signal);

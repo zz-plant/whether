@@ -3,7 +3,7 @@ import { getRegimePublicLabel } from "../../regimePresentation";
 import { buildCallChangeLines } from "../data/reportEvidence";
 import { regimeSignalLabel } from "../wording/signalTranslations";
 import type { RegimeSignalKey } from "../wording/reportFormatting";
-import { regimeSignalLabelByKey } from "../wording/reportFormatting";
+import { isOtherScoreAcross, regimeSignalLabelByKey } from "../wording/reportFormatting";
 import type { ReportDynamics } from "../data/reportDataTypes";
 import { describeSignalDirection, SIGNED_TWO, SIGNED_WHOLE } from "./signalClusterReading";
 import { comparisonBasis } from "../changes/comparisonBasis";
@@ -331,6 +331,7 @@ export const buildTrustStripProps = ({
               margin.signal === "tightness"
                 ? assessment.scores.tightness < assessment.thresholds.tightnessRegime
                 : assessment.scores.riskAppetite < assessment.thresholds.riskAppetiteRegime,
+            ...(isOtherScoreAcross(assessment.regime, margin.signal, assessment.scores, assessment.thresholds) ? { otherAcross: true } : {}),
           },
         }
       : {}),

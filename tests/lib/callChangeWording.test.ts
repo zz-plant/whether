@@ -5,7 +5,8 @@ import { computeDiagnostics } from "../../lib/regimeEngineDiagnostics";
 import { advanceRegimeState, classifyRegimeQuadrant, type RegimeMachineSnapshot } from "../../lib/regimeStateMachine";
 import { buildCallChangeLines, buildFlipThreshold } from "../../lib/report/data/reportEvidence";
 import { CALL_CHANGE_RULE } from "../../lib/report/history/trackRecordCopy";
-import { formatMarginReading } from "../../lib/report/wording/reportFormatting";
+import { buildTrustStripProps } from "../../lib/report/signals/evidenceReaderModel";
+import { formatMarginReading, isOtherScoreAcross } from "../../lib/report/wording/reportFormatting";
 import type { RegimeKey } from "../../lib/types";
 
 /*
@@ -96,6 +97,27 @@ describe("what would change the conditions, as the machine does it", () => {
     assert.equal(strip(0, false), "Cloudy if risk appetite rises 6 pts");
     assert.equal(strip(2, false), "Cloudy if risk appetite rises 4 pts");
     assert.equal(strip(7, false), "Cloudy if risk appetite holds");
+  });
+
+  it("names no conditions by one score where both have to move", () => {
+    const scores = { tightness: 68, riskAppetite: 52 };
+    assert.equal(isOtherScoreAcross("SCARCITY", "tightness", scores, thresholds), true);
+    assert.equal(isOtherScoreAcross("SCARCITY", "riskAppetite", { ...scores, tightness: 90 }, thresholds), false);
+    const props = buildTrustStripProps({
+      recordDateLabel: "Jan 4, 2027",
+      confidenceLabel: "LOW",
+      isFallback: false,
+      assessment: {
+        regime: "SCARCITY",
+        diagnostics: { transitionWatch: true },
+        regimeTransition: { pending: true, candidateState: "EXPANSION", nextState: "SCARCITY" },
+        scores,
+        thresholds,
+      },
+    });
+    assert.ok(props.margin);
+    assert.equal(formatMarginReading(props.margin, "SCARCITY"), "Funding pressure 2 pts from its line");
+    assert.equal(props.changeReason, "Sunny if funding pressure is 64 or below and risk appetite is 56 or above");
   });
 
   it("is the rule the site states", () => {
