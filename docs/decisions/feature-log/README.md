@@ -1,7 +1,7 @@
 # Feature log (as built)
 
 The dated record behind the product. This is a decision log, not a short current-state
-spec: 215 entries, 165 of them under product surfaces. Do not read it end to end. Section 1 is
+spec: 216 entries, 166 of them under product surfaces. Do not read it end to end. Section 1 is
 split by area of the site, so open the file for the surface you are changing, or search every
 heading:
 

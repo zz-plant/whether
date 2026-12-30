@@ -341,3 +341,19 @@ The owner asked for a critique of the calls to action and took all five points.
   the runway planner to "Check a decision", which reads the same figures.
 
 Guarded by `tests/callsToAction.test.tsx`, `tests/homeDiscoverability.test.tsx` and `tests/planLines.test.ts`.
+
+### 1.1.131 Lines written for a Freezing week (2026-12-30)
+
+Every surface was built for all four conditions, in weeks that haven't happened, and read. The site has only been live
+in a Freezing week, and these lines were wrong or misleading in another:
+
+- **The "Conditions turned Cloudy" email** gave the week's second action ("Conditions are steady. Continue at the current
+  pace") where the brief led with "Protect the revenue you already have". It prints the headline (`weeklyHeadline`).
+- **The big-move alert** said "This week's guidance hasn't changed" in the same run that could post "Conditions changed".
+  The claim is gone. What to hold off on stays.
+- **What would change the guidance, under the evidence against it on `/signals`** (and `get_counterevidence`) was
+  written from tight or loose alone, so Cloudy said risk appetite had to clear 50 while it was at 57. It is the sentence
+  every other page prints (`buildWeekCallChangesIf`).
+- **Cloudy's description** said investors were picky, beside "Investors are still willing to fund you".
+- **The plan check** warned that a plan assumes money will "remain cheap while funding pressure is elevated". It asks
+  whether the reader can still raise or refinance on good terms.

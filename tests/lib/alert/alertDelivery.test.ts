@@ -10,6 +10,7 @@ import type { AlertDecision } from "../../../lib/alert/alertEvaluator";
 import { resetRegimeAlertRepository } from "../../../lib/storage/regimeAlertRepository";
 import { sha256Hex } from "../../../lib/crypto";
 import { FakeKv } from "../../fixtures/fakeKv";
+import { weeklyHeadline } from "../../../lib/report/data/reportEvidence";
 
 /**
  * Alert mail is enrolled through the email subscription, not through a per-device record.
@@ -245,7 +246,7 @@ describe("the scheduled alert run", () => {
 
     const [text] = texts;
     assert.ok(text);
-    assert.match(text, new RegExp(`^Action now: ${escapeRegExp(snapshot.weeklyCall.actionNow)}$`, "m"));
+    assert.match(text, new RegExp(`^Action now: ${escapeRegExp(weeklyHeadline(snapshot.weeklyCall).action)}$`, "m"));
     assert.match(text, new RegExp(`^Conditions change if: ${escapeRegExp(snapshot.weeklyCall.callChangesIf)}$`, "m"));
     assert.ok(snapshot.assessment.description.length > 0);
     assert.ok(!text.includes(snapshot.assessment.description), "the description is not an action");

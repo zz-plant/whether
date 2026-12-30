@@ -16,6 +16,7 @@ import { unsubscribeHeaders } from "../email/emailShell";
 import { getSubscriberStore, type Subscriber } from "../email/subscriberStore";
 import type { OperatingSnapshot } from "../operatingState/types";
 import type { WeeklyCallContract } from "../report/brief/weeklyCallContract";
+import { weeklyHeadline } from "../report/data/reportEvidence";
 import { assessReadingReadiness, resolveOperatingSnapshot } from "../operatingState/resolveSnapshot";
 import { getRegimePublicLabel } from "../regimePresentation";
 import { sentMarkers } from "../delivery/onceFor";
@@ -258,7 +259,9 @@ export const runScheduledAlertDelivery = async (options?: {
     regime: assessment.regime,
     tightness: assessment.scores.tightness,
     riskAppetite: assessment.scores.riskAppetite,
-    actionNow: weeklyCall.actionNow,
+    /* The headline the brief leads with, not the contract's second action: the mail said
+       "Continue at the current pace" beside a brief that led with something else. */
+    actionNow: weeklyHeadline(weeklyCall).action,
     callChangesIf: weeklyCall.callChangesIf,
     recordDate,
     thresholds: assessment.thresholds,

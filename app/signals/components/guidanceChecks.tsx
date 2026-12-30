@@ -9,7 +9,7 @@ import { SourceBoard } from "../../trust/sourceBoard";
 import { DistanceHeldChoice } from "../../trust/distanceHeldChoice";
 import { RunHistorySection } from "../../trust/runHistorySection";
 import { ReaderReturnsSection } from "../../trust/readerReturnsSection";
-import { PRIMARY_AUDIENCE_SUMMARY } from "../../../lib/report/wording/reportCopy";
+import { DECISION_CONTRACT_LABELS, PRIMARY_AUDIENCE_SUMMARY } from "../../../lib/report/wording/reportCopy";
 import { buildCalibrationChoice, buildCalibrationChoiceHref, CALIBRATION_DISTANCE_PARAM } from "../../../lib/report/scores/confidenceCalibration";
 import { describeBaseRateMonth } from "../../../lib/report/signals/evidenceReaderModel";
 import { buildScoreCompositionHistory } from "../../../lib/report/scores/scoreCompositionHistory";
@@ -108,7 +108,7 @@ export const guidanceCheckSections = ({
             ))}
           </ul>
         )}
-        <p className="text-xs text-slate-400">Reconsideration line: {counterevidence.reconsiderationLine}</p>
+        <p className="text-xs text-slate-400">{DECISION_CONTRACT_LABELS.watch.postureFlips}: {counterevidence.reconsiderationLine}</p>
       </div>
       <div id="confidence-limits" className="space-y-3">
         <DistanceHeldChoice
