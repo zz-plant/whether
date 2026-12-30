@@ -318,5 +318,8 @@ Guarded by `tests/app/share/portfolioTriageDisclosure.test.tsx`, `tests/lib/repo
 
 Portfolio triage marked a company listed with no cash, spend, revenue or runway RESILIENT, with "Healthy buffer" beside it.
 Nothing about it had been checked. It reads "No figures" now, sits outside the resilient count, and is told what to add. The
-API, the SDK and the MCP tool return `NO_FIGURES` and a `noFigures` count. Companies with any figure score as before. Guarded
-by `tests/lib/shippedCapabilities.test.ts`.
+API, the SDK and the MCP tool return `NO_FIGURES` and a `noFigures` count.
+
+The same day, a company with no cash or no spend figure, and so no runway, stopped reading RESILIENT too. It reads "Not
+enough figures" (`NOT_ENOUGH_FIGURES`) and is told which figure to add. One that has a flag, a runway, or revenue covering
+its spend keeps its score. Guarded by `tests/lib/shippedCapabilities.test.ts`.
