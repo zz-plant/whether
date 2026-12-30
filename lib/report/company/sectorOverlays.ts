@@ -27,7 +27,7 @@ type SectorOverlay = {
   resumeWhen: string;
 };
 
-const SECTOR_LABELS: Record<SectorKey, string> = {
+export const SECTOR_LABELS: Record<SectorKey, string> = {
   "b2b-saas": "B2B SaaS",
   consumer: "Consumer",
   "deeptech-ai": "DeepTech / AI Infrastructure",
