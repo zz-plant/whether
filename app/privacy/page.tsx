@@ -311,8 +311,8 @@ export default function PrivacyPage() {
             <LocalDataControls />
           </li>
           <li>
-            Clear site data for this site to remove everything held in your browser: your figures,
-            watched decisions, drafts, and the stage, runway and decision cookies.
+            &ldquo;Clear saved data&rdquo; keeps two things: a choice to turn measurement off, and the pages saved for
+            offline reading (2.5a). Clearing this site&rsquo;s data in your browser&rsquo;s settings removes those too.
           </li>
           <li>
             Ask for a copy of what is held against your address, or for it to be deleted, by emailing{" "}

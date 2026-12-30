@@ -3,7 +3,36 @@
 import { useId, useState, type ChangeEvent } from "react";
 import { STORAGE_KEYS } from "../../lib/storage/keys";
 
-const TRANSFER_KEYS: readonly string[] = Object.values(STORAGE_KEYS).filter((key) => key !== STORAGE_KEYS.landing);
+/** What a tab counts for itself is no use on another device. */
+const TAB_KEYS: readonly string[] = [STORAGE_KEYS.landing, STORAGE_KEYS.operatorWorkflowLastPath, STORAGE_KEYS.scriptReloads];
+const TRANSFER_KEYS: readonly string[] = Object.values(STORAGE_KEYS).filter((key) => !TAB_KEYS.includes(key));
+
+type KeyStore = Pick<Storage, "length" | "key" | "removeItem">;
+
+/**
+ * Removes everything this site saved here: every storage key, listed or not, and the stage, runway
+ * and decision cookies (2026-12-30). It went by the list alone, which had none of the cookies, the
+ * watched decisions or the draft lines. A choice to turn measurement off stays, because losing it
+ * would switch measurement back on unasked, and so do the tab's landing marks, or this tab's visit
+ * would be counted twice.
+ */
+export const clearSavedData = (page: { localStorage: KeyStore; sessionStorage: KeyStore; document: Pick<Document, "cookie"> }) => {
+  const stays = (key: string) =>
+    key === STORAGE_KEYS.measurementOff || key === STORAGE_KEYS.landing || key.startsWith("whether.content-measurement.");
+  for (const area of ["localStorage", "sessionStorage"] as const) {
+    try {
+      const store = page[area];
+      const keys = Array.from({ length: store.length }, (_, index) => store.key(index));
+      for (const key of keys) if (key !== null && !stays(key)) store.removeItem(key);
+    } catch {
+      // Storage can be blocked; the rest can still go.
+    }
+  }
+  for (const pair of page.document.cookie.split(";")) {
+    const name = pair.split("=")[0]?.trim() ?? "";
+    if (name.startsWith("whether-")) page.document.cookie = `${name}=; path=/; max-age=0; SameSite=Lax`;
+  }
+};
 
 const readStored = (): Record<string, string> => {
   const data: Record<string, string> = {};
@@ -17,6 +46,9 @@ const readStored = (): Record<string, string> => {
   }
   return data;
 };
+
+const CLEAR_WARNING =
+  "This clears your figures, stage, runway range, the decision you picked, watched decisions, draft lines, recent questions and theme from this browser. It can't be undone.";
 
 /**
  * Self-serve export, import and clear for the data this browser holds. No account:
@@ -68,13 +100,8 @@ export function LocalDataControls() {
       setConfirmingClear(true);
       return;
     }
-    for (const key of TRANSFER_KEYS) {
-      try {
-        window.localStorage.removeItem(key);
-      } catch {
-        // Continue clearing the rest.
-      }
-    }
+    clearSavedData(window);
+    setConfirmingClear(false);
     setStatus("Cleared. Reloading…");
     window.setTimeout(() => window.location.reload(), 400);
   };
@@ -104,9 +131,18 @@ export function LocalDataControls() {
         >
           {confirmingClear ? "Yes, clear it" : "Clear saved data"}
         </button>
+        {confirmingClear ? (
+          <button
+            type="button"
+            onClick={() => setConfirmingClear(false)}
+            className="weather-button weather-focus-ring weather-press-scale inline-flex min-h-[44px] items-center px-3 py-2 text-fluid-sm font-semibold"
+          >
+            Keep it
+          </button>
+        ) : null}
       </div>
-      <output aria-live="polite" className="block min-h-[1.25rem] text-fluid-nano text-slate-400">
-        {status ?? ""}
+      <output aria-live="polite" className="block min-h-[1.25rem] text-fluid-sm text-slate-300">
+        {confirmingClear ? CLEAR_WARNING : (status ?? "")}
       </output>
     </div>
   );

@@ -291,7 +291,7 @@ export type OpenedPlan = {
   query: string;
   plan: string;
   /** The plan as edited here: what its link can't hold (a filing's name, every figure cleared) stays on screen. */
-  edited?: { profile: OperatorProfile; stage: OperatorStage | null };
+  edited?: { profile: OperatorProfile; stage: OperatorStage | null; /** Opened by an example button. */ example?: true };
 };
 
 /**

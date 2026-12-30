@@ -33,8 +33,9 @@ cites, copies, hands off, streams, approves or evaluates an answer.
 - **Answers are addressable.** Keep the question or selected answer in the URL (`?ask=`) and
   offer a copy-link action beside the answer. Streaming progress uses `/api/agent/ask` NDJSON; keep
   the final result event the same shape as the plain GET tool.
-- **Browser data is portable.** `LocalDataControls` on `/privacy` exports/imports/clears the
-  `STORAGE_KEYS` registry; add new local keys there and to the privacy inventory test.
+- **Browser data is portable.** `LocalDataControls` on `/privacy` exports and imports the
+  `STORAGE_KEYS` registry, and clears every local key and `whether-` cookie but the measurement choice;
+  add new local keys there and to the privacy inventory test.
 - **Copy is honest.** A tool answer names the tool and the reading date; feedback that stays
   on the device says so. Copy actions that are not the guidance pass `activationCommitment={null}`.
 - **Tests.** A new primitive or client island needs a render test under

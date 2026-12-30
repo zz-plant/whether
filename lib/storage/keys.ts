@@ -24,6 +24,11 @@ export const STORAGE_KEYS = {
   landing: "whether.landing",
   /** Session storage: how many times this tab has reloaded itself for a missing script, and when (`lib/runtime/missingScript.ts`). */
   scriptReloads: "whether.scriptReloads",
+  /** Decisions the reader watches (`lib/report/decisions/localTrackedDecisions.ts`). */
+  trackedDecisions: "whether.trackedDecisions.v1",
+  /** The reader's own pause and restart lines, not yet sent, and what they changed (`thresholdsPanel.tsx`). */
+  thresholdDraft: "whether.thresholdDraft",
+  thresholdAudit: "whether.thresholdAudit",
   /** Recent grounded questions, kept in this browser only. */
   askRecent: "whether.ask.recent",
   /** Device-local answer feedback, kept in this browser only. */

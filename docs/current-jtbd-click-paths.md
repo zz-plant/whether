@@ -101,7 +101,7 @@ The page index runs `Rule for each area` · `Rules before you commit` · `Check 
 
 **Clicks**
 1. Click `Decide` in the header, then `Runway planner` in its tab row (`Decide` · `Runway planner` · `Scenarios` · `SaaS multiples`), which opens `/operate/financial`. The `Finance strategy` step on `/operate` links to the same page.
-2. In `Runway planner`, enter `Cash in the bank ($)`, `Monthly spend ($)` and `Monthly revenue ($)` (0 counts). `Enter runway in months instead` swaps the cash box for `Runway (months)`; typing either replaces the other. `Try an example` fills all three.
+2. In `Runway planner`, enter `Cash in the bank ($)`, `Monthly spend ($)` and `Monthly revenue ($)` (0 counts). `Enter runway in months instead` swaps the cash box for `Runway (months)`; typing either replaces the other. `Try an example` fills all three, on this page only, and `Clear the example` puts your own figures and stage back.
 3. Read `Your runway` beside them: the months, then the chart: cash falling to the month it runs out, the date to start raising by marked on it, and the range to hold under the same months. Cash and spend alone give "At least …"; until then the panel names what is missing. A company whose revenue covers its spending is told there is no runway to plan against.
 4. Under it, read `Raise` (one month to start by; change `Months to close a round` or `Months of cash left after` and it moves), `If you hire first`, `Spending` and `Getting to <n> months`, each over the week's own line for that area, then click `Copy plan summary`, or `Copy link to this plan` for a link that opens on the same figures.
 5. Optional: open `Assumes …` to change stage, sector and growth, or `Public company? Fill from an SEC filing`.

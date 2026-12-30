@@ -125,8 +125,9 @@ describe("runway planner panel", () => {
     assert.match(render(), /Try an example:/);
     assert.doesNotMatch(render("cash=2100000"), /Try an example:/);
     const example = text(render("cash=3500000&burn=220000&revenue=60000"));
-    assert.match(example, /Example Series A figures, not yours\./);
-    assert.match(example, /Clear these figures/);
+    assert.match(example, /Example Series A figures, not yours\. Clear the example to enter your own\./);
+    assert.match(example, /Clear the example/);
+    assert.doesNotMatch(example, /Clear these figures|came from a link/);
   });
 });
 
