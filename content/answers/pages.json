@@ -546,7 +546,7 @@
     ],
     "thresholdFocus": "both",
     "contextHeading": "Why the pause points are set in advance",
-    "context": "Each pause line is six points past the line where conditions change, and each restart line is four points inside it. Without that gap, one noisy reading could make you stop something and then start it again. When we checked our published room before a change, we found it's a measure of distance from that line, not probability. We don't have data on demand for your product, so you'll need to bring those numbers yourself.",
+    "context": "Each pause line is six points past the line where conditions can change, and each restart line is four points inside it. Without that gap, one noisy reading could make you stop something and then start it again. When we checked our published room before a change, we found it's a measure of distance from that line, not probability. We don't have data on demand for your product, so you'll need to bring those numbers yourself.",
     "companyInputs": [
       "Your runway in months, compared with the safe band for current conditions.",
       "The spending and hires you'd stop, delay or keep if you paused each area.",
@@ -1134,7 +1134,7 @@
       },
       {
         "question": "What counts as a recovery on this site?",
-        "answer": "Conditions change when funding pressure or risk appetite crosses its line and stays there. Under “What would change this answer” you can see how far each score is from its line."
+        "answer": "Conditions change when funding pressure or risk appetite is at least 6 points past its line at a second reading. Under “What would change this answer” you can see how far each score has to move."
       }
     ]
   },

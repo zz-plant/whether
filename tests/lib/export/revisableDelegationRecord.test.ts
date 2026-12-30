@@ -132,8 +132,8 @@ describe("STD-07 export of decision memory", () => {
     assert.ok(first);
     assert.ok(second);
     assert.ok(third);
-    assert.match(first, /funding pressure moves below the 70 line where conditions change \(recorded 72\)/);
-    assert.match(second, /risk appetite moves below the 50 line where conditions change \(recorded 52\)/);
+    assert.match(first, /funding pressure moves below the 70 line where conditions can change \(recorded 72\)/);
+    assert.match(second, /risk appetite moves below the 50 line where conditions can change \(recorded 52\)/);
     assert.equal(third, "tightness drops below 70");
     assert.ok(decision.invalidated_by.every((entry) => entry.check === "https://whether.work/api/weekly"));
     assert.equal(regime.invalidated_by.length, 2);

@@ -348,6 +348,18 @@ const RISK_POINTS_PER_SLOPE_POINT =
 export const RISK_GAP_TO_TIGHTNESS_EQUIVALENT =
   TIGHTNESS_POINTS_PER_RATE_POINT / RISK_POINTS_PER_SLOPE_POINT;
 
+/**
+ * How far past its line a score has to be for conditions to change: the confirmation
+ * gate holds a change while either score is closer than this to its own line, however
+ * many readings it has waited. Every sentence that says what would change conditions
+ * names the score this far past the line (`clearOfLine`), not the line.
+ */
+export const CLEAR_OF_LINE_POINTS = 6;
+
+/** The score at which a crossing is clear of its line: 56 for a line at 50 crossed upward, 44 downward. */
+export const clearOfLine = (line: number, direction: "riseAbove" | "fallToOrBelow"): number =>
+  direction === "riseAbove" ? line + CLEAR_OF_LINE_POINTS : line - CLEAR_OF_LINE_POINTS;
+
 export const REGIME_CONFIDENCE_NEAR_THRESHOLD = 5;
 export const REGIME_CONFIDENCE_MEDIUM_THRESHOLD = 12;
 export const CONFIDENCE_PERCENT_BASELINE = 55;

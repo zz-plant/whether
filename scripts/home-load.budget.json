@@ -1,6 +1,6 @@
 {
-  "words": 1205,
-  "numbers": 189,
+  "words": 1214,
+  "numbers": 191,
   "wordsBeforeAreas": 64,
   "folds": 7,
   "buttons": 10,
@@ -9,5 +9,5 @@
   "riskAppetite": 17,
   "jargon": 2,
   "hardSentences": 0,
-  "longestSentence": 22
+  "longestSentence": 19
 }

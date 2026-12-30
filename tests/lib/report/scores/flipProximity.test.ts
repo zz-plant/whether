@@ -7,6 +7,7 @@ import { describePolicyHold } from "../../../../lib/report/wording/regimeDescrip
 import { evaluateRegime, type RegimeAssessment } from "../../../../lib/regimeEngine";
 import { macroSeries } from "../../../../lib/macroSnapshot";
 import { snapshotData } from "../../../../lib/snapshot";
+import { CLEAR_OF_LINE_POINTS } from "../../../../lib/regimeEngineCore";
 import { classifyRegimeQuadrant } from "../../../../lib/regimeStateMachine";
 import type { TreasuryData } from "../../../../lib/types";
 import { macros, treasury as heldTreasury } from "../../../factories/exportFixtures";
@@ -88,7 +89,7 @@ describe("the change line in interest-rate terms", () => {
     assert.ok(risk);
     const gap = assessment.thresholds.riskAppetiteRegime - assessment.scores.riskAppetite;
     assert.ok(gap > 0, "fixture sits below the risk line");
-    const expected = Math.ceil((gap + 0.5) / 40 * 100) / 100;
+    const expected = Math.ceil((gap + CLEAR_OF_LINE_POINTS - 0.5) / 40 * 100) / 100;
     assert.ok(Math.abs(risk.inputMove - expected) <= 0.02, `${risk.inputMove} vs ${expected}`);
     assert.equal(risk.pointsToBoundary, gap);
   });
@@ -131,15 +132,20 @@ describe("the change line in interest-rate terms", () => {
      for any change of quadrant from the published conditions, found one at the
      first step, and reported a 0.01 move toward conditions the scores already sat
      in; the sentence above it said "(already true at 41)". */
-  it("translates no line the change sentence calls already crossed", () => {
+  it("translates what is left of a crossing, and nothing once the score is there", () => {
     const stormy = withYields(STORMY_YIELDS);
     assert.ok(stormy.scores.riskAppetite <= stormy.thresholds.riskAppetiteRegime, "the scores sit on the risk-off side");
     const heldSunny = { ...stormy, regime: "EXPANSION" as const };
     const crossed = buildCallChangeLines(heldSunny).find((line) => line.tripped);
     assert.equal(crossed?.metric, "riskAppetite", "published Sunny, risk appetite is already through its line");
-    const moves = buildFlipProximity(heldSunny);
-    assert.ok(moves.every((entry) => entry.axis !== "riskAppetite"));
-    assert.ok(moves.every((entry) => Math.abs(entry.inputMove) > 0.01));
+    const there = { ...heldSunny, scores: { ...heldSunny.scores, riskAppetite: 44 } };
+    assert.equal(buildCallChangeLines(there).find((line) => line.tripped)?.clear, true, "far enough past it to change conditions");
+    assert.deepEqual(buildFlipProximity(there), []);
+    /* Past the line by too little to change conditions: the move that gets it the rest of the way. */
+    const close = { ...heldSunny, scores: { ...heldSunny.scores, riskAppetite: 48 } };
+    const [rest, ...others] = buildFlipProximity(close);
+    assert.deepEqual([rest?.axis, others.length], ["riskAppetite", 0]);
+    assert.ok((rest?.inputMove ?? 0) < -0.01);
   });
 
   it("says nothing on a held week, whose change sentence is the hold's condition", () => {
@@ -154,8 +160,8 @@ describe("what would change the guidance, in one line", () => {
     const line = buildCallChangeLine({ weeklyCall: callOf(assessment), assessment });
     const nearest = [...buildCallChangeLines(assessment)].sort((left, right) => (left.distance ?? 0) - (right.distance ?? 0))[0];
     assert.ok(nearest);
-    assert.equal(line, `Conditions change if: ${nearest.text}.`);
-    assert.ok(buildFlipThreshold(assessment).toLowerCase().includes(nearest.text.toLowerCase()));
+    assert.equal(line, `Conditions change if: ${nearest.clause}. It takes two readings in a row.`);
+    assert.ok(buildFlipThreshold(assessment).toLowerCase().includes(nearest.clause.toLowerCase()));
   });
 
   it("is the hold's own condition on a held week", () => {

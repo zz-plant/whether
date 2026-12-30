@@ -32,8 +32,7 @@ describe("buildRegimeFlipState", () => {
     assert.equal(state.pendingCandidate, "DEFENSIVE");
     assert.match(state.text, /Funding pressure is 74, already above 70\./);
     assert.match(state.text, /Conditions haven't changed yet/);
-    assert.match(state.text, /stay Sunny until the change is confirmed/);
-    assert.match(state.text, /then turn Cloudy/);
+    assert.match(state.text, /They turn Cloudy once both scores are at least 6 points from their lines\./);
     // The watched line is the one that changes the flip target, not the one
     // already crossed.
     assert.equal(state.watch.dimension, "riskAppetite");
@@ -56,7 +55,7 @@ describe("buildRegimeFlipState", () => {
     // 0.30pp curve move). Crossing it from a willing-risk call names the
     // regime that crossing actually produces — Cloudy, the tight-willing
     // quadrant.
-    assert.match(state.text, /Funding pressure rises from 56 to above 70\. Conditions then turn Cloudy\./);
+    assert.match(state.text, /Funding pressure rises from 56 to 76 for two readings in a row\. Conditions then turn Cloudy\./);
     assert.equal(state.watch.dimension, "tightness");
   });
 
@@ -79,6 +78,6 @@ describe("buildRegimeFlipState", () => {
       regimeTransition: heldForDefensive(),
     });
 
-    assert.match(state.text, /If risk appetite falls to or below 50, conditions would turn Freezing\./);
+    assert.match(state.text, /If risk appetite falls to or below 50, conditions could turn Freezing\./);
   });
 });

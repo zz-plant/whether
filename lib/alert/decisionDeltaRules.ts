@@ -133,7 +133,7 @@ export const buildDecisionDeltaRules = (
       decisionArea: "posture",
       action: `Conditions changed from ${getRegimePublicLabel(previous.regime)} to ${getRegimePublicLabel(current.regime)}. Reread last week's plan.`,
       /* Not one line, so no number: 0 here is a placeholder, and the alert's
-         reason printed it as "Trigger 0.00 vs The line where conditions change
+         reason printed it as "Trigger 0.00 vs The line where conditions can change
          0.00". `reversal` names both lines with their numbers. */
       thresholdLabel: "The change line",
       thresholdValue: 0,

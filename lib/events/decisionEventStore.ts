@@ -2,6 +2,7 @@ import { getWhetherKv, type KvNamespace } from "../runtime/kv";
 import { DurableEventLog, parseCursor } from "../storage/eventLog";
 import { selectStoreByBinding } from "../runtime/storeSelection";
 import type { RegimeDiagnostics, RegimeKey, RegimeThresholds } from "../regimeEngine";
+import { clearOfLine } from "../regimeEngineCore";
 
 export type RegimeDecisionEvent = {
   id: string;
@@ -195,14 +196,14 @@ const buildReversalConditions = (
   const tightening = isTightening(previousState, nextState);
   if (tightening) {
     return [
-      `Funding pressure <= ${thresholds.tightnessRegime} for two readings in a row.`,
-      `Risk appetite > ${thresholds.riskAppetiteRegime} for two readings in a row.`,
+      `Funding pressure is ${clearOfLine(thresholds.tightnessRegime, "fallToOrBelow")} or below for two readings in a row.`,
+      `Risk appetite is ${clearOfLine(thresholds.riskAppetiteRegime, "riseAbove")} or above for two readings in a row.`,
     ];
   }
 
   return [
-    `Funding pressure > ${thresholds.tightnessRegime} for two readings in a row.`,
-    `Risk appetite <= ${thresholds.riskAppetiteRegime} for two readings in a row.`,
+    `Funding pressure is ${clearOfLine(thresholds.tightnessRegime, "riseAbove")} or above for two readings in a row.`,
+    `Risk appetite is ${clearOfLine(thresholds.riskAppetiteRegime, "fallToOrBelow")} or below for two readings in a row.`,
   ];
 };
 

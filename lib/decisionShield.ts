@@ -4,6 +4,7 @@
  */
 import type { RegimeAssessment } from "./regimeEngine";
 import { REGIME_REVERSAL_DAYS } from "./regimeEngine";
+import { clearOfLine } from "./regimeEngineCore";
 import { BASE_RATE_SOURCE_LABELS } from "./report/wording/regimeDescription";
 import { REGIME_LABELS } from "./regimePresentation";
 import { formatSignalReading } from "./report/wording/signalTranslations";
@@ -185,18 +186,18 @@ const buildReversalTrigger = (assessment: RegimeAssessment, action: DecisionActi
   const hold = `for ${REGIME_REVERSAL_DAYS} straight days`;
 
   if (assessment.regime === "SCARCITY") {
-    return `Revisit once ${cash} drops below ${tightnessRegime} and ${risk} rises above ${riskAppetiteRegime} ${hold}.`;
+    return `Revisit once ${cash} falls to ${clearOfLine(tightnessRegime, "fallToOrBelow")} or below and ${risk} rises to ${clearOfLine(riskAppetiteRegime, "riseAbove")} or above ${hold}.`;
   }
 
   if (assessment.regime === "DEFENSIVE") {
-    return `Revisit once ${cash} drops below ${tightnessRegime}, or ${risk} falls to or below ${riskAppetiteRegime} ${hold}.`;
+    return `Revisit once ${cash} falls to ${clearOfLine(tightnessRegime, "fallToOrBelow")} or below, or ${risk} falls to ${clearOfLine(riskAppetiteRegime, "fallToOrBelow")} or below ${hold}.`;
   }
 
   if (assessment.regime === "VOLATILE") {
-    return `Revisit once ${cash} rises above ${tightnessRegime}, or ${risk} rises above ${riskAppetiteRegime} ${hold}.`;
+    return `Revisit once ${cash} rises to ${clearOfLine(tightnessRegime, "riseAbove")} or above, or ${risk} rises to ${clearOfLine(riskAppetiteRegime, "riseAbove")} or above ${hold}.`;
   }
 
-  return `Revisit once ${cash} rises above ${tightnessRegime}, or ${risk} falls to or below ${riskAppetiteRegime} ${hold}.`;
+  return `Revisit once ${cash} rises to ${clearOfLine(tightnessRegime, "riseAbove")} or above, or ${risk} falls to ${clearOfLine(riskAppetiteRegime, "fallToOrBelow")} or below ${hold}.`;
 };
 
 export const evaluateDecision = (

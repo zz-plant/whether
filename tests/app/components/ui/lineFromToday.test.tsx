@@ -86,7 +86,7 @@ describe("the strip under a page's title", () => {
   });
 
   it("says which score would change conditions, which way and by how much", () => {
-    assert.match(renderToStaticMarkup(<TrustStrip {...props} regime="SCARCITY" />), /Cloudy if risk appetite rises 3 pts/);
+    assert.match(renderToStaticMarkup(<TrustStrip {...props} regime="SCARCITY" />), /Cloudy if risk appetite rises 9 pts/);
   });
 
   it("leaves out what the card it sits on already says", () => {

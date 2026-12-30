@@ -80,9 +80,9 @@ const VETO_CONTRIBUTOR = /market stress (veto|unwinding)/i;
 const isRiskAppetiteVetoed = ({ diagnostics }: ProximityInputs) =>
   diagnostics.boundaryContributors.some((contributor) => VETO_CONTRIBUTOR.test(contributor));
 
-/** Whether a projected score is on the far side of the line, by the sentence's own inequality. */
+/** Whether a projected score is far enough past the line for conditions to change, where the sentence says the move ends. */
 const isPast = (line: CallChangeLine, score: number) =>
-  line.direction === "riseAbove" ? score > line.threshold : score <= line.threshold;
+  line.direction === "riseAbove" ? score >= line.target : score <= line.target;
 
 /**
  * The first move toward the line at which the projected score is past it. Both
@@ -159,7 +159,7 @@ const tightnessProximity = ({ scores, thresholds }: ProximityInputs, line: CallC
 
 /**
  * Each line of the guidance's "Conditions change if" sentence, as the market
- * move that crosses it, in the sentence's order. A line already crossed, a line
+ * move that takes the score there, in the sentence's order. A score already there, a line
  * no move within 3 points reaches (a tightening-speed term large enough that no
  * rate level brings the score under the line, say) and an input the reading
  * imputed are left out rather than reported at the scan's edge; a held week,
@@ -167,8 +167,10 @@ const tightnessProximity = ({ scores, thresholds }: ProximityInputs, line: CallC
  */
 export const buildFlipProximity = (assessment: ProximityInputs): FlipProximity[] => {
   if (assessment.policyAssessment.refusal.refused) return [];
-  return buildCallChangeLines(assessment)
-    .filter((line) => !line.tripped)
+  const lines = buildCallChangeLines(assessment);
+  const waiting = lines.some((line) => line.tripped);
+  return lines
+    .filter((line) => !line.clear && (waiting ? line.tripped : true))
     .flatMap((line) => {
       const translated = line.metric === "tightness"
         ? tightnessProximity(assessment, line)

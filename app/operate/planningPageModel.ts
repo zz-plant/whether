@@ -309,7 +309,7 @@ export async function buildPlanningPageModel(
                 h("p", { className: "text-xs leading-5 text-slate-400" },
                   snapshot.homeBriefModel.revisitDecisions
                     ? "Before adding fixed costs or growing scope, look again at what you approved last week."
-                    : `Nothing to revisit. Keep your current plan unless funding pressure crosses ${assessment.thresholds.tightnessRegime}.`,
+                    : "Nothing to revisit. Keep your current plan unless conditions change.",
                 ),
                 /* Under the table: how these lines would have held each area, month by month.
                    Folded on arrival so the page opens on the rules, not a twelve-month

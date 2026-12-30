@@ -148,7 +148,7 @@ const buildInputInfluenceDescription = ({
     return gap >= 0
       ? {
           pressureLabel: gap >= 8 ? "Strong reason for caution" : "Reason for caution",
-          effectDetail: `Funding pressure is ${rawValue.toFixed(1)}: ${gap.toFixed(1)} points above ${tightnessLine}, where conditions change. Keep approvals and fixed costs tight.`,
+          effectDetail: `Funding pressure is ${rawValue.toFixed(1)}: ${gap.toFixed(1)} points above ${tightnessLine}, where conditions can change. Keep approvals and fixed costs tight.`,
           watchLabel: `Change line ${tightnessLine}`,
           watchValue: threshold,
           watchDistanceLabel: `${gap.toFixed(1)} pts above`,
@@ -159,7 +159,7 @@ const buildInputInfluenceDescription = ({
         }
       : {
           pressureLabel: Math.abs(gap) >= 8 ? "Room to expand" : "Room to loosen",
-          effectDetail: `Funding pressure is ${rawValue.toFixed(1)}: ${Math.abs(gap).toFixed(1)} points below ${tightnessLine}, where conditions change. We'd loosen the guidance if the other inputs improve too.`,
+          effectDetail: `Funding pressure is ${rawValue.toFixed(1)}: ${Math.abs(gap).toFixed(1)} points below ${tightnessLine}, where conditions can change. We'd loosen the guidance if the other inputs improve too.`,
           watchLabel: `Change line ${tightnessLine}`,
           watchValue: threshold,
           watchDistanceLabel: `${Math.abs(gap).toFixed(1)} pts below`,
@@ -178,7 +178,7 @@ const buildInputInfluenceDescription = ({
     return gap >= 0
       ? {
           pressureLabel: gap >= 8 ? "Plenty of room to expand" : "Room to expand",
-          effectDetail: `Risk appetite is ${rawValue.toFixed(1)}: ${gap.toFixed(1)} points above ${riskLine}, where conditions change. That leaves room for bigger bets you can undo.`,
+          effectDetail: `Risk appetite is ${rawValue.toFixed(1)}: ${gap.toFixed(1)} points above ${riskLine}, where conditions can change. That leaves room for bigger bets you can undo.`,
           watchLabel: `Change line ${riskLine}`,
           watchValue: threshold,
           watchDistanceLabel: `${gap.toFixed(1)} pts above`,
@@ -189,7 +189,7 @@ const buildInputInfluenceDescription = ({
         }
       : {
           pressureLabel: Math.abs(gap) >= 8 ? "Investors are cautious" : "Investors are a little cautious",
-          effectDetail: `Risk appetite is ${rawValue.toFixed(1)}: ${Math.abs(gap).toFixed(1)} points below ${riskLine}, where conditions change. Keep bets small.`,
+          effectDetail: `Risk appetite is ${rawValue.toFixed(1)}: ${Math.abs(gap).toFixed(1)} points below ${riskLine}, where conditions can change. Keep bets small.`,
           watchLabel: `Change line ${riskLine}`,
           watchValue: threshold,
           watchDistanceLabel: `${Math.abs(gap).toFixed(1)} pts below`,

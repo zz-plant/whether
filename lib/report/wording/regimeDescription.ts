@@ -15,6 +15,7 @@
  * not like a commit to a scoring file.
  */
 import {
+  CLEAR_OF_LINE_POINTS,
   BASE_RATE_VELOCITY_LOOKBACK_DAYS,
   BASE_RATE_VELOCITY_POINTS,
   BASE_RATE_VELOCITY_THRESHOLD,
@@ -338,7 +339,10 @@ const describeTransitionReason = (cause: RegimeTransitionCause): string => {
     ? `${cause.crossings.map(describeLineCrossing).join("; ")}.`
     : "The scores moved enough to change conditions.";
   if (cause.outcome === "pending") {
-    return `${crossing} The change is waiting to be confirmed (${cause.pendingCount}/${cause.confirmationGate}).`;
+    /* "Waiting to be confirmed (2/2)" until 2026-12-30: enough readings, and no change. */
+    return cause.pendingCount < cause.confirmationGate
+      ? `${crossing} Conditions change if both scores are at least ${CLEAR_OF_LINE_POINTS} points from their lines at the next reading.`
+      : `${crossing} Conditions haven't changed, because a score is still close to its line or an input is missing.`;
   }
   return cause.shock
     ? `${crossing} The score jumped past the line in one step, with no reading close to it first.`

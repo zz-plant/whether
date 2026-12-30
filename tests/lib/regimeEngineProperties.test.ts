@@ -1065,10 +1065,11 @@ describe("every pair of whole-number scores, at the default lines", () => {
     everyPair((scores, at) => {
       const regime = expectedConditions(scores);
       for (const line of buildCallChangeLines({ regime, scores, thresholds: DEFAULT_THRESHOLDS })) {
-        const where = `${line.metric} ${at}: ${line.text}`;
+        const where = `${line.metric} ${at}: ${line.clause}`;
         assert.equal(line.tripped, false, `the conditions match the scores, so no line is already crossed: ${where}`);
         assert.ok(line.distance !== null && line.distance >= 1, where);
-        const landing = line.direction === "riseAbove" ? line.threshold + 1 : line.threshold;
+        const landing = line.target;
+        assert.equal(Math.abs(landing - line.threshold), 6, where);
         assert.equal(line.direction === "riseAbove", landing > scores[line.metric], `the way it says to move: ${where}`);
         assert.notEqual(expectedConditions({ ...scores, [line.metric]: landing }), regime, `getting there changes the conditions: ${where}`);
         const before = line.direction === "riseAbove" ? line.threshold : line.threshold + 1;

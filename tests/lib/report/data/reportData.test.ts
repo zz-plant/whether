@@ -536,11 +536,11 @@ describe("buildFlipThreshold", () => {
     };
     /* The answer pages said "Trigger tighter mode if funding pressure rises
        above 70" on a Freezing week already at 90; the line out is the other way. */
-    assert.equal(buildFlipThreshold(reading, "tightness"), "Funding pressure falls 20 pts from 90 to 70 or below.");
-    assert.equal(buildFlipThreshold(reading, "riskAppetite"), "Risk appetite rises 2 pts from 48 to clear 50.");
+    assert.equal(buildFlipThreshold(reading, "tightness"), "Funding pressure falls 26 pts from 90 to 64. It takes two readings in a row. Both scores also have to be at least 6 pts from their lines.");
+    assert.equal(buildFlipThreshold(reading, "riskAppetite"), "Risk appetite rises 8 pts from 48 to 56. It takes two readings in a row.");
     assert.equal(
       buildFlipThreshold(reading),
-      "Funding pressure falls 20 pts from 90 to 70 or below, or risk appetite rises 2 pts from 48 to clear 50.",
+      "Funding pressure falls 26 pts from 90 to 64, or risk appetite rises 8 pts from 48 to 56. Either takes two readings in a row.",
     );
   });
 
@@ -555,20 +555,19 @@ describe("buildFlipThreshold", () => {
   });
 
   it("leads each boundary with the distance to it, in the direction it trips", () => {
-    // Scarcity flips on funding pressure falling to 70 or below, or risk
-    // appetite rising above 50. From 76 / 45 that is 6 pts down and 5 pts up.
-    // The reader gets the subtraction done, and the inequality survives: a
-    // score *at* 50 does not clear an "above 50" line, so that side says so.
+    // Conditions leave Freezing six points past either line, at 64 or 56. From
+    // 76 / 45 that is 12 pts down and 11 pts up, and the reader gets the
+    // subtraction done.
     const flip = buildFlipThreshold(makeAssessment("SCARCITY"));
-    assert.match(flip, /Funding pressure falls 6 pts from 76 to 70 or below/);
-    assert.match(flip, /risk appetite rises 5 pts from 45 to clear 50/);
+    assert.match(flip, /Funding pressure falls 12 pts from 76 to 64/);
+    assert.match(flip, /risk appetite rises 11 pts from 45 to 56/);
   });
 
   it("returns a future crossing for defensive regimes", () => {
     const flip = buildFlipThreshold(makeAssessment("DEFENSIVE"));
-    // One sentence, both boundaries, each carrying its live reading: in the
-    // move ("from 45"), or after the sentence for a line already crossed.
-    assert.match(flip, /^(Funding pressure|Risk appetite) .+, or (funding pressure|risk appetite) .+\.$/);
+    // A score already past its line leads alone, with what is left of its move
+    // or its reading; otherwise both, each with its reading in the move.
+    assert.match(flip, /^(Funding pressure|Risk appetite) .+\.$/);
     assert.doesNotMatch(flip, /flip condition is|flips this call/i);
     assert.match(flip, /\bfrom \d+ to |\bis \d+ now\./);
     assert.doesNotMatch(flip, /\(/, "no reading in parentheses");
@@ -576,9 +575,9 @@ describe("buildFlipThreshold", () => {
 
   it("returns a future crossing for volatile regimes", () => {
     const flip = buildFlipThreshold(makeAssessment("VOLATILE"));
-    // One sentence, both boundaries, each carrying its live reading: in the
-    // move ("from 45"), or after the sentence for a line already crossed.
-    assert.match(flip, /^(Funding pressure|Risk appetite) .+, or (funding pressure|risk appetite) .+\.$/);
+    // A score already past its line leads alone, with what is left of its move
+    // or its reading; otherwise both, each with its reading in the move.
+    assert.match(flip, /^(Funding pressure|Risk appetite) .+\.$/);
     assert.doesNotMatch(flip, /flip condition is|flips this call/i);
     assert.match(flip, /\bfrom \d+ to |\bis \d+ now\./);
     assert.doesNotMatch(flip, /\(/, "no reading in parentheses");
@@ -586,9 +585,9 @@ describe("buildFlipThreshold", () => {
 
   it("returns a future crossing for expansion regimes", () => {
     const flip = buildFlipThreshold(makeAssessment("EXPANSION"));
-    // One sentence, both boundaries, each carrying its live reading: in the
-    // move ("from 45"), or after the sentence for a line already crossed.
-    assert.match(flip, /^(Funding pressure|Risk appetite) .+, or (funding pressure|risk appetite) .+\.$/);
+    // A score already past its line leads alone, with what is left of its move
+    // or its reading; otherwise both, each with its reading in the move.
+    assert.match(flip, /^(Funding pressure|Risk appetite) .+\.$/);
     assert.doesNotMatch(flip, /flip condition is|flips this call/i);
     assert.match(flip, /\bfrom \d+ to |\bis \d+ now\./);
     assert.doesNotMatch(flip, /\(/, "no reading in parentheses");

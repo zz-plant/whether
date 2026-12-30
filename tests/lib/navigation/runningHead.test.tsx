@@ -96,7 +96,7 @@ describe("running head facts", () => {
         },
       }),
     );
-    assert.equal(facts["data-frame-tension"], "Freezing if risk appetite falls 2 pts");
+    assert.equal(facts["data-frame-tension"], "Freezing if risk appetite falls 8 pts");
     assert.equal(facts["data-frame-tension-near"], "");
   });
 

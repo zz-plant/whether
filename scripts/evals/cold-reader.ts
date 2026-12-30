@@ -227,7 +227,7 @@ async function main() {
         },
         {
           id: "margin",
-          ask: "What does the page say about how close the scores are to the line where conditions change? Quote the phrase.",
+          ask: "What does the page say about how close the scores are to the line where conditions can change? Quote the phrase.",
           check: (answer, _state, pageText) => {
             const normalized = normalize(answer);
             if (/margin|pts|change line|clear of the line|within reach|close to the line|how far from the line/.test(normalized)) {

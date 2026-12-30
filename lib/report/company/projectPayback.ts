@@ -1,6 +1,7 @@
 import { formatCommitmentUsd } from "../../planCommitment";
 import type { PaybackProjectEntry } from "../../operatorProfile";
 import type { RegimeKey } from "../../regimeEngine";
+import { clearOfLine } from "../../regimeEngineCore";
 import { getRegimePublicLabel } from "../../regimePresentation";
 import { ROADMAP_PAYBACK_BAR_MONTHS, TIGHT_RUNWAY_PAYBACK_BAR_MONTHS } from "../decisions/boundedDecisionRules";
 import { runwayBandForMonths, runwayBandPhrase, type RunwayBand } from "./operatorRunway";
@@ -99,18 +100,20 @@ export const describeWhatMovesPaybackBar = ({
   const sized = paybacks.filter((project): project is SizedProjectPayback => project.status === "sized" && project.breakEvenMonth !== null);
   if (bar.kind === "months") {
     const lifted = sized.filter((project) => project.verdict === "misses").length;
+    const cheapMoney = clearOfLine(lines.tightness, "fallToOrBelow");
+    const willingInvestors = clearOfLine(lines.riskAppetite, "riseAbove");
     const missing = [
-      ...(scores.tightness > lines.tightness ? [`funding pressure falls to ${lines.tightness} or below`] : []),
-      ...(scores.riskAppetite <= lines.riskAppetite ? [`risk appetite rises above ${lines.riskAppetite}`] : []),
+      ...(scores.tightness > cheapMoney ? [`funding pressure falls to ${cheapMoney} or below`] : []),
+      ...(scores.riskAppetite < willingInvestors ? [`risk appetite rises to ${willingInvestors} or above`] : []),
     ];
     const needs = missing.length > 0 ? missing.join(" and ") : "the scores stay where they are";
     const effect = lifted > 0 ? ` You could then stop slowing ${lifted} of your projects.` : "";
-    return `This bar depends on the market. It goes away if conditions turn ${getRegimePublicLabel("EXPANSION")}: ${needs} ${today}.${effect}`;
+    return `This bar depends on the market. It goes away if conditions turn ${getRegimePublicLabel("EXPANSION")}: ${needs}, for two readings in a row ${today}.${effect}`;
   }
   if (!isSunny(scores, lines)) return "";
   const missed = sized.filter((project) => (project.breakEvenMonth ?? 0) > ROADMAP_PAYBACK_BAR_MONTHS).length;
   const effect = missed > 0 ? `, and ${missed} of your projects would miss it` : "";
-  return `Whether there's a payback bar depends on the market. If funding pressure rises above ${lines.tightness} or risk appetite falls to ${lines.riskAppetite} or below ${today}, a ${ROADMAP_PAYBACK_BAR_MONTHS}-month bar comes back${effect}.`;
+  return `Whether there's a payback bar depends on the market. If funding pressure rises to ${clearOfLine(lines.tightness, "riseAbove")} or above, or risk appetite falls to ${clearOfLine(lines.riskAppetite, "fallToOrBelow")} or below ${today}, a ${ROADMAP_PAYBACK_BAR_MONTHS}-month bar comes back${effect}.`;
 };
 
 export type ProjectPaybackContext = {

@@ -68,11 +68,11 @@ describe("buildWeeklyLockCommitment", () => {
     });
 
     /* Cloudy sits above the funding-pressure line and above the risk-appetite
-       line: it changes by falling to either. */
-    assert.deepEqual(commitment.flipConditions, ["Funding pressure at or below 70", "Risk appetite at or below 45"]);
+       line: it changes by falling six points past either. */
+    assert.deepEqual(commitment.flipConditions, ["Funding pressure at 64 or below for two readings in a row", "Risk appetite at 39 or below for two readings in a row"]);
     assert.deepEqual(
       commitment.flipLines.map((lines) => lines.map(({ metric, operator, value }) => ({ metric, operator, value }))),
-      [[{ metric: "tightness", operator: "<=", value: 70 }], [{ metric: "riskAppetite", operator: "<=", value: 45 }]],
+      [[{ metric: "tightness", operator: "<=", value: 64 }], [{ metric: "riskAppetite", operator: "<=", value: 39 }]],
     );
     assert.match(commitment.ownerCadence, /next weekly review/);
     assert.equal(commitment.trustMarkers.length, 0);
@@ -88,7 +88,7 @@ describe("buildWeeklyLockCommitment", () => {
     });
 
     assert.deepEqual(commitment.trustMarkers, ["Room before a change: little", "Freshness: Stale"]);
-    assert.deepEqual(commitment.flipConditions, ["Funding pressure above 62", "Risk appetite above 52"]);
+    assert.deepEqual(commitment.flipConditions, ["Funding pressure at 68 or above for two readings in a row", "Risk appetite at 58 or above for two readings in a row"]);
     assert.match(commitment.ownerCadence, /daily until live data/);
   });
 });
@@ -98,13 +98,15 @@ describe("buildWeeklyLockCommitment across the four conditions", () => {
     buildWeeklyLockCommitment({ regime, tightnessRegime: 70, riskAppetiteRegime: 50, confidenceDegraded: false, freshnessDegraded: false })
       .flipConditions;
 
-  it("names the lines each quadrant leaves by, never a pause or restart line", () => {
-    assert.deepEqual(exits("SCARCITY"), ["Funding pressure at or below 70", "Risk appetite above 50"]);
-    assert.deepEqual(exits("DEFENSIVE"), ["Funding pressure at or below 70", "Risk appetite at or below 50"]);
-    assert.deepEqual(exits("VOLATILE"), ["Funding pressure above 70", "Risk appetite above 50"]);
-    assert.deepEqual(exits("EXPANSION"), ["Funding pressure above 70", "Risk appetite at or below 50"]);
+  it("names the lines each quadrant leaves by, six points past them, never a restart line", () => {
+    const [pressureFalls, pressureRises] = ["Funding pressure at 64 or below for two readings in a row", "Funding pressure at 76 or above for two readings in a row"];
+    const [appetiteFalls, appetiteRises] = ["Risk appetite at 44 or below for two readings in a row", "Risk appetite at 56 or above for two readings in a row"];
+    assert.deepEqual(exits("SCARCITY"), [pressureFalls, appetiteRises]);
+    assert.deepEqual(exits("DEFENSIVE"), [pressureFalls, appetiteFalls]);
+    assert.deepEqual(exits("VOLATILE"), [pressureRises, appetiteRises]);
+    assert.deepEqual(exits("EXPANSION"), [pressureRises, appetiteFalls]);
     for (const regime of ["SCARCITY", "DEFENSIVE", "VOLATILE", "EXPANSION"] as const) {
-      assert.ok(exits(regime).every((line) => !/tighten again|two readings|66|54|76|44/.test(line)), regime);
+      assert.ok(exits(regime).every((line) => !/tighten again|66|54/.test(line)), regime);
     }
   });
 });

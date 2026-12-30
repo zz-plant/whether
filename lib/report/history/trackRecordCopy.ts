@@ -1,4 +1,4 @@
-import { DEFAULT_THRESHOLDS } from "../../regimeEngineCore";
+import { CLEAR_OF_LINE_POINTS, DEFAULT_THRESHOLDS } from "../../regimeEngineCore";
 import { OPERATING_LATITUDE_RISK_WEIGHT } from "../homeBrief/weeklyLeadershipBrief";
 import { formatMonthYearShortFromValue } from "../../formatters";
 import { OPERATING_LATITUDE_LABEL } from "../wording/reportCopy";
@@ -13,9 +13,12 @@ import type { TrackRecord } from "./trackRecord";
  * crossing", "classification line" — each a name for the mechanism rather than
  * a statement of what it does. A reader met three undefined terms for one fact.
  * The fact is stated here once, in the reader's terms, and imported.
+ *
+ * It said a second reading past the line was enough until 2026-12-30, and a score a point
+ * or two past it can wait there for months without changing anything.
  */
 export const CALL_CHANGE_RULE =
-  "Conditions change only after a score has crossed its line and stayed there for a second reading.";
+  `Conditions change when a score is at least ${CLEAR_OF_LINE_POINTS} points past its line at a second reading.`;
 
 /**
  * How often the record has given anyone a reason to act, said where the product

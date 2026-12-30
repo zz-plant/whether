@@ -1,6 +1,7 @@
 import { RISK_APPETITE_MAX_SLOPE, RISK_APPETITE_MIN_SLOPE, type RegimeAssessment } from "../../regimeEngine";
 import { getRegimePublicLabel } from "../../regimePresentation";
 import { buildCallChangeLines } from "../data/reportEvidence";
+import { regimeSignalLabel } from "../wording/signalTranslations";
 import type { RegimeSignalKey } from "../wording/reportFormatting";
 import { regimeSignalLabelByKey } from "../wording/reportFormatting";
 import type { ReportDynamics } from "../data/reportDataTypes";
@@ -238,13 +239,13 @@ type TrustAssessment = Parameters<typeof couldCallChangeNextWeek>[0] & {
 const describeChangeReason = ({ regimeTransition, scores, thresholds }: TrustAssessment): string | undefined => {
   if (!regimeTransition?.pending) return undefined;
   const { candidateState, nextState } = regimeTransition;
-  if (!candidateState) return "one more reading like this one changes conditions";
+  if (!candidateState) return undefined;
   const crossed = nextState && scores && thresholds
     ? buildCallChangeLines({ regime: nextState, scores, thresholds })
         .filter((line) => line.tripped)
-        .map((line) => line.boundary.toLowerCase())
+        .map((line) => `${regimeSignalLabel[line.metric].toLowerCase()} is ${line.target} or ${line.direction === "riseAbove" ? "above" : "below"}`)
     : [];
-  return `${getRegimePublicLabel(candidateState)} after one more reading${crossed.length ? ` with ${crossed.join(" and ")}` : ""}`;
+  return crossed.length > 0 ? `${getRegimePublicLabel(candidateState)} if ${crossed.join(" and ")}` : getRegimePublicLabel(candidateState);
 };
 
 /**

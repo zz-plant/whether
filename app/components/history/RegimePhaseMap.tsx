@@ -142,7 +142,7 @@ export function RegimePhaseMap({ series, activeSpan, spanHref, totalMonths, open
   const currentTitle = `${current.monthLabel}: ${current.regimeLabel} — funding pressure ${current.tightness}, risk appetite ${current.riskAppetite}`;
   const description = [
     `${current.monthLabel} was ${current.regimeLabel}: funding pressure ${current.tightness}, risk appetite ${current.riskAppetite}.`,
-    `Conditions change when funding pressure crosses ${thresholds.tightness} or risk appetite crosses ${thresholds.riskAppetite}.`,
+    `The four conditions are split at ${thresholds.tightness} on funding pressure and ${thresholds.riskAppetite} on risk appetite.`,
     describePhaseGap(gaps.tightness),
     describePhaseGap(gaps.riskAppetite),
     `The path runs ${model.points.length} months, from ${oldest.monthLabel} to ${current.monthLabel}, and conditions changed ${model.changes.length} times.`,

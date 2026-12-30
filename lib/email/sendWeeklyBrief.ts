@@ -43,12 +43,12 @@ const distanceFromLine = (
   if (typeof vsThreshold !== "number" || !Number.isFinite(vsThreshold)) return null;
 
   const points = Math.round(Math.abs(vsThreshold) * 10) / 10;
-  if (points === 0) return { label: "right where conditions change", worse: true };
+  if (points === 0) return { label: "right where conditions can change", worse: true };
 
   const side = vsThreshold > 0 ? "above" : "below";
   /* A score one point off its line read "1 points above the line…". */
   const unit = points === 1 ? "point" : "points";
-  return { label: `${points} ${unit} ${side} where conditions change`, worse: side === worseSide };
+  return { label: `${points} ${unit} ${side} where conditions can change`, worse: side === worseSide };
 };
 
 /**

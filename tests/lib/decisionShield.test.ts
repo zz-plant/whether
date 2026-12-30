@@ -52,12 +52,12 @@ describe("decision shield verdicts", () => {
       action: "DISCOUNT",
     });
 
-    assert.match(output.reversalTrigger, /funding pressure \(now 75\) drops below 70/);
-    assert.match(output.reversalTrigger, /risk appetite \(now 60\) falls to or below 50/);
+    assert.match(output.reversalTrigger, /funding pressure \(now 75\) falls to 64 or below/);
+    assert.match(output.reversalTrigger, /risk appetite \(now 60\) falls to 44 or below/);
   });
 
   /* A hire waits on Hiring's own lines, the ones the table on the same page prints (76/44 and
-     66/54), not on the lines where conditions change (2026-12-22). */
+     66/54), not on the lines where conditions can change (2026-12-22). */
   it("waits on the move's own area, held or running", () => {
     const output = gradeGrowthHire(readingIn("EXPANSION", { tightness: 20, riskAppetite: 80, baseRate: 3.1, curveSlope: 1.1 }));
 

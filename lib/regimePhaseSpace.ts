@@ -344,6 +344,6 @@ export const describePhaseGap = (gap: PhaseGap) => {
     return `${gap.label} is exactly at ${gap.boundary}. Any move could change conditions to ${gap.flipsToLabel}.`;
   }
   return gap.side === "above"
-    ? `${gap.label} is ${points} above ${gap.boundary}. If only that fell back below it, conditions would be ${gap.flipsToLabel}.`
-    : `${gap.label} is ${points} below ${gap.boundary}. If only that rose above it, conditions would be ${gap.flipsToLabel}.`;
+    ? `${gap.label} is ${points} above ${gap.boundary}. If only that fell back below it, conditions could turn ${gap.flipsToLabel}.`
+    : `${gap.label} is ${points} below ${gap.boundary}. If only that rose above it, conditions could turn ${gap.flipsToLabel}.`;
 };

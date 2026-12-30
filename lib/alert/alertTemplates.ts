@@ -12,6 +12,7 @@ import { sideOfLine, type PublishedLine } from "./alertEvaluator";
 import { regimeSignalLabel } from "../report/wording/signalTranslations";
 import { emailTextFooter, renderEmailShell } from "../email/emailShell";
 import { siteUrl } from "../siteUrl";
+import { CLEAR_OF_LINE_POINTS } from "../regimeEngineCore";
 import { formatPointsMove, formatScoreValue } from "../formatters";
 import { OG_LINE_CROSSED, OG_LINE_CROSSED_BG, OG_LINE_CROSSED_MARK, OG_PANEL, OG_RULE, OG_TEXT, OG_TEXT_MUTED, OG_TEXT_SECONDARY } from "../image/ogTheme";
 
@@ -107,7 +108,7 @@ export const decisionVerdictEmail = ({
  */
 const LINE_MEANING: Record<PublishedLine["kind"], string> = {
   pause: "where areas pause",
-  change: "where conditions change",
+  change: "where conditions can change",
   resume: "where paused areas can restart",
 };
 
@@ -120,7 +121,7 @@ const LINE_MEANING: Record<PublishedLine["kind"], string> = {
 const describeLineCrossing = (line: PublishedLine, value: number): string => {
   const side = sideOfLine(line, value);
   if (line.kind === "change") {
-    return "Conditions change if it's still there at the next reading. Check this week's guidance before you act on last week's plan.";
+    return `Conditions change if it's at least ${CLEAR_OF_LINE_POINTS} points past that line at the next reading. Check this week's guidance before you act on last week's plan.`;
   }
   const nowHolds = side === line.holdsWhen;
   if (line.kind === "pause") {
