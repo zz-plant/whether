@@ -48,7 +48,13 @@ import { ContentPageShell } from "../components/ui/contentPageShell";
 import { isSavedCopy } from "../../lib/report/data/provenanceStatus";
 import { buildAnswerObject } from "../../lib/answers/answerObject";
 import { buildAnswerReading } from "../../lib/answers/answerReading";
+import { StartupRaises } from "../components/startupRaises";
+import { readStoredRaises } from "../../lib/marketData/startupRaisesStore";
+import { STARTUP_RAISES_QUESTION, buildStartupRaisesView } from "../../lib/report/signals/startupRaises";
 import { getTimeMachineRegimeSeries } from "../../lib/timeMachine/timeMachineCache";
+
+/** The one answer about whether to raise at all, so the one that says what others are raising (2026-12-30). */
+const RAISES_ANSWER_SLUG = "should-startups-raise-capital-now";
 
 export async function DecisionAnswerPageContent({
   slug,
@@ -60,7 +66,11 @@ export async function DecisionAnswerPageContent({
   const page = await findPublishedDecisionPage(slug);
   if (!page) notFound();
 
-  const { reportData, degraded, snapshot } = await loadWeeklyBriefSnapshot(undefined, { route });
+  const [{ reportData, degraded, snapshot }, storedRaises] = await Promise.all([
+    loadWeeklyBriefSnapshot(undefined, { route }),
+    page.slug === RAISES_ANSWER_SLUG ? readStoredRaises() : null,
+  ]);
+  const startupRaises = buildStartupRaisesView(storedRaises);
   const { assessment, recordDateLabel, reportDynamics, fetchedAtLabel } = reportData;
   const { homeBriefModel, displayRegime, callCitation } = snapshot;
   const mappedRules = homeBriefModel.decisionRules.filter((rule) => page.mappedDecisionAreas.includes(rule.area));
@@ -346,6 +356,12 @@ export async function DecisionAnswerPageContent({
             <ul data-answer-reading={answer.reading.kind} className="list-disc space-y-2 pl-5 text-sm text-slate-200">
               {answer.reading.lines.map((line) => <li key={line}>{line}</li>)}
             </ul>
+          </SecondaryPageSection>
+        ) : null}
+
+        {startupRaises ? (
+          <SecondaryPageSection title={STARTUP_RAISES_QUESTION}>
+            <StartupRaises view={startupRaises} />
           </SecondaryPageSection>
         ) : null}
 

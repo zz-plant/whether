@@ -284,3 +284,29 @@ An area's badge says "On hold", "Close to pausing" or "Clear" wherever it is dra
 pausing" (`describeAreaPauseStatus`).
 
 Guarded by `tests/signalsPageFold.test.tsx`, `tests/trustSourceBoard.test.tsx` and `tests/redirectResolution.test.ts`.
+
+### 1.1.131 What startups are raising, beside the guidance (2026-12-30)
+
+The fundraising guidance comes from interest rates and market data, and a founder deciding whether to raise also wants to
+know whether anyone is. The owner asked for it after a comparison with competing products.
+
+"Are startups raising money right now?" is on `/signals`, after how the scores are worked out, and on "Should startups raise
+now or wait?", under the answer. It compares the latest quarter with the same one a year earlier: how many young tech and
+biotech companies told the SEC they had raised $1 million or more, the median, and four sizes.
+
+- **Whose figures.** The SEC's Form D data sets, which may be copied and passed on without permission. PitchBook's report
+  bars reproduction without written permission, Carta's says "Reproduction prohibited", and Crunchbase's terms allow only
+  small excerpts for commentary.
+- **What they can't say.** A filing has no round name, valuation or investor, so there is no seed, Series A or down round
+  here. Most venture rounds are never filed, so the page gives a change from a year ago and never the size of the market.
+- **Who is counted** (`summarizeQuarter`, `lib/marketData/secFormD.ts`). New notices, not amendments or mergers, from
+  corporations five years old or younger in the form's computer, telecommunications, other technology and biotechnology
+  groups. One company counts once a quarter.
+- **How it stays current.** The daily run asks the SEC for a file only while a finished quarter is missing, reads two a night
+  and keeps five (`refreshStartupRaises`). A file laid out another way is reported to the owner and never published. The
+  page says so when a quarter is more than 45 days late, and prints nothing until it has both quarters.
+
+Neither score uses it. The six hand-updated startup inputs stay as they were.
+
+Guarded by `tests/lib/marketData/startupRaises.test.ts`, `tests/app/components/startupRaises.test.tsx` and
+`tests/app/signals/startupRaisesPlacement.test.tsx`.

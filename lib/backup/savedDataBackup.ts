@@ -58,6 +58,7 @@ const REBUILT_PREFIXES = [
   "comps:", // market prices
   "company:sec:", // SEC lookups
   "companies:filing:", // figures read from those filings
+  "startup-raises:", // quarterly counts, read again from the SEC's files
   "artifact:", // rendered pictures
   "snapshot:2", // one reading per date, scored again from the readings above; `snapshot:latest` is kept
   "ops:", // when each job last ran

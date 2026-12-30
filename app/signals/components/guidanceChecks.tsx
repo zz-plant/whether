@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ActionLink } from "../../components/ui/actionLink";
 import { Fold } from "../../components/ui/fold";
 import { isDisclosureOpenInParams } from "../../components/ui/disclosureUrlState";
+import { StartupRaises } from "../../components/startupRaises";
 import { ReportSection } from "../../components/reportSection";
 import { COMPOSITION_HISTORY_QUERY_KEY, FormulaReference } from "../../trust/formulaReference";
 import { SourceBoard } from "../../trust/sourceBoard";
@@ -15,6 +16,7 @@ import { describeBaseRateMonth } from "../../../lib/report/signals/evidenceReade
 import { buildScoreCompositionHistory } from "../../../lib/report/scores/scoreCompositionHistory";
 import { RATE_PARAM, parseRateParam } from "../../../lib/report/scores/fedSteps";
 import { latestPublishedBrief } from "../../../lib/report/brief/publishedBriefs";
+import { STARTUP_RAISES_QUESTION } from "../../../lib/report/signals/startupRaises";
 import { buildCounterevidenceView } from "../../../lib/report/signals/counterevidenceSummary";
 import type { SignalsPageModel, SignalsPageSearchParams } from "../evidencePageModel";
 
@@ -58,6 +60,14 @@ export const guidanceCheckSections = ({
   });
   return [
     scores,
+    /* The scores are rates and markets. This is what companies raised in them. */
+    ...(model.startupRaises
+      ? [
+          <ReportSection key="startup-raises" id="startup-raises" title={STARTUP_RAISES_QUESTION} description={model.startupRaises.answer}>
+            <StartupRaises view={model.startupRaises} showAnswer={false} />
+          </ReportSection>,
+        ]
+      : []),
     <SourceBoard
       key="source-board"
       question={model.questions.sources}
