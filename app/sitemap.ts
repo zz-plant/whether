@@ -4,7 +4,7 @@ import { snapshotData } from "../lib/snapshot";
 import { resourcePillarPages } from "../lib/resourcesContent";
 import { resourceArticles } from "../lib/resourceArticles";
 import { buildResourceHubEntries } from "../lib/resourceHub";
-import { readAnswerPages } from "../lib/answers/answerContentStore";
+import { answerPageContent } from "../lib/answerContentSource";
 import { signalScenarioRoutes } from "./seoRouteClusters";
 import { readCompanyRecord } from "../lib/companies/companyFilingStore";
 import { COMPANIES } from "../lib/companies/companyRegistry";
@@ -266,7 +266,7 @@ export default async function sitemap(options?: {
       priority: 0.59,
     }));
 
-  const publishedAnswers = programmaticEligible ? await readAnswerPages() : [];
+  const publishedAnswers = programmaticEligible ? answerPageContent : [];
   const decisionAnswerEntries: SitemapEntryDescriptor[] = publishedAnswers
     .filter((page) => isIndexableAnswerSlug(page.slug))
     .map((page) => ({
