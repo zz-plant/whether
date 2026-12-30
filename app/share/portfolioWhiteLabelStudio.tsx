@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { triagePortfolioCsv, type PortfolioTriageWeek } from "../../lib/report/company/portfolioTriage";
 import { PlainActionLink } from "../components/ui/actionLink";
 import { DropZone } from "../components/agent/DropZone";
 import {
@@ -13,79 +14,12 @@ import {
   DataTableRowHeader,
 } from "../components/ui/dataTable";
 
-type EvaluatedCompany = {
-  name: string;
-  stage: string;
-  sector: string | null;
-  runwayMonths: number | null;
-  burnMultipleCapped: number | null;
-  arrPerEmployeeUsd: number | null;
-  riskBand: "CRITICAL" | "WATCH" | "RESILIENT";
-  action: string;
-  flags: string[];
-};
-
-type PortfolioApiResponse = {
-  recordDate: string;
-  conditionsLabel: string;
-  summary: { total: number; critical: number; watch: number; resilient: number };
-  companies: EvaluatedCompany[];
-  markdown: string;
-  csv: string;
-};
-
 const SAMPLE_CSV = [
   "name,stage,sector,cashUsd,monthlySpendUsd,monthlyRevenueUsd,headcount",
   "Vektor AI,series-a,deeptech-ai,3200000,410000,90000,18",
   "LedgerFlow,series-a,b2b-saas,5400000,380000,140000,24",
   "ClearDesk,growth,b2b-saas,18000000,620000,540000,32",
 ].join("\n");
-
-const ALLOWED_STAGES = new Set(["seed", "series-a", "growth", "bootstrapped"]);
-const ALLOWED_SECTORS = new Set(["b2b-saas", "consumer", "deeptech-ai"]);
-
-const parseNumber = (raw: string | undefined): number | undefined => {
-  if (!raw) return undefined;
-  const parsed = Number(raw.trim());
-  return Number.isFinite(parsed) && parsed >= 0 ? parsed : undefined;
-};
-
-const parsePortfolioCsv = (csvText: string) => {
-  const lines = csvText
-    .split(/\r?\n/)
-    .map((line) => line.trim())
-    .filter(Boolean);
-  if (lines.length === 0) return [];
-  const startIndex = lines[0]?.toLowerCase().startsWith("name,") ? 1 : 0;
-  const companies = [];
-  for (let i = startIndex; i < lines.length; i += 1) {
-    const parts = (lines[i] ?? "").split(",").map((p) => p.trim());
-    const name = parts[0];
-    if (!name) continue;
-    const rawStage = parts[1]?.toLowerCase();
-    const rawSector = parts[2]?.toLowerCase();
-    const cashUsd = parseNumber(parts[3]);
-    const monthlySpendUsd = parseNumber(parts[4]);
-    const monthlyRevenueUsd = parseNumber(parts[5]);
-    const headcount = parseNumber(parts[6]);
-    companies.push({
-      name,
-      ...(rawStage && ALLOWED_STAGES.has(rawStage) ? { stage: rawStage } : {}),
-      ...(rawSector && ALLOWED_SECTORS.has(rawSector) ? { sector: rawSector } : {}),
-      ...(cashUsd !== undefined ? { cashUsd } : {}),
-      ...(monthlySpendUsd !== undefined ? { monthlySpendUsd } : {}),
-      ...(monthlyRevenueUsd !== undefined ? { monthlyRevenueUsd } : {}),
-      ...(headcount !== undefined && headcount > 0 ? { headcount: Math.round(headcount) } : {}),
-    });
-  }
-  return companies;
-};
-
-const isPortfolioApiResponse = (value: unknown): value is PortfolioApiResponse =>
-  typeof value === "object" &&
-  value !== null &&
-  typeof Reflect.get(value, "recordDate") === "string" &&
-  Array.isArray(Reflect.get(value, "companies"));
 
 const triggerDownload = (content: string, filename: string, mimeType: string) => {
   const blob = new Blob([content], { type: mimeType });
@@ -97,12 +31,11 @@ const triggerDownload = (content: string, filename: string, mimeType: string) =>
   URL.revokeObjectURL(url);
 };
 
-export function PortfolioWhiteLabelStudio() {
+export function PortfolioWhiteLabelStudio({ week }: { week: PortfolioTriageWeek }) {
   const [brand, setBrand] = useState("");
   const [csvText, setCsvText] = useState(SAMPLE_CSV);
-  const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [report, setReport] = useState<PortfolioApiResponse | null>(null);
+  const [report, setReport] = useState<ReturnType<typeof triagePortfolioCsv>>(null);
 
   const brandParam = brand.trim() ? `&brand=${encodeURIComponent(brand.trim())}` : "";
   const slidePptxUrl = `/api/export/board-slide?format=pptx&whiteLabel=1${brandParam}`;
@@ -110,34 +43,14 @@ export function PortfolioWhiteLabelStudio() {
   const memoMdUrl = `/api/export/board-memo?format=md&whiteLabel=1${brandParam}`;
   const memoPdfUrl = `/api/export/board-memo?format=pdf&whiteLabel=1${brandParam}`;
 
-  const runTriage = async () => {
-    setError(null);
-    const companies = parsePortfolioCsv(csvText);
-    if (companies.length === 0) {
+  const runTriage = () => {
+    const next = triagePortfolioCsv(week, csvText);
+    if (!next) {
       setError("Add at least one company row (name,stage,sector,cashUsd,monthlySpendUsd,monthlyRevenueUsd,headcount).");
       return;
     }
-    setLoading(true);
-    try {
-      const response = await fetch("/api/export/portfolio-matrix", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ companies }),
-      });
-      const json: unknown = await response.json();
-      if (!response.ok || !isPortfolioApiResponse(json)) {
-        const message = typeof json === "object" && json !== null && typeof Reflect.get(json, "error") === "string"
-          ? String(Reflect.get(json, "error"))
-          : `Request failed (HTTP ${response.status})`;
-        setError(message);
-        return;
-      }
-      setReport(json);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Portfolio evaluation failed.");
-    } finally {
-      setLoading(false);
-    }
+    setError(null);
+    setReport(next);
   };
 
   return (
@@ -149,7 +62,7 @@ export function PortfolioWhiteLabelStudio() {
         <p className="text-sm text-slate-300">
           For VC platform teams, accelerators and fractional CFOs: download unbranded board slides and 2-page
           pre-read memos under your own firm name, or run a runway and burn-multiple triage across a
-          portfolio. We don&rsquo;t store the figures you enter.
+          portfolio.
         </p>
       </div>
 
@@ -186,7 +99,7 @@ export function PortfolioWhiteLabelStudio() {
         </div>
       </div>
 
-      {/* Stateless Portfolio Matrix */}
+      {/* Portfolio triage, scored in this component: no request leaves the page. */}
       <div className="weather-inset space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-xs font-mono uppercase tracking-wider text-slate-400">
@@ -194,11 +107,10 @@ export function PortfolioWhiteLabelStudio() {
           </p>
           <button
             type="button"
-            onClick={() => void runTriage()}
-            disabled={loading}
-            className="weather-button-primary weather-focus-ring weather-press-scale inline-flex min-h-[44px] cursor-pointer items-center justify-center px-4 py-2 text-fluid-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50"
+            onClick={runTriage}
+            className="weather-button-primary weather-focus-ring weather-press-scale inline-flex min-h-[44px] cursor-pointer items-center justify-center px-4 py-2 text-fluid-sm font-semibold"
           >
-            {loading ? "Evaluating..." : "Run portfolio triage"}
+            Run portfolio triage
           </button>
         </div>
         <DropZone
@@ -206,7 +118,7 @@ export function PortfolioWhiteLabelStudio() {
           label="Portfolio CSV (name, stage, sector, cashUsd, monthlySpendUsd, monthlyRevenueUsd, headcount)"
           value={csvText}
           onChange={setCsvText}
-          privacyNote="Running the triage sends these rows to our server to be scored. They aren’t stored."
+          privacyNote="Scored in your browser. Nothing is uploaded or stored."
         />
         {error ? <p className="text-xs text-line-crossed-fg">{error}</p> : null}
 
