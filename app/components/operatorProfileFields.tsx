@@ -22,7 +22,11 @@ type NumberFieldProps = {
   labelClassName?: string;
 };
 
-type ProfileNumberFieldProps = NumberFieldProps & { field: OperatorProfileNumberKey };
+type ProfileNumberFieldProps = NumberFieldProps & {
+  field: OperatorProfileNumberKey;
+  /** Reads a money box's 0 as an answer. The runway planner leaves it out: it has nothing to plan with no cash. */
+  allowZero?: boolean;
+};
 
 /** Money where zero is a real answer (revenue, a saving), which `parseMoneyInput` rejects for a burn box. */
 export const parseMoneyOrZeroInput = (raw: string): number | null => {
@@ -68,11 +72,11 @@ const withinLimits = (field: OperatorProfileNumberKey, value: number) =>
  * which is the whole point: blank means "not given", and the engines say so
  * rather than dividing by zero.
  */
-export function OperatorProfileNumberField({ field, ...props }: ProfileNumberFieldProps) {
+export function OperatorProfileNumberField({ field, allowZero = false, ...props }: ProfileNumberFieldProps) {
   return (
     <NumberDraftField
       {...props}
-      parse={PARSERS[field]}
+      parse={allowZero ? parseMoneyOrZeroInput : PARSERS[field]}
       allows={(value) => withinLimits(field, value)}
       format={(value) => formatOperatorProfileValue(field, value)}
       settle={(draft, value) => profileFieldTextOnBlur(field, draft, value)}

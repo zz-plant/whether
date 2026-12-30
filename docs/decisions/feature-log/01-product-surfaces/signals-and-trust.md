@@ -285,7 +285,7 @@ pausing" (`describeAreaPauseStatus`).
 
 Guarded by `tests/signalsPageFold.test.tsx`, `tests/trustSourceBoard.test.tsx` and `tests/redirectResolution.test.ts`.
 
-### 1.1.139 What startups are raising, beside the guidance (2026-12-30)
+### 1.1.140 What startups are raising, beside the guidance (2026-12-30)
 
 The fundraising guidance comes from interest rates and market data, and a founder deciding whether to raise also wants to
 know whether anyone is. The owner asked for it after a comparison with competing products.
