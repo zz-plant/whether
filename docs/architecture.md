@@ -281,9 +281,7 @@ The API layer serves the same results as data.
 
 | Endpoint | Method | Purpose |
 |----------|--------|---------|
-| `/api/regime-alerts` | GET, POST | Read/create regime alert events |
-| `/api/decision-memory` | GET, POST | List/create decision memory entries |
-| `/api/decision-events` | GET | Retrieve regime transition events |
+| `/api/regime-alerts` | GET | The changes of conditions the daily run has recorded |
 
 ### Integration & Agent APIs
 

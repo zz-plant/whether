@@ -288,7 +288,7 @@ rather than what the metadata code intends, found gaps none of the SEO suites co
   `/api-docs` (scores, comps, the images, the slide file, the embed) were advertised and disallowed
   at once. The test reads all three now. An endpoint that should stay closed leaves the document
   instead (`/api/health` left the manifest), and an open path opens every path it is a prefix of,
-  so a closed neighbour (`/api/weekly-digest` beside `/api/weekly`) needs a Disallow line of its own.
+  so a closed neighbour (`/api/brief/slack/deliver` beside `/api/brief/slack`) needs a Disallow line of its own.
 
 ## What the markup said a page was about (2026-11-05)
 

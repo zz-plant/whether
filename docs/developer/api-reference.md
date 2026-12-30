@@ -8,9 +8,9 @@ Whether's JSON endpoints give you the weekly guidance, weekly/monthly consistenc
 - **Format:** JSON.
 - **Runtime:** edge handlers.
 - **Cost:** Whether is free.
-- **Auth:** none for the reads. The routes the scheduler owns (creating a regime alert, `/api/alert-deliveries`, `/api/decision-events`) take `Authorization: Bearer <WHETHER_CRON_SECRET>`. Decision memory reads and writes one owner's entries, named by an `x-whether-client-id` header, and answers 401 without it.
+- **Auth:** none for the reads. The routes the scheduler owns (such as `/api/alert-deliveries`) take `Authorization: Bearer <WHETHER_CRON_SECRET>`.
 - **Automation headers:** send `Accept: application/json`; include `Authorization: Bearer <token>` when your deployment is access-controlled.
-- **Crawlers:** `robots.txt` opens every path `/api-docs`, `/llms.txt` and the agent manifest advertise (`tests/lib/seo/robotsRoute.test.ts`), and keeps `/api/health`, telemetry, the alert digest and the scheduler's routes closed. It carries the Content-Signal declaration (`search=yes, ai-input=yes, ai-train=yes`, rendered from `lib/seo/robotsTxt.ts`).
+- **Crawlers:** `robots.txt` opens every path `/api-docs`, `/llms.txt` and the agent manifest advertise (`tests/lib/seo/robotsRoute.test.ts`), and keeps `/api/health`, telemetry and the scheduler's routes closed. It carries the Content-Signal declaration (`search=yes, ai-input=yes, ai-train=yes`, rendered from `lib/seo/robotsTxt.ts`).
 - **Markdown negotiation:** `GET /` with `Accept: text/markdown` answers the Markdown brief (`/brief.md`) instead of HTML, and any other page answers with its main content as Markdown; every HTML response also carries `Link` headers naming the manifest, `/llms.txt`, `/brief.md` and the API catalog (`lib/runtime/agentResponse.ts`, applied in `worker/index.ts`).
 - **Rate limiting:** platform-default protections apply; explicit per-endpoint quotas are not yet published.
 - **Versioning:** most payloads include `version: "v1"`.
@@ -35,7 +35,6 @@ Whether's JSON endpoints give you the weekly guidance, weekly/monthly consistenc
 | `/api/oembed?url=<whether.work URL>&format=json` | GET | oEmbed `rich` response framing `/embed/call-strip`, for `/`, `/share` and the embed itself; honours `maxwidth`/`maxheight`. 400 without a usable `url`, 404 for any other address, 501 for any format but JSON. |
 | `/api/image/brief` | GET | The brief card as a PNG, 1200×800; `layout=landscape|square|portrait`, `theme=light`, `month` + `year` for a past month-end, `stage` to calibrate. `ticker` and `sector` only add a label. |
 | `/api/image/brief-screenshot?date=<YYYY-MM-DD|latest>` | GET | The Monday screenshot of the homepage's guidance, kept 60 days; 404 when none is stored. Never captures on request. |
-| `/api/badge` | GET | The week's conditions as an SVG badge, marked when the reading is a saved copy. |
 | `/api/image/slide?stage=<seed|series-a|series-b|growth>` | GET | The call as a 16:9 meeting slide, hand-written SVG. |
 | `/api/export/board-slide?format=<pptx|pdf>&stage=<mode>` | GET | The same slide as a file: a one-slide native PPTX (default) or a one-page 16:9 PDF, served as an attachment named by ISO week. |
 | `/brief.md`, `/feed.xml`, `/calendar.ics` | GET | The brief in Markdown, the RSS feed, and a subscribable calendar with each Monday's guidance and that week's meeting agenda for the last 26 weeks. `/monday-review.ics` is a file, not a feed: the repeating Monday review, for Outlook and Apple Calendar. |
@@ -61,12 +60,10 @@ Whether's JSON endpoints give you the weekly guidance, weekly/monthly consistenc
 
 | Endpoint | Method(s) | Purpose |
 | --- | --- | --- |
-| `/api/regime-alerts` | GET, POST | Read regime alert events; the `POST` that creates one takes the cron secret. |
-| `/api/weekly-digest` | GET | Build digest summary from stored alert events, including top-level counts plus `degraded`/`backend` markers. |
+| `/api/regime-alerts` | GET | The changes of conditions the daily run has recorded, newest first: `from` and `to` in the site's words, `fromKey` and `toKey`, `recordDate`, both `scores` and the `reason`. `limit` is 1 to 200 (default 64); pass `nextCursor` back as `cursor` for older ones. |
 | `/api/alert-deliveries` | GET, POST | List delivery history and create delivery attempts (`{ deliveries }`). Both take the cron secret. |
 | `/api/slack/subscribe` | POST | Register a Slack Incoming Webhook (`webhookUrl`) plus optional `channelName` for weekly brief delivery; pings the channel to verify (bounded at 5s) and stores the subscription in KV. Deleting the webhook in Slack stops delivery. |
 | `/api/teams/subscribe` | POST | Register a Microsoft Teams Workflows webhook (`webhookUrl`, from the channel's "Send webhook alerts to a channel" workflow) plus optional `channelName`. Accepts `*.environment.api.powerplatform.com` and `*.logic.azure.com` workflow trigger URLs only, refuses retired Office 365 connector URLs with a pointer to Workflows, posts a welcome Adaptive Card (bounded at 5s) and stores the subscription in KV. The channel then gets the Monday brief, mid-week alerts and the month-end pulse as Adaptive Cards. Deleting or turning off the workflow stops delivery.
-| `/api/decision-events` | GET | Retrieve regime transition decision events with cursor pagination and optional replay support (`replay=1&initialState=<REGIME>`). Takes the cron secret. |
 | `/api/integrations/weekly-mandate?target=<slack|notion|linear>` | GET | The weekly mandate shaped for one tool: Slack blocks (the default), a Notion page, or a Linear issue. The channel and database id are placeholders. An unknown target is a 400 listing `supportedTargets`. |
 | `/api/email/send-weekly` | POST | Send this week's brief to every confirmed subscriber. Takes the cron secret. It sends only from a **stored reading** — the one the cron writes — and answers `refused_unpublishable` when none exists rather than mailing a stand-in. `?force=1` re-sends to subscribers who already had it. |
 | `/api/email/subscribe` | POST | The one credential-free write: `{ email, weekly?, alerts?, planLines?, runwayBand? }`. Mails a confirmation link; nothing is enrolled until that inbox confirms, and a change to an existing address waits the same way. |
@@ -160,13 +157,6 @@ The nested `agentHandoff.payload` now exposes:
 curl -s "http://localhost:3000/api/integrations/weekly-mandate?target=slack" | jq '{target, recordDate, payload}'
 ```
 
-### Weekly digest payload
-
-```bash
-curl -s "http://localhost:3000/api/weekly-digest" \
-  | jq '{version, generatedAt, alertCount, deliveryCount, degraded, backend, digest}'
-```
-
 ### CLI fallback core read path (`/api/cli/status`)
 
 Use this endpoint when CLI install/auth flows are blocked but you still need the same core read path that powers `whether status` and `whether brief`.
@@ -220,8 +210,7 @@ Weekly cadence note:
 
 ## Data durability note
 
-- Decision transition events (`/api/decision-events`) persist durably on Cloudflare through the `WHETHER_DURABLE_KV` binding; without it they fall back to process-memory semantics.
-- Decision memory, alerts, and delivery events return stable contracts in all environments and automatically degrade to in-process fallback storage when durable KV bindings are unavailable (`backend: "local-fallback"`, `degraded: true`). `WHETHER_DURABLE_KV` is the one binding that makes that history durable.
+- Changes of conditions and alert deliveries return stable contracts in all environments and automatically degrade to in-process fallback storage when durable KV bindings are unavailable (`backend: "local-fallback"`). `WHETHER_DURABLE_KV` is the one binding that makes that history durable.
 
 ## Regime and posture taxonomy
 

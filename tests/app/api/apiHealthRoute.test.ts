@@ -20,7 +20,6 @@ describe("/api/health", () => {
     assert.ok(typeof body.generatedAt === "string");
     assert.ok(Array.isArray(body.runOutcomes), "scheduled runs are reported individually");
     assert.ok(body.ingestionStore && typeof body.ingestionStore === "object", "the active ingestion backend is named");
-    assert.ok(body.decisionEventLog && typeof body.decisionEventLog === "object", "the event log backend is named");
     assert.ok("homePageCache" in body, "the homepage cache observation has a stable field");
   });
 

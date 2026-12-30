@@ -77,12 +77,10 @@ describe("robots.txt against every document that advertises an API path", () => 
       "/api/ingest",
       "/api/email/send-weekly",
       "/api/brief/slack/deliver",
-      "/api/decision-events",
       "/api/alert-deliveries",
       "/api/month-end-pulse",
       "/api/push",
       "/api/webhooks/slack/actions",
-      "/api/weekly-digest",
     ]) {
       assert.ok(!isAllowed(path), `${path} stays closed`);
     }

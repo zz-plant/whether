@@ -62,7 +62,7 @@ sentence, on every page, paste, email and alert that prints the rule.
   (`lib/report/reportFormatting.ts`): "Pause net-new hiring if funding pressure is above 76 or risk
   appetite falls below 44. Funding pressure is 90 now." Compaction (`extractCompactClause`, behind
   every "Pause if" slot) keeps that sentence with its rule, so a compact slot still says the line
-  is met. An alert that names the crossing itself drops it (`withoutReadingsNow`).
+  is met.
 - **The change line** (`buildCallChangeLines`, `buildFlipThreshold`): the reading rides in the
   move, "Funding pressure falls 20 pts from 90 to 70 or below, or risk appetite rises 1 pt from 49
   to clear 50." A crossed line is stated like a met pause line.

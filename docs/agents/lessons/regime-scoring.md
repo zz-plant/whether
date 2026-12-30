@@ -103,8 +103,8 @@ of them, which is less obvious.
 
   The engine's label stays: it is the state machine's confirmation gate, and a gate is not a
   published fact (the diagnostics now say so by name: `CONFIRMATION_GATE_*`, and a doc comment on
-  `RegimeDiagnostics.confidence`, which keeps its name because it is stored). Its other readers are
-  the alert-rule gate in `lib/signalOps.ts` and the band stored on transition events. `lib/summary/*`
+  `RegimeDiagnostics.confidence`, which keeps its name because it is stored). Its other reader is
+  the band stored on transition events (and, until 2026-12-30, the alert rules). `lib/summary/*`
   printed it until 2026-10-06, in the `summary` block of `/api/weekly` and `/api/monthly` and in the
   generated archives; the builders read `resolveSummaryConfidence` now, and the archives switch on
   their next regeneration (55 of 176 monthly entries change; `docs/decisions/feature-log/06-apis.md` §6.9).

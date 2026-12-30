@@ -16,15 +16,13 @@ Browser clients can read `/api/agent`: it has permissive CORS and answers `OPTIO
 
 ## 2) Alerts
 
-### Alert generation flow
+### Changes of conditions
 
-- Write signal events with `POST /api/regime-alerts`.
-- Repeated no-change events are de-duplicated via `shouldCreateSignalAlert` checks.
-- Read current stream with `GET /api/regime-alerts`.
+- `GET /api/regime-alerts` lists the ones the daily run has recorded, newest first.
 
-### Delivery simulation + audit flow
+### Deliveries
 
-- Configure destination toggles per consumer/profile: `POST /api/alert-preferences`.
+- A subscriber opts in to alert mail with `alerts` on `POST /api/email/subscribe`.
 - Trigger delivery runs: `POST /api/alert-deliveries`.
 - Inspect run history: `GET /api/alert-deliveries` (cron secret). Each alert email that sent is one row; `?clientId=<SHA-256 hex of the address>` narrows it to one subscriber.
 

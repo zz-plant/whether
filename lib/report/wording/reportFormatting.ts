@@ -344,10 +344,6 @@ export const formatReadingsNow = (readings: ReadonlyArray<{ label: string; value
 /** A sentence `formatReadingsNow` wrote: compaction keeps it with the rule it reports on. */
 const READINGS_NOW_SOURCE = "[A-Z][a-z]*(?: [a-z]+)* is -?\\d+(?:\\.\\d+)?(?: and [a-z]+(?: [a-z]+)* is -?\\d+(?:\\.\\d+)?)* now";
 const READINGS_NOW_SENTENCE = new RegExp(`^${READINGS_NOW_SOURCE}\\.?$`);
-const TRAILING_READINGS_NOW = new RegExp(`\\s+${READINGS_NOW_SOURCE}\\.$`);
-
-/** A rule sentence without its readings, for a surface that states the crossing itself. */
-export const withoutReadingsNow = (text: string): string => text.replace(TRAILING_READINGS_NOW, "");
 
 export const extractCompactClause = (value: string, fallback: string): string => {
   const normalized = value.trim();

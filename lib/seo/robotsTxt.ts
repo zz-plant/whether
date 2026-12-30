@@ -62,9 +62,9 @@ const ALLOWED_PATHS = [
 
 /*
  * The most specific rule wins (RFC 9309 §2.2.2), so an open path would also open every
- * route its path is a prefix of. These are the closed ones that share a prefix with an
- * open one: a route the cron calls with its secret, and the alert digest, which no
- * document advertises. `/api/health` and `/api/telemetry/*` need no line of their own.
+ * route its path is a prefix of. `/api/brief/slack/deliver` is the closed one that
+ * shares a prefix with an open one: the cron calls it with its secret. `/api/health` and
+ * `/api/telemetry/*` need no line of their own.
  */
 /*
  * `/signals` renders any past month (`?month=&year=`) and any focus tab (`?focus=`), and each
@@ -78,8 +78,6 @@ const CRAWL_LOOP_PATHS = ["/signals?"];
 const DISALLOWED_PATHS = [
   "/api/",
   "/api/brief/slack/deliver",
-  "/api/decision-events",
-  "/api/weekly-digest",
   ...CRAWL_LOOP_PATHS,
 ];
 
