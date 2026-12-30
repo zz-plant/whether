@@ -22,6 +22,8 @@ export const STORAGE_KEYS = {
   measurementOff: "whether.measurement.off",
   /** Session storage: the page template this tab landed on and whether it has gone on since (`lib/landingTelemetry.ts`). */
   landing: "whether.landing",
+  /** Session storage: how many times this tab has reloaded itself for a missing script, and when (`lib/runtime/missingScript.ts`). */
+  scriptReloads: "whether.scriptReloads",
   /** Recent grounded questions, kept in this browser only. */
   askRecent: "whether.ask.recent",
   /** Device-local answer feedback, kept in this browser only. */
