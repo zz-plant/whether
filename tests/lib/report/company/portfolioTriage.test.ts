@@ -105,6 +105,10 @@ describe("portfolio triage in the browser", () => {
       assert.deepEqual(parsePortfolioCsv(paste), { companies: [plain], unread: [], notes: [] }, paste);
     }
     assert.deepEqual(parsePortfolioCsv("name,cash,spend,headcount,other\nAcme,18M,620k,24,240k").unread, []);
+    /* Columns nothing uses can sit side by side, unless a comma in one of them has moved the rest along. */
+    const extras = "name,Employee ID,Cost code,cash,spend\n";
+    assert.deepEqual(parsePortfolioCsv(`${extras}Acme,123,456,18M,620k`).companies.map((company) => [company.cashUsd, company.monthlySpendUsd]), [[18_000_000, 620_000]]);
+    assert.equal(parsePortfolioCsv(`${extras}Acme,1,234,456,18M,620k`).unread.length, 1);
     assert.match(parsePortfolioCsv("Spend,Cash,Name\n620,000,18,000,000,Acme").unread[0]?.reason ?? "", /620,000.*one number or two/);
   });
 

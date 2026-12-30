@@ -106,6 +106,9 @@ const readFigure = (text: string): number | null => {
 const splitNumber = (cells: { text: string; quoted: boolean }[], columns: readonly (Column | null)[]): string | null => {
   for (let index = 0; index < cells.length - 1; index += 1) {
     if (columns[index] && !isFigure(columns[index])) continue;
+    /* Two columns the header names and nothing here uses, like an employee ID beside a cost code. A
+       row longer than its header is still checked, since a comma there has moved every later cell. */
+    if (columns[index] === null && columns[index + 1] === null && cells.length <= columns.length) continue;
     const [left, right] = [cells[index], cells[index + 1]];
     /* Nobody counts people in thousands, so "24" then "240k" is a headcount and the next column. */
     if (columns[index] === "headcount" && /[kmb]$/i.test(right?.text ?? "")) continue;
