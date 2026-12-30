@@ -5,13 +5,15 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { AskWhether } from "../../../app/components/agent/AskWhether";
 import { PortfolioWhiteLabelStudio } from "../../../app/share/portfolioWhiteLabelStudio";
 
-/* Both post what the reader typed to this site. The triage said "Nothing is uploaded" beside the
-   button that uploads the rows (2026-12-30), so the words beside each are held to what it does. */
-describe("a box that sends what you type says so", () => {
-  it("says the portfolio rows go to the server", () => {
-    const html = renderToStaticMarkup(<PortfolioWhiteLabelStudio />);
-    assert.match(html, /sends these rows to our server to be scored\. They aren\u2019t stored\./);
-    assert.doesNotMatch(html, /Nothing is uploaded|Parsed in your browser/);
+const week = { assessment: { regime: "SCARCITY", scores: { tightness: 90, riskAppetite: 48 } }, recordDate: "2026-12-28" } as const;
+
+/* The triage once said "Nothing is uploaded" beside a button that uploaded the rows (2026-12-30).
+   It scores them on the page now, so the words beside each box are held to what the box does. */
+describe("a box says where what you type goes", () => {
+  it("says the portfolio rows stay in the browser", () => {
+    const html = renderToStaticMarkup(<PortfolioWhiteLabelStudio week={week} />);
+    assert.match(html, /Scored in your browser\. Nothing is uploaded or stored\./);
+    assert.doesNotMatch(html, /our server/);
   });
 
   it("says a question goes into the page's address", () => {

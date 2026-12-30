@@ -303,10 +303,20 @@ settles it. Every control was read against its handler. A label changed before a
 - **The share panel's wording choices** are "The CEO", "The finance lead", "The team" and "Anyone". "Share with CEO"
   read as sending something. "Preview in Slack" is gone: nothing had listened to the switch.
 - **"Add to Google Calendar"** names the calendar, and repeats every Monday as the line above it says. It made one event.
-- **Portfolio triage** said nothing was uploaded, beside the button that uploads the rows. It says they are sent to be
-  scored and aren't stored (the route keeps nothing). "Ask the brief" says the question goes into the address.
+- **Portfolio triage** said nothing was uploaded, beside the button that uploaded the rows. The page scores them itself
+  now, so the promise is true: `lib/report/company/portfolioTriage.ts` runs the evaluator the API route runs. The route
+  stays for the SDK. `/privacy` 2.3 says a firm name typed for the downloads still travels in their address.
+- **"Ask the brief"** says the question goes into the address.
 - **"Clear saved data"**, for "Clear browser data", which is Chrome's name for clearing everything. "Import and
   replace" says what an import does.
 
-Guarded by `tests/app/share/portfolioTriageDisclosure.test.tsx`, `tests/app/components/calendarButton.test.ts`,
-`tests/app/components/home/homeDiscoverability.test.tsx` and `tests/lib/email/subscriberWeeklyFlag.test.ts`.
+Guarded by `tests/app/share/portfolioTriageDisclosure.test.tsx`, `tests/lib/report/company/portfolioTriage.test.ts`,
+`tests/app/components/calendarButton.test.ts`, `tests/app/components/home/homeDiscoverability.test.tsx` and
+`tests/lib/email/subscriberWeeklyFlag.test.ts`.
+
+### 1.1.135 A company with no figures is not resilient (2026-12-30)
+
+Portfolio triage marked a company listed with no cash, spend, revenue or runway RESILIENT, with "Healthy buffer" beside it.
+Nothing about it had been checked. It reads "No figures" now, sits outside the resilient count, and is told what to add. The
+API, the SDK and the MCP tool return `NO_FIGURES` and a `noFigures` count. Companies with any figure score as before. Guarded
+by `tests/lib/shippedCapabilities.test.ts`.

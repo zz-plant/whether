@@ -186,7 +186,7 @@ export const EXTENDED_AGENT_TOOLS = [
     name: "evaluate_portfolio",
     title: "Evaluate a multi-company portfolio health matrix",
     description:
-      "Runs runway, net-burn, capped burn-multiple, ARR-per-employee, and sector-overlay checks across a list of portfolio companies against today's conditions. Returns per-company risk bands (CRITICAL / WATCH / RESILIENT), flags, next actions, and ready-to-paste Markdown and CSV tables.",
+      "Runs runway, net-burn, capped burn-multiple, ARR-per-employee, and sector-overlay checks across a list of portfolio companies against today's conditions. Returns per-company risk bands (CRITICAL / WATCH / RESILIENT, or NO_FIGURES for a company with no cash, spend, revenue or runway), flags, next actions, and ready-to-paste Markdown and CSV tables.",
     input: {
       companies: z.array(
         z.object({

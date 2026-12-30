@@ -215,4 +215,5 @@ In log order. Two entries numbered in this section are in
 | 1.1.132 | [A week that changes says so, with areas still on hold](01-product-surfaces/guidance-and-lines.md#11132-a-week-that-changes-says-so-with-areas-still-on-hold-2026-12-30) | 2026-12-30 |
 | 1.1.133 | [What changes conditions names the score that does it](01-product-surfaces/guidance-and-lines.md#11133-what-changes-conditions-names-the-score-that-does-it-2026-12-30) | 2026-12-30 |
 | 1.1.134 | [What a click will do, said before it](01-product-surfaces/wording.md#11134-what-a-click-will-do-said-before-it-2026-12-30) | 2026-12-30 |
-| 1.1.135 | [What startups are raising, beside the guidance](01-product-surfaces/signals-and-trust.md#11135-what-startups-are-raising-beside-the-guidance-2026-12-30) | 2026-12-30 |
+| 1.1.135 | [A company with no figures is not resilient](01-product-surfaces/wording.md#11135-a-company-with-no-figures-is-not-resilient-2026-12-30) | 2026-12-30 |
+| 1.1.136 | [What startups are raising, beside the guidance](01-product-surfaces/signals-and-trust.md#11136-what-startups-are-raising-beside-the-guidance-2026-12-30) | 2026-12-30 |

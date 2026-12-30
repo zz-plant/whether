@@ -151,7 +151,8 @@ export default function PrivacyPage() {
               &ldquo;Ask the brief&rdquo; on the guides page works differently. Your question is sent to this site to
               be answered, in an address, and is written into the address of the page you are on, so it can appear
               in the same logs. The company rows you run through &ldquo;Portfolio triage&rdquo; on the share page are
-              sent here to be scored and are not stored.
+              scored in your browser and are not sent here. A firm name you add to the slide and memo downloads
+              beside it is sent, in the download&rsquo;s address, so it can appear in those logs too.
             </p>
             <p className={paragraph}>
               A runway plan link you copy holds its figures after a # sign, a part of the address that browsers
