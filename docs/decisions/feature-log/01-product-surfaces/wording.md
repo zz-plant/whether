@@ -289,3 +289,24 @@ decision"). These are the other three:
 
 Published briefs keep the words they were published with. Guarded by the naming table in `lib/report/AGENTS.md`,
 `tests/briefFormatsPinned.test.ts` and `tests/trustStripAgreement.test.tsx`.
+
+### 1.1.134 What a click will do, said before it (2026-12-30)
+
+The owner asked where the interface leaves a reader unsure what is about to happen, and for the smallest rewording that
+settles it. Every control was read against its handler. A label changed before a sentence was added.
+
+- **The Monday email** says it brings alerts and a monthly note, and that you can unsubscribe. The month-end note went to
+  every Monday reader and no page, confirmation or policy named it. The confirmation email and page name it now.
+- **A stage or runway range travels with a sign-up.** The form says so to a reader who set one, and `/privacy` 2.1 too.
+- **Slack and Teams** post a first message as soon as a channel connects. The form says that before the button.
+- **"See this week's plan"**, for "Build this week's plan": the page is already written.
+- **The share panel's wording choices** are "The CEO", "The finance lead", "The team" and "Anyone". "Share with CEO"
+  read as sending something. "Preview in Slack" is gone: nothing had listened to the switch.
+- **"Add to Google Calendar"** names the calendar, and repeats every Monday as the line above it says. It made one event.
+- **Portfolio triage** said nothing was uploaded, beside the button that uploads the rows. It says they are sent to be
+  scored and aren't stored (the route keeps nothing). "Ask the brief" says the question goes into the address.
+- **"Clear saved data"**, for "Clear browser data", which is Chrome's name for clearing everything. "Import and
+  replace" says what an import does.
+
+Guarded by `tests/app/share/portfolioTriageDisclosure.test.tsx`, `tests/app/components/calendarButton.test.ts`,
+`tests/app/components/home/homeDiscoverability.test.tsx` and `tests/lib/email/subscriberWeeklyFlag.test.ts`.

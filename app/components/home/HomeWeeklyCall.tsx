@@ -156,7 +156,7 @@ export function HomeWeeklyCall({ week }: { week: HomeWeek }) {
         }
         move={weekMove}
         /* The plan button, on the first screen (DecisionHero `nextStep`). */
-        nextStep={<ActionLink href={operateHref} variant="primary" className="w-full">{cadenceCall?.planLabel ?? "Build this week’s plan →"}</ActionLink>}
+        nextStep={<ActionLink href={operateHref} variant="primary" className="w-full">{cadenceCall?.planLabel ?? "See this week’s plan →"}</ActionLink>}
         feelsLike={countedReading ? { regime: countedReading.regime, href: `#${HOME_SECTIONS.diagnosis.id}` } : undefined}
         captionDetail={historicalSelection ? `Archived: ${cadenceTitle ?? periodLabel}` : undefined}
       />

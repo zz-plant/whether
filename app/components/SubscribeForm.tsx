@@ -33,7 +33,7 @@ const chatCopy = (channel: ChatChannel) =>
         name: "Teams",
         title: "Get the Monday brief in a Microsoft Teams channel",
         description:
-          "In the channel, open Workflows and choose “Send webhook alerts to a channel”, then paste the URL it gives you. The brief arrives there every Monday at 9:00 AM ET.",
+          "In the channel, open Workflows and choose “Send webhook alerts to a channel”, then paste the URL it gives you. A first message posts as soon as you connect. After that, the brief arrives every Monday at 9:00 AM ET, with short posts in between when something changes.",
         urlLabel: "Teams workflow webhook URL",
         urlId: "teams-webhook-url",
         urlName: "teamsWebhookUrl",
@@ -47,7 +47,7 @@ const chatCopy = (channel: ChatChannel) =>
     : {
         name: "Slack",
         title: "Get the Monday brief in a Slack channel",
-        description: "Paste the incoming webhook URL for a channel. The brief arrives there every Monday at 9:00 AM ET.",
+        description: "Paste the incoming webhook URL for a channel. A first message posts as soon as you connect. After that, the brief arrives every Monday at 9:00 AM ET, with short posts in between when something changes.",
         urlLabel: "Slack incoming webhook URL",
         urlId: "slack-webhook-url",
         urlName: "slackWebhookUrl",
@@ -106,6 +106,10 @@ export function SubscribeForm({
   /* The runway band the reader already chose for the on-site notes; their brief
      prints the same one, so the signup carries it rather than asking again. */
   const { runwayBand, runwayBandFixed } = useOperatorRunway();
+  /* Both travel with an email sign-up, so the form says so to a reader who set one
+     (2026-12-30): a runway range is the reader's own fact, and nothing here named it. */
+  const setHere = [stage ? "stage" : null, runwayBand ? "runway range" : null].filter(Boolean).join(" and ");
+  const carriesNote = setHere ? ` Your emails will use the ${setHere} you set on this site.` : "";
   const [channel, setChannel] = useState<SubscribeChannel>("email");
   const [chosenFrequency, setFrequency] = useState<EmailFrequency>("weekly");
   const frequency = inline ? "weekly" : chosenFrequency;
@@ -194,7 +198,7 @@ export function SubscribeForm({
         ) : null}
         {moreHref && watch ? (
           <p className="text-fluid-nano text-[var(--app-text-secondary)]">
-            We&rsquo;ll also email you when another area pauses or restarts, or conditions change. Want it every week? Get it{" "}
+            We&rsquo;ll also email you when another area pauses or restarts, or conditions change. There&rsquo;s a monthly note too, and every email has an unsubscribe link. Want it every week? Get it{" "}
             <a href={moreHref} className="underline decoration-[color:var(--border-strong)] underline-offset-4 hover:text-[var(--app-text)]">
               by email, Slack or Teams
             </a>
@@ -202,11 +206,11 @@ export function SubscribeForm({
           </p>
         ) : moreHref ? (
           <p className="text-fluid-nano text-[var(--app-text-secondary)]">
-            It also emails you when an area pauses or restarts. Or get{" "}
+            Includes alerts when guidance changes and a monthly note. Unsubscribe anytime. Or get{" "}
             <a href={moreHref} className="underline decoration-[color:var(--border-strong)] underline-offset-4 hover:text-[var(--app-text)]">
               alerts only, Slack or Teams
             </a>
-            .
+            .{carriesNote}
           </p>
         ) : null}
       </form>
@@ -282,8 +286,9 @@ export function SubscribeForm({
           {channel !== "email"
             ? chatCopy(channel).description
             : alertsOnly
-              ? "We’ll email you the day the guidance changes, an area pauses or restarts, or a market input jumps."
-              : "Monday morning: the conditions, the one action they call for, and a link to the evidence behind it."}
+              ? "We’ll email you the day the guidance changes, an area pauses or restarts, or a market input jumps, and once a month if the scores moved."
+              : "Monday morning: the conditions, the one action they call for, and a link to the evidence behind it. You’ll also get a note once a month if the scores moved."}
+          {channel === "email" ? carriesNote : null}
         </p>
       </div>
 
@@ -370,7 +375,7 @@ export function SubscribeForm({
               disabled={status === "loading"}
               className="weather-button-primary min-h-11 grow px-4 py-2 text-fluid-sm font-semibold disabled:opacity-50 weather-focus-ring weather-press-scale"
             >
-              {status === "loading" ? "Connecting…" : `Connect ${chatCopy(channel).name}`}
+              {status === "loading" ? "Connecting…" : `Connect ${chatCopy(channel).name} channel`}
             </button>
           </div>
         )}
@@ -385,7 +390,7 @@ export function SubscribeForm({
       <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[color:var(--border-subtle)] text-fluid-nano text-slate-400">
         <span>
           {alertsOnly
-            ? "Alerts only, no Monday email. Unsubscribe in one click."
+            ? "Alerts only, no Monday email. Every email has an unsubscribe link."
             : channel !== "email"
               ? "Set a recurring Monday hold"
               : "Prefer calendar holds over email?"}

@@ -88,7 +88,10 @@ export default function PrivacyPage() {
             <p className={paragraph}>
               Subscribing stores your address, the time you subscribed and whether you have confirmed it. It also
               stores whether you want the Monday brief and whether you opted in to alerts between Mondays:
-              conditions changing, a score crossing its line, or an outsized move in a market input. This record is
+              conditions changing, a score crossing its line, an outsized move in a market input, or, once a month,
+              scores that moved. If you had picked a stage or runway band on this site, signing up for
+              the Monday brief or its alerts stores those as well, so your emails can print the rules that fit. The
+              band is a range, never a figure. This record is
               held in Cloudflare KV and used to send you those emails and nothing else.
             </p>
             <p className={paragraph}>
@@ -143,6 +146,12 @@ export default function PrivacyPage() {
               decision&rdquo; is answered in your browser too. A link you copy to that answer is the exception. The
               decision you typed is written into the link, so whoever opens it sends that text to this site.
               There it can appear in the request logs described in 2.6.
+            </p>
+            <p className={paragraph}>
+              &ldquo;Ask the brief&rdquo; on the guides page works differently. Your question is sent to this site to
+              be answered, in an address, and is written into the address of the page you are on, so it can appear
+              in the same logs. The company rows you run through &ldquo;Portfolio triage&rdquo; on the share page are
+              sent here to be scored and are not stored.
             </p>
             <p className={paragraph}>
               A runway plan link you copy holds its figures after a # sign, a part of the address that browsers

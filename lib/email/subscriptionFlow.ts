@@ -32,7 +32,7 @@ export const describeSubscription = ({
   /* Every part of it, so a confirmation that sets lines still says what it does
      to the Monday brief: the lines clause used to return on its own. */
   const emails = [
-    ...(alerts ? ["when conditions change between Mondays"] : []),
+    ...(alerts ? ["when conditions change between Mondays", "once a month if the scores moved"] : []),
     ...(pendingPlanLines && pendingPlanLines.length > 0
       ? [`the day one of the lines you set is crossed (${describePlanLines(pendingPlanLines)})${atRunwayClause(planRunway)}`]
       : []),
@@ -53,7 +53,7 @@ const describeChanges = (sub: Subscriber): string[] => {
   const changes: string[] = [];
   const { weekly, alerts } = sub.pendingFlags ?? {};
   if (weekly !== undefined) changes.push(`${weekly ? "start" : "stop"} the Whether weekly brief`);
-  if (alerts !== undefined) changes.push(`${alerts ? "start" : "stop"} the email when conditions change between Mondays`);
+  if (alerts !== undefined) changes.push(`${alerts ? "start" : "stop"} the emails when conditions change between Mondays and once a month if the scores moved`);
   if (sub.pendingPlanLines) {
     changes.push(
       sub.pendingPlanLines.length === 0

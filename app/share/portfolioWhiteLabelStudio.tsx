@@ -148,8 +148,8 @@ export function PortfolioWhiteLabelStudio() {
         </h2>
         <p className="text-sm text-slate-300">
           For VC platform teams, accelerators and fractional CFOs: download unbranded board slides and 2-page
-          pre-read memos under your own firm name, or run a stateless runway and burn-multiple triage across a
-          portfolio. Nothing entered here is stored on our servers.
+          pre-read memos under your own firm name, or run a runway and burn-multiple triage across a
+          portfolio. We don&rsquo;t store the figures you enter.
         </p>
       </div>
 
@@ -206,7 +206,7 @@ export function PortfolioWhiteLabelStudio() {
           label="Portfolio CSV (name, stage, sector, cashUsd, monthlySpendUsd, monthlyRevenueUsd, headcount)"
           value={csvText}
           onChange={setCsvText}
-          privacyNote="Parsed in your browser. Nothing is uploaded or stored."
+          privacyNote="Running the triage sends these rows to our server to be scored. They aren’t stored."
         />
         {error ? <p className="text-xs text-line-crossed-fg">{error}</p> : null}
 

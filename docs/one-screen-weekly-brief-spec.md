@@ -439,7 +439,7 @@ Restructured `/` around scan speed and CTA hierarchy; desktop page height droppe
 - **Bounded conditions own one box.** ThresholdLadder + `Guardrail` / `Reversal` / `Flip watch` rows
   render as a single bordered `<dl>` block instead of loose paragraphs. The block now renders when any
   bound exists (previously gated on flip conditions only).
-- **One primary CTA in the handoff.** `Build this week's plan →` is now the `primary` ActionLink
+- **One primary CTA in the handoff.** `See this week's plan →` is now the `primary` ActionLink
   variant paired with `Mark reviewed`; `SubscribeForm` and the citable-permalink card moved to the
   right rail under `Conditions over time`, filling the previously empty sticky column. Hero action
   rows merged into one (Copy Brief first, per DD-005), trust line beneath.

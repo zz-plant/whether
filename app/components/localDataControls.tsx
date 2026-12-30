@@ -75,7 +75,7 @@ export function LocalDataControls() {
         // Continue clearing the rest.
       }
     }
-    setStatus("Cleared this browser’s data. Reloading…");
+    setStatus("Cleared. Reloading…");
     window.setTimeout(() => window.location.reload(), 400);
   };
 
@@ -94,7 +94,7 @@ export function LocalDataControls() {
           htmlFor={fileId}
           className="weather-button weather-focus-ring weather-press-scale inline-flex min-h-[44px] cursor-pointer items-center px-3 py-2 text-fluid-sm font-semibold"
         >
-          Import data
+          Import and replace
         </label>
         <input id={fileId} type="file" accept="application/json,.json" className="sr-only" onChange={(event) => void importData(event)} />
         <button
@@ -102,7 +102,7 @@ export function LocalDataControls() {
           onClick={clearData}
           className="weather-button weather-focus-ring weather-press-scale inline-flex min-h-[44px] items-center px-3 py-2 text-fluid-sm font-semibold"
         >
-          {confirmingClear ? "Confirm delete" : "Clear browser data"}
+          {confirmingClear ? "Yes, clear it" : "Clear saved data"}
         </button>
       </div>
       <output aria-live="polite" className="block min-h-[1.25rem] text-fluid-nano text-slate-400">

@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, it } from "bun:test";
 
-import { buildMondayAgendaDescription, buildMondayCalendarUrl } from "../../../app/components/calendarButton";
+import { buildMondayAgendaDescription, buildMondayCalendarUrl, CalendarButton } from "../../../app/components/calendarButton";
 import { MONDAY_AGENDA_STEPS } from "../../../lib/report/brief/briefArtifact";
 
 describe("buildMondayCalendarUrl", () => {
@@ -50,5 +52,17 @@ describe("buildMondayCalendarUrl", () => {
     }
     assert.match(details, /This week's guidance: https:\/\/[^\s]+\/$/);
     assert.ok(!/\d+\/100/.test(details), "the standing hold must not carry a score");
+  });
+});
+
+describe("CalendarButton", () => {
+  it("names the calendar it opens and repeats every Monday, as the share panel says", () => {
+    const html = renderToStaticMarkup(createElement(CalendarButton, { title: "Review", description: "Steps", date: "2027-01-04" }));
+    assert.match(html, />Add to Google Calendar</);
+    const href = /href="([^"]*)"/.exec(html)?.[1]?.replaceAll("&amp;", "&");
+    assert.ok(href);
+    const params = new URL(href).searchParams;
+    assert.equal(params.get("dates"), "20270104T140000/20270104T143000");
+    assert.equal(params.get("recur"), "RRULE:FREQ=WEEKLY;BYDAY=MO");
   });
 });

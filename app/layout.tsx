@@ -215,7 +215,7 @@ export default function RootLayout({
             either help where prefetches do arrive: every page is `no-store`, so a
             full navigation fetches it again, and a link clicked inside the site
             is the router's, which prefetches its own payload (that is what makes
-            "Build this week's plan →" open at once).
+            "See this week's plan →" open at once).
             `tests/repoRules/documentPrefetch.test.ts` holds this. */}
         {/* No `hrefLang="x-default"` here. It lived in the layout, so every page
             declared the homepage as its x-default target — the same inherited-
@@ -330,7 +330,7 @@ export default function RootLayout({
                         href={CALENDAR_WEBCAL_URL}
                         className="weather-list-link text-fluid-sm text-[var(--footer-link)] no-underline transition-colors hover:text-[var(--footer-link-hover)]"
                       >
-                        Calendar
+                        Calendar feed
                       </a>
                     </li>
                   </ul>
