@@ -145,7 +145,8 @@ export default function PrivacyPage() {
               feedback. A decision you type into &ldquo;Check a
               decision&rdquo; is answered in your browser too. A link you copy to that answer is the exception. The
               decision you typed is written into the link, so whoever opens it sends that text to this site.
-              There it can appear in the request logs described in 2.6.
+              There it can appear in the request logs described in 2.6. When a page reloads itself because part of it
+              didn&apos;t arrive, the tab counts that until it closes.
             </p>
             <p className={paragraph}>
               &ldquo;Ask the brief&rdquo; on the guides page works differently. Your question is sent to this site to
