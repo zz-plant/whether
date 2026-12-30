@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { portfolioRiskBandLabel } from "../../lib/report/company/portfolioMatrix";
 import { triagePortfolioCsv, type PortfolioTriageWeek } from "../../lib/report/company/portfolioTriage";
 import { PlainActionLink } from "../components/ui/actionLink";
 import { DropZone } from "../components/agent/DropZone";
@@ -129,6 +130,7 @@ export function PortfolioWhiteLabelStudio({ week }: { week: PortfolioTriageWeek 
                 {report.summary.total} companies ({report.conditionsLabel}, {report.recordDate}):{" "}
                 <strong className="text-slate-100">{report.summary.critical} critical</strong> ·{" "}
                 {report.summary.watch} watch · {report.summary.resilient} resilient
+                {report.summary.noFigures > 0 ? <> · {report.summary.noFigures} with no figures</> : null}
               </span>
               <div className="flex gap-3">
                 <button
@@ -171,9 +173,9 @@ export function PortfolioWhiteLabelStudio({ week }: { week: PortfolioTriageWeek 
                       {company.arrPerEmployeeUsd !== null ? `$${company.arrPerEmployeeUsd.toLocaleString("en-US")}` : "—"}
                     </DataTableCell>
                     <DataTableCell
-                      className={`py-2 font-mono font-semibold ${company.riskBand === "CRITICAL" ? "text-line-crossed-fg" : company.riskBand === "WATCH" ? "text-slate-300" : "text-slate-100"}`}
+                      className={`py-2 font-mono font-semibold ${company.riskBand === "CRITICAL" ? "text-line-crossed-fg" : company.riskBand === "NO_FIGURES" ? "text-slate-400" : company.riskBand === "WATCH" ? "text-slate-300" : "text-slate-100"}`}
                     >
-                      {company.riskBand}
+                      {portfolioRiskBandLabel(company.riskBand)}
                     </DataTableCell>
                   </DataTableRow>
                 ))}

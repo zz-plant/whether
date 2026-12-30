@@ -144,6 +144,40 @@ describe("Sector overlays and portfolio health matrix", () => {
     assert.ok(report.markdown.includes("| TightCo |"));
     assert.ok(report.csv.includes("TightCo,series-a,b2b-saas"));
   });
+
+  it("scores a company that gave figures by its figures, in every condition", () => {
+    const companies = [
+      { name: "Tight", sector: "b2b-saas" as const, cashUsd: 1_500_000, monthlySpendUsd: 350_000, monthlyRevenueUsd: 50_000, headcount: 25 },
+      { name: "Middling", sector: "consumer" as const, cashUsd: 4_000_000, monthlySpendUsd: 300_000, monthlyRevenueUsd: 50_000, headcount: 20 },
+      { name: "Solid", sector: "b2b-saas" as const, cashUsd: 20_000_000, monthlySpendUsd: 500_000, monthlyRevenueUsd: 450_000, headcount: 20 },
+      // No runway to count, because revenue covers spending. It is still judged.
+      { name: "Profitable", cashUsd: 250_000, monthlySpendUsd: 90_000, monthlyRevenueUsd: 120_000 },
+    ];
+    const bands = (regime: "SCARCITY" | "DEFENSIVE" | "VOLATILE" | "EXPANSION") =>
+      evaluatePortfolioHealth({ ...sampleAssessment, regime }, "2026-12-14", companies).companies.map((c) => c.riskBand);
+    for (const regime of ["SCARCITY", "DEFENSIVE"] as const) {
+      assert.deepEqual(bands(regime), ["CRITICAL", "CRITICAL", "RESILIENT", "RESILIENT"], regime);
+    }
+    for (const regime of ["VOLATILE", "EXPANSION"] as const) {
+      assert.deepEqual(bands(regime), ["CRITICAL", "WATCH", "RESILIENT", "RESILIENT"], regime);
+    }
+  });
+
+  it("counts a company with no figures apart from the resilient ones", () => {
+    const report = evaluatePortfolioHealth(sampleAssessment, "2026-12-14", [
+      { name: "NameOnly" },
+      { name: "SectorOnly", stage: "seed", sector: "b2b-saas", headcount: 12 },
+      { name: "SolidCo", cashUsd: 20_000_000, monthlySpendUsd: 500_000, monthlyRevenueUsd: 450_000 },
+    ]);
+    assert.deepEqual(report.companies.map((c) => c.riskBand), ["NO_FIGURES", "NO_FIGURES", "RESILIENT"]);
+    assert.deepEqual(report.summary, { total: 3, critical: 0, watch: 0, resilient: 1, noFigures: 2 });
+    for (const company of report.companies.slice(0, 2)) {
+      assert.equal(company.action, "Add cash and monthly spend to see where this company stands.");
+    }
+    assert.match(report.markdown, /1 resilient, 2 with no figures/);
+    assert.match(report.markdown, /\| NameOnly \|.*\*\*No figures\*\*/);
+    assert.match(report.csv, /NameOnly,unspecified,,,,,,NO_FIGURES/);
+  });
 });
 
 describe("Monthly summary parity", () => {
