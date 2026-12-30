@@ -333,3 +333,13 @@ in both downloads, with the reason. It never scores a guess.
 A company with $0 in cash that spends more than it earns came out RESILIENT, because the shared runway code reads a zero as
 an empty box. It is CRITICAL with a runway of 0 on the page, in the downloads, the API and the MCP tool. The shared code is
 unchanged. Guarded by `tests/lib/report/company/portfolioTriage.test.ts` and `tests/lib/shippedCapabilities.test.ts`.
+
+### 1.1.137 Portfolio triage goes by its header (2026-12-30)
+
+The header row was skipped and the columns read in one fixed order, so cash and spend that were swapped got scored swapped.
+A header is read now, with the usual names for each column, in any order. A column it can't place is named on the page.
+"Burn" is never read as spend, since it can be counted before or after revenue. Without a header the order is the same.
+
+"B2B SaaS" and "Series A" are read as the keys they stand for. An unknown sector or stage, and a row with no company name,
+are named instead of dropped. Two rows with one company name no longer leave an old row behind on a second run. Guarded by
+`tests/lib/report/company/portfolioTriage.test.ts`.

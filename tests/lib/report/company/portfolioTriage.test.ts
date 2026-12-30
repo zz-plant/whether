@@ -12,10 +12,10 @@ const CSV = [
   "LedgerFlow,Series-A,B2B-SaaS,5400000,380000,140000,24",
   "ClearDesk,growth,b2b-saas,18000000,620000,540000,32",
   "No figures,seed",
-  "Unknown sector,unknown,retail,250000,,,0",
+  "Cash only,,,250000,,,0",
   "Profitable,bootstrapped,consumer,250000.55,90000,120000.25,6.4",
   "",
-  ",seed,consumer,1,1,1,1",
+  ",,,,,,",
 ].join("\r\n");
 
 const fromServer = async (format: string) =>
@@ -42,10 +42,10 @@ describe("portfolio triage in the browser", () => {
     assert.equal(report?.csv, await (await fromServer("csv")).text());
   });
 
-  it("answers null when no row names a company", () => {
+  it("answers null when there are no rows", () => {
     const week = { assessment: { regime: "SCARCITY", scores: { tightness: 90, riskAppetite: 48 } }, recordDate: "2026-12-28" } as const;
     assert.equal(triagePortfolioCsv(week, ""), null);
-    assert.equal(triagePortfolioCsv(week, "name,stage\n,seed"), null);
+    assert.equal(triagePortfolioCsv(week, "name,stage\n,,"), null);
   });
 
   const week = { assessment: { regime: "SCARCITY", scores: { tightness: 90, riskAppetite: 48 } }, recordDate: "2026-12-28" } as const;
@@ -62,7 +62,7 @@ describe("portfolio triage in the browser", () => {
       "Acme\tgrowth\tb2b-saas\t18,000,000\t$620,000\t540k\t32",
       "Acme,\tgrowth,\tb2b-saas,\t18000000,\t620000,\t540000,\t32",
     ]) {
-      assert.deepEqual(parsePortfolioCsv(row), { companies: [plain], unread: [] }, row);
+      assert.deepEqual(parsePortfolioCsv(row), { companies: [plain], unread: [], notes: [] }, row);
     }
     assert.deepEqual(parsePortfolioCsv("Name\tStage\nAcme\t\t\t4.35M").companies, [{ name: "Acme", cashUsd: 4_350_000 }]);
     assert.deepEqual(parsePortfolioCsv('"Acme, Inc.",seed,,0,n/a').companies, [{ name: "Acme, Inc.", stage: "seed", cashUsd: 0 }]);
@@ -94,5 +94,46 @@ describe("portfolio triage in the browser", () => {
     assert.match(result?.report?.markdown ?? "", /\*\*Not scored:\*\*\n- Row 2, Words: .lots. isn't a number for cash/);
     assert.match(result?.report?.csv ?? "", /\nWords,,,,,,,NOT_READ,/);
     assert.equal(triagePortfolioCsv(week, "Words,seed,b2b-saas,lots")?.report, null);
+  });
+
+  it("goes by the header when there is one", () => {
+    for (const paste of [
+      "name,sector,stage,monthlySpendUsd,cashUsd,headcount,monthlyRevenueUsd\nAcme,b2b-saas,growth,620000,18000000,32,540000",
+      "Company,Cash ($),Monthly spend,MRR,Headcount,Stage,Sector\nAcme,$18M,620k,540k,32,Growth,B2B SaaS",
+      "Cash_USD\tSpend (USD)\tRevenue\tEmployees\tStage\tSector\tCompany name\n18,000,000\t620,000\t540,000\t32\tgrowth\tB2B SaaS\tAcme",
+    ]) {
+      assert.deepEqual(parsePortfolioCsv(paste), { companies: [plain], unread: [], notes: [] }, paste);
+    }
+    assert.deepEqual(parsePortfolioCsv("name,cash,spend,headcount,other\nAcme,18M,620k,24,240k").unread, []);
+    /* Columns nothing uses can sit side by side, unless a comma in one of them has moved the rest along. */
+    const extras = "name,Employee ID,Cost code,cash,spend\n";
+    assert.deepEqual(parsePortfolioCsv(`${extras}Acme,123,456,18M,620k`).companies.map((company) => [company.cashUsd, company.monthlySpendUsd]), [[18_000_000, 620_000]]);
+    assert.equal(parsePortfolioCsv(`${extras}Acme,1,234,456,18M,620k`).unread.length, 1);
+    assert.match(parsePortfolioCsv("Spend,Cash,Name\n620,000,18,000,000,Acme").unread[0]?.reason ?? "", /620,000.*one number or two/);
+  });
+
+  it("names a column it can't place, and never reads burn as spend", () => {
+    const burn = parsePortfolioCsv("name,cash,burn,ARR,Cash ($k)\nAcme,18M,80k,6.5M,18000");
+    assert.deepEqual(burn.companies, [{ name: "Acme", cashUsd: 18_000_000 }]);
+    assert.match(burn.notes[0] ?? "", /.burn. column wasn't used.*before or after revenue/);
+    assert.match(burn.notes[1] ?? "", /.ARR., .Cash \(\$k\)./);
+    assert.match(parsePortfolioCsv("name,cash,spend\nAcme,18M,620k,540k").notes[0] ?? "", /Column 4 has no heading/);
+    for (const [paste, reason] of [
+      ["name,revenue,MRR\nAcme,1,1", /.revenue. and .MRR. are both read as monthly revenue/],
+      ["cash,spend\n18M,620k", /no company name column/],
+    ] as const) {
+      const { companies, notes } = parsePortfolioCsv(paste);
+      assert.equal(companies.length, 0);
+      assert.match(notes[0] ?? "", reason);
+    }
+  });
+
+  it("names a sector or stage it doesn't know, and a row with no company name", () => {
+    const { companies, unread, notes } = parsePortfolioCsv("A,Series A,DeepTech / AI,250000\nB,pre-seed,fintech,250000\n,seed,consumer,1000\nC,n/a,fintech");
+    assert.deepEqual(companies.map(({ stage, sector }) => [stage, sector]), [["series-a", "deeptech-ai"], [undefined, undefined], [undefined, undefined]]);
+    assert.deepEqual(unread, [{ row: 3, name: "", reason: "there's no company name." }]);
+    assert.match(notes.join("\n"), /.fintech. \(rows 2 and 4\) isn't a sector/);
+    assert.match(notes.join("\n"), /.pre-seed. \(row 2\) isn't one of the stages/);
+    assert.match(triagePortfolioCsv(week, "B,,fintech,250000,9000")?.report?.markdown ?? "", /\*\*Worth checking:\*\*\n- .fintech./);
   });
 });

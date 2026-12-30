@@ -217,4 +217,5 @@ In log order. Two entries numbered in this section are in
 | 1.1.134 | [What a click will do, said before it](01-product-surfaces/wording.md#11134-what-a-click-will-do-said-before-it-2026-12-30) | 2026-12-30 |
 | 1.1.135 | [A company with no figures is not resilient](01-product-surfaces/wording.md#11135-a-company-with-no-figures-is-not-resilient-2026-12-30) | 2026-12-30 |
 | 1.1.136 | [Portfolio triage reads spreadsheet numbers, and no cash is critical](01-product-surfaces/wording.md#11136-portfolio-triage-reads-spreadsheet-numbers-and-no-cash-is-critical-2026-12-30) | 2026-12-30 |
-| 1.1.137 | [What startups are raising, beside the guidance](01-product-surfaces/signals-and-trust.md#11137-what-startups-are-raising-beside-the-guidance-2026-12-30) | 2026-12-30 |
+| 1.1.137 | [Portfolio triage goes by its header](01-product-surfaces/wording.md#11137-portfolio-triage-goes-by-its-header-2026-12-30) | 2026-12-30 |
+| 1.1.138 | [What startups are raising, beside the guidance](01-product-surfaces/signals-and-trust.md#11138-what-startups-are-raising-beside-the-guidance-2026-12-30) | 2026-12-30 |

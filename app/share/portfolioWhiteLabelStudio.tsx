@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { isUnscoredBand, portfolioRiskBandLabel } from "../../lib/report/company/portfolioMatrix";
-import { triagePortfolioCsv, type PortfolioTriageWeek } from "../../lib/report/company/portfolioTriage";
+import { triagePortfolioCsv, unreadRowLine, type PortfolioTriageWeek } from "../../lib/report/company/portfolioTriage";
 import { PlainActionLink } from "../components/ui/actionLink";
 import { DropZone } from "../components/agent/DropZone";
 import {
@@ -39,6 +39,7 @@ export function PortfolioWhiteLabelStudio({ week }: { week: PortfolioTriageWeek 
   const [result, setResult] = useState<ReturnType<typeof triagePortfolioCsv>>(null);
   const report = result?.report ?? null;
   const unread = result?.unread ?? [];
+  const notes = result?.notes ?? [];
 
   const brandParam = brand.trim() ? `&brand=${encodeURIComponent(brand.trim())}` : "";
   const slidePptxUrl = `/api/export/board-slide?format=pptx&whiteLabel=1${brandParam}`;
@@ -131,8 +132,19 @@ export function PortfolioWhiteLabelStudio({ week }: { week: PortfolioTriageWeek 
               {unread.length === 1 ? "1 row wasn't scored" : `${unread.length} rows weren't scored`}
             </p>
             <ul className="list-disc space-y-1 pl-5">
-              {unread.map(({ row, name, reason }) => (
-                <li key={row} className="break-words">Row {row}, {name}: {reason}</li>
+              {unread.map((entry) => (
+                <li key={entry.row} className="break-words">{unreadRowLine(entry)}</li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
+
+        {notes.length > 0 ? (
+          <div aria-live="polite" className="space-y-1 text-sm text-slate-300">
+            <p className="font-semibold text-slate-100">Worth checking</p>
+            <ul className="list-disc space-y-1 pl-5">
+              {notes.map((note) => (
+                <li key={note} className="break-words">{note}</li>
               ))}
             </ul>
           </div>
@@ -175,8 +187,8 @@ export function PortfolioWhiteLabelStudio({ week }: { week: PortfolioTriageWeek 
                 <DataTableColumnHeader className="py-2 font-medium">Risk</DataTableColumnHeader>
               </DataTableHead>
               <DataTableBody>
-                {report.companies.map((company) => (
-                  <DataTableRow key={company.name} className="border-b border-[color:var(--border-subtle)] last:border-0">
+                {report.companies.map((company, index) => (
+                  <DataTableRow key={`${index}-${company.name}`} className="border-b border-[color:var(--border-subtle)] last:border-0">
                     <DataTableRowHeader className="py-2 pr-3 font-semibold text-slate-100">{company.name}</DataTableRowHeader>
                     <DataTableCell className="py-2 pr-3 font-mono text-slate-400">{company.sector ?? "—"}</DataTableCell>
                     <DataTableCell className="py-2 pr-3 text-right font-mono tabular-nums">
