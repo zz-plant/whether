@@ -378,3 +378,10 @@ draft lines too. Guarded by `tests/app/components/localDataControls.test.ts`.
 "Try an example" in the runway planner saved the example's stage as the reader's own, which changed the guidance on every
 page, and "Clear these figures" left it there. An example opens the way a plan from a link does: nothing is saved, and
 "Clear the example" puts the reader's own figures and stage back. Guarded by `tests/app/operate/runwayPlannerPanel.test.tsx`.
+
+### 1.1.142 The reload covers the header and footer too (2026-12-30)
+
+1.1.140 reloaded a page only when the page's own script was missing. When the missing one belonged to the header, the footer
+or anything else in `app/layout.tsx`, the framework's own "This page couldn't load" took over, seen on `/privacy` a few
+seconds after a release. `app/global-error.tsx` draws the same message as `app/error.tsx` and reloads the same way.
+Guarded by `tests/app/globalError.test.tsx`.
