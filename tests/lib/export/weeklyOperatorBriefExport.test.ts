@@ -10,8 +10,8 @@ import { getClipboardUiState } from "../../../app/components/useClipboardCopy";
 import { buildAssessmentFixture, buildTreasuryFixture } from "../../fixtures/reportFixtures";
 
 const assessment = buildAssessmentFixture({
-  scores: { riskAppetite: 34, curveSlope: -0.3 },
-  diagnostics: { tightnessVsThreshold: 1, riskAppetiteVsThreshold: -1, confidence: "HIGH" },
+  scores: { riskAppetite: 62, curveSlope: -0.3 },
+  diagnostics: { tightnessVsThreshold: 1, riskAppetiteVsThreshold: 12, confidence: "HIGH" },
   constraints: ["Freeze non-essential hiring", "Gate roadmap spend", "Preserve runway"],
   policyAssessment: {
     version: "v1",

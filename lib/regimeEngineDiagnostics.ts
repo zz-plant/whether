@@ -1,5 +1,6 @@
 import type { MacroSeriesId, MacroSeriesReading } from "./types";
 import {
+  CLEAR_OF_LINE_POINTS,
   RISK_APPETITE_REGIME_THRESHOLD,
   clamp,
   type OffRecordScores,
@@ -107,8 +108,8 @@ export const RECORD_BASIS_MARKET_INPUTS: readonly MacroSeriesId[] = ["VIX_INDEX"
  * which normalises the two gaps first and cuts at 5 and 12. The field keeps its
  * name because it is stored in every operating snapshot and transition event.
  */
-const CONFIRMATION_GATE_HIGH_DELTA = 13;
-const CONFIRMATION_GATE_MEDIUM_DELTA = 6;
+/** With both scores at least this far from their lines, the first reading across is enough. */
+export const CONFIRMATION_GATE_HIGH_DELTA = 13;
 const DIAGNOSTIC_TRANSITION_WATCH_DELTA = 5;
 const DIAGNOSTIC_INTENSITY_STRONG_DELTA = 25;
 const DIAGNOSTIC_INTENSITY_STANDARD_DELTA = 10;
@@ -353,7 +354,7 @@ export const computeDiagnostics = (
     ? "LOW"
     : nearestThresholdDelta >= CONFIRMATION_GATE_HIGH_DELTA
       ? "HIGH"
-      : nearestThresholdDelta >= CONFIRMATION_GATE_MEDIUM_DELTA
+      : nearestThresholdDelta >= CLEAR_OF_LINE_POINTS
         ? "MEDIUM"
         : "LOW";
   const transitionWatch = nearestThresholdDelta <= DIAGNOSTIC_TRANSITION_WATCH_DELTA;

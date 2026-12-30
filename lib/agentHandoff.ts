@@ -7,6 +7,7 @@ import type { PostureStateContract } from "./report/brief/postureStateContract";
 import type { ReportDynamics } from "./report/data/reportData";
 import { comparisonBasis } from "./report/changes/comparisonBasis";
 import type { RegimeAssessment } from "./regimeEngine";
+import { CLEAR_OF_LINE_POINTS } from "./regimeEngineCore";
 import { agentBriefingActions, agentPromptAsks, agentSkills } from "./agentSkills";
 import { getRegimePublicLabel } from "./regimePresentation";
 import type { MacroSeriesReading, SensorReading, TreasuryData } from "./types";
@@ -175,7 +176,7 @@ const buildFlipWatch = (assessment: RegimeAssessment, support: AgentDecisionSupp
       : `Transition watch is OFF. Primary trigger: ${support.postureState.whatFlipsNext.flipTrigger}`;
   return {
     summary: pendingTransition
-      ? `Flip to ${pendingTransition.candidate_label} is pending confirmation. Conditions stay ${getRegimePublicLabel(assessment.regime)} until the next reading confirms it. ${pendingTransition.reason} ${watchSummary}`
+      ? `Flip to ${pendingTransition.candidate_label} is pending confirmation. Conditions stay ${getRegimePublicLabel(assessment.regime)} until a reading has both scores at least ${CLEAR_OF_LINE_POINTS} points from their lines. ${pendingTransition.reason} ${watchSummary}`
       : watchSummary,
     pending_transition: pendingTransition,
     transition_watch: support.postureState.currentState.transitionWatch,

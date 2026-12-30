@@ -620,3 +620,25 @@ was 48, two points below the line that turns Freezing into Cloudy.
   a changing one for each condition, and reads the pages, the brief, the Monday sends, the alerts and the agent state.
 - **Every pair of scores.** `tests/lib/regimeEngineProperties.test.ts` checks all 10,201 whole-number pairs at the default
   lines, beside the random ones.
+
+### 1.1.133 What changes conditions names the score that does it (2026-12-30)
+
+The site said conditions change once a score has been past its line for two readings. The state machine also holds a change
+while either score is within six points of its own line, so risk appetite at 51 to 55 could sit there for months and change
+nothing. It has: 26 times since 1990 a score stayed past a line for two weeks or more with no change, once for 37 weeks.
+The owner kept the rule and asked for the words to be corrected.
+
+- **"Conditions change if"** gives the move to the score that changes them: "Funding pressure falls 26 pts from 90 to 64, or
+  risk appetite rises 8 pts from 48 to 56. Either takes two readings in a row." It said "rises 2 pts from 48 to clear 50".
+- **Past a line already**, it says what is left ("Risk appetite rises 4 pts from 52 to 56."), where the trust strip said
+  "Cloudy after one more reading with risk appetite above 50". Where the other score is too close to its own line, it says so.
+- **"Next change"** and the interest-rate terms count to the same score. The move in long rates was sized to reach 50.
+- **70 and 50 stay the lines**, now "where conditions can change" in a sentence.
+- **For agents**, `whatFlipsNext.thresholds`, `thresholdLines` and `flipConditions` carry 64 or 76 and 44 or 56 for two
+  readings, so a caller that watches them no longer sees a change the brief doesn't publish.
+- **The whole rule**, with its two exceptions (both scores 13 points clear, or one jump of 25), is on `/signals` alone.
+
+Published briefs keep the sentence they were published with. Scores, lines and guidance are unchanged.
+
+Guarded by `tests/lib/callChangeWording.test.ts`, which checks the sentence against the state machine at every pair of
+scores, and by the stuck week in `tests/repoRules/fourConditions.test.tsx`.

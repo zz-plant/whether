@@ -110,7 +110,7 @@ describe("buildWeeklySummary", () => {
 
     const provenance = { sourceLabel: "FRED", timestampLabel: "Oct 5, 2026", ageLabel: "6m.", statusLabel: "Canonical snapshot (high confidence)" };
     const changeLine =
-      "Conditions change if: Funding pressure falls 20 pts from 90 to 70 or below, or risk appetite rises 2 pts from 48 to clear 50.";
+      "Conditions change if: Funding pressure falls 26 pts from 90 to 64, or risk appetite rises 8 pts from 48 to 56. Either takes two readings in a row.";
     for (const summary of [
       buildWeeklySummary({ assessment, provenance, recordDateLabel: "Oct 5, 2026", record }),
       buildMonthlySummary({ assessment, provenance, recordDateLabel: "Oct 5, 2026", record }),

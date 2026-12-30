@@ -120,12 +120,12 @@ const conditionsFromAssumptions = (
     const tightnessSide = assumptions.tightness >= assumptions.tightnessThreshold ? "below" : "at or above";
     const riskSide = assumptions.riskAppetite >= assumptions.riskAppetiteThreshold ? "below" : "at or above";
     conditions.push({
-      condition: `funding pressure moves ${tightnessSide} the ${assumptions.tightnessThreshold} line where conditions change (recorded ${assumptions.tightness})`,
+      condition: `funding pressure moves ${tightnessSide} the ${assumptions.tightnessThreshold} line where conditions can change (recorded ${assumptions.tightness})`,
       check: checkUrl,
       clock: "P7D",
     });
     conditions.push({
-      condition: `risk appetite moves ${riskSide} the ${assumptions.riskAppetiteThreshold} line where conditions change (recorded ${assumptions.riskAppetite})`,
+      condition: `risk appetite moves ${riskSide} the ${assumptions.riskAppetiteThreshold} line where conditions can change (recorded ${assumptions.riskAppetite})`,
       check: checkUrl,
       clock: "P7D",
     });

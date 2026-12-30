@@ -135,7 +135,7 @@ Check `automation.ready` before acting on it without a person looking. Every `pr
 
 #### Field-to-label mapping: `confidence` is shown as "Margin"
 
-Since 2026-10-09 no page, paste or email prints "Confidence". The number measures how far the scores sit from the line where conditions change, not a probability (`/calibration`), so readers see it as the margin. The JSON fields keep their names; only the display text changed.
+Since 2026-10-09 no page, paste or email prints "Confidence". The number measures how far the scores sit from the line where conditions can change, not a probability (`/calibration`), so readers see it as the margin. The JSON fields keep their names; only the display text changed.
 
 | Field | Values | What a reader sees, after "Room before a change:" |
 | --- | --- | --- |

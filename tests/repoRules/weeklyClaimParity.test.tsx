@@ -416,11 +416,11 @@ describe("one week, one set of claims, every surface", () => {
         const lines = buildCallChangeLines(assessment);
         const nearest = [...lines].sort((left, right) => (left.distance ?? 0) - (right.distance ?? 0))[0];
         assert.ok(nearest);
-        assert.equal(callChangeLine, `${label}: ${nearest.text}.`);
-        assert.ok(callChangesIf.toLowerCase().includes(nearest.text.toLowerCase()), "a clause of the sentence");
+        assert.equal(callChangeLine, `${label}: ${nearest.clause}. It takes two readings in a row.`);
+        assert.ok(callChangesIf.toLowerCase().includes(nearest.clause.toLowerCase()), "a clause of the sentence");
         assert.deepEqual(
           [...agent.guidance.flipConditions].sort(),
-          lines.map((line) => line.boundary).sort(),
+          lines.map((line) => `${line.metric === "tightness" ? "Funding pressure" : "Risk appetite"} at ${line.target} or ${line.direction === "riseAbove" ? "above" : "below"} for two readings in a row`).sort(),
           "the agent state names the sentence's lines",
         );
         assert.equal(decision.weeklyLeadershipSummary.guidanceChange, "conditions");

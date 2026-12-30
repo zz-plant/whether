@@ -106,8 +106,8 @@ const rates = ({ assessment, recordDateLabel }: ReadingInputs): AnswerReading | 
   }
   if (lines.length === 0) return null;
   lines.push(
-    `Funding pressure is ${Math.round(scores.tightness)} of 100 (conditions change at ${formatThresholdNumber(thresholds.tightnessRegime)}) ` +
-      `and risk appetite is ${Math.round(scores.riskAppetite)} (conditions change at ${formatThresholdNumber(thresholds.riskAppetiteRegime)}), ` +
+    `Funding pressure is ${Math.round(scores.tightness)} of 100 (its line is at ${formatThresholdNumber(thresholds.tightnessRegime)}) ` +
+      `and risk appetite is ${Math.round(scores.riskAppetite)} (its line is at ${formatThresholdNumber(thresholds.riskAppetiteRegime)}), ` +
       `which makes conditions ${getRegimePublicLabel(assessment.regime)}.`,
   );
   return { kind: "rates", heading: "Where rates are now", lines };

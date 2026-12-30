@@ -244,7 +244,7 @@ describe("New MCP tools and @whether/sdk", () => {
     };
     assert.match(
       buildCounterevidenceView({ assessment: cloudy, recordDate: "2026-12-14" }).reconsiderationLine,
-      /risk appetite falls 7 pts from 57 to 50 or below/,
+      /risk appetite falls 13 pts from 57 to 44/,
     );
 
     const counterTool = await runAgentTool("get_counterevidence", {}, "http");

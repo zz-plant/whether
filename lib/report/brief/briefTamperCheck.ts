@@ -40,7 +40,7 @@ const FIELD_NAMES: Record<string, string> = {
   actionNow: "the action",
   decisions: "the rules by area",
   evidence: "the evidence",
-  flipThreshold: "the line where conditions change",
+  flipThreshold: "the line where conditions can change",
   guardrailThreshold: "the pause line",
   headline: "the headline",
   inputs: "the rates it was scored on",

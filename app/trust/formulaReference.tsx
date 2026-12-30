@@ -26,6 +26,8 @@ import {
 import type { RegimeKey } from "../../lib/regimeEngine";
 import { REGIME_HEX_COLORS } from "../../lib/regimePhaseSpace";
 import { SHOCK_CROSSING_POINTS } from "../../lib/regimeStateMachine";
+import { CONFIRMATION_GATE_HIGH_DELTA } from "../../lib/regimeEngineDiagnostics";
+import { CALL_CHANGE_RULE } from "../../lib/report/history/trackRecordCopy";
 import { REGIME_LABELS } from "../../lib/regimePresentation";
 import { OPERATING_LATITUDE_GLOSS, OPERATING_LATITUDE_LABEL } from "../../lib/report/wording/reportCopy";
 import { ruleMetricLabel } from "../../lib/report/decisions/boundedDecisionRules";
@@ -451,11 +453,12 @@ export function FormulaReference({
               <span className="text-slate-400">Conditions:</span>
               <RegimeQuadrant />
               <span className="mt-1 block text-xs text-slate-400">
-                {/* A rule, not a record (2026-11-03): the state machine holds conditions while
-                    the margin is at its lowest band and lets only a shock crossing through. */}
-                With little {MARGIN_LABEL.toLowerCase()}, conditions stay the same unless a score jumps{" "}
-                {SHOCK_CROSSING_POINTS}+ points past the change line in one go, from more than{" "}
-                {REGIME_CONFIDENCE_NEAR_THRESHOLD} points away.
+                {/* A rule, not a record (2026-11-03): what the state machine does, exceptions
+                    included, said in full here and nowhere else (2026-12-30). */}
+                {CALL_CHANGE_RULE} The other score has to be that far from its own line too. One reading is
+                enough if both are {CONFIRMATION_GATE_HIGH_DELTA}+ points from their lines. So is one jump of{" "}
+                {SHOCK_CROSSING_POINTS}+ points that starts more than {REGIME_CONFIDENCE_NEAR_THRESHOLD} points
+                from a line and crosses it.
               </span>
             </li>
             <li>

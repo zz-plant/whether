@@ -55,7 +55,7 @@ describe("buildTrustStripProps", () => {
     assert.equal(buildTrustStripProps({ ...base, assessment: assessment(true) }).couldChangeNextWeek, true);
     assert.equal(buildTrustStripProps({ ...base, assessment: assessment(false, true) }).couldChangeNextWeek, true);
   });
-  it("names the pending conditions and the score that has to stay across its line", () => {
+  it("names the pending conditions and where the score has to be at the next reading", () => {
     const props = buildTrustStripProps({
       recordDateLabel: "Nov 6, 2026",
       confidenceLabel: "MED",
@@ -67,7 +67,7 @@ describe("buildTrustStripProps", () => {
         thresholds: { tightnessRegime: 70, riskAppetiteRegime: 50 },
       },
     });
-    assert.equal(props.changeReason, "Freezing after one more reading with risk appetite at or below 50");
+    assert.equal(props.changeReason, "Freezing if risk appetite is 44 or below");
   });
 
 });
@@ -292,7 +292,7 @@ describe("one reading's margin across routes and exports", () => {
       const changes = [...text.matchAll(/\bNext change: ([^\n.·]+)/g)].map((match) => match[1]?.trim());
       assert.ok(bands.length + changes.length > 0, `${key} says how close a change is`);
       assert.ok(bands.every((band) => band === BAND[published.label]), `${key} prints no band but the published one`);
-      assert.ok(changes.every((change) => change === "Cloudy if risk appetite rises 7 points"), `${key} names the change the strip names: ${changes.join(" | ")}`);
+      assert.ok(changes.every((change) => change === "Cloudy if risk appetite rises 13 points"), `${key} names the change the strip names: ${changes.join(" | ")}`);
       assert.doesNotMatch(text, /\b(High|Medium|Low) confidence\b|Confidence:/, `${key} still prints the retired confidence label`);
     }
     const investor = pastes.find((candidate) => candidate.id === "investor-update");

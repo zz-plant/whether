@@ -9,7 +9,7 @@
 | Initiative | Class | Owner | Reversal path | Next review |
 |---|---|---|---|---|
 
-## 3) Watch list (the guidance changes once a change shows up in two readings in a row)
+## 3) Watch list (conditions change when a score is at least 6 points past its line at a second reading)
 | Signal | Line | Current | Direction | Action if breached |
 |---|---|---|---|---|
 

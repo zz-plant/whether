@@ -109,7 +109,7 @@ const buildMovedAssumptions = (
     moved.push({
       dimension: "capital",
       label: CAPITAL_LABEL,
-      detail: `Funding pressure rose from ${recorded.tightness} to ${current.tightness} (conditions change at ${recorded.tightnessThreshold}).`,
+      detail: `Funding pressure rose from ${recorded.tightness} to ${current.tightness} (its line is at ${recorded.tightnessThreshold}).`,
     });
   }
 
@@ -117,7 +117,7 @@ const buildMovedAssumptions = (
     moved.push({
       dimension: "risk",
       label: RISK_LABEL,
-      detail: `Risk appetite fell from ${recorded.riskAppetite} to ${current.riskAppetite} (conditions change at ${recorded.riskAppetiteThreshold}).`,
+      detail: `Risk appetite fell from ${recorded.riskAppetite} to ${current.riskAppetite} (its line is at ${recorded.riskAppetiteThreshold}).`,
     });
   }
 

@@ -10,7 +10,7 @@
 import type { RegimeScores } from "../regimeEngineCore";
 import { BASE_RATE_SOURCE_LABELS } from "../report/wording/regimeDescription";
 import { getRegimePublicLabel, isRegimeKey, REGIME_WEATHER_RATIONALES } from "../regimePresentation";
-import { MARGIN_LABEL, NEXT_CHANGE_LABEL, describeMoveToChange, formatMargin, formatMarginBand } from "../report/wording/reportFormatting";
+import { MARGIN_LABEL, NEXT_CHANGE_LABEL, describeMoveToChange, formatMargin, formatMarginBand, isOtherScoreAcross } from "../report/wording/reportFormatting";
 import { resolveNearestLineMargin } from "../report/scores/confidence";
 import type { BriefDocument } from "../report/brief/briefArtifact";
 import { basisClause } from "../report/scores/scoringBasis";
@@ -60,7 +60,7 @@ export const describeDocumentNextChange = (document: {
   const { scores, thresholds } = document.readings;
   const belowLine = margin?.signal === "tightness" ? scores.tightness < thresholds.tightnessRegime : scores.riskAppetite < thresholds.riskAppetiteRegime;
   const move = margin
-    ? describeMoveToChange({ ...margin, belowLine }, document.conditions.regime, distanceInWords)
+    ? describeMoveToChange({ ...margin, belowLine, otherAcross: isOtherScoreAcross(document.conditions.regime, margin.signal, scores, thresholds) }, document.conditions.regime, distanceInWords)
     : null;
   return move
     ? { label: NEXT_CHANGE_LABEL, value: move }

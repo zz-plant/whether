@@ -445,7 +445,7 @@ describe("TrustStrip", () => {
         basis={onRecord}
       />,
     );
-    assert.match(html, />Risk appetite 1 pt from a change<span[^>]*data-next-week[^>]*>\u00A0·\u00A0Could change next week<\/span>/);
+    assert.match(html, />Risk appetite 1 pt from its line<span[^>]*data-next-week[^>]*>\u00A0·\u00A0Could start to change next week<\/span>/);
     assert.doesNotMatch(html, />Yes</);
     assert.doesNotMatch(html, /<dt[^>]*>Could change next week<\/dt>/, "no fourth cell");
     assert.equal((html.match(/1 pt\b/g) ?? []).length, 1, "the distance prints once");
@@ -462,7 +462,7 @@ describe("TrustStrip", () => {
         regime="DEFENSIVE"
       />,
     );
-    assert.match(named, />Freezing if risk appetite falls 1 pt<span[^>]*data-next-week/);
+    assert.match(named, />Freezing if risk appetite falls 7 pts<span[^>]*data-next-week/);
     const waiting = renderToStaticMarkup(
       <TrustStrip recordDateLabel="Oct 5, 2026" sourcesLive sourcesLabel="All sources live" confidenceLabel="MED" margin={{ signal: "tightness", points: 9 }} couldChangeNextWeek changeReason="one more reading like this one changes conditions" basis={onRecord} />,
     );

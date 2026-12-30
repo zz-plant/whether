@@ -14,6 +14,7 @@ import { embedSnippet } from "../../lib/export/embedSnippet";
 import { buildApiDocsStructuredData } from "../../lib/seo/pageStructuredData";
 import { buildPageMetadata } from "../../lib/seo";
 import { publisherContactPath } from "../../lib/publisher";
+import { CALL_CHANGE_RULE } from "../../lib/report/history/trackRecordCopy";
 
 /* Through the shared builder, for the reason /share records: without its own
    `openGraph` this page previewed as the homepage when its link was shared. */
@@ -246,7 +247,7 @@ export default function ApiDocsPage() {
               don&apos;t give it any conditions, it uses today&apos;s.
             </Endpoint>
             <Endpoint signature="GET /api/mcp?tool=get_projection&amp;regime=DEFENSIVE&amp;tightness=74&amp;riskAppetite=32">
-              Weeks until a score crosses its change line at a pace you give. With no arguments it uses today&apos;s scores and pace.
+              Weeks until a score crosses its change line at a pace you give. {CALL_CHANGE_RULE} With no arguments it uses today&apos;s scores and pace.
             </Endpoint>
             <Endpoint signature="GET /api/mcp?tool=get_signals">
               Which months have signal history.
@@ -349,7 +350,7 @@ export default function ApiDocsPage() {
               tryLabel="Try it"
             >
               The two headline numbers on their own: funding pressure, risk appetite, both deltas, the
-              distance to the line where conditions change, and the score that would cross first.
+              distance to the line where conditions can change, and the score that would cross first.
             </Endpoint>
             <Endpoint
               signature="GET /api/cadence"
@@ -490,7 +491,7 @@ export default function ApiDocsPage() {
               tryAriaLabel="View embed: this week's guidance as a frame for a doc"
             >
               This week&apos;s guidance as a bare page you can embed: the conditions, each area&apos;s action with its
-              line, the line where conditions change, and the date of the data, with no site header or footer.
+              line, the line where conditions can change, and the date of the data, with no site header or footer.
               Paste the address into a Notion or Coda embed block. Without{" "}
               <code className="font-mono">theme</code> it follows the reader&apos;s device setting.
             </Endpoint>

@@ -1,4 +1,5 @@
 import type { RegimeAssessment } from "../../regimeEngine";
+import { CLEAR_OF_LINE_POINTS } from "../../regimeEngineCore";
 import { formatThresholdNumber } from "../../formatters";
 import { getRegimeProfile } from "../wording/regimeDescription";
 import { getRegimePublicLabel } from "../../regimePresentation";
@@ -123,7 +124,7 @@ export const buildSeoDecisionPayload = ({
     `Risk appetite falls below ${formatThresholdNumber(assessment.thresholds.riskAppetiteRegime)} or funding pressure rises above ${formatThresholdNumber(assessment.thresholds.tightnessRegime)}.`;
   const reversalCondition =
     primaryRule?.resumeTrigger ??
-    "Both scores move back past their lines and stay there for two weekly readings.";
+    `Both scores move back at least ${CLEAR_OF_LINE_POINTS} points past their lines and stay there for two weekly readings.`;
 
   const holdLimit = primaryRule && describeHoldLimit(primaryRule.area, anyPauseConditionMet(primaryRule, assessment.scores));
 

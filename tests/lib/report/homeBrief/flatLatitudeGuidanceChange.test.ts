@@ -67,7 +67,7 @@ describe("a flat operating latitude over a week the guidance changed", () => {
 
     assert.equal(
       buildStandupLine({ regime: "DEFENSIVE", change: summary.guidanceChange, ...source }),
-      "An area paused or restarted. Review your pace. Conditions change if: Risk appetite falls 4 pts from 54 to 50 or below.",
+      "An area paused or restarted. Review your pace. Conditions change if: Risk appetite falls 10 pts from 54 to 44. It takes two readings in a row.",
     );
   });
 
@@ -79,7 +79,7 @@ describe("a flat operating latitude over a week the guidance changed", () => {
     assert.equal(summary.guidanceChange, "conditions");
     assert.equal(
       buildStandupLine({ regime: "DEFENSIVE", change: summary.guidanceChange, ...source }),
-      "Conditions changed to Cloudy. Review your pace. Conditions change if: Risk appetite falls 4 pts from 54 to 50 or below.",
+      "Conditions changed to Cloudy. Review your pace. Conditions change if: Risk appetite falls 10 pts from 54 to 44. It takes two readings in a row.",
     );
   });
 

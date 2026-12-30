@@ -285,7 +285,7 @@ export const buildWeeklyMemoLines = ({
   // The stance line is already line 2, so this line adds the watch state and its
   // condition instead of restating it.
   transitionWatch === "ON"
-    ? `Conditions could change next week. Until the next live reading, only make hiring, roadmap and spending decisions you can undo. ${pauseIf}`
+    ? `Conditions could start to change next week. Until the next live reading, only make hiring, roadmap and spending decisions you can undo. ${pauseIf}`
     : appendCallChangesIf("Conditions aren't expected to change next week.", callChangesIf),
 ];
 

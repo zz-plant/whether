@@ -64,6 +64,9 @@ const weeks: Array<MadeUpWeek & { name: string; conditions: RegimeKey; from?: Re
   { name: "the week Freezing turns Sunny", conditions: "EXPANSION", from: "SCARCITY", before: FREEZING, now: SUNNY },
 ];
 
+/** Risk appetite a little past its line for a second reading: too close to it to change anything. */
+const stuck: (typeof weeks)[number] = { name: "stuck", conditions: "SCARCITY", before: FREEZING, now: { oneMonth: 4.36, slope: 0.3 } };
+
 const originalFetch = globalThis.fetch;
 const originalEmail: unknown = Reflect.get(globalThis, "EMAIL");
 const originalKv: unknown = Reflect.get(globalThis, "WHETHER_DURABLE_KV");
@@ -236,18 +239,18 @@ for (const week of weeks) {
         assert.ok((all[surface] ?? "").includes(snapshot.weeklyCall.callChangesIf), `${surface} says "${snapshot.weeklyCall.callChangesIf}"`);
       }
       const scores = { "funding pressure": snapshot.assessment.scores.tightness, "risk appetite": snapshot.assessment.scores.riskAppetite };
-      const lines = found(all, /(funding pressure|risk appetite) (rises|falls) (\d+) pts? from (\d+) to (?:clear (\d+)|(\d+) or below)/gi);
+      const lines = found(all, /(funding pressure|risk appetite) (rises|falls) (\d+) pts? from (\d+) to (\d+)/gi);
       assert.ok(new Set(lines.map(({ surface }) => surface)).size >= 6, "most surfaces say what would change the conditions");
       for (const { match, said } of lines) {
-        const [, name = "", verb, points, from, above, below] = match;
+        const [, name = "", verb, points, from, to] = match;
         const isPressure = name.toLowerCase() === "funding pressure";
         const now = isPressure ? scores["funding pressure"] : scores["risk appetite"];
         const line = isPressure ? 70 : 50;
         assert.equal(Number(from), now, said);
-        assert.equal(Number(above ?? below), line, said);
         assert.equal(verb, now > line ? "falls" : "rises", said);
-        assert.equal(Number(points), Math.abs(now - line), said);
-        assert.equal(above !== undefined, now <= line, said);
+        /* Six points past the line, where conditions change, not on it. */
+        assert.equal(Number(to), now > line ? line - 6 : line + 6, said);
+        assert.equal(Number(points), Math.abs(now - Number(to)), said);
       }
     });
 
@@ -282,3 +285,27 @@ for (const week of weeks) {
     });
   });
 }
+
+/*
+ * A second reading 2 points past the line changes nothing: the score has to be 6 points past it.
+ * The site told this reader to expect Cloudy after one more reading above 50 (2026-12-30).
+ */
+describe("a week with a score a little past its line for a second reading", () => {
+  it("keeps the conditions, and says how much further the score has to go", async () => {
+    const { snapshot, all } = await weekOf(stuck);
+    const { assessment, weeklyCall } = snapshot;
+    assert.deepEqual([assessment.regime, assessment.scores.riskAppetite], ["SCARCITY", 52]);
+    assert.deepEqual([assessment.regimeTransition?.pending, assessment.regimeTransition?.transitionPendingCount], [true, 2]);
+    assert.equal(weeklyCall.callChangesIf, "Risk appetite rises 4 pts from 52 to 56.");
+    for (const surface of ["the home page", "/signals", "/brief.md", "the Monday email", "the Monday post", "/api/decision", "get_counterevidence"]) {
+      assert.ok((all[surface] ?? "").includes("isk appetite rises 4 pts from 52 to 56"), surface);
+    }
+    assert.match(all["the home page"] ?? "", /Could change next week: Cloudy if risk appetite is 56 or above/);
+  });
+
+  it("promises no change for waiting alone", async () => {
+    const { all } = await weekOf(stuck);
+    const waiting = /one more reading|(?:until|once|after) (?:the next|a second|another) reading confirms|confirmed at the next reading|Conditions change if it's still there|rises to clear|above 50 for two|until the change is confirmed/gi;
+    assert.deepEqual(found(all, waiting).map(({ said }) => said), []);
+  });
+});

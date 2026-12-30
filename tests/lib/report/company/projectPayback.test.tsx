@@ -242,14 +242,14 @@ describe("whether the market can move the bar", () => {
     const paybacks = buildProjectPaybacks([importer, rewrite], context({ regime: "SCARCITY" }));
     assert.equal(
       describeWhatMovesPaybackBar({ bar, scores: freezing, lines, paybacks }),
-      "This bar depends on the market. It goes away if conditions turn Sunny: funding pressure falls to 70 or below and risk appetite rises above 50 (90 and 49 today). You could then stop slowing 1 of your projects.",
+      "This bar depends on the market. It goes away if conditions turn Sunny: funding pressure falls to 64 or below and risk appetite rises to 56 or above, for two readings in a row (90 and 49 today). You could then stop slowing 1 of your projects.",
     );
   });
 
   it("names only the score still on the wrong side of its line", () => {
     const bar = resolvePaybackBar("VOLATILE", "balanced");
     const sentence = describeWhatMovesPaybackBar({ bar, scores: { tightness: 60, riskAppetite: 45 }, lines, paybacks: [] });
-    assert.match(sentence, /turn Sunny: risk appetite rises above 50 \(60 and 45 today\)\.$/);
+    assert.match(sentence, /turn Sunny: risk appetite rises to 56 or above, for two readings in a row \(60 and 45 today\)\.$/);
   });
 
   it("in Sunny, says what would bring the year-long bar back and which projects would miss it", () => {
@@ -257,7 +257,7 @@ describe("whether the market can move the bar", () => {
     const paybacks = buildProjectPaybacks([importer, rewrite], context({ regime: "EXPANSION" }));
     assert.equal(
       describeWhatMovesPaybackBar({ bar, scores: { tightness: 40, riskAppetite: 61 }, lines, paybacks }),
-      "Whether there's a payback bar depends on the market. If funding pressure rises above 70 or risk appetite falls to 50 or below (40 and 61 today), a 12-month bar comes back, and 1 of your projects would miss it.",
+      "Whether there's a payback bar depends on the market. If funding pressure rises to 76 or above, or risk appetite falls to 44 or below (40 and 61 today), a 12-month bar comes back, and 1 of your projects would miss it.",
     );
   });
 

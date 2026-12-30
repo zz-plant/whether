@@ -315,7 +315,7 @@ describe("the week's dynamics against last week's brief", () => {
     });
     assert.equal(dynamics.directionLabel, "improving");
     assert.equal(dynamics.regimeChanged, false);
-    assert.equal(buildRegimeAlert(current, w40, "2026-10-05", w40.recordDate), null, "no line where conditions change was crossed");
+    assert.equal(buildRegimeAlert(current, w40, "2026-10-05", w40.recordDate), null, "no line where conditions can change was crossed");
   });
 
   it("prints no move for a rate the record did not store, rather than an unchanged one", () => {

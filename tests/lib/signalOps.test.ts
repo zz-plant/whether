@@ -199,7 +199,7 @@ describe("signalOps", () => {
    * previous conditions, when on Oct 5 risk appetite clearing 50 alone meant
    * Cloudy, not Sunny.
    */
-  it("states the published area lines, and where conditions change next", () => {
+  it("states the published area lines, and where conditions can change next", () => {
     const deltas = buildDecisionDeltaRules(assessment("EXPANSION", 63, 56), assessment("SCARCITY", 90, 48));
 
     const spend = deltas.find((delta) => delta.code === "tightness-upshift");
@@ -215,7 +215,7 @@ describe("signalOps", () => {
     const change = deltas.find((delta) => delta.code === "regime-change");
     assert.equal(
       change?.reversal,
-      "Conditions change if: Funding pressure falls 20 pts from 90 to 70 or below, or risk appetite rises 2 pts from 48 to clear 50.",
+      "Conditions change if: Funding pressure falls 26 pts from 90 to 64, or risk appetite rises 8 pts from 48 to 56. Either takes two readings in a row.",
     );
 
     const hiring = buildDecisionDeltaRules(assessment("SCARCITY", 90, 48), assessment("SCARCITY", 90, 43)).find(
@@ -331,10 +331,10 @@ describe("signalOps", () => {
     const change = payload.reasons.find((reason) => reason.code === "regime-change");
     assert.equal(
       change?.message,
-      "RECONSIDER THE GUIDANCE. Conditions changed from Sunny to Freezing. Reread last week's plan. Conditions change if: Funding pressure falls 20 pts from 90 to 70 or below, or risk appetite rises 2 pts from 48 to clear 50.",
+      "RECONSIDER THE GUIDANCE. Conditions changed from Sunny to Freezing. Reread last week's plan. Conditions change if: Funding pressure falls 26 pts from 90 to 64, or risk appetite rises 8 pts from 48 to 56. Either takes two readings in a row.",
     );
     for (const reason of payload.reasons) {
-      assert.doesNotMatch(reason.message, /Trigger|\d\.\d\d|\b0\.00\b|The line where conditions change/);
+      assert.doesNotMatch(reason.message, /Trigger|\d\.\d\d|\b0\.00\b|The line where conditions can change/);
     }
 
     const event: RegimeAlertEvent = {

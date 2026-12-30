@@ -61,7 +61,7 @@ describe("the weekly email labels what it shows", () => {
     const funding = readings.find((reading) => reading.label === "Funding pressure");
 
     assert.equal(funding?.value, "79/100");
-    assert.equal(funding?.distance?.label, "9 points above where conditions change");
+    assert.equal(funding?.distance?.label, "9 points above where conditions can change");
     assert.equal(funding?.distance?.worse, true, "above the funding line is the tighter side");
   });
 
@@ -73,7 +73,7 @@ describe("the weekly email labels what it shows", () => {
   it("knows which side of each line is the worse one", () => {
     const risk = buildWeeklyEmailReadings(snapshot).find((reading) => reading.label === "Risk appetite");
 
-    assert.equal(risk?.distance?.label, "3 points above where conditions change");
+    assert.equal(risk?.distance?.label, "3 points above where conditions can change");
     assert.equal(risk?.distance?.worse, false);
   });
 
@@ -82,7 +82,7 @@ describe("the weekly email labels what it shows", () => {
     const joined = lines.join(" | ");
 
     // The score carries what it means, because an inbox has no page to explain the scale.
-    assert.ok(lines.includes("Funding pressure: 79/100, money is hard to raise (9 points above where conditions change)"), joined);
+    assert.ok(lines.includes("Funding pressure: 79/100, money is hard to raise (9 points above where conditions can change)"), joined);
     const room = buildWeeklyEmailReadings(snapshot)[2];
     assert.ok(room);
     assert.ok(lines.includes("Next change: " + room.value), joined);

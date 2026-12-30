@@ -764,7 +764,7 @@ export const buildHomeBriefModelInternal = (
       reportDynamics,
       transitionWatch,
       pendingFlipDetail: regimeFlipState.pendingCandidate
-        ? `A change to ${getRegimePublicLabel(regimeFlipState.pendingCandidate)} is waiting to be confirmed, and nothing changes until it is. If ${regimeSignalLabel[regimeFlipState.watch.dimension].toLowerCase()} ${regimeFlipState.watch.direction === "riseAbove" ? "rises above" : "falls to or below"} ${formatThresholdNumber(regimeFlipState.watch.threshold)}, conditions would end up somewhere else.`
+        ? `A change to ${getRegimePublicLabel(regimeFlipState.pendingCandidate)} is waiting for a reading far enough past the line, and nothing changes until then. If ${regimeSignalLabel[regimeFlipState.watch.dimension].toLowerCase()} ${regimeFlipState.watch.direction === "riseAbove" ? "rises above" : "falls to or below"} ${formatThresholdNumber(regimeFlipState.watch.threshold)}, conditions could end up somewhere else.`
         : undefined,
     }),
   };
