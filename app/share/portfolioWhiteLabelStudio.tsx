@@ -36,7 +36,9 @@ export function PortfolioWhiteLabelStudio({ week }: { week: PortfolioTriageWeek 
   const [brand, setBrand] = useState("");
   const [csvText, setCsvText] = useState(SAMPLE_CSV);
   const [error, setError] = useState<string | null>(null);
-  const [report, setReport] = useState<ReturnType<typeof triagePortfolioCsv>>(null);
+  const [result, setResult] = useState<ReturnType<typeof triagePortfolioCsv>>(null);
+  const report = result?.report ?? null;
+  const unread = result?.unread ?? [];
 
   const brandParam = brand.trim() ? `&brand=${encodeURIComponent(brand.trim())}` : "";
   const slidePptxUrl = `/api/export/board-slide?format=pptx&whiteLabel=1${brandParam}`;
@@ -46,12 +48,12 @@ export function PortfolioWhiteLabelStudio({ week }: { week: PortfolioTriageWeek 
 
   const runTriage = () => {
     const next = triagePortfolioCsv(week, csvText);
+    setResult(next);
     if (!next) {
       setError("Add at least one company row (name,stage,sector,cashUsd,monthlySpendUsd,monthlyRevenueUsd,headcount).");
       return;
     }
     setError(null);
-    setReport(next);
   };
 
   return (
@@ -122,6 +124,19 @@ export function PortfolioWhiteLabelStudio({ week }: { week: PortfolioTriageWeek 
           privacyNote="Scored in your browser. Nothing is uploaded or stored."
         />
         {error ? <p className="text-xs text-line-crossed-fg">{error}</p> : null}
+
+        {unread.length > 0 ? (
+          <div aria-live="polite" className="space-y-1 text-sm text-slate-300">
+            <p className="font-semibold text-slate-100">
+              {unread.length === 1 ? "1 row wasn't scored" : `${unread.length} rows weren't scored`}
+            </p>
+            <ul className="list-disc space-y-1 pl-5">
+              {unread.map(({ row, name, reason }) => (
+                <li key={row} className="break-words">Row {row}, {name}: {reason}</li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
 
         {report ? (
           <div className="space-y-3 border-t border-[color:var(--border-subtle)] pt-3">
