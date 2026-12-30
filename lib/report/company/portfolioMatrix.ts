@@ -18,7 +18,7 @@ export type PortfolioMatrixReading = Pick<RegimeAssessment, "regime"> & {
   scores: Pick<RegimeAssessment["scores"], "tightness" | "riskAppetite">;
 };
 
-type PortfolioCompanyInput = {
+export type PortfolioCompanyInput = {
   name: string;
   stage?: "seed" | "series-a" | "growth" | "bootstrapped";
   sector?: SectorKey;
@@ -78,7 +78,7 @@ type PortfolioMatrixReport = {
 
 const MAX_BURN_MULTIPLE = 4;
 
-const csvCell = (value: string | number | null): string => {
+export const csvCell = (value: string | number | null): string => {
   if (value === null) return "";
   const str = String(value);
   return /[",\n]/.test(str) ? `"${str.replace(/"/g, '""')}"` : str;
@@ -101,8 +101,12 @@ export const evaluatePortfolioHealth = (
       runwayMonths: company.runwayMonths,
     };
 
-    const runwayMonths = resolveProfileRunwayMonths(profile) ?? null;
     const netBurn = netMonthlyBurnUsd(profile) ?? null;
+    /* No cash and more going out than coming in is a runway of zero. The shared runway code reads a
+       zero as a box left empty, so a company that had run out came out RESILIENT (2026-12-30). */
+    const outOfCash = (company.cashUsd === 0 && netBurn !== null && netBurn > 0)
+      || (company.runwayMonths === 0 && (netBurn === null || netBurn > 0) && resolveProfileRunwayMonths(profile) === undefined);
+    const runwayMonths = outOfCash ? 0 : resolveProfileRunwayMonths(profile) ?? null;
     const annualRevenue = company.monthlyRevenueUsd !== undefined ? company.monthlyRevenueUsd * 12 : null;
     const arrPerEmployeeUsd =
       annualRevenue !== null && company.headcount && company.headcount > 0

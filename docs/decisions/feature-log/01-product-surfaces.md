@@ -216,3 +216,4 @@ In log order. Two entries numbered in this section are in
 | 1.1.133 | [What changes conditions names the score that does it](01-product-surfaces/guidance-and-lines.md#11133-what-changes-conditions-names-the-score-that-does-it-2026-12-30) | 2026-12-30 |
 | 1.1.134 | [What a click will do, said before it](01-product-surfaces/wording.md#11134-what-a-click-will-do-said-before-it-2026-12-30) | 2026-12-30 |
 | 1.1.135 | [A company with no figures is not resilient](01-product-surfaces/wording.md#11135-a-company-with-no-figures-is-not-resilient-2026-12-30) | 2026-12-30 |
+| 1.1.136 | [Portfolio triage reads spreadsheet numbers, and no cash is critical](01-product-surfaces/wording.md#11136-portfolio-triage-reads-spreadsheet-numbers-and-no-cash-is-critical-2026-12-30) | 2026-12-30 |

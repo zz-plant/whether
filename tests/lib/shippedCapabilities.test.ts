@@ -179,6 +179,21 @@ describe("Sector overlays and portfolio health matrix", () => {
     assert.match(report.csv, /NameOnly,unspecified,,,,,,NO_FIGURES/);
   });
 
+  it("calls a company that has run out of cash critical, unless revenue covers its spend", () => {
+    for (const regime of ["SCARCITY", "EXPANSION"] as const) {
+      const { companies } = evaluatePortfolioHealth({ ...sampleAssessment, regime }, "2026-12-14", [
+        { name: "Broke", cashUsd: 0, monthlySpendUsd: 90_000, monthlyRevenueUsd: 20_000 },
+        { name: "BrokeNoRevenue", cashUsd: 0, monthlySpendUsd: 90_000 },
+        { name: "NoMonthsLeft", runwayMonths: 0 },
+        { name: "Covered", cashUsd: 0, monthlySpendUsd: 90_000, monthlyRevenueUsd: 90_000 },
+        { name: "ZeroCashOnly", cashUsd: 0 },
+      ]);
+      assert.deepEqual(companies.map((c) => [c.riskBand, c.runwayMonths]), [
+        ["CRITICAL", 0], ["CRITICAL", 0], ["CRITICAL", 0], ["RESILIENT", null], ["NOT_ENOUGH_FIGURES", null],
+      ]);
+    }
+  });
+
   it("says which figure is missing when there is no runway to count", () => {
     const report = evaluatePortfolioHealth(sampleAssessment, "2026-12-14", [
       { name: "CashOnly", cashUsd: 250_000 },
