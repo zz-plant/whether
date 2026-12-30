@@ -472,7 +472,9 @@ export default function ApiDocsPage() {
               <code className="font-mono">companies</code> array (stage, sector, cash, spend, revenue, headcount)
               and returns per-company runway, capped burn multiple, ARR/employee, and{" "}
               <code className="font-mono">CRITICAL</code> / <code className="font-mono">WATCH</code> /{" "}
-              <code className="font-mono">RESILIENT</code> classifications in JSON, Markdown, or CSV. Stores nothing server-side.
+              <code className="font-mono">RESILIENT</code> classifications in JSON, Markdown, or CSV. A company with no cash,
+              spend, revenue or runway comes back as <code className="font-mono">NO_FIGURES</code> and is counted
+              apart. Stores nothing server-side.
             </Endpoint>
             <Endpoint
               signature="GET /api/companies/restructuring-index?format=json|md"

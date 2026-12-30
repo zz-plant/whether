@@ -313,3 +313,10 @@ settles it. Every control was read against its handler. A label changed before a
 Guarded by `tests/app/share/portfolioTriageDisclosure.test.tsx`, `tests/lib/report/company/portfolioTriage.test.ts`,
 `tests/app/components/calendarButton.test.ts`, `tests/app/components/home/homeDiscoverability.test.tsx` and
 `tests/lib/email/subscriberWeeklyFlag.test.ts`.
+
+### 1.1.135 A company with no figures is not resilient (2026-12-30)
+
+Portfolio triage marked a company listed with no cash, spend, revenue or runway RESILIENT, with "Healthy buffer" beside it.
+Nothing about it had been checked. It reads "No figures" now, sits outside the resilient count, and is told what to add. The
+API, the SDK and the MCP tool return `NO_FIGURES` and a `noFigures` count. Companies with any figure score as before. Guarded
+by `tests/lib/shippedCapabilities.test.ts`.

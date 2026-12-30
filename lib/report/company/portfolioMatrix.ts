@@ -29,7 +29,15 @@ type PortfolioCompanyInput = {
   headcount?: number;
 };
 
-type PortfolioRiskBand = "CRITICAL" | "WATCH" | "RESILIENT";
+/**
+ * `NO_FIGURES` is a company listed with no cash, spend, revenue or runway. It is counted
+ * apart, because nothing about it was checked: it used to come out RESILIENT (2026-12-30).
+ */
+type PortfolioRiskBand = "CRITICAL" | "WATCH" | "RESILIENT" | "NO_FIGURES";
+
+/** The band as a reader sees it. The JSON and the CSV carry the code. */
+export const portfolioRiskBandLabel = (band: PortfolioRiskBand): string =>
+  band === "NO_FIGURES" ? "No figures" : band;
 
 type PortfolioCompanyEvaluation = {
   name: string;
@@ -54,6 +62,7 @@ type PortfolioMatrixReport = {
     critical: number;
     watch: number;
     resilient: number;
+    noFigures: number;
   };
   companies: PortfolioCompanyEvaluation[];
   markdown: string;
@@ -117,8 +126,12 @@ export const evaluatePortfolioHealth = (
       flags.push(`ARR/employee $${arrPerEmployeeUsd.toLocaleString("en-US")} below $${overlay.benchmarks.arrPerEmployeeFloorUsd.toLocaleString("en-US")} benchmark`);
     }
 
+    const hasFigures = [company.cashUsd, company.monthlySpendUsd, company.monthlyRevenueUsd, company.runwayMonths]
+      .some((figure) => figure !== undefined);
     let riskBand: PortfolioRiskBand = "RESILIENT";
-    if (
+    if (!hasFigures) {
+      riskBand = "NO_FIGURES";
+    } else if (
       (runwayMonths !== null && runwayMonths < (tightMarket ? 12 : 9)) ||
       (flags.length >= 2 && tightMarket)
     ) {
@@ -131,11 +144,13 @@ export const evaluatePortfolioHealth = (
     }
 
     const action =
-      riskBand === "CRITICAL"
-        ? "Review burn and raise timing now. Cut non-essential fixed spend and extend runway past 18 months."
-        : riskBand === "WATCH"
-          ? overlay?.actionNow ?? "Hold new fixed costs, and check payback and runway monthly."
-          : overlay?.actionNow ?? "Healthy buffer for current conditions. Stick to commitments you can undo.";
+      riskBand === "NO_FIGURES"
+        ? "Add cash and monthly spend to see where this company stands."
+        : riskBand === "CRITICAL"
+          ? "Review burn and raise timing now. Cut non-essential fixed spend and extend runway past 18 months."
+          : riskBand === "WATCH"
+            ? overlay?.actionNow ?? "Hold new fixed costs, and check payback and runway monthly."
+            : overlay?.actionNow ?? "Healthy buffer for current conditions. Stick to commitments you can undo.";
 
     return {
       name: company.name,
@@ -156,19 +171,20 @@ export const evaluatePortfolioHealth = (
     critical: evaluations.filter((c) => c.riskBand === "CRITICAL").length,
     watch: evaluations.filter((c) => c.riskBand === "WATCH").length,
     resilient: evaluations.filter((c) => c.riskBand === "RESILIENT").length,
+    noFigures: evaluations.filter((c) => c.riskBand === "NO_FIGURES").length,
   };
 
   const markdown = [
     `# Portfolio Health Matrix (${recordDate})`,
     "",
     `**Conditions:** ${conditionsLabel} (${assessment.regime}) · **Funding pressure:** ${assessment.scores.tightness}/100 · **Risk appetite:** ${assessment.scores.riskAppetite}/100`,
-    `**Summary:** ${summary.total} companies — ${summary.critical} critical, ${summary.watch} watch, ${summary.resilient} resilient`,
+    `**Summary:** ${summary.total} companies — ${summary.critical} critical, ${summary.watch} watch, ${summary.resilient} resilient${summary.noFigures > 0 ? `, ${summary.noFigures} with no figures` : ""}`,
     "",
     "| Company | Stage | Sector | Runway (mo) | Burn Multiple | ARR / Emp | Risk | Next Action |",
     "| --- | --- | --- | ---: | ---: | ---: | --- | --- |",
     ...evaluations.map(
       (c) =>
-        `| ${c.name} | ${c.stage} | ${c.sector ?? "—"} | ${c.runwayMonths ?? "—"} | ${c.burnMultipleCapped !== null ? `${c.burnMultipleCapped}x` : "—"} | ${c.arrPerEmployeeUsd !== null ? `$${c.arrPerEmployeeUsd.toLocaleString("en-US")}` : "—"} | **${c.riskBand}** | ${c.action} |`,
+        `| ${c.name} | ${c.stage} | ${c.sector ?? "—"} | ${c.runwayMonths ?? "—"} | ${c.burnMultipleCapped !== null ? `${c.burnMultipleCapped}x` : "—"} | ${c.arrPerEmployeeUsd !== null ? `$${c.arrPerEmployeeUsd.toLocaleString("en-US")}` : "—"} | **${portfolioRiskBandLabel(c.riskBand)}** | ${c.action} |`,
     ),
   ].join("\n");
 
