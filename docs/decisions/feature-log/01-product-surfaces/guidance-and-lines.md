@@ -602,3 +602,21 @@ Not changed: the two scores still run in opposite directions. Reversing one on t
 put a different number on the site from the one in the API, the MCP tools and every published brief.
 
 Guarded by `tests/lineFromToday.test.tsx`.
+
+### 1.1.132 A week that changes says so, with areas still on hold (2026-12-30)
+
+The owner asked for the guidance to be worked out ahead of time for conditions that haven't happened yet. Risk appetite
+was 48, two points below the line that turns Freezing into Cloudy.
+
+- **The first Cloudy week after Freezing said nothing had changed.** Funding pressure alone keeps four areas on hold, and
+  a move to milder conditions read as holding while any area was. The home page and every answer page would have said "No
+  change this week · Was Freezing on Dec 28", and the email "Conditions are steady." over "conditions changed from Freezing
+  to Cloudy". A change of conditions now always has its direction ("Easing this week"). The advice stays the holding one
+  until the areas restart, so nothing says to restart paused work early. An improving week under the same conditions still
+  holds.
+- **"Conditions unchanged this week"**, for "No change this week". A Stormy week can put four areas on hold with the
+  conditions the same, and the old label sat right above them.
+- **Four conditions, built before each release.** `tests/repoRules/fourConditions.test.tsx` makes up ten weeks, a held and
+  a changing one for each condition, and reads the pages, the brief, the Monday sends, the alerts and the agent state.
+- **Every pair of scores.** `tests/lib/regimeEngineProperties.test.ts` checks all 10,201 whole-number pairs at the default
+  lines, beside the random ones.

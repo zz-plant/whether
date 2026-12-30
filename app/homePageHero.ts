@@ -34,7 +34,7 @@ export function buildHomeHero(week: HomeWeek) {
      earlier reading ("Risk appetite fell through 54."), or that none was.
      Nothing on a week with no comparison, which the stamp line already says. */
   const whyLine = decisionMovement ? describeMovementCause(decisionMovement) : undefined;
-  /* A week nothing moved says so once, on the stamp line, in place of "No change this week". */
+  /* A week nothing moved says so once, on the stamp line, in place of "Conditions unchanged this week". */
   const unmovedLine = decisionMovement?.moved.length === 0 && cardCall.directionLabel === WEEKLY_DIRECTION_LABEL.holding ? whyLine?.replace(/\.$/, "") : undefined;
   /* Where this reading is scaled to, as a chip in the card's stamp row
      (2026-10-31). The call is correctly the same for every reader, so the
