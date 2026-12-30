@@ -30,14 +30,20 @@ type PortfolioCompanyInput = {
 };
 
 /**
- * `NO_FIGURES` is a company listed with no cash, spend, revenue or runway. It is counted
- * apart, because nothing about it was checked: it used to come out RESILIENT (2026-12-30).
+ * Two bands are not scores. Both used to come out RESILIENT (2026-12-30), and both are
+ * counted apart. `NO_FIGURES` is a company listed with no cash, spend, revenue or runway.
+ * `NOT_ENOUGH_FIGURES` gave some of those, but cash or spend is missing, so there is no
+ * runway to count, and nothing it did give raised a flag or showed revenue covering spend.
  */
-type PortfolioRiskBand = "CRITICAL" | "WATCH" | "RESILIENT" | "NO_FIGURES";
+type PortfolioRiskBand = "CRITICAL" | "WATCH" | "RESILIENT" | "NO_FIGURES" | "NOT_ENOUGH_FIGURES";
 
 /** The band as a reader sees it. The JSON and the CSV carry the code. */
 export const portfolioRiskBandLabel = (band: PortfolioRiskBand): string =>
-  band === "NO_FIGURES" ? "No figures" : band;
+  band === "NO_FIGURES" ? "No figures" : band === "NOT_ENOUGH_FIGURES" ? "Not enough figures" : band;
+
+/** The two bands that say a company was not scored. */
+export const isUnscoredBand = (band: PortfolioRiskBand): boolean =>
+  band === "NO_FIGURES" || band === "NOT_ENOUGH_FIGURES";
 
 type PortfolioCompanyEvaluation = {
   name: string;
@@ -63,6 +69,7 @@ type PortfolioMatrixReport = {
     watch: number;
     resilient: number;
     noFigures: number;
+    notEnoughFigures: number;
   };
   companies: PortfolioCompanyEvaluation[];
   markdown: string;
@@ -128,6 +135,10 @@ export const evaluatePortfolioHealth = (
 
     const hasFigures = [company.cashUsd, company.monthlySpendUsd, company.monthlyRevenueUsd, company.runwayMonths]
       .some((figure) => figure !== undefined);
+    const missingFigures = [
+      ...(company.cashUsd === undefined ? ["cash"] : []),
+      ...(company.monthlySpendUsd === undefined ? ["monthly spend"] : []),
+    ];
     let riskBand: PortfolioRiskBand = "RESILIENT";
     if (!hasFigures) {
       riskBand = "NO_FIGURES";
@@ -141,11 +152,13 @@ export const evaluatePortfolioHealth = (
       (runwayMonths !== null && runwayMonths < (tightMarket ? 18 : 12))
     ) {
       riskBand = "WATCH";
+    } else if (missingFigures.length > 0 && company.runwayMonths === undefined && (netBurn === null || netBurn > 0)) {
+      riskBand = "NOT_ENOUGH_FIGURES";
     }
 
     const action =
-      riskBand === "NO_FIGURES"
-        ? "Add cash and monthly spend to see where this company stands."
+      isUnscoredBand(riskBand)
+        ? `Add ${missingFigures.join(" and ")} to see where this company stands.`
         : riskBand === "CRITICAL"
           ? "Review burn and raise timing now. Cut non-essential fixed spend and extend runway past 18 months."
           : riskBand === "WATCH"
@@ -172,13 +185,14 @@ export const evaluatePortfolioHealth = (
     watch: evaluations.filter((c) => c.riskBand === "WATCH").length,
     resilient: evaluations.filter((c) => c.riskBand === "RESILIENT").length,
     noFigures: evaluations.filter((c) => c.riskBand === "NO_FIGURES").length,
+    notEnoughFigures: evaluations.filter((c) => c.riskBand === "NOT_ENOUGH_FIGURES").length,
   };
 
   const markdown = [
     `# Portfolio Health Matrix (${recordDate})`,
     "",
     `**Conditions:** ${conditionsLabel} (${assessment.regime}) · **Funding pressure:** ${assessment.scores.tightness}/100 · **Risk appetite:** ${assessment.scores.riskAppetite}/100`,
-    `**Summary:** ${summary.total} companies — ${summary.critical} critical, ${summary.watch} watch, ${summary.resilient} resilient${summary.noFigures > 0 ? `, ${summary.noFigures} with no figures` : ""}`,
+    `**Summary:** ${summary.total} companies — ${summary.critical} critical, ${summary.watch} watch, ${summary.resilient} resilient${summary.noFigures > 0 ? `, ${summary.noFigures} with no figures` : ""}${summary.notEnoughFigures > 0 ? `, ${summary.notEnoughFigures} without enough figures` : ""}`,
     "",
     "| Company | Stage | Sector | Runway (mo) | Burn Multiple | ARR / Emp | Risk | Next Action |",
     "| --- | --- | --- | ---: | ---: | ---: | --- | --- |",

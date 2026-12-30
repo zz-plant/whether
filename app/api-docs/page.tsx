@@ -472,7 +472,8 @@ export default function ApiDocsPage() {
               and returns per-company runway, capped burn multiple, ARR/employee, and{" "}
               <code className="font-mono">CRITICAL</code> / <code className="font-mono">WATCH</code> /{" "}
               <code className="font-mono">RESILIENT</code> classifications in JSON, Markdown, or CSV. A company with no cash,
-              spend, revenue or runway comes back as <code className="font-mono">NO_FIGURES</code> and is counted
+              spend, revenue or runway comes back as <code className="font-mono">NO_FIGURES</code>, and one missing the cash
+              or spend a runway needs as <code className="font-mono">NOT_ENOUGH_FIGURES</code>. Both are counted
               apart. Stores nothing server-side.
             </Endpoint>
             <Endpoint
