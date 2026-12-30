@@ -504,7 +504,15 @@ export default async function SharePage() {
         </div>
       </section>
 
-      <PortfolioWhiteLabelStudio />
+      <PortfolioWhiteLabelStudio
+        week={{
+          assessment: {
+            regime: artifact.assessment.regime,
+            scores: { tightness: artifact.assessment.scores.tightness, riskAppetite: artifact.assessment.scores.riskAppetite },
+          },
+          recordDate: artifact.recordDate,
+        }}
+      />
 
       <div id="share-subscribe">
         <SubscribeForm />

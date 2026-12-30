@@ -13,6 +13,11 @@ import {
 } from "../../operatorProfile";
 import { getSectorOverlay, type SectorKey } from "./sectorOverlays";
 
+/** The part of the week's assessment the matrix reads. */
+export type PortfolioMatrixReading = Pick<RegimeAssessment, "regime"> & {
+  scores: Pick<RegimeAssessment["scores"], "tightness" | "riskAppetite">;
+};
+
 type PortfolioCompanyInput = {
   name: string;
   stage?: "seed" | "series-a" | "growth" | "bootstrapped";
@@ -64,7 +69,7 @@ const csvCell = (value: string | number | null): string => {
 };
 
 export const evaluatePortfolioHealth = (
-  assessment: Pick<RegimeAssessment, "regime" | "scores">,
+  assessment: PortfolioMatrixReading,
   recordDate: string,
   companies: readonly PortfolioCompanyInput[],
 ): PortfolioMatrixReport => {
