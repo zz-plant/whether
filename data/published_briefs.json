@@ -2521,5 +2521,250 @@
     "sourceUrl": "https://fred.stlouisfed.org/series/DGS1MO",
     "freshnessLabel": "Dec 24, 2026, 2:07 PM UTC",
     "correction": null
+  },
+  {
+    "slug": "2026-w53",
+    "year": 2026,
+    "week": 53,
+    "publishedAt": "2026-12-30T02:01:04.311Z",
+    "recordDate": "2026-12-28",
+    "recordDateLabel": "Dec 28, 2026",
+    "headline": "Freezing — week of Dec 28, 2026",
+    "summary": "Only say yes to things that bring in cash or that a customer is already counting on.",
+    "postureLabel": "Freezing",
+    "regime": "SCARCITY",
+    "confidenceLabel": "MED",
+    "whatChanged": "Conditions have stayed the same since Dec 22, and no area paused or restarted. The guidance hasn't changed.",
+    "actionNow": "Conditions are steady. Keep spend flat and require paybacks inside 6 months.",
+    "guardrailThreshold": "Funding pressure is above 76 or risk appetite falls below 44. Funding pressure is 90 now.",
+    "flipThreshold": "Funding pressure falls 20 pts from 90 to 70 or below, or risk appetite rises 2 pts from 48 to clear 50.",
+    "decisions": [
+      {
+        "area": "hiring",
+        "call": "Only backfills and critical hires.",
+        "doNow": "Only replace people who leave, and hire for roles you can't deliver without.",
+        "pauseTrigger": "Pause net-new hiring if funding pressure is above 76 or risk appetite falls below 44. Funding pressure is 90 now.",
+        "resumeTrigger": "Restart the held roles when funding pressure falls below 66 and risk appetite is above 54.",
+        "pause": [
+          {
+            "metric": "tightness",
+            "operator": ">",
+            "value": 76,
+            "label": "Funding pressure > 76"
+          },
+          {
+            "metric": "riskAppetite",
+            "operator": "<",
+            "value": 44,
+            "label": "Risk appetite < 44"
+          }
+        ],
+        "resume": [
+          {
+            "metric": "tightness",
+            "operator": "<",
+            "value": 66,
+            "label": "Funding pressure < 66"
+          },
+          {
+            "metric": "riskAppetite",
+            "operator": ">",
+            "value": 54,
+            "label": "Risk appetite > 54"
+          }
+        ]
+      },
+      {
+        "area": "product-tempo",
+        "call": "Keep the current roadmap moving. Slow anything that pays back in more than a year.",
+        "doNow": "Keep the core roadmap on schedule, and ship what customers can use this quarter first.",
+        "pauseTrigger": "Pause long-payback bets if risk appetite falls below 44 or two weekly readings in a row are weaker.",
+        "resumeTrigger": "Restart the paused bets when risk appetite is above 54 and the weekly reading is the same or better.",
+        "pause": [
+          {
+            "metric": "riskAppetite",
+            "operator": "<",
+            "value": 44,
+            "label": "Risk appetite < 44"
+          }
+        ],
+        "resume": [
+          {
+            "metric": "riskAppetite",
+            "operator": ">",
+            "value": 54,
+            "label": "Risk appetite > 54"
+          }
+        ],
+        "pauseQualifier": "two weekly readings in a row are weaker",
+        "resumeQualifier": "the weekly reading is the same or better"
+      },
+      {
+        "area": "capital-raising",
+        "call": "If you're raising, start early, and pick terms you can live with over a fast close.",
+        "doNow": "If you're planning to raise, get your materials ready now so you decide when to go out.",
+        "pauseTrigger": "Pause the raise if risk appetite falls below 44 or funding pressure is above 76. Funding pressure is 90 now.",
+        "resumeTrigger": "Restart the full process when risk appetite is above 54 and funding pressure falls below 66.",
+        "pause": [
+          {
+            "metric": "riskAppetite",
+            "operator": "<",
+            "value": 44,
+            "label": "Risk appetite < 44"
+          },
+          {
+            "metric": "tightness",
+            "operator": ">",
+            "value": 76,
+            "label": "Funding pressure > 76"
+          }
+        ],
+        "resume": [
+          {
+            "metric": "riskAppetite",
+            "operator": ">",
+            "value": 54,
+            "label": "Risk appetite > 54"
+          },
+          {
+            "metric": "tightness",
+            "operator": "<",
+            "value": 66,
+            "label": "Funding pressure < 66"
+          }
+        ]
+      },
+      {
+        "area": "burn-discipline",
+        "call": "Approve spending only if it pays back inside 6 months.",
+        "doNow": "Before you approve any optional spend, work out how long it takes to pay back. 6 months is the bar.",
+        "pauseTrigger": "Pause new discretionary spend if funding pressure is above 76. Funding pressure is 90 now.",
+        "resumeTrigger": "Restart new spend when funding pressure falls below 66 and the payback figures still add up.",
+        "pause": [
+          {
+            "metric": "tightness",
+            "operator": ">",
+            "value": 76,
+            "label": "Funding pressure > 76"
+          }
+        ],
+        "resume": [
+          {
+            "metric": "tightness",
+            "operator": "<",
+            "value": 66,
+            "label": "Funding pressure < 66"
+          }
+        ],
+        "resumeQualifier": "the payback figures still add up"
+      },
+      {
+        "area": "expansion-bets",
+        "call": "Hold off on any new bet you can't undo, and only keep experiments you can stop within a week.",
+        "doNow": "Keep only the experiments you can stop within a week, each with a review date.",
+        "pauseTrigger": "Pause new bets if risk appetite falls below 44 or funding pressure is above 76. Funding pressure is 90 now.",
+        "resumeTrigger": "Restart one stage at a time when risk appetite is above 54 and funding pressure falls below 66.",
+        "pause": [
+          {
+            "metric": "riskAppetite",
+            "operator": "<",
+            "value": 44,
+            "label": "Risk appetite < 44"
+          },
+          {
+            "metric": "tightness",
+            "operator": ">",
+            "value": 76,
+            "label": "Funding pressure > 76"
+          }
+        ],
+        "resume": [
+          {
+            "metric": "riskAppetite",
+            "operator": ">",
+            "value": 54,
+            "label": "Risk appetite > 54"
+          },
+          {
+            "metric": "tightness",
+            "operator": "<",
+            "value": 66,
+            "label": "Funding pressure < 66"
+          }
+        ]
+      }
+    ],
+    "scores": {
+      "tightness": 90,
+      "riskAppetite": 48,
+      "tightnessDelta": 0,
+      "riskAppetiteDelta": 1,
+      "comparedWith": {
+        "recordDate": "2026-12-22",
+        "label": "Dec 22"
+      },
+      "baseRate": 4.36,
+      "curveSlope": 0.1900000000000004,
+      "engineVersion": "engine-2026-10-21"
+    },
+    "inputs": {
+      "yields": {
+        "oneMonth": 4.36,
+        "threeMonth": 4.5,
+        "twoYear": 4.85,
+        "tenYear": 5.04
+      },
+      "baseRateWindow": {
+        "compareDate": "2026-10-01",
+        "compareValue": 4.06,
+        "latestDate": "2026-12-28",
+        "latestValue": 4.36
+      },
+      "macro": {
+        "HY_CREDIT_SPREAD": 3.52,
+        "CHICAGO_FCI": -0.438,
+        "VIX_INDEX": 15.43,
+        "VC_FUNDING_VELOCITY": -32.8,
+        "TECH_LAYOFF_TREND": 66
+      },
+      "vixCloses": [
+        24.61,
+        25.4,
+        23.77,
+        20.38,
+        17.39,
+        17,
+        17.35,
+        15.68,
+        14.82,
+        15.43
+      ]
+    },
+    "evidence": [
+      {
+        "title": "Funding pressure",
+        "detail": "Nothing to change this week.",
+        "sourceUrl": "https://fred.stlouisfed.org"
+      },
+      {
+        "title": "Risk appetite",
+        "detail": "Run more experiments you can undo, where you can see the payback.",
+        "sourceUrl": "https://fred.stlouisfed.org"
+      },
+      {
+        "title": "Short-term borrowing rate",
+        "detail": "Ask for a faster payback before you approve new spend.",
+        "sourceUrl": "https://fred.stlouisfed.org"
+      },
+      {
+        "title": "Long vs. short rates",
+        "detail": "Keep the 6-month payback bar on new spend, even with long-term rates gaining on short-term ones.",
+        "sourceUrl": "https://fred.stlouisfed.org"
+      }
+    ],
+    "sourceLabel": "Federal Reserve Economic Data (FRED)",
+    "sourceUrl": "https://fred.stlouisfed.org",
+    "freshnessLabel": "Dec 30, 2026, 2:01 AM UTC",
+    "correction": null
   }
 ]
