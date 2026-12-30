@@ -108,10 +108,16 @@ describe("a change of conditions, by the way they moved", () => {
     );
   });
 
-  it("eases a month-end Freezing to Cloudy on mixed scores, and holds it while a pause line is met", () => {
+  it("eases a month-end Freezing to Cloudy on mixed scores, and says so without a restart while a pause line is met", () => {
     const change = { directionLabel: "mixed" as const, regimeChanged: true, previousRegime: "SCARCITY" as const, regime: "DEFENSIVE" as const };
     assert.equal(resolveWeeklyTone(change), "easing");
-    assert.equal(resolveWeeklyTone({ ...change, pauseApplies: true }), "holding");
+    assert.equal(resolveWeeklyTone({ ...change, pauseApplies: true }), "easing");
+    assert.equal(
+      buildActionNowShort({ ...change, pauseApplies: true }),
+      "Conditions are easing. Continue at the current pace, with a number on each outcome.",
+    );
+    // The same conditions with an area paused still read as holding.
+    assert.equal(resolveWeeklyTone({ ...change, regimeChanged: false, directionLabel: "improving", pauseApplies: true }), "holding");
     assert.equal(buildActionNowShort(change), "Conditions are easing. Restart paused work, with a milestone for each piece.");
     // Without the earlier conditions the old rule stands: a change reads as tightening.
     assert.equal(resolveWeeklyTone({ directionLabel: "mixed", regimeChanged: true, regime: "DEFENSIVE" }), "tightening");

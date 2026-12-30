@@ -29,8 +29,14 @@ import {
   type RegimeMachineSnapshot,
   type RegimeMachineStep,
 } from "../../lib/regimeStateMachine";
-import { buildCanonicalBoundedDecisionRules, isRuleConditionMet, sharedDecisionLines } from "../../lib/report/decisions/boundedDecisionRules";
-import type { MacroSeriesId, MacroSeriesReading, SeriesHistoryPoint, TreasuryData } from "../../lib/types";
+import { regimeAtCoordinates } from "../../lib/regimePhaseSpace";
+import { areaStateAt } from "../../lib/report/changes/decisionMovement";
+import { buildCallChangeLines } from "../../lib/report/data/reportEvidence";
+import { buildCanonicalBoundedDecisionRules, isRuleConditionMet, sharedDecisionLines, type DecisionArea } from "../../lib/report/decisions/boundedDecisionRules";
+import { buildActionStripItems } from "../../lib/report/decisions/operatingCalls";
+import { regionAt } from "../../lib/report/decisions/ruleStates";
+import { buildHomeAreaRows } from "../../lib/report/home/homeSectionModel";
+import type { MacroSeriesId, MacroSeriesReading, RegimeKey, SeriesHistoryPoint, TreasuryData } from "../../lib/types";
 import { parseSeries } from "../../lib/summary/regimeArchiveContext";
 
 /*
@@ -978,6 +984,97 @@ describe("regime engine properties: pause and restart lines", () => {
     for (const [name, value] of Object.entries(sharedDecisionLines(thresholds))) {
       assert.ok(value >= 0 && value <= 100, `${name} at ${value}`);
     }
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Every pair of whole-number scores, at the default lines
+// ---------------------------------------------------------------------------
+
+/*
+ * The published scores are whole numbers from 0 to 100, so there are only 10,201 readings a
+ * reader can ever see, and the default lines are checked against all of them. What each should
+ * say is written out below rather than read from the rules: which scores hold an area and which
+ * restart it. A change to a line, an operator or an area's pair of scores fails here by name.
+ */
+const holdsOnPressure = ({ tightness }: Scores) => tightness > 76;
+const holdsOnRisk = ({ riskAppetite }: Scores) => riskAppetite < 44;
+const pressureRestarts = ({ tightness }: Scores) => tightness < 66;
+const riskRestarts = ({ riskAppetite }: Scores) => riskAppetite > 54;
+
+const EXPECTED_AREAS: Record<DecisionArea, { paused: (scores: Scores) => boolean; restarts: (scores: Scores) => boolean }> = {
+  hiring: { paused: (s) => holdsOnPressure(s) || holdsOnRisk(s), restarts: (s) => pressureRestarts(s) && riskRestarts(s) },
+  "capital-raising": { paused: (s) => holdsOnPressure(s) || holdsOnRisk(s), restarts: (s) => pressureRestarts(s) && riskRestarts(s) },
+  "expansion-bets": { paused: (s) => holdsOnPressure(s) || holdsOnRisk(s), restarts: (s) => pressureRestarts(s) && riskRestarts(s) },
+  "burn-discipline": { paused: holdsOnPressure, restarts: pressureRestarts },
+  "product-tempo": { paused: holdsOnRisk, restarts: riskRestarts },
+};
+
+const expectedConditions = ({ tightness, riskAppetite }: Scores): RegimeKey => {
+  if (tightness > 70) return riskAppetite > 50 ? "DEFENSIVE" : "SCARCITY";
+  return riskAppetite > 50 ? "EXPANSION" : "VOLATILE";
+};
+
+const everyPair = (check: (scores: Scores, at: string) => void) => {
+  for (let tightness = 0; tightness <= 100; tightness += 1) {
+    for (let riskAppetite = 0; riskAppetite <= 100; riskAppetite += 1) {
+      check({ tightness, riskAppetite }, `at funding pressure ${tightness}, risk appetite ${riskAppetite}`);
+    }
+  }
+};
+
+describe("every pair of whole-number scores, at the default lines", () => {
+  it("names the conditions its two lines say", () => {
+    everyPair((scores, at) => {
+      const expected = expectedConditions(scores);
+      assert.equal(classifyRegime(scores.tightness, scores.riskAppetite, DEFAULT_THRESHOLDS), expected, `the engine ${at}`);
+      assert.equal(regimeAtCoordinates(scores.tightness, scores.riskAppetite), expected, `the conditions map ${at}`);
+    });
+  });
+
+  it("pauses and restarts the areas its rules say, never both, and prints the same", () => {
+    everyPair((scores, at) => {
+      const regime = expectedConditions(scores);
+      const rules = buildCanonicalBoundedDecisionRules({ regime, thresholds: DEFAULT_THRESHOLDS, scores });
+      const rows = buildHomeAreaRows({
+        actionStripItems: buildActionStripItems(rules, scores),
+        decisionRules: rules,
+        movement: null,
+        scores,
+      });
+      assert.equal(rows.length, 5, at);
+      for (const rule of rules) {
+        const where = `${rule.area} ${at}`;
+        const paused = EXPECTED_AREAS[rule.area].paused(scores);
+        const restarts = EXPECTED_AREAS[rule.area].restarts(scores);
+        assert.ok(!(paused && restarts), `${where} pauses and restarts at once`);
+        assert.equal(regionAt(rule, scores), paused ? "pause" : restarts ? "restart" : "between", where);
+        assert.equal(areaStateAt({ pause: rule.pause.conditions, resume: rule.resume.conditions }, scores), paused ? "pause" : restarts ? "resume" : "hold", where);
+        /* The row on the home page: on hold, it says what restarts the area; otherwise, what would pause it. */
+        const row = rows.find((candidate) => candidate.area === rule.area);
+        assert.equal(row?.pause?.met, paused, `the home page row for ${where}`);
+        assert.ok(row?.changesWhen, `the home page row for ${where} says what changes it`);
+        assert.equal(row.changesWhen.includes(paused ? "above 54" : "below 44") || row.changesWhen.includes(paused ? "below 66" : "above 76"), true, `${row.changesWhen} (${where})`);
+        /* Sunny is the one set of conditions that says to speed up, so nothing may be on hold under it. */
+        if (regime === "EXPANSION") assert.ok(!paused, `${where} is paused in Sunny`);
+      }
+    });
+  });
+
+  it("says which way each score would have to move to change the conditions, and that it would", () => {
+    everyPair((scores, at) => {
+      const regime = expectedConditions(scores);
+      for (const line of buildCallChangeLines({ regime, scores, thresholds: DEFAULT_THRESHOLDS })) {
+        const where = `${line.metric} ${at}: ${line.text}`;
+        assert.equal(line.tripped, false, `the conditions match the scores, so no line is already crossed: ${where}`);
+        assert.ok(line.distance !== null && line.distance >= 1, where);
+        const landing = line.direction === "riseAbove" ? line.threshold + 1 : line.threshold;
+        assert.equal(line.direction === "riseAbove", landing > scores[line.metric], `the way it says to move: ${where}`);
+        assert.notEqual(expectedConditions({ ...scores, [line.metric]: landing }), regime, `getting there changes the conditions: ${where}`);
+        const before = line.direction === "riseAbove" ? line.threshold : line.threshold + 1;
+        assert.equal(expectedConditions({ ...scores, [line.metric]: before }), regime, `one point short changes nothing: ${where}`);
+      }
+    });
   });
 });
 

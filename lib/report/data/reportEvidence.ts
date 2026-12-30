@@ -55,12 +55,13 @@ const ACTION_NOW_BY_REGIME: Record<RegimeKey, Record<WeeklyTone, string>> = {
 };
 
 /* What the week's direction reads as beside the regime word on the brief's card,
-   where the call itself prints the action alone. "No change this week", not "Holding
-   this week" (2026-12-08): beside areas marked "On hold", "holding" read as a hold. */
+   where the call itself prints the action alone. Not "Holding this week" (2026-12-08):
+   beside areas marked "On hold", "holding" read as a hold. "Conditions unchanged", not
+   "No change" (2026-12-30): a week can pause four areas under the same conditions. */
 export const WEEKLY_DIRECTION_LABEL: Record<WeeklyTone, string> = {
   tightening: "Tightening this week",
   easing: "Easing this week",
-  holding: "No change this week",
+  holding: "Conditions unchanged this week",
 };
 
 /* A brief's reading is compared with the one a week or so before it; past this many days
@@ -158,7 +159,7 @@ export const anyPauseLineMet = (
 type WeeklyToneInputs = Pick<ReportDynamics, "directionLabel" | "regimeChanged" | "previousRegime"> & {
   /**
    * True while any area's pause line is met (`anyPauseLineMet`). An improving
-   * week then holds rather than eases: against last week's brief a four-point
+   * week under the same conditions then holds rather than eases: against last week's brief a four-point
    * rise in risk appetite made the Oct 5 Freezing headline "Conditions are
    * easing. Resume paused work with clear milestones." with funding pressure
    * fourteen points past the pause line for four areas.
@@ -176,7 +177,10 @@ type WeeklyToneInputs = Pick<ReportDynamics, "directionLabel" | "regimeChanged" 
  *
  * A change of conditions reads the way the conditions moved
  * (`REGIME_SEVERITY_RANK`): to harsher ones it tightens, to milder ones it eases,
- * or holds while a pause line is met. Every change of conditions read
+ * whether or not an area is still paused. It held in that case until 2026-12-30, so
+ * the first Cloudy week after Freezing, which starts with four areas paused, would
+ * have opened "Conditions are steady." and "No change this week" beside "conditions
+ * changed from Freezing to Cloudy". Every change of conditions read
  * "tightening" until 2026-10-07, so a week the machine confirmed Sunny over a
  * Stormy brief on the same scores headlined "Conditions are tightening. Keep what
  * is working, and don't start anything new this week.", and a month-end Freezing
@@ -194,7 +198,8 @@ export const resolveWeeklyTone = ({
     ? REGIME_SEVERITY_RANK[regime] - REGIME_SEVERITY_RANK[previousRegime]
     : 0;
   if (severityMove > 0) return "tightening";
-  if (severityMove < 0 || directionLabel === "improving") return pauseApplies ? "holding" : "easing";
+  if (severityMove < 0) return "easing";
+  if (directionLabel === "improving") return pauseApplies ? "holding" : "easing";
   return regimeChanged || directionLabel === "deteriorating" ? "tightening" : "holding";
 };
 
@@ -203,6 +208,11 @@ export const buildActionNowShort = ({
   ...inputs
 }: WeeklyToneInputs & { regime?: RegimeKey }): string => {
   const tone = resolveWeeklyTone({ ...inputs, regime });
+  /* Milder conditions with an area still paused: the direction is said, and the
+     instruction stays the holding one, since the easing row says to restart. */
+  if (tone === "easing" && inputs.pauseApplies) {
+    return `Conditions are easing. ${splitWeeklyCall(ACTION_NOW_BY_REGIME[regime].holding).action}`;
+  }
   /* With no comparison the action stands alone: the holding row without the
      direction its first sentence states. */
   return tone ? ACTION_NOW_BY_REGIME[regime][tone] : splitWeeklyCall(ACTION_NOW_BY_REGIME[regime].holding).action;
