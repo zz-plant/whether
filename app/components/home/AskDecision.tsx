@@ -281,7 +281,7 @@ function Answer({
       <div className="ask-decision-next">
         {answer.kind === "graded" ? (
           <ClipboardActionRow
-            label="Copy with a link"
+            label="Copy answer and link"
             state={getClipboardUiState("asked-decision", clipboard)}
             buttonVariant="pill"
             onClick={() => void clipboard.copyToClipboard(noteFor(text, answer, area), "asked-decision")}

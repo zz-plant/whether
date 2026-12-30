@@ -73,7 +73,7 @@ describe("pick-one choices", () => {
   });
 
   it("keeps the share presets and the time machine's years on it too", () => {
-    for (const [name, html] of [["Preset", shareRail()], ["Year", timeMachine()]] as const) {
+    for (const [name, html] of [["Wording for", shareRail()], ["Year", timeMachine()]] as const) {
       const fields = [...html.matchAll(/<fieldset[\s\S]*?<\/fieldset>/g)].map((match) => match[0]);
       const field = fields.find((candidate) => textsOf(candidate, "legend")[0] === name);
       assert.ok(field, `no ${name} control`);
@@ -121,11 +121,10 @@ describe("one close key", () => {
 });
 
 describe("buttons the size of a finger", () => {
-  it("makes the share panel's switch rows the target, not the 20px switch", () => {
+  it("makes the share panel's switch row the target, not the 20px switch", () => {
     const rail = shareRail();
-    /* One row component since 2026-12-16, drawn for both settings. */
-    assert.equal(countOf(rail, "[role=switch]"), 2);
-    assert.equal(countOf(rail, "label.min-h-11.cursor-pointer [role=switch]"), 2, "a switch drawn outside the row");
+    assert.equal(countOf(rail, "[role=switch]"), 1);
+    assert.equal(countOf(rail, "label.min-h-11.cursor-pointer [role=switch]"), 1, "a switch drawn outside the row");
   });
 });
 

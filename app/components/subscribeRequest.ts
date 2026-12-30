@@ -34,7 +34,7 @@ type SubscribeOptions = {
 export const SUBSCRIBE_ENDPOINT = "/api/email/subscribe";
 
 const INVALID_EMAIL_MESSAGE = "Enter a full email address, like you@company.com.";
-const VERIFY_MESSAGE = "Click the link in the confirmation email. Nothing else is sent until you do.";
+const VERIFY_MESSAGE = "Open the link in the confirmation email and press Confirm. Nothing else is sent until you do.";
 const FAILURE_MESSAGE = "The signup did not go through. Try again in a moment.";
 const RATE_LIMITED_MESSAGE = "Too many attempts from this connection. Try again in a minute.";
 const NETWORK_MESSAGE = "You are offline, or the connection dropped. Try again.";

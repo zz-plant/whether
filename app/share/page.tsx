@@ -257,7 +257,7 @@ const buildShareOptions = (artifact: Awaited<ReturnType<typeof buildCurrentShare
       text: artifact.emailBrief,
       copyLabel: "Copy email",
       commitment: "copied_email",
-      compose: { label: "Send it to a peer", href: artifact.emailComposeUrl },
+      compose: { label: "Open an email draft", href: artifact.emailComposeUrl },
     },
     {
       id: "agenda",

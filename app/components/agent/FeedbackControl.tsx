@@ -71,7 +71,7 @@ export function FeedbackControl({ subject, className = "" }: { subject: string; 
         </div>
       ) : null}
       <output aria-live="polite" className="block text-fluid-nano text-slate-400">
-        {choice ? `Saved on this device${reason ? `: ${reason}` : ""}.` : ""}
+        {choice ? `Sent${reason ? ` as “${reason}”` : ""}, without your question.` : ""}
       </output>
     </div>
   );

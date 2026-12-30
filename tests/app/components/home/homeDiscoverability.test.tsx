@@ -44,7 +44,7 @@ describe("the Monday email", () => {
 
   it("says what else it sends, with alerts only and Slack, in one line under the field", () => {
     const html = renderToStaticMarkup(<SubscribeForm inline moreHref="/share#subscribe-email" />);
-    assert.match(html, /It also emails you when an area pauses or restarts\./);
+    assert.match(html, /Includes alerts when guidance changes and a monthly note\. Unsubscribe anytime\./);
     assert.match(html, /href="\/share#subscribe-email"[^>]*>\s*alerts only, Slack or Teams/);
   });
 

@@ -244,7 +244,7 @@ describe("home route render contract", () => {
 
     // One planning CTA: the card's next step, on the first screen (2026-12-08).
     const planLinks = textsOf(live, 'main a[href="/operate"]');
-    assert.deepEqual(planLinks, ["Build this week’s plan →"], "no second plan CTA above the handoff");
+    assert.deepEqual(planLinks, ["See this week’s plan →"], "no second plan CTA above the handoff");
 
     // The record date prints once, in the hero's trust line.
     const { recordDateLabel } = publishedArtifact(live);

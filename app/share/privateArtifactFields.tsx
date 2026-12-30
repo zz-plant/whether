@@ -95,7 +95,7 @@ export function PrivateArtifactFields({
           <ListField label="What's going ahead, one per line" placeholder="The billing rewrite, done in March" value={input.goingAhead} onChange={(goingAhead) => onInput({ goingAhead })} />
         </div>
       )}
-      <p className="text-fluid-sm text-slate-400">What you type stays in this browser. We never receive it.</p>
+      <p className="text-fluid-sm text-slate-400">What you type stays in this browser.</p>
     </div>
   );
 }

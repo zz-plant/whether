@@ -15,7 +15,7 @@ Navigation (regrouped 2026-10-08; see `docs/decisions/feature-log/01-product-sur
 1. Open `/` or click `This week` in the header.
 2. Read the verdict card: the conditions word, the week's headline action, one line on why, and the trust strip (`Data as of`, `Sources`, and `Margin`, which ends with whether the call could change next week). The card's conditions map says what each of the four conditions means; below `md`, where the card has no map, the one-line legend above the week says it.
 3. Every visit reads the same order (re-checked against `app/page.tsx` on 2026-10-27): `What are you deciding?` (pick an area), the stage and runway the lines are set for (`Rules for a <stage> company with <runway> · Change`), `Why conditions are <condition>`, `What changed this week`, `What would change our mind`, `Has this happened before?`, `Get notified when something changes` and `Share`. Before a band is chosen, the area rules' runway note links `pick your cash runway` to the stage and runway line.
-4. For execution detail, click `Build this week’s plan →` under the areas (the label follows the `Plan horizon` choice), or `Decide` in the header.
+4. For execution detail, click `See this week’s plan →` under the areas (the label follows the `Plan horizon` choice), or `Decide` in the header.
 
 **Current output**
 - Conditions and the operating call
@@ -83,7 +83,7 @@ Navigation (regrouped 2026-10-08; see `docs/decisions/feature-log/01-product-sur
 **JTBD:** When I need to approve or hold changes to team pace, roadmap, and spend, translate the posture into bounded operating rules.
 
 **Clicks**
-1. Click `Decide` in the header (`/operate`), or `Build this week’s plan →` on `/`.
+1. Click `Decide` in the header (`/operate`), or `See this week’s plan →` on `/`.
 2. Read `This week's rule for each area`, open on arrival: one row per area, with the line that pauses its rule and the line that resumes it.
 3. Read `Rules before you commit`, also open: the top three `Stop`, `Start` and `Keep limited` rules. Click `Show all rules` for the full lists.
 4. Before approving, read `Warnings to read before you approve` under `Risk checks` at the foot of the page.
@@ -166,7 +166,7 @@ The toolkit page's breadcrumb reads `Guides` › `Worksheets` › the toolkit; `
 1. On `/`, or on `/operate` in the `Check a decision` step, type the decision in one line, or press an example. (`/resolve` lands on the step.)
 2. Read the call, why, and the area's rule with the line that would change it.
 3. Open `Size it against your cash` to see what the plan's cost does to your runway. The call is read again on those figures, which stay in this browser.
-4. `Copy with a link` pastes the call with a link that opens the same check. `Watch this decision` keeps it in this browser, and the brief flags it when the scores or your runway move past what it assumed.
+4. `Copy answer and link` pastes the call with a link that opens the same check. `Watch this decision in this browser` keeps it in this browser, and the brief flags it when the scores or your runway move past what it assumed.
 
 **Current output**
 - One call per decision, the same on both pages, the API and the agent tool: an area on hold holds it, unless the plan can be undone
