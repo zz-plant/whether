@@ -66,6 +66,7 @@ export function CalendarReviewActions({
   if (variant === "compact") {
     return (
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-fluid-nano text-slate-300 [--weather-hit-up:6px]">
+        <span>In Google Calendar:</span>
         <a href={oneTimeUrl} target="_blank" rel="noreferrer" className={linkClass}>
           Add next Monday&rsquo;s review
         </a>
@@ -97,6 +98,7 @@ export function CalendarReviewActions({
     <div className="weather-inset space-y-2 text-fluid-sm text-slate-300">
       <p className="type-eyebrow text-slate-400">Calendar actions</p>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 [--weather-hit-up:8px]">
+        <span className="text-slate-400">In Google Calendar:</span>
         <a href={oneTimeUrl} target="_blank" rel="noreferrer" className={linkClass}>
           Add next Monday&rsquo;s review
         </a>
@@ -106,7 +108,7 @@ export function CalendarReviewActions({
         </a>
         <span aria-hidden="true" className="text-slate-600">·</span>
         <a href={MONDAY_REVIEW_FILE_PATH} download className={linkClass}>
-          The same for Outlook or Apple
+          Weekly review for Outlook or Apple (.ics file)
         </a>
         <span aria-hidden="true" className="text-slate-600">·</span>
         <span className="inline-flex items-center gap-1 text-slate-400">

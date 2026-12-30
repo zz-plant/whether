@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { Fragment, useCallback, useMemo, useState, useId, type ReactNode } from "react";
 import { useClipboardCopy } from "./useClipboardCopy";
-import { useSlackPreviewOverlay } from "./useSlackPreviewOverlay";
 import { useBriefArtifact } from "./useBriefArtifact";
 import { BriefFormatPicker } from "./briefFormatPicker";
 import {
@@ -27,10 +26,10 @@ type SharePreset = "ceo" | "finance" | "team" | "custom";
 /* A list, not a record keyed for its own `Object.keys` to be cast back. The
  * order is the rendered order, and the union still checks every entry. */
 const SHARE_PRESETS: readonly { id: SharePreset; label: string }[] = [
-  { id: "ceo", label: "Share with CEO" },
-  { id: "finance", label: "Share with finance lead" },
-  { id: "team", label: "Share with team" },
-  { id: "custom", label: "Custom message" },
+  { id: "ceo", label: "The CEO" },
+  { id: "finance", label: "The finance lead" },
+  { id: "team", label: "The team" },
+  { id: "custom", label: "Anyone" },
 ];
 
 const COPY_STATUS_MESSAGE: Record<string, string> = {
@@ -70,7 +69,7 @@ const GenericSharePresets = ({
 </div>
 );
 
-/** The rail's two settings: the row is the target, 44px, not the 20px switch alone (§II). */
+/** The rail's setting: the row is the target, 44px, not the 20px switch alone (§II). */
 const SwitchRow = ({
   checked,
   onCheckedChange,
@@ -114,7 +113,6 @@ export function ShareRail({ onClose }: { onClose: () => void }) {
   const [includeContext, setIncludeContext] = useState(true);
   const [format, setFormat] = useState<BriefFormatId>("slack");
   const artifact = useBriefArtifact();
-  const { active: slackOverlayActive, toggle: handleToggleSlackOverlay } = useSlackPreviewOverlay();
   const { copyToClipboard, copiedTarget } = useClipboardCopy({ commitment: shareRailCommitment });
 
   const buildShareText = useCallback(() => {
@@ -193,11 +191,11 @@ export function ShareRail({ onClose }: { onClose: () => void }) {
                   buttons with no pressed state, so a screen reader heard four buttons and
                   never which one was chosen. */}
               <div>
-                <p className="type-eyebrow" aria-hidden="true">Preset</p>
+                <p className="type-eyebrow" aria-hidden="true">Wording for</p>
                 <SegmentedControl
                   className="mt-1.5"
                   layout="choices"
-                  ariaLabel="Preset"
+                  ariaLabel="Wording for"
                   options={SHARE_PRESETS.map((option) => ({ key: option.id, label: option.label }))}
                   value={preset}
                   onSelect={setPreset}
@@ -209,10 +207,6 @@ export function ShareRail({ onClose }: { onClose: () => void }) {
             </SwitchRow>
             </>
           )}
-
-          <SwitchRow checked={slackOverlayActive} onCheckedChange={handleToggleSlackOverlay}>
-            Preview in Slack
-          </SwitchRow>
 
           <div className="border-t border-[color:var(--border-subtle)] pt-3">
             {/* The one place the product says what the Monday ritual is. The Agenda

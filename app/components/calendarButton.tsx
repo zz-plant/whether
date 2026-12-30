@@ -43,7 +43,7 @@ export function buildMondayCalendarUrl(
 export function CalendarButton({ title, description, date }: { title: string; description: string; date: string }) {
   const [, year, month, day] = /(\d{4})-(\d{2})-(\d{2})/.exec(date)?.map(Number) ?? [];
   const googleUrl = year
-    ? `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(title)}&dates=${year}${String(month).padStart(2, "0")}${String(day).padStart(2, "0")}T140000/${year}${String(month).padStart(2, "0")}${String(day).padStart(2, "0")}T143000&details=${encodeURIComponent(description)}`
+    ? `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(title)}&dates=${year}${String(month).padStart(2, "0")}${String(day).padStart(2, "0")}T140000/${year}${String(month).padStart(2, "0")}${String(day).padStart(2, "0")}T143000&details=${encodeURIComponent(description)}&recur=RRULE:FREQ=WEEKLY;BYDAY=MO`
     : buildMondayCalendarUrl(title, description);
 
   return (
@@ -53,7 +53,7 @@ export function CalendarButton({ title, description, date }: { title: string; de
       rel="noopener noreferrer"
       className="weather-button inline-flex min-h-[44px] items-center justify-center px-3 py-1.5 text-fluid-sm font-semibold tracking-[0.04em]"
     >
-      Add to calendar
+      Add to Google Calendar
     </a>
   );
 }

@@ -124,7 +124,7 @@ export function WatchDecision({
         "Saved in this browser. The home page will flag it if the scores or your runway move past what it assumed."
       ) : (
         <button type="button" onClick={watch} className="weather-hit font-medium text-[var(--app-text-secondary)] underline underline-offset-4 hover:text-[var(--app-text)]">
-          Watch this decision
+          Watch this decision in this browser
         </button>
       )}
     </p>

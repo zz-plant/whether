@@ -338,7 +338,7 @@ export function AskWhether({
         <h2 id={headingId} className="type-section">Ask the brief</h2>
         <p className="text-sm text-slate-300">
           Ask a decision question. Whether checks this week&rsquo;s guidance with the same read-only tools an agent calls, and
-          shows its sources as it goes.
+          shows its sources as it goes. Your question goes into this page&rsquo;s address, so leave out names and figures.
         </p>
       </div>
       <form onSubmit={onSubmit} className="space-y-2" data-ask-whether-form>

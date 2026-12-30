@@ -243,7 +243,7 @@ describe("what a confirmation says", () => {
     const request = await store.subscribe("reader@example.com", { alerts: false });
     assert.deepEqual(describeConfirmation(request), {
       kind: "change",
-      text: "stop the email when conditions change between Mondays",
+      text: "stop the emails when conditions change between Mondays and once a month if the scores moved",
     });
   });
 

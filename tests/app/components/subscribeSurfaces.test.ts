@@ -54,7 +54,7 @@ describe("requestSubscription", () => {
     assert.equal(result.ok, true);
     // The address is unverified until the emailed link is clicked, so the surface may not
     // claim the subscription is live. It says what to do, and that nothing is sent yet.
-    assert.match(result.message, /click the link/i);
+    assert.match(result.message, /open the link .* press Confirm/i);
     assert.doesNotMatch(result.message, /subscribed/i);
   });
 

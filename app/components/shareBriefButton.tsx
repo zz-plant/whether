@@ -103,7 +103,7 @@ export function ShareBriefButton({
   /* The shared row, so this button and the slide button beside it are one
      control drawn twice. It used to carry its own sky-tinted class chain, and
      the hero's action row showed three button styles for three actions. Outlined
-     (2026-12-23): the brief's one filled button is "Build this week's plan". */
+     (2026-12-23): the brief's one filled button is "See this week's plan". */
   return (
     <ClipboardActionRow
       compact

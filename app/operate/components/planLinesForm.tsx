@@ -301,6 +301,9 @@ export function PlanLinesForm({
             <p id="plan-lines-message" role="alert" className="text-xs text-rose-300">{message}</p>
           ) : null}
           <p className="max-w-[60ch] text-xs text-slate-400">
+            We&rsquo;ll send a link to confirm, then email you when one of your numbers is crossed. You&rsquo;ll get our own alerts too. This doesn&rsquo;t add the Monday brief.
+          </p>
+          <p className="max-w-[60ch] text-xs text-slate-400">
             We store only your email, the lines you picked and, if you include it, your runway band (never a figure). Send again to update them, then confirm.{" "}
             <Link href="/privacy" className="weather-hit underline decoration-slate-600 underline-offset-4 hover:text-white">
               What is stored

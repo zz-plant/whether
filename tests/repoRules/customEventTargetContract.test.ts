@@ -16,7 +16,7 @@ function sourceFiles(dir: string): string[] {
 type Site = { file: string; target: string; bubbles: boolean };
 
 // Event names reach dispatch/listener calls either as a string literal or as a module
-// constant (`const SLACK_PREVIEW_CHANGED_EVENT = "whether-..."`). Collect the constants
+// constant (`const OPEN_SHARE_RAIL_EVENT = "whether-..."`). Collect the constants
 // first so an event routed through one is still checked rather than silently skipped.
 function collectEventNameConstants(sources: Map<string, string>): Map<string, string> {
   const byIdentifier = new Map<string, string>();

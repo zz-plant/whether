@@ -12,7 +12,7 @@
 export type PageCheck = { path: string; required: readonly string[] };
 
 export const SMOKE_PAGE_CHECKS: readonly PageCheck[] = [
-  { path: "/", required: ["weekly brief", "share-ready-artifact", "build this week's plan"] },
+  { path: "/", required: ["weekly brief", "share-ready-artifact", "see this week's plan"] },
   // "Why this guidance?" is the page's tab and header name since 2026-12-23, when
   // /trust became sections of it; "Is the data current?" is one of them.
   { path: "/evidence", required: ["why this guidance?", "is the data current?"] },

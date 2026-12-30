@@ -82,8 +82,8 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
       },
       {
         id: "focus",
-        label: "Toggle focus / present mode",
-        description: "Full-screen, one frame at a time",
+        label: "Present 3-slide deck",
+        description: "Opens over this page. Esc closes it",
         icon: Maximize2,
         action: toggleFocusMode,
         shortcut: "F",
@@ -115,8 +115,8 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
       },
       {
         id: "board-annex",
-        label: "Copy the record summary",
-        description: "What the monthly record shows, as a short memo",
+        label: "Go to the record summary",
+        description: "A short memo on the monthly record, to copy from the history page",
         icon: FileText,
         action: () => navigateTo("/history"),
       },
