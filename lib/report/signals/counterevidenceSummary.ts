@@ -12,6 +12,7 @@
 import type { RegimeAssessment } from "../../regimeEngine";
 import { getRegimePublicLabel } from "../../regimePresentation";
 import type { PublishedBrief } from "../brief/publishedBriefs";
+import { buildWeekCallChangesIf } from "../data/reportEvidence";
 
 type StructuralCounterSignal = {
   id: string;
@@ -148,11 +149,10 @@ export const buildCounterevidenceView = ({
     }
   }
 
-  const reconsiderationLine =
-    frozenPacket?.reconsideration ??
-    (tightRegime
-      ? `Funding pressure drops below ${assessment.thresholds.tightnessRegime} or risk appetite clears ${assessment.thresholds.riskAppetiteRegime}. They now sit at ${assessment.scores.tightness} and ${assessment.scores.riskAppetite}.`
-      : `Funding pressure rises above ${assessment.thresholds.tightnessRegime} or risk appetite falls below ${assessment.thresholds.riskAppetiteRegime}. They now sit at ${assessment.scores.tightness} and ${assessment.scores.riskAppetite}.`);
+  /* The same sentence every other page prints for what would change the conditions. This
+     wrote its own from tight or loose alone, so in Cloudy and Stormy it named the
+     risk-appetite line in the wrong direction. */
+  const reconsiderationLine = frozenPacket?.reconsideration ?? buildWeekCallChangesIf(assessment);
 
   return {
     regime: assessment.regime,

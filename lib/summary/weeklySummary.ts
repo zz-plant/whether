@@ -109,7 +109,7 @@ const weeklyOutputTemplates: Record<RegimeAssessment["regime"], WeeklyOutputTemp
   DEFENSIVE: {
     climateLabel: climateLabelFor("DEFENSIVE"),
     climateSummary: [
-      "Capital is expensive, and investors are picky about risk.",
+      "Capital is expensive, but investors are still willing to fund you.",
       "Expect a higher bar for return, and efficiency ahead of growth.",
     ],
     productMeaning: [

@@ -361,7 +361,7 @@ describe("stress test — bootstrapped mode calibration", () => {
     assert.ok(bootstrappedResult.fragileAssumptions.some((a) => a.includes("Cloudy conditions leave little room for operating losses")));
     assert.ok(!bootstrappedResult.fragileAssumptions.some((a) => a.includes("raising in Cloudy conditions is hard")));
     assert.ok(!bootstrappedResult.fragileAssumptions.some((a) => a.includes("Assumes investors will fund fast burn")));
-    assert.ok(!bootstrappedResult.fragileAssumptions.some((a) => a.includes("Assumes capital and debt refinancing remain cheap")));
+    assert.ok(!bootstrappedResult.fragileAssumptions.some((a) => a.includes("Assumes you can still raise or refinance on good terms")));
   });
 
   it("upgrades RISKY to SAFE when bootstrapped with strong gross margin (>= 70%)", () => {

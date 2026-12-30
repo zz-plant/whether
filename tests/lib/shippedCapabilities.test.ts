@@ -15,6 +15,7 @@ import { buildMonthlySummary } from "../../lib/summary/monthlySummary";
 import { runAgentTool } from "../../lib/agent/tools";
 import { buildRestructuringHeatIndex } from "../../lib/companies/restructuringIndex";
 import { buildCounterevidenceView } from "../../lib/report/signals/counterevidenceSummary";
+import { buildWeekCallChangesIf } from "../../lib/report/data/reportEvidence";
 import { createWhetherClient } from "@whether/sdk";
 
 const sampleSlidePayload: MeetingSlidePayload = {
@@ -232,7 +233,19 @@ describe("New MCP tools and @whether/sdk", () => {
       recordDate: "2026-12-14",
     });
     assert.equal(counter.recordDate, "2026-12-14");
-    assert.ok(counter.reconsiderationLine.length > 10);
+    assert.equal(counter.reconsiderationLine, buildWeekCallChangesIf(sampleAssessment));
+    /* Cloudy ends when risk appetite falls to its line, not when it clears it. */
+    const { policyAssessment } = sampleAssessment;
+    const cloudy = {
+      ...sampleAssessment,
+      regime: "DEFENSIVE" as const,
+      scores: { ...sampleAssessment.scores, tightness: 90, riskAppetite: 57 },
+      policyAssessment: { ...policyAssessment, refusal: { ...policyAssessment.refusal, refused: false } },
+    };
+    assert.match(
+      buildCounterevidenceView({ assessment: cloudy, recordDate: "2026-12-14" }).reconsiderationLine,
+      /risk appetite falls 7 pts from 57 to 50 or below/,
+    );
 
     const counterTool = await runAgentTool("get_counterevidence", {}, "http");
     assert.ok(typeof counterTool === "object" && counterTool !== null);
