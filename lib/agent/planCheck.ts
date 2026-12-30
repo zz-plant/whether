@@ -9,12 +9,12 @@ import { buildAgentEndpoints } from "./discovery";
  * It asks for the least `stress_test_plan` can size a plan with: the cash, the runway in months and
  * the plan as figures. The spend and revenue behind the runway stay with the assistant. Runway is
  * rounded down because the test asks whether it is under twelve months, and that keeps its answer.
- * It is never rounded to zero: the tool reads zero months as no runway given, which would lift the
- * runway rule from the company with the least cash.
+ * It is never rounded to zero: beside a cash balance the tool reads zero months as no runway given,
+ * which would lift the runway rule from the company with the least cash.
  *
- * Two things the assistant does itself, because the tool does not: it stops at a cash balance of
- * zero or less, which the tool reads as no cash given and grades on conditions alone, and it opens
- * on the runway, which moves the verdict only in Cloudy and Freezing weeks.
+ * Two things the assistant does itself: it stops at a cash balance of zero or less, since there is
+ * nothing to size a plan against, and it opens on the runway, which moves the verdict only in
+ * Cloudy and Freezing weeks while there is cash.
  *
  * Without the connector it sends no figures. The plain-GET form puts them in an address, and
  * addresses are in the request logs (/privacy, 2.6).

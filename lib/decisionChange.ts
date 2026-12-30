@@ -22,6 +22,7 @@ export const describeWhatWouldChange = ({
   verdictDriver,
   sizeLimitUsd,
   runwayLineMonths,
+  outOfCashOnly,
   action,
   terms,
   undoable,
@@ -33,6 +34,8 @@ export const describeWhatWouldChange = ({
   /** The first-year cost that would pass, when the plan's size decided it. */
   sizeLimitUsd: number | null;
   runwayLineMonths: number;
+  /** No cash decided it, in conditions where the runway line isn't a rule. */
+  outOfCashOnly: boolean;
   action: DecisionAction;
   terms: string | null;
   undoable: boolean;
@@ -45,6 +48,7 @@ export const describeWhatWouldChange = ({
   const besides = (need: string) => `${size} You'd also need ${need}.`;
 
   if (verdict === "SAFE") return size;
+  if (outOfCashOnly) return "Cash in the bank to pay for it, or revenue that covers your spending.";
   if (verdictDriver === "RUNWAY") {
     return size
       ? besides(`${runwayLineMonths} months of runway`)

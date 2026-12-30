@@ -229,7 +229,19 @@ export interface CompanyFinancialProfile {
   monthlyRevenueUsd?: number;
   businessModel?: "VC_BACKED" | "BOOTSTRAPPED";
   grossMarginPct?: number;
+  /** No cash, or no months of runway, was given as the answer, and nothing shows revenue covering
+   *  spending. A blank is not this: it means the figure wasn't given. */
+  outOfCash?: "cash" | "runway";
 }
+
+/* A zero is an answer. It used to count as a blank (2026-12-30), so a company with nothing in the
+   bank was told a hire fit and asked to add its cash. */
+const outOfCashFor = (profile: OperatorProfile): CompanyFinancialProfile["outOfCash"] => {
+  const netBurn = netMonthlyBurnUsd(profile);
+  if ((netBurn !== undefined && netBurn <= 0) || resolveProfileRunwayMonths(profile) !== undefined) return undefined;
+  if (profile.cashUsd === 0) return "cash";
+  return profile.cashUsd === undefined && profile.runwayMonths === 0 ? "runway" : undefined;
+};
 
 /**
  * The stress test's reading of the operator's own figures: the cash balance
@@ -251,6 +263,7 @@ export const companyFinancialProfileFor = (
   monthlyRevenueUsd: profile.monthlyRevenueUsd,
   grossMarginPct: profile.grossMarginPct,
   businessModel,
+  outOfCash: outOfCashFor(profile),
 });
 
 /**
@@ -539,6 +552,7 @@ const buildStressHeadline = ({
   verdictDriver,
   regimeLabel,
   runwayMonths,
+  outOfCash,
   heldArea,
 }: {
   actionLabel: string;
@@ -546,12 +560,16 @@ const buildStressHeadline = ({
   verdictDriver: VerdictDriver;
   regimeLabel: string;
   runwayMonths?: number;
+  outOfCash: boolean;
   /** The area whose hold decided, on a `HOLD`. */
   heldArea?: DecisionArea | null;
 }): string => {
   const call = DECISION_VERDICT_LABELS[verdict].toLowerCase();
   if (verdictDriver === "SIZE") {
     return `${actionLabel}: ${call} because of its size.`;
+  }
+  if (verdictDriver === "RUNWAY" && outOfCash) {
+    return `${actionLabel}: ${call}, because there's no cash to pay for it.`;
   }
   if (verdictDriver === "RUNWAY") {
     return `${actionLabel}: ${call} on ${runwayMonths} months of runway in ${regimeLabel} conditions.`;
@@ -582,6 +600,8 @@ interface DecisionGradeInput {
   /** Whether it only replaces someone who left. The caller's word when given; read out of the text when not. */
   replacement?: boolean;
   profile?: CompanyFinancialProfile;
+  /** Whether it adds a cost. "Pause hiring" is read as the hiring row and adds none. */
+  direction: ClauseDirection;
   /** Returned as the result's `commitment`. */
   commitment: ParsedCommitment;
   /** The first-year figure sized against cash: the clause's own, or a plan's total. */
@@ -624,7 +644,21 @@ const gradeDecision = (
   const fragileAssumptions: string[] = [];
   let financialImpactSummary: string | undefined = undefined;
 
-  if (profile) {
+  /* Nothing in the bank and more going out than coming in: a new cost is a hold in any conditions,
+     with or without an amount. Cuts, sales and a discount for a year paid up front bring cash in
+     or save it, so they are graded as before. */
+  const outOfCash = input.direction === "COMMIT" && action !== "DIVEST" && action !== "RESTRUCTURE" && !(action === "DISCOUNT" && isDiscount(text))
+    ? profile?.outOfCash
+    : undefined;
+  const nothingLeft = outOfCash === "runway" ? "there's no runway left" : "there's no cash in the bank";
+
+  if (outOfCash) {
+    verdict = "DANGEROUS";
+    verdictDriver = "RUNWAY";
+    financialImpactSummary = profile?.monthlyBurnUsd === undefined
+      ? `T${nothingLeft.slice(1)}.`
+      : `T${nothingLeft.slice(1)}, and spending is more than revenue.`;
+  } else if (profile) {
     if (
       profile.runwayMonths !== undefined &&
       profile.runwayMonths < RUNWAY_CRITICAL_MONTHS &&
@@ -719,6 +753,12 @@ const gradeDecision = (
     } else {
       sizingNote = `${spend} in the first year is ${pct}% of ${runwayShare.cashBasis}, under the ${Math.round(COMMITMENT_SHARE_ELEVATED * 100)}% line that would move the verdict.`;
     }
+  } else if (outOfCash) {
+    sizingNote = sizedUsd === null
+      ? `No amount in the plan, and ${nothingLeft} to pay for one.`
+      : `${describeSpend(sizedUsd, sizedCount)} in the first year, and ${nothingLeft} to pay for it.`;
+  } else if (sizedUsd !== null && revenueCoversSpend && profile?.cashBalanceUsd === 0) {
+    sizingNote = `Read ${describeSpend(sizedUsd, sizedCount)} for the first year. Revenue covers your spending, but there's no cash in the bank to size it against. For now the verdict is based on conditions alone.`;
   } else if (sizedUsd !== null && revenueCoversSpend) {
     sizingNote = `Read ${describeSpend(sizedUsd, sizedCount)} for the first year. Revenue covers your spending, so there is no burn to size it against. Add your cash in the bank to size it. For now the verdict is based on conditions alone.`;
   } else if (sizedUsd !== null) {
@@ -789,6 +829,7 @@ const gradeDecision = (
       verdictDriver,
       regimeLabel,
       runwayMonths: profile?.runwayMonths,
+      outOfCash: outOfCash !== undefined,
       heldArea,
     }),
     detectedCategory: category,
@@ -807,6 +848,8 @@ const gradeDecision = (
       ...beforeSize,
       sizeLimitUsd: verdictDriver === "SIZE" && runwayShare ? runwayShare.cashUsd * COMMITMENT_SHARE_ELEVATED : null,
       runwayLineMonths: RUNWAY_CRITICAL_MONTHS,
+      /* The twelve-month line is a rule for these two conditions only. */
+      outOfCashOnly: outOfCash !== undefined && assessment.regime !== "DEFENSIVE" && assessment.regime !== "SCARCITY",
       action,
       terms: wayIn?.terms ?? null,
       undoable,
@@ -953,6 +996,7 @@ const gradeClauses = (
       reversible: clause.reversible,
       replacement: clause.replacement,
       profile,
+      direction: clause.direction,
       commitment: clause.commitment,
       sizedUsd: clause.commitment.annualUsd,
       sizedCount: 1,
@@ -981,6 +1025,7 @@ const gradeClauses = (
       reversible: clause.reversible,
       replacement: clause.replacement,
       profile,
+      direction: clause.direction,
       commitment: clause.commitment,
       sizedUsd: clause.commitment.annualUsd,
       sizedCount: 1,
@@ -1002,7 +1047,7 @@ const gradeClauses = (
   const amountOf = (clause: Pick<ParsedPlanClause, "commitment">) => clause.commitment.annualUsd ?? -1;
   const severityOf = (clause: (typeof gradable)[number]) =>
     VERDICT_ORDER.indexOf(
-      gradeDecision(assessment, { text: clause.text, lifecycle, category: clause.category, action: clause.action, reversible: clause.reversible, replacement: clause.replacement, profile, commitment: clause.commitment, sizedUsd: null, sizedCount: 0 }).verdict,
+      gradeDecision(assessment, { text: clause.text, lifecycle, category: clause.category, action: clause.action, reversible: clause.reversible, replacement: clause.replacement, profile, direction: clause.direction, commitment: clause.commitment, sizedUsd: null, sizedCount: 0 }).verdict,
     );
   const driver = gradable
     .map((clause) => ({ clause, severity: severityOf(clause) }))
@@ -1021,6 +1066,7 @@ const gradeClauses = (
     reversible: driver.reversible,
     replacement: driver.replacement,
     profile,
+    direction: driver.direction,
     commitment: largest.commitment,
     sizedUsd: totalAnnualUsd,
     sizedCount: amounts.length,

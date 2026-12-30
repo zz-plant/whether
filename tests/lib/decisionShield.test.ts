@@ -164,6 +164,35 @@ describe("stress test — sizing the plan against available cash", () => {
     assert.match(result.sizingNote, /is 90% of \$50k a month of net burn \(\$200k spend less \$150k revenue\) × 12 months of runway/);
   });
 
+  it("holds a new cost when the company gave zero cash, and doesn't ask for cash it was given", () => {
+    const of = (figures: Partial<Parameters<typeof companyFinancialProfileFor>[0]>) => ({ companyProfile: companyFinancialProfileFor({ version: 1, ...figures }, "VC_BACKED") });
+    const broke = of({ cashUsd: 0, monthlyBurnUsd: 90_000, monthlyRevenueUsd: 20_000 });
+
+    const hire = grade("Hire 2 engineers at $180k each", broke);
+    assert.equal(hire.verdict, "DANGEROUS");
+    assert.equal(hire.headline, "Hire: hold this week, because there's no cash to pay for it.");
+    assert.equal(hire.sizingNote, "$360k in the first year, and there's no cash in the bank to pay for it.");
+    assert.equal(hire.financialImpactSummary, "There's no cash in the bank, and spending is more than revenue.");
+    assert.equal(hire.whatWouldChange, "Cash in the bank to pay for it, or revenue that covers your spending.");
+
+    /* An amount, spend and a trial period change nothing about having no cash. */
+    for (const plan of ["Hire an engineer", "Hire a contractor month to month at $8k a month", "Hire a replacement for the engineer who left"]) {
+      assert.equal(grade(plan, broke).verdict, "DANGEROUS", plan);
+      assert.equal(grade(plan, of({ cashUsd: 0 })).verdict, "DANGEROUS", plan);
+      assert.equal(grade(plan, of({ runwayMonths: 0, monthlyBurnUsd: 90_000 })).verdict, "DANGEROUS", plan);
+    }
+    const freezing = stressTestDecisionPlan(readingIn("SCARCITY", { tightness: 90, riskAppetite: 47 }), { planText: "Hire an engineer", ...broke });
+    assert.match(freezing.whatWouldChange ?? "", /12 months of runway/);
+
+    /* What brings cash in, saves it, or is paid from revenue is graded as it was. */
+    for (const plan of ["Pause hiring", "Offer a 20% discount for a year paid up front"]) {
+      assert.equal(grade(plan, broke).headline, grade(plan).headline, plan);
+    }
+    const covered = grade("Hire 2 engineers at $180k each", of({ cashUsd: 0, monthlyBurnUsd: 90_000, monthlyRevenueUsd: 95_000 }));
+    assert.equal(covered.verdict, "SAFE");
+    assert.match(covered.sizingNote, /Revenue covers your spending, but there's no cash in the bank to size it against/);
+  });
+
   it("says revenue covers spending instead of asking for runway and spend already entered", () => {
     // Runway 14, spend $100k, revenue $120k: this said "sizing it needs your cash or monthly burn" with both filled.
     const typed = companyFinancialProfileFor({ version: 1, runwayMonths: 14, monthlyBurnUsd: 100_000, monthlyRevenueUsd: 120_000 }, "VC_BACKED");

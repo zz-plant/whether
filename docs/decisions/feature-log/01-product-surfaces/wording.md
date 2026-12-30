@@ -343,3 +343,14 @@ A header is read now, with the usual names for each column, in any order. A colu
 "B2B SaaS" and "Series A" are read as the keys they stand for. An unknown sector or stage, and a row with no company name,
 are named instead of dropped. Two rows with one company name no longer leave an old row behind on a second run. Guarded by
 `tests/lib/report/company/portfolioTriage.test.ts`.
+
+### 1.1.138 The plan check holds a new cost when there's no cash (2026-12-30)
+
+Zero cash was read as cash not given. A company with nothing in the bank that spends more than it earns was told in Sunny
+conditions that a hire "fits this week", and was asked to add its cash. A new cost is now a hold for that company in any
+conditions, with or without an amount, and the answer says there's no cash to pay for it. Zero months of runway with no
+cash figure reads the same way.
+
+Cuts, sales and a discount for a year paid up front are graded as before, and so is a company whose revenue covers its
+spending. The rule is in `gradeDecision`, so "Check a decision" and the three agent tools that take figures share it.
+Guarded by `tests/lib/decisionShield.test.ts` and `tests/lib/agent/planCheck.test.ts`.

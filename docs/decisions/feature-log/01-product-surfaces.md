@@ -218,4 +218,5 @@ In log order. Two entries numbered in this section are in
 | 1.1.135 | [A company with no figures is not resilient](01-product-surfaces/wording.md#11135-a-company-with-no-figures-is-not-resilient-2026-12-30) | 2026-12-30 |
 | 1.1.136 | [Portfolio triage reads spreadsheet numbers, and no cash is critical](01-product-surfaces/wording.md#11136-portfolio-triage-reads-spreadsheet-numbers-and-no-cash-is-critical-2026-12-30) | 2026-12-30 |
 | 1.1.137 | [Portfolio triage goes by its header](01-product-surfaces/wording.md#11137-portfolio-triage-goes-by-its-header-2026-12-30) | 2026-12-30 |
-| 1.1.138 | [What startups are raising, beside the guidance](01-product-surfaces/signals-and-trust.md#11138-what-startups-are-raising-beside-the-guidance-2026-12-30) | 2026-12-30 |
+| 1.1.138 | [The plan check holds a new cost when there's no cash](01-product-surfaces/wording.md#11138-the-plan-check-holds-a-new-cost-when-theres-no-cash-2026-12-30) | 2026-12-30 |
+| 1.1.139 | [What startups are raising, beside the guidance](01-product-surfaces/signals-and-trust.md#11139-what-startups-are-raising-beside-the-guidance-2026-12-30) | 2026-12-30 |
