@@ -13,8 +13,7 @@ import { DecisionReplayPanel } from "./decisionReplayPanel";
 import { RecordPlateCanvas } from "./recordPlateCanvas";
 import { countPublishedAgainstRecord, findRecordDifferences } from "../../lib/report/history/recordBand";
 import { TrackRecordFacts, TrackRecordTable } from "../components/history/TrackRecord";
-import { MondayCallCta } from "../components/mondayCallCta";
-import { RECENT_RECORD_ANCHOR, TrackRecordSection } from "../components/history/TrackRecordSection";
+import { TrackRecordSection } from "../components/history/TrackRecordSection";
 import { CHANGES_ANCHOR, CHANGES_QUERY_KEY, RecordAnswer } from "../components/history/recordAnswer";
 import { ReportShell } from "../components/reportShell";
 import { getTimeMachineRegimeSeries } from "../../lib/timeMachine/timeMachineCache";
@@ -28,7 +27,7 @@ import { formatDateUTC } from "../../lib/formatters";
 import { getRegimePublicLabel } from "../../lib/regimePresentation";
 import { ConditionWord } from "../components/ui/conceptIcons";
 import { AdviceStudyTeaser } from "../components/history/AdviceStudyTeaser";
-import { CALIBRATION_STUDY_ANCHOR, CalibrationStudy } from "../components/history/calibrationStudy";
+import { CalibrationStudy } from "../components/history/calibrationStudy";
 import { buildRecentRecordQuestion, buildRecordChecks, describeTrackRecordAnswer } from "../components/history/historyQuestions";
 import { BriefCoverArt } from "../components/briefCoverArt";
 import { buildBriefCover } from "../../lib/report/brief/briefCover";
@@ -167,12 +166,9 @@ export default async function HistoryPage({
      the scores work, and the lookup tables. Until then the page opened on the month grid and
      the briefs, and its own question sat third. The rail follows the page. */
   const historySectionLinks = [
-    ...(recordQuestion ? [{ href: "#track-record", label: recordQuestion.question }] : []),
-    ...(recentQuestion ? [{ href: `#${RECENT_RECORD_ANCHOR}`, label: recentQuestion.question }] : []),
     ...(publishedBriefs.length > 0 ? [{ href: "#published-briefs", label: "Published briefs" }] : []),
     ...(fullSeries.length > 0 ? [{ href: "#call-by-month", label: "Conditions by month" }] : []),
-    /* The calibration study, a section here since 2026-11-25 (it was /calibration). */
-    { href: `#${CALIBRATION_STUDY_ANCHOR}`, label: "When it's close, do conditions change?" },
+    { href: "#grading", label: "Grading & calibration" },
     { href: "#regime-map", label: "How the two scores set conditions" },
     ...(trackRecord ? [{ href: "#monthly-calls", label: "Monthly readings" }] : []),
     { href: "#past-decisions", label: "Your past decisions" },
@@ -249,29 +245,6 @@ export default async function HistoryPage({
     >
       {/* The record band above this page is redrawn denser here (docs/design/rebuild-covenant.md). */}
       <RecordPlateCanvas />
-
-      {recordQuestion ? (
-        <RecordAnswer
-          question={recordQuestion}
-          firstWeek={firstBriefWeek}
-          warnings={advanceWarnings}
-          alignment={changeAlignment}
-          checks={recordChecks}
-          changesOpen={isDisclosureOpenInParams(resolvedSearchParams, CHANGES_QUERY_KEY)}
-        />
-      ) : null}
-
-      {/* The answer's evidence, change by change: which of the last five years' changes were
-          visible in the near band beforehand, and which were not. */}
-      <TrackRecordSection
-        series={statsSeries}
-        history={fullSeries}
-        recordChanges={trackRecord?.regimeChanges}
-        question={recentQuestion}
-      />
-
-      {/* The page's one next step, where its own question has been answered (2026-12-23). */}
-      <MondayCallCta lead="Get each week’s conditions and what to do about them, plus a note the day they change." />
 
       {publishedBriefs.length > 0 ? (
         <section
@@ -412,9 +385,37 @@ export default async function HistoryPage({
         </section>
       ) : null}
 
-      {/* The calibration study grades the room before a change the way the first sections
-          grade the calls (2026-11-25). */}
-      <CalibrationStudy />
+      {/* Statistical grading, five-year table, and calibration study folded behind one disclosure
+          so /history leads with the record itself instead of 9,000px of repeated charts. */}
+      <div id="grading" data-page-section="grading" tabIndex={-1} className="focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sky-400">
+        <UrlDetails
+          queryKey="grading"
+          initialOpen={isDisclosureOpenInParams(resolvedSearchParams, "grading") || isDisclosureOpenInParams(resolvedSearchParams, CHANGES_QUERY_KEY)}
+          className="weather-auto-chevron weather-panel px-5 py-4"
+          summaryClassName="cursor-pointer select-none text-fluid-sm font-medium text-slate-300"
+          summary={<span>How it has done — grading and calibration</span>}
+        >
+          <div className="mt-4 space-y-6">
+            {recordQuestion ? (
+              <RecordAnswer
+                question={recordQuestion}
+                firstWeek={firstBriefWeek}
+                warnings={advanceWarnings}
+                alignment={changeAlignment}
+                checks={recordChecks}
+                changesOpen={isDisclosureOpenInParams(resolvedSearchParams, CHANGES_QUERY_KEY)}
+              />
+            ) : null}
+            <TrackRecordSection
+              series={statsSeries}
+              history={fullSeries}
+              recordChanges={trackRecord?.regimeChanges}
+              question={recentQuestion}
+            />
+            <CalibrationStudy />
+          </div>
+        </UrlDetails>
+      </div>
 
       <div id="regime-map" data-page-section="regime-map" tabIndex={-1} className="focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sky-400">
         <RegimePhaseMap

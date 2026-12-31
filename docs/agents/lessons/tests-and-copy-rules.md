@@ -154,7 +154,7 @@ a failing test or a dead export, and the suite was green through all of them.
   above." That sentence is on `/history` now, the panel is headed "Last completed month", and the
   track-record line is bounded ("Through Aug 31, 2026, the month-end call had been…").
 - **`/resolve` rendered every answer row as two underlined lines**, so eleven links read as
-  twenty-two. `app/styles/decision-flow.css` already carries the fix and the argument for it, from
+  twenty-two. `app/styles/typography.css` (merged from ~~`app/styles/decision-flow.css`~~) already carries the fix and the argument for it, from
   when the same thing happened on `/answer` — but it keys on `a:has(p)`, and this list was built with
   `<span className="block">`. The anchor's own `no-underline` lost, exactly as the comment three
   lines below predicts ("the anchor rules above are unlayered, so they beat Tailwind's

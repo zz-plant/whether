@@ -573,7 +573,7 @@ corners: they are print, not furniture.
   tall, 16px text so a phone does not zoom.
 - **Focus:** the shared ink outline and halo.
 
-**The decision box** (`app/components/home/AskDecision.tsx`, `app/styles/ask-decision.css`, 2026-12-22)
+**The decision box** (`app/components/home/AskDecision.tsx`, `app/styles/forecast.css`, 2026-12-22)
 is the one field set at a heading's size, on a 2px ink rule with no box, because it is the page's
 question to its reader. The answer opens on its call in the line-state ink ("Hold this week"), then
 why, how the figures were read, and the area's own action and line. Under a rule, three quiet lines
@@ -581,7 +581,7 @@ follow: size it against your cash, watch this decision, and what the plan assume
 test of a decision, on `/` and on `/operate`, and the rules run in the browser. No model reads the text
 and nothing is sent.
 
-**The tool runner** (`app/api-docs/ToolRunner.tsx`, `app/styles/tool-runner.css`, 2026-12-22): the
+**The tool runner** (`app/api-docs/ToolRunner.tsx`, `app/styles/forecast.css`, 2026-12-22): the
 question on the sheet, the answer beside it on a night ground in both themes, in the mono face with
 no syntax colour, since colour means a condition or a crossed line.
 
@@ -655,7 +655,7 @@ weeks of Oct 12 and Oct 19, 2026."), followed by the reason where one is recorde
 
 ### Brief covers
 
-`app/components/briefCoverArt.tsx`, `app/styles/brief-cover.css` (2026-12-22). Each published brief
+`app/components/briefCoverArt.tsx`, `app/styles/forecast.css` (2026-12-22). Each published brief
 opens on artwork drawn from its own record, above its card on one sky, and stands in the history
 list by the same drawing. The hills are the week's 1-month to 10-year rates with the four briefs
 before it stepping back behind, the contour lines are funding pressure, the sun or moon is risk
@@ -725,7 +725,7 @@ A quadrant plane with a monthly trail, washed in the four fills at a fifth to a 
 strength. Funding pressure rises downward, so up and right are both the easier side: Sunny top
 right, Freezing bottom left. The same orientation on `/`, `/history`, `/signals` and `/research/advice-vs-market`.
 
-**The weather map** (`app/components/home/WeatherMap.tsx`, `app/styles/weather-map.css`, 2026-12-22)
+**The weather map** (`app/components/home/WeatherMap.tsx`, `app/styles/forecast.css`, 2026-12-22)
 is this drawing at the size of the page on `/`, open, in a section of its own. Each corner is its
 condition's sky with that sky's inks, whole under the point and stepped back elsewhere. The year's
 month-ends run to this week as one line. An area's pause lines are the crossed red, solid, and its

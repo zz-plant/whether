@@ -40,32 +40,30 @@ describe("/history leads with the record's answer", () => {
      it, then what a reader checks it against: the briefs as published, every month as scored
      today, the study, the map and the table. The month grid and the briefs led until then,
      and the answer sat about three screens down on a laptop and four on a phone. */
-  it("answers its question first, then the graded changes, the briefs, the months, the map and the table", async () => {
+  it("leads with published briefs and conditions by month, then folded grading, the map and the table", async () => {
     const page = await import("../../../app/history/page");
     const html = renderToStaticMarkup(await page.default({ searchParams: Promise.resolve({}) }));
     const headings = headingsInOrder(html);
     const order = [
       "History",
+      "Published weekly briefs",
+      "Conditions by month",
       "Has it been right?",
       "Advance warning",
       "Did the changes last?",
       "Was money harder to raise?",
       "What did we say at the time?",
       "How has it done in the last five years?",
-      "Published weekly briefs",
-      "Conditions by month",
       "When it's close, do conditions change?",
       "How the two scores set conditions",
       "Monthly readings",
     ];
     assert.deepEqual(headings.filter((heading) => order.includes(heading)), order, `headings: ${headings.join(" | ")}`);
-    assert.equal(headings[1], "Has it been right?", "nothing sits between the title and the question");
+    assert.equal(headings[1], "Published weekly briefs", "the record opens on the published briefs");
 
     assert.equal((html.match(/data-conditions-by-year/g) ?? []).length, 1);
     assert.ok(html.indexOf("data-conditions-by-year") < html.indexOf('id="phase-map-heading"'));
     assert.doesNotMatch(html, /Where this month sits/);
-    /* The calibration study is a section of this page since 2026-11-25; the month
-       grid's facts state the rule, and the study's footnote no longer repeats it. */
     assert.equal(html.split(CALL_CHANGE_RULE).length - 1, 1, "the change rule is stated once on /history");
   });
 
@@ -98,9 +96,9 @@ describe("/history leads with the record's answer", () => {
   it("keeps the rail in page order under the sections' own names", async () => {
     const page = await import("../../../app/history/page");
     const html = renderToStaticMarkup(await page.default({ searchParams: Promise.resolve({}) }));
-    const rail = [...html.matchAll(/href="#(call-by-month|track-record|regime-map|monthly-calls|published-briefs)"/g)].map(([, id]) => id);
+    const rail = [...html.matchAll(/href="#(call-by-month|grading|regime-map|monthly-calls|published-briefs)"/g)].map(([, id]) => id);
     const firstOfEach = [...new Set(rail)];
-    assert.deepEqual(firstOfEach, ["track-record", "published-briefs", "call-by-month", "regime-map", "monthly-calls"]);
+    assert.deepEqual(firstOfEach, ["published-briefs", "call-by-month", "grading", "regime-map", "monthly-calls"]);
   });
 
   it("folds the phase map until asked, and opens it for a window link", async () => {

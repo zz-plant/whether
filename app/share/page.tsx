@@ -5,6 +5,7 @@ import { liveWeekLabel } from "../../lib/report/brief/publishedBriefs";
 import { buildPageMetadata } from "../../lib/seo";
 import { ReportShell, type ReportShellModel } from "../components/reportShell";
 import { ActionLink, PlainActionLink } from "../components/ui/actionLink";
+import { Fold } from "../components/ui/fold";
 import { CopyTextButton } from "../components/copyTextButton";
 import { SharePageFormats, type ShareFormatOption } from "./sharePageFormats";
 import { PortfolioWhiteLabelStudio } from "./portfolioWhiteLabelStudio";
@@ -504,15 +505,24 @@ export default async function SharePage() {
         </div>
       </section>
 
-      <PortfolioWhiteLabelStudio
-        week={{
-          assessment: {
-            regime: artifact.assessment.regime,
-            scores: { tightness: artifact.assessment.scores.tightness, riskAppetite: artifact.assessment.scores.riskAppetite },
-          },
-          recordDate: artifact.recordDate,
-        }}
-      />
+      <Fold
+        id="portfolio-studio-fold"
+        className="weather-panel px-5 py-4"
+        summaryClassName="cursor-pointer select-none text-fluid-sm font-medium text-slate-300"
+        summary={<span>White-label board packs &amp; portfolio triage</span>}
+      >
+        <div className="mt-4">
+          <PortfolioWhiteLabelStudio
+            week={{
+              assessment: {
+                regime: artifact.assessment.regime,
+                scores: { tightness: artifact.assessment.scores.tightness, riskAppetite: artifact.assessment.scores.riskAppetite },
+              },
+              recordDate: artifact.recordDate,
+            }}
+          />
+        </div>
+      </Fold>
 
       <div id="share-subscribe">
         <SubscribeForm />

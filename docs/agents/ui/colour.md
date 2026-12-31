@@ -95,10 +95,8 @@ bootstrap script in `app/layout.tsx`, `app/components/themeToggleButton.tsx`).
   that carries its own `data-regime` re-declares `--regime-ink` from the map: the glyph did, and
   drew Stormy's dark ink on the light theme's Stormy sky until `forecast.css` gave it the sky's.
   `DecisionHero` draws the full sky only where it has a margin (the homepage), edge to edge and the
-  height of the window (2026-12-22). Its living layer (`app/components/home/livingSky.tsx`) draws
-  the two scores, so a new mark needs a reading behind it. It loads on idle, stops off screen, gives
-  up pixels and then motion on a slow device, holds still under reduced motion and for a data saver,
-  and has a pause button, because it moves for more than five seconds (WCAG 2.2.2). Since
+  height of the window (2026-12-22). Its living WebGL layer (~~`app/components/home/livingSky.tsx`~~) was
+  retired in favor of the pure CSS sky gradient in `app/styles/forecast.css`. Since
   2026-12-22 every page that reads the week opens on the same sky, through one rule in
   `forecast.css`: `.weather-report-banner`, `.weather-page-sky`, and the guidance block without a
   margin. An opening is a leaf: never put a sheet of paper in it. The sky's colours are

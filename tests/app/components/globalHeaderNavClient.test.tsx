@@ -27,10 +27,9 @@ describe("MobileNavContent", () => {
 });
 
 describe("GlobalHeaderNavClient", () => {
-  it("renders the header's three groups as plain tabs in order, and a single utility row", () => {
+  it("renders the header's three groups as plain tabs in order, with no extra utility row", () => {
     const html = renderToStaticMarkup(<GlobalHeaderNavClient pathname="/" />);
-    const bar = html.slice(html.indexOf('aria-label="Primary"'), html.indexOf('aria-label="Utility"'));
-    const utility = html.slice(html.indexOf('aria-label="Utility"'));
+    const bar = html.slice(html.indexOf('aria-label="Primary"'));
 
     const positions = ["This week", "Plan", "History"].map((label) => {
       const index = bar.indexOf(`<span>${label}</span>`);
@@ -41,12 +40,9 @@ describe("GlobalHeaderNavClient", () => {
     for (const retired of ["Brief", "Decide", "Why this guidance?", "Resolve", "Trust", "Record", "Guides"]) {
       assert.ok(!bar.includes(`<span>${retired}</span>`), `the top tab row no longer carries ${retired}`);
     }
-    assert.ok(utility.includes('href="/about"'), "the utility row links /about");
-    assert.ok(!utility.includes('href="/share"'), "Share is not duplicated beside the header Share button");
+    assert.ok(!html.includes('aria-label="Utility"'), "utility links live in the footer and mobile sheet, not the desktop top bar");
     assert.ok(!html.includes("<details"), "no More menu");
     assert.ok(!html.includes('href="/api-docs"'), "API & MCP is reached from /share, not the header");
-    /* No submenus since 2026-11-25: the sub-tab row, the Menu sheet, the footer and the
-       palette list each group's pages. */
     assert.ok(!bar.includes("popover"), "no tab opens a submenu");
     assert.ok(!bar.includes("<button"), "the bar holds links only");
     assert.equal(bar.split("<a ").length - 1, 3, "one link per group");
@@ -61,7 +57,7 @@ describe("GlobalHeaderNavClient", () => {
 
   it("marks the group current on a nested route", () => {
     const html = renderToStaticMarkup(<GlobalHeaderNavClient pathname="/signals/capital-tightness-watch" />);
-    const bar = html.slice(html.indexOf('aria-label="Primary"'), html.indexOf('aria-label="Utility"'));
+    const bar = html.slice(html.indexOf('aria-label="Primary"'));
     assert.match(bar, /<a[^>]*href="\/"[^>]*aria-current="page"|<a[^>]*aria-current="page"[^>]*href="\/"/, "This week is current");
     assert.equal(bar.split('aria-current="page"').length - 1, 1, "exactly one tab is active");
   });

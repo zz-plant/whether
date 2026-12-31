@@ -6,7 +6,7 @@ import { areaEmailLabel } from "../../../app/components/emailCallLabels";
 import { requestSubscription } from "../../../app/components/subscribeRequest";
 import type { PlanLines } from "../../../lib/alert/planLines";
 import { decisionAreaOrder } from "../../../lib/report/decisions/boundedDecisionRules";
-import { countOf, documentOrder } from "../../fixtures/htmlQuery";
+import { countOf } from "../../fixtures/htmlQuery";
 import { mountRouter, renderToHtml } from "../../fixtures/renderPage";
 import { serveUnreachableUpstreams } from "../../fixtures/unreachableUpstreams";
 
@@ -76,12 +76,10 @@ describe("the other pages' next step", () => {
     assert.doesNotMatch(html, /<a[^>]*weather-button-primary[^>]*>Contact</, "the page's lead link is the form");
   });
 
-  it("asks for the email on /history once its question is answered", async () => {
+  it("keeps /history free of mid-scroll email forms", async () => {
     const { default: HistoryPage } = await import("../../../app/history/page");
     const html = await renderToHtml(await HistoryPage({ searchParams: Promise.resolve({}) }));
-    const order = ["#track-record", 'input[type="email"]', "#published-briefs"];
-    assert.deepEqual(documentOrder(html, order), order);
-    assert.equal(countOf(html, '#track-record input[type="email"]'), 0, "after the answer, not in it");
+    assert.equal(countOf(html, 'input[type="email"]'), 0, "email signup lives on / and /share, not mid-scroll on /history");
   });
 
   it("leads from the runway planner to the decision box, on its anchor", async () => {

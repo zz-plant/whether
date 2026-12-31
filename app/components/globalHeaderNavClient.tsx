@@ -15,7 +15,6 @@ import {
 } from "../../lib/navigation/globalHeader";
 import { pathMatchesLink } from "../../lib/navigation/pathMatching";
 import {
-  headerUtilityLinks,
   pagesInGroup,
   utilityLinks,
 } from "../../lib/navigation/informationArchitecture";
@@ -181,9 +180,6 @@ type GlobalHeaderNavClientProps = {
   pathname?: string;
 };
 
-const utilityVisibilityClass = (breakpoint: "md" | "lg"): string =>
-  breakpoint === "lg" ? "hidden lg:flex" : "flex";
-
 /**
  * The desktop masthead's primary groups and
  * quiet utility links, styled in Forecast's ink register.
@@ -197,33 +193,13 @@ export function GlobalHeaderNavClient({ pathname }: GlobalHeaderNavClientProps) 
     [resolvedPathname],
   );
   return (
-    <div className="hidden min-w-0 flex-1 items-center justify-between gap-2 md:flex">
+    <div className="hidden min-w-0 flex-1 items-center md:flex">
       <nav aria-label="Primary">
         <ul className="flex shrink-0 items-center gap-0.5 lg:gap-1">
           {groupLinks.map((group) => (
             <DesktopNavGroupItem key={group.href} group={group} />
           ))}
         </ul>
-      </nav>
-      <nav aria-label="Utility" className="flex shrink-0 items-center gap-1">
-        {headerUtilityLinks.map((link) => {
-          const isActive = pathMatchesLink(link.href, resolvedPathname);
-          return (
-            <Link
-              key={link.href}
-              href={link.href}
-              aria-current={isActive ? "page" : undefined}
-              title={link.description}
-              className={`weather-focus-ring ${utilityVisibilityClass(link.header)} min-h-11 items-center rounded-md px-2 py-1.5 text-fluid-sm no-underline transition-colors duration-150 ${
-                isActive
-                  ? "font-semibold text-[var(--app-text)]"
-                  : "font-medium text-[var(--app-text-muted)] hover:text-[var(--app-text)]"
-              }`}
-            >
-              {link.label}
-            </Link>
-          );
-        })}
       </nav>
     </div>
   );

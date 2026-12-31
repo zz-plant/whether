@@ -5,12 +5,11 @@ import { useEffect, useState, type ReactNode } from "react";
 import { toMonthKey } from "../../../lib/monthCursor";
 import { REGIME_LABELS, REGIME_WEATHER_RATIONALES } from "../../../lib/regimePresentation";
 import type { SkyTravelRecord } from "../../../lib/report/home/skyTravel";
-import { buildSkyWeather, type SkyWeather } from "../../../lib/report/home/skyWeather";
+import type { SkyWeather } from "../../../lib/report/home/skyWeather";
 import { decodeRecordBandMonth, recordBandMonthAt, recordBandMonthCount } from "../../../lib/report/history/recordBandCodec";
 import type { RegimeKey } from "../../../lib/types";
 import { followPageMonth, setPageMonth } from "../monthCursor";
 import { ConditionIcon } from "../ui/conceptIcons";
-import { LivingSky } from "./livingSky";
 
 const MONTH = new Intl.DateTimeFormat("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
 
@@ -58,7 +57,6 @@ const stretchesOf = (record: SkyTravelRecord) => {
  * month is the page's (`setPageMonth`), so the map below marks it too.
  */
 export function HeroSky({
-  weather,
   travel,
   callLength,
   period,
@@ -92,9 +90,6 @@ export function HeroSky({
     if (!held) setIndex(months);
   }), [months]);
 
-  const sky = month
-    ? buildSkyWeather({ regime: month.regime, tightness: month.tightness, riskAppetite: month.riskAppetite, recordDate: "" })
-    : null;
   /* This week's words keep their place while a month shows, so the slider stays under the finger. */
   const week = month ? "invisible" : "";
   const text = month
@@ -108,7 +103,6 @@ export function HeroSky({
       data-regime={month?.regime}
       data-sky-month={month ? toMonthKey(month.year, month.month) : undefined}
     >
-      {weather ? <LivingSky weather={sky ? { ...sky, seed: weather.seed } : weather} /> : null}
       <div className="weather-sky-frame @container">
         <div className="weather-sky-stack">
           <div className={`${week} flex flex-col gap-3`}>

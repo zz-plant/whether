@@ -68,7 +68,6 @@ export function GlobalHeaderRouteGate() {
 
   const navPinned = navOverride.path === pathname && navOverride.pinned && direction !== "down";
 
-  const isHomeBrief = pathname === "/";
   const fallbackRouteLabel = hasVisibleActiveNavLink(pathname)
     ? null
     : resolveGlobalHeaderRouteLabel(pathname);
@@ -290,7 +289,7 @@ export function GlobalHeaderRouteGate() {
 
           <GlobalHeaderNavClient pathname={pathname} />
 
-          <GlobalHeaderActionsClient showPresentMode={isHomeBrief} />
+          <GlobalHeaderActionsClient />
         </div>
       )}
     </GlobalHeaderScrollWrapper>
