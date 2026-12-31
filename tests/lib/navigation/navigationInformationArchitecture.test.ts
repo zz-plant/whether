@@ -214,7 +214,7 @@ describe("footer mirrors the groups and the utility links", () => {
     return attributesOf(page, `footer nav[${nav}] a`, "href").map((href, index) => [labels[index], href]);
   };
 
-  it("renders the groups and the utility links from the IA rather than restating them", async () => {
+  it("renders the compact 2-column footer and utility links from the IA", async () => {
     const page = await renderToHtml(RootLayout({ children: null }));
     assert.deepEqual(
       linksIn(page, 'aria-label="About Whether"').slice(0, utilityLinks.length),
@@ -222,15 +222,16 @@ describe("footer mirrors the groups and the utility links", () => {
     );
     assert.deepEqual(
       attributesOf(page, "footer nav[aria-labelledby]", "aria-labelledby"),
-      navigationGroups.map((group) => `footer-${group.key}-heading`),
+      ["footer-product-heading", "footer-more-heading"],
     );
-    for (const group of navigationGroups) {
-      assert.deepEqual(
-        linksIn(page, `aria-labelledby="footer-${group.key}-heading"`),
-        [...pagesInGroup(group.key), ...group.footerLinks].map((link) => [link.label, link.href]),
-        `${group.label}'s column`,
-      );
-    }
+    assert.deepEqual(
+      linksIn(page, 'aria-labelledby="footer-product-heading"'),
+      navigationGroups.map((group) => [group.label, group.href]),
+    );
+    assert.deepEqual(
+      linksIn(page, 'aria-labelledby="footer-more-heading"'),
+      pagesInGroup("guides").slice(0, 4).map((link) => [link.label, link.href]),
+    );
   });
 
   it("keeps every indexable linked page in the sitemap", async () => {

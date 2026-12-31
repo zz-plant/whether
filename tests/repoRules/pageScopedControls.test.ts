@@ -91,17 +91,14 @@ describe("overlays open from the layer that owns them", () => {
     assert.deepEqual(hosts, ["app/components/globalShareRail.tsx"]);
   });
 
-  it("keeps the presentation control out of the hero's artifact row", async () => {
-    // Copy Brief, Copy Meeting Slide and Track in Memory act on the brief.
-    // Present changes the page's display mode, so it belongs beside theme.
+  it("keeps the presentation control out of the hero's artifact row and top bar", async () => {
     const present = (html: string) => textsOf(html, "button").filter((label) => label.startsWith("Present"));
     assert.deepEqual(present(await renderHome()), []);
-    // Gated: focus mode targets [data-home-shell-main], which only Shell renders.
     const headerAt = (pathname: string) => {
       mountRouter(pathname);
       return present(renderToStaticMarkup(createElement(GlobalHeaderRouteGate)));
     };
-    assert.equal(headerAt("/").length, 1);
+    assert.deepEqual(headerAt("/"), []);
     assert.deepEqual(headerAt("/signals"), []);
   });
 

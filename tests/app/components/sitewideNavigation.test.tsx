@@ -16,25 +16,20 @@ const readAppFile = (relativePath: string) =>
   readFileSync(new URL(`../../../app/${relativePath}`, import.meta.url).pathname, "utf8");
 
 describe("GlobalHeaderActionsClient", () => {
-  it("renders Search and Share across all breakpoints and gates Present on the home brief", () => {
-    const briefHtml = renderToStaticMarkup(<GlobalHeaderActionsClient showPresentMode />);
-    assert.match(briefHtml, /aria-label="Search"/);
-    assert.match(briefHtml, /aria-label="Share this page"/);
-    assert.match(briefHtml, /Present/);
-
-    const otherHtml = renderToStaticMarkup(<GlobalHeaderActionsClient />);
-    assert.match(otherHtml, /aria-label="Search"/);
-    assert.match(otherHtml, /aria-label="Share this page"/);
-    assert.doesNotMatch(otherHtml, /Present/);
+  it("renders Search, Share, and Theme across breakpoints without extra chrome", () => {
+    const html = renderToStaticMarkup(<GlobalHeaderActionsClient />);
+    assert.match(html, /aria-label="Search"/);
+    assert.match(html, /aria-label="Share this page"/);
+    assert.doesNotMatch(html, /Present/);
+    assert.doesNotMatch(html, /aria-label="What changed"/);
   });
 
   it("hides its md-only controls through a wrapper, never by pairing hidden with a display utility", () => {
-    const html = renderToStaticMarkup(<GlobalHeaderActionsClient showPresentMode />);
+    const html = renderToStaticMarkup(<GlobalHeaderActionsClient />);
     const displayUtilities = ["inline-flex", "flex", "grid", "inline-grid", "block", "inline-block"];
 
     /* Tailwind emits `.inline-flex` after `.hidden`, so both on one element resolves to
-       the display utility and the control shows at every width. The 2026-11-22 phone
-       capture found Present and Theme rendering on a 430px screen for exactly that. */
+       the display utility and the control shows at every width. */
     for (const [, value] of html.matchAll(/class="([^"]*)"/g)) {
       const tokens = (value ?? "").split(/\s+/);
       if (!tokens.includes("hidden")) continue;
@@ -48,8 +43,8 @@ describe("GlobalHeaderActionsClient", () => {
 
     assert.equal(
       html.split('class="hidden md:inline-flex"').length - 1,
-      2,
-      "Present and Theme each sit inside their own md+ wrapper",
+      1,
+      "Theme sits inside its own md+ wrapper",
     );
   });
 });
@@ -139,7 +134,6 @@ describe("unified sticky masthead and Forecast visual register", () => {
       "components/AppSidebar.tsx",
       "components/sectionTabs.tsx",
       "components/ui/tabRow.tsx",
-      "components/PresentModeButton.tsx",
     ]) {
       const source = readAppFile(file);
       assert.doesNotMatch(source, /sky-300|sky-400|sky-500/, `${file} uses Forecast ink tokens, not sky chrome`);

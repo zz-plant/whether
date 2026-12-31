@@ -30,7 +30,6 @@ import { HomeWhatWouldChange } from "./components/home/HomeWhatWouldChange";
 import { AreaDistances } from "./components/home/AreaDistances";
 import { HomeHowUnusual } from "./components/home/HomeHowUnusual";
 import { HomeAreaList } from "./components/home/HomeAreaList";
-import { HomeCloseLinks } from "./components/home/HomeCloseLinks";
 import { HomePageTail } from "./components/home/HomePageTail";
 
 export const revalidate = 300;
@@ -107,7 +106,7 @@ async function PageContent({
 
   const week = buildHomePageModel({ data, searchParams, regimeHistory });
   const {
-    homepage, reportData, historicalSelection, regime, publicRegimeLabel, confidenceLabel, primaryCall,
+    homepage, reportData, regime, publicRegimeLabel, confidenceLabel, primaryCall,
     briefShareLines, signalDirection, areaStripModel, areaDecisions, areaGroups, basisDates,
     trustStripProps, quietWeek, cadenceCall, briefArtifact, ruleChart, markedUpQuestions,
   } = week;
@@ -143,18 +142,14 @@ async function PageContent({
               {/* The reader's own decision, answered by the rules above it. */}
               {areaStripModel ? <AskDecision assessment={reportData.assessment} areas={areaStripModel.cells} decisions={areaDecisions} recordDate={reportData.treasury.record_date} /> : null}
 
-              {/* The two scores as a place, open on the page: the year's path, and a point to drag. */}
-              {ruleChart.map ? <WeatherMapSection {...ruleChart.map} /> : null}
-
-              {/* The evidence, as one block right under the call (2026-12-08): what
-                  changed, why these conditions, what would change them and the record.
-                  It followed the areas' section and the settings, so the gauges and the
-                  table that explain the call sat a long scroll from it. */}
+              {/* The evidence and interactive map, folded behind one disclosure so the homepage
+                  ends cleanly after the five areas and the decision check. */}
               <QuietWeekFold
                 quiet={quietWeek}
                 regimeLabel={publicRegimeLabel}
                 preview={ruleChart.quietWeekPreview}
               >
+                {ruleChart.map ? <WeatherMapSection {...ruleChart.map} /> : null}
                 <HomeWhatChanged week={week} />
                 <HomeWhyConditions week={week} />
                 <HomeWhatWouldChange week={week} />
@@ -167,7 +162,6 @@ async function PageContent({
               </QuietWeekFold>
 
               {areaStripModel ? null : <HomeAreaList week={week} />}
-              {historicalSelection ? null : <HomeCloseLinks week={week} />}
             </div>
             </RuleChartProvider>
 

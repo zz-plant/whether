@@ -10,7 +10,6 @@ import { STORAGE_KEYS } from "../lib/storage/keys";
 import { navigationGroups, pagesInGroup, utilityLinks } from "../lib/navigation/informationArchitecture";
 import { GlobalCommandPalette } from "./components/globalCommandPalette";
 import { GlobalAsk } from "./components/agent/globalAsk";
-import { GlobalActivity } from "./components/agent/globalActivity";
 import { GlobalTimeMachine } from "./components/globalTimeMachine";
 import { GlobalShareRail } from "./components/globalShareRail";
 import { MobileTabBar } from "./components/MobileTabBar";
@@ -19,7 +18,6 @@ import { LandingBeacon } from "./components/landingBeacon";
 import { ScrollProgressBar } from "./components/scrollProgressBar";
 import { ScreenshotDetector } from "./components/ScreenshotDetector";
 import { KeyboardShortcuts } from "./components/KeyboardShortcuts";
-import { FooterAgentColophon } from "./components/footerAgentColophon";
 import { ServiceWorkerRegistrar } from "./components/serviceWorkerRegistrar";
 import { ToastProviderRoot } from "./components/toastProviderRoot";
 import { TooltipProvider } from "./components/ui/tooltip";
@@ -264,7 +262,6 @@ export default function RootLayout({
           <SkyCarry />
           <GlobalCommandPalette />
           <GlobalAsk />
-          <GlobalActivity />
           <ServiceWorkerRegistrar />
           <GlobalTimeMachine />
           <GlobalShareRail />
@@ -337,48 +334,44 @@ export default function RootLayout({
                 </nav>
               </div>
 
-              {/* One column per group, as the header names them: the group's
-                  name links its hub, and its other pages follow. Until
-                  2026-10-08 this was a "weekly loop" list of seven layers and a
-                  "Tools & reference" list of nine, which between them listed
-                  /history/compare twice, as "Compare" and "Compare periods".
-                  From md only (2026-10-27): below it the tab bar and its More sheet
-                  list every page, and the four columns ran about 600px at the foot
-                  of every phone page repeating them. */}
-              <div className="grid grid-cols-2 gap-x-6 gap-y-6 max-md:hidden sm:grid-cols-4">
-                {navigationGroups.map((group) => {
-                  const others = [
-                    ...pagesInGroup(group.key)
-                      .filter((page) => page.href !== group.href)
-                      .map((page) => ({ href: page.href, label: page.label })),
-                    ...group.footerLinks,
-                  ];
-                  return (
-                    <nav key={group.key} aria-labelledby={`footer-${group.key}-heading`} className="space-y-1">
-                      <Link
-                        id={`footer-${group.key}-heading`}
-                        href={group.href}
-                        className="weather-list-link type-eyebrow text-slate-300 no-underline hover:text-[var(--app-text)]"
-                      >
-                        {group.label}
-                      </Link>
-                      {others.length > 0 ? (
-                        <ul>
-                          {others.map((link) => (
-                            <li key={link.href}>
-                              <Link
-                                href={link.href}
-                                className="weather-list-link text-fluid-sm text-[var(--footer-legal)] no-underline transition-colors hover:text-[var(--footer-legal-hover)]"
-                              >
-                                {link.label}
-                              </Link>
-                            </li>
-                          ))}
-                        </ul>
-                      ) : null}
-                    </nav>
-                  );
-                })}
+              {/* Compact 2-column footer: primary hubs on the left, key reference/feeds on the right. */}
+              <div className="grid grid-cols-2 gap-x-8 gap-y-6 max-md:hidden">
+                <nav aria-labelledby="footer-product-heading" className="space-y-1">
+                  <p id="footer-product-heading" className="weather-list-link type-eyebrow text-slate-300">
+                    Whether
+                  </p>
+                  <ul>
+                    {navigationGroups.map((group) => (
+                      <li key={group.key}>
+                        <Link
+                          href={group.href}
+                          className="weather-list-link text-fluid-sm text-[var(--footer-legal)] no-underline transition-colors hover:text-[var(--footer-legal-hover)]"
+                        >
+                          {group.label}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </nav>
+                <nav aria-labelledby="footer-more-heading" className="space-y-1">
+                  <p id="footer-more-heading" className="weather-list-link type-eyebrow text-slate-300">
+                    Tools &amp; reference
+                  </p>
+                  <ul>
+                    {pagesInGroup("guides")
+                      .slice(0, 4)
+                      .map((page) => (
+                        <li key={page.href}>
+                          <Link
+                            href={page.href}
+                            className="weather-list-link text-fluid-sm text-[var(--footer-legal)] no-underline transition-colors hover:text-[var(--footer-legal-hover)]"
+                          >
+                            {page.label}
+                          </Link>
+                        </li>
+                      ))}
+                  </ul>
+                </nav>
               </div>
             </div>
 
@@ -409,7 +402,6 @@ export default function RootLayout({
                   nothing. The colophon beside it is the agent's one-line door:
                   the Markdown request, and the MCP docs. */}
               <div className="flex flex-wrap items-center justify-center gap-x-4">
-                <FooterAgentColophon />
                 <KeyboardShortcuts />
               </div>
             </div>

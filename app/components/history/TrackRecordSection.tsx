@@ -25,7 +25,7 @@ import { ChangeApproachDrawing } from "./changeApproach";
 import type { HistoryQuestion } from "./historyQuestions";
 
 /** The section's address, for the page index. */
-export const RECENT_RECORD_ANCHOR = "recent-record";
+const RECENT_RECORD_ANCHOR = "recent-record";
 
 /**
  * The page above this calls itself the permanent record cited in board

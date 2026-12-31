@@ -48,13 +48,13 @@ describe("route context in the global header", () => {
 
 describe("the header action group does not clip its children", () => {
   it("renders flat Forecast ink controls without a clipping dark cage or sky chrome", () => {
-    const html = renderToStaticMarkup(GlobalHeaderActionsClient({ showPresentMode: true }));
+    const html = renderToStaticMarkup(GlobalHeaderActionsClient());
     const classes = attributesOf(html, "*", "class").join(" ");
 
     assert.doesNotMatch(classes, /overflow-hidden/);
     assert.doesNotMatch(classes, /bg-slate-900|border-slate-800|sky-400/);
     const controls = attributesOf(html, "button", "class");
-    assert.ok(controls.length >= 4);
+    assert.equal(controls.length, 3, "Search, Share, and Theme");
     for (const control of controls) assert.match(control, /weather-focus-ring/, "controls carry the shared focus treatment");
   });
 });

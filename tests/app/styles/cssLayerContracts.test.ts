@@ -39,7 +39,6 @@ describe("CSS layer contracts", () => {
       "./masthead.css",
       "./record-band.css",
       "./month-active.css",
-      "./live-state.css",
       "./week-move.css",
       "./controls.css",
     ]) {
@@ -49,7 +48,7 @@ describe("CSS layer contracts", () => {
         `app/styles/components.css must import '${layered}' with layer(components) so Tailwind utilities can override it.`,
       );
     }
-    for (const unlayered of ["./typography.css", "./feedback.css", "./decision-flow.css", "./mobile-workflows.css", "./mascot.css"]) {
+    for (const unlayered of ["./typography.css", "./feedback.css", "./mascot.css"]) {
       assert.equal(
         imports.get(unlayered),
         false,

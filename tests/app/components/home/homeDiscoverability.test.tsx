@@ -3,9 +3,6 @@ import { describe, it } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
 import { SubscribeForm } from "../../../../app/components/SubscribeForm";
 import { ShareBriefButton } from "../../../../app/components/shareBriefButton";
-import { PresentModeButton } from "../../../../app/components/PresentModeButton";
-import { BoardSlidePreviewLink } from "../../../../app/components/home/BoardSlidePreviewLink";
-import { FooterAgentColophon } from "../../../../app/components/footerAgentColophon";
 import { isActivationEvent } from "../../../../lib/activationFunnel";
 import { stressTestDecisionPlan } from "../../../../lib/decisionShield";
 import { buildPlanTestHref } from "../../../../lib/navigation/planningNavigation";
@@ -119,29 +116,6 @@ describe("the formats a role came for", () => {
  * interest.
  */
 describe("the buried craft has a visible door", () => {
-  it("labels the presentation deck and its key instead of an unlabeled glyph", () => {
-    const html = renderToStaticMarkup(<PresentModeButton />);
-    assert.match(html, />Present</);
-    assert.match(html, /3-slide deck/);
-    assert.match(html, />F</);
-  });
-
-  it("labels the board slide and loads no preview bytes until interest", () => {
-    const html = renderToStaticMarkup(
-      <BoardSlidePreviewLink href="/share#board-slide" label="Board slide" stage="Series B" />,
-    );
-    assert.match(html, />Board slide</);
-    assert.match(html, /popover="hint"/);
-    assert.doesNotMatch(html, /<img/, "the hovercard image mounts only after hover or focus");
-  });
-
-  it("puts the Markdown request and the MCP docs in the footer", () => {
-    const html = renderToStaticMarkup(<FooterAgentColophon />);
-    assert.match(html, /curl -H &quot;Accept: text\/markdown&quot; https:\/\/whether\.work/);
-    assert.match(html, /href="\/api-docs"/);
-    assert.match(html, /<output aria-live="polite"[^>]*data-visible="false"><\/output>/, "status bubble stays empty at rest so screen readers do not read a stale Copied");
-  });
-
   it("carries the assistant handoff in the share rail", async () => {
     const artifact = publishedArtifact(await renderHome());
     const rail = renderOverlay(<ShareRail onClose={() => {}} />, { artifact });

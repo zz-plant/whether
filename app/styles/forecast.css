@@ -428,3 +428,557 @@ main#main-content > article > section.weather-panel + footer.weather-panel {
   .weather-hero-sky { min-height: 0; }
   .weather-living-sky { display: none; }
 }
+
+/* Merged from weather-map.css */
+/*
+ * The weather map (app/components/home/WeatherMap.tsx, 2026-12-22): four skies meeting at the
+ * two lines where conditions change, the year's path across them, and a point to drag.
+ *
+ * Each corner is its condition's own sky, with that sky's inks, so the map takes no colour the
+ * site does not already have. A pause line is the crossed red and solid; a restart line is the
+ * ink and dashed, so the two part in greyscale too.
+ */
+.weather-map {
+  display: grid;
+  gap: 2rem;
+}
+.weather-map-picture { display: grid; gap: 0.75rem; min-width: 0; }
+.weather-map-axis {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  max-width: none;
+  font-size: var(--fs-sm);
+  color: var(--app-text-muted);
+}
+.weather-map-plane {
+  position: relative;
+  aspect-ratio: 1;
+  --weather-map-corner: var(--radius-2xl);
+  user-select: none;
+  cursor: crosshair;
+}
+.weather-map-sky {
+  position: absolute;
+  color: var(--regime-sky-ink);
+}
+/* The sky the point is under is drawn whole; the others step back, and their words do not. */
+.weather-map-sky::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(180deg, var(--regime-sky-top), var(--regime-sky));
+  opacity: 0.72;
+  transition: opacity 200ms var(--ease-out);
+}
+/* The corners are rounded sky by sky, so a point at the edge of the scale is still drawn whole. */
+.weather-map-sky[data-corner="top left"] { border-top-left-radius: var(--weather-map-corner); }
+.weather-map-sky[data-corner="top right"] { border-top-right-radius: var(--weather-map-corner); }
+.weather-map-sky[data-corner="bottom left"] { border-bottom-left-radius: var(--weather-map-corner); }
+.weather-map-sky[data-corner="bottom right"] { border-bottom-right-radius: var(--weather-map-corner); }
+.weather-map-sky[data-here]::before { opacity: 1; }
+.weather-map-word {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: var(--font-display);
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  line-height: 1;
+}
+.weather-map-word svg { width: 1.1em; height: 1.1em; color: inherit; }
+.weather-map-sky[data-corner^="top"] .weather-map-word { top: 0.9rem; }
+.weather-map-sky[data-corner^="bottom"] .weather-map-word { bottom: 0.9rem; }
+.weather-map-sky[data-corner$="left"] .weather-map-word { left: 0.9rem; }
+.weather-map-sky[data-corner$="right"] .weather-map-word { right: 0.9rem; }
+
+.weather-map-lines { position: absolute; inset: 0; width: 100%; height: 100%; }
+.weather-map-lines :is(line, path) { fill: none; vector-effect: non-scaling-stroke; }
+.weather-map-lines [data-side="pause"] { stroke: var(--line-crossed); stroke-width: 2; }
+.weather-map-lines [data-side="resume"] { stroke: var(--app-text); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.weather-map-path-casing { stroke: var(--bg-body); stroke-width: 6; stroke-linejoin: round; opacity: 0.8; }
+.weather-map-path { stroke: var(--app-text); stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round; }
+.weather-map-lead { stroke: var(--app-text); stroke-width: 1.25; stroke-dasharray: 2 4; }
+
+/* A line's name sits on paper at the line's end, clear of the corner words. */
+.weather-map-line-name {
+  position: absolute;
+  padding: 0.15rem 0.4rem;
+  border-radius: var(--radius-sm);
+  background: var(--bg-body);
+  color: var(--app-text);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.weather-map-line-name[data-side="pause"] { color: var(--line-crossed-ink); }
+.weather-map-line-name[data-metric="tightness"] { right: 0.5rem; transform: translateY(-50%); }
+.weather-map-line-name[data-metric="riskAppetite"] { top: 3rem; transform: translateX(-50%); }
+.weather-map-line-name[data-metric="riskAppetite"][data-side="resume"] { top: 4.75rem; }
+
+.weather-map-month {
+  position: absolute;
+  width: 0.6rem;
+  height: 0.6rem;
+  margin: -0.3rem 0 0 -0.3rem;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--bg-body) 45%, var(--app-text) 52%);
+}
+.weather-map-month > span {
+  position: absolute;
+  left: calc(100% + 0.35rem);
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 0.1rem 0.35rem;
+  border-radius: var(--radius-sm);
+  background: var(--bg-body);
+  font-size: 0.75rem;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.weather-map-today {
+  position: absolute;
+  width: 1.35rem;
+  height: 1.35rem;
+  margin: -0.675rem 0 0 -0.675rem;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--bg-body) 60%, transparent) 50%, var(--app-text) 56%);
+}
+.weather-map-month[data-month-active] { outline: 2px solid var(--app-text); outline-offset: 2px; }
+/* 44px to take hold of; the mark inside it is 26. Only the handle holds the page still under
+   a finger, so a swipe that starts anywhere else on the map still scrolls. */
+.weather-map-handle {
+  position: absolute;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin: -1.375rem 0 0 -1.375rem;
+  cursor: grab;
+  touch-action: none;
+}
+.weather-map-handle:active { cursor: grabbing; }
+.weather-map-handle::before {
+  content: "";
+  position: absolute;
+  inset: 0.5625rem;
+  border: 4px solid var(--bg-body);
+  border-radius: 50%;
+  background: var(--app-text);
+  box-shadow: var(--elev-control);
+}
+.weather-map-handle > span {
+  position: absolute;
+  top: calc(100% - 0.5rem);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0.15rem 0.45rem;
+  border-radius: var(--radius-sm);
+  background: var(--app-text);
+  color: var(--bg-body);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.weather-map-handle[data-name="above"] > span { top: auto; bottom: calc(100% - 0.5rem); }
+.weather-map-handle[data-name="left"] > span { top: 50%; left: auto; right: calc(100% - 0.4rem); transform: translateY(-50%); }
+.weather-map-handle[data-name="right"] > span { top: 50%; left: calc(100% - 0.4rem); transform: translateY(-50%); }
+.weather-map-key { max-width: none; display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 1.25rem; }
+.weather-map-key i {
+  display: inline-block;
+  width: 1.25rem;
+  margin-right: 0.35rem;
+  border-top: 2px solid var(--app-text);
+  vertical-align: middle;
+}
+.weather-map-key i[data-side="pause"] { border-color: var(--line-crossed); }
+.weather-map-key i[data-side="resume"] { border-top-style: dashed; }
+
+.weather-map-answer { display: grid; align-content: start; gap: 1.25rem; min-width: 0; }
+.weather-map-verdict { display: grid; gap: 0.25rem; }
+.weather-map-condition {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--regime-ink);
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 1.5rem + 1.6vw, 2.75rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+.weather-map-condition svg { width: 0.85em; height: 0.85em; }
+.weather-map-slider { display: grid; gap: 0.15rem; }
+.weather-map-slider input {
+  flex: 1;
+  min-width: 0;
+  height: 2.75rem;
+  accent-color: var(--app-text);
+  cursor: pointer;
+}
+/* The one choice on the map, in the key it changes. */
+.weather-map-lines-for { display: inline-flex; align-items: center; margin-left: -0.75rem; color: var(--app-text); font-weight: 600; }
+.weather-map-lines-for a {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: var(--radius-lg);
+  color: var(--app-text-muted);
+}
+.weather-map-lines-for a:hover { color: var(--app-text); }
+.weather-map-lines-for a[aria-current] { background: var(--bg-nested); color: var(--app-text); }
+.weather-map-lines-for svg { width: 1.25rem; height: 1.25rem; }
+.weather-map-lines-for > span { margin-left: 0.5rem; }
+
+.weather-map-count { display: grid; gap: 0.75rem; margin: 0; max-width: 40rem; }
+.weather-map-count dl { display: grid; gap: 0.5rem; margin: 0; font-size: var(--fs-sm); }
+.weather-map-count dl > div { display: grid; grid-template-columns: minmax(0, 11rem) minmax(0, 1fr); align-items: center; gap: 0.75rem; }
+.weather-map-count dd { display: flex; align-items: center; gap: 0.75rem; margin: 0; white-space: nowrap; }
+.weather-map-count-bar { flex: 1; min-width: 3rem; height: 0.75rem; border-radius: var(--radius-sm); background: var(--bg-nested); }
+.weather-map-count-bar i { display: block; height: 100%; border-radius: inherit; background: var(--app-text); }
+
+@media (min-width: 900px) {
+  .weather-map { grid-template-columns: minmax(0, 1fr) minmax(0, 22rem); column-gap: 3.5rem; }
+  .weather-map-plane { aspect-ratio: 4 / 3; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .weather-map-sky::before { transition: none; }
+}
+
+/* Merged from ask-decision.css */
+/*
+ * The decision box on the brief (2026-12-22, app/components/home/AskDecision.tsx). One line
+ * to type on, at the size of a heading, ruled underneath: the page's one question back to
+ * its reader. The answer's call takes the line-state ink, as every standing does.
+ */
+.ask-decision { display: grid; gap: 1.25rem; }
+.ask-decision-form {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  border-bottom: 2px solid var(--app-text);
+  max-width: 56rem;
+}
+.ask-decision-form:focus-within { box-shadow: 0 3px 0 0 var(--accent-action); }
+.ask-decision-form input, .ask-decision-form input:focus-visible {
+  flex: 1;
+  min-width: 0;
+  padding: 0.6rem 0;
+  border: 0;
+  background: transparent;
+  color: var(--app-text);
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 0.9rem + 1.6vw, 2.25rem);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+  outline: none;
+  box-shadow: none;
+}
+.ask-decision-form input::placeholder { color: var(--app-text-muted); opacity: 1; font-weight: 500; }
+.ask-decision-form button {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  background: var(--app-text);
+  color: var(--bg-body);
+  cursor: pointer;
+  transition: transform 150ms var(--ease-out);
+}
+.ask-decision-form button:hover { transform: translateX(2px); }
+.ask-decision-form button svg { width: 1.25rem; height: 1.25rem; }
+.ask-decision-examples { display: flex; flex-wrap: wrap; gap: 0.5rem 1.1rem; max-width: none; }
+.ask-decision-examples a { color: var(--app-text-secondary); }
+
+.ask-decision-answer { display: grid; gap: 1.25rem 3.5rem; padding-block: 0.5rem; animation: ask-answer 260ms var(--ease-out); }
+.ask-decision-answer > div:first-child { display: grid; gap: 0.6rem; align-content: start; }
+.ask-decision-call {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  max-width: none;
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 1.3rem + 1.9vw, 2.75rem);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.05;
+}
+.ask-decision-call svg { width: 0.85em; height: 0.85em; flex: none; }
+.ask-decision-call:is([data-line-state="crossed"], [data-line-state="near"]) { color: var(--line-crossed-ink); }
+.ask-decision-answer dl { display: grid; gap: 0.9rem; align-content: start; max-width: 60ch; }
+.ask-decision-answer dt { display: flex; align-items: center; gap: 0.4rem; font-size: var(--fs-sm); color: var(--app-text-muted); }
+.ask-decision-answer dd { font-size: var(--fs-base); line-height: 1.45; font-variant-numeric: tabular-nums; }
+.ask-decision-next { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.5rem; max-width: none; grid-column: 1 / -1; }
+/* What a reader does with the call: size it, watch it, read what it takes for granted. */
+.ask-decision-more { display: grid; gap: 1rem; grid-column: 1 / -1; padding-top: 1rem; border-top: 1px solid var(--border-subtle); }
+@media (min-width: 1024px) {
+  .ask-decision-answer { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); }
+}
+@keyframes ask-answer { from { opacity: 0; transform: translateY(6px); } }
+@media (prefers-reduced-motion: reduce) {
+  .ask-decision-answer { animation: none; }
+  .ask-decision-form button { transition: none; }
+}
+
+/* Merged from tool-runner.css */
+/*
+ * The tool runner on /api-docs (2026-12-22, app/api-docs/ToolRunner.tsx): the question on the
+ * left, the answer on a night ground beside it. The ground is ink in both themes, so the
+ * answer reads as a terminal's, and it carries no condition's color.
+ */
+.tool-runner { display: grid; border-radius: var(--radius-2xl); overflow: hidden; border: 1px solid var(--border-subtle); }
+.tool-runner-ask { display: grid; gap: 0.6rem; align-content: start; padding: 1.25rem; min-width: 0; }
+.tool-runner-ask div:has(> label) { display: grid; gap: 0.3rem; }
+.tool-runner-ask label { font-size: var(--fs-sm); font-weight: 600; color: var(--app-text); }
+.tool-runner-ask label code { font-family: var(--font-mono); font-weight: 500; }
+.tool-runner-ask :is(select, input) {
+  width: 100%;
+  min-height: 2.75rem;
+  padding-inline: 0.75rem;
+  border: 1px solid var(--app-text-muted);
+  border-radius: var(--radius-md);
+  background: var(--bg-body);
+  color: var(--app-text);
+  font-size: var(--fs-base);
+}
+.tool-runner-ask button { margin-top: 0.5rem; justify-self: start; }
+.tool-runner-answer {
+  --app-text: #f4f6fb;
+  --app-text-muted: #aab4c8;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+  min-height: 18rem;
+  padding: 1.25rem;
+  background: #0d1220;
+  color: var(--app-text);
+}
+.tool-runner-answer > p:first-child { max-width: none; font-size: var(--fs-sm); overflow-wrap: anywhere; }
+.tool-runner-answer :is(code, textarea) { font-family: var(--font-mono); color: inherit; }
+.tool-runner-answer textarea {
+  flex: 1;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  resize: vertical;
+  max-height: 34rem;
+  font-size: var(--fs-sm);
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  animation: tool-answer 420ms var(--ease-out);
+}
+.tool-runner-empty { margin: auto; }
+@media (min-width: 900px) {
+  .tool-runner { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+}
+@keyframes tool-answer { from { opacity: 0; clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+@media (prefers-reduced-motion: reduce) { .tool-runner-answer textarea { animation: none; } }
+
+/* Merged from brief-cover.css */
+/*
+ * A published brief's cover (2026-12-22, app/components/briefCoverArt.tsx): one sky holding the
+ * artwork and, under it, the week's card. Inks and grounds are the condition's own tokens.
+ */
+.brief-cover {
+  overflow: clip;
+  border-radius: var(--radius-2xl);
+  background: linear-gradient(180deg, var(--regime-sky-top), var(--regime-sky));
+}
+.brief-cover > .weather-hero-card:not(:has(.weather-hero-sky)) { border-radius: 0; background: none; }
+.brief-cover-art { display: block; width: 100%; aspect-ratio: 960 / 420; }
+.brief-cover-art path { fill: none; stroke: var(--regime-sky-ink); }
+.brief-cover-contours { opacity: 0.34; stroke-width: 1.6; }
+.brief-cover-sun { fill: var(--regime-sky-light); }
+.brief-cover-art .brief-cover-mark { stroke: var(--regime-sky-light); stroke-linecap: round; stroke-width: 7; }
+.brief-cover-art .brief-cover-mark[data-mark="rain"] { stroke-width: 2.4; }
+.brief-cover-art .brief-cover-mark[data-mark="ray"] { stroke-width: 6; }
+.brief-cover-art .brief-cover-mark[data-mark="cloud"] { stroke-width: 34; }
+/* The hills are the dark end of the sky in both themes, and each week further back mixes further
+   into it. */
+.brief-cover { --cover-hill: color-mix(in oklab, var(--regime-sky-top) 62%, black); }
+html[data-theme="light"] .brief-cover:not([data-regime="VOLATILE"]) { --cover-hill: color-mix(in oklab, var(--regime-sky-ink) 78%, var(--regime-sky)); }
+.brief-cover-art .brief-cover-hill { stroke: none; fill: var(--cover-hill); }
+.brief-cover-art .brief-cover-hill[data-back="1"] { fill: color-mix(in oklab, var(--cover-hill) 66%, var(--regime-sky)); }
+.brief-cover-art .brief-cover-hill[data-back="2"] { fill: color-mix(in oklab, var(--cover-hill) 46%, var(--regime-sky)); }
+.brief-cover-art .brief-cover-hill[data-back="3"] { fill: color-mix(in oklab, var(--cover-hill) 28%, var(--regime-sky)); }
+.brief-cover-art .brief-cover-hill[data-back="4"] { fill: color-mix(in oklab, var(--cover-hill) 14%, var(--regime-sky)); }
+.brief-cover-art[data-small] .brief-cover-contours { stroke-width: 4; }
+
+/* A week's cover as a link in the list of briefs. */
+.brief-cover-link { display: grid; gap: 0.35rem; width: 8.5rem; max-width: 100%; }
+.brief-cover-link > .brief-cover { border-radius: var(--radius-xl); transition: transform 200ms var(--ease-out); }
+.brief-cover-link:hover > .brief-cover { transform: translateY(-3px); }
+@media (prefers-reduced-motion: reduce) { .brief-cover-link > .brief-cover { transition: none; } }
+
+/* Merged from area-cards.css */
+/*
+ * The five areas as cards on a phone (2026-12-22, app/components/home/AreaStrip.tsx): one area a
+ * screen, side by side in a list that snaps. From 640px, and in print, they are the brief's rows
+ * and the pager and the large icons are gone.
+ */
+[data-area-pager],
+[data-area-emblem] { display: none; }
+
+@media screen and (max-width: 639.98px) {
+  [data-area-pager] {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 0.375rem;
+    margin: 0 0 0.75rem;
+    padding: 0;
+    list-style: none;
+  }
+  [data-area-pager] a {
+    position: relative;
+    display: grid;
+    place-items: center;
+    height: 2.75rem;
+    border-radius: var(--radius-md);
+    color: var(--app-text-muted);
+  }
+  [data-area-pager] a::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 3px;
+    border-radius: var(--radius-sm);
+    background: var(--border-strong, var(--border-default));
+  }
+  /* Red says a crossed line, dashes one that is close, as everywhere else. */
+  [data-area-pager] a[data-line-state="crossed"]::after { background: var(--line-crossed-fill); }
+  [data-area-pager] a[data-line-state="near"]::after {
+    background: repeating-linear-gradient(90deg, var(--line-crossed) 0 6px, transparent 6px 10px);
+  }
+  [data-area-pager] a[aria-current] { color: var(--app-text); background: var(--bg-nested); }
+  [data-area-pager] svg { width: 1.375rem; height: 1.375rem; }
+
+  [data-area-cards] {
+    display: flex;
+    gap: 0.75rem;
+    margin-inline: -1rem;
+    padding: 0 1rem;
+    scroll-padding-inline: 1rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    --app-text: var(--regime-sky-ink);
+    --app-text-secondary: var(--regime-sky-ink);
+    --app-text-muted: var(--regime-sky-ink);
+  }
+  [data-area-cards]::-webkit-scrollbar { display: none; }
+  [data-area-cards] > li {
+    display: flex;
+    flex: 0 0 calc(100% - 1.25rem);
+    flex-direction: column;
+    min-height: min(38rem, calc(100svh - 11rem));
+    margin: 0;
+    overflow: clip;
+    border-radius: var(--radius-2xl);
+    background: var(--regime-sky-motif), linear-gradient(180deg, var(--regime-sky-top), var(--regime-sky));
+    color: var(--regime-sky-ink);
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+  [data-area-cards] > li > a {
+    display: grid;
+    flex: 1;
+    grid-template: "emblem standing" auto "name name" auto "copy copy" 1fr "more more" auto / auto 1fr;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 1.25rem;
+    border-radius: 0;
+    background: none;
+  }
+  [data-area-cards] [data-area-number] { display: none; }
+  [data-area-cards] [data-area-emblem] {
+    display: block;
+    grid-area: emblem;
+    width: 3.5rem;
+    height: 3.5rem;
+    stroke-width: 1.5;
+  }
+  [data-area-cards] [data-area-standing] { grid-area: standing; align-self: start; justify-self: end; }
+  [data-area-cards] [data-area-standing] > span { font-size: var(--fs-sm); }
+  [data-area-cards] [data-line-state="near"] [data-area-standing] > span,
+  [data-area-cards] [data-line-state="clear"] [data-area-standing] > span { background: var(--bg-body); }
+  [data-area-cards] [data-area-name] {
+    grid-area: name;
+    padding-top: 0.75rem;
+    font-size: clamp(2.5rem, 13vw, 3.5rem);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+  }
+  [data-area-cards] [data-area-copy] {
+    display: flex;
+    grid-area: copy;
+    align-self: stretch;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding: 0;
+  }
+  [data-area-cards] [data-area-rule] { font-size: 1.5rem; font-weight: 500; line-height: 1.25; letter-spacing: -0.01em; }
+  [data-area-cards] [data-area-line] { display: grid; gap: 0.125rem; font-size: 1.0625rem; line-height: 1.35; }
+  /* Under the restart line it limits, not in a space of its own between the line and the card's foot. */
+  [data-area-cards] [data-area-rule]:has(~ [data-area-hold-limit]) { margin-bottom: auto; }
+  [data-area-cards] [data-area-hold-limit] { margin-top: -0.75rem; font-size: 1.0625rem; line-height: 1.35; }
+  [data-area-cards] [data-area-more] {
+    grid-area: more;
+    justify-content: space-between;
+    justify-self: stretch;
+    padding-top: 0.875rem;
+    border-top: 1px solid color-mix(in srgb, var(--regime-sky-ink) 35%, transparent);
+    font-size: 1.0625rem;
+  }
+  [data-area-cards] [data-area-more] > span {
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 0;
+    clip-path: none;
+    white-space: normal;
+  }
+  [data-area-cards] [data-area-decision] { padding: 0 1.25rem 1.25rem; }
+}
+
+/* Merged from figure-sources.css */
+/*
+ * The source of the figure under the pointer (2026-12-22, app/components/home/FigureSources.tsx):
+ * a small card over it, in the page's paper and ink, and the figure itself marked.
+ */
+::highlight(figure-source) { background-color: color-mix(in srgb, var(--app-text) 20%, transparent); }
+
+[data-figure-card] {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: var(--z-overlay);
+  display: grid;
+  gap: 0.125rem;
+  width: max-content;
+  max-width: min(20rem, calc(100vw - 1rem));
+  padding: 0.75rem 0.875rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--bg-body);
+  color: var(--app-text);
+  font-size: var(--fs-sm);
+  line-height: 1.35;
+  animation: figure-source-in 140ms var(--ease-out);
+}
+[data-figure-card] [data-figure-value] { font-family: var(--font-display); font-size: 1.5rem; font-weight: 700; line-height: 1; letter-spacing: -0.02em; }
+[data-figure-card] [data-figure-what] { font-weight: 600; }
+[data-figure-card] a { text-decoration: underline; text-underline-offset: 0.2em; }
+@keyframes figure-source-in { from { opacity: 0; transform: translateY(4px); } }
+@media (prefers-reduced-motion: reduce) { [data-figure-card] { animation: none; } }
+@media print { [data-figure-card] { display: none; } }
