@@ -9,8 +9,8 @@ import { SegmentedControl } from "./ui/segmentedControl";
  * framed the same way wherever they copy it from.
  */
 export const BriefPreview = ({ label, text }: { label: string; text: string }) => (
-  <div className="overflow-hidden rounded-md border border-slate-800/80 bg-slate-950/80">
-    <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-slate-800/60 bg-slate-900/60 px-3 py-1.5 text-fluid-nano text-slate-400">
+  <div className="overflow-hidden rounded-md border border-[color:var(--border-subtle)] bg-[color:var(--bg-nested)]">
+    <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-[color:var(--border-subtle)] bg-[color:var(--bg-nested-light)] px-3 py-1.5 text-fluid-nano text-slate-400">
       <span className="flex items-center gap-1.5 font-medium text-slate-300">
         <span className="inline-block h-1.5 w-1.5 rounded-full bg-slate-300" aria-hidden="true" />
         {label}
@@ -69,7 +69,7 @@ export const BriefFormatPicker = ({
       type="button"
       onClick={onCopy}
       data-testid="share-rail-copy-brief"
-      className="weather-button mt-2 inline-flex w-full min-h-[44px] items-center justify-center px-3 py-2 text-xs font-semibold @xl:w-auto @xl:px-5"
+      className="weather-button mt-2 inline-flex w-full items-center justify-center px-3 py-2 text-xs font-semibold @xl:w-auto @xl:px-5"
     >
       {copiedTarget === "brief" ? "Copied" : `Copy ${activeFormat.label} format`}
     </button>

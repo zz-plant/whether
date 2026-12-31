@@ -36,6 +36,7 @@ const PANEL_PLACEMENT: Record<SlidePanelPlacement, string> = {
 };
 
 export const SLIDE_PANEL_BACKDROP_CLASS = "fixed inset-0 z-[var(--z-overlay)] bg-black/40";
+export const OVERLAY_BACKDROP_CLASS = "fixed inset-0 z-[var(--z-overlay)] bg-black/50 backdrop-blur-sm";
 
 export const slidePanelClassName = (placement: SlidePanelPlacement = "corner") =>
   `${PANEL_BASE} ${PANEL_PLACEMENT[placement]}`;

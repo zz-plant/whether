@@ -489,7 +489,7 @@ export function TimelineBar({
             onClick={goToPrevious}
             disabled={!canGoPrevious}
             aria-label="Previous month"
-            className="weather-timeline-control inline-flex items-center justify-center rounded-md border border-[color:var(--border-subtle)] bg-white/[0.04] text-white/70 transition-colors hover:bg-white/[0.08] hover:text-white disabled:pointer-events-none disabled:opacity-30 weather-focus-ring"
+            className="weather-timeline-control inline-flex items-center justify-center rounded-md border border-[color:var(--border-subtle)] bg-[color:var(--bg-nested-light)] text-slate-300 transition-colors hover:bg-[color:var(--bg-raised)] hover:text-slate-100 disabled:pointer-events-none disabled:opacity-30 weather-focus-ring"
           >
             <ChevronLeft className="size-3.5" aria-hidden="true" />
           </button>
@@ -499,7 +499,7 @@ export function TimelineBar({
             onClick={goToNext}
             disabled={!canGoNext}
             aria-label="Next month"
-            className="weather-timeline-control inline-flex items-center justify-center rounded-md border border-[color:var(--border-subtle)] bg-white/[0.04] text-white/70 transition-colors hover:bg-white/[0.08] hover:text-white disabled:pointer-events-none disabled:opacity-30 weather-focus-ring"
+            className="weather-timeline-control inline-flex items-center justify-center rounded-md border border-[color:var(--border-subtle)] bg-[color:var(--bg-nested-light)] text-slate-300 transition-colors hover:bg-[color:var(--bg-raised)] hover:text-slate-100 disabled:pointer-events-none disabled:opacity-30 weather-focus-ring"
           >
             <ChevronRight className="size-3.5" aria-hidden="true" />
           </button>
@@ -507,7 +507,7 @@ export function TimelineBar({
           {/* Current Period Badge. This answers "where am I", so it tracks the
               selection and any commit in flight — never the hover, which is a
               question about where you *would* land and belongs in the tooltip. */}
-          <div className="flex flex-wrap items-center gap-1.5 px-2 py-1 rounded-md bg-slate-900/80 border border-slate-800 text-fluid-nano">
+          <div className="flex flex-wrap items-center gap-1.5 px-2 py-1 rounded-md bg-[color:var(--bg-panel)] border border-[color:var(--border-subtle)] text-fluid-nano">
             <span
               className={`size-2 rounded-full ${
                 selected.entry ? REGIME_COLORS[selected.entry.regime] : "bg-slate-400"
@@ -558,7 +558,7 @@ export function TimelineBar({
             on the group, where a reader already hovers when looking for zoom. */}
         {showZoomControls ? (
           <div
-            className="flex items-center gap-1 bg-slate-950/70 border border-[color:var(--border-subtle)] p-0.5 rounded-lg text-fluid-nano"
+            className="flex items-center gap-1 bg-[color:var(--bg-nested)] border border-[color:var(--border-subtle)] p-0.5 rounded-lg text-fluid-nano"
             title="Pinch, or hold ⌘/Ctrl and scroll, to zoom. Scroll sideways to pan."
           >
             <span className="px-1.5 text-slate-500 flex items-center gap-0.5">
@@ -578,7 +578,7 @@ export function TimelineBar({
                   className={`weather-timeline-control px-2 py-0.5 rounded-md font-mono transition-colors weather-focus-ring ${
                     isActive
                       ? "bg-sky-500/25 text-sky-200 font-semibold border border-sky-400/40 shadow-sm"
-                      : "text-slate-400 hover:text-slate-200 hover:bg-white/[0.04]"
+                      : "text-slate-400 hover:text-slate-200 hover:bg-[color:var(--bg-nested-light)]"
                   }`}
                   aria-pressed={isActive}
                 >
@@ -608,7 +608,7 @@ export function TimelineBar({
         aria-valuenow={handleIndex}
         aria-valuetext={`${selected.period}, ${selected.regime}`}
         aria-busy={isPending}
-        className="weather-timeline-track relative group cursor-pointer h-9 w-full rounded-md border border-slate-700/60 bg-slate-950/80 p-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-400 touch-none"
+        className="weather-timeline-track relative group cursor-pointer h-9 w-full rounded-md border border-[color:var(--border-default)] bg-[color:var(--bg-nested)] p-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-400 touch-none"
       >
         {/* Continuous Regime Color Strip Segments */}
         <div className="relative flex h-full w-full overflow-hidden rounded-[4px]">
@@ -658,7 +658,7 @@ export function TimelineBar({
           }}
         >
           <div
-            className={`h-8 w-3 rounded-[3px] border-2 bg-slate-950 shadow-[var(--elev-2)] flex items-center justify-center ${
+            className={`h-8 w-3 rounded-[3px] border-2 bg-[color:var(--bg-body)] shadow-[var(--elev-2)] flex items-center justify-center ${
               isPending ? "border-sky-300 motion-safe:animate-pulse" : "border-[color:var(--app-text)]"
             }`}
           >
@@ -669,7 +669,7 @@ export function TimelineBar({
         {/* Tooltip on Drag / Hover — the "where would I land" readout. */}
         {preview?.entry ? (
           <div
-            className="absolute -top-14 pointer-events-none z-30 transform -translate-x-1/2 whitespace-nowrap rounded-md border border-slate-700 bg-slate-900/95 px-2 py-1 shadow-xl text-fluid-nano backdrop-blur-sm"
+            className="absolute -top-14 pointer-events-none z-30 transform -translate-x-1/2 whitespace-nowrap rounded-md border border-[color:var(--border-default)] bg-[color:var(--bg-panel)] px-2 py-1 shadow-xl text-fluid-nano backdrop-blur-sm"
             style={{
               left: `${previewPercent}%`,
             }}
@@ -720,7 +720,7 @@ export function TimelineBar({
                 className={`min-h-[44px] min-w-[44px] shrink-0 rounded-md border px-2 tabular-nums transition-colors ${
                   isCurrentYear
                     ? "border-sky-400/50 bg-sky-500/20 text-sky-100"
-                    : "border-slate-800/60 hover:bg-slate-800/50 hover:text-slate-100"
+                    : "border-[color:var(--border-subtle)] hover:bg-[color:var(--bg-nested-light)] hover:text-slate-100"
                 } focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-400`}
               >
                 {tick.year}

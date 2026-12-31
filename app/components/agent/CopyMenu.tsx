@@ -62,7 +62,7 @@ export function CopyMenu({
         aria-expanded={open}
         aria-controls={menuId}
         onClick={() => setOpen((value) => !value)}
-        className={`weather-button weather-focus-ring weather-press-scale inline-flex min-h-[44px] items-center gap-1.5 font-semibold ${
+        className={`weather-button weather-focus-ring weather-press-scale inline-flex items-center gap-1.5 font-semibold ${
           compact ? "px-2 py-1 text-fluid-nano" : "px-3 py-2 text-fluid-sm"
         }`}
       >

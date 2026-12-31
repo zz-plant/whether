@@ -357,7 +357,7 @@ export function AskWhether({
           <button
             type="submit"
             disabled={phase === "running"}
-            className="weather-button-primary weather-focus-ring weather-press-scale inline-flex min-h-[44px] items-center justify-center gap-1.5 px-4 py-2 text-fluid-sm font-semibold disabled:opacity-60"
+            className="weather-button-primary weather-focus-ring weather-press-scale inline-flex items-center justify-center gap-1.5 px-4 py-2 text-fluid-sm font-semibold disabled:opacity-60"
           >
             Ask
             <ArrowRight aria-hidden="true" size={16} />

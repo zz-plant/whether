@@ -97,7 +97,7 @@ export default async function Page() {
 
       <section className="weather-panel space-y-4 px-6 max-sm:px-0 py-6">
         <h2 className="text-lg font-semibold text-slate-100">Summary to forward</h2>
-        <div className="rounded-lg border border-slate-700/70 bg-slate-900/40 p-4 text-sm text-slate-100">
+        <div className="rounded-lg border border-[color:var(--border-default)] bg-[color:var(--bg-nested-light)] p-4 text-sm text-slate-100">
           <p>We recommend that every company uses the same governance terms for two quarters before we change any threshold.</p>
           <p className="mt-2">If a breach lasts two checkpoints, the company sends its board an addendum with an owner, an action and a rollback timeline.</p>
           <p className="mt-2">We release a tranche once we can compare the evidence packets across all portfolio companies.</p>

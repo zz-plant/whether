@@ -97,7 +97,7 @@ export function ReportSection({
             its own shadow reads as floating above the thing containing it —
             the depth ladder in surfaces.css exists to prevent exactly that, and
             cannot see a bespoke one written as a utility. */}
-        <div className={hideHeader ? "space-y-6" : "rounded border border-slate-800/55 bg-slate-950/35 p-4 sm:p-5"}>
+        <div className={hideHeader ? "space-y-6" : "rounded border border-[color:var(--border-subtle)] bg-[color:var(--bg-nested-light)] p-4 sm:p-5"}>
           {hideHeader ? children : <div className="space-y-6">{children}</div>}
         </div>
       </section>

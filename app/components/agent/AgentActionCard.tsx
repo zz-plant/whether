@@ -1,5 +1,6 @@
 "use client";
 
+import { ActionButton } from "../ui/actionLink";
 import { AsyncStatus, type AsyncState } from "./AsyncStatus";
 
 /**
@@ -40,21 +41,12 @@ export function AgentActionCard({
       <p className="text-fluid-sm text-slate-300">{description}</p>
       {detail ? <p className="text-fluid-nano font-mono text-slate-400">{detail}</p> : null}
       <div className="flex flex-wrap items-center gap-2">
-        <button
-          type="button"
-          onClick={onApprove}
-          disabled={running}
-          className="weather-button-primary weather-focus-ring weather-press-scale inline-flex min-h-[44px] items-center justify-center px-4 py-2 text-fluid-sm font-semibold disabled:opacity-60"
-        >
+        <ActionButton variant="primary" onClick={onApprove} disabled={running} className="disabled:opacity-60">
           {running ? "Running…" : approveLabel}
-        </button>
-        <button
-          type="button"
-          onClick={onCancel}
-          className="weather-button weather-focus-ring weather-press-scale inline-flex min-h-[44px] items-center justify-center px-4 py-2 text-fluid-sm font-semibold"
-        >
+        </ActionButton>
+        <ActionButton variant="ghost" onClick={onCancel}>
           {cancelLabel}
-        </button>
+        </ActionButton>
       </div>
       <AsyncStatus state={state} label={running ? "Checking" : state === "failed" ? "That check failed" : ""} onCancel={running ? onCancel : undefined} />
     </section>

@@ -11,6 +11,7 @@ import { openTimeMachine } from "./globalTimeMachine";
 import { openAsk } from "./agent/globalAsk";
 import { CloseIcon } from "./uiIcons";
 import { CLOSE_CONTROL_CLASS } from "./ui/closeControl";
+import { OVERLAY_BACKDROP_CLASS } from "./ui/slidePanel";
 
 type CommandItem = {
   id: string;
@@ -303,7 +304,7 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
   return (
     <Dialog.Root open onOpenChange={(nextOpen) => { if (!nextOpen) onClose(); }}>
       <Dialog.Portal>
-        <Dialog.Backdrop className="fixed inset-0 z-[var(--z-overlay)] bg-black/50 backdrop-blur-sm" />
+        <Dialog.Backdrop className={OVERLAY_BACKDROP_CLASS} />
         {/* A bottom sheet below md, the centered dialog above it. The palette's
             only phone entry points are the Search tab and the header's button,
             and a keyboard-driven menu pinned at 12vh with C/F/ESC badges is a
@@ -357,7 +358,7 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
                         className={`w-full flex min-h-11 items-center gap-3 px-3.5 py-2.5 rounded-lg text-left transition-colors duration-150 ${
                           isSelected
                             ? "text-slate-100 md:bg-sky-500/15 md:text-sky-100 md:font-semibold"
-                            : "text-slate-300 hover:bg-slate-800/50 hover:text-white"
+                            : "text-slate-300 hover:bg-[color:var(--bg-nested-light)] hover:text-slate-100"
                         }`}
                         aria-current={isSelected ? "true" : undefined}
                       >

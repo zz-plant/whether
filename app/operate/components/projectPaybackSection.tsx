@@ -109,7 +109,7 @@ function ProjectNameField({ value, onCommit }: { value: string | undefined; onCo
 }
 
 const BUTTON_CLASS =
-  "weather-button inline-flex min-h-[44px] items-center justify-center px-4 py-2 text-xs font-semibold transition-colors hover:border-sky-400/70 hover:text-slate-100";
+  "weather-button inline-flex items-center justify-center px-4 py-2 text-xs font-semibold transition-colors hover:border-sky-400/70 hover:text-slate-100";
 
 function ProjectRow({
   index,

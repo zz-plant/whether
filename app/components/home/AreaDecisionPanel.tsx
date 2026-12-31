@@ -37,7 +37,7 @@ export function AreaDecisionPanel({ decision, regime, calibration }: { decision:
       <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1">
         <button
           type="button"
-          className="weather-button weather-focus-ring weather-press-scale inline-flex min-h-[44px] items-center gap-2 px-4 py-2 text-fluid-sm font-semibold"
+          className="weather-button weather-focus-ring weather-press-scale inline-flex items-center gap-2 px-4 py-2 text-fluid-sm font-semibold"
           data-testid="copy-slack-takeaway"
           onClick={() => void copyToClipboard(formatAreaNote(decision.note, calibration), `slack-takeaway-${decision.area}`)}
         >

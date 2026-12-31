@@ -56,7 +56,7 @@ const ToastList = () => {
             {toast.actionProps ? (
               <Toast.Action
                 {...toast.actionProps}
-                className={`inline-flex min-h-11 items-center justify-center rounded-lg border border-[color:var(--border-strong)] px-3 text-xs font-medium text-slate-200 transition-colors hover:border-sky-400/50 hover:text-white weather-focus-ring weather-press-scale ${
+                className={`inline-flex min-h-11 items-center justify-center rounded-lg border border-[color:var(--border-strong)] px-3 text-xs font-medium text-slate-200 transition-colors hover:border-sky-400/50 hover:text-slate-100 weather-focus-ring weather-press-scale ${
                   toast.actionProps.className ?? ""
                 }`}
               />

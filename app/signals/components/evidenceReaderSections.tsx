@@ -186,7 +186,7 @@ export const SignalsWhatChangedSection = ({
             <DataTableRow
               key={row.key}
               id={row.key}
-              className="border-b border-slate-800/50 align-top max-md:grid max-md:grid-cols-1 max-md:gap-y-4 max-md:py-4"
+              className="border-b border-[color:var(--border-faint)] align-top max-md:grid max-md:grid-cols-1 max-md:gap-y-4 max-md:py-4"
               data-signal={row.key}
               /* On a phone each row is a card of its own, and the unit a screenshot holds. */
               data-frame-block=""
@@ -195,7 +195,7 @@ export const SignalsWhatChangedSection = ({
                 <div className="flex items-center gap-1.5">
                   <OrdinalMarker>{idx + 1}</OrdinalMarker>
                   {row.watchHref ? (
-                    <Link href={toRoute(row.watchHref)} className="weather-hit text-base underline decoration-slate-600 underline-offset-4 hover:text-white">
+                    <Link href={toRoute(row.watchHref)} className="weather-hit text-base underline decoration-slate-600 underline-offset-4 hover:text-[color:var(--app-text)]">
                       {row.label}
                     </Link>
                   ) : (
@@ -262,7 +262,7 @@ export const SignalsWhatChangedSection = ({
         <ul className="space-y-1 text-sm text-slate-300" aria-label="Also check">
           {focusInstruments.map((instrument) => (
             <li key={instrument.href}>
-              <a href={instrument.href} className="font-semibold text-slate-100 underline decoration-slate-600 underline-offset-4 hover:text-white">
+              <a href={instrument.href} className="font-semibold text-slate-100 underline decoration-slate-600 underline-offset-4 hover:text-[color:var(--app-text)]">
                 {instrument.label}
               </a>
               {" — "}

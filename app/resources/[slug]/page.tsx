@@ -274,7 +274,7 @@ export default async function ResourcePillarPage({ params }: { params: Promise<P
             ))}
             {lexicon ? <GovernanceLexiconCallout termSlug={lexicon} /> : null}
             {section.subsections?.map((subsection) => (
-              <div key={subsection.heading} className="space-y-3 rounded-lg border border-slate-800/70 bg-slate-900/50 px-4 py-4">
+              <div key={subsection.heading} className="space-y-3 rounded-lg border border-[color:var(--border-subtle)] bg-[color:var(--bg-nested-light)] px-4 py-4">
                 <h3 className="text-lg font-semibold text-slate-100">{subsection.heading.replace(/^H3:\s*/, "")}</h3>
                 {subsection.paragraphs.map((paragraph) => (
                   <p key={paragraph} className="text-sm leading-7 text-slate-200">

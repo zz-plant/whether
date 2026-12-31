@@ -2,6 +2,7 @@
 
 import { isMeasurementOff, setMeasurementOff } from "../../lib/telemetry/sendTelemetry";
 import { createBrowserSource, useBrowserSource } from "../components/browserSource";
+import { ActionButton } from "../components/ui/actionLink";
 
 /* Measuring until this browser says otherwise, which is also what the server
    renders: the choice lives in local storage and arrives through hydration. */
@@ -31,13 +32,9 @@ export function MeasurementChoice() {
           ? "Usage measurement (2.5) is off in this browser."
           : "Turn off usage measurement (2.5) in this browser. It stays off until you turn it back on here or clear site data."}
       </span>
-      <button
-        type="button"
-        onClick={() => choose(!off)}
-        className="weather-button weather-focus-ring weather-press-scale inline-flex min-h-[44px] items-center justify-center px-4 py-2 text-xs font-semibold"
-      >
+      <ActionButton variant="ghost" onClick={() => choose(!off)}>
         {off ? "Turn it back on" : "Turn off measurement"}
-      </button>
+      </ActionButton>
     </span>
   );
 }

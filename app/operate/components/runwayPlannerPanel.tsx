@@ -121,7 +121,7 @@ const quietButtonClassName =
   "weather-hit weather-focus-ring text-fluid-sm text-[var(--accent-action)] underline underline-offset-4";
 
 const selectClassName =
-  "mt-1 min-h-[44px] w-full rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] px-3 py-2 text-base text-[var(--app-text)]";
+  "weather-input mt-1 w-full px-3 py-2 text-base";
 
 /**
  * Cash (or runway), spend, revenue, and growth come from the operator profile shared with
@@ -807,7 +807,7 @@ export function RunwayPlannerPanel({
                   compact
                 />
               </div>
-              <pre className="max-h-72 overflow-y-auto overscroll-contain whitespace-pre-wrap break-words rounded bg-slate-950/90 p-3 font-mono text-fluid-sm leading-relaxed text-slate-300 border border-slate-900">
+              <pre className="max-h-72 overflow-y-auto overscroll-contain whitespace-pre-wrap break-words rounded bg-[color:var(--bg-nested)] p-3 font-mono text-fluid-sm leading-relaxed text-slate-300 border border-[color:var(--border-subtle)]">
                 {memoMarkdown}
               </pre>
             </div>

@@ -177,7 +177,7 @@ const conflicts = (): string[] => {
 describe("utilities beside an unlayered weather-* class", () => {
   it("reads the classes it guards from the stylesheets", () => {
     const paints = classPaints();
-    for (const className of ["weather-surface", "weather-surface-secondary", "weather-card", "weather-pill", "weather-button", "weather-input"]) {
+    for (const className of ["weather-surface", "weather-card", "weather-pill", "weather-button", "weather-input"]) {
       const owned = paints.get(className);
       assert.ok(owned?.has("border-color"), `${className} paints its border colour`);
       assert.ok(owned?.has("background-color") || owned?.has("background-image"), `${className} paints its background`);

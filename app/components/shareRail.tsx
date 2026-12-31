@@ -55,14 +55,14 @@ const GenericSharePresets = ({
   <button
     type="button"
     onClick={onCopyPlain}
-    className="weather-button inline-flex flex-1 min-h-[44px] items-center justify-center px-3 py-2 text-xs font-semibold"
+    className="weather-button inline-flex flex-1 items-center justify-center px-3 py-2 text-xs font-semibold"
   >
     {copiedTarget === "plain" ? "Copied" : "Plain text"}
   </button>
   <button
     type="button"
     onClick={onCopySlack}
-    className="weather-button inline-flex flex-1 min-h-[44px] items-center justify-center px-3 py-2 text-xs font-semibold"
+    className="weather-button inline-flex flex-1 items-center justify-center px-3 py-2 text-xs font-semibold"
   >
     {copiedTarget === "slack" ? "Copied" : "Slack format"}
   </button>
@@ -262,14 +262,14 @@ export function ShareRail({ onClose }: { onClose: () => void }) {
                 onClick={() => {
                   void copyToClipboard(shareablePageLink(window.location.href), "link");
                 }}
-                className="weather-button inline-flex w-full min-h-[44px] items-center justify-center px-3 py-2 text-xs font-semibold"
+                className="weather-button inline-flex w-full items-center justify-center px-3 py-2 text-xs font-semibold"
               >
                 {copiedTarget === "link" ? "Copied" : "Copy page link"}
               </button>
             </div>
 
             {assistantLinks.length > 0 ? (
-              <div className="mt-3 border-t border-slate-800/60 pt-3">
+              <div className="mt-3 border-t border-[color:var(--border-subtle)] pt-3">
                 <p className="type-eyebrow">Ask an assistant</p>
                 <p className="mt-1 text-sm text-slate-300">
                   {assistantLinks.map((link, index) => (
@@ -292,7 +292,7 @@ export function ShareRail({ onClose }: { onClose: () => void }) {
               </div>
             ) : null}
 
-            <div className="mt-3 border-t border-slate-800/60 pt-3">
+            <div className="mt-3 border-t border-[color:var(--border-subtle)] pt-3">
               <Link
                 href="/share"
                 onClick={onClose}

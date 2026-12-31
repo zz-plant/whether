@@ -78,7 +78,7 @@ export const RegimeTimelinePanel = ({
     buildTimeMachineHref(preservedQuery ? `/signals?${preservedQuery}` : "/signals", { month, year });
 
   return (
-    <section id="regime-timeline" aria-labelledby="regime-timeline-title" className="mt-6 border-t border-slate-800/60 pt-6">
+    <section id="regime-timeline" aria-labelledby="regime-timeline-title" className="mt-6 border-t border-[color:var(--border-subtle)] pt-6">
       <div>
         <SectionPanelHeader
           label="Past conditions"
@@ -99,7 +99,7 @@ export const RegimeTimelinePanel = ({
         />
 
         <div className="mt-6">
-          <div className="relative overflow-hidden rounded-lg border border-slate-800/70 bg-slate-950/50 p-3 shadow-[inset_0_0_0_1px_rgba(125,211,252,0.04)] sm:p-4">
+          <div className="relative overflow-hidden rounded-lg border border-[color:var(--border-subtle)] bg-[color:var(--bg-nested)] p-3 shadow-[inset_0_0_0_1px_rgba(125,211,252,0.04)] sm:p-4">
             <div className="flex min-h-20 items-stretch">
               {runs.map((run) => {
                 const spanLabel = formatRunSpan(run);

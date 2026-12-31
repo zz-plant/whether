@@ -379,7 +379,7 @@ export default async function PostureArchivePeriodPage({ params }: { params: Pro
               <li key={essay.slug}>
                 <Link
                   href={`/research/advice-vs-market#${essay.slug}`}
-                  className="text-slate-100 underline decoration-slate-600 underline-offset-4 hover:text-white"
+                  className="text-slate-100 underline decoration-slate-600 underline-offset-4 hover:text-[color:var(--app-text)]"
                 >
                   {essay.title}
                 </Link>{" "}
@@ -398,7 +398,7 @@ export default async function PostureArchivePeriodPage({ params }: { params: Pro
               <li key={child.slug}>
                 <Link
                   href={buildPostureArchivePath(child.slug)}
-                  className="flex min-h-[44px] flex-col gap-1 rounded-lg px-2 py-2 transition-colors hover:bg-slate-800/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-300"
+                  className="flex min-h-[44px] flex-col gap-1 rounded-lg px-2 py-2 transition-colors hover:bg-[color:var(--bg-nested-light)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-300"
                 >
                   <span className="flex flex-wrap items-center gap-x-1.5 text-sm font-semibold text-slate-100">
                     {child.title} —{" "}

@@ -120,31 +120,31 @@ export function MethodSection() {
               <div className="border-b border-slate-600 pb-2">
                 <p className="text-sm text-slate-400">What are you considering doing?</p>
               </div>
-              <div className="h-16 border-b border-slate-700/50" />
+              <div className="h-16 border-b border-[color:var(--border-subtle)]" />
             </div>
 
             <div className="space-y-2">
               <p className={slotLabelClass("action")}>{DECISION_CONTRACT_LABELS.slot.action}</p>
               <p className="text-xs text-slate-400">What will you commit to this week?</p>
-              <div className="h-12 border-b border-slate-700/50" />
+              <div className="h-12 border-b border-[color:var(--border-subtle)]" />
             </div>
 
             <div className="space-y-2">
               <p className={slotLabelClass("threshold")}>{DECISION_CONTRACT_LABELS.slot.threshold}</p>
               <p className="text-xs text-slate-400">What number, date or event would make you pause?</p>
-              <div className="h-12 border-b border-slate-700/50" />
+              <div className="h-12 border-b border-[color:var(--border-subtle)]" />
             </div>
 
             <div className="space-y-2">
               <p className={slotLabelClass("reversal")}>{DECISION_CONTRACT_LABELS.slot.reversal}</p>
               <p className="text-xs text-slate-400">What must happen before you restart?</p>
-              <div className="h-12 border-b border-slate-700/50" />
+              <div className="h-12 border-b border-[color:var(--border-subtle)]" />
             </div>
 
             <div className="space-y-2">
               <p className="type-eyebrow">When you will check</p>
               <p className="text-xs text-slate-400">How often will you check?</p>
-              <div className="h-8 border-b border-slate-700/50" />
+              <div className="h-8 border-b border-[color:var(--border-subtle)]" />
             </div>
           </div>
 

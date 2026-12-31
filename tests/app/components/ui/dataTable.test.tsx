@@ -61,8 +61,8 @@ describe("DataTable", () => {
 
   it("draws the named rules on the header row and the body rows", () => {
     const html = render(sample());
-    assert.match(html, /<thead><tr class="border-b border-slate-800\/80 text-slate-400">/);
-    assert.match(html, /<tbody><tr class="border-b border-slate-800\/40 last:border-0">/);
+    assert.match(html, /<thead><tr class="border-b border-\[color:var\(--border-subtle\)\] text-slate-400">/);
+    assert.match(html, /<tbody><tr class="border-b border-\[color:var\(--border-faint\)\] last:border-0">/);
   });
 
   it("writes no class attribute where no class was asked for", () => {

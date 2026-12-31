@@ -31,9 +31,8 @@ export function BoundedValue({
     <span className={className}>
       {children.split(NUMBER_SPLIT).map((part, index) =>
         IS_NUMBER.test(part) ? (
-          // slate-100 rather than text-white: the slate scale is bound to the
-          // theme text roles via @theme inline, so it inverts correctly in light
-          // mode without relying on the class-name patch layer in tokens.css.
+          // slate-100 is bound to the theme text roles via @theme inline,
+          // so it adapts cleanly in both light and dark themes.
           <strong key={index} className="font-semibold text-slate-100">
             {part}
           </strong>

@@ -439,7 +439,7 @@ export default async function HistoryPage({
           queryKey="replay"
           initialOpen={isDisclosureOpenInParams(resolvedSearchParams, "replay")}
           className="weather-auto-chevron weather-panel px-5 py-4"
-          summaryClassName="cursor-pointer select-none text-fluid-sm font-medium text-white/70"
+          summaryClassName="cursor-pointer select-none text-fluid-sm font-medium text-slate-300"
           summary={<span>Check your past decisions against the record</span>}
         >
           <DecisionReplayPanel recordUrl={`${siteUrl}${MONTH_END_RECORD_CSV_PATH}`} />
@@ -450,7 +450,7 @@ export default async function HistoryPage({
         queryKey="explore"
         initialOpen={isDisclosureOpenInParams(resolvedSearchParams, "explore")}
         className="weather-auto-chevron weather-panel px-5 py-4"
-        summaryClassName="cursor-pointer select-none text-fluid-sm font-medium text-white/70"
+        summaryClassName="cursor-pointer select-none text-fluid-sm font-medium text-slate-300"
         summary={<span>Explore past months and score trends</span>}
       >
         <div className="mt-4 space-y-5">

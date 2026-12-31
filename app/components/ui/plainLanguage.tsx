@@ -44,8 +44,8 @@ export function PlainEnglishScoreNote({
   className?: string;
 }) {
   return (
-    <p className={clsx("text-fluid-nano leading-snug text-white/55", className)}>
-      {lead ? <span className="text-white/40">{lead}: </span> : null}
+    <p className={clsx("text-fluid-nano leading-snug text-slate-400", className)}>
+      {lead ? <span className="text-slate-400">{lead}: </span> : null}
       {plainEnglishScoreDescription(signalKey, score)}
     </p>
   );
@@ -82,7 +82,7 @@ export function SignalScaleNote({
   as?: "span" | "p";
 }) {
   return (
-    <Component className={clsx("text-fluid-nano text-white/40", className)}>
+    <Component className={clsx("text-fluid-nano text-slate-400", className)}>
       {compositeSignalScales[signalKey].directionLabel}
     </Component>
   );

@@ -30,7 +30,7 @@ type TimeMachineMonthPickerProps = {
 };
 
 const yearStepperButtonClass =
-  "weather-button inline-flex h-11 w-11 min-h-[44px] min-w-[44px] items-center justify-center px-0 py-0 text-xs font-semibold text-slate-300 disabled:cursor-not-allowed disabled:border-slate-800/70 disabled:text-slate-400";
+  "weather-button inline-flex h-11 w-11 min-w-[44px] items-center justify-center px-0 py-0 text-xs font-semibold text-slate-300 disabled:cursor-not-allowed disabled:border-[color:var(--border-subtle)] disabled:text-slate-400";
 
 export const TimeMachineMonthPicker = ({
   calendarMonths,
@@ -63,14 +63,14 @@ export const TimeMachineMonthPicker = ({
           type="button"
           aria-invalid={isInvalid}
           aria-describedby={isInvalid ? errorId : undefined}
-          className="weather-input inline-flex min-h-[44px] w-full items-center justify-between gap-3 px-3 py-2 text-base transition-colors hover:border-sky-500/70"
+          className="weather-input inline-flex w-full items-center justify-between gap-3 px-3 py-2 text-base transition-colors hover:border-sky-500/70"
         >
           <span>{selectedLabel}</span>
           <span className="text-xs text-slate-400">Pick month</span>
         </Popover.Trigger>
         <Popover.Portal>
           <Popover.Positioner side="bottom" align="start" sideOffset={10}>
-            <Popover.Popup className="weather-panel-static w-72 p-4 text-xs text-slate-300 shadow-2xl">
+            <Popover.Popup className="weather-surface w-72 p-4 text-xs text-slate-300 shadow-2xl">
               <div className="flex items-center justify-between gap-2">
                 <button
                   type="button"
@@ -122,7 +122,7 @@ export const TimeMachineMonthPicker = ({
                   {coverageMin && coverageMax ? `${coverageMin} → ${coverageMax}` : "No months available yet."}
                 </p>
               </div>
-              <Popover.Arrow className="h-3 w-3 translate-y-[1px] rotate-45 rounded-[3px] bg-slate-950/95" />
+              <Popover.Arrow className="h-3 w-3 translate-y-[1px] rotate-45 rounded-[3px] bg-[color:var(--bg-panel)]" />
             </Popover.Popup>
           </Popover.Positioner>
         </Popover.Portal>
