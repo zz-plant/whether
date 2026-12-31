@@ -9,11 +9,11 @@ type ActionLinkVariant = "primary" | "pill" | "ghost" | "inline";
    this week's plan", printed 2px smaller than the two copy buttons it leads. */
 const actionLinkVariantClasses: Record<ActionLinkVariant, string> = {
   primary:
-    "weather-button-primary weather-focus-ring weather-press-scale inline-flex min-h-[44px] items-center justify-center px-4 py-2 text-fluid-sm font-semibold tabular-nums",
+    "weather-button-primary weather-focus-ring weather-press-scale inline-flex items-center justify-center px-4 py-2 text-fluid-sm font-semibold tabular-nums",
   pill:
-    "weather-pill weather-focus-ring weather-press-scale inline-flex min-h-[44px] items-center px-3 py-2 text-fluid-sm font-semibold tabular-nums text-slate-100 transition-colors hover:border-sky-400/70 hover:text-slate-100",
+    "weather-pill weather-focus-ring weather-press-scale inline-flex items-center px-3 py-2 text-fluid-sm font-semibold tabular-nums text-slate-100 transition-colors hover:border-sky-400/70 hover:text-slate-100",
   ghost:
-    "weather-button weather-focus-ring weather-press-scale inline-flex min-h-[44px] items-center justify-center px-4 py-2 text-fluid-sm font-semibold tabular-nums",
+    "weather-button weather-focus-ring weather-press-scale inline-flex items-center justify-center px-4 py-2 text-fluid-sm font-semibold tabular-nums",
   /* Text, not a box (2026-11-10): as a 44px inline-flex box a link inside a sentence
      ("What would change this guidance: each score's…") opened a 44px line in the paragraph and
      could not wrap, so the text after it broke early onto a gapped second line.
@@ -58,5 +58,28 @@ export function PlainActionLink({
     <a {...anchorProps} className={clsx(actionLinkVariantClasses[variant], className)}>
       {children}
     </a>
+  );
+}
+
+/**
+ * Button counterpart to `ActionLink`: shares the exact variant classes
+ * (`primary`, `pill`, `ghost`, `inline`) and defaults `type="button"` so
+ * controls stay consistent across links and actions without repeating class chains.
+ */
+export function ActionButton({
+  children,
+  variant = "ghost",
+  type = "button",
+  className,
+  ...buttonProps
+}: Omit<ComponentProps<"button">, "className"> & {
+  children: ReactNode;
+  variant?: ActionLinkVariant;
+  className?: string;
+}) {
+  return (
+    <button {...buttonProps} type={type} className={clsx(actionLinkVariantClasses[variant], className)}>
+      {children}
+    </button>
   );
 }

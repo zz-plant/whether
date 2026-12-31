@@ -11,4 +11,4 @@
  * (`Dialog.Close`, `Toast.Close`) that render their own button.
  */
 export const CLOSE_CONTROL_CLASS =
-  "weather-focus-ring inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-800/60 hover:text-slate-100";
+  "weather-focus-ring inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-[color:var(--bg-nested-light)] hover:text-slate-100";

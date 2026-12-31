@@ -112,7 +112,7 @@ export function PortfolioWhiteLabelStudio({ week }: { week: PortfolioTriageWeek 
           <button
             type="button"
             onClick={runTriage}
-            className="weather-button-primary weather-focus-ring weather-press-scale inline-flex min-h-[44px] cursor-pointer items-center justify-center px-4 py-2 text-fluid-sm font-semibold"
+            className="weather-button-primary weather-focus-ring weather-press-scale inline-flex cursor-pointer items-center justify-center px-4 py-2 text-fluid-sm font-semibold"
           >
             Run portfolio triage
           </button>

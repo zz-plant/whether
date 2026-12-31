@@ -409,7 +409,7 @@ export function RegimePhaseMap({ series, activeSpan, spanHref, totalMonths, open
 
             <p className="sr-only">{description}</p>
 
-            <figcaption className="mt-2 max-w-prose text-fluid-nano text-white/45">
+            <figcaption className="mt-2 max-w-prose text-fluid-nano text-slate-400">
               {oldest.monthLabel} (hollow grey marker) to {current.monthLabel} (filled marker), {model.points.length} of the{" "}
               {totalMonths.toLocaleString("en-US")} months on record. Coloured rings mark the {model.changes.length}{" "}
               {model.changes.length === 1 ? "month" : "months"} conditions changed.
@@ -539,7 +539,7 @@ export function RegimePhaseMap({ series, activeSpan, spanHref, totalMonths, open
             className="w-full text-left text-fluid-nano tabular-nums"
             caption="Every month on the map, newest first, with both scores and that month's conditions."
           >
-            <DataTableHead className="sticky top-0 bg-slate-950/90 text-slate-400">
+            <DataTableHead className="sticky top-0 bg-[color:var(--bg-panel)] text-slate-400">
               <DataTableColumnHeader className="px-2.5 py-1.5 font-medium">Month</DataTableColumnHeader>
               <DataTableColumnHeader className="px-2.5 py-1.5 font-medium">Conditions</DataTableColumnHeader>
               <DataTableColumnHeader align="end" className="px-2.5 py-1.5 font-medium">Funding pressure (0–100)</DataTableColumnHeader>

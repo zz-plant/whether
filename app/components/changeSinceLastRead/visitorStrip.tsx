@@ -120,7 +120,7 @@ export const ReturningVisitorDeltaStrip = ({
   return (
     <section
       aria-labelledby="returning-visitor-delta-title"
-      className="weather-panel border-slate-700/70 bg-slate-950/90 px-4 py-4 sm:px-5"
+      className="weather-panel border-[color:var(--border-default)] bg-[color:var(--bg-panel)] px-4 py-4 sm:px-5"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="space-y-2">
@@ -135,7 +135,7 @@ export const ReturningVisitorDeltaStrip = ({
         </div>
         <a
           href={openPanelHref}
-          className="inline-flex min-h-[44px] items-center text-xs font-semibold text-sky-200 underline decoration-slate-500 underline-offset-4 hover:text-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-300"
+          className="weather-hit inline-flex items-center text-xs font-semibold text-sky-200 underline decoration-slate-500 underline-offset-4 hover:text-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-300"
         >
           {openPanelLabel}
         </a>
@@ -147,7 +147,7 @@ export const ReturningVisitorDeltaStrip = ({
                 printed nowhere, and "up" is good on one score and bad on the other. */}
             <a
               href={item.href}
-              className="weather-pill weather-focus-ring weather-press-scale inline-flex min-h-[44px] items-center gap-1.5 px-3 py-2 text-xs font-semibold tabular-nums text-slate-100"
+              className="weather-pill weather-focus-ring weather-press-scale inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold tabular-nums text-slate-100"
             >
               <TrendGlyph direction={trendDirectionFromDelta(item.delta)} className="h-3.5 w-3.5 shrink-0" />
               {item.label} {item.from} to {item.to}, {(item.delta > 0) === METRIC_INCREASE_IS_POSITIVE[item.metric] ? "better" : "worse"}

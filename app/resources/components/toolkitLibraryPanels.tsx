@@ -71,7 +71,7 @@ export function ToolkitLibraryPanels({
       </div>
 
       <div className="flex flex-wrap items-center gap-2 text-xs text-slate-300">
-        <span className="rounded-sm border border-slate-700/70 px-3 py-1 font-semibold">
+        <span className="rounded-sm border border-[color:var(--border-default)] px-3 py-1 font-semibold">
           {`${filteredToolkits.length} ${filteredToolkits.length === 1 ? "result" : "results"}`}
         </span>
         {suggestedToolkitQueries.map((intent) => (
@@ -91,7 +91,7 @@ export function ToolkitLibraryPanels({
           ))}
         </div>
       ) : (
-        <div className="space-y-3 rounded-md border border-slate-700/70 bg-slate-950/40 px-4 py-4 text-sm text-slate-200">
+        <div className="space-y-3 rounded-md border border-[color:var(--border-default)] bg-[color:var(--bg-nested-light)] px-4 py-4 text-sm text-slate-200">
           <p>We don&apos;t have a worksheet for “{normalizedQuery}”. Try a broader word, or one of the answers above.</p>
           <div className="flex flex-wrap gap-2">
             <Link href="/resources#answers" className="weather-hub-chip">See the answers</Link>

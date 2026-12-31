@@ -30,7 +30,7 @@ export function AgentHandoffMenu({
       chevron="none"
       className={`relative inline-block ${className}`.trim()}
       summary={label}
-      summaryClassName="weather-button weather-focus-ring inline-flex min-h-[44px] cursor-pointer list-none items-center gap-1.5 px-3 py-2 text-fluid-sm font-semibold"
+      summaryClassName="weather-button weather-focus-ring inline-flex cursor-pointer list-none items-center gap-1.5 px-3 py-2 text-fluid-sm font-semibold"
     >
       <div className="absolute left-0 top-full z-[var(--z-menu)] mt-2 w-72 max-w-[min(18rem,calc(100vw-2rem))] rounded-lg border border-[color:var(--border-default)] bg-[var(--bg-raised)] p-3 shadow-xl sm:left-auto sm:right-0">
         <p className="text-fluid-nano font-mono uppercase tracking-wider text-slate-400">Ask your own model</p>

@@ -209,7 +209,7 @@ function PairSide({ essay }: { essay: TimelineEssay }) {
       <p className="type-eyebrow">{ADVICE_STANCE_DEFINITIONS[essay.stance].label}</p>
       <div className="min-w-0 space-y-1">
         <p className="text-base text-slate-300">
-          <a href={`#${essay.slug}`} className="text-slate-100 underline decoration-slate-600 underline-offset-4 hover:text-white">
+          <a href={`#${essay.slug}`} className="text-slate-100 underline decoration-slate-600 underline-offset-4 hover:text-[color:var(--app-text)]">
             {essay.title}
           </a>{" "}
           — {formatCanonAuthors(essay)}, {formatCanonPublished(essay)}
@@ -426,7 +426,7 @@ export default function ProductCanonPage() {
                     <a
                       href={essay.sourceUrl}
                       rel="noopener noreferrer"
-                      className="underline decoration-slate-600 underline-offset-4 hover:text-white"
+                      className="underline decoration-slate-600 underline-offset-4 hover:text-[color:var(--app-text)]"
                     >
                       {essay.title}
                     </a>

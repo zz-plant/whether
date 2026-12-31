@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { CopyTextButton } from "../copyTextButton";
+import { ActionButton } from "../ui/actionLink";
 
 /**
  * A structured agent result: pretty or raw, copy, and download. The raw view is the
@@ -54,13 +55,9 @@ export function ResultViewer({
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <CopyTextButton label="Copy result" text={shown} targetId={`${filename}-copy`} activationCommitment={null} compact />
-          <button
-            type="button"
-            onClick={download}
-            className="weather-button weather-focus-ring weather-press-scale inline-flex min-h-[44px] items-center px-3 py-2 text-fluid-sm font-semibold"
-          >
+          <ActionButton variant="ghost" onClick={download} className="px-3">
             Download
-          </button>
+          </ActionButton>
         </div>
       </div>
       <pre className="max-h-[28rem] overflow-auto rounded-md border border-[color:var(--border-subtle)] bg-[var(--bg-nested)] p-3 font-mono text-fluid-sm leading-relaxed text-slate-200">

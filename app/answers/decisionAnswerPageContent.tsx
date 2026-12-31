@@ -334,7 +334,7 @@ export async function DecisionAnswerPageContent({
               intent: measurement.intent,
               ctaId: "copy_decision_brief_header",
             }}
-            className="weather-button inline-flex min-h-[44px] items-center justify-center px-4 py-2 text-fluid-sm font-semibold"
+            className="weather-button inline-flex items-center justify-center px-4 py-2 text-fluid-sm font-semibold"
           />
         </div>
 

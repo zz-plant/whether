@@ -135,7 +135,7 @@ const storedAuditSource = createBrowserSource<ThresholdAuditEntry[]>({
    control radius (ui-ux-standards §XIV); the chevron, target and focus ring
    come from `Fold`'s `weather-auto-chevron`. */
 const DISCLOSURE_SUMMARY_CLASS =
-  "rounded-lg border border-slate-800/60 bg-slate-950/30 px-3 py-2 text-fluid-sm font-semibold text-slate-300";
+  "rounded-lg border border-[color:var(--border-subtle)] bg-[color:var(--bg-nested-light)] px-3 py-2 text-fluid-sm font-semibold text-slate-300";
 
 const buildThresholds = (draft: ThresholdDraft): RegimeThresholds => {
   const { baseRate, tightness, risk } = parseDraft(draft);
@@ -458,7 +458,7 @@ export const ThresholdsPanel = ({
                   onClick={() => handlePresetApply(preset.thresholds)}
                   disabled={isPending}
                   aria-busy={isPending}
-                  className="weather-button inline-flex min-h-[44px] w-full flex-col items-start justify-center gap-1 px-4 py-3 text-left text-xs font-semibold transition-colors hover:border-sky-400/70 hover:text-slate-100 disabled:cursor-not-allowed disabled:border-slate-800 disabled:text-slate-400"
+                  className="weather-button inline-flex w-full flex-col items-start justify-center gap-1 px-4 py-3 text-left text-xs font-semibold transition-colors hover:border-sky-400/70 hover:text-slate-100 disabled:cursor-not-allowed disabled:border-[color:var(--border-subtle)] disabled:text-slate-400"
                 >
                   <span className="text-slate-100">{preset.label}</span>
                   <span className="text-fluid-sm font-medium text-slate-400">
@@ -528,7 +528,7 @@ export const ThresholdsPanel = ({
                       type="submit"
                       disabled={isPending}
                       aria-busy={isPending}
-                      className="weather-button inline-flex min-h-[44px] items-center justify-center gap-2 px-4 py-2 text-xs font-semibold transition-colors hover:border-sky-400/70 hover:text-slate-100 disabled:cursor-not-allowed disabled:border-slate-800 disabled:text-slate-400"
+                      className="weather-button inline-flex items-center justify-center gap-2 px-4 py-2 text-xs font-semibold transition-colors hover:border-sky-400/70 hover:text-slate-100 disabled:cursor-not-allowed disabled:border-[color:var(--border-subtle)] disabled:text-slate-400"
                     >
                       {isPending ? <SpinnerIcon className="h-3 w-3" /> : null}
                       {isPending ? "Applying" : "Apply lines"}
@@ -538,7 +538,7 @@ export const ThresholdsPanel = ({
                       onClick={handleReset}
                       disabled={isPending}
                       aria-busy={isPending}
-                      className="weather-button inline-flex min-h-[44px] items-center justify-center gap-2 px-4 py-2 text-xs font-semibold text-slate-400 transition-colors hover:border-sky-300/70 hover:text-slate-200 disabled:cursor-not-allowed disabled:border-slate-800 disabled:text-slate-400"
+                      className="weather-button inline-flex items-center justify-center gap-2 px-4 py-2 text-xs font-semibold text-slate-400 transition-colors hover:border-sky-300/70 hover:text-slate-200 disabled:cursor-not-allowed disabled:border-[color:var(--border-subtle)] disabled:text-slate-400"
                     >
                       {isPending ? <SpinnerIcon className="h-3 w-3" /> : null}
                       {isPending ? "Resetting" : "Reset"}

@@ -65,6 +65,7 @@
 
     /* Panels and hairlines */
     --bg-panel: #161b26;
+    --bg-nested-light: rgba(168, 192, 232, 0.07);
     --border-faint: rgba(232, 236, 244, 0.08);
     --border-subtle: rgba(232, 236, 244, 0.14);
     --border-strong: rgba(232, 236, 244, 0.42);

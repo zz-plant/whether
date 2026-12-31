@@ -229,7 +229,7 @@ export function ResourceArticlePage({ article, decisionArtifact }: { article: Re
 
                   return (
                     <figure key={`${section.heading}-embed-${importedEmbed.src}-${index}`} className="space-y-3">
-                      <div className="overflow-hidden rounded-lg border border-slate-700/80 bg-slate-950/70 shadow-[0_20px_60px_rgba(15,23,42,0.35)]">
+                      <div className="overflow-hidden rounded-lg border border-[color:var(--border-default)] bg-[color:var(--bg-nested)] shadow-[0_20px_60px_rgba(15,23,42,0.35)]">
                         <div className="aspect-video">
                           <iframe
                             src={importedEmbed.src}
@@ -258,7 +258,7 @@ export function ResourceArticlePage({ article, decisionArtifact }: { article: Re
           <section className="weather-panel space-y-3 px-6 py-6 print:border print:border-slate-300 print:bg-white">
             <h2 className="text-lg font-semibold text-slate-100 print:text-slate-900">FAQ</h2>
             {article.faqs.map((faq) => (
-              <div key={faq.question} className="space-y-1 border-t border-slate-700/80 pt-3 first:border-0 first:pt-0">
+              <div key={faq.question} className="space-y-1 border-t border-[color:var(--border-subtle)] pt-3 first:border-0 first:pt-0">
                 <h3 className="text-sm font-semibold text-slate-100 print:text-slate-900">{faq.question}</h3>
                 <p className="text-sm text-slate-200 print:text-slate-700">{faq.answer}</p>
               </div>
@@ -275,7 +275,7 @@ export function ResourceArticlePage({ article, decisionArtifact }: { article: Re
             <ActionLink href="/resources/decision-shield-overview" variant="pill" className="justify-center" data-conversion-event="request">
               How we check a decision
             </ActionLink>
-            <div className="space-y-2 border-t border-slate-700/80 pt-3 text-xs text-slate-300">
+            <div className="space-y-2 border-t border-[color:var(--border-subtle)] pt-3 text-xs text-slate-300">
               <p className="font-semibold text-slate-100">Related pages</p>
               <Link href={canonicalPillarPath} className="block text-sky-200 underline underline-offset-4">Capital discipline for venture-backed companies</Link>
               <Link href={boardFrameworkPath} className="block text-sky-200 underline underline-offset-4">Board-level capital discipline framework</Link>

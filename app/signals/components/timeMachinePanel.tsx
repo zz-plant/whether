@@ -301,7 +301,7 @@ export const TimeMachinePanel = ({
               type="submit"
               disabled={isPending}
               aria-busy={isPending}
-              className="weather-button-primary inline-flex min-h-[44px] items-center justify-center gap-2 px-4 py-2 text-xs font-semibold disabled:cursor-not-allowed disabled:border-slate-800 disabled:text-slate-400"
+              className="weather-button-primary inline-flex items-center justify-center gap-2 px-4 py-2 text-xs font-semibold disabled:cursor-not-allowed disabled:border-[color:var(--border-subtle)] disabled:text-slate-400"
             >
               {isPending ? <SpinnerIcon className="h-3 w-3" /> : null}
               {isPending ? "Loading" : "Show this month"}
@@ -348,7 +348,7 @@ export const TimeMachinePanel = ({
               </p>
             </div>
             {isDraft ? (
-              <div className="rounded-md border border-slate-700/70 bg-slate-900/40 basis-full px-3 py-3">
+              <div className="rounded-md border border-[color:var(--border-default)] bg-[color:var(--bg-nested-light)] basis-full px-3 py-3">
                 <p className="type-label text-slate-300">Month picked</p>
                 <p className="mt-2 text-sm text-slate-200">
                   {selectedLabel} is picked. Load it to see that month&apos;s guidance.

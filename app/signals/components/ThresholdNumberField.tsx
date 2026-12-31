@@ -51,7 +51,7 @@ export const ThresholdNumberField = ({
           onBlur={onBlur}
           aria-invalid={Boolean(error)}
           aria-describedby={error ? errorId : undefined}
-          className="weather-input min-h-[44px] w-full px-3 py-2 text-base"
+          className="weather-input w-full px-3 py-2 text-base"
         />
       </NumberField.Group>
     </NumberField.Root>

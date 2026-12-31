@@ -109,7 +109,7 @@ export function HistoryExplorer({
             <button
               type="button"
               onClick={clearSelection}
-              className="inline-flex min-h-[44px] items-center text-fluid-nano text-sky-200 hover:text-sky-100 underline decoration-sky-600"
+              className="weather-hit inline-flex items-center text-fluid-nano text-sky-200 hover:text-sky-100 underline decoration-sky-600"
             >
               Back to latest month
             </button>
@@ -124,7 +124,7 @@ export function HistoryExplorer({
           <select
             value={selectedYear}
             onChange={(event) => { setSelectedYear(Number(event.target.value)); setSelectedMonth(0); }}
-            className="weather-control min-h-[44px] px-3 py-1.5 text-xs font-medium"
+            className="weather-control px-3 py-1.5 text-xs font-medium"
             style={{ colorScheme: "light dark" }}
             aria-label="Select year"
           >

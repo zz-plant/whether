@@ -87,7 +87,7 @@ const RecordTable = ({ rows, caption }: { rows: TrackRecordRow[]; caption: strin
         <DataTableRow
           key={row.recordDate}
           rule="hairline"
-          className={row.changed ? "bg-slate-900/40" : undefined}
+          className={row.changed ? "bg-[color:var(--bg-nested-light)]" : undefined}
         >
           {/* "Jul 31, 2026" wraps onto two lines in a 26% column at phone
               width; the month alone is the fact the row is keyed on. */}
@@ -238,7 +238,7 @@ export function TrackRecordTable({
         queryKey="months"
         initialOpen={allMonthsOpen}
         className="weather-auto-chevron"
-        summaryClassName="cursor-pointer select-none rounded-lg border border-slate-800/60 bg-slate-950/30 px-3 py-2 text-fluid-sm font-medium text-slate-300"
+        summaryClassName="cursor-pointer select-none rounded-lg border border-[color:var(--border-subtle)] bg-[color:var(--bg-nested-light)] px-3 py-2 text-fluid-sm font-medium text-slate-300"
         summary={
           <span>
             Monthly readings ({record.allRows.length.toLocaleString("en-US")}) ·{" "}

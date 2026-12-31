@@ -27,13 +27,13 @@ type ClipboardActionRowProps = {
    white text, so the pair rendered white on white — the published brief's
    "Copy Slack update", its primary action, read as an empty box until 2026-09-30. */
 const BUTTON_VARIANT_CLASS: Record<"button" | "primary" | "pill", string> = {
-  button: "weather-button hover:border-sky-400/70 hover:text-slate-100 disabled:border-slate-800 disabled:text-slate-400",
+  button: "weather-button hover:border-sky-400/70 hover:text-slate-100 disabled:border-[color:var(--border-subtle)] disabled:text-slate-400",
   /* No text colour of its own, resting or hovered: `.weather-button-primary` sets the
      label to the ground colour. The hover ink the outlined variants use is the fill's
      own colour on the light theme, so under a pointer the label vanished, and so did
      the "Copied" that answers the click (2026-12-22). */
   primary: "weather-button-primary disabled:opacity-70",
-  pill: "weather-pill text-slate-200 hover:border-sky-400/70 hover:text-slate-100 disabled:border-slate-800 disabled:text-slate-400",
+  pill: "weather-pill text-slate-200 hover:border-sky-400/70 hover:text-slate-100 disabled:border-[color:var(--border-subtle)] disabled:text-slate-400",
 };
 
 /* `text-fluid-sm` at every size, as `ActionLink` sets its buttons (2026-11-06). The
@@ -77,7 +77,7 @@ export function ClipboardActionRow({
         onClick={onClick}
         disabled={isDisabled}
         aria-busy={isCopying}
-        className={`${BUTTON_VARIANT_CLASS[buttonVariant]} ${BUTTON_BASE_CLASS} ${compact ? "min-h-[44px] px-3 py-1" : "min-h-[44px]"} ${buttonClassName ?? ""}`.trim()}
+        className={`${BUTTON_VARIANT_CLASS[buttonVariant]} ${BUTTON_BASE_CLASS} ${compact ? "px-3 py-1" : ""} ${buttonClassName ?? ""}`.trim()}
       >
         {buttonIcon ? <span className="mr-1.5 inline-flex items-center">{buttonIcon}</span> : null}
         {buttonLabel}

@@ -43,16 +43,16 @@ const TINT_IDLE = "border-[color:var(--border-default)] text-slate-300 hover:bg-
 
 /* Two across is a wide key with room to pad; three across in the same popover is tighter. */
 const KEY_BASE =
-  "weather-key flex min-h-[44px] flex-col items-start text-left text-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400";
+  "weather-key flex flex-col items-start text-left text-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400";
 const KEY_PADDING = { 2: "px-2.5 py-1.5", 3: "p-2" } as const;
 
 const PANEL_BASE =
   "inline-flex min-h-[44px] items-center justify-center rounded-md border px-2 py-2 text-fluid-sm font-semibold transition-colors";
 const PANEL_SELECTED =
   "border-sky-400/70 bg-sky-500/12 text-slate-100 shadow-[inset_0_0_0_1px_rgba(125,211,252,0.08)]";
-const PANEL_IDLE = "border-slate-800/70 bg-slate-950/55 text-slate-300";
+const PANEL_IDLE = "border-[color:var(--border-subtle)] bg-[color:var(--bg-nested)] text-slate-300";
 const PANEL_AVAILABLE = "hover:border-sky-400/70 hover:text-slate-100";
-const PANEL_UNAVAILABLE = "cursor-not-allowed bg-slate-950/20 text-slate-400";
+const PANEL_UNAVAILABLE = "cursor-not-allowed bg-[color:var(--bg-nested-light)] text-slate-400";
 
 /* `min-w-0`: a fieldset's minimum width is its content's, so a grid of truncated second lines
    would widen the popover rather than truncate. */

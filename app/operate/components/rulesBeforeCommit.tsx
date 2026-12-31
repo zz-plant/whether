@@ -107,7 +107,7 @@ export function RulesBeforeCommit({
           onClick={handleToggle}
           aria-expanded={isExpanded}
           aria-controls={rulesId}
-          className="weather-button inline-flex min-h-[44px] items-center justify-center px-4 py-2 text-xs font-semibold hover:border-sky-400/70 hover:text-slate-100 cursor-pointer"
+          className="weather-button inline-flex items-center justify-center px-4 py-2 text-xs font-semibold hover:border-sky-400/70 hover:text-slate-100 cursor-pointer"
         >
           {isExpanded ? "Show top 3 only" : "Show all rules"}
         </button>

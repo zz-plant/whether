@@ -104,7 +104,7 @@ export function TimeMachineDatePicker({ onClose }: { onClose: () => void }) {
           ) : <p className="mt-2 text-xs text-slate-400">No data for {selectedYear}.</p>}
         </div>
       )}
-      <div className="mt-4 border-t border-slate-800/60 pt-3 text-center">
+      <div className="mt-4 border-t border-[color:var(--border-subtle)] pt-3 text-center">
         {/* The page's own name: there is no "History Dashboard". */}
         <Link href="/history" onClick={() => onClose()} className="weather-hit inline-flex items-center gap-1 text-fluid-nano font-medium text-sky-200 hover:text-sky-100 hover:underline">
           Open History &rarr;

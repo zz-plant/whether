@@ -83,7 +83,7 @@ export function CompanyFilingLookup({ onFiling }: { onFiling: (filing: CompanyFi
             onClick={() => {
               void fetchFiling(symbol);
             }}
-            className="weather-hit weather-focus-ring rounded-md border border-[color:var(--border-subtle)] bg-[color:var(--bg-nested)] px-2 py-0.5 font-mono text-xs font-medium text-slate-200 transition-colors hover:border-[color:var(--border-strong)] hover:text-white disabled:opacity-60"
+            className="weather-hit weather-focus-ring rounded-md border border-[color:var(--border-subtle)] bg-[color:var(--bg-nested)] px-2 py-0.5 font-mono text-xs font-medium text-slate-200 transition-colors hover:border-[color:var(--border-strong)] hover:text-slate-100 disabled:opacity-60"
           >
             {symbol}
           </button>

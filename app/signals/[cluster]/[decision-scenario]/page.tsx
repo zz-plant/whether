@@ -216,7 +216,7 @@ export default async function SignalDecisionScenarioPage({ params }: { params: P
             from a search result. The scale is printed here rather than behind a link,
             because a reader who has to leave to decode "above 76" never comes back to
             the call. Both scales, since a pause line can name either score. */}
-        <dl className="space-y-0.5 text-fluid-nano text-white/55">
+        <dl className="space-y-0.5 text-fluid-nano text-slate-400">
           {(["tightness", "riskAppetite"] as const).map((key) => (
             <div key={key} className="flex flex-wrap gap-x-1.5">
               <dt>{ruleMetricLabel[key]}, out of 100:</dt>
@@ -242,7 +242,7 @@ export default async function SignalDecisionScenarioPage({ params }: { params: P
               intent: contentIntent,
               ctaId: "copy_signal_brief",
             }}
-            className="weather-button-primary inline-flex min-h-[44px] items-center justify-center px-4 py-2 text-xs font-semibold"
+            className="weather-button-primary inline-flex items-center justify-center px-4 py-2 text-xs font-semibold"
           />
           <ActionLink href="/" variant="inline">This week&apos;s full brief</ActionLink>
           {leadAnswer ? (
@@ -255,7 +255,7 @@ export default async function SignalDecisionScenarioPage({ params }: { params: P
         <p className="text-sm text-slate-300">{payload.citationMeta}</p>
         <div className="weather-grid gap-3 [--col-min:13rem]">
           {payload.evidence.map((item) => (
-            <article key={item.title} className="rounded-lg border border-slate-700/70 bg-slate-950/50 px-4 py-4">
+            <article key={item.title} className="rounded-lg border border-[color:var(--border-default)] bg-[color:var(--bg-nested)] px-4 py-4">
               <p className="type-eyebrow">{item.confidenceLabel}</p>
               <p className="mt-2 text-sm font-semibold text-slate-100">{item.title}</p>
               <p className="mt-2 text-sm text-slate-300">{item.summary}</p>

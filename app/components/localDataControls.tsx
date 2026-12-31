@@ -2,6 +2,7 @@
 
 import { useId, useState, type ChangeEvent } from "react";
 import { STORAGE_KEYS } from "../../lib/storage/keys";
+import { ActionButton } from "./ui/actionLink";
 
 /** What a tab counts for itself is no use on another device. */
 const TAB_KEYS: readonly string[] = [STORAGE_KEYS.landing, STORAGE_KEYS.operatorWorkflowLastPath, STORAGE_KEYS.scriptReloads];
@@ -110,35 +111,23 @@ export function LocalDataControls() {
     <div className="space-y-2">
       <p className="text-sm font-semibold text-slate-200">Manage this browser&rsquo;s data</p>
       <div className="flex flex-wrap items-center gap-2">
-        <button
-          type="button"
-          onClick={exportData}
-          className="weather-button weather-focus-ring weather-press-scale inline-flex min-h-[44px] items-center px-3 py-2 text-fluid-sm font-semibold"
-        >
+        <ActionButton variant="ghost" onClick={exportData} className="px-3">
           Export data
-        </button>
+        </ActionButton>
         <label
           htmlFor={fileId}
-          className="weather-button weather-focus-ring weather-press-scale inline-flex min-h-[44px] cursor-pointer items-center px-3 py-2 text-fluid-sm font-semibold"
+          className="weather-button weather-focus-ring weather-press-scale inline-flex cursor-pointer items-center px-3 py-2 text-fluid-sm font-semibold"
         >
           Import and replace
         </label>
         <input id={fileId} type="file" accept="application/json,.json" className="sr-only" onChange={(event) => void importData(event)} />
-        <button
-          type="button"
-          onClick={clearData}
-          className="weather-button weather-focus-ring weather-press-scale inline-flex min-h-[44px] items-center px-3 py-2 text-fluid-sm font-semibold"
-        >
+        <ActionButton variant="ghost" onClick={clearData} className="px-3">
           {confirmingClear ? "Yes, clear it" : "Clear saved data"}
-        </button>
+        </ActionButton>
         {confirmingClear ? (
-          <button
-            type="button"
-            onClick={() => setConfirmingClear(false)}
-            className="weather-button weather-focus-ring weather-press-scale inline-flex min-h-[44px] items-center px-3 py-2 text-fluid-sm font-semibold"
-          >
+          <ActionButton variant="ghost" onClick={() => setConfirmingClear(false)} className="px-3">
             Keep it
-          </button>
+          </ActionButton>
         ) : null}
       </div>
       <output aria-live="polite" className="block min-h-[1.25rem] text-fluid-sm text-slate-300">

@@ -29,7 +29,7 @@ function BoundedBandRail({ band, idSuffix }: { band: HorizonSignalBand; idSuffix
         <p className="text-fluid-nano text-slate-400">
           {band.label}{" "}
           <span className="font-semibold tabular-nums text-slate-200">{score}</span>
-          <span className="text-white/35">/100</span>
+          <span className="text-slate-400">/100</span>
           <span className="text-slate-300">: {signalReadingMeaning(band.key, band.current)}</span>
           {delta ? (
             <span
@@ -101,7 +101,7 @@ export function CadenceCallCard({ model }: { model: CadenceCallModel }) {
             typography.css, so the face needs no utility here. */}
         <h2
           id={headingId}
-          className="max-w-2xl text-pretty font-semibold text-fluid-2xl leading-tight tracking-[-0.012em] text-white"
+          className="max-w-2xl text-pretty font-semibold text-fluid-2xl leading-tight tracking-[-0.012em] text-slate-100"
         >
           {model.headline}
         </h2>
@@ -155,7 +155,7 @@ export function CadenceCallCard({ model }: { model: CadenceCallModel }) {
 
       {model.history.length > 0 ? (
         <div className="space-y-1.5 border-t border-[color:var(--border-faint)] pt-3">
-          <p className="type-eyebrow text-white/60">{model.historyLabel}</p>
+          <p className="type-eyebrow text-slate-300">{model.historyLabel}</p>
           <ol className="flex flex-wrap items-center gap-1.5">
             {model.history.map((point) => (
               <li

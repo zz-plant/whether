@@ -34,7 +34,7 @@ The variables the `@whether/ui` pieces read are listed in
 | `segmentedControl.tsx` | `SegmentedControl` and `LabeledSegmentedControl`: picking one of a few options, with press-again-to-clear when asked. |
 | `tooltip.tsx` | Tooltip parts (Base UI). |
 | `dialog.tsx` | Dialog parts (Base UI): modals and the help sheet. |
-| `slidePanel.tsx` | `SlidePanel`: a dialog that slides in from the corner or up as a sheet (share rail, time machine). |
+| `slidePanel.tsx` | `SlidePanel`, `OVERLAY_BACKDROP_CLASS`, `SLIDE_PANEL_BACKDROP_CLASS`: a dialog that slides in from the corner or up as a sheet (share rail, time machine), plus the shared overlay backdrop classes. |
 | `dataTable.tsx` | `DataTable` and its head, body, row, header and cell parts: every table. Caption first, scopes set, optional stacked phone layout. |
 | `button.tsx` | `Button`, `buttonVariants`. |
 | `closeControl.ts` | `CLOSE_CONTROL_CLASS`: the one 44px close key. |
@@ -46,7 +46,7 @@ The variables the `@whether/ui` pieces read are listed in
 
 | File | Use it for |
 | --- | --- |
-| `actionLink.tsx` | `ActionLink`, `PlainActionLink`: a link that reads as text inside a sentence. |
+| `actionLink.tsx` | `ActionLink`, `PlainActionLink`, `ActionButton`: shared primary/pill/ghost/inline links and buttons. |
 | `areaTable.tsx` | `AreaTable`: a decision area as a stable row (built on `DataTable`). |
 | `boundedValue.tsx` | `BoundedValue`: a bounded rule read at a glance. |
 | `breadcrumbs.tsx` | `Breadcrumbs`, with its structured data. |

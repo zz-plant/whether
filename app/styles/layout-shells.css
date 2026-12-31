@@ -6,20 +6,6 @@
   background-color: var(--bg-body);
 }
 
-/* Tier 2: Secondary surfaces — bands, section bodies */
-.weather-surface-secondary {
-  border-radius: var(--radius-lg);
-  border: 1px solid var(--border-default);
-  background: var(--bg-raised);
-  box-shadow: none;
-}
-
-.weather-panel-static {
-  border-radius: var(--radius-lg);
-  border: 1px solid var(--border-default);
-  background: var(--bg-raised);
-}
-
 .weather-page-shell {
   margin-inline: auto;
   display: flex;
@@ -651,7 +637,6 @@ a.weather-hub-link-card:hover {
 }
 
 .weather-panel,
-.weather-panel-static,
 .weather-secondary-header,
 .weather-secondary-section {
   min-width: 0;

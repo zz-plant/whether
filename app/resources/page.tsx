@@ -48,7 +48,7 @@ export const metadata: Metadata = buildPageMetadata({
 /** Typed route for a direct-answer page; the dynamic segment is `[slug]`. */
 const answerPageHref = (slug: string): Route => `/answers/${slug}`;
 
-const ROW_CLASS = "grid min-h-[44px] grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 py-3 hover:bg-slate-900/40";
+const ROW_CLASS = "grid min-h-[44px] grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 py-3 hover:bg-[color:var(--bg-nested-light)]";
 
 /*
  * Guides: the answers and the long-form guides for each decision area, the
@@ -309,7 +309,7 @@ export default async function ResourcesHubPage({
                       <li key={guide.slug} className="max-w-none">
                         <Link
                           href={buildGuidedTranslationHref({ stakeholder: guide.slug, stage: resolvedSearchParams?.stage })}
-                          className="grid min-h-[44px] grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 py-2.5 hover:bg-slate-900/40"
+                          className="grid min-h-[44px] grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 py-2.5 hover:bg-[color:var(--bg-nested-light)]"
                         >
                           <p className="text-sm font-semibold text-slate-100">{guide.title}</p>
                           <span aria-hidden="true" className="row-span-2 shrink-0 text-slate-500">›</span>
@@ -321,7 +321,7 @@ export default async function ResourcesHubPage({
                       <li key={stage.slug} className="max-w-none">
                         <Link
                           href={buildGuidedTranslationHref({ stage: stage.slug, stakeholder: resolvedSearchParams?.stakeholder })}
-                          className="grid min-h-[44px] grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 py-2.5 hover:bg-slate-900/40"
+                          className="grid min-h-[44px] grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 py-2.5 hover:bg-[color:var(--bg-nested-light)]"
                         >
                           <p className="text-sm font-semibold text-slate-100">{stage.title}</p>
                           <span aria-hidden="true" className="row-span-2 shrink-0 text-slate-500">›</span>

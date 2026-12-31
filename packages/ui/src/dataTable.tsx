@@ -51,13 +51,13 @@ const STACK = {
 
 /** The rule under the header row, with the header's muted ink. */
 const HEAD_RULE = {
-  hairline: "border-b border-slate-800/80 text-slate-400",
+  hairline: "border-b border-[color:var(--border-subtle)] text-slate-400",
 } as const;
 
 /** The rule between body rows. */
 const ROW_RULE = {
   /** Under each row but the last. */
-  hairline: "border-b border-slate-800/40 last:border-0",
+  hairline: "border-b border-[color:var(--border-faint)] last:border-0",
   "subtle-above": "border-t border-[color:var(--border-subtle)]",
   "subtle-below": "border-b border-[color:var(--border-subtle)]",
   "faint-above": "border-t border-[color:var(--border-faint)]",

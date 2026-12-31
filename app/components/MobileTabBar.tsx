@@ -14,6 +14,7 @@ import {
 } from "../../lib/navigation/globalHeader";
 import { placePopoverElement } from "../../lib/navigation/popoverPlacement";
 import { MobileNavContent } from "./globalHeaderNavClient";
+import { OVERLAY_BACKDROP_CLASS } from "./ui/slidePanel";
 
 const TAB_ICONS: Record<NavigationGroupKey, typeof Home> = {
   "this-week": Home,
@@ -263,7 +264,7 @@ export function MobileTabBar({ pathname: propPathname }: { pathname?: string } =
 
       <Drawer.Root open={showMore} onOpenChange={setShowMore}>
         <Drawer.Portal>
-          <Drawer.Backdrop className="fixed inset-0 z-[var(--z-overlay)] bg-black/50 backdrop-blur-sm" />
+          <Drawer.Backdrop className={OVERLAY_BACKDROP_CLASS} />
           <Drawer.Viewport className="fixed inset-0 z-[var(--z-modal)] flex items-end md:hidden">
             <Drawer.Popup className="w-full max-h-[85dvh] overflow-y-auto overscroll-contain rounded-t-2xl border border-[color:var(--border-default)] bg-[color:var(--bg-panel)] shadow-2xl">
               {/* Every group's pages, not the bar's tabs: Guides has no tab, and the

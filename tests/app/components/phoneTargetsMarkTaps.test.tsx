@@ -30,7 +30,8 @@ describe("the card a tap opens", () => {
         Open Sep 2022
       </PlainActionLink>,
     );
-    assert.match(link, /class="[^"]*\bmin-h-\[44px\][^"]*\bmin-w-11\b/);
+    assert.match(link, /class="[^"]*\bweather-pill\b[^"]*\bmin-w-11\b/);
+    assert.match(source("app/styles/controls.css"), /\.weather-pill\s*\{[^}]*min-height:\s*44px/);
     assert.match(CLOSE_CONTROL_CLASS, /\bmin-h-11\b/);
     assert.match(CLOSE_CONTROL_CLASS, /\bmin-w-11\b/);
     const island = source("app/components/ui/markReadout.tsx");

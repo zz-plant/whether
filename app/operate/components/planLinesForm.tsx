@@ -200,7 +200,7 @@ export function PlanLinesForm({
             </fieldset>
           );
           return (
-            <li key={line.area} className="space-y-2 border-t border-slate-800/70 pt-3" data-plan-area={line.area}>
+            <li key={line.area} className="space-y-2 border-t border-[color:var(--border-subtle)] pt-3" data-plan-area={line.area}>
               <label className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-slate-100">
                 <input
                   ref={index === 0 ? firstArea : undefined}
@@ -305,7 +305,7 @@ export function PlanLinesForm({
           </p>
           <p className="max-w-[60ch] text-xs text-slate-400">
             We store only your email, the lines you picked and, if you include it, your runway band (never a figure). Send again to update them, then confirm.{" "}
-            <Link href="/privacy" className="weather-hit underline decoration-slate-600 underline-offset-4 hover:text-white">
+            <Link href="/privacy" className="weather-hit underline decoration-slate-600 underline-offset-4 hover:text-slate-100">
               What is stored
             </Link>
             .

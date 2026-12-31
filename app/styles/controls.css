@@ -473,6 +473,7 @@ details[open] > summary[data-chevron]::after,
 /* Motion is the press only (§XXVI): the selected paint, the lamp and the scale's
    pointer change at once, so the chosen key reads as chosen the moment it is. */
 .weather-segment-option {
+  min-height: 44px;
   border: 1px solid transparent;
   border-radius: var(--radius-md);
   color: var(--app-text-muted);
@@ -658,6 +659,7 @@ a.weather-step-key:active {
    (the calendar picker's months and known periods). Unchosen keys sit flat with
    an edge; the chosen one stands proud and lights its lamp, as in a track. */
 .weather-key {
+  min-height: 44px;
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
   background-color: var(--bg-nested);

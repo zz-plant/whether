@@ -803,41 +803,9 @@ html[data-theme="light"] [data-regime="SCARCITY"] { --regime-sky-top: #cde6f8; -
   --color-cyan-400: var(--accent-action);
 }
 
-/* Light mode: remap opacity-based v2 styles onto the three text roles.
-   154 usages spread across 12 alpha steps used to be mapped one line at a time,
-   and an unmapped step stays literally white — invisible on a light surface.
-   Matching the class attribute at a boundary removes that failure mode: any
-   alpha lands on a role, so a new text-white/NN can never render blank.
-
-   /75 and up is primary text, /50-/70 is secondary, below /50 is muted.
-   The muted floor is --app-text-muted, the lightest text role that clears AA
-   on this ground. */
+/* Light mode body ink; all text, surface, and border utilities now bind
+   directly to semantic tokens (DD-043 closed: raw palette patch rules removed). */
 [data-theme="light"] body { color: var(--app-text); }
-[data-theme="light"] [class^="text-white"], [data-theme="light"] [class*=" text-white"] { color: var(--app-text-muted) !important; }
-[data-theme="light"] [class^="text-white/5"], [data-theme="light"] [class*=" text-white/5"],
-[data-theme="light"] [class^="text-white/6"], [data-theme="light"] [class*=" text-white/6"],
-[data-theme="light"] [class^="text-white/7"], [data-theme="light"] [class*=" text-white/7"] { color: var(--app-text-secondary) !important; }
-[data-theme="light"] [class^="text-white/75"], [data-theme="light"] [class*=" text-white/75"],
-[data-theme="light"] [class^="text-white/8"], [data-theme="light"] [class*=" text-white/8"],
-[data-theme="light"] [class^="text-white/9"], [data-theme="light"] [class*=" text-white/9"],
-[data-theme="light"] [class$="text-white"], [data-theme="light"] [class*="text-white "] { color: var(--app-text) !important; }
-
-/* Dark mode: floor the low-opacity text-white steps. The /30-/55 tiers land at
-   3.1-4.9:1 on the panel surfaces — /40 (16 usages) fails AA outright — and
-   they are exactly the timestamps/helper text the DD-006 audit flagged as
-   effortful. Remapped to the muted role (≈ white at 63% here) rather than
-   edited per call site so a new low-alpha class can never reintroduce the
-   failure. /25 and below are excluded: those are decorative (separators,
-   watermarks), not text meant to be read. Same class-boundary anchoring as the
-   light block above, so hover:/focus: variants keep their own treatment. */
-html:not([data-theme="light"]) [class^="text-white/3"], html:not([data-theme="light"]) [class*=" text-white/3"],
-html:not([data-theme="light"]) [class^="text-white/4"], html:not([data-theme="light"]) [class*=" text-white/4"],
-html:not([data-theme="light"]) [class^="text-white/5"], html:not([data-theme="light"]) [class*=" text-white/5"] {
-  color: var(--app-text-muted) !important;
-}
-
-/* Slate text is bound to theme text roles via @theme inline in this file */
-[data-theme="light"] .bg-white\/\[0\.04\] { background: var(--bg-nested-light) !important; }
 
 html[data-theme="light"] .weather-input,
 html[data-theme="light"] .weather-control { color: var(--text-primary); border-color: var(--border-strong); background: var(--bg-panel); }
@@ -857,20 +825,9 @@ html[data-theme="light"] .weather-pill[aria-current="page"] {
   border-color: var(--accent-action);
   background-color: color-mix(in srgb, var(--accent-action) 10%, transparent);
 }
-/* Dark nested surfaces (bg-slate-800/900/950 at any alpha) inverted to a light
-   tint. Enumerating single alphas missed bg-slate-950/45, which composited to a
-   mid-grey card that swallowed its own label text on /evidence. Anchored to a
-   class boundary so hover:/focus: variants keep their own treatment. */
-html[data-theme="light"] [class^="bg-slate-950"], html[data-theme="light"] [class*=" bg-slate-950"],
-html[data-theme="light"] [class^="bg-slate-900"], html[data-theme="light"] [class*=" bg-slate-900"] { background-color: var(--bg-nested-light) !important; }
-html[data-theme="light"] [class^="bg-slate-800"], html[data-theme="light"] [class*=" bg-slate-800"] { background-color: rgba(15, 20, 25, 0.05) !important; }
-html[data-theme="light"] [class^="border-slate-800"], html[data-theme="light"] [class*=" border-slate-800"],
-html[data-theme="light"] [class^="border-slate-900"], html[data-theme="light"] [class*=" border-slate-900"] { border-color: var(--border-subtle) !important; }
-/* The hue patches that lived here — a 700-level hex per hue for text-<hue>-*,
-   a darker one on hover, a dark blue for every sky focus ring, a 50-level
-   wash for each 900/950 tint — went on 2026-10-09: the ramps resolve to roles
-   (the block after .dark above), and the roles carry their own light values,
-   so text-amber-300 is the light red here without a rule of its own. */
+/* The hue and dark-slate patch tables that lived here were removed once all
+   call sites migrated to semantic tokens (DD-043, held at 0 by
+   tests/repoRules/themeRawPaletteRatchet.test.ts). */
 
 /* Retina resolves the tight contact layer honestly; on 1x displays it rounds to
    a hard 1px line and reads as a second border, so soften it there. Borders move

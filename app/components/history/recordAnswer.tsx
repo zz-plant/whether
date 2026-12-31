@@ -104,7 +104,7 @@ export function RecordAnswer({
           queryKey={CHANGES_QUERY_KEY}
           initialOpen={changesOpen}
           className="weather-auto-chevron"
-          summaryClassName="cursor-pointer select-none rounded-lg border border-slate-800/60 bg-slate-950/30 px-3 py-2 text-fluid-sm font-medium text-slate-300"
+          summaryClassName="cursor-pointer select-none rounded-lg border border-[color:var(--border-subtle)] bg-[color:var(--bg-nested-light)] px-3 py-2 text-fluid-sm font-medium text-slate-300"
           summary={<span>Every change, {alignment.monthsEachSide} months either side</span>}
         >
           <div className="mt-4" data-change-alignment-block>

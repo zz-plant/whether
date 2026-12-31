@@ -87,12 +87,12 @@ export function PresentationFrames({ onExit }: { onExit: () => void }) {
   return (
     <Dialog.Root open onOpenChange={(next) => { if (!next) onExit(); }}>
       <Dialog.Portal>
-        <Dialog.Backdrop className="fixed inset-0 z-[var(--z-presentation)] bg-slate-950/95 backdrop-blur-sm" />
+        <Dialog.Backdrop className="fixed inset-0 z-[var(--z-presentation)] bg-[color:var(--bg-body)]/95 backdrop-blur-sm" />
         <Dialog.Popup
           className="fixed inset-0 z-[var(--z-presentation)] flex flex-col justify-between p-6 sm:p-12"
           aria-label="Brief presentation"
         >
-          <div className="flex items-center justify-between gap-4 text-fluid-sm text-white/50">
+          <div className="flex items-center justify-between gap-4 text-fluid-sm text-slate-400">
             <span className="type-eyebrow">{artifact.title} · {artifact.recordDateLabel}</span>
             <span className="flex items-center gap-2">
               <span className="tabular-nums" aria-hidden="true">
@@ -116,7 +116,7 @@ export function PresentationFrames({ onExit }: { onExit: () => void }) {
 
             {frame === 0 ? (
               <div className="mt-4 space-y-6">
-                <p className="text-[clamp(1.75rem,5vw,3.25rem)] font-semibold leading-[1.15] tracking-[-0.015em] text-white">
+                <p className="text-[clamp(1.75rem,5vw,3.25rem)] font-semibold leading-[1.15] tracking-[-0.015em] text-slate-100">
                   {artifact.call}
                 </p>
                 {artifact.actionNow && artifact.actionNow.trim() !== artifact.call.trim() ? (
@@ -127,7 +127,7 @@ export function PresentationFrames({ onExit }: { onExit: () => void }) {
                 ) : null}
                 {/* Each score with its meaning: a room reading "64/100" off a
                     shared screen cannot tell which end is bad. */}
-                <p className="text-fluid-sm text-white/50">
+                <p className="text-fluid-sm text-slate-400">
                   {artifact.regimeLabel} · <SignalReading signalKey="tightness" score={artifact.tightness} />
                   {typeof artifact.riskAppetite === "number" ? (
                     <>
@@ -142,14 +142,14 @@ export function PresentationFrames({ onExit }: { onExit: () => void }) {
             {frame === 1 ? (
               <div className="mt-4 space-y-5">
                 {revisit.length === 0 ? (
-                  <p className="text-[clamp(1.5rem,4vw,2.5rem)] font-semibold leading-tight text-white">
+                  <p className="text-[clamp(1.5rem,4vw,2.5rem)] font-semibold leading-tight text-slate-100">
                     Nothing reopens this week.
                   </p>
                 ) : (
                   <ol className="space-y-5">
                     {revisit.map((item) => (
                       <li key={item.label}>
-                        <p className="text-[clamp(1.25rem,3vw,2rem)] font-semibold leading-tight text-white">
+                        <p className="text-[clamp(1.25rem,3vw,2rem)] font-semibold leading-tight text-slate-100">
                           {item.label}
                         </p>
                         <p className="mt-1 text-[clamp(0.95rem,1.8vw,1.25rem)] leading-snug text-slate-300">
@@ -160,7 +160,7 @@ export function PresentationFrames({ onExit }: { onExit: () => void }) {
                   </ol>
                 )}
                 {artifact.noChangeAreas && artifact.noChangeAreas.length > 0 ? (
-                  <p className="border-t border-[color:var(--border-subtle)] pt-4 text-fluid-sm text-white/45">
+                  <p className="border-t border-[color:var(--border-subtle)] pt-4 text-fluid-sm text-slate-400">
                     Unchanged: {artifact.noChangeAreas.join(" · ")}
                   </p>
                 ) : null}
@@ -170,15 +170,15 @@ export function PresentationFrames({ onExit }: { onExit: () => void }) {
             {frame === 2 ? (
               <div className="mt-4 space-y-5">
                 {conditions.length === 0 ? (
-                  <p className="text-[clamp(1.5rem,4vw,2.5rem)] font-semibold leading-tight text-white">
+                  <p className="text-[clamp(1.5rem,4vw,2.5rem)] font-semibold leading-tight text-slate-100">
                     There&rsquo;s no pause or restart line this week.
                   </p>
                 ) : (
                   <dl className="space-y-5">
                     {conditions.map((entry) => (
                       <div key={entry.label}>
-                        <dt className="type-eyebrow text-white/50">{entry.label}</dt>
-                        <dd className="mt-1 text-[clamp(1.15rem,2.8vw,1.85rem)] font-medium leading-snug text-white">
+                        <dt className="type-eyebrow text-slate-400">{entry.label}</dt>
+                        <dd className="mt-1 text-[clamp(1.15rem,2.8vw,1.85rem)] font-medium leading-snug text-slate-100">
                           {entry.value}
                         </dd>
                       </div>
@@ -190,7 +190,7 @@ export function PresentationFrames({ onExit }: { onExit: () => void }) {
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="text-fluid-nano text-white/35">
+            <p className="text-fluid-nano text-slate-400">
               ← → to move · Esc to exit · Source: {artifact.source}
             </p>
             <div className="flex items-center gap-2">

@@ -52,7 +52,7 @@ export function TemplateActions() {
       <button
         type="button"
         onClick={handlePrint}
-        className="weather-button-primary min-h-[44px] px-5 py-2.5 text-xs font-semibold"
+        className="weather-button-primary px-5 py-2.5 text-xs font-semibold"
       >
         Print this page
       </button>

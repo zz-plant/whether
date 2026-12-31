@@ -79,7 +79,7 @@ export function DropZone({
         <span className="flex flex-wrap items-center gap-2">
           <label
             htmlFor={fileId}
-            className="weather-button weather-focus-ring inline-flex min-h-[44px] cursor-pointer items-center px-3 py-1.5 text-fluid-sm font-semibold"
+            className="weather-button weather-focus-ring inline-flex cursor-pointer items-center px-3 py-1.5 text-fluid-sm font-semibold"
           >
             Choose file
           </label>
