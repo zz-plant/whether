@@ -1,65 +1,53 @@
 import { NextResponse } from "next/server";
-import { getRegimeAlertRepository } from "../../../lib/storage/regimeAlertRepository";
+import { getRegimePublicLabel } from "../../../lib/regimePresentation";
 import {
-  buildSignalAlertPayload,
-  shouldCreateSignalAlert,
-  type RegimeAlertEvent,
-  type SignalAlertInputPayload,
-} from "../../../lib/signalOps";
-import { buildLineage } from "../../../lib/storage/lineage";
-import { requireCronAuth } from "../../../lib/api/cronAuth";
+  getPostureTransitionEventRepository,
+  type PostureTransitionEvent,
+} from "../../../lib/storage/postureTransitionEventRepository";
 
-/* Alert history is browser-readable; only the cron-owned write path requires its secret. */
+/** One page of the log's own store, which lists oldest first, so the newest changes are only on hand once it is read whole. */
+const LOG_READ_LIMIT = 1000;
+
+const toAlert = (event: PostureTransitionEvent) => ({
+  id: event.id,
+  createdAt: event.recordedAt,
+  recordDate: event.effectiveRecordDate,
+  from: event.fromState ? getRegimePublicLabel(event.fromState) : null,
+  to: getRegimePublicLabel(event.toState),
+  fromKey: event.fromState,
+  toKey: event.toState,
+  reason: event.reason,
+  scores: event.triggerMetrics
+    ? { tightness: event.triggerMetrics.tightness, riskAppetite: event.triggerMetrics.riskAppetite }
+    : null,
+});
+
+/**
+ * Each change of conditions, newest first, from the log the daily run writes
+ * (`refreshOperatingState`). It read a second log until 2026-12-30, which only a `POST` to this
+ * address wrote and no scheduled job called, so the changes in September and November were
+ * never on it.
+ */
 export async function GET(request: Request) {
   const url = new URL(request.url);
   const cursor = url.searchParams.get("cursor");
   const limitRaw = url.searchParams.get("limit");
   const limit = limitRaw ? Math.max(1, Math.min(200, Number.parseInt(limitRaw, 10) || 64)) : 64;
 
-  const repository = getRegimeAlertRepository();
-  const listed = await repository.listAlerts({ cursor, limit });
+  const repository = getPostureTransitionEventRepository();
+  const { events } = await repository.list({ limit: LOG_READ_LIMIT });
+  /* The cursor is the last alert a caller has. One that is not on the log starts from the newest. */
+  const start = cursor ? events.findIndex((event) => event.id === cursor) + 1 : 0;
+  const page = events.slice(start, start + limit);
 
   return NextResponse.json({
-    alerts: listed.alerts,
+    alerts: page.map(toAlert),
     pagination: {
       cursor,
-      nextCursor: listed.nextCursor,
+      nextCursor: start + limit < events.length ? (page.at(-1)?.id ?? null) : null,
       limit,
-      returned: listed.alerts.length,
+      returned: page.length,
     },
-    backend: repository.backendStatus(),
-  });
-}
-
-export async function POST(request: Request) {
-  const authError = requireCronAuth(request);
-  if (authError) return authError;
-  const requestPayload = (await request.json()) as SignalAlertInputPayload;
-  const repository = getRegimeAlertRepository();
-  const latest = await repository.latestAlert();
-  const payload = buildSignalAlertPayload(requestPayload, latest ?? undefined);
-
-  const listed = await repository.listAlerts({ limit: 64 });
-  if (!shouldCreateSignalAlert(payload, latest ?? undefined)) {
-    return NextResponse.json({ created: false, alerts: listed.alerts, backend: repository.backendStatus() });
-  }
-
-  const lineage = buildLineage("request-received-at");
-  const entry: RegimeAlertEvent = {
-    ...lineage,
-    canonicalTimestampSource: "request-received-at",
-    id: lineage.eventId,
-    createdAt: new Date().toISOString(),
-    payload,
-  };
-
-  await repository.appendAlert(entry);
-  const updated = await repository.listAlerts({ limit: 64 });
-
-  return NextResponse.json({
-    created: true,
-    alert: entry,
-    alerts: updated.alerts,
     backend: repository.backendStatus(),
   });
 }

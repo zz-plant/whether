@@ -105,8 +105,8 @@ describe("deliverAlerts", () => {
     assert.equal(second.skipped, 1, "withheld, not counted as a send failure");
   });
 
-  // `GET /api/alert-deliveries` lists this log and `/api/weekly-digest` counts it. Nothing in
-  // production wrote to it, so both read zero however many alerts were mailed.
+  // `GET /api/alert-deliveries` lists this log. Nothing in production wrote to it, so the
+  // list was empty however many alerts were mailed.
   it("logs each successful send, naming the recipient by hash", async () => {
     const repository = resetRegimeAlertRepository();
     await subscribeVerified("reader@example.com", { alerts: true });

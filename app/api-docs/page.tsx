@@ -376,7 +376,8 @@ export default function ApiDocsPage() {
               tryHref="/api/regime-alerts"
               tryLabel="Try it"
             >
-              Paginated history of alerts sent when conditions changed. Anyone can read it. Only the Monday run writes to it.
+              The changes of conditions the daily run has recorded, newest first. Each has its date, the
+              conditions before and after, both scores and the reason.
             </Endpoint>
             <Endpoint
               signature="GET /api/integrations/weekly-mandate?target=slack|notion|linear"

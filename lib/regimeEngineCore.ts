@@ -120,11 +120,6 @@ export type RegimeDiagnostics = {
   shockCrossing?: boolean;
 };
 
-export type RegimeChangeReason = {
-  code: string;
-  message: string;
-};
-
 export type PolicyPosture = "RISK_ON" | "SAFETY_MODE" | "TRANSITION";
 
 export interface PolicySignalNormalization {

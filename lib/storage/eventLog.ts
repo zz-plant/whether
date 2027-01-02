@@ -10,7 +10,7 @@ export type KvNamespaceLike = KvNamespace;
 const clone = <T>(value: T): T => structuredClone(value);
 
 /** A cursor is the index of the last entry a caller has seen; none, or garbage, is "before the first". */
-export const parseCursor = (cursor: Cursor): number => {
+const parseCursor = (cursor: Cursor): number => {
   if (!cursor) return -1;
   const parsed = Number.parseInt(cursor, 10);
   return Number.isNaN(parsed) ? -1 : parsed;

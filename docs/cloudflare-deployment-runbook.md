@@ -146,8 +146,7 @@ run had a failed step in `failingRuns`, as `"failing"`. `runOutcomes` adds every
 its status (`ok`, `failing`, `overdue`, or `never`), duration and age; a lane past its schedule also
 marks automation as `"failing"`. `ingestionStore` names the active ingestion backend and storage mode
 (`durable-object` + `sqlite`/`kv`, `kv`, or `local-file`), model/snapshot state, next alarm, and
-whether a legacy KV materialized model was migrated; `decisionEventLog` names its backend and latest
-index; `homePageCache` is the last observed homepage cache strategy and outcome (live, fallback, or
+whether a legacy KV materialized model was migrated; `homePageCache` is the last observed homepage cache strategy and outcome (live, fallback, or
 error) in that isolate. Both count as `degraded`. This exists because
 production held one secret from 2026-11-02 to at least 2026-11-25: every data Workflow failed, the
 failure notice had no address, and `/api/health` said `ok`. Add a secret to that list in the commit

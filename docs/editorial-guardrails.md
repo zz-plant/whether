@@ -185,9 +185,7 @@ message. The register above says where the question comes from; this says how it
 - **Decision-attention verdicts are `RECONSIDER` / `WATCH` / `No change`** (single source:
   `lib/report/decisions/decisionStaleness.ts`). These label recorded decisions whose supporting
   assumptions have moved: RECONSIDER when two assumptions moved outside the recorded range,
-  WATCH when one did, No change when all hold. Alert headlines reuse the same vocabulary
-  (`buildDecisionVerdictHeadline` in `lib/alert/decisionDeltaRules.ts`: RECONSIDER / WATCH
-  + decision area). Do not mint synonyms like "attention needed" or "review now" for these
+  WATCH when one did, No change when all hold. Do not mint synonyms like "attention needed" or "review now" for these
   verdict labels.
 - **The category line has one source: `canonicalPositioningLine` / `websiteName` in
   `lib/seo.ts`.** Whether is *weekly operating guidance for startup leaders*. Outward

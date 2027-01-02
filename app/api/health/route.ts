@@ -10,7 +10,6 @@ import { readSetting } from "../../../lib/runtime/settings";
 import { getRequestBinding } from "../../../lib/runtime/requestContext";
 import { readRunOutcomes } from "../../../lib/delivery/runOutcomes";
 import { readHomePageCacheObservation } from "../../../lib/report/home/homePageCacheDiagnostics";
-import { getDecisionEventStore } from "../../../lib/events/decisionEventStore";
 import { getWhetherKv } from "../../../lib/runtime/kv";
 import { readLastIndexNowSend } from "../../../lib/seo/indexNowSitemapSync";
 
@@ -82,20 +81,6 @@ type AutomationProbe = {
 
 type IngestionProbe = { ingestionStore: IngestionStoreStatus | { backend: "unknown" } };
 
-type EventLogProbe = {
-  decisionEventLog: { backend: "durable" | "local-fallback" | "unknown"; latestEventIndex: number | null };
-};
-
-/** The decision event log's backend and latest index, bounded like the other probes. */
-const probeDecisionEventLog = async (): Promise<EventLogProbe> => {
-  try {
-    const status = await withDeadline(getDecisionEventStore().status(), DEPENDENCY_PROBE_TIMEOUT_MS, "health-decision-event-log");
-    return { decisionEventLog: status };
-  } catch {
-    return { decisionEventLog: { backend: "unknown", latestEventIndex: null } };
-  }
-};
-
 /** When IndexNow last accepted a batch, or null: never, or the record could not be read. */
 const probeSearchEngineNotice = async () => {
   try {
@@ -163,14 +148,12 @@ export async function GET() {
     { ingestModel, ingestModelAsOf },
     { automation, missingSecrets, failingRuns, runOutcomes },
     { ingestionStore },
-    { decisionEventLog },
     searchEngineNoticeSent,
   ] = await Promise.all([
     probeReportData(),
     probeIngestModel(now),
     probeAutomation(),
     probeIngestionStore(),
-    probeDecisionEventLog(),
     probeSearchEngineNotice(),
   ]);
   /* The past-their-window subset, under the name monitors have read it by since it shipped. */
@@ -215,7 +198,6 @@ export async function GET() {
       failingRuns,
       runOutcomes,
       ingestionStore,
-      decisionEventLog,
       homePageCache: readHomePageCacheObservation(),
     },
     { status: reportData === "ok" ? 200 : 503 },

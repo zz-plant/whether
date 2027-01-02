@@ -29,7 +29,6 @@ import { collectPageShareCards } from "../fixtures/pageShareCards";
 import { SearchResults } from "../../app/search/searchResults";
 import { evaluateRegime } from "../../lib/regimeEngine";
 import { REGIME_ORDER } from "../../lib/regimePresentation";
-import { buildSignalAlertPayload, buildWeeklyDigest } from "../../lib/signalOps";
 import { buildMonthlySummary } from "../../lib/summary/monthlySummary";
 import { buildQuarterlySummary } from "../../lib/summary/quarterlySummary";
 import { buildWeeklyStructured, buildWeeklySummary } from "../../lib/summary/weeklySummary";
@@ -359,27 +358,6 @@ function summarySurfaces(): Surface[] {
   };
   const { provenance } = buildOperatingSnapshot({ treasury: { ...treasury, isLive: false }, macroSeries: macros });
   const recordDateLabel = "Oct 5, 2026";
-  const previous = { ...live, regime: "EXPANSION" as const, scores: { ...live.scores, tightness: 63, riskAppetite: 56 } };
-  const alert = buildSignalAlertPayload({
-    previousRecordDate: "2026-08-31",
-    currentRecordDate: "2026-10-05",
-    previousAssessment: previous,
-    currentAssessment: live,
-    sourceUrls: [record.source],
-    timeMachineHref: "/history",
-  });
-  const event = {
-    eventId: "e",
-    sourceVersion: "test",
-    canonicalTimestampSource: "request-received-at" as const,
-    id: "1",
-    createdAt: "2026-10-05T12:00:00.000Z",
-    payload: alert,
-  };
-  const digestText = (now: number) => {
-    const digest = buildWeeklyDigest([event], { now });
-    return [digest.summary, ...digest.bullets].join("\n");
-  };
   return [
     { name: "weekly summary", text: () => buildWeeklySummary({ assessment: held, provenance, recordDateLabel, record }).copy },
     { name: "monthly summary", text: () => buildMonthlySummary({ assessment: held, provenance, recordDateLabel, record }).copy },
@@ -397,9 +375,6 @@ function summarySurfaces(): Surface[] {
           return [climate.label, ...climate.summary].join("\n");
         }).join("\n"),
     },
-    { name: "alert reasons", text: () => alert.reasons.map((reason) => reason.message).join("\n") },
-    { name: "alert digest", text: () => digestText(Date.parse("2026-10-06T00:00:00.000Z")) },
-    { name: "alert digest (quiet week)", text: () => digestText(Date.parse("2026-11-06T00:00:00.000Z")) },
   ];
 }
 

@@ -221,16 +221,13 @@ $$
 - **P2 (open):** Broader monthly section expansion toward weekly parity remains open where operator value is clear. Re-review during roadmap grooming so status remains current and does not drift in this “as built” audit.
 
 ### 5.6 Signal Ops (live)
-- Regime alerts are persisted and retrievable through API (`/api/regime-alerts`).
-- Alert payloads include reason codes, source URLs, and Time Machine deep links.
-- Alert creation enforces trigger filtering and a 24-hour cooldown unless the regime flips again.
-- Weekly digest output is available via `/api/weekly-digest`, including score deltas and dominant
-  reason messages.
-- Alert headlines now name the decision the alert affects rather than the raw signal move:
-  `RECONSIDER HIRING` / `WATCH SPENDING` / `RECONSIDER OPERATING POSTURE`, from
-  `buildDecisionVerdictHeadline` (`lib/alert/decisionDeltaRules.ts`). Slack blocks
-  (`/api/check-regime-change`) and email templates (`lib/alert/alertTemplates.ts`) lead with the
-  verdict and keep the raw regime/signal detail as support.
+- The daily run records each change of conditions, and `/api/regime-alerts` lists them.
+- Until 2026-12-30 that address read an alert log of its own, with reason codes, a 24-hour cooldown
+  and decision headlines (~~`lib/signalOps.ts`~~, ~~`lib/alert/decisionDeltaRules.ts`~~), and
+  `/api/weekly-digest` summarized it. Only a `POST` nothing called wrote to that log, so all of it
+  was removed and the address reads the log the daily run writes.
+- Slack blocks (`/api/check-regime-change`) and email templates (`lib/alert/alertTemplates.ts`) lead
+  with the verdict and keep the raw regime/signal detail as support.
 
 ### 5.7 Decision staleness (protect stale decisions)
 - Decision Memory records an **assumption snapshot** at write time — the tightness, risk appetite,

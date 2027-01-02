@@ -18,14 +18,14 @@
 - `GET /api/cadence` — alignment check between weekly and monthly constraints.
 
 ### 6.3 Signal Ops APIs
-- `GET /api/regime-alerts` — list logged regime alerts.
-- `POST /api/regime-alerts` — create an alert when trigger/cooldown rules pass.
-- `GET /api/weekly-digest` — digest summary generated from logged alerts.
+- `GET /api/regime-alerts` — the changes of conditions the daily run has recorded, read from the
+  transition log `refreshOperatingState` writes. It had its own log until 2026-12-30, which only its `POST` wrote.
+- That `POST`, `/api/weekly-digest` and `/api/decision-events` were removed the same day: nothing called or fed them.
 - Alert email consent is a field on the subscription: `alerts` on `POST /api/email/subscribe`, applied to a confirmed address only once its inbox confirms (§1.1.32). `/api/alert-preferences` was deleted on 2026-09-07 (§1.1.14b).
 - `GET /api/alert-deliveries` / `POST /api/alert-deliveries` — delivery logs and send attempts, filterable by `clientId` for per-profile audit views.
 
 ### 6.4 Decision audit APIs
-- `GET /api/decision-memory` / `POST /api/decision-memory` — append-only Decision Shield audit entries, filterable by `clientId`, with CSV export support.
+- Removed 2026-11-15 with the server-side decision ledger. `GET /api/decision-memory` / `POST /api/decision-memory` held append-only Decision Shield audit entries, filterable by `clientId`, with CSV export support.
 - Entries carry an `assumptions` snapshot (conditions that had to hold at decision time) so the
   decision-staleness engine can compare current conditions against the recorded range.
 - `POST` also accepts a **review response** (`lib/decisionFollowUp.ts`): `entryId`, `response`

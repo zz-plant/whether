@@ -174,9 +174,9 @@ const sendPlanLineEmail = async (
 
 /**
  * A successful send leaves two records: the marker that keeps the same alert out of this
- * inbox for a week, and a row in the delivery log that `GET /api/alert-deliveries` lists and
- * `/api/weekly-digest` counts. Only the marker was written once the unauthenticated route
- * that appended rows was removed, so both read zero however many alerts went out. The row
+ * inbox for a week, and a row in the delivery log that `GET /api/alert-deliveries` lists.
+ * Only the marker was written once the unauthenticated route that appended rows was
+ * removed, so the list was empty however many alerts went out. The row
  * names the recipient by the address's hash, as the weekly send markers do, not the address.
  */
 const trackAlertDelivery = async (

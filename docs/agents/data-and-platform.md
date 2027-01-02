@@ -110,7 +110,7 @@ Friday fetch read "fresh" on Monday with three runs missed.
 
 **Operational state is part of the health payload (2026-12-20).** `/api/health` also exposes the
 active `ingestionStore` (backend, `sqlite`/`kv` storage mode, model and snapshot state, next alarm,
-and whether a legacy KV model was migrated), `decisionEventLog` (backend and latest index),
+and whether a legacy KV model was migrated),
 `runOutcomes` for every scheduled lane (`ok` / `failing` / `overdue` / `never`, with duration and
 age), and the last `homePageCache` observation (strategy, outcome, cache key). `searchEngineNotice`
 (2026-12-29) is `off` where `INDEXNOW_KEY` is unset: the daily step that tells Bing which pages
