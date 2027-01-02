@@ -54,61 +54,61 @@ colors:
   night-freezing-sky: "#17405f"
 typography:
   guidance:
-    fontFamily: "Bricolage Grotesque, Bricolage Grotesque Fallback, Source Sans 3, system-ui, sans-serif"
+    fontFamily: "Source Serif 4, Source Serif 4 Fallback, IBM Plex Sans, Georgia, serif"
     fontSize: "clamp(1.75rem, 1.2rem + 2.2vw, 3.25rem)"
     fontWeight: 700
     lineHeight: 1.06
     letterSpacing: "-0.018em"
   figure:
-    fontFamily: "Bricolage Grotesque, Bricolage Grotesque Fallback, Source Sans 3, system-ui, sans-serif"
+    fontFamily: "Source Serif 4, Source Serif 4 Fallback, IBM Plex Sans, Georgia, serif"
     fontSize: "5.75rem"
     fontWeight: 800
     lineHeight: 0.9
     letterSpacing: "-0.03em"
     fontFeature: "tnum, lnum"
   condition:
-    fontFamily: "Bricolage Grotesque, Bricolage Grotesque Fallback, Source Sans 3, system-ui, sans-serif"
+    fontFamily: "Source Serif 4, Source Serif 4 Fallback, IBM Plex Sans, Georgia, serif"
     fontSize: "2.125rem"
     fontWeight: 800
     lineHeight: 1
     letterSpacing: "-0.01em"
   page-title:
-    fontFamily: "Bricolage Grotesque, Bricolage Grotesque Fallback, Source Sans 3, system-ui, sans-serif"
+    fontFamily: "Source Serif 4, Source Serif 4 Fallback, IBM Plex Sans, Georgia, serif"
     fontSize: "clamp(1.625rem, 1.15rem + 1.8vw, 2.125rem)"
     fontWeight: 700
     lineHeight: 1.15
     letterSpacing: "-0.015em"
   section:
-    fontFamily: "Bricolage Grotesque, Bricolage Grotesque Fallback, Source Sans 3, system-ui, sans-serif"
+    fontFamily: "Source Serif 4, Source Serif 4 Fallback, IBM Plex Sans, Georgia, serif"
     fontSize: "clamp(1.375rem, 1rem + 1.1vw, 1.625rem)"
     fontWeight: 700
     lineHeight: 1.25
     letterSpacing: "-0.012em"
   area-name:
-    fontFamily: "Bricolage Grotesque, Bricolage Grotesque Fallback, Source Sans 3, system-ui, sans-serif"
+    fontFamily: "Source Serif 4, Source Serif 4 Fallback, IBM Plex Sans, Georgia, serif"
     fontSize: "1.25rem"
     fontWeight: 700
     lineHeight: 1
   title:
-    fontFamily: "Source Sans 3, Source Sans 3 Fallback, system-ui, sans-serif"
+    fontFamily: "IBM Plex Sans, IBM Plex Sans Fallback, system-ui, sans-serif"
     fontSize: "clamp(1.125rem, 0.95rem + 0.7vw, 1.25rem)"
     fontWeight: 600
     lineHeight: 1.35
   body:
-    fontFamily: "Source Sans 3, Source Sans 3 Fallback, system-ui, sans-serif"
+    fontFamily: "IBM Plex Sans, IBM Plex Sans Fallback, system-ui, sans-serif"
     fontSize: "clamp(1rem, 0.85rem + 0.5vw, 1.0625rem)"
     fontWeight: 400
   secondary:
-    fontFamily: "Source Sans 3, Source Sans 3 Fallback, system-ui, sans-serif"
+    fontFamily: "IBM Plex Sans, IBM Plex Sans Fallback, system-ui, sans-serif"
     fontSize: "clamp(0.875rem, 0.75rem + 0.45vw, 0.9375rem)"
     fontWeight: 400
   label:
-    fontFamily: "Source Sans 3, Source Sans 3 Fallback, system-ui, sans-serif"
+    fontFamily: "IBM Plex Sans, IBM Plex Sans Fallback, system-ui, sans-serif"
     fontSize: "clamp(0.75rem, 0.66rem + 0.15vw, 0.8125rem)"
     fontWeight: 600
     lineHeight: 1
   mono:
-    fontFamily: "Chivo Mono, Source Sans 3, ui-monospace, monospace"
+    fontFamily: "Chivo Mono, IBM Plex Sans, ui-monospace, monospace"
     fontWeight: 400
     fontFeature: "tnum"
 rounded:
@@ -377,53 +377,53 @@ the API docs, the indexes) has no sky, and nothing below an opening is washed in
 
 ## Typography
 
-**Binding voice:** Bricolage Grotesque (with Bricolage Grotesque Fallback, metric-matched Arial
-Bold, then Source Sans 3)
-**Explaining voice:** Source Sans 3 (with Source Sans 3 Fallback, metric-matched Arial)
-**Figure columns:** Chivo Mono (with Source Sans 3 for arrows)
+**Binding voice:** Source Serif 4 (optical-size variable editorial serif, with Source Serif 4
+Fallback via metric-matched Georgia Bold, then IBM Plex Sans)
+**Explaining voice:** IBM Plex Sans (with IBM Plex Sans Fallback, metric-matched Arial)
+**Figure columns:** Chivo Mono (with IBM Plex Sans for arrows)
 
-**Character:** Bricolage Grotesque is a grotesque with a little ink-trap quirk in its heavy
-weights; it reads warm and decided at display sizes and keeps the guidance off the geometric-sans
-monoculture. Source Sans 3 is a clean, open grotesque for everything that explains. The two
-differ by face and weight, not width.
+**Character:** Source Serif 4 is a high-contrast transitional editorial serif with an optical-size
+axis (`opsz` 8–60); at display scale it carries the institutional authority of a financial
+broadsheet (*FT* / *Economist* / *Bloomberg* register) rather than the indie-SaaS grotesque
+monoculture (`Bricolage Grotesque` + `Source Sans 3`, used 2026-11-12 to 2027-01-01). IBM Plex Sans
+is a crisp, disciplined neo-grotesque built for financial tables, numbers, and dense UI copy.
 
 All three are self-hosted variable files, subset to the site's text, with hashed file names
-(`app/styles/fonts.css` records the build). Source Sans 3 and Bricolage Grotesque are preloaded.
+(`app/styles/fonts.css` records the build). IBM Plex Sans and Source Serif 4 are preloaded.
 The share cards draw the same two voices from static instances of these files
-(`public/fonts/og`, `scripts/generate-og-fonts.mjs`): the call in Bricolage Grotesque 700, the
-condition word and the score figures at 800, the text in Source Sans 3. They were Archivo until
-2026-11-12.
+(`public/fonts/og`, `scripts/generate-og-fonts.mjs`): the call in Source Serif 4 700, the
+condition word and the score figures at 800, the text in IBM Plex Sans.
 
 ### Hierarchy
 
-- **Guidance** (Bricolage 800, 42 → 104px on the homepage's sky, line-height 0.98, tracking
+- **Guidance** (Source Serif 4 800, 42 → 104px on the homepage's sky, line-height 0.98, tracking
   -0.038em): the week's guidance, the only `h1` on `/`, about twice its size before 2026-12-22. It
   takes the window's height as well as its width, so a laptop still shows the scores under it, and
   a call over 88 characters steps down to 38 → 88px. At most 101 characters
   (`tests/lib/report/homeBrief/heroCallAssumptions.test.ts`). Where the block has no margin (answer pages, published
   briefs) it keeps 26 → 52px.
-- **Figure** (Bricolage 800, 60 → 112px on the sky, 44px on the ladders under it, line-height 0.9,
+- **Figure** (Source Serif 4 800, 60 → 112px on the sky, 44px on the ladders under it, line-height 0.9,
   tabular lining digits): the two published scores. `.type-figure`; the size comes from the caller.
-- **Condition word** (Bricolage 800, 30 → 44px on the homepage's sky, 27 → 34px elsewhere): Sunny, Cloudy, Stormy or Freezing, in
+- **Condition word** (Source Serif 4 800, 30 → 44px on the homepage's sky, 27 → 34px elsewhere): Sunny, Cloudy, Stormy or Freezing, in
   its own ink. `.type-stamp`; on a report intro and in lists it sets at body size.
-- **Page title** (Bricolage 700, 26 → 34px): a report route's `h1`.
-- **Section** (Bricolage 700, 22 → 26px): a page's `h2` and a panel's title. `.type-section`.
-- **Area name** (Bricolage 700, 20px): the five area rows.
-- **Wordmark** (Bricolage 800, 17px).
-- **Title** (Source Sans 600, 18 → 20px): a card's own heading, `h3` and below.
-- **Body** (Source Sans 400, 16 → 17px): prose, capped at 60ch.
-- **Secondary** (Source Sans, 14 → 15px): supporting prose, captions, labels.
-- **Label** (Source Sans 600, 12 → 13px): metadata, the band's labels, axis years, badges.
+- **Page title** (Source Serif 4 700, 26 → 34px): a report route's `h1`.
+- **Section** (Source Serif 4 700, 22 → 26px): a page's `h2` and a panel's title. `.type-section`.
+- **Area name** (Source Serif 4 700, 20px): the five area rows.
+- **Wordmark** (Source Serif 4 800, 17px).
+- **Title** (IBM Plex Sans 600, 18 → 20px): a card's own heading, `h3` and below.
+- **Body** (IBM Plex Sans 400, 16 → 17px): prose, capped at 60ch.
+- **Secondary** (IBM Plex Sans, 14 → 15px): supporting prose, captions, labels.
+- **Label** (IBM Plex Sans 600, 12 → 13px): metadata, the band's labels, axis years, badges.
 - **Mono** (Chivo Mono, inherits size, tabular): only where figures align with each other.
 
-Every Source Sans size is a fluid `clamp()` step (`--text-fluid-nano` through `--text-fluid-2xl`),
+Every IBM Plex Sans size is a fluid `clamp()` step (`--text-fluid-nano` through `--text-fluid-2xl`),
 and Tailwind's `text-xs` through `text-xl` resolve to them, so there is no second scale.
 `text-2xl` and up stay fixed, for figures.
 
 ### Named Rules
 
-**The Binding Voice Rule.** Bricolage Grotesque sets what the page commits to: the guidance,
-the condition word, area names, score figures, headings and the wordmark. Source Sans 3 sets
+**The Binding Voice Rule.** Source Serif 4 sets what the page commits to: the guidance,
+the condition word, area names, score figures, headings and the wordmark. IBM Plex Sans sets
 everything that explains. The voice reaches the page through real rules only (`:where(h1, h2)`,
 `.type-section`, `.text-display`, `.type-stamp`, `.type-figure`); there is no `font-display`
 utility.

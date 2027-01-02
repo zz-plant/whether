@@ -7,6 +7,7 @@
     "packages/*"
   ],
   "scripts": {
+    "help": "node scripts/dev-help.mjs",
     "predev": "node scripts/ensure-installed.ts && bun run assets:visuals",
     "dev": "vite dev",
     "prebuild": "bun run assets:visuals",

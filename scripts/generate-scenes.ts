@@ -68,8 +68,8 @@ const SCENES: Record<string, SceneSpec> = {
   unfurl: { width: 1200, height: 628, layout: "card" },
 };
 
-const DISPLAY_FONT = `font-family="Bricolage Grotesque" font-weight="800"`;
-const BODY_FONT = `font-family="Source Sans 3" font-weight="400"`;
+const DISPLAY_FONT = `font-family="Source Serif 4" font-weight="800"`;
+const BODY_FONT = `font-family="IBM Plex Sans" font-weight="400"`;
 /** Bricolage Grotesque 800 sets "Whether" 4.07em wide, 4.0em at the -0.01em tracking below; used to centre the lockup. */
 const WORDMARK_EM_WIDTH = 4.0;
 

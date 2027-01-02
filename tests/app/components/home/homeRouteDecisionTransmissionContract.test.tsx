@@ -42,7 +42,7 @@ describe("home route render contract", () => {
     assert.deepEqual(textsOf(page, "#company-calibration details legend"), ["Company stage", "Cash runway band", "Planning horizon"], "inside the calibration fold, with the other two settings");
     const order = ["#weekly-call-title", "[data-plan-horizon]"];
     assert.deepEqual(documentOrder(page, order), order, "the call must precede its secondary horizon control");
-    assert.doesNotMatch(renderToStaticMarkup(<GlobalHeaderActionsClient showPresentMode />), /Planning horizon/, "and none in the header");
+    assert.doesNotMatch(renderToStaticMarkup(<GlobalHeaderActionsClient />), /Planning horizon/, "and none in the header");
   });
 
   it("hands the client cadence selector data, never a function", async () => {

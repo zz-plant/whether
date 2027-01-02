@@ -140,7 +140,7 @@
 :root {
   --weather-shell-pad-inline: 1rem;
   color-scheme: dark;
-  --font-sans: "Source Sans 3", "Source Sans 3 Fallback", system-ui, sans-serif;
+  --font-sans: "IBM Plex Sans", "IBM Plex Sans Fallback", system-ui, sans-serif;
   /* The display voice (Forecast, 2026-11-12): Bricolage Grotesque, for what the
      page commits to: the guidance, the condition word, score figures, headings
      and the wordmark. Source Sans 3 explains (fonts.css). It replaced Besley,
@@ -149,7 +149,7 @@
      there is no `font-display` utility, and adding the key here would mint one.
      The voice reaches the page through real rules only: :where(h1, h2),
      .type-section, .text-display, .type-stamp and .type-figure. */
-  --font-display: "Bricolage Grotesque", "Bricolage Grotesque Fallback", "Source Sans 3", system-ui, sans-serif;
+  --font-display: "Source Serif 4", "Source Serif 4 Fallback", "IBM Plex Sans", Georgia, serif;
   /* Width does not separate the voices: the face does. Both tokens stay at
      normal width so the rules that read them need no second edit; the shipped
      Bricolage file is pinned at normal width. */
@@ -175,7 +175,7 @@
 
      Source Sans 3 is second in the stack because Chivo Mono draws no arrows:
      an arrow in mono text falls to the sibling face rather than to the OS. */
-  --font-mono: "Chivo Mono", "Source Sans 3", ui-monospace, monospace;
+  --font-mono: "Chivo Mono", "IBM Plex Sans", ui-monospace, monospace;
   --text-primary: var(--app-text);
   --footer-link: var(--app-text-secondary);
   --footer-link-hover: var(--app-text);

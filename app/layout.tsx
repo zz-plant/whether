@@ -199,9 +199,9 @@ export default function RootLayout({
             of text above the fold, so it is preloaded. Chivo Mono sets aligned
             figures and paste previews, all below the fold; it loads when the
             stylesheet first asks for it. */}
-        <link rel="preload" href="/fonts/source-sans-3-variable.45c48165.woff2" as="font" type="font/woff2" crossOrigin="" />
-        {/* Bricolage Grotesque sets the guidance and the score figures, the largest paint on the brief. */}
-        <link rel="preload" href="/fonts/bricolage-grotesque-variable.41784463.woff2" as="font" type="font/woff2" crossOrigin="" />
+        <link rel="preload" href="/fonts/ibm-plex-sans-variable.f8ea5248.woff2" as="font" type="font/woff2" crossOrigin="" />
+        {/* Source Serif 4 sets the guidance and the score figures, the largest paint on the brief. */}
+        <link rel="preload" href="/fonts/source-serif-4-variable.803301ba.woff2" as="font" type="font/woff2" crossOrigin="" />
         <link rel="dns-prefetch" href="https://fred.stlouisfed.org" />
         {/* No document prefetch here: no prefetch link to a page, and no
             speculation rules. Both shipped until 2026-11-12 and neither ever

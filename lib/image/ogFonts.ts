@@ -18,10 +18,10 @@ import { fetchStaticAsset } from "../runtime/staticAssets";
  * font loader for any glyph outside its default face, and that download failing
  * aborts the render mid-stream (a 200 with an empty body, not an error).
  */
-export const OG_FONT_DISPLAY = "Bricolage Grotesque";
-export const OG_FONT_BODY = "Source Sans 3";
+export const OG_FONT_DISPLAY = "Source Serif 4";
+export const OG_FONT_BODY = "IBM Plex Sans";
 /** The condition word's face, the display voice at its heaviest like the site's stamp (.type-stamp). */
-export const OG_FONT_STAMP = "Bricolage Grotesque Heavy";
+export const OG_FONT_STAMP = "Source Serif 4 Heavy";
 
 /**
  * What the cards print in place of the site's symbols.
@@ -72,10 +72,10 @@ type OgFont = {
    templates ask for it at weight 700), and the text in Source Sans 3 — the same
    voices as the pages. They were Archivo until then. */
 const FACES: ReadonlyArray<{ path: string; name: string; weight: 400 | 600 | 700 }> = [
-  { path: "/fonts/og/bricolage-grotesque-700.ttf", name: OG_FONT_DISPLAY, weight: 700 },
-  { path: "/fonts/og/source-sans-3-400.ttf", name: OG_FONT_BODY, weight: 400 },
-  { path: "/fonts/og/source-sans-3-600.ttf", name: OG_FONT_BODY, weight: 600 },
-  { path: "/fonts/og/bricolage-grotesque-800.ttf", name: OG_FONT_STAMP, weight: 700 },
+  { path: "/fonts/og/source-serif-4-700.ttf", name: OG_FONT_DISPLAY, weight: 700 },
+  { path: "/fonts/og/ibm-plex-sans-400.ttf", name: OG_FONT_BODY, weight: 400 },
+  { path: "/fonts/og/ibm-plex-sans-600.ttf", name: OG_FONT_BODY, weight: 600 },
+  { path: "/fonts/og/source-serif-4-800.ttf", name: OG_FONT_STAMP, weight: 700 },
 ];
 
 let cache: Promise<OgFont[] | undefined> | null = null;

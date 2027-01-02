@@ -57,17 +57,17 @@ import { BoardSlidePrimaryAction, BoardSlideVersion, BriefPicture } from "./shar
  */
 const SHARE_AUDIENCES = [
   { key: "team", label: "Your team", sublabel: "Slack post, brief, ticket or a note" },
-  { key: "leadership", label: "Your leadership", sublabel: "Email, Monday agenda or meeting pack" },
   { key: "board", label: "Your board", sublabel: "A slide, or a memo with your figures" },
   { key: "investors", label: "Your investors", sublabel: "Two paragraphs for your update" },
+  { key: "leadership", label: "Your leadership", sublabel: "Email, Monday agenda or meeting pack" },
   { key: "portfolio", label: "Your portfolio", sublabel: "One note to every company you back" },
   { key: "vendors", label: "Your vendors", sublabel: "Terms that let you out if money gets tight" },
   { key: "public", label: "The public", sublabel: "LinkedIn, X, Bluesky or a citation" },
 ] as const satisfies readonly SegmentedOption<string>[];
 
-/** At most four keys across, so seven fill two rows, with the last one two wide. */
+/** Balanced fluid grid (4+3 on desktop, 2-col on tablet, 1-col on phone) without stretching the final item double-wide. */
 const AUDIENCE_KEYS_CLASS =
-  "[&_.weather-segment-option]:text-fluid-sm [grid-template-columns:repeat(auto-fit,minmax(max(8rem,20%+1px),1fr))]! [&>*:last-child]:col-span-2";
+  "[&_.weather-segment-option]:text-fluid-sm [grid-template-columns:repeat(auto-fit,minmax(14rem,1fr))]!";
 
 type ShareAudience = (typeof SHARE_AUDIENCES)[number]["key"];
 
