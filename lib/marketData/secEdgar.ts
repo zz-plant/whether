@@ -18,7 +18,7 @@ import { getJson } from "../runtime/kv";
 import { describeFetchError, releaseBody, type UpstreamRead } from "./upstream";
 
 /** SEC's fair-access policy: an automated caller names itself and a contact. */
-const SEC_USER_AGENT = "WhetherDataBot/1.0 (+https://whether.work; brief@whether.work)";
+export const SEC_USER_AGENT = "WhetherDataBot/1.0 (+https://whether.work; brief@whether.work)";
 
 const companyFactsUrl = (cik: number) =>
   `https://data.sec.gov/api/xbrl/companyfacts/CIK${String(cik).padStart(10, "0")}.json`;

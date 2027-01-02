@@ -3,6 +3,8 @@ import type { ReportData } from "../../lib/report/data/reportData";
 import { buildSignalsStructuredData } from "../../lib/seo/reportPageStructuredData";
 import { buildTrustStatus, buildTrustWarnings } from "../../lib/report/data/trustStatus";
 import { loadCronRunHistory } from "../../lib/telemetry/runHistory";
+import { readStoredRaises } from "../../lib/marketData/startupRaisesStore";
+import { STARTUP_RAISES_QUESTION, buildStartupRaisesView } from "../../lib/report/signals/startupRaises";
 import { readRunOutcomes } from "../../lib/delivery/runOutcomes";
 import { formatActivationFunnelLine, formatLandingPathsLine } from "../../lib/telemetry/activationFunnelReport";
 import { readStoredActivationFunnel } from "../../lib/telemetry/recordActivationFunnel";
@@ -111,13 +113,14 @@ export const focusLabelByTab: Record<FocusTab, string> = {
   financial: "Financial conditions",
 };
 
-/** The page's sections, in reading order. A past month has no feeds to check and no warnings. */
-const sectionLinksFor = (historical: boolean) => [
+/** The page's sections, in reading order. A past month has no feeds to check, no warnings and no filings beside it. */
+const sectionLinksFor = ({ historical, raises }: { historical: boolean; raises: boolean }) => [
   { href: "#what-changed", label: "What changed" },
   { href: "#formula-reference", label: "How are the scores worked out?" },
   ...(historical
     ? []
     : [
+        ...(raises ? [{ href: "#startup-raises", label: "Are startups raising?" }] : []),
         { href: "#source-board", label: "Is the data current?" },
         { href: "#revisit-call", label: "Could it be wrong?" },
       ]),
@@ -129,13 +132,15 @@ const sectionLinksFor = (historical: boolean) => [
  * the brief, not after it: each has its own deadline and fails soft.
  */
 const loadPipelineRecord = async () => {
-  const [runHistory, runOutcomes, funnel] = await Promise.all([
+  const [runHistory, runOutcomes, funnel, storedRaises] = await Promise.all([
     loadCronRunHistory(),
     readRunOutcomes().catch(() => []),
     readStoredActivationFunnel(),
+    readStoredRaises(),
   ]);
   const line = funnel ? formatActivationFunnelLine({ status: "ok", weeks: funnel.weeks }) : null;
   return {
+    storedRaises,
     runHistory,
     runOutcomes,
     showsRuns: runHistory.status !== "unconfigured" || runOutcomes.some((outcome) => outcome.at !== null) || line !== null,
@@ -152,7 +157,7 @@ const loadPipelineRecord = async () => {
  */
 const deriveSignalsPageModel = (
   { reportData, snapshot }: { reportData: ReportData; snapshot: WeeklyBriefSnapshot },
-  pipeline: Awaited<ReturnType<typeof loadPipelineRecord>>,
+  { storedRaises, ...pipeline }: Awaited<ReturnType<typeof loadPipelineRecord>>,
   resolvedSearchParams?: SignalsPageSearchParams,
 ) => {
   const {
@@ -253,6 +258,7 @@ const deriveSignalsPageModel = (
   /* The page's questions with the answers it prints: the h1, the line under it, the headings,
      the closed summaries and the markup all read these. */
   const pageAnswer = describeGuidanceChange(signalRows, basis);
+  const startupRaises = historicalSelection ? null : buildStartupRaisesView(storedRaises);
   const instrumentQuestions = buildInstrumentQuestions({ assessment, regimeSeries, inputChoice });
   const questions = {
     scores: SCORES_QUESTION,
@@ -265,6 +271,7 @@ const deriveSignalsPageModel = (
       questions: [
         { question: SIGNALS_PAGE_QUESTION, answer: pageAnswer },
         questions.scores,
+        ...(startupRaises ? [{ question: STARTUP_RAISES_QUESTION, answer: startupRaises.answer }] : []),
         ...(historicalSelection ? [] : [questions.sources]),
         ...(instrumentQuestions.pastMonths.answer ? [{ ...instrumentQuestions.pastMonths, answer: instrumentQuestions.pastMonths.answer }] : []),
       ],
@@ -275,6 +282,7 @@ const deriveSignalsPageModel = (
     pageAnswer,
     instrumentQuestions,
     questions,
+    startupRaises,
     composition,
     rateDial,
     scoringBasis: reportData.scoringBasis,
@@ -303,7 +311,7 @@ const deriveSignalsPageModel = (
     inputChoice,
     /* What the "since" column compares with; the rows carry the same label. */
     basis,
-    sectionLinks: sectionLinksFor(Boolean(historicalSelection)),
+    sectionLinks: sectionLinksFor({ historical: Boolean(historicalSelection), raises: startupRaises !== null }),
   };
 };
 

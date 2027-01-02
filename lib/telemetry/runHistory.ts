@@ -49,6 +49,7 @@ const CRON_STEP_LABELS: Record<string, string> = {
   "alert-deliveries": "Alert deliveries",
   "month-end-pulse": "Month-end pulse",
   "companies/refresh-filings": "Company filings refresh",
+  "signals/startup-raises": "Startup raises refresh",
   "seo/indexnow-sync": "Search engine notice",
   "regime-history-workflow": "Regime archive rebuild started",
   /* Two rows, because they answer different questions. The `-start` row is green

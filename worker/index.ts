@@ -4,6 +4,7 @@
  * ALWAYS resolve KV/DO bindings via `selectStoreByBinding` (no module-level memoized stores).
  */
 import { refreshCompanyFilings } from "../lib/companies/companyFilingStore";
+import { refreshStartupRaises } from "../lib/marketData/startupRaisesStore";
 import { checkRepeatedPages } from "../lib/copy/repeatedPages";
 import sitemap from "../app/sitemap";
 import { getWhetherKv } from "../lib/runtime/kv";
@@ -260,6 +261,8 @@ const worker = {
     /* A few companies each night: filings arrive quarterly, and the pages read only what this stores. */
     if (isDailyIngestion) {
       await step("companies/refresh-filings", () => refreshCompanyFilings());
+      /* Asks the SEC for a file only while a finished quarter is missing. */
+      await step("signals/startup-raises", () => refreshStartupRaises());
     }
 
     /* Production only, like the bucket: a lane without one has nothing of anyone's to lose. */

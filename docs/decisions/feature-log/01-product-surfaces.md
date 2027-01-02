@@ -223,3 +223,4 @@ In log order. Two entries numbered in this section are in
 | 1.1.140 | [A page reloads itself when a release takes its script away](01-product-surfaces/wording.md#11140-a-page-reloads-itself-when-a-release-takes-its-script-away-2026-12-30) | 2026-12-30 |
 | 1.1.141 | ["Clear saved data" clears it all, and an example stays in the planner](01-product-surfaces/wording.md#11141-clear-saved-data-clears-it-all-and-an-example-stays-in-the-planner-2026-12-30) | 2026-12-30 |
 | 1.1.142 | [The reload covers the header and footer too](01-product-surfaces/wording.md#11142-the-reload-covers-the-header-and-footer-too-2026-12-30) | 2026-12-30 |
+| 1.1.143 | [What startups are raising, beside the guidance](01-product-surfaces/signals-and-trust.md#11143-what-startups-are-raising-beside-the-guidance-2026-12-30) | 2026-12-30 |
