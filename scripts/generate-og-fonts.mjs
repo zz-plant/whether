@@ -30,18 +30,15 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const sourceDir = path.join(root, "public", "fonts");
 const outDir = path.join(root, "public", "fonts", "og");
 
-const DISPLAY = "bricolage-grotesque-variable.41784463.woff2";
-const TEXT = "source-sans-3-variable.45c48165.woff2";
+const DISPLAY = "source-serif-4-variable.803301ba.woff2";
+const TEXT = "ibm-plex-sans-variable.f8ea5248.woff2";
 
-/* Each instance is renamed for what it is. Pinned without that, it kept the variable
-   file's default names ("Bricolage Grotesque 96pt ExtraBold" at 700, "Source Sans 3
-   ExtraLight" at 400), which is what fontconfig matches when rsvg-convert draws the
-   brand kit and the asset kit from these files. */
+/* Each instance is renamed for what it is so fontconfig and satori match exact weights. */
 const faces = [
-  { file: DISPLAY, out: "bricolage-grotesque-700.ttf", axes: { wght: 700, opsz: 48 }, family: "Bricolage Grotesque", style: "Bold" },
-  { file: DISPLAY, out: "bricolage-grotesque-800.ttf", axes: { wght: 800, opsz: 48 }, family: "Bricolage Grotesque", style: "ExtraBold" },
-  { file: TEXT, out: "source-sans-3-400.ttf", axes: { wght: 400 }, family: "Source Sans 3", style: "Regular" },
-  { file: TEXT, out: "source-sans-3-600.ttf", axes: { wght: 600 }, family: "Source Sans 3", style: "SemiBold" },
+  { file: DISPLAY, out: "source-serif-4-700.ttf", axes: { wght: 700, opsz: 48 }, family: "Source Serif 4", style: "Bold" },
+  { file: DISPLAY, out: "source-serif-4-800.ttf", axes: { wght: 800, opsz: 48 }, family: "Source Serif 4", style: "ExtraBold" },
+  { file: TEXT, out: "ibm-plex-sans-400.ttf", axes: { wght: 400 }, family: "IBM Plex Sans", style: "Regular" },
+  { file: TEXT, out: "ibm-plex-sans-600.ttf", axes: { wght: 600 }, family: "IBM Plex Sans", style: "SemiBold" },
 ];
 
 const instancerScript = `

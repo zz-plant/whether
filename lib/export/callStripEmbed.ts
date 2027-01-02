@@ -105,7 +105,7 @@ const STYLESHEET = [
   `:root:not([data-regime]){--regime-ink-light:var(--ink);--regime-ink-dark:var(--ink)}`,
   "*{box-sizing:border-box}",
   "html,body{margin:0;background:var(--panel);color:var(--ink)}",
-  `body{font:14px/1.45 "Source Sans 3",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}`,
+  `body{font:14px/1.45 "IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}`,
   "main{display:flex;flex-direction:column;gap:12px;padding:16px;max-width:760px}",
   "p,h1,ul,dl,dd{margin:0}",
   ".head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 12px}",

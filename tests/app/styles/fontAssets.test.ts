@@ -145,10 +145,10 @@ const fontFaces = [...css.matchAll(/@font-face\s*\{([^}]*)\}/g)].flatMap((match)
   }];
 });
 
-/** The local, metric-matched faces drawn while Source Sans 3 is in flight. */
-const FALLBACK = "Source Sans 3 Fallback";
-/** And while Bricolage Grotesque is: the display voice since 2026-11-12 (Forecast). */
-const DISPLAY_FALLBACK = "Bricolage Grotesque Fallback";
+/** The local, metric-matched faces drawn while IBM Plex Sans is in flight. */
+const FALLBACK = "IBM Plex Sans Fallback";
+/** And while Source Serif 4 is: the editorial display voice. */
+const DISPLAY_FALLBACK = "Source Serif 4 Fallback";
 
 const face = (family: string) => {
   const found = fontFaces.find((candidate) => candidate.family === family);
@@ -178,11 +178,11 @@ describe("the web fonts", () => {
     /* Both faces that set the first screen: Source Sans 3 its text, Bricolage the guidance. */
     const page = await renderToHtml(RootLayout({ children: null }));
     const preloads = attributesOf(page, 'link[rel="preload"][as="font"]', "href");
-    assert.deepEqual(preloads, [`/fonts/${face("Source Sans 3").file}`, `/fonts/${face("Bricolage Grotesque").file}`], "the preloads are the two files the stylesheet loads first");
+    assert.deepEqual(preloads, [`/fonts/${face("IBM Plex Sans").file}`, `/fonts/${face("Source Serif 4").file}`], "the preloads are the two files the stylesheet loads first");
   });
 
   it("draw the symbols the copy sets, and the stylesheet sends those symbols to them", () => {
-    for (const [family, symbols] of [["Source Sans 3", SANS_SYMBOLS], ["Chivo Mono", MONO_SYMBOLS]] as const) {
+    for (const [family, symbols] of [["IBM Plex Sans", SANS_SYMBOLS], ["Chivo Mono", MONO_SYMBOLS]] as const) {
       const { file, routes } = face(family);
       const cmap = cmapOfWoff2(readFileSync(join(FONT_DIR, file)));
       for (const symbol of symbols) {
@@ -190,12 +190,12 @@ describe("the web fonts", () => {
         assert.ok(routes(symbol), `${family}'s unicode-range includes ${symbol}`);
       }
     }
-    assert.match(readFileSync("app/styles/tokens.css", "utf8"), /--font-mono:\s*"Chivo Mono",\s*"Source Sans 3"/);
+    assert.match(readFileSync("app/styles/tokens.css", "utf8"), /--font-mono:\s*"Chivo Mono",\s*"IBM Plex Sans"/);
   });
 
   /* Until 2026-10-07 a first visit drew system-ui until the text face arrived, and on a
      430px phone the swap reflowed the home page's decision chips (ui-ux-standards §XXII). */
-  it("stand in for Source Sans 3 and Bricolage on a first visit with local faces sized to them", () => {
+  it("stand in for IBM Plex Sans and Source Serif 4 on a first visit with local faces sized to them", () => {
     const tokens = readFileSync("app/styles/tokens.css", "utf8");
     const fallbacks = [...css.matchAll(/@font-face\s*\{([^}]*)\}/g)]
       .flatMap((match) => {
@@ -214,7 +214,7 @@ describe("the web fonts", () => {
         assert.match(block, new RegExp(`${descriptor}:\\s*[\\d.]+%;`), `${descriptor} is set`);
       }
     }
-    /* The display voice has its own stand-ins, both Arial Bold: Bricolage is a grotesque,
+    /* The display voice has its own stand-ins, both Georgia Bold: Source Serif 4 is a serif,
        and it is set at 500 and up. The figure weight, 800, has its own size. */
     const display = [...css.matchAll(/@font-face\s*\{([^}]*)\}/g)]
       .flatMap(([, block]) => (block ? [block] : []))
@@ -222,20 +222,20 @@ describe("the web fonts", () => {
     assert.equal(display.length, 2);
     for (const block of display) {
       assert.doesNotMatch(block, /url\(/, "a stand-in is a face the reader already has, never a download");
-      assert.match(block, /src:\s*local\("Arial Bold"\)/);
+      assert.match(block, /src:\s*local\("Georgia Bold"\)/);
       for (const descriptor of ["size-adjust", "ascent-override", "descent-override", "line-gap-override"]) {
         assert.match(block, new RegExp(`${descriptor}:\\s*[\\d.]+%;`), `${descriptor} is set`);
       }
     }
     assert.ok(display.some((block) => block.includes("font-weight: 800 900;")), "the figure weight has its own stand-in");
-    assert.match(tokens, /--font-display:\s*"Bricolage Grotesque",\s*"Bricolage Grotesque Fallback",\s*"Source Sans 3"/, "Source Sans 3 sits behind Bricolage for the symbols it does not draw");
+    assert.match(tokens, /--font-display:\s*"Source Serif 4",\s*"Source Serif 4 Fallback",\s*"IBM Plex Sans"/, "IBM Plex Sans sits behind Source Serif 4 for the symbols it does not draw");
     const normalWidth = fallbacks.filter((block) => !block.includes("font-stretch"));
     for (const weight of ["font-weight: 600;", "font-weight: 700 900;"]) {
       const face = normalWidth.find((block) => block.includes(weight));
       assert.ok(face, `text at ${weight} has a real bold stand-in`);
       assert.match(face, /local\("Arial Bold"\)/);
     }
-    assert.match(tokens, /--font-sans:\s*"Source Sans 3",\s*"Source Sans 3 Fallback",\s*system-ui/);
+    assert.match(tokens, /--font-sans:\s*"IBM Plex Sans",\s*"IBM Plex Sans Fallback",\s*system-ui/);
   });
 });
 
@@ -251,9 +251,9 @@ describe("the share cards' fonts", () => {
       return new Response("font");
     });
     try {
-      const response = await fetchStaticAsset("/fonts/og/source-sans-3-400.ttf", "https://whether.work/api/og?template=report");
+      const response = await fetchStaticAsset("/fonts/og/ibm-plex-sans-400.ttf", "https://whether.work/api/og?template=report");
       assert.equal(await response.text(), "font");
-      assert.deepEqual(seen, ["https://whether.work/fonts/og/source-sans-3-400.ttf"]);
+      assert.deepEqual(seen, ["https://whether.work/fonts/og/ibm-plex-sans-400.ttf"]);
     } finally {
       installAssetFetcher(null);
     }

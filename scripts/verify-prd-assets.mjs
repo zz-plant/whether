@@ -21,15 +21,15 @@ const assets = [
   { path: "/whether-logo.svg", expectedType: /image\/svg\+xml/ },
 
   // Web Fonts
-  { path: "/fonts/source-sans-3-variable.45c48165.woff2", expectedType: /font\/woff2/ },
-  { path: "/fonts/bricolage-grotesque-variable.41784463.woff2", expectedType: /font\/woff2/ },
+  { path: "/fonts/ibm-plex-sans-variable.f8ea5248.woff2", expectedType: /font\/woff2/ },
+  { path: "/fonts/source-serif-4-variable.803301ba.woff2", expectedType: /font\/woff2/ },
   { path: "/fonts/chivo-mono-variable.def202bf.woff2", expectedType: /font\/woff2/ },
 
   // Satori / OG Fonts
-  { path: "/fonts/og/bricolage-grotesque-700.ttf", expectedType: /font\/(ttf|sfnt)|application\/(x-font-ttf|font-sfnt|octet-stream)/ },
-  { path: "/fonts/og/bricolage-grotesque-800.ttf", expectedType: /font\/(ttf|sfnt)|application\/(x-font-ttf|font-sfnt|octet-stream)/ },
-  { path: "/fonts/og/source-sans-3-400.ttf", expectedType: /font\/(ttf|sfnt)|application\/(x-font-ttf|font-sfnt|octet-stream)/ },
-  { path: "/fonts/og/source-sans-3-600.ttf", expectedType: /font\/(ttf|sfnt)|application\/(x-font-ttf|font-sfnt|octet-stream)/ },
+  { path: "/fonts/og/source-serif-4-700.ttf", expectedType: /font\/(ttf|sfnt)|application\/(x-font-ttf|font-sfnt|octet-stream)/ },
+  { path: "/fonts/og/source-serif-4-800.ttf", expectedType: /font\/(ttf|sfnt)|application\/(x-font-ttf|font-sfnt|octet-stream)/ },
+  { path: "/fonts/og/ibm-plex-sans-400.ttf", expectedType: /font\/(ttf|sfnt)|application\/(x-font-ttf|font-sfnt|octet-stream)/ },
+  { path: "/fonts/og/ibm-plex-sans-600.ttf", expectedType: /font\/(ttf|sfnt)|application\/(x-font-ttf|font-sfnt|octet-stream)/ },
 
   // Scripts & Downloads
   { path: "/embed.js", expectedType: /(application|text)\/(javascript|x-javascript)/ },

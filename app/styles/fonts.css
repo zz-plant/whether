@@ -1,46 +1,33 @@
 /*
- * Self-hosted web fonts: three variable files, subset to the site's text, Source Sans 3
- * and Bricolage Grotesque preloaded in app/layout.tsx. All are SIL Open Font License 1.1:
- *   Source Sans 3        — Copyright 2010-2020 Adobe (github.com/adobe-fonts/source-sans)
- *   Bricolage Grotesque  — Copyright 2022 The Bricolage Grotesque Project Authors
- *                          (github.com/ateliertriay/bricolage)
- *   Chivo Mono           — Copyright 2018 The Chivo Project Authors (github.com/Omnibus-Type/Chivo)
+ * Self-hosted web fonts: three variable files, subset to the site's text, IBM Plex Sans
+ * and Source Serif 4 preloaded in app/layout.tsx. All are SIL Open Font License 1.1:
+ *   IBM Plex Sans   — Copyright 2017 IBM Corp. (github.com/IBM/plex)
+ *   Source Serif 4  — Copyright 2014-2023 Adobe (github.com/adobe-fonts/source-serif)
+ *   Chivo Mono      — Copyright 2018 The Chivo Project Authors (github.com/Omnibus-Type/Chivo)
  * License: https://openfontlicense.org (the full text is in each file's name table).
  *
- * Two voices (Forecast, 2026-11-12; .impeccable/surfaces/app-page-tsx.md). Bricolage
- * Grotesque sets what the page commits to: the guidance, the condition word, the score
- * figures, headings and the wordmark. Source Sans 3 sets everything that explains. They
- * replaced Besley and Archivo (Covenant, 2026-11-10), whose files are gone from
- * public/fonts. The share cards draw the same two faces, from static instances that
- * scripts/generate-og-fonts.mjs builds out of these files (public/fonts/og).
+ * Two voices (Editorial Authority, 2027-01-01): Source Serif 4 (optical-size transitional
+ * editorial serif, opsz 8–60, wght 500–800) sets what the page commits to — the guidance,
+ * the condition word, score figures, headings, and the wordmark — giving the brief
+ * Financial Times / Economist-grade institutional gravitas rather than indie-SaaS grotesque
+ * playfulness. IBM Plex Sans (neo-grotesque engineered for institutional finance and data
+ * interfaces, wght 400–700) sets everything that explains: body, tables, controls, and
+ * labels, with 100% coverage of the site's mathematical and directional symbols
+ * (→ ← ↑ ↓ ↔ ↕ ≤ ≥ ≈ ≠ Δ ‰ −). The share cards draw the same two faces from static
+ * instances built by scripts/generate-og-fonts.mjs (public/fonts/og).
  *
- * Built 2026-11-12 from the google/fonts sources, Source Sans 3 3.052
- * (ofl/sourcesans3/SourceSans3[wght].ttf) and Bricolage Grotesque 1.001
- * (ofl/bricolagegrotesque/BricolageGrotesque[opsz,wdth,wght].ttf), with fontTools 4:
- *
- *   instancer: Source Sans 3 wght 400-800; Bricolage wdth pinned at 100, wght 500-800,
- *     opsz 12-96 kept, so a heading and a 90px score figure each get their optical size
- *   pyftsubset --flavor=woff2 --name-IDs='*' \
- *     --unicodes="U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2212,U+2215,U+FEFF,U+FFFD,U+0394,U+2190-2195,U+2248,U+2260,U+2264-2265" \
- *     --layout-features="ccmp,locl,mark,mkmk,kern,liga,rvrn,frac,numr,dnom,tnum,pnum,lnum,case,zero"
- *
- * The range is the one Archivo was cut to on 2026-10-07: Latin-1 plus the symbols the
- * copy sets (→ ← ↑ ↓ ≤ ≥ ≈ ≠ Δ ‰ −). Source Sans 3 draws all of them; Bricolage draws no
- * ↔ ↕ ∕ or Δ, so its unicode-range below is exactly what its file covers and
- * --font-display lists Source Sans 3 behind it for the rest. Source Sans 3 has no tnum
- * feature because its default figures are already tabular; `tabular-nums` changes
- * nothing there and pnum is what would. A file's name carries the first eight hex digits
- * of its SHA-256: public/sw.js serves /fonts/ cache-first as immutable, so a changed file
- * must be a new URL (tests/app/styles/fontAssets.test.ts).
+ * A file's name carries the first eight hex digits of its SHA-256: public/sw.js serves
+ * /fonts/ cache-first as immutable, so a changed file must be a new URL
+ * (tests/app/styles/fontAssets.test.ts).
  */
 
 @font-face {
-  font-family: "Source Sans 3";
+  font-family: "IBM Plex Sans";
   font-style: normal;
-  font-weight: 400 800;
+  font-weight: 400 700;
   font-display: swap;
-  src: url("/fonts/source-sans-3-variable.45c48165.woff2") format("woff2-variations"),
-    url("/fonts/source-sans-3-variable.45c48165.woff2") format("woff2");
+  src: url("/fonts/ibm-plex-sans-variable.f8ea5248.woff2") format("woff2-variations"),
+    url("/fonts/ibm-plex-sans-variable.f8ea5248.woff2") format("woff2");
   unicode-range: U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
     U+0304, U+0308, U+0329, U+0394, U+2007, U+2009-200B, U+2010-201E, U+2020-2023, U+2026,
     U+202F-2033, U+2035, U+2039-203A, U+203C-203F, U+2044, U+2047-204A, U+20AC, U+2122,
@@ -48,27 +35,19 @@
 }
 
 /*
- * Metric-matched stand-ins for the first visit, while the file is in flight (--font-sans
- * lists "Source Sans 3 Fallback" second), so the swap does not reflow the page
- * (ui-ux-standards §XXII). Arial ships on Windows, macOS and iOS; Liberation Sans is its
- * metric-compatible twin on Linux. Each face is scaled so its average advance matches
- * Source Sans 3's on the letter-frequency string next/font uses
- * ("aaabcdeeeefghiijklmnnoopqrrssttuvwxyz" plus six spaces), and each override is the
- * font's own hhea metric (ascender 1024, descender 400, line gap 0, of 1000) divided by it:
- *   text, wght 400       0.4298em over Arial 0.4563em      = 94.19%
- *   semibold, wght 600   0.4437em over Arial Bold 0.4937em = 89.87%
- *   bold, wght 700       0.4568em over Arial Bold 0.4937em = 92.54%
- * 600 and 700-900 take Arial Bold rather than a synthetic bold, which does not widen
- * the glyphs. A `ch` width is measured on "0", so a ch-wide column moves a little at
- * the swap whatever the size-adjust.
+ * Metric-matched stand-ins for IBM Plex Sans while the file is in flight (--font-sans
+ * lists "IBM Plex Sans Fallback" second), measured on next/font's letter-frequency string:
+ *   text, wght 400       0.4615em over Arial 0.4563em      = 101.13%
+ *   semibold, wght 600   0.4797em over Arial Bold 0.4937em = 97.15%
+ *   bold, wght 700       0.4872em over Arial Bold 0.4937em = 98.69%
  */
 @font-face {
-  font-family: "Source Sans 3 Fallback";
+  font-family: "IBM Plex Sans Fallback";
   font-style: normal;
   src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("LiberationSans");
-  size-adjust: 94.19%;
-  ascent-override: 108.71%;
-  descent-override: 42.47%;
+  size-adjust: 101.13%;
+  ascent-override: 101.35%;
+  descent-override: 27.19%;
   line-gap-override: 0%;
   unicode-range: U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
     U+0304, U+0308, U+0329, U+0394, U+2007, U+2009-200B, U+2010-201E, U+2020-2023, U+2026,
@@ -77,13 +56,13 @@
 }
 
 @font-face {
-  font-family: "Source Sans 3 Fallback";
+  font-family: "IBM Plex Sans Fallback";
   font-style: normal;
   font-weight: 600;
   src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold");
-  size-adjust: 89.87%;
-  ascent-override: 113.95%;
-  descent-override: 44.51%;
+  size-adjust: 97.15%;
+  ascent-override: 105.50%;
+  descent-override: 28.31%;
   line-gap-override: 0%;
   unicode-range: U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
     U+0304, U+0308, U+0329, U+0394, U+2007, U+2009-200B, U+2010-201E, U+2020-2023, U+2026,
@@ -92,13 +71,13 @@
 }
 
 @font-face {
-  font-family: "Source Sans 3 Fallback";
+  font-family: "IBM Plex Sans Fallback";
   font-style: normal;
   font-weight: 700 900;
   src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold");
-  size-adjust: 92.54%;
-  ascent-override: 110.66%;
-  descent-override: 43.23%;
+  size-adjust: 98.69%;
+  ascent-override: 103.87%;
+  descent-override: 27.87%;
   line-gap-override: 0%;
   unicode-range: U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
     U+0304, U+0308, U+0329, U+0394, U+2007, U+2009-200B, U+2010-201E, U+2020-2023, U+2026,
@@ -119,59 +98,54 @@
 }
 
 /*
- * Bricolage Grotesque, the display voice. One variable file, weight 500 to 800 with the
- * optical-size axis kept (12 to 96): `font-optical-sizing: auto` is the browser default,
- * so a 22px heading takes the text cut and a 90px figure the display cut. 72 KB.
+ * Source Serif 4, the display voice. One variable file, weight 500 to 800 with the
+ * optical-size axis kept (8 to 60): `font-optical-sizing: auto` is the browser default,
+ * so a 22px heading takes the text cut and a 52–90px call or score takes the display cut.
  */
 @font-face {
-  font-family: "Bricolage Grotesque";
+  font-family: "Source Serif 4";
   font-style: normal;
   font-weight: 500 800;
   font-display: swap;
-  src: url("/fonts/bricolage-grotesque-variable.41784463.woff2") format("woff2-variations"),
-    url("/fonts/bricolage-grotesque-variable.41784463.woff2") format("woff2");
+  src: url("/fonts/source-serif-4-variable.803301ba.woff2") format("woff2-variations"),
+    url("/fonts/source-serif-4-variable.803301ba.woff2") format("woff2");
   unicode-range: U+0020-007E, U+00A0-00A3, U+00A5-00AC, U+00AE-00FF, U+0131, U+0152-0153, U+02C6,
-    U+02DA, U+02DC, U+0304, U+0308, U+2000-200B, U+2013-2014, U+2016, U+2018-201A,
+    U+02DA, U+02DC, U+0304, U+0308, U+0394, U+2000-200B, U+2013-2014, U+2016, U+2018-201A,
     U+201C-201E, U+2020-2022, U+2026, U+202F-2030, U+2032-2033, U+2039-203A, U+2044, U+20AC,
     U+2122, U+2190-2193, U+2212, U+2248, U+2260, U+2264-2265;
 }
 
 /*
- * Stand-ins while Bricolage is in flight, measured the same way at optical size 32 (a
- * page title) for 500–700 and optical size 48 (figures and condition stamps) for 800–900:
- * Bricolage's average advance over Arial Bold's, and its own metrics
- * (ascender 930, descender 270, of 1000) divided by the result. Bricolage is a
- * grotesque, so Arial Bold is the nearer shape; Besley's stand-in was Georgia.
- * Measured layout shift on `/` at 430px and 1440px: 0.0001.
- *   display, wght 700 (opsz 32)  0.4969em over Arial Bold 0.4937em = 100.65%
- *   figure, wght 800 (opsz 48)   0.5030em over Arial Bold 0.4937em = 101.88%
+ * Metric-matched stand-ins while Source Serif 4 is in flight, using Georgia Bold:
+ *   display, wght 700 (opsz 32)  0.4657em over Georgia Bold 0.5096em = 91.39%
+ *   figure, wght 800 (opsz 48)   0.4528em over Georgia Bold 0.5096em = 88.86%
  */
 @font-face {
-  font-family: "Bricolage Grotesque Fallback";
+  font-family: "Source Serif 4 Fallback";
   font-style: normal;
   font-weight: 500 700;
-  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold");
-  size-adjust: 100.65%;
-  ascent-override: 92.4%;
-  descent-override: 26.83%;
+  src: local("Georgia Bold"), local("Georgia-Bold"), local("Liberation Serif Bold"), local("Times New Roman Bold");
+  size-adjust: 91.39%;
+  ascent-override: 113.36%;
+  descent-override: 36.66%;
   line-gap-override: 0%;
   unicode-range: U+0020-007E, U+00A0-00A3, U+00A5-00AC, U+00AE-00FF, U+0131, U+0152-0153, U+02C6,
-    U+02DA, U+02DC, U+0304, U+0308, U+2000-200B, U+2013-2014, U+2016, U+2018-201A,
+    U+02DA, U+02DC, U+0304, U+0308, U+0394, U+2000-200B, U+2013-2014, U+2016, U+2018-201A,
     U+201C-201E, U+2020-2022, U+2026, U+202F-2030, U+2032-2033, U+2039-203A, U+2044, U+20AC,
     U+2122, U+2190-2193, U+2212, U+2248, U+2260, U+2264-2265;
 }
 
 @font-face {
-  font-family: "Bricolage Grotesque Fallback";
+  font-family: "Source Serif 4 Fallback";
   font-style: normal;
   font-weight: 800 900;
-  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold");
-  size-adjust: 101.88%;
-  ascent-override: 91.28%;
-  descent-override: 26.5%;
+  src: local("Georgia Bold"), local("Georgia-Bold"), local("Liberation Serif Bold"), local("Times New Roman Bold");
+  size-adjust: 88.86%;
+  ascent-override: 116.59%;
+  descent-override: 37.70%;
   line-gap-override: 0%;
   unicode-range: U+0020-007E, U+00A0-00A3, U+00A5-00AC, U+00AE-00FF, U+0131, U+0152-0153, U+02C6,
-    U+02DA, U+02DC, U+0304, U+0308, U+2000-200B, U+2013-2014, U+2016, U+2018-201A,
+    U+02DA, U+02DC, U+0304, U+0308, U+0394, U+2000-200B, U+2013-2014, U+2016, U+2018-201A,
     U+201C-201E, U+2020-2022, U+2026, U+202F-2030, U+2032-2033, U+2039-203A, U+2044, U+20AC,
     U+2122, U+2190-2193, U+2212, U+2248, U+2260, U+2264-2265;
 }

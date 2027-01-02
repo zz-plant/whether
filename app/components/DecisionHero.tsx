@@ -15,7 +15,7 @@ import type { HeroConfidence } from "../../lib/report/home/heroConfidence";
 import { DatedText, type KnownDate } from "./ui/datedText";
 import { HeroSky } from "./home/HeroSky";
 import type { SkyTravelRecord } from "../../lib/report/home/skyTravel";
-import { SKY_KEY, type SkyWeather } from "../../lib/report/home/skyWeather";
+import type { SkyWeather } from "../../lib/report/home/skyWeather";
 
 type Props = {
   /**
@@ -594,7 +594,12 @@ export function DecisionHero({
                     ) : null}
                     {reading ? (
                       <nav aria-label="Why this reading" className="weather-hero-rail-links flex flex-wrap gap-x-5 gap-y-1 text-sm">
-                        {/* "Why Freezing?" is the sky's now, under the call at every width (2026-12-08). */}
+                        <Link href="/operate/financial" className="weather-hit font-semibold text-[var(--app-text)] underline decoration-[var(--border-strong)] underline-offset-4 hover:text-[var(--app-text-secondary)]">
+                          Runway planner
+                        </Link>
+                        <Link href="/share#board-slide" className="weather-hit font-semibold text-[var(--app-text)] underline decoration-[var(--border-strong)] underline-offset-4 hover:text-[var(--app-text-secondary)]">
+                          Board slide
+                        </Link>
                         <Link href="/history" className="weather-hit font-semibold text-[var(--app-text)] underline decoration-[var(--border-strong)] underline-offset-4 hover:text-[var(--app-text-secondary)]">
                           History
                         </Link>
@@ -608,7 +613,6 @@ export function DecisionHero({
                   </div>
                 ) : null}
                 <div className="space-y-3">
-                  {weather ? <p className="text-fluid-sm leading-snug text-[var(--app-text-muted)]" data-sky-key>{SKY_KEY}</p> : null}
                   {aside}
                 </div>
               </aside>

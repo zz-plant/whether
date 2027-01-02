@@ -183,7 +183,7 @@ describe("/share current weekly artifact", () => {
       public: ["linkedin-post", "x-post", "bluesky-post", "citation"],
     });
     const html = renderToStaticMarkup(await SharePage());
-    const positions = ["Your team", "Your leadership", "Your board", "Your investors", "Your portfolio", "Your vendors", "The public"].map((label) => html.indexOf(`>${label}<`));
+    const positions = ["Your team", "Your board", "Your investors", "Your leadership", "Your portfolio", "Your vendors", "The public"].map((label) => html.indexOf(`>${label}<`));
     assert.ok(positions.every((position) => position > 0), "every audience is named before anything is pressed");
     assert.deepEqual([...positions].sort((a, b) => a - b), positions, "in the order the versions run");
   });
